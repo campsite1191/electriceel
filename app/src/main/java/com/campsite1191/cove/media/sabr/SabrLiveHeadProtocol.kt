@@ -2,6 +2,7 @@ package com.campsite1191.cove.media.sabr
 
 import android.util.Base64
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.sabr.manifest.SabrManifestBuilder
 import com.campsite1191.cove.media.sabr.parser.misc.EnabledTrackTypes
@@ -44,7 +45,7 @@ object SabrLiveHeadProtocol {
      * As the player's first request for its audio track (see SabrManifest#createVideoPlaybackAbrRequest): both tracks' formats named,
      * audio enabled
      */
-        fun createRequestBody(
+    fun createRequestBody(
         videoPlaybackUstreamerConfig: String,
         `poToken`: String?,
         clientInfo: MediaItemFormatInfo.ClientInfo,
@@ -78,19 +79,17 @@ object SabrLiveHeadProtocol {
         return VideoPlaybackAbrRequest.ADAPTER.encode(request)
     }
 
-    private fun toFormatId(format: SabrLiveHead.Format): FormatId {
-        return FormatId(
-            itag = format.itag,
-            // A live stream's formats have none: -1 named a format the server doesn't have, and it answered with a reload
-            last_modified = if (format.lastModified > 0) format.lastModified else null,
-            xtags = format.xtags?.takeIf { it.isNotEmpty() }
-        )
-    }
+    private fun toFormatId(format: SabrLiveHead.Format): FormatId = FormatId(
+        itag = format.itag,
+        // A live stream's formats have none: -1 named a format the server doesn't have, and it answered with a reload
+        last_modified = if (format.lastModified > 0) format.lastModified else null,
+        xtags = format.xtags?.takeIf { it.isNotEmpty() }
+    )
 
     /**
      * Reads the response up to its live metadata (the rest is left unread, to be closed)
      */
-        @Throws(IOException::class)
+    @Throws(IOException::class)
     fun readResponse(stream: InputStream): Result {
         val input = DataInputStream(stream)
         var read = 0L
@@ -113,15 +112,19 @@ object SabrLiveHeadProtocol {
                     val metadata = LiveMetadata.ADAPTER.decode(readPart(input, size))
                     return Result(
                         SabrLiveHead(
-                            metadata.head_sequence_number ?: 0, metadata.head_sequence_time_ms ?: 0L,
+                            metadata.head_sequence_number ?: 0,
+                            metadata.head_sequence_time_ms ?: 0L,
                             metadata.wall_time_ms ?: 0L
-                        ), null
+                        ),
+                        null
                     )
                 }
+
                 UMPPartId.SABR_REDIRECT -> {
                     val redirect = SabrRedirect.ADAPTER.decode(readPart(input, size))
                     return Result(null, redirect.redirect_url)
                 }
+
                 UMPPartId.SABR_ERROR,
                 UMPPartId.RELOAD_PLAYER_RESPONSE,
                 UMPPartId.MEDIA_HEADER,
@@ -129,6 +132,7 @@ object SabrLiveHeadProtocol {
                     Log.e(TAG, String.format("UMP part %s before the live metadata", partId))
                     return Result(null, null)
                 }
+
                 else -> skipFully(input, size)
             }
 
@@ -174,7 +178,17 @@ object SabrLiveHeadProtocol {
             return -1
         }
 
-        val size = if (first < 128) 1 else if (first < 192) 2 else if (first < 224) 3 else if (first < 240) 4 else 5
+        val size = if (first < 128) {
+            1
+        } else if (first < 192) {
+            2
+        } else if (first < 224) {
+            3
+        } else if (first < 240) {
+            4
+        } else {
+            5
+        }
         var result = 0L
         var shift = 0
 

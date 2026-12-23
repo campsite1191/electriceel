@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.sabr.parser
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.sabr.parser.ump.UMPPart
 import com.campsite1191.cove.media.sabr.parser.ump.UMPPartId
 import com.campsite1191.cove.media.sabr.protos.videostreaming.MediaHeader

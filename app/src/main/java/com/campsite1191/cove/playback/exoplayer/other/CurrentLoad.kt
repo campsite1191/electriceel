@@ -13,11 +13,11 @@ object CurrentLoad {
     private val loadable = ThreadLocal<Loader.Loadable>()
     private val thread = ThreadLocal<Thread>()
 
-        fun getCurrentLoadable(): Loader.Loadable? = loadable.get()
+    fun getCurrentLoadable(): Loader.Loadable? = loadable.get()
 
-        fun getCurrentLoadThread(): Thread? = thread.get()
+    fun getCurrentLoadThread(): Thread? = thread.get()
 
-        fun setCurrentLoad(loadable: Loader.Loadable?, thread: Thread?) {
+    fun setCurrentLoad(loadable: Loader.Loadable?, thread: Thread?) {
         if (loadable == null && thread == null) {
             this.loadable.remove()
             this.thread.remove()

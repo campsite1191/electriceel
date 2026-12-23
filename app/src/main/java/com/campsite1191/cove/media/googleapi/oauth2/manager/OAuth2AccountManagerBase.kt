@@ -39,8 +39,8 @@ abstract class OAuth2AccountManagerBase {
     protected fun updateAuthHeadersIfNeeded() {
         val authHeader = mAuthHeader
 
-        if (authHeader != null && Helpers.equals(authHeader.header, RetrofitOkHttpHelper.authHeaders["Authorization"])
-            && authHeader.isFresh()
+        if (authHeader != null && Helpers.equals(authHeader.header, RetrofitOkHttpHelper.authHeaders["Authorization"]) &&
+            authHeader.isFresh()
         ) {
             return
         }
@@ -78,8 +78,8 @@ abstract class OAuth2AccountManagerBase {
         if (header != mRejectedHeader) {
             val nowMs = System.currentTimeMillis()
 
-            if (mAuthHeader == null || header != mAuthHeader?.header
-                || (nowMs >= mUnauthorizedTimeMs && nowMs - mUnauthorizedTimeMs < AuthHeader.MIN_UNAUTHORIZED_INTERVAL_MS)
+            if (mAuthHeader == null || header != mAuthHeader?.header ||
+                (nowMs >= mUnauthorizedTimeMs && nowMs - mUnauthorizedTimeMs < AuthHeader.MIN_UNAUTHORIZED_INTERVAL_MS)
             ) {
                 return null
             }

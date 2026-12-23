@@ -166,8 +166,7 @@ class AudioOnlyButtonTest {
 
         override fun getPlayer(): PlaybackView = recordingPlayer.view
 
-        override fun <T : PlayerEventListener> getController(clazz: Class<T>): T? =
-            if (clazz == AutoFrameRateController::class.java) clazz.cast(afr) else null
+        override fun <T : PlayerEventListener> getController(clazz: Class<T>): T? = if (clazz == AutoFrameRateController::class.java) clazz.cast(afr) else null
     }
 
     /**

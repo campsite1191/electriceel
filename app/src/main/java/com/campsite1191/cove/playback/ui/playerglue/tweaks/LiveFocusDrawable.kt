@@ -18,17 +18,18 @@ import kotlin.math.max
  * pill is as wide on both sides of the text.
  */
 internal class LiveFocusDrawable(
-    @NonNull private val pill: Drawable,
+    private val pill: Drawable,
     private val overhangEnd: Int,
     private val minHeight: Int
-) : Drawable(), Drawable.Callback {
+) : Drawable(),
+    Drawable.Callback {
     private val pillBounds = Rect()
 
     init {
         pill.setCallback(this)
     }
 
-    override fun draw(@NonNull canvas: Canvas) {
+    override fun draw(canvas: Canvas) {
         val bounds = bounds
         val height = max(bounds.height(), minHeight)
         val top = bounds.centerY() - height / 2
@@ -38,21 +39,15 @@ internal class LiveFocusDrawable(
         pill.draw(canvas)
     }
 
-    override fun isStateful(): Boolean {
-        return pill.isStateful
-    }
+    override fun isStateful(): Boolean = pill.isStateful
 
     /**
      * The pill is the focused state (player_live_focus, modern_player_live_focus): the platform's default focus highlight isn't drawn
      * over it (View#isDefaultFocusHighlightNeeded)
      */
-    override fun hasFocusStateSpecified(): Boolean {
-        return true
-    }
+    override fun hasFocusStateSpecified(): Boolean = true
 
-    override fun onStateChange(@NonNull state: IntArray): Boolean {
-        return pill.setState(state)
-    }
+    override fun onStateChange(state: IntArray): Boolean = pill.setState(state)
 
     override fun jumpToCurrentState() {
         pill.jumpToCurrentState()
@@ -68,23 +63,21 @@ internal class LiveFocusDrawable(
         pill.alpha = alpha
     }
 
-    override fun setColorFilter(@Nullable colorFilter: ColorFilter?) {
+    override fun setColorFilter(colorFilter: ColorFilter?) {
         pill.colorFilter = colorFilter
     }
 
-    override fun getOpacity(): Int {
-        return PixelFormat.TRANSLUCENT
-    }
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 
-    override fun invalidateDrawable(@NonNull who: Drawable) {
+    override fun invalidateDrawable(who: Drawable) {
         invalidateSelf()
     }
 
-    override fun scheduleDrawable(@NonNull who: Drawable, @NonNull what: Runnable, whenMs: Long) {
+    override fun scheduleDrawable(who: Drawable, what: Runnable, whenMs: Long) {
         scheduleSelf(what, whenMs)
     }
 
-    override fun unscheduleDrawable(@NonNull who: Drawable, @NonNull what: Runnable) {
+    override fun unscheduleDrawable(who: Drawable, what: Runnable) {
         unscheduleSelf(what)
     }
 }

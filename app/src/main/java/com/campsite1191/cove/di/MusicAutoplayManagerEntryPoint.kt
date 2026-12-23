@@ -18,10 +18,10 @@ interface MusicAutoplayManagerEntryPoint {
     fun musicAutoplayManager(): MusicAutoplayManager
 
     companion object {
-                fun from(context: Context?): MusicAutoplayManager =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, MusicAutoplayManagerEntryPoint::class.java
-            )
-                .musicAutoplayManager()
+        fun from(context: Context?): MusicAutoplayManager = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            MusicAutoplayManagerEntryPoint::class.java
+        )
+            .musicAutoplayManager()
     }
 }

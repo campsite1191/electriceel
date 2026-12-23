@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.googlecommon.common.models.auth.info
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.models.items.TextItem
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 import kotlinx.serialization.KSerializer
@@ -52,46 +53,45 @@ class AccountInt {
 
     @Serializable
     internal data class JsonWire(
-            val accountName: TextItem? = null,
-            val accountByline: TextItem? = null,
-            val channelHandle: TextItem? = null,
-            val accountPhoto: JsonWireAccountPhoto? = null,
-            val isSelected: Boolean? = null,
-            val isDisabled: Boolean? = null,
-            val hasChannel: Boolean? = null,
-            val serviceEndpoint: JsonWireServiceEndpoint? = null
+        val accountName: TextItem? = null,
+        val accountByline: TextItem? = null,
+        val channelHandle: TextItem? = null,
+        val accountPhoto: JsonWireAccountPhoto? = null,
+        val isSelected: Boolean? = null,
+        val isDisabled: Boolean? = null,
+        val hasChannel: Boolean? = null,
+        val serviceEndpoint: JsonWireServiceEndpoint? = null
     ) {
 
         @Serializable
         internal data class JsonWireAccountPhoto(
-                val thumbnails: List<Thumbnail?>? = null
+            val thumbnails: List<Thumbnail?>? = null
         )
 
         @Serializable
         internal data class JsonWirePageIdToken(
-                val pageId: String? = null
+            val pageId: String? = null
         )
 
         @Serializable
         internal data class JsonWireSupportedTokensItem(
-                val pageIdToken: JsonWirePageIdToken? = null
+            val pageIdToken: JsonWirePageIdToken? = null
         )
 
         @Serializable
         internal data class JsonWireSelectActiveIdentityEndpoint(
-                val supportedTokens: List<JsonWireSupportedTokensItem?>? = null
+            val supportedTokens: List<JsonWireSupportedTokensItem?>? = null
         )
 
         @Serializable
         internal data class JsonWireServiceEndpoint(
-                val selectActiveIdentityEndpoint: JsonWireSelectActiveIdentityEndpoint? = null
+            val selectActiveIdentityEndpoint: JsonWireSelectActiveIdentityEndpoint? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<AccountInt> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): AccountInt =
-            AccountInt().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): AccountInt = AccountInt().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: AccountInt) {
             error("AccountInt is decode-only")
         }

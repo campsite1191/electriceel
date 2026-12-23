@@ -34,7 +34,7 @@ internal data class SnippetWrapper(
             val medium: ThumbnailItem? = null,
             val high: ThumbnailItem? = null,
             val standard: ThumbnailItem? = null,
-            val maxres: ThumbnailItem? = null,
+            val maxres: ThumbnailItem? = null
         ) {
             @Serializable
             data class ThumbnailItem(
@@ -53,17 +53,21 @@ internal data class SnippetWrapper(
 
     @Serializable
     data class TopicDetails(
-        val topicCategories: List<String?>? = null // e.g. https://en.wikipedia.org/wiki/Music
+        // E.g. https://en.wikipedia.org/wiki/Music
+        val topicCategories: List<String?>? = null
     )
 
     @Serializable
     data class ContentDetails(
-        val duration: String? = null, // PT2H4M4S
-        val itemCount: Int? = null // for playlists
+        // PT2H4M4S
+        val duration: String? = null,
+        // For playlists
+        val itemCount: Int? = null
     )
 
     @Serializable
     data class Statistics(
-        val viewCount: String? = null // a number in a string, e.g. "1234567"
+        // A number in a string, e.g. "1234567"
+        val viewCount: String? = null
     )
 }

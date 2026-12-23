@@ -10,8 +10,9 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.annotation.Nullable
 import androidx.core.app.ActivityCompat
+import androidx.core.net.toUri
 
-@TargetApi(16)
+@androidx.annotation.RequiresApi(16)
 open class PermissionHelpers {
     companion object {
         // Storage Permissions
@@ -41,20 +42,20 @@ open class PermissionHelpers {
          *
          * @param context to apply permissions to
          */
-                fun verifyStoragePermissions(context: Context?) {
+        fun verifyStoragePermissions(context: Context?) {
             requestPermissions(context, PERMISSIONS_STORAGE, REQUEST_EXTERNAL_STORAGE)
         }
 
-                fun verifyMicPermissions(context: Context?) {
+        fun verifyMicPermissions(context: Context?) {
             requestPermissions(context, PERMISSIONS_MIC, REQUEST_MIC)
         }
 
-                fun verifyOverlayPermissions(context: Context?) {
+        fun verifyOverlayPermissions(context: Context?) {
             if (!Settings.canDrawOverlays(context) && context is Activity) {
                 // requestPermissions(context, PERMISSIONS_OVERLAY, REQUEST_OVERLAY);
                 val intent = Intent(
                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:" + context.applicationContext.packageName)
+                    ("package:" + context.applicationContext.packageName).toUri()
                 )
                 context.startActivityForResult(intent, REQUEST_OVERLAY)
             }
@@ -65,24 +66,22 @@ open class PermissionHelpers {
          * @param context to apply permissions to
          * @return whether permission already granted
          */
-                fun hasStoragePermissions(context: Context?): Boolean {
+        fun hasStoragePermissions(context: Context?): Boolean {
             // Check if we have write permission
             return hasPermissions(context, *PERMISSIONS_STORAGE)
         }
 
-                fun hasMicPermissions(context: Context?): Boolean {
+        fun hasMicPermissions(context: Context?): Boolean {
             // Check if we have mic permission
             return hasPermissions(context, *PERMISSIONS_MIC)
         }
 
-                fun hasOverlayPermissions(context: Context?): Boolean {
-            return Settings.canDrawOverlays(context) || !hasOverlayActivity(context)
-        }
+        fun hasOverlayPermissions(context: Context?): Boolean = Settings.canDrawOverlays(context) || !hasOverlayActivity(context)
 
-                private fun hasOverlayActivity(context: Context?): Boolean {
+        private fun hasOverlayActivity(context: Context?): Boolean {
             val intent = Intent(
                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                Uri.parse("package:" + context!!.applicationContext.packageName)
+                ("package:" + context!!.applicationContext.packageName).toUri()
             )
 
             val packageManager = context.packageManager
@@ -96,7 +95,7 @@ open class PermissionHelpers {
          * Shows permissions dialog<br></br>
          * NOTE: runs async
          */
-                private fun requestPermissions(activity: Context?, permissions: Array<String>, requestId: Int) {
+        private fun requestPermissions(activity: Context?, permissions: Array<String>, requestId: Int) {
             if (!hasPermissions(activity, *permissions) && !Helpers.isGenymotion()) {
                 if (activity is Activity) {
                     // We don't have permission so prompt the user
@@ -114,7 +113,7 @@ open class PermissionHelpers {
          * @param context to apply permissions to
          * @return whether permission already granted
          */
-                private fun hasPermissions(@Nullable context: Context?, vararg permissions: String): Boolean {
+        private fun hasPermissions(context: Context?, vararg permissions: String): Boolean {
             if (context == null) {
                 return false
             }
@@ -129,13 +128,14 @@ open class PermissionHelpers {
             return true
         }
 
-                fun hasPermission(@Nullable context: Context?, permission: String): Boolean {
+        fun hasPermission(context: Context?, permission: String): Boolean {
             if (context == null) {
                 return false
             }
 
             return PackageManager.PERMISSION_GRANTED == context.packageManager.checkPermission(
-                permission, context.packageName
+                permission,
+                context.packageName
             )
         }
     }

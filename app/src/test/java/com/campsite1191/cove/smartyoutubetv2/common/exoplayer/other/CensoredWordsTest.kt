@@ -16,7 +16,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [31])
 class CensoredWordsTest {
     // As the automatic captions write it: no-break spaces inside the brackets
-    private val MARKER = "[ __ ]"
+    private val marker = "[ __ ]"
 
     /**
      * A line of rMyDvqnwIm4 ("you know, throwing [ __ ] up in the air."). The word is muted from a little before it starts
@@ -26,8 +26,14 @@ class CensoredWordsTest {
     fun wordIsTimedOnItsOwn() {
         val json = captions(
             line(
-                21039L, 3201L, seg("you", 0L), seg(" know,", 80L), seg(" throwing", 240L), seg(" $MARKER", 481L),
-                seg(" up", 721L), seg(" in", 881L)
+                21039L,
+                3201L,
+                seg("you", 0L),
+                seg(" know,", 80L),
+                seg(" throwing", 240L),
+                seg(" $marker", 481L),
+                seg(" up", 721L),
+                seg(" in", 881L)
             )
         )
 
@@ -53,21 +59,21 @@ class CensoredWordsTest {
      */
     @Test
     fun lastWordOfALineLastsAtMostASecond() {
-        val json = captions(line(1000L, 5000L, seg("what", 0L), seg(" $MARKER", 500L)))
+        val json = captions(line(1000L, 5000L, seg("what", 0L), seg(" $marker", 500L)))
 
         assertRanges(CensoredWords.findRanges(json), 1500L - CensoredWords.LEAD_MS, 1500L + CensoredWords.MAX_WORD_MS + CensoredWords.TRAIL_MS)
     }
 
     @Test
     fun shortLastWordEndsWithItsLine() {
-        val json = captions(line(1000L, 700L, seg("what", 0L), seg(" $MARKER", 500L)))
+        val json = captions(line(1000L, 700L, seg("what", 0L), seg(" $marker", 500L)))
 
         assertRanges(CensoredWords.findRanges(json), 1500L - CensoredWords.LEAD_MS, 1700L + CensoredWords.TRAIL_MS)
     }
 
     @Test
     fun wordAtTheStartOfTheVideoStartsAtZero() {
-        val json = captions(line(50L, 2000L, seg(MARKER, 0L), seg(" off", 300L)))
+        val json = captions(line(50L, 2000L, seg(marker, 0L), seg(" off", 300L)))
 
         assertRanges(CensoredWords.findRanges(json), 0L, 350L + CensoredWords.TRAIL_MS)
     }
@@ -77,19 +83,21 @@ class CensoredWordsTest {
      */
     @Test
     fun closeWordsMergeIntoOneRange() {
-        val json = captions(line(46719L, 3601L, seg(MARKER, 0L), seg(" The", 481L), seg(" $MARKER", 641L), seg(" is", 801L)))
+        val json = captions(line(46719L, 3601L, seg(marker, 0L), seg(" The", 481L), seg(" $marker", 641L), seg(" is", 801L)))
 
         assertRanges(CensoredWords.findRanges(json), 46719L - CensoredWords.LEAD_MS, 47520L + CensoredWords.TRAIL_MS)
     }
 
     @Test
     fun rangesAreSortedWhateverTheOrderOfTheLines() {
-        val json = captions(line(9000L, 2000L, seg(MARKER, 0L), seg(" b", 300L)), line(2000L, 2000L, seg(MARKER, 0L), seg(" a", 300L)))
+        val json = captions(line(9000L, 2000L, seg(marker, 0L), seg(" b", 300L)), line(2000L, 2000L, seg(marker, 0L), seg(" a", 300L)))
 
         assertRanges(
             CensoredWords.findRanges(json),
-            2000L - CensoredWords.LEAD_MS, 2300L + CensoredWords.TRAIL_MS,
-            9000L - CensoredWords.LEAD_MS, 9300L + CensoredWords.TRAIL_MS
+            2000L - CensoredWords.LEAD_MS,
+            2300L + CensoredWords.TRAIL_MS,
+            9000L - CensoredWords.LEAD_MS,
+            9300L + CensoredWords.TRAIL_MS
         )
     }
 
@@ -99,7 +107,7 @@ class CensoredWordsTest {
     @Test
     fun eventsWithoutWordsAreSkipped() {
         val window = JSONObject().put("tStartMs", 0).put("dDurationMs", 99000).put("id", 1)
-        val json = captions(window, line(2950L, 2570L, seg("\n", 0L)), line(5000L, 2000L, seg(MARKER, 0L), seg(" x", 200L)))
+        val json = captions(window, line(2950L, 2570L, seg("\n", 0L)), line(5000L, 2000L, seg(marker, 0L), seg(" x", 200L)))
 
         assertRanges(CensoredWords.findRanges(json), 5000L - CensoredWords.LEAD_MS, 5200L + CensoredWords.TRAIL_MS)
     }
@@ -130,7 +138,7 @@ class CensoredWordsTest {
 
     @Test
     fun missingLineDurationLastsTheLongestWord() {
-        val event = JSONObject().put("tStartMs", 1000L).put("segs", JSONArray().put(seg(MARKER, 500L)))
+        val event = JSONObject().put("tStartMs", 1000L).put("segs", JSONArray().put(seg(marker, 500L)))
 
         assertRanges(
             CensoredWords.findRanges(captions(event)),
@@ -141,14 +149,14 @@ class CensoredWordsTest {
 
     @Test
     fun nextSegmentWithoutOffsetFallsBackToLineEnd() {
-        val json = captions(line(1000L, 700L, seg(MARKER, 500L), seg(" next", 0L)))
+        val json = captions(line(1000L, 700L, seg(marker, 500L), seg(" next", 0L)))
 
         assertRanges(CensoredWords.findRanges(json), 1500L - CensoredWords.LEAD_MS, 1700L + CensoredWords.TRAIL_MS)
     }
 
     @Test
     fun timingBeforeStartOfVideoIsIgnored() {
-        val seg = JSONObject().put("utf8", MARKER).put("tOffsetMs", -5000L)
+        val seg = JSONObject().put("utf8", marker).put("tOffsetMs", -5000L)
         val json = captions(line(0L, 1000L, seg))
 
         assertTrue(CensoredWords.findRanges(json).isEmpty())

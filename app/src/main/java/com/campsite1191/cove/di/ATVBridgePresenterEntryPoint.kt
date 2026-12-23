@@ -18,13 +18,13 @@ interface ATVBridgePresenterEntryPoint {
     fun atvBridgePresenter(): ATVBridgePresenter
 
     companion object {
-                fun from(context: Context?): ATVBridgePresenter =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, ATVBridgePresenterEntryPoint::class.java
-            )
-                .atvBridgePresenter()
-                // The legacy instance(context) accessor also kept the caller's context: the bridge installs from it and the
-                // presenter localizes with it (see BasePresenter).
-                .also { it.context = context }
+        fun from(context: Context?): ATVBridgePresenter = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            ATVBridgePresenterEntryPoint::class.java
+        )
+            .atvBridgePresenter()
+            // The legacy instance(context) accessor also kept the caller's context: the bridge installs from it and the
+            // presenter localizes with it (see BasePresenter).
+            .also { it.context = context }
     }
 }

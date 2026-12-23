@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getColorOrThrow
 import androidx.fragment.app.Fragment
 import androidx.leanback.widget.HorizontalGridView
 import androidx.leanback.widget.OnChildViewHolderSelectedListener
@@ -27,7 +28,9 @@ import javax.inject.Inject
  * The items look the same size in every state, only the colors change.
  */
 @AndroidEntryPoint
-class KeywordWordsFragment : Fragment(), KeywordWordsView {
+class KeywordWordsFragment :
+    Fragment(),
+    KeywordWordsView {
     private companion object {
         private const val WORD_COLUMNS = 4
 
@@ -75,9 +78,7 @@ class KeywordWordsFragment : Fragment(), KeywordWordsView {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.keyword_words, container, false)
-    }
+    ): View? = inflater.inflate(R.layout.keyword_words, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -220,25 +221,29 @@ class KeywordWordsFragment : Fragment(), KeywordWordsView {
             val isFocused = itemView.hasFocus()
 
             mBackground.setColor(if (isFocused) mFocusedBackgroundColor else 0)
-            mLetterView.setTextColor(if (isFocused) mFocusedTextColor else if (isCurrent) mTextColor else mDimTextColor)
+            mLetterView.setTextColor(
+                if (isFocused) {
+                    mFocusedTextColor
+                } else if (isCurrent) {
+                    mTextColor
+                } else {
+                    mDimTextColor
+                }
+            )
             mUnderlineView.visibility = if (isCurrent) View.VISIBLE else View.INVISIBLE
         }
     }
 
     private inner class LetterAdapter : RecyclerView.Adapter<LetterViewHolder>() {
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): LetterViewHolder {
-            return LetterViewHolder(
-                LayoutInflater.from(parent.context).inflate(R.layout.keyword_letter_tab, parent, false)
-            )
-        }
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): LetterViewHolder = LetterViewHolder(
+            LayoutInflater.from(parent.context).inflate(R.layout.keyword_letter_tab, parent, false)
+        )
 
         override fun onBindViewHolder(holder: LetterViewHolder, position: Int) {
             holder.bind(mLetters[position])
         }
 
-        override fun getItemCount(): Int {
-            return mLetters.size
-        }
+        override fun getItemCount(): Int = mLetters.size
     }
 
     private inner class WordViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -271,7 +276,15 @@ class KeywordWordsFragment : Fragment(), KeywordWordsView {
             val isFocused = itemView.hasFocus()
             val textColor = if (isFocused) mFocusedTextColor else mTextColor
 
-            mBackground.setColor(if (isFocused) mFocusedBackgroundColor else if (isChecked) mAccentColor else mWordBackgroundColor)
+            mBackground.setColor(
+                if (isFocused) {
+                    mFocusedBackgroundColor
+                } else if (isChecked) {
+                    mAccentColor
+                } else {
+                    mWordBackgroundColor
+                }
+            )
             mWordView.setTextColor(textColor)
             mCheckView.setColorFilter(textColor, PorterDuff.Mode.SRC_IN)
             mCheckView.visibility = if (isChecked) View.VISIBLE else View.INVISIBLE
@@ -286,18 +299,14 @@ class KeywordWordsFragment : Fragment(), KeywordWordsView {
             notifyDataSetChanged()
         }
 
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): WordViewHolder {
-            return WordViewHolder(
-                LayoutInflater.from(parent.context).inflate(R.layout.keyword_word_item, parent, false)
-            )
-        }
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): WordViewHolder = WordViewHolder(
+            LayoutInflater.from(parent.context).inflate(R.layout.keyword_word_item, parent, false)
+        )
 
         override fun onBindViewHolder(holder: WordViewHolder, position: Int) {
             holder.bind(mWords[position])
         }
 
-        override fun getItemCount(): Int {
-            return mWords.size
-        }
+        override fun getItemCount(): Int = mWords.size
     }
 }

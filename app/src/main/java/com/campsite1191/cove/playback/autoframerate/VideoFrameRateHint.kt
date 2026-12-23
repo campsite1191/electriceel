@@ -12,21 +12,20 @@ package com.campsite1191.cove.playback.autoframerate
  */
 class VideoFrameRateHint private constructor(
     val frameRate: Float,
-    val changeFrameRateStrategy: Int,
+    val changeFrameRateStrategy: Int
 ) {
 
-    override fun equals(other: Any?): Boolean =
-        this === other || (other is VideoFrameRateHint
-            && frameRate.compareTo(other.frameRate) == 0
-            && changeFrameRateStrategy == other.changeFrameRateStrategy)
+    override fun equals(other: Any?): Boolean = this === other || (
+        other is VideoFrameRateHint &&
+            frameRate.compareTo(other.frameRate) == 0 &&
+            changeFrameRateStrategy == other.changeFrameRateStrategy
+        )
 
-    override fun hashCode(): Int =
-        31 * frameRate.toBits() + changeFrameRateStrategy
+    override fun hashCode(): Int = 31 * frameRate.toBits() + changeFrameRateStrategy
 
-    override fun toString(): String =
-        "VideoFrameRateHint{frameRate=$frameRate, strategy=" +
-            (if (changeFrameRateStrategy == CHANGE_FRAME_RATE_ALWAYS) "always" else "only if seamless") +
-            "}"
+    override fun toString(): String = "VideoFrameRateHint{frameRate=$frameRate, strategy=" +
+        (if (changeFrameRateStrategy == CHANGE_FRAME_RATE_ALWAYS) "always" else "only if seamless") +
+        "}"
 
     companion object {
         /** Switch only if the switch is seamless. The value of [android.view.Surface.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS]. */
@@ -39,7 +38,7 @@ class VideoFrameRateHint private constructor(
          * A fixed rate, e.g. the refresh rate the app switched the display to itself, so the display
          * isn't taken elsewhere.
          */
-                fun ofRate(frameRate: Float, changeFrameRateStrategy: Int): VideoFrameRateHint {
+        fun ofRate(frameRate: Float, changeFrameRateStrategy: Int): VideoFrameRateHint {
             require(frameRate > 0 && !frameRate.isInfinite()) { "frameRate: $frameRate" }
             require(
                 changeFrameRateStrategy == CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS ||

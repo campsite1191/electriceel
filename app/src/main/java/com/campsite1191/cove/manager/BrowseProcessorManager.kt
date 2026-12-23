@@ -13,7 +13,7 @@ import javax.inject.Singleton
 @Singleton
 class BrowseProcessorManager @Inject constructor(
     @ApplicationContext private val mContext: Context,
-    private val mDeArrowProcessor: DeArrowProcessor,
+    private val mDeArrowProcessor: DeArrowProcessor
 ) {
     /**
      * The processing of one screen: it holds that screen's callback and requests in flight, disposed with the screen.

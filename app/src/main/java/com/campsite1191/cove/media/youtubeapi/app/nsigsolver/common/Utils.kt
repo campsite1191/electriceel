@@ -22,31 +22,32 @@ internal fun loadScript(filename: String, errorMsg: String? = null): String {
     }
 }
 
-internal fun loadScript(filenames: List<String>, errorMsg: String? = null): String {
-    return buildString {
-        for (filename in filenames) {
-            append(loadScript(filename, errorMsg))
-        }
+internal fun loadScript(filenames: List<String>, errorMsg: String? = null): String = buildString {
+    for (filename in filenames) {
+        append(loadScript(filename, errorMsg))
     }
 }
 
 internal fun loadFromCache(fileName: String?): String? {
-    if (fileName == null || fileName.length > 50)
+    if (fileName == null || fileName.length > 50) {
         return null
+    }
 
     return FileHelpers.getFileContents(File(getPersistentDir(), fileName))
 }
 
 internal fun persistToCache(fileName: String, content: String) {
-    if (fileName.length > 50)
+    if (fileName.length > 50) {
         return
+    }
 
     FileHelpers.stringToFile(content, File(getPersistentDir(), fileName))
 }
 
 internal fun removeFromCache(fileName: String) {
-    if (fileName.length > 50)
+    if (fileName.length > 50) {
         return
+    }
 
     File(getPersistentDir(), fileName).delete()
 }

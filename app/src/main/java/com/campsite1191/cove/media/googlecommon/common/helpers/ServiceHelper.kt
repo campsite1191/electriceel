@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.text.SpannableStringBuilder
 import android.text.TextUtils
 import androidx.core.text.BidiFormatter
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppConstants
 import com.campsite1191.cove.util.helpers.Helpers
@@ -22,7 +23,7 @@ object ServiceHelper {
     // Regex to extract hours, minutes, and seconds
     private val sIsoDurationPattern = Regex("PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?")
 
-        fun videoIdToFullUrl(videoId: String?): String? {
+    fun videoIdToFullUrl(videoId: String?): String? {
         if (videoId == null) {
             return null
         }
@@ -30,7 +31,7 @@ object ServiceHelper {
         return String.format("https://www.youtube.com/watch?v=%s", videoId)
     }
 
-        fun channelIdToFullUrl(channelId: String?): String? {
+    fun channelIdToFullUrl(channelId: String?): String? {
         if (channelId == null) {
             return null
         }
@@ -44,7 +45,7 @@ object ServiceHelper {
      * @param lengthText video length
      * @return length in milliseconds
      */
-        fun timeTextToMillis(lengthText: String?): Long {
+    fun timeTextToMillis(lengthText: String?): Long {
         if (lengthText == null || lengthText.contains(",")) {
             return -1
         }
@@ -60,7 +61,7 @@ object ServiceHelper {
         return TimeUnit.HOURS.toMillis(hours.toLong()) + TimeUnit.MINUTES.toMillis(minutes.toLong()) + TimeUnit.SECONDS.toMillis(seconds.toLong())
     }
 
-        fun millisToTimeText(millis: Long): String {
+    fun millisToTimeText(millis: Long): String {
         val hours = TimeUnit.MILLISECONDS.toHours(millis)
         val minutes = TimeUnit.MILLISECONDS.toMinutes(millis) - TimeUnit.HOURS.toMinutes(hours)
         val seconds = TimeUnit.MILLISECONDS.toSeconds(millis) - TimeUnit.MINUTES.toSeconds(minutes) - TimeUnit.HOURS.toSeconds(hours)
@@ -74,14 +75,14 @@ object ServiceHelper {
     /**
      * Additional video info such as user, published etc.
      */
-        fun createInfo(vararg items: Any?): CharSequence? = combineItems(ITEMS_DIVIDER, *items)
+    fun createInfo(vararg items: Any?): CharSequence? = combineItems(ITEMS_DIVIDER, *items)
 
-        fun combineText(vararg items: Any?): CharSequence? = combineItems(null, *items)
+    fun combineText(vararg items: Any?): CharSequence? = combineItems(null, *items)
 
     /**
      * NOTE: ADDS SPECIAL BIDI CHARS. DON'T USE THIS INSIDE JSON
      */
-        fun combineItems(divider: CharSequence?, vararg items: Any?): CharSequence? {
+    fun combineItems(divider: CharSequence?, vararg items: Any?): CharSequence? {
         val result = SpannableStringBuilder()
 
         for (item in items) {
@@ -113,7 +114,7 @@ object ServiceHelper {
      * There was a serious bug when absolute url prepended twice<br/>
      * Also unescapes url for some cases
      */
-        fun tidyUrl(url: String?): String? {
+    fun tidyUrl(url: String?): String? {
         if (url == null) {
             return null
         }
@@ -123,13 +124,13 @@ object ServiceHelper {
         return if (unescaped.startsWith("/")) AppConstants.SCRIPTS_URL_BASE + unescaped else unescaped
     }
 
-        fun unescapeUrl(url: String): String {
+    fun unescapeUrl(url: String): String {
         var result = url.replace("\\/", "/")
         result = result.replace("\\x3d", "=") // Hexadecimal escape sequences
         return result
     }
 
-        fun insertSeparator(str: String, separator: String, groupLen: Int): String {
+    fun insertSeparator(str: String, separator: String, groupLen: Int): String {
         val builder = StringBuilder()
 
         var index = 0
@@ -147,7 +148,7 @@ object ServiceHelper {
         return builder.toString()
     }
 
-        fun atLeastOneEquals(origin: String?, vararg values: String?): Boolean {
+    fun atLeastOneEquals(origin: String?, vararg values: String?): Boolean {
         if (origin == null) {
             return false
         }
@@ -161,7 +162,7 @@ object ServiceHelper {
         return false
     }
 
-        fun checkNonNull(vararg values: Any?): Boolean {
+    fun checkNonNull(vararg values: Any?): Boolean {
         for (value in values) {
             if (value == null) {
                 return false
@@ -171,7 +172,7 @@ object ServiceHelper {
         return true
     }
 
-        fun toMillis(currentTimeSec: String?): Long {
+    fun toMillis(currentTimeSec: String?): Long {
         if (currentTimeSec.isNullOrEmpty()) {
             return 0
         }
@@ -179,9 +180,9 @@ object ServiceHelper {
         return (Helpers.parseFloat(currentTimeSec) * 1_000).toLong()
     }
 
-        fun toJsonArrayString(vararg list: String): String? = toJsonArrayString(list.toList())
+    fun toJsonArrayString(vararg list: String): String? = toJsonArrayString(list.toList())
 
-        fun toJsonArrayString(list: Collection<String>?): String? {
+    fun toJsonArrayString(list: Collection<String>?): String? {
         if (list == null) {
             return null
         }
@@ -207,7 +208,7 @@ object ServiceHelper {
         return result.toString()
     }
 
-        fun getToken(authorization: String?): String? {
+    fun getToken(authorization: String?): String? {
         if (authorization == null) {
             return null
         }
@@ -218,7 +219,7 @@ object ServiceHelper {
         return if (split.size == 2) split[1] else split[0]
     }
 
-        fun extractEmpty(groups: MutableList<MediaGroup>): List<MediaGroup> {
+    fun extractEmpty(groups: MutableList<MediaGroup>): List<MediaGroup> {
         val result = ArrayList<MediaGroup>()
 
         for (group in groups) {
@@ -238,7 +239,7 @@ object ServiceHelper {
         fun onElement(element: T, i: Int)
     }
 
-        fun <T> process(elements: List<T>, callback: OnElementCallback<T>) {
+    fun <T> process(elements: List<T>, callback: OnElementCallback<T>) {
         var i = 0
         while (i < elements.size) {
             callback.onElement(elements[i], i)
@@ -246,9 +247,9 @@ object ServiceHelper {
         }
     }
 
-        fun <T> getFirst(list: List<T>?): T? = if (list != null && list.isNotEmpty()) list[0] else null
+    fun <T> getFirst(list: List<T>?): T? = if (list != null && list.isNotEmpty()) list[0] else null
 
-        fun prettyCount(number: Number): String {
+    fun prettyCount(number: Number): String {
         val suffix = charArrayOf(' ', 'K', 'M', 'B', 'T', 'P', 'E')
         val numValue = number.toLong()
         val value = Math.floor(Math.log10(numValue.toDouble())).toInt()
@@ -261,7 +262,7 @@ object ServiceHelper {
     }
 
     @SuppressLint("DefaultLocale")
-        fun convertIsoDurationToHHMMSS(duration: String?): String? {
+    fun convertIsoDurationToHHMMSS(duration: String?): String? {
         if (duration == null) {
             return null
         }
@@ -290,7 +291,7 @@ object ServiceHelper {
         return null
     }
 
-        fun generateRandomId(length: Int): String {
+    fun generateRandomId(length: Int): String {
         val charPool = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
         val randomId = StringBuilder(length)
         val random = Random.Default
@@ -308,7 +309,7 @@ object ServiceHelper {
      * The url might be percent-encoded.
      * @return the handle with the leading "@" or null
      */
-        fun extractChannelHandle(text: String?): String? {
+    fun extractChannelHandle(text: String?): String? {
         if (text == null) {
             return null
         }
@@ -359,10 +360,10 @@ object ServiceHelper {
     private fun isHandleCharacter(codePoint: Int): Boolean {
         val type = Character.getType(codePoint)
         return Character.isLetterOrDigit(codePoint) || type == Character.NON_SPACING_MARK.toInt() || type == Character.COMBINING_SPACING_MARK.toInt() ||
-                codePoint == '_'.code || codePoint == '-'.code || codePoint == '.'.code || codePoint == '·'.code
+            codePoint == '_'.code || codePoint == '-'.code || codePoint == '.'.code || codePoint == '·'.code
     }
 
-        fun sleep(time: Long) {
+    fun sleep(time: Long) {
         try {
             Thread.sleep(time)
         } catch (e: InterruptedException) {

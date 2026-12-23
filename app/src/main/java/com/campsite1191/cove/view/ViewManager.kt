@@ -7,6 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import androidx.annotation.NonNull
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
@@ -178,8 +180,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
         }
     }
 
-    fun hasParentView(activity: Activity): Boolean =
-        activityStack.size > 1 || getDefaultParent(activity) != null
+    fun hasParentView(activity: Activity): Boolean = activityStack.size > 1 || getDefaultParent(activity) != null
 
     fun startDefaultView() {
         isMoveToBackEnabled = false
@@ -260,7 +261,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
     private val topActivity: Class<out Activity>?
         get() = if (activityStack.isNotEmpty()) activityStack.peek() else null
 
-    fun setRoot(@NonNull rootActivity: Class<out Activity>) {
+    fun setRoot(rootActivity: Class<out Activity>) {
         this.rootActivity = rootActivity
     }
 
@@ -447,8 +448,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
 
     fun isNewViewPending(): Boolean = System.currentTimeMillis() - pendingActivityMs < 1_000
 
-    fun isViewPending(viewClass: Class<*>): Boolean =
-        isNewViewPending() && viewMapping[viewClass] == pendingActivityClass
+    fun isViewPending(viewClass: Class<*>): Boolean = isNewViewPending() && viewMapping[viewClass] == pendingActivityClass
 
     fun refreshCurrentView() {
         val topView = topView
@@ -492,8 +492,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
             }
         }
 
-    fun isPlayerInForeground(): Boolean =
-        Utils.isAppInForegroundFixed(context) && topView == PlaybackView::class.java
+    fun isPlayerInForeground(): Boolean = Utils.isAppInForegroundFixed(context) && topView == PlaybackView::class.java
 
     fun moveAppToForeground() {
         if (!Utils.isAppInForegroundFixed(context)) {
@@ -539,7 +538,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
         private const val EXTRA_THEME_CHANGED = "theme_changed"
         private const val TAG = "ViewManager"
 
-                fun getMotherActivity(view: Any?): MotherActivity? {
+        fun getMotherActivity(view: Any?): MotherActivity? {
             var motherActivity: MotherActivity? = null
 
             if (view is Fragment) {

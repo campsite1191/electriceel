@@ -90,8 +90,19 @@ class SettingsSearchTest {
             entry("Video buffer")
         )
 
-        assertEquals(listOf("Video buffer size", "Video buffer", "Large video buffer", "Buffer for video", "Network",
-            "Video quality", "Vidoe bufer", "Size"), find(entries, "video buffer"))
+        assertEquals(
+            listOf(
+                "Video buffer size",
+                "Video buffer",
+                "Large video buffer",
+                "Buffer for video",
+                "Network",
+                "Video quality",
+                "Vidoe bufer",
+                "Size"
+            ),
+            find(entries, "video buffer")
+        )
     }
 
     /**
@@ -99,8 +110,12 @@ class SettingsSearchTest {
      */
     @Test
     fun order_singleWord() {
-        val entries = listOf(entry("Seek with buttons"), entry("Network", "", "Seekbar"), entry("Speed"),
-            entry("Seeking"))
+        val entries = listOf(
+            entry("Seek with buttons"),
+            entry("Network", "", "Seekbar"),
+            entry("Speed"),
+            entry("Seeking")
+        )
 
         assertEquals(listOf("Seek with buttons", "Seeking", "Network"), find(entries, "seek"))
         // From 5 letters: a typo, after the names that have it
@@ -112,8 +127,11 @@ class SettingsSearchTest {
      */
     @Test
     fun path_onlyHelps() {
-        val entries = listOf(entry("Video buffer", "Player › Video"), entry("Player buttons", "Player › General"),
-            entry("Seek", "Player › General"))
+        val entries = listOf(
+            entry("Video buffer", "Player › Video"),
+            entry("Player buttons", "Player › General"),
+            entry("Seek", "Player › General")
+        )
 
         assertEquals(listOf("Video buffer"), find(entries, "player buffer"))
         assertEquals(listOf("Player buttons"), find(entries, "player"))
@@ -123,8 +141,12 @@ class SettingsSearchTest {
 
     @Test
     fun languages() {
-        val entries = listOf(entry("Vidéo", "Lecteur"), entry("Video", "Player"), entry("隐藏短视频"),
-            entry("ショートを非表示"))
+        val entries = listOf(
+            entry("Vidéo", "Lecteur"),
+            entry("Video", "Player"),
+            entry("隐藏短视频"),
+            entry("ショートを非表示")
+        )
 
         assertEquals(listOf("Vidéo", "Video"), find(entries, "video"))
         assertEquals(listOf("Vidéo", "Video"), find(entries, "VIDÉO"))
@@ -137,8 +159,12 @@ class SettingsSearchTest {
      */
     @Test
     fun sameSettingOnce_atMostMax() {
-        val entries = listOf(entry("Video buffer", "Player"), entry("Video buffer", "Player › Video buffer"),
-            entry("Video speed"), entry("Video quality"))
+        val entries = listOf(
+            entry("Video buffer", "Player"),
+            entry("Video buffer", "Player › Video buffer"),
+            entry("Video speed"),
+            entry("Video quality")
+        )
 
         assertEquals(listOf("Video buffer", "Video speed", "Video quality"), find(entries, "video"))
         assertEquals(listOf("Video buffer", "Video speed"), titles(SettingsSearch.find(entries, "video", 2)))
@@ -153,8 +179,11 @@ class SettingsSearchTest {
         map["видеобуфер"] = listOf("video buffer")
         map["плеер"] = listOf("player")
         val english = SettingsEnglishNames(map)
-        val entries = listOf(entry("Видеобуфер", "Плеер", english), entry("Large buffer", "", english),
-            entry("Буфер", "", english))
+        val entries = listOf(
+            entry("Видеобуфер", "Плеер", english),
+            entry("Large buffer", "", english),
+            entry("Буфер", "", english)
+        )
 
         assertEquals(listOf("Large buffer", "Видеобуфер"), find(entries, "buffer"))
         assertEquals(listOf("Видеобуфер"), find(entries, "player buffer"))
@@ -164,8 +193,7 @@ class SettingsSearchTest {
     }
 
     private companion object {
-        private fun find(entries: List<SettingEntry>, text: String): List<String> =
-            titles(SettingsSearch.find(entries, text, 50))
+        private fun find(entries: List<SettingEntry>, text: String): List<String> = titles(SettingsSearch.find(entries, text, 50))
 
         private fun titles(entries: List<SettingEntry>): List<String> = entries.map { it.title }
 
@@ -174,13 +202,14 @@ class SettingsSearchTest {
         /**
          * @param path its parts separated by " › "
          */
-        private fun entry(title: String, path: String, vararg choices: String): SettingEntry =
-            entry(title, path, null, *choices)
+        private fun entry(title: String, path: String, vararg choices: String): SettingEntry = entry(title, path, null, *choices)
 
         private fun entry(title: String, path: String, english: SettingsEnglishNames?, vararg choices: String): SettingEntry {
             val parts = if (path.isEmpty()) emptyList() else path.split(" › ")
-            return SettingEntry(SettingEntry.KIND_TOGGLE, title, parts, choices.toList(), IntArray(0), true, null, title,
-                null, null, english)
+            return SettingEntry(
+                SettingEntry.KIND_TOGGLE, title, parts, choices.toList(), IntArray(0), true, null, title,
+                null, null, english
+            )
         }
     }
 }

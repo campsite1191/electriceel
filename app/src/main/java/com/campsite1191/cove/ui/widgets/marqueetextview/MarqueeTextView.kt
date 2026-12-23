@@ -12,7 +12,8 @@ class MarqueeTextView constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : TextView(context, attrs, defStyleAttr), View.OnLayoutChangeListener {
+) : TextView(context, attrs, defStyleAttr),
+    View.OnLayoutChangeListener {
     private var defaultMarqueeSpeed = 0f
     private var marqueeSpeedFactor = 2.0f
 
@@ -43,8 +44,15 @@ class MarqueeTextView constructor(
         get() = "mPixelsPerMs"
 
     override fun onLayoutChange(
-        v: View, left: Int, top: Int, right: Int, bottom: Int,
-        oldLeft: Int, oldTop: Int, oldRight: Int, oldBottom: Int
+        v: View,
+        left: Int,
+        top: Int,
+        right: Int,
+        bottom: Int,
+        oldLeft: Int,
+        oldTop: Int,
+        oldRight: Int,
+        oldBottom: Int
     ) {
         updateMarqueeSpeed()
     }
@@ -55,7 +63,5 @@ class MarqueeTextView constructor(
         }
     }
 
-    fun getMarqueeSpeedFactor(): Float {
-        return marqueeSpeedFactor
-    }
+    fun getMarqueeSpeedFactor(): Float = marqueeSpeedFactor
 }

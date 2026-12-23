@@ -2,6 +2,7 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.config.prefs.StreamedData
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
@@ -35,16 +36,14 @@ class StreamedManager @Inject constructor(
     @ApplicationContext context: Context,
     // Lazy: the app preferences reach the media service manager, which needs this manager (through HiddenVideoResolver), and the
     // streamed data reads the app preferences. A direct dependency would cycle back and hang.
-    private val streamedData: Lazy<StreamedData>,
+    private val streamedData: Lazy<StreamedData>
 ) {
     private val mVideosFile: File
     private var mLookup: Lookup
 
     // Video id -> it's a live stream that ended. Access order, so the least recently seen video is dropped first.
     private val mIsStreamedById: MutableMap<String, Boolean> = object : LinkedHashMap<String, Boolean>(16, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>?): Boolean {
-            return size > MAX_VIDEOS
-        }
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>?): Boolean = size > MAX_VIDEOS
     }
 
     // The videos saved on disk are known
@@ -70,9 +69,7 @@ class StreamedManager @Inject constructor(
      * The cards of the section are looked up: History's, while the setting applies there (see VideoGroup.getFilterSectionId).
      * Not kept: the setting is the account's.
      */
-    fun isLookedUp(sectionId: Int): Boolean {
-        return sectionId == MediaGroup.TYPE_HISTORY && streamedData.get().isEnabled(sectionId)
-    }
+    fun isLookedUp(sectionId: Int): Boolean = sectionId == MediaGroup.TYPE_HISTORY && streamedData.get().isEnabled(sectionId)
 
     /**
      * Holds until the videos are known (see HiddenVideoResolver).
@@ -188,18 +185,20 @@ class StreamedManager @Inject constructor(
         }
 
         // Always emitted, on the main thread like the lookups: the cards wait for it
-        Utils.post(Runnable {
-            synchronized(mIsStreamedById) {
-                for (entry in restored.entries) {
-                    // Found this session meanwhile: the same answer
-                    if (!mIsStreamedById.containsKey(entry.key)) {
-                        mIsStreamedById[entry.key] = entry.value
+        Utils.post(
+            Runnable {
+                synchronized(mIsStreamedById) {
+                    for (entry in restored.entries) {
+                        // Found this session meanwhile: the same answer
+                        if (!mIsStreamedById.containsKey(entry.key)) {
+                            mIsStreamedById[entry.key] = entry.value
+                        }
                     }
                 }
-            }
 
-            mRestored.tryEmit(true)
-        })
+                mRestored.tryEmit(true)
+            }
+        )
     }
 
     private fun saveVideos() {
@@ -235,8 +234,6 @@ class StreamedManager @Inject constructor(
         /**
          * A video card the setting reads: the live and upcoming ones are left alone (see VideoGroup), shorts are never streams
          */
-                fun isCandidate(video: Video?): Boolean {
-            return video != null && video.videoId != null && !video.isChapter && !video.isLive && !video.isUpcoming && !video.isShorts
-        }
+        fun isCandidate(video: Video?): Boolean = video != null && video.videoId != null && !video.isChapter && !video.isLive && !video.isUpcoming && !video.isShorts
     }
 }

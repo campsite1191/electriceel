@@ -21,7 +21,10 @@ import android.widget.TextView
 import androidx.annotation.DimenRes
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getColorOrThrow
+import androidx.core.content.res.getDrawableOrThrow
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.ViewCompat
 import androidx.core.widget.TextViewCompat
 import com.campsite1191.cove.R
@@ -38,7 +41,7 @@ open class ModernDialogLook protected constructor(
     context: Context,
     private val accentColor: Int,
     private val backgroundColor: Int,
-    @DimenRes private val widthResId: Int,
+    @DimenRes private val widthResId: Int
 ) : DialogLook {
     private val primary: Int
     private val secondary: Int
@@ -76,11 +79,11 @@ open class ModernDialogLook protected constructor(
                 ColorUtils.compositeColors(surface10, backgroundColor),
                 radius,
                 0,
-                0,
+                0
             )
             val edge = roundedRect(Color.TRANSPARENT, radius, line, border)
             window.setBackgroundDrawable(
-                LayerDrawable(arrayOf<Drawable>(panel, edge)),
+                LayerDrawable(arrayOf<Drawable>(panel, edge))
             )
             window.setLayout(res.getDimensionPixelSize(widthResId), android.view.WindowManager.LayoutParams.WRAP_CONTENT)
             val attrs = window.attributes
@@ -96,12 +99,12 @@ open class ModernDialogLook protected constructor(
         for (which in intArrayOf(
             AlertDialog.BUTTON_NEUTRAL,
             AlertDialog.BUTTON_NEGATIVE,
-            AlertDialog.BUTTON_POSITIVE,
+            AlertDialog.BUTTON_POSITIVE
         )) {
             val button = dialog.getButton(which) ?: continue
             button.background = byFocus(
                 roundedRect(pill, corner, 0, 0),
-                roundedRect(surface10, corner, 0, 0),
+                roundedRect(surface10, corner, 0, 0)
             )
             ViewCompat.setBackgroundTintList(button, null)
             button.setTextColor(byFocus(onPill, primary))
@@ -111,7 +114,7 @@ open class ModernDialogLook protected constructor(
     protected open fun styleField(field: EditText, res: Resources) {
         field.background = byFocus(
             roundedRect(surface10, corner, ring, pill),
-            roundedRect(surface10, corner, line, border),
+            roundedRect(surface10, corner, line, border)
         )
         ViewCompat.setBackgroundTintList(field, null)
         field.setTextColor(primary)
@@ -173,7 +176,7 @@ open class ModernDialogLook protected constructor(
         ViewCompat.setBackgroundTintList(choice, null)
         val text = ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()),
-            intArrayOf(onPill, primary),
+            intArrayOf(onPill, primary)
         )
         choice.setTextColor(text)
         val dp = res.displayMetrics.density
@@ -186,7 +189,7 @@ open class ModernDialogLook protected constructor(
             checkState.addState(intArrayOf(android.R.attr.state_checked), check.mutate())
         }
 
-        checkState.addState(intArrayOf(), ColorDrawable(Color.TRANSPARENT))
+        checkState.addState(intArrayOf(), Color.TRANSPARENT.toDrawable())
         checkState.setBounds(0, 0, checkSize, checkSize)
         TextViewCompat.setCompoundDrawablesRelative(choice, checkState, null, null, null)
         TextViewCompat.setCompoundDrawableTintList(choice, text)
@@ -215,17 +218,17 @@ open class ModernDialogLook protected constructor(
         const val CHECK_SIZE_DP = 14f
         const val CHECK_GAP_DP = 6f
 
-                fun ofScheme(context: Context): ModernDialogLook {
+        fun ofScheme(context: Context): ModernDialogLook {
             val scheme = ColorScheme.schemeThemed(context)
             return ModernDialogLook(
                 context,
                 ColorScheme.accent(scheme),
                 ColorScheme.shelfBackground(scheme),
-                R.dimen.edit_dialog_width,
+                R.dimen.edit_dialog_width
             )
         }
 
-                fun centerWithStartIcon(view: TextView, icon: Int, minPadding: Int) {
+        fun centerWithStartIcon(view: TextView, icon: Int, minPadding: Int) {
             val width = view.width
             if (width == 0) {
                 return
@@ -246,12 +249,10 @@ open class ModernDialogLook protected constructor(
             return states
         }
 
-        private fun byFocus(focused: Int, other: Int): ColorStateList {
-            return ColorStateList(
-                arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()),
-                intArrayOf(focused, other),
-            )
-        }
+        private fun byFocus(focused: Int, other: Int): ColorStateList = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()),
+            intArrayOf(focused, other)
+        )
 
         private fun roundedRect(fill: Int, radius: Float, strokeWidth: Int, strokeColor: Int): GradientDrawable {
             val drawable = GradientDrawable()

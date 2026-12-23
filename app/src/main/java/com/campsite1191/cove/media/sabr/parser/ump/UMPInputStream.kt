@@ -41,7 +41,5 @@ open class UMPInputStream(
         return skipped.toLong()
     }
 
-    override fun available(): Int {
-        return part.size - position
-    }
+    override fun available(): Int = part.size - position
 }

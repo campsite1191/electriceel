@@ -34,7 +34,9 @@ import kotlin.math.abs
 /**
  * https://chatgpt.com/c/6806b729-1ab0-8010-94f0-56f6b71cdbfb
  */
-class EmbedPlayerView : PlayerView, PlaybackView {
+class EmbedPlayerView :
+    PlayerView,
+    PlaybackView {
     private var exoPlayer: ExoPlayer? = null
     private var playerInitializer: PlayerFactory? = null
     private var exoPlayerController: ExoPlayerController? = null
@@ -76,7 +78,7 @@ class EmbedPlayerView : PlayerView, PlaybackView {
     /**
      * The preview fades in when it shows (see onVideoLoaded), not at once
      */
-    fun setFadeIn(durationMs: Long, @Nullable interpolator: TimeInterpolator?) {
+    fun setFadeIn(durationMs: Long, interpolator: TimeInterpolator?) {
         fadeInMs = durationMs
         fadeInInterpolator = interpolator
     }
@@ -187,9 +189,7 @@ class EmbedPlayerView : PlayerView, PlaybackView {
         exoPlayerController!!.openSabr(formatInfo)
     }
 
-    override fun refreshSabr(formatInfo: MediaItemFormatInfo): Boolean {
-        return exoPlayerController != null && exoPlayerController!!.refreshSabr(formatInfo)
-    }
+    override fun refreshSabr(formatInfo: MediaItemFormatInfo): Boolean = exoPlayerController != null && exoPlayerController!!.refreshSabr(formatInfo)
 
     override fun openDash(formatInfo: MediaItemFormatInfo) {
         exoPlayerController!!.openDash(formatInfo)
@@ -229,9 +229,7 @@ class EmbedPlayerView : PlayerView, PlaybackView {
         exoPlayerController!!.setResumePositionMs(positionMs)
     }
 
-    override fun isRewindRefused(positionMs: Long): Boolean {
-        return exoPlayerController != null && exoPlayerController!!.isRewindRefused(positionMs)
-    }
+    override fun isRewindRefused(positionMs: Long): Boolean = exoPlayerController != null && exoPlayerController!!.isRewindRefused(positionMs)
 
     override fun getBufferedPositionMs(): Long = exoPlayerController!!.getBufferedPositionMs()
 
@@ -300,25 +298,19 @@ class EmbedPlayerView : PlayerView, PlaybackView {
 
     override fun isEngineBlocked(): Boolean = false
 
-    override fun containsMedia(): Boolean {
-        return exoPlayerController?.containsMedia() ?: false
-    }
+    override fun containsMedia(): Boolean = exoPlayerController?.containsMedia() ?: false
 
     override fun setSpeed(speed: Float) {
         exoPlayerController?.setSpeed(speed)
     }
 
-    override fun getSpeed(): Float {
-        return exoPlayerController?.getSpeed() ?: 1f
-    }
+    override fun getSpeed(): Float = exoPlayerController?.getSpeed() ?: 1f
 
     override fun setPitch(pitch: Float) {
         exoPlayerController?.setPitch(pitch)
     }
 
-    override fun getPitch(): Float {
-        return exoPlayerController?.getPitch() ?: 1f
-    }
+    override fun getPitch(): Float = exoPlayerController?.getPitch() ?: 1f
 
     override fun setVolume(volume: Float) {
         if (!isMuted && exoPlayerController != null) {
@@ -326,9 +318,7 @@ class EmbedPlayerView : PlayerView, PlaybackView {
         }
     }
 
-    override fun getVolume(): Float {
-        return exoPlayerController?.getVolume() ?: 1f
-    }
+    override fun getVolume(): Float = exoPlayerController?.getVolume() ?: 1f
 
     override fun setMuteRanges(ranges: List<Range>?) {
         exoPlayerController?.setMuteRanges(ranges)
@@ -363,7 +353,7 @@ class EmbedPlayerView : PlayerView, PlaybackView {
         openVideo(Video.from(videoId))
     }
 
-    fun openVideo(@Nullable video: Video?) {
+    fun openVideo(video: Video?) {
         if (video == null) {
             return
         }
@@ -479,7 +469,7 @@ class EmbedPlayerView : PlayerView, PlaybackView {
     }
 
     companion object {
-                fun canOpen(context: Context): Boolean {
+        fun canOpen(context: Context): Boolean {
             val presenter = PlaybackEntryPoint.from(context)
             val view = presenter.view
             // Fix Android TV 12 playing on Home (top view check)

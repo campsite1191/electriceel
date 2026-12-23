@@ -2,6 +2,7 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.config.prefs.WatchLaterData
 import com.campsite1191.cove.di.MediaServiceEntryPoint
@@ -48,7 +49,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 @Singleton
 class WatchLaterManager @Inject constructor(
     @ApplicationContext private val mContext: Context,
-    private val watchLaterData: WatchLaterData,
+    private val watchLaterData: WatchLaterData
 ) {
     private val mIdsFile: File
     private var mLoader: Loader
@@ -114,13 +115,9 @@ class WatchLaterManager @Inject constructor(
     /**
      * Watch later videos are looked for in the section (MediaGroup.TYPE_*)
      */
-    fun isEnabled(sectionId: Int): Boolean {
-        return watchLaterData.isEnabled(sectionId)
-    }
+    fun isEnabled(sectionId: Int): Boolean = watchLaterData.isEnabled(sectionId)
 
-    fun isHidden(sectionId: Int): Boolean {
-        return watchLaterData.isHidingEnabled(sectionId)
-    }
+    fun isHidden(sectionId: Int): Boolean = watchLaterData.isHidingEnabled(sectionId)
 
     /**
      * The video is in the signed-in account's Watch later, as far as it's known
@@ -129,15 +126,13 @@ class WatchLaterManager @Inject constructor(
         val snapshot = mSnapshot
 
         return videoId != null && snapshot != null && snapshot.videoIds.contains(videoId) &&
-                snapshot.account == mAccountSource.getAccount()
+            snapshot.account == mAccountSource.getAccount()
     }
 
     /**
      * For the menus: like [contains], but only while the setting marks or hides them, since the list is kept fresh only then
      */
-    fun isInWatchLater(videoId: String?): Boolean {
-        return isListKnown() && contains(videoId)
-    }
+    fun isInWatchLater(videoId: String?): Boolean = isListKnown() && contains(videoId)
 
     /**
      * For the menus: the signed-in account's list is known and kept fresh (see [isInWatchLater]), so a video it doesn't
@@ -147,7 +142,7 @@ class WatchLaterManager @Inject constructor(
         val snapshot = mSnapshot
 
         return watchLaterData.getMode() != SectionFilterData.MODE_SHOW && snapshot != null &&
-                snapshot.account == mAccountSource.getAccount()
+            snapshot.account == mAccountSource.getAccount()
     }
 
     /**
@@ -155,9 +150,7 @@ class WatchLaterManager @Inject constructor(
      * A known list is used as it is and read again in the background once it's old.
      * Completes once the list is known or can't be read.
      */
-    fun resolve(): Flow<Boolean> {
-        return mRestored.take(1).flatMapConcat { resolveNow() }
-    }
+    fun resolve(): Flow<Boolean> = mRestored.take(1).flatMapConcat { resolveNow() }
 
     private fun resolveNow(): Flow<Boolean> {
         val account = mAccountSource.getAccount()
@@ -206,45 +199,41 @@ class WatchLaterManager @Inject constructor(
         }
     }
 
-    private fun isRetryPending(account: String, now: Long): Boolean {
-        return account == mFailedAccount && now - mFailedTimeMs < RETRY_PERIOD_MS
-    }
+    private fun isRetryPending(account: String, now: Long): Boolean = account == mFailedAccount && now - mFailedTimeMs < RETRY_PERIOD_MS
 
     /**
      * One load per account at a time, shared by the groups that need it. It ends even when nobody waits for it anymore (cache).
      */
-    private fun load(account: String): Flow<Boolean> {
-        return mRunningLoads.computeIfAbsent(account) { _ ->
-            mPendingEdits.clear()
-            mStaleLoads.remove(account)
-            mLoadStartTimes[account] = System.currentTimeMillis()
+    private fun load(account: String): Flow<Boolean> = mRunningLoads.computeIfAbsent(account) { _ ->
+        mPendingEdits.clear()
+        mStaleLoads.remove(account)
+        mLoadStartTimes[account] = System.currentTimeMillis()
 
-            mLoader.getVideoIds()
-                .map { videoIds ->
-                    // Read again once it ends (see doFinally)
-                    if (!mStaleLoads.contains(account)) {
-                        apply(account, videoIds)
-                    }
+        mLoader.getVideoIds()
+            .map { videoIds ->
+                // Read again once it ends (see doFinally)
+                if (!mStaleLoads.contains(account)) {
+                    apply(account, videoIds)
+                }
 
-                    true
-                }
-                .catch { error ->
-                    Log.e(TAG, String.format("Can't read Watch later: %s", error.message))
-                    mFailedAccount = account
-                    mFailedTimeMs = System.currentTimeMillis()
-                    emit(true)
-                }
-                .onCompletion {
-                    mRunningLoads.remove(account)
-                    mLoadStartTimes.remove(account)
+                true
+            }
+            .catch { error ->
+                Log.e(TAG, String.format("Can't read Watch later: %s", error.message))
+                mFailedAccount = account
+                mFailedTimeMs = System.currentTimeMillis()
+                emit(true)
+            }
+            .onCompletion {
+                mRunningLoads.remove(account)
+                mLoadStartTimes.remove(account)
 
-                    // Not for an account left meanwhile: the list read would be the one picked now's (see apply)
-                    if (mStaleLoads.contains(account) && account == mAccountSource.getAccount()) {
-                        Coroutines.execute(load(account))
-                    }
+                // Not for an account left meanwhile: the list read would be the one picked now's (see apply)
+                if (mStaleLoads.contains(account) && account == mAccountSource.getAccount()) {
+                    Coroutines.execute(load(account))
                 }
-                .cacheIn(mScope)
-        }
+            }
+            .cacheIn(mScope)
     }
 
     /**
@@ -304,7 +293,8 @@ class WatchLaterManager @Inject constructor(
         val snapshot = mSnapshot
 
         if (snapshot == null || snapshot.account != mAccountSource.getAccount() ||
-            snapshot.videoIds.contains(videoId) == isAdded) {
+            snapshot.videoIds.contains(videoId) == isAdded
+        ) {
             return
         }
 
@@ -353,14 +343,16 @@ class WatchLaterManager @Inject constructor(
         }
 
         // Changed on the main thread only. Always emitted: the cards wait for it.
-        Utils.post(Runnable {
-            // A list read from the network meanwhile is newer
-            if (mSnapshot == null && result != null) {
-                mSnapshot = result
-            }
+        Utils.post(
+            Runnable {
+                // A list read from the network meanwhile is newer
+                if (mSnapshot == null && result != null) {
+                    mSnapshot = result
+                }
 
-            mRestored.tryEmit(true)
-        })
+                mRestored.tryEmit(true)
+            }
+        )
     }
 
     /**
@@ -454,18 +446,18 @@ class WatchLaterManager @Inject constructor(
         /**
          * The cards show the Watch later playlist itself, where every video is in it (e.g. its row in Playlists or in Home)
          */
-                fun isWatchLaterPlaylist(group: VideoGroup?, video: Video): Boolean {
+        fun isWatchLaterPlaylist(group: VideoGroup?, video: Video): Boolean {
             val mediaGroup = group?.getMediaGroup()
 
             // A playlist is opened as the channel "VL" + its id. Its cards play in it.
             return (mediaGroup != null && WATCH_LATER_CHANNEL_ID == mediaGroup.channelId) ||
-                    WATCH_LATER_PLAYLIST_ID == video.playlistId
+                WATCH_LATER_PLAYLIST_ID == video.playlistId
         }
 
         /**
          * The key the list is kept by: the email or, when there's none, the name
          */
-                fun getAccountKey(account: Account?): String? {
+        fun getAccountKey(account: Account?): String? {
             if (account == null) {
                 return null
             }

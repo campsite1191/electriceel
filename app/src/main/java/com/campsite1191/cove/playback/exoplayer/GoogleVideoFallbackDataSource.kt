@@ -3,6 +3,7 @@ package com.campsite1191.cove.playback.exoplayer
 import android.net.Uri
 import android.util.Log
 import androidx.annotation.VisibleForTesting
+import androidx.core.net.toUri
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.HttpDataSource.HttpDataSourceException
@@ -44,13 +45,11 @@ class GoogleVideoFallbackDataSource private constructor(private val upstream: Da
         }
     }
 
-    override fun read(buffer: ByteArray, offset: Int, readLength: Int): Int {
-        return try {
-            upstream.read(buffer, offset, readLength)
-        } catch (e: IOException) {
-            onError(e, false)
-            throw e
-        }
+    override fun read(buffer: ByteArray, offset: Int, readLength: Int): Int = try {
+        upstream.read(buffer, offset, readLength)
+    } catch (e: IOException) {
+        onError(e, false)
+        throw e
     }
 
     override fun getUri(): Uri? = upstream.getUri()
@@ -85,7 +84,8 @@ class GoogleVideoFallbackDataSource private constructor(private val upstream: Da
                 TAG,
                 String.format(
                     "Media host %s didn't answer, the next request goes to %s",
-                    Uri.parse(requestedUrl).host, Uri.parse(nextUrl).host
+                    requestedUrl.toUri().host,
+                    nextUrl.toUri().host
                 )
             )
         }
@@ -94,8 +94,7 @@ class GoogleVideoFallbackDataSource private constructor(private val upstream: Da
     companion object {
         private const val TAG = "GoogleVideoFallbackDataSource"
 
-                fun wrap(factory: DataSource.Factory): DataSource.Factory =
-            DataSource.Factory { GoogleVideoFallbackDataSource(factory.createDataSource()) }
+        fun wrap(factory: DataSource.Factory): DataSource.Factory = DataSource.Factory { GoogleVideoFallbackDataSource(factory.createDataSource()) }
 
         /**
          * No answer from the host: no connection (refused, no route, unknown host, timed out), or none in the read timeout. Or its own
@@ -103,7 +102,7 @@ class GoogleVideoFallbackDataSource private constructor(private val upstream: Da
          * same URL), nor a load cancelled (the loader interrupts its thread).
          */
         @VisibleForTesting
-                fun isHostFailure(error: IOException, isOpen: Boolean): Boolean {
+        fun isHostFailure(error: IOException, isOpen: Boolean): Boolean {
             if (isServerError(error)) {
                 return true
             }

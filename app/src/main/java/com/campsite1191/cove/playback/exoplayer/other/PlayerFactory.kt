@@ -146,17 +146,20 @@ class PlayerFactory(context: Context) {
                 // maxBufferMs = 36_000_000; // technical infinity, recommended here a very high number, the max will be based on setTargetBufferBytes() value
                 applyByteLimit(baseBuilder)
             }
+
             PlayerConstants.BUFFER_HIGH -> {
                 minBufferMs = 50_000
                 maxBufferMs = 50_000
                 applyByteLimit(baseBuilder)
             }
+
             PlayerConstants.BUFFER_MEDIUM -> {
                 // minBufferMs = 30_000;
                 // maxBufferMs = 30_000;
                 // As HIGHEST: the time alone would let a 4K60 video hold more than the heap has room for
                 applyByteLimit(baseBuilder)
             }
+
             PlayerConstants.BUFFER_LOW -> {
                 minBufferMs = 5_000 // LIVE fix
                 maxBufferMs = 5_000 // LIVE fix

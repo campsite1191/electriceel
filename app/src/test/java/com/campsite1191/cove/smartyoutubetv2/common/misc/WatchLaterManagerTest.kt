@@ -443,8 +443,7 @@ class WatchLaterManagerTest {
         mManager.onPlaylistEdited(playlistId, createVideo(videoId), isAdded)
     }
 
-    private fun createGroup(type: Int): VideoGroup =
-        VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0))
+    private fun createGroup(type: Int): VideoGroup = VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0))
 
     private fun createVideo(videoId: String, author: String = "Channel"): Video {
         val video = Video()
@@ -455,8 +454,7 @@ class WatchLaterManagerTest {
         return video
     }
 
-    private fun getExclusions(): FilterExclusionData =
-        FilterExclusionDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private fun getExclusions(): FilterExclusionData = FilterExclusionDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
     /**
      * Every section has the mode, but Gaming: left out of the setting (Show)

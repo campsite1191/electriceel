@@ -15,7 +15,7 @@ import javax.inject.Singleton
 @Singleton
 class SettingsSearchHistory @Inject constructor(
     @ApplicationContext context: Context,
-    private val mAppPrefs: AppPrefs,
+    private val mAppPrefs: AppPrefs
 ) {
 
     /**

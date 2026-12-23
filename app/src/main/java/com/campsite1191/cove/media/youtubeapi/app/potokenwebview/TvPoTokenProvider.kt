@@ -205,8 +205,8 @@ internal object TvPoTokenProvider {
     fun isPotExpiring(): Boolean {
         val nowMs = System.currentTimeMillis()
 
-        return !isPotExpired() && nowMs >= refreshAtMs(issuedMs, expirationMs)
-                && (refreshFailedMs < 0 || nowMs - refreshFailedMs >= REFRESH_RETRY_MS)
+        return !isPotExpired() && nowMs >= refreshAtMs(issuedMs, expirationMs) &&
+            (refreshFailedMs < 0 || nowMs - refreshFailedMs >= REFRESH_RETRY_MS)
     }
 
     /**
@@ -659,8 +659,15 @@ internal object TvPoTokenProvider {
 
         // One BotGuard didn't trust isn't kept: the next run makes its own (see mintTrusted)
         if (isTrusted(made.result.playerRequestPoToken)) {
-            KeptTokens.storeTvPoToken(KeptTokens.TvPoToken(made.result.playerRequestPoToken, made.result.visitorData, made.livingRoomId,
-                expirationMs, TvPoTokenWebView4.USER_AGENT))
+            KeptTokens.storeTvPoToken(
+                KeptTokens.TvPoToken(
+                    made.result.playerRequestPoToken,
+                    made.result.visitorData,
+                    made.livingRoomId,
+                    expirationMs,
+                    TvPoTokenWebView4.USER_AGENT
+                )
+            )
         }
 
         return made.result

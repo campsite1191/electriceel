@@ -53,8 +53,10 @@ internal class TooltipPopup(private val context: Context) {
         layoutParams.height = WindowManager.LayoutParams.WRAP_CONTENT
         layoutParams.format = PixelFormat.TRANSLUCENT
         layoutParams.windowAnimations = androidx.appcompat.R.style.Animation_AppCompat_Tooltip
-        layoutParams.flags = (WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-                or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+        layoutParams.flags = (
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+            )
     }
 
     fun show(anchorView: View, anchorX: Int, anchorY: Int, fromTouch: Boolean, tooltipText: CharSequence?) {
@@ -83,7 +85,10 @@ internal class TooltipPopup(private val context: Context) {
         get() = contentView.parent != null
 
     private fun computePosition(
-        anchorView: View, anchorX: Int, anchorY: Int, fromTouch: Boolean,
+        anchorView: View,
+        anchorX: Int,
+        anchorY: Int,
+        fromTouch: Boolean,
         outParams: WindowManager.LayoutParams
     ) {
         outParams.token = anchorView.applicationWindowToken
@@ -118,8 +123,11 @@ internal class TooltipPopup(private val context: Context) {
         outParams.gravity = Gravity.CENTER_HORIZONTAL or Gravity.TOP
 
         val tooltipOffset = context.resources.getDimensionPixelOffset(
-            if (fromTouch) androidx.appcompat.R.dimen.tooltip_y_offset_touch
-            else androidx.appcompat.R.dimen.tooltip_y_offset_non_touch
+            if (fromTouch) {
+                androidx.appcompat.R.dimen.tooltip_y_offset_touch
+            } else {
+                androidx.appcompat.R.dimen.tooltip_y_offset_non_touch
+            }
         )
 
         val appView = getAppRootView(anchorView)
@@ -178,8 +186,8 @@ internal class TooltipPopup(private val context: Context) {
         private fun getAppRootView(anchorView: View): View? {
             val rootView = anchorView.rootView
             val lp: ViewGroup.LayoutParams = rootView.layoutParams
-            if (lp is WindowManager.LayoutParams
-                && lp.type == WindowManager.LayoutParams.TYPE_APPLICATION
+            if (lp is WindowManager.LayoutParams &&
+                lp.type == WindowManager.LayoutParams.TYPE_APPLICATION
             ) {
                 // This covers regular app windows and Dialog windows.
                 return rootView

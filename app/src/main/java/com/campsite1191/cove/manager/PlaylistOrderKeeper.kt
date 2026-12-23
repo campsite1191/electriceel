@@ -31,7 +31,7 @@ import kotlinx.coroutines.flow.onCompletion
 class PlaylistOrderKeeper @Inject constructor(
     @ApplicationContext private val mContext: Context,
     // Lazy: AppPrefs asks for MediaServiceManager while being built, and GeneralData reads AppPrefs
-    private val mGeneralData: Lazy<GeneralData>,
+    private val mGeneralData: Lazy<GeneralData>
 ) {
     fun interface Sender {
         fun send(playlistId: String, playlistOrder: Int): Flow<Unit>
@@ -57,22 +57,20 @@ class PlaylistOrderKeeper @Inject constructor(
      * @param playlistId the playlist the load reads (e.g. Video.findPlaylistId), or null when it's none
      * @return the load, after the saved order of the playlist is sent again when it's due. The load runs also when that fails.
      */
-    fun <T> beforeLoad(playlistId: String?, load: Flow<T>): Flow<T> {
-        return flow<T> {
-            val send = sendIfDue(playlistId)
+    fun <T> beforeLoad(playlistId: String?, load: Flow<T>): Flow<T> = flow<T> {
+        val send = sendIfDue(playlistId)
 
-            if (send != null) {
-                try {
-                    send.collect { }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Throwable) {
-                    // The load runs also when that fails
-                }
+        if (send != null) {
+            try {
+                send.collect { }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                // The load runs also when that fails
             }
-
-            emitAll(load)
         }
+
+        emitAll(load)
     }
 
     /**
@@ -140,8 +138,6 @@ class PlaylistOrderKeeper @Inject constructor(
         private val TAG = PlaylistOrderKeeper::class.java.simpleName
         const val RESEND_PERIOD_MS = 10 * 60 * 1_000L
 
-        private fun getKey(account: String, playlistId: String): String {
-            return account + "\n" + playlistId
-        }
+        private fun getKey(account: String, playlistId: String): String = account + "\n" + playlistId
     }
 }

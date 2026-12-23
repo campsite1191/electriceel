@@ -140,7 +140,8 @@ class CrawlCutDataSourceTest {
     @Test
     fun aFormatWithNoAverageIsntCut() {
         CurrentLoad.setCurrentLoad(
-            chunk(Format.Builder().setId("noAverage").setSampleMimeType(MimeTypes.VIDEO_VP9).build()), Thread.currentThread()
+            chunk(Format.Builder().setId("noAverage").setSampleMimeType(MimeTypes.VIDEO_VP9).build()),
+            Thread.currentThread()
         )
         loadFast(3)
 
@@ -297,15 +298,14 @@ class CrawlCutDataSourceTest {
         return null
     }
 
-    private fun chunk(format: Format): Chunk =
-        object : Chunk(FakeUpstream(), DataSpec(URI), C.DATA_TYPE_MEDIA, format, 0, null, 0L, 1_000_000L, null) {
-            override fun cancelLoad() {
-            }
-
-            override fun load() {
-                fail("not loaded")
-            }
+    private fun chunk(format: Format): Chunk = object : Chunk(FakeUpstream(), DataSpec(URI), C.DATA_TYPE_MEDIA, format, 0, null, 0L, 1_000_000L, null) {
+        override fun cancelLoad() {
         }
+
+        override fun load() {
+            fail("not loaded")
+        }
+    }
 
     /**
      * The stream's sessions, as the test sets them, and the renewals asked for, by the session the request was made with
@@ -330,7 +330,9 @@ class CrawlCutDataSourceTest {
     /**
      * Gives each read its bytes after its time on the test's clock
      */
-    private inner class FakeUpstream : DataSource, SabrNextHost.Receiver {
+    private inner class FakeUpstream :
+        DataSource,
+        SabrNextHost.Receiver {
         var bytesPerRead = 0
         var msPerRead = 0L
         var readsLeft = 0

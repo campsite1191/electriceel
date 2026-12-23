@@ -117,8 +117,9 @@ internal open class SearchServiceTestBase {
         Assert.assertNotNull("Search result item not null", lockupItem)
         Assert.assertNotNull("Search result item contains video/channel id", lockupItem?.getVideoId() ?: lockupItem?.getChannelId())
         Assert.assertNotNull("Search result item contains title", lockupItem?.getTitle())
-        if (lockupItem?.getVideoId() != null)
+        if (lockupItem?.getVideoId() != null) {
             Assert.assertNotNull("Search result item contains view count", lockupItem.getBadgeText())
+        }
         Assert.assertNotNull("Search result item contains date", lockupItem?.getSubTitle())
     }
 }

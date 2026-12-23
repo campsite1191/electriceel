@@ -64,7 +64,8 @@ class GoogleVideoFallbackDataSourceTest {
         upstream.failRead(
             GIVEN_HOST,
             HttpDataSourceException(
-                CrawlCutException("crawled at 240 kbps ($GIVEN_HOST)"), EMPTY_SPEC,
+                CrawlCutException("crawled at 240 kbps ($GIVEN_HOST)"),
+                EMPTY_SPEC,
                 HttpDataSourceException.TYPE_READ
             )
         )
@@ -86,7 +87,8 @@ class GoogleVideoFallbackDataSourceTest {
     @Test
     fun readTimeoutLeavesTheHost() {
         upstream.failRead(
-            GIVEN_HOST, HttpDataSourceException(SocketTimeoutException(), EMPTY_SPEC, HttpDataSourceException.TYPE_READ)
+            GIVEN_HOST,
+            HttpDataSourceException(SocketTimeoutException(), EMPTY_SPEC, HttpDataSourceException.TYPE_READ)
         )
         open(GIVEN)
 
@@ -106,7 +108,8 @@ class GoogleVideoFallbackDataSourceTest {
     @Test
     fun otherReadFailuresAndHttpErrorsKeepTheHost() {
         upstream.failRead(
-            GIVEN_HOST, HttpDataSourceException(IOException("reset"), EMPTY_SPEC, HttpDataSourceException.TYPE_READ)
+            GIVEN_HOST,
+            HttpDataSourceException(IOException("reset"), EMPTY_SPEC, HttpDataSourceException.TYPE_READ)
         )
         open(GIVEN)
 
@@ -216,8 +219,7 @@ class GoogleVideoFallbackDataSourceTest {
         assertEquals("1", upstream.lastSpec!!.httpRequestHeaders["X-Test"])
     }
 
-    private fun connectFailure(cause: IOException): HttpDataSourceException =
-        HttpDataSourceException("Unable to connect", cause, EMPTY_SPEC, HttpDataSourceException.TYPE_OPEN)
+    private fun connectFailure(cause: IOException): HttpDataSourceException = HttpDataSourceException("Unable to connect", cause, EMPTY_SPEC, HttpDataSourceException.TYPE_OPEN)
 
     private fun hosts(vararg hosts: String): List<String> = hosts.toList()
 

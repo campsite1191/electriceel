@@ -120,7 +120,11 @@ class AppPrefsSharedProfilesTest {
         private val THIRD: Account = TestAccounts.withProfile("Nathan Grennan", "third@example.com", THIRD_PROFILE, null)
         private val ACCOUNTS: List<Account> = listOf(FIRST, SECOND, THIRD)
         private val KEYS = arrayOf(
-            GeneralData.GENERAL_DATA, "sidebar_data", "state_updater_data", "home_screen_playlists_data", "home_screen_channels_data"
+            GeneralData.GENERAL_DATA,
+            "sidebar_data",
+            "state_updater_data",
+            "home_screen_playlists_data",
+            "home_screen_channels_data"
         ) // see AppPrefs
 
         private fun clearSaved() {
@@ -134,8 +138,6 @@ class AppPrefsSharedProfilesTest {
             }
         }
 
-        private fun getPrefs(): AppPrefs {
-            return AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
-        }
+        private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
     }
 }

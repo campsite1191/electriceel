@@ -19,10 +19,10 @@ interface SponsorBlockDataEntryPoint {
     fun sponsorBlockData(): SponsorBlockData
 
     companion object {
-                fun from(context: Context?): SponsorBlockData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, SponsorBlockDataEntryPoint::class.java
-            )
-                .sponsorBlockData()
+        fun from(context: Context?): SponsorBlockData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            SponsorBlockDataEntryPoint::class.java
+        )
+            .sponsorBlockData()
     }
 }

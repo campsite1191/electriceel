@@ -39,21 +39,13 @@ open class AppInfo {
     @RegExp("\"LIVING_ROOM_PO_TOKEN_ID\":\"(.*?)\"")
     private var mLivingRoomPoTokenId: String? = null
 
-    open fun getLivingRoomPoTokenId(): String? {
-        return mLivingRoomPoTokenId?.replace("\\u003d", "=")
-    }
+    open fun getLivingRoomPoTokenId(): String? = mLivingRoomPoTokenId?.replace("\\u003d", "=")
 
-    open fun getPlayerUrl(): String? {
-        return ServiceHelper.tidyUrl(mPlayerUrl)
-    }
+    open fun getPlayerUrl(): String? = ServiceHelper.tidyUrl(mPlayerUrl)
 
-    open fun getClientUrl(): String? {
-        return ServiceHelper.tidyUrl(mClientUrl)
-    }
+    open fun getClientUrl(): String? = ServiceHelper.tidyUrl(mClientUrl)
 
-    open fun getVisitorData(): String? {
-        return mVisitorData
-    }
+    open fun getVisitorData(): String? = mVisitorData
 
     override fun equals(obj: Any?): Boolean {
         if (obj is AppInfo) {

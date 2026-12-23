@@ -123,7 +123,7 @@ object AdaptiveReadTimeout {
     /**
      * Requests get the long limit now
      */
-        @Synchronized
+    @Synchronized
     fun isStretched(): Boolean = slowAtMs >= 0 && clock.now() - slowAtMs <= KEEP_MS
 
     /**
@@ -153,14 +153,14 @@ object AdaptiveReadTimeout {
     /**
      * An OkHttp call began on this thread, or began a connect: its request isn't sent yet (see Connections' listener)
      */
-        fun onCallConnecting() {
+    fun onCallConnecting() {
         isSent.set(false)
     }
 
     /**
      * The OkHttp call's request was sent on its connection: what's waited for from now is its answer (see Connections' listener)
      */
-        fun onRequestSent() {
+    fun onRequestSent() {
         isSent.set(true)
     }
 
@@ -172,7 +172,7 @@ object AdaptiveReadTimeout {
      *
      * @param isSent the listener's (see #isSent), null for an engine that tells nothing
      */
-        @VisibleForTesting
+    @VisibleForTesting
     fun isConnectionNotMade(e: IOException, isSent: Boolean?): Boolean {
         if (isSent != null) {
             return !isSent
@@ -186,7 +186,7 @@ object AdaptiveReadTimeout {
      * socket's connect), TIMEOUT_TLS (a read timeout thrown in the TLS handshake). Null for another timeout (its answer's, its body's),
      * and for an error that isn't one.
      */
-        fun getTimeoutPhase(e: IOException): String? {
+    fun getTimeoutPhase(e: IOException): String? {
         var cause: Throwable? = e
         while (cause != null) {
             if (cause is SocketTimeoutException) {
@@ -224,7 +224,7 @@ object AdaptiveReadTimeout {
      * slow path's, and the requests after it get the long limit. Z6EFKABX 17:05:09: connects of 2.8-4.2 s at a start, then three answers
      * cut at 4.0 s, each opened before the first of them timed out, which alone gave the long limit.
      */
-        @Synchronized
+    @Synchronized
     fun onConnected(connectMs: Long) {
         if (connectMs >= SLOW_CONNECT_MS) {
             slowAtMs = clock.now()
@@ -236,14 +236,14 @@ object AdaptiveReadTimeout {
      * A connection took SLOW_CONNECT_MS or more in the last KEEP_MS: a new one costs more than reading a segment (see
      * SabrExtractorInput#setInitReadPolicy)
      */
-        @Synchronized
+    @Synchronized
     fun isConnectSlow(): Boolean = slowConnectAtMs >= 0 && clock.now() - slowConnectAtMs <= KEEP_MS
 
     /**
      * How long a SABR init request's first try is waited for before it's sent again (see SabrInitRetryDataSource): the shortest given,
      * or twice the median of the last answers' times when that's longer, MAX_INIT_RETRY_MS at most
      */
-        @Synchronized
+    @Synchronized
     fun getInitRetryMs(shortestMs: Long): Long {
         if (openMs.isEmpty()) {
             return shortestMs
@@ -257,7 +257,7 @@ object AdaptiveReadTimeout {
     }
 
     @VisibleForTesting
-        @Synchronized
+    @Synchronized
     fun reset() {
         openMs.clear()
         slowAtMs = -1
@@ -270,8 +270,7 @@ object AdaptiveReadTimeout {
      * @param shortSource of the short limit
      * @param longSource of STRETCHED_MS
      */
-        fun wrap(shortSource: DataSource.Factory, longSource: DataSource.Factory, shortLimitMs: Int): DataSource.Factory =
-        DataSource.Factory { Source(shortSource.createDataSource(), longSource.createDataSource(), shortLimitMs) }
+    fun wrap(shortSource: DataSource.Factory, longSource: DataSource.Factory, shortLimitMs: Int): DataSource.Factory = DataSource.Factory { Source(shortSource.createDataSource(), longSource.createDataSource(), shortLimitMs) }
 
     private class Source(
         private val shortSource: DataSource,
@@ -320,8 +319,7 @@ object AdaptiveReadTimeout {
 
         override fun getUri(): Uri? = opened?.getUri()
 
-        override fun getResponseHeaders(): Map<String, List<String>> =
-            opened?.getResponseHeaders() ?: emptyMap()
+        override fun getResponseHeaders(): Map<String, List<String>> = opened?.getResponseHeaders() ?: emptyMap()
 
         override fun close() {
             val source = opened

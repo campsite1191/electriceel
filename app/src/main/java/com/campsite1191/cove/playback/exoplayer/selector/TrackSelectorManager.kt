@@ -5,6 +5,7 @@ import android.os.Build
 import android.text.TextUtils
 import android.util.Log
 import android.util.Pair
+import androidx.core.view.isNotEmpty
 import androidx.media3.common.Format
 import androidx.media3.common.TrackGroup
 import androidx.media3.exoplayer.source.TrackGroupArray
@@ -221,8 +222,8 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
             for (trackIndex in trackGroup.indices) {
                 val mediaTrack = trackGroup[trackIndex] ?: continue
 
-                mediaTrack.isSelected = groupIndex == trackGroupIndex
-                        && Helpers.equalsAny(trackIndex, *trackIndexes) && !renderer.isDisabled
+                mediaTrack.isSelected = groupIndex == trackGroupIndex &&
+                    Helpers.equalsAny(trackIndex, *trackIndexes) && !renderer.isDisabled
 
                 if (mediaTrack.isSelected) {
                     renderer.selectedTrack = mediaTrack
@@ -307,8 +308,8 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
             return true
         }
 
-        return groups != null && track.groupIndex >= 0 && track.groupIndex < groups.length && track.trackIndex >= 0
-                && track.trackIndex < groups.get(track.groupIndex).length
+        return groups != null && track.groupIndex >= 0 && track.groupIndex < groups.length && track.trackIndex >= 0 &&
+            track.trackIndex < groups.get(track.groupIndex).length
     }
 
     private fun createRendererSelection(rendererIndex: Int, groups: TrackGroupArray, params: Parameters): Pair<Definition, MediaTrack>? {
@@ -369,14 +370,11 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
         return definition
     }
 
-    override fun onSelectVideoTrack(groups: TrackGroupArray, params: Parameters): Pair<Definition, MediaTrack>? =
-        createRendererSelection(RENDERER_INDEX_VIDEO, groups, params)
+    override fun onSelectVideoTrack(groups: TrackGroupArray, params: Parameters): Pair<Definition, MediaTrack>? = createRendererSelection(RENDERER_INDEX_VIDEO, groups, params)
 
-    override fun onSelectAudioTrack(groups: TrackGroupArray, params: Parameters): Pair<Definition, MediaTrack>? =
-        createRendererSelection(RENDERER_INDEX_AUDIO, groups, params)
+    override fun onSelectAudioTrack(groups: TrackGroupArray, params: Parameters): Pair<Definition, MediaTrack>? = createRendererSelection(RENDERER_INDEX_AUDIO, groups, params)
 
-    override fun onSelectSubtitleTrack(groups: TrackGroupArray, params: Parameters): Pair<Definition, MediaTrack>? =
-        createRendererSelection(RENDERER_INDEX_SUBTITLE, groups, params)
+    override fun onSelectSubtitleTrack(groups: TrackGroupArray, params: Parameters): Pair<Definition, MediaTrack>? = createRendererSelection(RENDERER_INDEX_SUBTITLE, groups, params)
 
     override fun updateVideoTrackSelection(groups: TrackGroupArray, params: Parameters, definition: Definition) {
         updateRendererSelection(RENDERER_INDEX_VIDEO, groups, params, definition)
@@ -451,9 +449,11 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
                 it.selectedTrack = null
             }
             mTrackSelector?.let {
-                it.setParameters(it.buildUponParameters()
-                    .setRendererDisabled(rendererIndex, true)
-                    .clearSelectionOverrides(rendererIndex))
+                it.setParameters(
+                    it.buildUponParameters()
+                        .setRendererDisabled(rendererIndex, true)
+                        .clearSelectionOverrides(rendererIndex)
+                )
             }
             mSelectedTracks[rendererIndex] = track
             return
@@ -502,11 +502,13 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
                 } else if (track.rendererIndex == RENDERER_INDEX_AUDIO && mAudioMode == SELECTION_MODE_POLICY) {
                     selectAudioByPolicy()
                 } else {
-                    selectTrack(when (track.rendererIndex) {
-                        RENDERER_INDEX_VIDEO -> getVideoOrigin()
-                        RENDERER_INDEX_AUDIO -> getAudioOrigin()
-                        else -> track
-                    })
+                    selectTrack(
+                        when (track.rendererIndex) {
+                            RENDERER_INDEX_VIDEO -> getVideoOrigin()
+                            RENDERER_INDEX_AUDIO -> getAudioOrigin()
+                            else -> track
+                        }
+                    )
                 }
             }
         }
@@ -544,8 +546,9 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
      * what it means: the policy ranking, or nothing when the video is off).
      */
     private fun getVideoOrigin(): MediaTrack? {
-        if (mVideoMode == SELECTION_MODE_PICK && mVideoDialogPick != null
-            && Helpers.equals(mVideoDialogPickVideoId, mCurrentVideoId)) {
+        if (mVideoMode == SELECTION_MODE_PICK && mVideoDialogPick != null &&
+            Helpers.equals(mVideoDialogPickVideoId, mCurrentVideoId)
+        ) {
             return mVideoDialogPick
         }
 
@@ -562,8 +565,9 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
      * what it means: the policy ranking, or nothing when the sound is off).
      */
     private fun getAudioOrigin(): MediaTrack? {
-        if (mAudioMode == SELECTION_MODE_PICK && mAudioDialogPick != null
-            && Helpers.equals(mAudioDialogPickVideoId, mCurrentVideoId)) {
+        if (mAudioMode == SELECTION_MODE_PICK && mAudioDialogPick != null &&
+            Helpers.equals(mAudioDialogPickVideoId, mCurrentVideoId)
+        ) {
             return mAudioDialogPick
         }
 
@@ -585,8 +589,10 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
 
         // The stock path's constraints (taken when no callback is set, and for adaptation): the physical
         // display's viewport, so it never picks above what the screen shows
-        selector.setParameters(selector.buildUponParameters()
-            .setViewportSizeToPhysicalDisplaySize(mContext, true))
+        selector.setParameters(
+            selector.buildUponParameters()
+                .setViewportSizeToPhysicalDisplaySize(mContext, true)
+        )
     }
 
     fun release() {
@@ -631,8 +637,11 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
         }
 
         if (originTrack.format == null) {
-            return if (mVideoMode == SELECTION_MODE_POLICY) bestByVideoPolicy(candidates)
-            else createAutoSelection(RENDERER_INDEX_VIDEO)
+            return if (mVideoMode == SELECTION_MODE_POLICY) {
+                bestByVideoPolicy(candidates)
+            } else {
+                createAutoSelection(RENDERER_INDEX_VIDEO)
+            }
         }
 
         val exact = findExactVideoById(candidates, originTrack)
@@ -664,12 +673,17 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
                 continue
             }
 
-            if (result == null
-                || (MediaTrack.bitrateEquals(originTrack, candidate)
-                        && !MediaTrack.bitrateEquals(originTrack, result))
-                || (MediaTrack.bitrateEquals(originTrack, candidate)
-                        == MediaTrack.bitrateEquals(originTrack, result)
-                        && VideoTrack.compareByPolicy(candidate, result) > 0)) {
+            if (result == null ||
+                (
+                    MediaTrack.bitrateEquals(originTrack, candidate) &&
+                        !MediaTrack.bitrateEquals(originTrack, result)
+                    ) ||
+                (
+                    MediaTrack.bitrateEquals(originTrack, candidate)
+                        == MediaTrack.bitrateEquals(originTrack, result) &&
+                        VideoTrack.compareByPolicy(candidate, result) > 0
+                    )
+            ) {
                 result = candidate
             }
         }
@@ -717,8 +731,12 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
                 return createAutoSelection(RENDERER_INDEX_AUDIO)
             }
 
-            return bestByAudioPolicy(withoutDrcAndVoiceBoost(flattenTracks(filterByLanguageForPolicy(renderer.mediaTracks!!)),
-                candidates))
+            return bestByAudioPolicy(
+                withoutDrcAndVoiceBoost(
+                    flattenTracks(filterByLanguageForPolicy(renderer.mediaTracks!!)),
+                    candidates
+                )
+            )
         }
 
         val exact = findExactAudio(candidates, originTrack)
@@ -788,18 +806,24 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
 
         for (candidate in candidates) {
             // Same itag in another language is a different track: the pick's language has to match too
-            if (!Helpers.equals(candidate.format?.id, originId)
-                || !Helpers.equals(candidate.format?.language, originTrack.format?.language)
-                || !TrackSelectorUtil.isSameVariant(originTrack.format, candidate.format)) {
+            if (!Helpers.equals(candidate.format?.id, originId) ||
+                !Helpers.equals(candidate.format?.language, originTrack.format?.language) ||
+                !TrackSelectorUtil.isSameVariant(originTrack.format, candidate.format)
+            ) {
                 continue
             }
 
-            if (result == null
-                || (MediaTrack.bitrateEquals(originTrack, candidate)
-                        && !MediaTrack.bitrateEquals(originTrack, result))
-                || (MediaTrack.bitrateEquals(originTrack, candidate)
-                        == MediaTrack.bitrateEquals(originTrack, result)
-                        && AudioTrack.compareByPolicy(candidate, result) > 0)) {
+            if (result == null ||
+                (
+                    MediaTrack.bitrateEquals(originTrack, candidate) &&
+                        !MediaTrack.bitrateEquals(originTrack, result)
+                    ) ||
+                (
+                    MediaTrack.bitrateEquals(originTrack, candidate)
+                        == MediaTrack.bitrateEquals(originTrack, result) &&
+                        AudioTrack.compareByPolicy(candidate, result) > 0
+                    )
+            ) {
                 result = candidate
             }
         }
@@ -829,13 +853,22 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
 
             if (Helpers.equals(candidate.format?.language, originTrack.format?.language)) {
                 sameLanguage.add(candidate)
-            } else if (Helpers.equals(TrackSelectorUtil.languageBase(candidate.format?.language),
-                    TrackSelectorUtil.languageBase(originTrack.format?.language))) {
+            } else if (Helpers.equals(
+                    TrackSelectorUtil.languageBase(candidate.format?.language),
+                    TrackSelectorUtil.languageBase(originTrack.format?.language)
+                )
+            ) {
                 sameBase.add(candidate)
             }
         }
 
-        var pool = if (sameLanguage.isNotEmpty()) sameLanguage else if (sameBase.isNotEmpty()) sameBase else anyCopy
+        var pool = if (sameLanguage.isNotEmpty()) {
+            sameLanguage
+        } else if (sameBase.isNotEmpty()) {
+            sameBase
+        } else {
+            anyCopy
+        }
 
         // Voice boost is opt-in: never a copy fallback for a plain origin (another codec's plain track or the
         // next-below fallback below wins instead)
@@ -951,8 +984,9 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
 
             if (!isDescriptive && Helpers.contains(language, DEFAULT_LANGUAGE)) {
                 original.add(trackGroup)
-            } else if (!isDescriptive && !isAutoDub && hasPreferred
-                && Helpers.startsWith(language, preferredLanguage)) {
+            } else if (!isDescriptive && !isAutoDub && hasPreferred &&
+                Helpers.startsWith(language, preferredLanguage)
+            ) {
                 preferredHuman.add(trackGroup)
             } else if (!isDescriptive && hasPreferred && Helpers.startsWith(language, preferredLanguage)) {
                 preferredAutoDub.add(trackGroup)
@@ -1040,8 +1074,11 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
 
                     // Fix muted audio on stream with higher bitrate than the target
                     // Voice boost is opt-in. Fall back to it only when nothing else is playable.
-                    if (tmpResult == null || (TrackSelectorUtil.isUnwantedVb(originTrack.format, tmpResult.format)
-                                && !TrackSelectorUtil.isUnwantedVb(originTrack.format, mediaTrack.format))) {
+                    if (tmpResult == null || (
+                            TrackSelectorUtil.isUnwantedVb(originTrack.format, tmpResult.format) &&
+                                !TrackSelectorUtil.isUnwantedVb(originTrack.format, mediaTrack.format)
+                            )
+                    ) {
                         tmpResult = mediaTrack
                     }
 
@@ -1059,8 +1096,9 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
                         if (compare == 0 && MediaTrack.preferByVariant(originTrack, result, mediaTrack)) {
                             if (MediaTrack.codecEquals(mediaTrack, originTrack)) {
                                 result = mediaTrack
-                            } else if (!MediaTrack.codecEquals(result, originTrack)
-                                && !MediaTrack.preferByCodec(result, mediaTrack)) {
+                            } else if (!MediaTrack.codecEquals(result, originTrack) &&
+                                !MediaTrack.preferByCodec(result, mediaTrack)
+                            ) {
                                 result = mediaTrack
                             }
                         } else if (compare > 0) {
@@ -1108,10 +1146,13 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
         if (selectedTrack != null && selectedTrack.groupIndex != -1) {
             Log.d(TAG, String.format("Setting override for renderer %s, group %s, track %s...", rendererIndex, selectedTrack.groupIndex, selectedTrack.trackIndex))
 
-            trackSelector.setParameters(trackSelector.buildUponParameters().setSelectionOverride(
-                rendererIndex, renderer.trackGroups!!,
-                SelectionOverride(selectedTrack.groupIndex, selectedTrack.trackIndex)
-            ))
+            trackSelector.setParameters(
+                trackSelector.buildUponParameters().setSelectionOverride(
+                    rendererIndex,
+                    renderer.trackGroups!!,
+                    SelectionOverride(selectedTrack.groupIndex, selectedTrack.trackIndex)
+                )
+            )
         } else {
             Log.e(TAG, String.format("Something went wrong. Selected track not found for renderer=%s", rendererIndex))
             // Auto quality button selected
@@ -1119,9 +1160,8 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
         }
     }
 
-    private fun createAutoSelection(rendererIndex: Int): MediaTrack =
-        MediaTrack.forRendererIndex(rendererIndex)
-            ?: throw IllegalStateException("No track type for renderer $rendererIndex")
+    private fun createAutoSelection(rendererIndex: Int): MediaTrack = MediaTrack.forRendererIndex(rendererIndex)
+        ?: throw IllegalStateException("No track type for renderer $rendererIndex")
 
     private fun hasSelection(rendererIndex: Int): Boolean = mRenderers[rendererIndex]?.selectedTrack != null
 
@@ -1273,13 +1313,15 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
         val format = mediaTrack.format ?: return false
 
         // Shorts on Fire TV Cube has green screen or crashed
-        return mediaTrack.isAV1Codec()
-                && !TrackSelectorUtil.isWideScreen(format)
-                && Helpers.equals(Helpers.getDeviceName(), "AFTGAZL (gazelle)")
+        return mediaTrack.isAV1Codec() &&
+            !TrackSelectorUtil.isWideScreen(format) &&
+            Helpers.equals(Helpers.getDeviceName(), "AFTGAZL (gazelle)")
     }
 
     private fun fixLangCode(langCode: String?): String? = when (langCode) {
-        "in" -> "id" // Wrong Indonesian -> correct Indonesian
+        "in" -> "id"
+
+        // Wrong Indonesian -> correct Indonesian
         else -> langCode
     }
 
@@ -1297,8 +1339,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
         return false
     }
 
-    private fun isUnsafeFormat(mediaTrack: MediaTrack): Boolean =
-        mediaTrack.isMP4ACodec() && (mediaTrack.format?.bitrate ?: 0) >= 195_000
+    private fun isUnsafeFormat(mediaTrack: MediaTrack): Boolean = mediaTrack.isMP4ACodec() && (mediaTrack.format?.bitrate ?: 0) >= 195_000
 
     private fun isTrackUnique(mediaTrack: MediaTrack): Boolean {
         if (!mIsMergedSource) {
@@ -1321,8 +1362,9 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
 
         val bitrate = mBlacklist[formatId]
 
-        return if (bitrate == null || bitrate < format.bitrate
-            || (mediaTrack is AudioTrack && Math.abs(bitrate - format.bitrate) > 10_000)) {
+        return if (bitrate == null || bitrate < format.bitrate ||
+            (mediaTrack is AudioTrack && Math.abs(bitrate - format.bitrate) > 10_000)
+        ) {
             val diff = if (mediaTrack is AudioTrack) 0 else 500_000 // video bitrate min diff
             mBlacklist[formatId] = format.bitrate + diff
             true

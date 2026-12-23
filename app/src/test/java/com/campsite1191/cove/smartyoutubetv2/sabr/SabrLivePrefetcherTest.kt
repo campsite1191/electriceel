@@ -159,13 +159,19 @@ class SabrLivePrefetcherTest {
         receive(sabrStream, SEQUENCE + 100, SEQUENCE, 3)
         val out = ChunkHolder()
         source.getNextChunk(
-            LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, listOf(seek), out
+            LoadingInfo.Builder().setPlaybackPositionUs(0).build(),
+            0,
+            listOf(seek),
+            out
         ) // a seek's response says nothing: one by one
         assertEquals(3, factory.sources.size)
         receive(sabrStream, SEQUENCE + 100, SEQUENCE + 3, 3)
 
         source.getNextChunk(
-            LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, listOf(seek, out.chunk as MediaChunk), ChunkHolder()
+            LoadingInfo.Builder().setPlaybackPositionUs(0).build(),
+            0,
+            listOf(seek, out.chunk as MediaChunk),
+            ChunkHolder()
         )
 
         assertEquals(6, factory.sources.size)
@@ -281,14 +287,16 @@ class SabrLivePrefetcherTest {
         val formatId = FormatId(itag = ITAG)
         val out = ByteArrayOutputStream()
         part(
-            out, UMPPartId.FORMAT_INITIALIZATION_METADATA,
+            out,
+            UMPPartId.FORMAT_INITIALIZATION_METADATA,
             FormatInitializationMetadata(
                 format_id = formatId,
                 mime_type = "audio/mp4; codecs=\"mp4a.40.2\""
             ).encode()
         )
         part(
-            out, UMPPartId.LIVE_METADATA,
+            out,
+            UMPPartId.LIVE_METADATA,
             LiveMetadata(
                 head_sequence_number = headSequenceNumber,
                 head_sequence_time_ms = START_MS + 30_000
@@ -297,7 +305,8 @@ class SabrLivePrefetcherTest {
         for (i in 0 until segments) {
             val sequence = firstSequence + i
             part(
-                out, UMPPartId.MEDIA_HEADER,
+                out,
+                UMPPartId.MEDIA_HEADER,
                 MediaHeader(
                     header_id = i,
                     itag = ITAG,
@@ -329,11 +338,13 @@ class SabrLivePrefetcherTest {
             .setSampleMimeType(MimeTypes.AUDIO_AAC).setCodecs(null).setAverageBitrate(144_000).setChannelCount(2)
             .setSampleRate(44_100).setSelectionFlags(0).setRoleFlags(0).setLanguage("en").build()
         val representation = Representation.newInstance(
-            audio, SABR_URL,
+            audio,
+            SABR_URL,
             SegmentTemplate(null, 1_000_000L, 0L, 0L, C.INDEX_UNSET.toLong(), targetDurationSec * 1_000_000L, null, null, UrlTemplate.compile(""))
         )
         val period = Period(
-            "test", 0,
+            "test",
+            0,
             listOf(AdaptationSet(0, C.TRACK_TYPE_AUDIO, listOf(representation)))
         )
         return SabrManifest(
@@ -350,15 +361,18 @@ class SabrLivePrefetcherTest {
             object : LoaderErrorThrower {
                 override fun maybeThrowError() {}
                 override fun maybeThrowError(errorCode: Int) {}
-            }, manifest, 0, intArrayOf(0),
-            FixedTrackSelection(TrackGroup(adaptationSet.representations[0].format), 0), C.TRACK_TYPE_AUDIO,
-            RecordingDataSource(ByteArray(0)), 1
+            },
+            manifest,
+            0,
+            intArrayOf(0),
+            FixedTrackSelection(TrackGroup(adaptationSet.representations[0].format), 0),
+            C.TRACK_TYPE_AUDIO,
+            RecordingDataSource(ByteArray(0)),
+            1
         )
     }
 
-    private fun spec(): DataSpec {
-        return DataSpec(Uri.parse(SABR_URL))
-    }
+    private fun spec(): DataSpec = DataSpec(Uri.parse(SABR_URL))
 
     private fun readAll(dataSource: DataSource): ByteArray {
         dataSource.open(spec())

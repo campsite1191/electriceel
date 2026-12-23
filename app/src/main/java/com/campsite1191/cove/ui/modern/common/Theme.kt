@@ -20,11 +20,11 @@ object Theme {
     /** Thumbnail fade-out when the inline preview starts. */
     const val ANIM_PREVIEW_FADE_MS = 1500
 
-        fun fastInterpolator(): Interpolator = LinearInterpolator()
+    fun fastInterpolator(): Interpolator = LinearInterpolator()
 
-        fun scrollInterpolator(): Interpolator = PathInterpolatorCompat.create(0.26f, 0.86f, 0.44f, 0.985f)
+    fun scrollInterpolator(): Interpolator = PathInterpolatorCompat.create(0.26f, 0.86f, 0.44f, 0.985f)
 
-        fun fadeInterpolator(): Interpolator = PathInterpolatorCompat.create(0.2f, 0f, 0f, 1f)
+    fun fadeInterpolator(): Interpolator = PathInterpolatorCompat.create(0.2f, 0f, 0f, 1f)
 
-        fun previewFadeInterpolator(): Interpolator = PathInterpolatorCompat.create(0.05f, 0f, 0f, 1f)
+    fun previewFadeInterpolator(): Interpolator = PathInterpolatorCompat.create(0.05f, 0f, 0f, 1f)
 }

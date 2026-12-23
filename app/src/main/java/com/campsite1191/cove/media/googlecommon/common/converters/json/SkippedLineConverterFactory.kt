@@ -20,8 +20,7 @@ class SkippedLineConverterFactory private constructor(private val delegateFactor
     }
 
     companion object {
-        fun create(): SkippedLineConverterFactory =
-            SkippedLineConverterFactory(APP_JSON.asConverterFactory(JSON_MEDIA_TYPE))
+        fun create(): SkippedLineConverterFactory = SkippedLineConverterFactory(APP_JSON.asConverterFactory(JSON_MEDIA_TYPE))
     }
 }
 

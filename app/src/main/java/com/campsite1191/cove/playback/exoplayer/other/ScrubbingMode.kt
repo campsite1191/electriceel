@@ -13,7 +13,7 @@ import androidx.media3.exoplayer.ScrubbingModeParameters
 object ScrubbingMode {
     private const val TAG = "ScrubbingMode"
 
-        fun configure(player: ExoPlayer) {
+    fun configure(player: ExoPlayer) {
         player.setScrubbingModeParameters(
             ScrubbingModeParameters.Builder()
                 // Silent and without subtitles: only the picture steps
@@ -24,7 +24,7 @@ object ScrubbingMode {
         )
     }
 
-        fun setEnabled(player: Player?, enabled: Boolean) {
+    fun setEnabled(player: Player?, enabled: Boolean) {
         val exoPlayer = player as? ExoPlayer ?: return
 
         if (exoPlayer.isScrubbingModeEnabled == enabled) {

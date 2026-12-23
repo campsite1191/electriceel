@@ -172,12 +172,11 @@ class SectionFilterSettingsPresenterTest {
 
     private fun collaborationsRows(): List<OptionCategory> = collect(presenter.collaborations(app)::appendRows)
 
-    private fun collect(append: (SettingsRows) -> Unit): List<OptionCategory> =
-        SettingsPanel.collect(object : SettingsPanel {
-            override fun appendRows(rows: SettingsRows) {
-                append(rows)
-            }
-        })
+    private fun collect(append: (SettingsRows) -> Unit): List<OptionCategory> = SettingsPanel.collect(object : SettingsPanel {
+        override fun appendRows(rows: SettingsRows) {
+            append(rows)
+        }
+    })
 
     /**
      * The one option of the row checked: the mode picked for the section

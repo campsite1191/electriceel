@@ -38,7 +38,7 @@ class CollaboratorsPresenter @Inject constructor(
     private val blockedChannelData: BlockedChannelData,
     private val subscriptionsManager: SubscriptionsManager,
     // Lazy: the browse presenter holds the video menu presenter, which holds this one
-    private val browsePresenter: Provider<BrowsePresenter>,
+    private val browsePresenter: Provider<BrowsePresenter>
 ) : BasePresenter<Void>(context) {
 
     fun interface ChannelCallback {
@@ -166,7 +166,9 @@ class CollaboratorsPresenter @Inject constructor(
 
         channel.isSubscribed = !channel.isSubscribed
         subscriptionsManager.onSubscriptionChanged(
-            channel.channelId, channel.displayAuthor(), channel.isSubscribed
+            channel.channelId,
+            channel.displayAuthor(),
+            channel.isSubscribed
         )
 
         MessageHelpers.showMessage(

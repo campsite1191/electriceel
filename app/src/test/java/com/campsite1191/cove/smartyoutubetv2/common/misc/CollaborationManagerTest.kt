@@ -493,8 +493,7 @@ class CollaborationManagerTest {
         return CollaborationManager.judge(author) { name -> names.contains(name) }
     }
 
-    private fun createGroup(type: Int): VideoGroup =
-        VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0))
+    private fun createGroup(type: Int): VideoGroup = VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0))
 
     private fun getExclusions(): FilterExclusionData = FilterExclusionDataEntryPoint.from(RuntimeEnvironment.getApplication())
 

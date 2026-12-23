@@ -29,8 +29,10 @@ internal object MediaServicePrefs : SharedPreferencesBase(AppService.instance().
      * The data each profile has its own of
      */
     private val PROFILE_DATA_KEYS = arrayOf(
-        ChannelGroupServiceImpl.CHANNEL_GROUP_DATA, NotificationStorage.NOTIFICATION_DATA,
-        PlaylistGroupServiceImpl.PLAYLIST_GROUP_DATA, SearchTagStorage.SEARCH_TAG_DATA
+        ChannelGroupServiceImpl.CHANNEL_GROUP_DATA,
+        NotificationStorage.NOTIFICATION_DATA,
+        PlaylistGroupServiceImpl.PLAYLIST_GROUP_DATA,
+        SearchTagStorage.SEARCH_TAG_DATA
     )
     private val mListeners: MutableSet<ProfileChangeListener> = Collections.newSetFromMap(WeakHashMap())
     private lateinit var mProfileName: String
@@ -97,9 +99,7 @@ internal object MediaServicePrefs : SharedPreferencesBase(AppService.instance().
     //    putString(getProfileDataKey(key), data)
     // }
 
-    fun getProfileData(key: String): String? {
-        return getData(getProfileDataKey(key))
-    }
+    fun getProfileData(key: String): String? = getData(getProfileDataKey(key))
 
     fun setProfileData(key: String, data: String?) {
         setData(getProfileDataKey(key), data)

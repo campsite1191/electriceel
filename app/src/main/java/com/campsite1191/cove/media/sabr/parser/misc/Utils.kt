@@ -6,7 +6,7 @@ import java.io.IOException
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 object Utils {
-        fun ticksToMs(timeTicks: Long, timescale: Long): Long {
+    fun ticksToMs(timeTicks: Long, timescale: Long): Long {
         if (timeTicks == -1L || timescale == -1L) {
             return -1
         }
@@ -14,23 +14,21 @@ object Utils {
         return Math.ceil(timeTicks.toDouble() / timescale * 1_000).toLong()
     }
 
-        @Throws(IOException::class, InterruptedException::class)
+    @Throws(IOException::class, InterruptedException::class)
     fun readExactBytes(input: ExtractorInput, length: Int): ByteArray {
         val result = ByteArray(length)
         input.readFully(result, 0, length)
         return result
     }
 
-        fun toLong(value: Int): Long {
-        return Integer.toUnsignedLong(value)
-    }
+    fun toLong(value: Int): Long = Integer.toUnsignedLong(value)
 
-        fun updateQuery(baseUrl: String?, key: String?, value: Any?): String? {
+    fun updateQuery(baseUrl: String?, key: String?, value: Any?): String? {
         if (baseUrl == null || key == null || value == null) return baseUrl
         return baseUrl.toHttpUrlOrNull()?.newBuilder()?.setQueryParameter(key, value.toString())?.build()?.toString() ?: baseUrl
     }
 
-        fun parseHeight(displayName: String?): Int {
+    fun parseHeight(displayName: String?): Int {
         if (displayName == null) {
             return 0
         }

@@ -19,7 +19,7 @@ import org.junit.Test
 private const val WEB_TIMESTAMP_LENGTH = 5
 
 class WebPlayerDataExtractorTest {
-        @Rule
+    @Rule
     val internetPermissionRule: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.INTERNET)
 
     @Before

@@ -10,7 +10,7 @@ import com.campsite1191.cove.media.sabr.ValidatedNetwork
  * validated by Android's check. Asked when a request fails, so no callback is kept.
  */
 object ValidatedNetworkState {
-        fun install(context: Context) {
+    fun install(context: Context) {
         val manager =
             context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager?
 
@@ -19,14 +19,12 @@ object ValidatedNetworkState {
         }
     }
 
-    private fun isValidated(manager: ConnectivityManager): Boolean {
-        return try {
-            val network = manager.activeNetwork
-            val capabilities = if (network != null) manager.getNetworkCapabilities(network) else null
+    private fun isValidated(manager: ConnectivityManager): Boolean = try {
+        val network = manager.activeNetwork
+        val capabilities = if (network != null) manager.getNetworkCapabilities(network) else null
 
-            capabilities != null && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-        } catch (e: RuntimeException) { // e.g. a SecurityException of a vendor's build: unknown, as before
-            true
-        }
+        capabilities != null && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    } catch (e: RuntimeException) { // e.g. a SecurityException of a vendor's build: unknown, as before
+        true
     }
 }

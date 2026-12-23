@@ -13,7 +13,7 @@ class ClickbaitRemover private constructor() {
         // Also the variant of a thumbnail test (e.g. "sddefault_custom_2.jpg"): the frames are there with its query too
         private val THUMB_QUALITY_PATTERN = Regex("/(hq1|hq2|hq3|hqdefault|mqdefault|sddefault|hq720|maxresdefault)(_custom_\\d+)?\\.")
 
-                fun updateThumbnail(thumbUrl: String?, thumbQuality: Int): String? {
+        fun updateThumbnail(thumbUrl: String?, thumbQuality: Int): String? {
             if (thumbUrl == null || thumbQuality == THUMB_QUALITY_DEFAULT) {
                 return thumbUrl
             }
@@ -28,7 +28,7 @@ class ClickbaitRemover private constructor() {
             return Helpers.replace(thumbUrl, THUMB_QUALITY_PATTERN, "/$quality.")
         }
 
-                fun updateThumbnail(video: Video?, thumbQuality: Int): String? {
+        fun updateThumbnail(video: Video?, thumbQuality: Int): String? {
             if (video == null) {
                 return null
             }

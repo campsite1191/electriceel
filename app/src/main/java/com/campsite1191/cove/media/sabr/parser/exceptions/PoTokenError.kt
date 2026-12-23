@@ -14,14 +14,12 @@ open class PoTokenError(
     val status: PoTokenStatus
 ) : SabrStreamError(getMessage(status)) {
     companion object {
-        private fun getMessage(status: PoTokenStatus): String {
-            return if (status == PoTokenStatus.INVALID) {
-                "SABR server rejected the poToken"
-            } else if (status == PoTokenStatus.PENDING || status == PoTokenStatus.PENDING_MISSING) {
-                "SABR server stopped sending media pending the poToken's attestation"
-            } else {
-                "SABR server requires a poToken"
-            }
+        private fun getMessage(status: PoTokenStatus): String = if (status == PoTokenStatus.INVALID) {
+            "SABR server rejected the poToken"
+        } else if (status == PoTokenStatus.PENDING || status == PoTokenStatus.PENDING_MISSING) {
+            "SABR server stopped sending media pending the poToken's attestation"
+        } else {
+            "SABR server requires a poToken"
         }
     }
 }

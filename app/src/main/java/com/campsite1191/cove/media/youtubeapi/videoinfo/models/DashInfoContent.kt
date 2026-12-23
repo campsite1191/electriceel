@@ -16,10 +16,8 @@ class DashInfoContent : DashInfoBase() {
     @RegExp("Ingestion-Walltime-Us: (\\d*)")
     private var mLastSegmentTimeUs: String? = null
 
-    /**
-     * NOTE: may be absent on some streams<br></br>
-     * First-Frame-Time-Us: 1664281048614296
-     */
+    // NOTE: may be absent on some streams<br></br>
+    // First-Frame-Time-Us: 1664281048614296
     // @RegExp("First-Frame-Time-Us: (\\d*)")
     // private String mFirstFrameTimeUs;
 

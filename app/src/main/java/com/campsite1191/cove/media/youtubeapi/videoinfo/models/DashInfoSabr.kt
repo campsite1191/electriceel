@@ -22,15 +22,9 @@ class DashInfoSabr(head: SabrLiveHead) : DashInfoBase() {
         mLastSegmentTimeMs = head.wallTimeMs
     }
 
-    override fun getLastSegmentNum(): Int {
-        return mLastSegmentNum
-    }
+    override fun getLastSegmentNum(): Int = mLastSegmentNum
 
-    override fun getLastSegmentTimeMs(): Long {
-        return mLastSegmentTimeMs
-    }
+    override fun getLastSegmentTimeMs(): Long = mLastSegmentTimeMs
 
-    override fun getStreamDurationMs(): Long {
-        return mStreamDurationMs
-    }
+    override fun getStreamDurationMs(): Long = mStreamDurationMs
 }

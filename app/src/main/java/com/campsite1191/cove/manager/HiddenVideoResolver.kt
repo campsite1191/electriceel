@@ -62,7 +62,7 @@ class HiddenVideoResolver @Inject constructor(
     private val membersData: Lazy<MembersData>,
     // Provided, not injected: the app preferences reach the media service manager, which needs this resolver, so a direct
     // dependency would cycle back to the channel group filter data.
-    private val channelGroupFilterData: Provider<ChannelGroupFilterData>,
+    private val channelGroupFilterData: Provider<ChannelGroupFilterData>
 ) {
     companion object {
         private val TAG: String = HiddenVideoResolver::class.java.simpleName
@@ -89,10 +89,8 @@ class HiddenVideoResolver @Inject constructor(
     fun resolveGroups(
         groups: Flow<List<MediaGroup>>,
         section: BrowseSection?
-    ): Flow<List<MediaGroup>> {
-        return groups.concatMapEager(MAX_RESOLVING_EMISSIONS) { mediaGroups ->
-            resolve(mediaGroups, section).map { mediaGroups }
-        }
+    ): Flow<List<MediaGroup>> = groups.concatMapEager(MAX_RESOLVING_EMISSIONS) { mediaGroups ->
+        resolve(mediaGroups, section).map { mediaGroups }
     }
 
     /**
@@ -101,21 +99,17 @@ class HiddenVideoResolver @Inject constructor(
     fun resolveGroup(
         group: Flow<MediaGroup>,
         section: BrowseSection?
-    ): Flow<MediaGroup> {
-        return group.flatMapConcat { mediaGroup -> resolve(listOf(mediaGroup), section).map { mediaGroup } }
-    }
+    ): Flow<MediaGroup> = group.flatMapConcat { mediaGroup -> resolve(listOf(mediaGroup), section).map { mediaGroup } }
 
     /**
      * One value once all of them got one, as the old zip: an error of one stops the others.
      */
-    private fun waitAll(vararg sources: Flow<*>): Flow<Boolean> {
-        return flow {
-            coroutineScope {
-                sources.map { source -> async { source.first() } }.awaitAll()
-            }
-
-            emit(true)
+    private fun waitAll(vararg sources: Flow<*>): Flow<Boolean> = flow {
+        coroutineScope {
+            sources.map { source -> async { source.first() } }.awaitAll()
         }
+
+        emit(true)
     }
 
     private fun resolve(mediaGroups: List<MediaGroup>?, section: BrowseSection?): Flow<Boolean> {
@@ -361,9 +355,7 @@ class HiddenVideoResolver @Inject constructor(
         override val channelUrl: String?
             get() = mPage?.channelUrl
 
-        override fun isEmpty(): Boolean {
-            return mItems.isEmpty()
-        }
+        override fun isEmpty(): Boolean = mItems.isEmpty()
 
         override val topic: Int
             get() = mPage?.topic ?: MediaGroup.TOPIC_NONE

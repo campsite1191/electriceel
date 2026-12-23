@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.sabr.parser
 
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import androidx.media3.datasource.HttpDataSource.HttpDataSourceException
 import androidx.media3.extractor.ExtractorInput
 import com.campsite1191.cove.media.sabr.parser.exceptions.BrokenPartError
@@ -195,16 +196,12 @@ class SabrStream(
     /**
      * Itag of the segment whose media is being read, -1 before the first one.
      */
-    fun getSegmentItag(): Int {
-        return segmentItag
-    }
+    fun getSegmentItag(): Int = segmentItag
 
     /**
      * Sequence number of the segment whose media is being read, -1 before the first one or for an init segment.
      */
-    fun getSegmentSequenceNumber(): Long {
-        return segmentSequenceNumber
-    }
+    fun getSegmentSequenceNumber(): Long = segmentSequenceNumber
 
     /**
      * The connection broke in the middle of a response, which ended early with the media it had.
@@ -243,15 +240,11 @@ class SabrStream(
     /**
      * A NextRequestPolicy came in the response being read: the cookie the next request sends, and the wait it asks for
      */
-    fun hasResponsePolicy(): Boolean {
-        return nextRequestPolicyCount != responseStartPolicyCount
-    }
+    fun hasResponsePolicy(): Boolean = nextRequestPolicyCount != responseStartPolicyCount
 
-    /**
-     * Of an init request's response, the parts read so far, e.g. "35:120 42:60 20:28(248/init) 21x1:1520 22:1 20:31(248/1201) 21x40:655360
-     * 22:1": each part's id and size, a media header with its segment's itag and number ("init" for an init segment), and the media parts
-     * in a row as their count and bytes. Null for another request's response.
-     */
+    // Of an init request's response, the parts read so far, e.g. "35:120 42:60 20:28(248/init) 21x1:1520 22:1 20:31(248/1201) 21x40:655360
+    // 22:1": each part's id and size, a media header with its segment's itag and number ("init" for an init segment), and the media parts
+    // in a row as their count and bytes. Null for another request's response.
 
     /**
      * A live stream's media headers have no duration: it's estimated from the target duration (see SabrProcessor#processMediaHeader).
@@ -268,32 +261,24 @@ class SabrStream(
         processor.setPoToken(poToken)
     }
 
-    fun isLive(): Boolean {
-        return processor.isLive()
-    }
+    fun isLive(): Boolean = processor.isLive()
 
     /**
      * Of a live stream, the newest segment the server has (see LiveMetadata), -1 before it says
      */
-    fun getLiveHeadSequenceNumber(): Long {
-        return processor.getLiveHeadSequenceNumber()
-    }
+    fun getLiveHeadSequenceNumber(): Long = processor.getLiveHeadSequenceNumber()
 
     fun reset(iTag: Int) {
         processor.reset(iTag)
     }
 
-    fun getFormatSelector(): FormatSelector {
-        return processor.getFormatSelector()
-    }
+    fun getFormatSelector(): FormatSelector = processor.getFormatSelector()
 
     fun setFormatSelector(formatSelector: FormatSelector) {
         processor.setFormatSelector(formatSelector)
     }
 
-    fun getSegmentStartTimeMs(iTag: Int): Long {
-        return processor.getSegmentStartTimeMs(iTag)
-    }
+    fun getSegmentStartTimeMs(iTag: Int): Long = processor.getSegmentStartTimeMs(iTag)
 
     /**
      * How far below the video's total duration (in ms) a seek target should be clamped when it would
@@ -304,47 +289,31 @@ class SabrStream(
      * Currently unused - the fixed constant in DefaultSabrChunkSource was consistently smaller
      * (safer) on tested content. Kept for future use.
      */
-    fun getEndOfStreamSeekToleranceMs(): Long {
-        return processor.getLiveSegmentTargetDurationSec() * 1_000L - processor.getLiveSegmentTargetDurationToleranceMs()
-    }
+    fun getEndOfStreamSeekToleranceMs(): Long = processor.getLiveSegmentTargetDurationSec() * 1_000L - processor.getLiveSegmentTargetDurationToleranceMs()
 
-    fun hasSegmentStartTime(iTag: Int): Boolean {
-        return processor.hasSegmentStartTime(iTag)
-    }
+    fun hasSegmentStartTime(iTag: Int): Boolean = processor.hasSegmentStartTime(iTag)
 
-    fun getSegmentDurationMs(iTag: Int): Long {
-        return processor.getSegmentDurationMs(iTag)
-    }
+    fun getSegmentDurationMs(iTag: Int): Long = processor.getSegmentDurationMs(iTag)
 
     fun setInitRequest(isInitRequest: Boolean) {
         this.isInitRequest = isInitRequest
     }
 
-    fun isInitRequest(): Boolean {
-        return isInitRequest
-    }
+    fun isInitRequest(): Boolean = isInitRequest
 
-    fun getBackoffTimeMs(): Int {
-        return processor.getBackoffTimeMs()
-    }
+    fun getBackoffTimeMs(): Int = processor.getBackoffTimeMs()
 
     /**
      * The NextRequestPolicy parts read so far: compared with the count when a request was made, one came in its answer
      */
-    fun getNextRequestPolicyCount(): Int {
-        return nextRequestPolicyCount
-    }
+    fun getNextRequestPolicyCount(): Int = nextRequestPolicyCount
 
-    fun getInitializedFormat(iTag: Int): MediaHeader? {
-        return processor.getInitializedFormats()[iTag]
-    }
+    fun getInitializedFormat(iTag: Int): MediaHeader? = processor.getInitializedFormats()[iTag]
 
     /**
      * See SabrProcessor#getResponseFirstHeader
      */
-    fun getResponseFirstHeader(iTag: Int): MediaHeader? {
-        return processor.getResponseFirstHeader(iTag)
-    }
+    fun getResponseFirstHeader(iTag: Int): MediaHeader? = processor.getResponseFirstHeader(iTag)
 
     /**
      * Where the first media segment of the format in the response read last began, in the media's time (as
@@ -352,49 +321,54 @@ class SabrStream(
      * none (a live stream's head wait, an answer with no media) or one whose header said no start. A response can bring several segments:
      * the last one's start isn't where the chunk began (see SabrProcessor#getResponseFirstHeader).
      */
-    fun getFirstSegmentStartMs(iTag: Int): Long {
-        return getStartMs(processor.getResponseFirstHeader(iTag))
-    }
+    fun getFirstSegmentStartMs(iTag: Int): Long = getStartMs(processor.getResponseFirstHeader(iTag))
 
     /**
      * See SabrProcessor#getNewestLiveHeader
      */
-    fun getNewestLiveHeader(iTag: Int): MediaHeader? {
-        return processor.getNewestLiveHeader(iTag)
-    }
+    fun getNewestLiveHeader(iTag: Int): MediaHeader? = processor.getNewestLiveHeader(iTag)
 
-    fun createStreamerContext(): StreamerContext {
-        return processor.createStreamerContext()
-    }
+    fun createStreamerContext(): StreamerContext = processor.createStreamerContext()
 
     private fun parsePart(part: UMPPart): SabrPart? {
         when (part.partId) {
             UMPPartId.MEDIA_HEADER -> return processMediaHeader(part)
+
             UMPPartId.MEDIA -> return processMedia(part)
+
             UMPPartId.MEDIA_END -> return processMediaEnd(part)
+
             UMPPartId.STREAM_PROTECTION_STATUS -> return processStreamProtectionStatus(part)
+
             UMPPartId.SABR_REDIRECT -> {
                 processSabrRedirect(part)
                 return null
             }
+
             UMPPartId.FORMAT_INITIALIZATION_METADATA -> return processFormatInitializationMetadata(part)
+
             UMPPartId.NEXT_REQUEST_POLICY -> {
                 processNextRequestPolicy(part)
                 return null
             }
+
             UMPPartId.SABR_ERROR -> {
                 processSabrError(part)
                 return null
             }
+
             UMPPartId.SABR_CONTEXT_UPDATE -> {
                 processSabrContextUpdate(part)
                 return null
             }
+
             UMPPartId.SABR_CONTEXT_SENDING_POLICY -> {
                 processSabrContextSendingPolicy(part)
                 return null
             }
+
             UMPPartId.RELOAD_PLAYER_RESPONSE -> return processReloadPlayerResponse(part)
+
             UMPPartId.LIVE_METADATA,
             UMPPartId.SABR_SEEK -> return null // parts of their own (see parseMultiPart)
         }
@@ -704,17 +678,11 @@ class SabrStream(
      * The parts of the response being read, the last PART_TRAIL_LENGTH of them oldest first, as "id:size", e.g. "35:12 20:1500": the
      * broken part is the last. Only itself for a response whose first part it was.
      */
-    fun getInitResponseParts(): String? {
-        return responseDiagnostics.getInitResponseParts()
-    }
+    fun getInitResponseParts(): String? = responseDiagnostics.getInitResponseParts()
 
-    fun getPartTrail(): String {
-        return responseDiagnostics.getPartTrail()
-    }
+    fun getPartTrail(): String = responseDiagnostics.getPartTrail()
 
-    fun getUrl(): String {
-        return url
-    }
+    fun getUrl(): String = url
 
     fun setServerAbrStreamingUrl(url: String) {
         setUrl(url)
@@ -789,21 +757,21 @@ class SabrStream(
         @Volatile
         private var backoffListener: BackoffListener? = null
 
-                fun setBackoffListener(listener: BackoffListener?) {
+        fun setBackoffListener(listener: BackoffListener?) {
             backoffListener = listener
         }
 
         @Volatile
         private var protectionStatusListener: ProtectionStatusListener? = null
 
-                fun setProtectionStatusListener(listener: ProtectionStatusListener?) {
+        fun setProtectionStatusListener(listener: ProtectionStatusListener?) {
             protectionStatusListener = listener
         }
 
         @Volatile
         private var redirectListener: RedirectListener? = null
 
-                fun setRedirectListener(listener: RedirectListener?) {
+        fun setRedirectListener(listener: RedirectListener?) {
             redirectListener = listener
         }
 
@@ -811,7 +779,7 @@ class SabrStream(
          * The data source failed on the connection: an I/O error under it. An answer of the server (a response code, a content type)
          * has none, and an interrupted read is a canceled load. SABR wraps it in an IllegalStateException (see UMPDecoder).
          */
-                fun getConnectionError(error: Throwable?): IOException? {
+        fun getConnectionError(error: Throwable?): IOException? {
             var cause = error
             while (cause != null) {
                 if (cause is HttpDataSourceException) {
@@ -839,8 +807,11 @@ class SabrStream(
             val startTicks = timeRange?.start_ticks
             val timescale = timeRange?.timescale
 
-            return if (startTicks != null && timescale != null)
-                Utils.ticksToMs(startTicks, timescale.toLong()) else -1
+            return if (startTicks != null && timescale != null) {
+                Utils.ticksToMs(startTicks, timescale.toLong())
+            } else {
+                -1
+            }
         }
 
         private fun contains(array: IntArray, value: Int): Boolean {
@@ -856,9 +827,7 @@ class SabrStream(
          * A part's payload that doesn't read as the protobuf its id says is a broken response (see BrokenPartError). Any other failure of
          * the read is the connection's, under the same wrapper as before.
          */
-        private fun partError(e: IOException): IllegalStateException {
-            return BrokenPartError(e.toString(), e)
-        }
+        private fun partError(e: IOException): IllegalStateException = BrokenPartError(e.toString(), e)
 
         /**
          * The first bytes after the part's header, in hex, e.g. "3c 21 44 4f": not read past (peeked, then put back)

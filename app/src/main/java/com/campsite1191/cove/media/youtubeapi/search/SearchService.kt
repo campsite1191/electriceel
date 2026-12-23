@@ -2,6 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.search
 
 import android.net.Uri
 import android.util.Log
+import androidx.core.net.toUri
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.locale.LocaleManager
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
@@ -31,9 +32,7 @@ internal open class SearchService {
     // The delete links of the account's own searches, by tag, from the suggestions loaded so far
     private val mDeleteUrls = ConcurrentHashMap<String, String>()
 
-    open fun getSearch(searchText: String?): List<MediaGroup>? {
-        return getSearch(searchText, -1)
-    }
+    open fun getSearch(searchText: String?): List<MediaGroup>? = getSearch(searchText, -1)
 
     open fun getSearch(searchText: String?, options: Int): List<MediaGroup>? {
         val wrapper: Call<SearchResult?> =
@@ -56,18 +55,14 @@ internal open class SearchService {
      * so it stays out of the app's one too.
      * @return null when the search failed
      */
-    fun getChannelNames(query: String?): List<String>? {
-        return getChannelSearchItems(query)?.mapNotNull { it.getChannelName() }
-    }
+    fun getChannelNames(query: String?): List<String>? = getChannelSearchItems(query)?.mapNotNull { it.getChannelName() }
 
     /**
      * The channels a channel search finds (the first page), each with its name, id and avatar.<br/>
      * Signed out, as [getChannelNames].
      * @return null when the search failed
      */
-    fun getChannels(query: String?): List<MediaItem>? {
-        return getChannelSearchItems(query)?.filter { it.getChannelName() != null }?.map { WrapperMediaItem(it) }
-    }
+    fun getChannels(query: String?): List<MediaItem>? = getChannelSearchItems(query)?.filter { it.getChannelName() != null }?.map { WrapperMediaItem(it) }
 
     /**
      * The items of the first page of a signed-out channel search
@@ -148,16 +143,14 @@ internal open class SearchService {
             return
         }
 
-        val tag = Uri.parse(toAbsoluteUrl(deleteUrl)).getQueryParameter("delq")
+        val tag = toAbsoluteUrl(deleteUrl).toUri().getQueryParameter("delq")
 
         if (tag != null) {
             mDeleteUrls[tag] = deleteUrl
         }
     }
 
-    private fun toAbsoluteUrl(url: String): String {
-        return if (url.startsWith("http")) url else SearchTagsApi.DELETE_URL_BASE + url
-    }
+    private fun toAbsoluteUrl(url: String): String = if (url.startsWith("http")) url else SearchTagsApi.DELETE_URL_BASE + url
 
     open fun clearSearchHistory() {
         // NOP

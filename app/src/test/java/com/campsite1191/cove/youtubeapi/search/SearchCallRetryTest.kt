@@ -55,15 +55,12 @@ class SearchCallRetryTest {
 
         override fun isCanceled(): Boolean = false
 
-        override fun enqueue(callback: Callback<T>) {
-            throw UnsupportedOperationException()
-        }
+        override fun enqueue(callback: Callback<T>): Unit = throw UnsupportedOperationException()
 
         override fun timeout(): Timeout = Timeout.NONE
     }
 
-    private fun errorResponse(): Response<String> =
-        Response.error(403, "{}".toResponseBody("application/json".toMediaType()))
+    private fun errorResponse(): Response<String> = Response.error(403, "{}".toResponseBody("application/json".toMediaType()))
 
     @SafeVarargs
     private fun responses(vararg items: Response<String>): MutableList<Response<String>> = items.toMutableList()

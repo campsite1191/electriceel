@@ -27,7 +27,7 @@ class AccountSelectionPresenter @Inject constructor(
     private val signInService: SignInService,
     private val mediaServiceManager: MediaServiceManager,
     private val accountsData: AccountsData,
-    private val accountSettingsPresenter: AccountSettingsPresenter,
+    private val accountSettingsPresenter: AccountSettingsPresenter
 ) : BasePresenter<Void>(context) {
     fun show() {
         show(false)
@@ -143,7 +143,7 @@ class AccountSelectionPresenter @Inject constructor(
         /**
          * @return null for None (no account)
          */
-                fun getSelected(accounts: List<Account>): Account? = accounts.firstOrNull { it.isSelected }
+        fun getSelected(accounts: List<Account>): Account? = accounts.firstOrNull { it.isSelected }
 
         /**
          * The account the account button switches to: the one after the current, None (null) after the last, the first after None.
@@ -151,7 +151,7 @@ class AccountSelectionPresenter @Inject constructor(
          *
          * @param current null for None
          */
-                fun getNext(accounts: List<Account>, current: Account?, isNoneHidden: Boolean): Account? {
+        fun getNext(accounts: List<Account>, current: Account?, isNoneHidden: Boolean): Account? {
             val nextIndex = accounts.indexOf(current) + 1
 
             if (nextIndex < accounts.size) {

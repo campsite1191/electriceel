@@ -14,7 +14,7 @@ class TestAccounts private constructor() {
         /**
          * AppPrefs outlives the test, so do the saved values: the shared ones and the ones of each account the tests use
          */
-                fun clearSaved(prefs: AppPrefs, key: String) {
+        fun clearSaved(prefs: AppPrefs, key: String) {
             prefs.setData(key, "")
             prefs.setData("anonymous_$key", "")
             prefs.setData(FIRST.name + "_" + key, "")
@@ -25,37 +25,36 @@ class TestAccounts private constructor() {
          * Every setting of the profiles the tests use, as before their first start: a profile picked is new (see
          * AppPrefs.isNewProfile), whatever another test saved
          */
-                fun clearProfiles(prefs: AppPrefs) {
+        fun clearProfiles(prefs: AppPrefs) {
             for (key in AppPrefs.getProfileKeys()) {
                 clearSaved(prefs, key)
             }
         }
 
-                fun named(name: String): Account = withProfile(name, null, name.replace(" ", "_"), null)
+        fun named(name: String): Account = withProfile(name, null, name.replace(" ", "_"), null)
 
         /**
          * @param profileName the settings are kept under it (see Account.getProfileName)
          * @param sharedProfileName shared with the others of its name before (see Account.getSharedProfileName)
          */
-                fun withProfile(name: String, email: String?, profileName: String, sharedProfileName: String?): Account =
-            object : Account {
-                override val id: Int = profileName.hashCode()
+        fun withProfile(name: String, email: String?, profileName: String, sharedProfileName: String?): Account = object : Account {
+            override val id: Int = profileName.hashCode()
 
-                override val name: String = name
+            override val name: String = name
 
-                override val email: String? = email
+            override val email: String? = email
 
-                override val avatarImageUrl: String? = null
+            override val avatarImageUrl: String? = null
 
-                override val isSelected: Boolean = true
+            override val isSelected: Boolean = true
 
-                override val isEmpty: Boolean = false
+            override val isEmpty: Boolean = false
 
-                override val profileName: String = profileName
+            override val profileName: String = profileName
 
-                override val sharedProfileName: String? = sharedProfileName
+            override val sharedProfileName: String? = sharedProfileName
 
-                override fun hasChannel(): Boolean = true
-            }
+            override fun hasChannel(): Boolean = true
+        }
     }
 }

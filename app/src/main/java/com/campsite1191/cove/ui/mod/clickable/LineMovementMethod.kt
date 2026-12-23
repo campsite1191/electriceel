@@ -53,7 +53,7 @@ class LineMovementMethod : LinkMovementMethod() {
     companion object {
         private var instance: LineMovementMethod? = null
 
-                fun getInstance(): LineMovementMethod {
+        fun getInstance(): LineMovementMethod {
             if (instance == null) {
                 instance = LineMovementMethod()
             }
@@ -85,8 +85,6 @@ class LineMovementMethod : LinkMovementMethod() {
             return true
         }
 
-        private fun getInnerHeight(widget: TextView): Int {
-            return widget.height - widget.totalPaddingTop - widget.totalPaddingBottom
-        }
+        private fun getInnerHeight(widget: TextView): Int = widget.height - widget.totalPaddingTop - widget.totalPaddingBottom
     }
 }

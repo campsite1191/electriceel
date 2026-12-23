@@ -5,6 +5,8 @@ import android.content.SharedPreferences
 import android.os.Build.VERSION
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
+import androidx.core.content.edit
+import androidx.core.view.isNotEmpty
 import androidx.media3.ui.CaptionStyleCompat
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
@@ -26,8 +28,10 @@ import javax.inject.Singleton
 @Singleton
 class PlayerData @Inject constructor(
     @ApplicationContext context: Context,
-    private val prefs: AppPrefs,
-) : DataChangeBase(), PlayerConstants, ProfileChangeListener {
+    private val prefs: AppPrefs
+) : DataChangeBase(),
+    PlayerConstants,
+    ProfileChangeListener {
     private var mOKButtonBehavior = 0
     private var mUiHideTimeoutSec = 0
     private var mSeekUiHideTimeoutMs = 0
@@ -41,7 +45,6 @@ class PlayerData @Inject constructor(
     private var mTempVideoFormat: FormatItem? = null
     private var mIsVideoOff = false
 
-    @Nullable
     private var mSubtitlesOffUntil: MutableMap<String, Long>? = null
     private var mAudioFormat: FormatItem? = null
     private var mTempAudioFormat: FormatItem? = null
@@ -97,7 +100,6 @@ class PlayerData @Inject constructor(
     private var mIsAudioDelayEnabled = false
 
     private class SpeedItem(var channelId: String?, var speed: Float) {
-        @NonNull
         override fun toString(): String = Helpers.mergeObj(channelId, speed)
 
         companion object {
@@ -338,35 +340,34 @@ class PlayerData @Inject constructor(
         persistState()
     }
 
-    fun setSubtitlesOffFor(@Nullable videoId: String?) {
+    fun setSubtitlesOffFor(videoId: String?) {
         if (videoId == null) {
             return
         }
 
         val offUntil = getSubtitlesOffUntil()
         val nowMs = System.currentTimeMillis()
-        val editor = getSubtitlesOffPrefs().edit()
-        removeExpiredSubtitlesOff(offUntil, nowMs, editor)
-        offUntil[videoId] = nowMs + SUBTITLES_OFF_KEEP_MS
-        editor.putLong(videoId, nowMs + SUBTITLES_OFF_KEEP_MS)
+        getSubtitlesOffPrefs().edit {
+            removeExpiredSubtitlesOff(offUntil, nowMs, this)
+            offUntil[videoId] = nowMs + SUBTITLES_OFF_KEEP_MS
+            putLong(videoId, nowMs + SUBTITLES_OFF_KEEP_MS)
 
-        while (offUntil.size > MAX_SUBTITLES_OFF_VIDEOS) {
-            var first: String? = null
+            while (offUntil.size > MAX_SUBTITLES_OFF_VIDEOS) {
+                var first: String? = null
 
-            for ((key, value) in offUntil) {
-                if (first == null || value < offUntil.getValue(first)) {
-                    first = key
+                for ((key, value) in offUntil) {
+                    if (first == null || value < offUntil.getValue(first)) {
+                        first = key
+                    }
                 }
+
+                first?.let { offUntil.remove(it) }
+                remove(first)
             }
-
-            first?.let { offUntil.remove(it) }
-            editor.remove(first)
         }
-
-        editor.apply()
     }
 
-    fun isSubtitlesOffFor(@Nullable videoId: String?): Boolean {
+    fun isSubtitlesOffFor(videoId: String?): Boolean {
         if (videoId == null) {
             return false
         }
@@ -387,12 +388,12 @@ class PlayerData @Inject constructor(
         return false
     }
 
-    fun clearSubtitlesOffFor(@Nullable videoId: String?) {
+    fun clearSubtitlesOffFor(videoId: String?) {
         if (videoId == null || getSubtitlesOffUntil().remove(videoId) == null) {
             return
         }
 
-        getSubtitlesOffPrefs().edit().remove(videoId).apply()
+        getSubtitlesOffPrefs().edit { remove(videoId) }
     }
 
     private fun getSubtitlesOffUntil(): MutableMap<String, Long> {
@@ -401,18 +402,17 @@ class PlayerData @Inject constructor(
         if (offUntil == null) {
             offUntil = HashMap()
             val prefs = getSubtitlesOffPrefs()
-            val editor = prefs.edit()
-
-            for ((key, value) in prefs.all) {
-                if (value is Long) {
-                    offUntil[key] = value
-                } else {
-                    editor.remove(key)
+            prefs.edit {
+                for ((key, value) in prefs.all) {
+                    if (value is Long) {
+                        offUntil[key] = value
+                    } else {
+                        remove(key)
+                    }
                 }
-            }
 
-            removeExpiredSubtitlesOff(offUntil, System.currentTimeMillis(), editor)
-            editor.apply()
+                removeExpiredSubtitlesOff(offUntil, System.currentTimeMillis(), this)
+            }
             mSubtitlesOffUntil = offUntil
         }
 
@@ -690,7 +690,8 @@ class PlayerData @Inject constructor(
 
     private fun persistSkipRates() {
         prefs.setProfileData(
-            AFR_SKIP_RATES_DATA, Helpers.mergeData(
+            AFR_SKIP_RATES_DATA,
+            Helpers.mergeData(
                 Helpers.mergeList(mAfrSkipFrameRates),
                 Helpers.mergeList(mAfrSkipRefreshRates)
             )
@@ -823,7 +824,8 @@ class PlayerData @Inject constructor(
         mIsVideoOff = Helpers.parseBoolean(split, 64, isLegacyVideoOff)
         mSeekUiHideTimeoutMs = Helpers.parseInt(split, 65, SEEK_UI_HIDE_SAME_AS_CONTROLS)
         mMinVideoHeight = Helpers.parseInt(
-            split, 66,
+            split,
+            66,
             if (split == null || split.isEmpty()) MIN_VIDEO_HEIGHT_DEFAULT else MIN_VIDEO_HEIGHT_SAVED_BEFORE
         )
         val keepMode = Helpers.splitData(prefs.getProfileData(AFR_KEEP_MODE_DATA))
@@ -862,7 +864,8 @@ class PlayerData @Inject constructor(
 
     private fun persistStateInt() {
         prefs.setProfileData(
-            VIDEO_PLAYER_DATA, Helpers.mergeData(
+            VIDEO_PLAYER_DATA,
+            Helpers.mergeData(
                 mOKButtonBehavior, mUiHideTimeoutSec, null,
                 mSeekPreviewMode, mIsSeekConfirmPauseEnabled, mIsClockEnabled, mIsRemainingTimeEnabled, mBackgroundMode, null,
                 mVideoFormat, mAudioFormat, mSubtitleFormat, mVideoBufferType, mSubtitleStyleIndex, mResizeMode, mSpeed,
@@ -909,8 +912,7 @@ class PlayerData @Inject constructor(
         }
     }
 
-    private fun getSubtitlesOffPrefs(): SharedPreferences =
-        prefs.context!!.getSharedPreferences(SUBTITLES_OFF_PREFS, Context.MODE_PRIVATE)
+    private fun getSubtitlesOffPrefs(): SharedPreferences = prefs.context!!.getSharedPreferences(SUBTITLES_OFF_PREFS, Context.MODE_PRIVATE)
 
     companion object {
         const val VIDEO_PLAYER_DATA = "video_player_data"

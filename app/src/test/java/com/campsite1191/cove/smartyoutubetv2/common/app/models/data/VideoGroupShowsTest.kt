@@ -178,8 +178,7 @@ class VideoGroupShowsTest {
     private companion object {
         private var showCount = 0
 
-        private fun createGroup(type: Int): VideoGroup =
-            VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0))
+        private fun createGroup(type: Int): VideoGroup = VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0))
 
         private fun createSuggestions(): VideoGroup {
             val suggestions = VideoGroup.from(ArrayList<Video>())

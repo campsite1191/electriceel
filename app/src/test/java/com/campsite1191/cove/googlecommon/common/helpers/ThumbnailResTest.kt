@@ -8,22 +8,32 @@ import org.junit.Test
 class ThumbnailResTest {
     @Test
     fun optimalPicksTheLargestAvailable() {
-        assertEquals("https://i.ytimg.com/vi/x/maxresdefault.jpg",
-                YouTubeHelper.findOptimalResThumbnailUrl(listOf(
-                        thumbnail("https://i.ytimg.com/vi/x/default.jpg"),
-                        thumbnail("https://i.ytimg.com/vi/x/mqdefault.jpg"),
-                        thumbnail("https://i.ytimg.com/vi/x/hqdefault.jpg"),
-                        thumbnail("https://i.ytimg.com/vi/x/sddefault.jpg"),
-                        thumbnail("https://i.ytimg.com/vi/x/maxresdefault.jpg"))))
+        assertEquals(
+            "https://i.ytimg.com/vi/x/maxresdefault.jpg",
+            YouTubeHelper.findOptimalResThumbnailUrl(
+                listOf(
+                    thumbnail("https://i.ytimg.com/vi/x/default.jpg"),
+                    thumbnail("https://i.ytimg.com/vi/x/mqdefault.jpg"),
+                    thumbnail("https://i.ytimg.com/vi/x/hqdefault.jpg"),
+                    thumbnail("https://i.ytimg.com/vi/x/sddefault.jpg"),
+                    thumbnail("https://i.ytimg.com/vi/x/maxresdefault.jpg")
+                )
+            )
+        )
     }
 
     @Test
     fun optimalFallsBackToTheBestTheServerLists() {
-        assertEquals("https://i.ytimg.com/vi/x/sddefault.jpg",
-                YouTubeHelper.findOptimalResThumbnailUrl(listOf(
-                        thumbnail("https://i.ytimg.com/vi/x/default.jpg"),
-                        thumbnail("https://i.ytimg.com/vi/x/hqdefault.jpg"),
-                        thumbnail("https://i.ytimg.com/vi/x/sddefault.jpg"))))
+        assertEquals(
+            "https://i.ytimg.com/vi/x/sddefault.jpg",
+            YouTubeHelper.findOptimalResThumbnailUrl(
+                listOf(
+                    thumbnail("https://i.ytimg.com/vi/x/default.jpg"),
+                    thumbnail("https://i.ytimg.com/vi/x/hqdefault.jpg"),
+                    thumbnail("https://i.ytimg.com/vi/x/sddefault.jpg")
+                )
+            )
+        )
     }
 
     @Test

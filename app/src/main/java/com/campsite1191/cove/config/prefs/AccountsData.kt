@@ -13,9 +13,9 @@ import javax.inject.Singleton
 @Singleton
 class AccountsData @Inject constructor(
     @ApplicationContext appContext: Context,
-    private val appPrefs: AppPrefs,
-) :
-    AccountChangeListener, AppPrefs.ProfileChangeListener {
+    private val appPrefs: AppPrefs
+) : AccountChangeListener,
+    AppPrefs.ProfileChangeListener {
     private val mediaServiceManager: MediaServiceManager = MediaServiceEntryPoint.from(appContext)
     private var isSelectAccountOnBootEnabled = false
     private var isNoneAccountHidden = false
@@ -101,8 +101,12 @@ class AccountsData @Inject constructor(
 
     private fun persistState() {
         appPrefs.setData(
-            ACCOUNTS_DATA, Helpers.mergeData(
-                isSelectAccountOnBootEnabled, null, null, Helpers.mergeArray(*passwords.values.toTypedArray()),
+            ACCOUNTS_DATA,
+            Helpers.mergeData(
+                isSelectAccountOnBootEnabled,
+                null,
+                null,
+                Helpers.mergeArray(*passwords.values.toTypedArray()),
                 isNoneAccountHidden
             )
         )

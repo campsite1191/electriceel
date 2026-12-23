@@ -2,11 +2,12 @@ package com.campsite1191.cove.playback.ui.actions
 
 import android.content.Context
 
-class SoundOffAction(context: Context) : TwoStateAction(
-    context,
-    com.campsite1191.cove.R.id.action_sound_off,
-    com.campsite1191.cove.R.drawable.action_sound_off
-) {
+class SoundOffAction(context: Context) :
+    TwoStateAction(
+        context,
+        com.campsite1191.cove.R.id.action_sound_off,
+        com.campsite1191.cove.R.drawable.action_sound_off
+    ) {
     init {
         val label = context.getString(com.campsite1191.cove.R.string.action_sound_off)
         val labels = arrayOfNulls<String>(2)

@@ -29,7 +29,7 @@ internal data class Script(
     val variant: ScriptVariant,
     val source: ScriptSource,
     val version: String,
-    val code: String,
+    val code: String
 ) {
     val hash: String by lazy {
         val digest = MessageDigest.getInstance("SHA3-512")
@@ -37,7 +37,5 @@ internal data class Script(
         bytes.joinToString("") { "%02x".format(it) }
     }
 
-    override fun toString(): String {
-        return "<Script ${type.value} v$version (source: ${source.value}) variant=${variant.value} size=${code.length} hash=${hash.take(7)}...>"
-    }
+    override fun toString(): String = "<Script ${type.value} v$version (source: ${source.value}) variant=${variant.value} size=${code.length} hash=${hash.take(7)}...>"
 }

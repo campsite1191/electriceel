@@ -90,13 +90,13 @@ class AiSListTest {
     @Test
     fun testListParsing() {
         val content = "! Title: AISList - Blocklist\r\n" +
-                "! Format: One channel per line\r\n" +
-                "\r\n" +
-                "@SomeChannel\r\n" +
-                "  @Другой-Канал  \n" +
-                "UCxxxxxxxxxxxxxxxxxxxxxx\n" +
-                "@\n" +
-                "@somechannel\n"
+            "! Format: One channel per line\r\n" +
+            "\r\n" +
+            "@SomeChannel\r\n" +
+            "  @Другой-Канал  \n" +
+            "UCxxxxxxxxxxxxxxxxxxxxxx\n" +
+            "@\n" +
+            "@somechannel\n"
 
         val result = AiSListService.parse(content)
 
@@ -107,11 +107,15 @@ class AiSListTest {
 
     @Test
     fun testThatReportHasTheExtensionFields() {
-        assertEquals("{\"channel_handle\":\"@Канал\",\"video_url\":\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\",\"username\":\"Anonymous\"}",
-            APP_JSON.encodeToString(AiSListService.createReportRequest("@Канал", "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "Anonymous")))
+        assertEquals(
+            "{\"channel_handle\":\"@Канал\",\"video_url\":\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\",\"username\":\"Anonymous\"}",
+            APP_JSON.encodeToString(AiSListService.createReportRequest("@Канал", "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "Anonymous"))
+        )
         // A name with quotes stays one field
-        assertEquals("{\"channel_handle\":\"@a\",\"video_url\":\"u\",\"username\":\"Jo \\\"JJ\\\" Doe\"}",
-            APP_JSON.encodeToString(AiSListService.createReportRequest("@a", "u", "Jo \"JJ\" Doe")))
+        assertEquals(
+            "{\"channel_handle\":\"@a\",\"video_url\":\"u\",\"username\":\"Jo \\\"JJ\\\" Doe\"}",
+            APP_JSON.encodeToString(AiSListService.createReportRequest("@a", "u", "Jo \"JJ\" Doe"))
+        )
     }
 
     @Test

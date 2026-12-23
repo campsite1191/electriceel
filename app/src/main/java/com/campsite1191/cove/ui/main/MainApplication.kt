@@ -50,7 +50,9 @@ import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
 @HiltAndroidApp
-class MainApplication : Application(), SingletonImageLoader.Factory {
+class MainApplication :
+    Application(),
+    SingletonImageLoader.Factory {
     @Inject lateinit var viewManager: ViewManager
 
     override fun onCreate() {
@@ -78,11 +80,9 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
     /**
      * The images are temporary: no disk cache, the memory one only (see ImageRefresh).
      */
-    override fun newImageLoader(context: Context): ImageLoader {
-        return ImageLoader.Builder(context)
-            .diskCache(null as DiskCache?)
-            .build()
-    }
+    override fun newImageLoader(context: Context): ImageLoader = ImageLoader.Builder(context)
+        .diskCache(null as DiskCache?)
+        .build()
 
     /**
      * Hidden, the UI's images only make the process a bigger target for the low memory killer: it kills one with a foreground service
@@ -153,7 +153,9 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
 
         return Helpers.containsAny(
             e.message,
-            "KatnissVoiceInteractionService", "ListenableFuture", "Missing android.support.FILE_PROVIDER_PATHS meta-data",
+            "KatnissVoiceInteractionService",
+            "ListenableFuture",
+            "Missing android.support.FILE_PROVIDER_PATHS meta-data",
             "Error receiving broadcast Intent { act=android.hardware.usb.action.USB_DEVICE_ATTACHED flg=0x10 }"
         ) || e.javaClass.name.startsWith("org.chromium")
     }

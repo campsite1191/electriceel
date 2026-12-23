@@ -63,8 +63,14 @@ class VideoGroupOpenedVideosTest {
     fun anyProgressHidesTheVideo() {
         data.isHidden = true
 
-        val subscriptions = createSection(MediaGroup.TYPE_SUBSCRIPTIONS,
-            createVideo(1f), createVideo(50f), createVideo(100f), createVideo(0f), createVideo(-1f))
+        val subscriptions = createSection(
+            MediaGroup.TYPE_SUBSCRIPTIONS,
+            createVideo(1f),
+            createVideo(50f),
+            createVideo(100f),
+            createVideo(0f),
+            createVideo(-1f)
+        )
 
         assertEquals(2, subscriptions.getSize())
         assertEquals(0f, subscriptions.get(0)!!.percentWatched, 0f)
@@ -103,8 +109,13 @@ class VideoGroupOpenedVideosTest {
     fun openedVideosAreHiddenFromTheFeeds() {
         data.isHidden = true
 
-        val feeds = intArrayOf(MediaGroup.TYPE_HOME, MediaGroup.TYPE_SUBSCRIPTIONS, MediaGroup.TYPE_GAMING,
-            MediaGroup.TYPE_SHORTS, MediaGroup.TYPE_NOTIFICATIONS)
+        val feeds = intArrayOf(
+            MediaGroup.TYPE_HOME,
+            MediaGroup.TYPE_SUBSCRIPTIONS,
+            MediaGroup.TYPE_GAMING,
+            MediaGroup.TYPE_SHORTS,
+            MediaGroup.TYPE_NOTIFICATIONS
+        )
 
         for (sectionId in feeds) {
             assertEquals("section $sectionId", 0, createSection(sectionId, createVideo(50f)).getSize())
@@ -125,8 +136,12 @@ class VideoGroupOpenedVideosTest {
     fun listsAreLeftAlone() {
         data.isHidden = true
 
-        val lists = intArrayOf(MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_WATCH_LATER, MediaGroup.TYPE_USER_PLAYLISTS,
-            MediaGroup.TYPE_MY_VIDEOS)
+        val lists = intArrayOf(
+            MediaGroup.TYPE_HISTORY,
+            MediaGroup.TYPE_WATCH_LATER,
+            MediaGroup.TYPE_USER_PLAYLISTS,
+            MediaGroup.TYPE_MY_VIDEOS
+        )
 
         for (sectionId in lists) {
             assertEquals("section $sectionId", 1, createSection(sectionId, createVideo(50f)).getSize())

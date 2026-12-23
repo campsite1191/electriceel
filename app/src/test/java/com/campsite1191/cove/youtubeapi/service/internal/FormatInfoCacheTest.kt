@@ -149,16 +149,15 @@ class FormatInfoCacheTest {
         assertNull(cache.get("next"))
     }
 
-    private fun formatInfo(videoId: String, isActual: Boolean = true, isUnplayable: Boolean = false): MediaItemFormatInfo =
-        Proxy.newProxyInstance(MediaItemFormatInfo::class.java.classLoader, arrayOf(MediaItemFormatInfo::class.java)) { proxy, method, args ->
-            when (method.name) {
-                "getVideoId" -> videoId
-                "isCacheActual" -> isActual
-                "isUnplayable" -> isUnplayable
-                "equals" -> proxy === args?.get(0)
-                "hashCode" -> System.identityHashCode(proxy)
-                "toString" -> "formats of $videoId"
-                else -> if (method.returnType == Boolean::class.javaPrimitiveType) false else null
-            }
-        } as MediaItemFormatInfo
+    private fun formatInfo(videoId: String, isActual: Boolean = true, isUnplayable: Boolean = false): MediaItemFormatInfo = Proxy.newProxyInstance(MediaItemFormatInfo::class.java.classLoader, arrayOf(MediaItemFormatInfo::class.java)) { proxy, method, args ->
+        when (method.name) {
+            "getVideoId" -> videoId
+            "isCacheActual" -> isActual
+            "isUnplayable" -> isUnplayable
+            "equals" -> proxy === args?.get(0)
+            "hashCode" -> System.identityHashCode(proxy)
+            "toString" -> "formats of $videoId"
+            else -> if (method.returnType == Boolean::class.javaPrimitiveType) false else null
+        }
+    } as MediaItemFormatInfo
 }

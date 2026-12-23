@@ -202,12 +202,16 @@ private fun player(durationMs: Long, hints: MutableList<VideoFrameRateHint?>): P
     ) { _, method, args ->
         when (method.name) {
             "getVideo" -> video
+
             "getDurationMs" -> durationMs
+
             "getVideoFormat" -> format
+
             "setVideoFrameRateHint" -> {
                 hints.add(args[0] as VideoFrameRateHint?)
                 null
             }
+
             else -> defaultValue(method.returnType)
         }
     } as PlaybackView

@@ -24,7 +24,7 @@ class YouTubeSignInService private constructor() : SignInService {
         private const val MAX_REJECTED_HEADERS = 8
         private var sInstance: YouTubeSignInService? = null
 
-                fun instance(): YouTubeSignInService {
+        fun instance(): YouTubeSignInService {
             if (sInstance == null) {
                 sInstance = YouTubeSignInService()
             }
@@ -32,13 +32,9 @@ class YouTubeSignInService private constructor() : SignInService {
             return sInstance!!
         }
 
-        private fun getAuthService(): AuthService {
-            return AuthService.instance()
-        }
+        private fun getAuthService(): AuthService = AuthService.instance()
 
-        private fun getProfileName(account: Account?): String? {
-            return account?.profileName
-        }
+        private fun getProfileName(account: Account?): String? = account?.profileName
     }
 
     private val mAccountManager: YouTubeAccountManager = YouTubeAccountManager.instance(this)
@@ -84,9 +80,7 @@ class YouTubeSignInService private constructor() : SignInService {
      * one later (e.g. by a call that had it already) is retried with the one made instead (see onUnauthorized)
      */
     private val mRejectedHeaders: MutableMap<String, String?> = object : LinkedHashMap<String, String?>() {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String?>?): Boolean {
-            return size > MAX_REJECTED_HEADERS
-        }
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String?>?): Boolean = size > MAX_REJECTED_HEADERS
     }
 
     /**
@@ -112,9 +106,7 @@ class YouTubeSignInService private constructor() : SignInService {
         }
     }
 
-    override fun signInObserve(): Flow<String> {
-        return mAccountManager.signInObserve()
-    }
+    override fun signInObserve(): Flow<String> = mAccountManager.signInObserve()
 
     fun checkAuth() {
         updateAuthHeadersIfNeeded()
@@ -214,13 +206,9 @@ class YouTubeSignInService private constructor() : SignInService {
         return mAccountManager.getSelectedAccount() != null
     }
 
-    override fun getAccounts(): List<Account> {
-        return mAccountManager.getAccounts() ?: emptyList()
-    }
+    override fun getAccounts(): List<Account> = mAccountManager.getAccounts() ?: emptyList()
 
-    override fun getSelectedAccount(): Account? {
-        return mAccountManager.getSelectedAccount()
-    }
+    override fun getSelectedAccount(): Account? = mAccountManager.getSelectedAccount()
 
     @Synchronized
     fun invalidateCache() {

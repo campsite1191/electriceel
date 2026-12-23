@@ -4,6 +4,9 @@ import android.content.Context
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getDrawableOrThrow
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.drawable.toDrawable
 import com.campsite1191.cove.util.helpers.Helpers
 
 open class TwoStateAction : PlaybackAction {
@@ -24,7 +27,11 @@ open class TwoStateAction : PlaybackAction {
     constructor(context: Context, actionId: Int, offIconResId: Int) : this(context, actionId, offIconResId, true)
 
     constructor(context: Context, actionId: Int, offIconResId: Int, enableLongPressMsg: Boolean) : this(
-        context, actionId, offIconResId, ActionHelpers.getIconHighlightColor(context), enableLongPressMsg
+        context,
+        actionId,
+        offIconResId,
+        ActionHelpers.getIconHighlightColor(context),
+        enableLongPressMsg
     )
 
     /**
@@ -32,7 +39,11 @@ open class TwoStateAction : PlaybackAction {
      * @param context Context used for loading resources.
      */
     constructor(context: Context, actionId: Int, offIconResId: Int, highlightColor: Int) : this(
-        context, actionId, offIconResId, highlightColor, true
+        context,
+        actionId,
+        offIconResId,
+        highlightColor,
+        true
     )
 
     constructor(context: Context, actionId: Int, offIconResId: Int, highlightColor: Int, enableLongPressMsg: Boolean) :
@@ -41,7 +52,7 @@ open class TwoStateAction : PlaybackAction {
         val offDrawable = ContextCompat.getDrawable(context, offIconResId) as BitmapDrawable?
         drawables[INDEX_OFF] = offDrawable
         drawables[INDEX_ON] = offDrawable?.let {
-            BitmapDrawable(context.resources, ActionHelpers.createBitmap(it.bitmap, highlightColor))
+            ActionHelpers.createBitmap(it.bitmap, highlightColor).toDrawable(context.resources)
         }
         setDrawables(drawables)
 
@@ -63,9 +74,7 @@ open class TwoStateAction : PlaybackAction {
         }
     }
 
-    fun getBoundAction(): TwoStateAction? {
-        return boundAction
-    }
+    fun getBoundAction(): TwoStateAction? = boundAction
 
     fun setBoundAction(boundAction: TwoStateAction?) {
         this.boundAction = boundAction

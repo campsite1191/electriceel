@@ -52,9 +52,7 @@ abstract class LeanbackActivity : MotherActivity() {
         return super.dispatchKeyEvent(event)
     }
 
-    fun getBackgroundManager(): UriBackgroundManager {
-        return backgroundManager
-    }
+    fun getBackgroundManager(): UriBackgroundManager = backgroundManager
 
     override fun onStart() {
         super.onStart()

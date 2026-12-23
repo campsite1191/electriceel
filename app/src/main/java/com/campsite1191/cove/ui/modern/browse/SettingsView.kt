@@ -8,6 +8,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.ui.settingscards.SettingsSearchBar
 import com.campsite1191.cove.di.AppDialogEntryPoint
@@ -28,7 +29,9 @@ import com.campsite1191.cove.ui.modern.dialogs.DialogActivity
  * The search bar of the classic Settings under the title (see SettingsSearchBar): Up from the first category.
  */
 @SuppressLint("ViewConstructor") // created from code with its presenter, never inflated from a layout
-class SettingsView(context: Context, title: CharSequence) : FrameLayout(context), Section {
+class SettingsView(context: Context, title: CharSequence) :
+    FrameLayout(context),
+    Section {
     private val list: LinearLayout
     private val previewIcon: ImageView
     private val previewTitle: TextView
@@ -94,11 +97,11 @@ class SettingsView(context: Context, title: CharSequence) : FrameLayout(context)
         }
 
         // Up from the first category: the search bar
-        if (list.childCount > 0) {
+        if (list.isNotEmpty()) {
             list.getChildAt(0).nextFocusUpId = R.id.settings_search_field
         }
 
-        if (hadFocus && list.childCount > 0) {
+        if (hadFocus && list.isNotEmpty()) {
             focusContent()
         } else if (items.isNotEmpty()) {
             showPreview(items[clampIndex(lastIndex)])
@@ -168,9 +171,7 @@ class SettingsView(context: Context, title: CharSequence) : FrameLayout(context)
         preview.animate().alpha(1f).duration = Theme.ANIM_FAST_MS.toLong()
     }
 
-    private fun clampIndex(index: Int): Int {
-        return maxOf(0, minOf(index, list.childCount - 1))
-    }
+    private fun clampIndex(index: Int): Int = maxOf(0, minOf(index, list.childCount - 1))
 
     override fun getView(): View = this
 
@@ -200,6 +201,6 @@ class SettingsView(context: Context, title: CharSequence) : FrameLayout(context)
 
     override fun focusContent(): Boolean {
         // Back to the last opened category, like the reference
-        return list.childCount > 0 && list.getChildAt(clampIndex(lastIndex)).requestFocus()
+        return list.isNotEmpty() && list.getChildAt(clampIndex(lastIndex)).requestFocus()
     }
 }

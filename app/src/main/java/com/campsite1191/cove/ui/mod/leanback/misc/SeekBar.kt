@@ -191,23 +191,17 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     /**
      * Get progress within 0 and [getMax]
      */
-    fun getProgress(): Int {
-        return mProgress
-    }
+    fun getProgress(): Int = mProgress
 
     /**
      * Get secondary progress within 0 and [getMax]
      */
-    fun getSecondProgress(): Int {
-        return mSecondProgress
-    }
+    fun getSecondProgress(): Int = mSecondProgress
 
     /**
      * Get max value.
      */
-    fun getMax(): Int {
-        return mMax
-    }
+    fun getMax(): Int = mMax
 
     /**
      * Set max value.
@@ -242,9 +236,7 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     /**
      * Set color for second progress which is usually for buffering indication.
      */
-    fun getSecondaryProgressColor(): Int {
-        return mSecondProgressPaint.color
-    }
+    fun getSecondaryProgressColor(): Int = mSecondProgressPaint.color
 
     private fun calculate() {
         val barHeight = if (isFocused) mActiveBarHeight else mBarHeight
@@ -254,39 +246,45 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         val verticalPadding = (viewHeight - barHeight) / 2
 
         mBackgroundRect.set(
-            (mBarHeight / 2).toFloat(), verticalPadding.toFloat(),
-            (viewWidth - mBarHeight / 2).toFloat(), (viewHeight - verticalPadding).toFloat()
+            (mBarHeight / 2).toFloat(),
+            verticalPadding.toFloat(),
+            (viewWidth - mBarHeight / 2).toFloat(),
+            (viewHeight - verticalPadding).toFloat()
         )
 
         val radius = if (isFocused) mActiveRadius else mBarHeight / 2
         val progressWidth = viewWidth - radius * 2
         val progressPixels = mProgress / mMax.toFloat() * progressWidth
         mProgressRect.set(
-            (mBarHeight / 2).toFloat(), verticalPadding.toFloat(), mBarHeight / 2 + progressPixels,
+            (mBarHeight / 2).toFloat(),
+            verticalPadding.toFloat(),
+            mBarHeight / 2 + progressPixels,
             (viewHeight - verticalPadding).toFloat()
         )
 
         val secondProgressPixels = mSecondProgress / mMax.toFloat() * progressWidth
         mSecondProgressRect.set(
-            mProgressRect.right, verticalPadding.toFloat(),
-            mBarHeight / 2 + secondProgressPixels, (viewHeight - verticalPadding).toFloat()
+            mProgressRect.right,
+            verticalPadding.toFloat(),
+            mBarHeight / 2 + secondProgressPixels,
+            (viewHeight - verticalPadding).toFloat()
         )
 
         mKnobx = radius + progressPixels.toInt()
 
         for (seekBarRectangle in mSeekBarRectangles) {
             seekBarRectangle.rect.set(
-                seekBarRectangle.rect.left, verticalPadding.toFloat(),
-                seekBarRectangle.rect.right, (viewHeight - verticalPadding).toFloat()
+                seekBarRectangle.rect.left,
+                verticalPadding.toFloat(),
+                seekBarRectangle.rect.right,
+                (viewHeight - verticalPadding).toFloat()
             )
         }
 
         invalidate()
     }
 
-    override fun getAccessibilityClassName(): CharSequence {
-        return SeekBar::class.java.name
-    }
+    override fun getAccessibilityClassName(): CharSequence = SeekBar::class.java.name
 
     fun setAccessibilitySeekListener(listener: AccessibilitySeekListener?) {
         mAccessibilitySeekListener = listener
@@ -472,7 +470,5 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     }
 
     @Synchronized
-    fun getMin(): Int {
-        return 0
-    }
+    fun getMin(): Int = 0
 }

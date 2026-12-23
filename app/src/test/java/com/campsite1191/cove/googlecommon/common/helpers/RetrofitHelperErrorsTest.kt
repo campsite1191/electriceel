@@ -35,10 +35,12 @@ class RetrofitHelperErrorsTest {
      */
     @Test
     fun aSourceWhoseRequestWasRefusedSaysWhyAfterTheNullResult() {
-        val error = TestFlows.awaitError(TestFlows.fromNullable<String> {
-            RetrofitHelper.get(answeringCall(Response.error<String>("".toResponseBody(), raw(429))))
-            null
-        })
+        val error = TestFlows.awaitError(
+            TestFlows.fromNullable<String> {
+                RetrofitHelper.get(answeringCall(Response.error<String>("".toResponseBody(), raw(429))))
+                null
+            }
+        )
 
         assertEquals(Coroutines.NULL_RESULT + ": HTTP 429 (www.youtube.com)", error.message)
     }
@@ -48,10 +50,12 @@ class RetrofitHelperErrorsTest {
      */
     @Test
     fun anEmptyAnswerIsAPlainNullResult() {
-        val error = TestFlows.awaitError(TestFlows.fromNullable<String> {
-            RetrofitHelper.get(answeringCall(Response.success<String>(null, raw(200))))
-            null
-        })
+        val error = TestFlows.awaitError(
+            TestFlows.fromNullable<String> {
+                RetrofitHelper.get(answeringCall(Response.success<String>(null, raw(200))))
+                null
+            }
+        )
 
         assertEquals(Coroutines.NULL_RESULT, error.message)
     }
@@ -84,19 +88,15 @@ class RetrofitHelperErrorsTest {
         }
     }
 
-    private fun raw(code: Int): okhttp3.Response {
-        return okhttp3.Response.Builder()
-            .request(Request.Builder().url("https://www.youtube.com/youtubei/v1/browse?key=secret").build())
-            .protocol(Protocol.HTTP_1_1)
-            .code(code)
-            .message("")
-            .build()
-    }
+    private fun raw(code: Int): okhttp3.Response = okhttp3.Response.Builder()
+        .request(Request.Builder().url("https://www.youtube.com/youtubei/v1/browse?key=secret").build())
+        .protocol(Protocol.HTTP_1_1)
+        .code(code)
+        .message("")
+        .build()
 
     @Suppress("UNCHECKED_CAST")
-    private fun answeringCall(response: Response<String>): Call<String> {
-        return Proxy.newProxyInstance(Call::class.java.classLoader, arrayOf<Class<*>>(Call::class.java)) { _, method, _ ->
-            if ("execute" == method.name) response else null
-        } as Call<String>
-    }
+    private fun answeringCall(response: Response<String>): Call<String> = Proxy.newProxyInstance(Call::class.java.classLoader, arrayOf<Class<*>>(Call::class.java)) { _, method, _ ->
+        if ("execute" == method.name) response else null
+    } as Call<String>
 }

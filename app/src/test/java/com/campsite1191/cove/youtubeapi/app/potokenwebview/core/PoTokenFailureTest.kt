@@ -47,8 +47,10 @@ class PoTokenFailureTest {
      */
     @Test
     fun anyOtherIsItsClassOnly() {
-        assertEquals("PoTokenException",
-            describePoTokenFailure(PoTokenException("onObtainPoTokenError: identifier=CgtWaXNpdG9yRGF0YQ error=TypeError")))
+        assertEquals(
+            "PoTokenException",
+            describePoTokenFailure(PoTokenException("onObtainPoTokenError: identifier=CgtWaXNpdG9yRGF0YQ error=TypeError"))
+        )
         assertEquals("BadWebViewException", describePoTokenFailure(BadWebViewException("\"SyntaxError: Unexpected token\", source: x (1)")))
     }
 
@@ -57,10 +59,14 @@ class PoTokenFailureTest {
      */
     @Test
     fun aBotGuardRequestsFailureSaysWhichRequest() {
-        assertEquals("TLS failed, interpreter www.google.com",
-            describePoTokenFailure(BotGuardRequestException("interpreter www.google.com", SSLHandshakeException(TRUST_ANCHOR))))
-        assertEquals("http_403, challenge www.youtube.com",
-            describePoTokenFailure(BotGuardRequestException("challenge www.youtube.com", PoTokenException("Invalid response code: 403"))))
+        assertEquals(
+            "TLS failed, interpreter www.google.com",
+            describePoTokenFailure(BotGuardRequestException("interpreter www.google.com", SSLHandshakeException(TRUST_ANCHOR)))
+        )
+        assertEquals(
+            "http_403, challenge www.youtube.com",
+            describePoTokenFailure(BotGuardRequestException("challenge www.youtube.com", PoTokenException("Invalid response code: 403")))
+        )
         // Wrapped as the provider gets it from the generator's task
         assertEquals("TLS failed, interpreter www.google.com", describePoTokenFailure(ExecutionException(BotGuardRequestException("interpreter www.google.com", SSLHandshakeException(TRUST_ANCHOR)))))
     }
@@ -104,12 +110,11 @@ class PoTokenFailureTest {
     /**
      * As Cronet's request reports it (see ConnectionErrorsTest)
      */
-    private fun cronet(code: Int): NetworkException =
-        object : NetworkException("Exception in CronetUrlRequest: ErrorCode=$code", null) {
-            override fun getErrorCode(): Int = code
+    private fun cronet(code: Int): NetworkException = object : NetworkException("Exception in CronetUrlRequest: ErrorCode=$code", null) {
+        override fun getErrorCode(): Int = code
 
-            override fun getCronetInternalErrorCode(): Int = 0
+        override fun getCronetInternalErrorCode(): Int = 0
 
-            override fun immediatelyRetryable(): Boolean = false
-        }
+        override fun immediatelyRetryable(): Boolean = false
+    }
 }

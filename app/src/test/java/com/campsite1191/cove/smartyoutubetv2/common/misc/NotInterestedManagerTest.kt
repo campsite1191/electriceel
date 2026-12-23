@@ -92,8 +92,12 @@ class NotInterestedManagerTest {
         }
 
         val showing = intArrayOf(
-            MediaGroup.TYPE_SUBSCRIPTIONS, MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_SEARCH, MediaGroup.TYPE_CHANNEL,
-            MediaGroup.TYPE_CHANNEL_UPLOADS, MediaGroup.TYPE_USER_PLAYLISTS
+            MediaGroup.TYPE_SUBSCRIPTIONS,
+            MediaGroup.TYPE_HISTORY,
+            MediaGroup.TYPE_SEARCH,
+            MediaGroup.TYPE_CHANNEL,
+            MediaGroup.TYPE_CHANNEL_UPLOADS,
+            MediaGroup.TYPE_USER_PLAYLISTS
         )
 
         for (type in showing) {
@@ -193,8 +197,7 @@ class NotInterestedManagerTest {
         assertFalse(manager.isHidden(chapter))
     }
 
-    private fun createGroup(type: Int): VideoGroup =
-        VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0))
+    private fun createGroup(type: Int): VideoGroup = VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0))
 
     private fun createVideo(videoId: String?, channelId: String?, author: String?): Video {
         val video = Video()

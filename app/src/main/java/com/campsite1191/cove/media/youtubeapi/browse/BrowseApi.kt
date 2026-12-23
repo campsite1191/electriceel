@@ -3,6 +3,15 @@ package com.campsite1191.cove.media.youtubeapi.browse
 import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
 import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
 import com.campsite1191.cove.media.youtubeapi.browse.gen.*
+import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResult
+import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResultKids
+import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResultTV
+import com.campsite1191.cove.media.youtubeapi.browse.gen.ChannelBellResultTV
+import com.campsite1191.cove.media.youtubeapi.browse.gen.Content
+import com.campsite1191.cove.media.youtubeapi.browse.gen.ContinuationResult
+import com.campsite1191.cove.media.youtubeapi.browse.gen.GuideResult
+import com.campsite1191.cove.media.youtubeapi.browse.gen.ReelContinuationResult
+import com.campsite1191.cove.media.youtubeapi.browse.gen.ReelResult
 import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import com.campsite1191.cove.media.youtubeapi.next.gen.WatchNextResultContinuation
 import retrofit2.Call

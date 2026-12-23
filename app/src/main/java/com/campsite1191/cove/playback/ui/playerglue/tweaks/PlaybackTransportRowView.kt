@@ -53,9 +53,7 @@ class PlaybackTransportRowView : LinearLayout {
         onUnhandledKeyListener = listener
     }
 
-    fun getOnUnhandledKeyListener(): OnUnhandledKeyListener? {
-        return onUnhandledKeyListener
-    }
+    fun getOnUnhandledKeyListener(): OnUnhandledKeyListener? = onUnhandledKeyListener
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (super.dispatchKeyEvent(event)) {
@@ -105,7 +103,9 @@ class PlaybackTransportRowView : LinearLayout {
                 val focusedChild = focusedChild
                 if (focusedChild is ViewGroup) {
                     return FocusFinder.getInstance().findNextFocus(
-                        focusedChild, focused, direction
+                        focusedChild,
+                        focused,
+                        direction
                     )
                 }
             }
@@ -113,7 +113,5 @@ class PlaybackTransportRowView : LinearLayout {
         return super.focusSearch(focused, direction)
     }
 
-    override fun hasOverlappingRendering(): Boolean {
-        return false
-    }
+    override fun hasOverlappingRendering(): Boolean = false
 }

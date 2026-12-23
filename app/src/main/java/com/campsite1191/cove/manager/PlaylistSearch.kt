@@ -1,6 +1,7 @@
 package com.campsite1191.cove.manager
 
 import android.text.TextUtils
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
@@ -67,9 +68,7 @@ class PlaylistSearch private constructor() {
         /**
          * The whole playlist, the group of its videos
          */
-        fun getGroup(): VideoGroup {
-            return mGroup
-        }
+        fun getGroup(): VideoGroup = mGroup
 
         /**
          * The video was taken out of the playlist (e.g. Remove from playlist): it's found no more, and doesn't play next
@@ -90,9 +89,7 @@ class PlaylistSearch private constructor() {
             }
         }
 
-        fun size(): Int {
-            return mVideos.size
-        }
+        fun size(): Int = mVideos.size
     }
 
     companion object {
@@ -107,7 +104,7 @@ class PlaylistSearch private constructor() {
         /**
          * @return the playlist that can be searched, or null: none, a mix or Liked music
          */
-                fun getSearchablePlaylistId(item: Video?): String? {
+        fun getSearchablePlaylistId(item: Video?): String? {
             val playlistId = item?.findPlaylistId()
 
             if (playlistId.isNullOrEmpty() || playlistId.startsWith(MIX_PREFIX) || LIKED_MUSIC == playlistId) {
@@ -120,7 +117,7 @@ class PlaylistSearch private constructor() {
         /**
          * @return the words of the query as they're matched, once each. Empty without words.
          */
-                fun getQueryWords(query: CharSequence?): List<String> {
+        fun getQueryWords(query: CharSequence?): List<String> {
             val words = linkedSetOf<String>()
 
             for (word in KeywordFilter.getWords(query)) {
@@ -137,7 +134,7 @@ class PlaylistSearch private constructor() {
         /**
          * @return what the query words are matched in: the title and the channel's name of the video, as the words of the query are
          */
-                fun getSearchText(video: Video?): String {
+        fun getSearchText(video: Video?): String {
             if (video == null) {
                 return ""
             }
@@ -158,7 +155,7 @@ class PlaylistSearch private constructor() {
          * @param queryWords see [getQueryWords]
          * @return every word of the query is in the text. Never without words.
          */
-                fun matches(searchText: String?, queryWords: List<String>?): Boolean {
+        fun matches(searchText: String?, queryWords: List<String>?): Boolean {
             if (searchText == null || queryWords == null || queryWords.isEmpty()) {
                 return false
             }
@@ -178,7 +175,7 @@ class PlaylistSearch private constructor() {
          * results only, not the thousands of videos of the playlist
          * @param type the group's, as the cards' (e.g. MediaGroup.TYPE_WATCH_LATER in its section): the filters are of its section
          */
-                fun toMediaGroup(videos: List<Video>, type: Int): MediaGroup {
+        fun toMediaGroup(videos: List<Video>, type: Int): MediaGroup {
             val group = YouTubeMediaGroup(type)
             val items = mutableListOf<MediaItem>()
 

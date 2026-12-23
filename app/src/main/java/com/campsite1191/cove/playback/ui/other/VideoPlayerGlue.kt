@@ -7,6 +7,7 @@ import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getDrawableOrThrow
 import androidx.leanback.media.PlaybackGlueHost
 import androidx.leanback.media.PlayerAdapter
 import androidx.leanback.widget.Action
@@ -75,7 +76,8 @@ open class VideoPlayerGlue(
     context: Context,
     playerAdapter: PlayerAdapter,
     private val actionListener: OnActionClickedListener
-) : MaxControlsVideoPlayerGlue<PlayerAdapter>(context, playerAdapter), OnActionLongClickedListener {
+) : MaxControlsVideoPlayerGlue<PlayerAdapter>(context, playerAdapter),
+    OnActionLongClickedListener {
     private companion object {
         private val TEN_SECONDS = TimeUnit.SECONDS.toMillis(10)
         private val TAG = VideoPlayerGlue::class.java.simpleName
@@ -136,8 +138,8 @@ open class VideoPlayerGlue(
 
         // While the row is in its default order, next frame stays where it always was: between play/pause and previous
         val nextFrame = actions[com.campsite1191.cove.R.id.action_next_frame]?.let { leanbackActions[it.id] }
-        if (!playerTweaksData.isPlayerButtonsRowReordered(PlayerButtons.PLAYER_CLASSIC, PlayerButtons.CLASSIC_TOP_ROW)
-            && nextFrame != null && shownActions.remove(nextFrame)
+        if (!playerTweaksData.isPlayerButtonsRowReordered(PlayerButtons.PLAYER_CLASSIC, PlayerButtons.CLASSIC_TOP_ROW) &&
+            nextFrame != null && shownActions.remove(nextFrame)
         ) {
             adapter.add(nextFrame)
         }
@@ -167,18 +169,14 @@ open class VideoPlayerGlue(
      *
      * @param player [PlayerButtons.PLAYER_CLASSIC] or [PlayerButtons.PLAYER_MODERN]
      */
-    protected open fun getShownActions(player: Int): List<Action> {
-        return getShownActions(player, PlayerButtons.getButtons(player))
-    }
+    protected open fun getShownActions(player: Int): List<Action> = getShownActions(player, PlayerButtons.getButtons(player))
 
     /**
      * The buttons of a row of the player that are on, in its order
      *
      * @param row e.g. [PlayerButtons.CLASSIC_TOP_ROW]
      */
-    protected open fun getShownActions(player: Int, row: Int): MutableList<Action> {
-        return getShownActions(player, PlayerButtons.getRows(player).get(row).buttons)
-    }
+    protected open fun getShownActions(player: Int, row: Int): MutableList<Action> = getShownActions(player, PlayerButtons.getRows(player).get(row).buttons)
 
     private fun getShownActions(player: Int, buttons: List<Long>): MutableList<Action> {
         val result = ArrayList<Action>()
@@ -196,13 +194,9 @@ open class VideoPlayerGlue(
     /**
      * The app-owned actions of the player that are on, in its order: what the modern player shows.
      */
-    protected fun getShownPlaybackActions(player: Int): MutableList<PlaybackAction> {
-        return getShownPlaybackActions(player, PlayerButtons.getButtons(player))
-    }
+    protected fun getShownPlaybackActions(player: Int): MutableList<PlaybackAction> = getShownPlaybackActions(player, PlayerButtons.getButtons(player))
 
-    protected fun getShownPlaybackActions(player: Int, row: Int): MutableList<PlaybackAction> {
-        return getShownPlaybackActions(player, PlayerButtons.getRows(player).get(row).buttons)
-    }
+    protected fun getShownPlaybackActions(player: Int, row: Int): MutableList<PlaybackAction> = getShownPlaybackActions(player, PlayerButtons.getRows(player).get(row).buttons)
 
     private fun getShownPlaybackActions(player: Int, buttons: List<Long>): MutableList<PlaybackAction> {
         val result = ArrayList<PlaybackAction>()
@@ -239,9 +233,7 @@ open class VideoPlayerGlue(
         }
     }
 
-    override fun onActionLongClicked(action: PlaybackAction): Boolean {
-        return dispatchLongClickAction(action)
-    }
+    override fun onActionLongClicked(action: PlaybackAction): Boolean = dispatchLongClickAction(action)
 
     /**
      * Clicks an app-owned action (the modern Compose pills): the classic row dispatches it through
@@ -305,9 +297,7 @@ open class VideoPlayerGlue(
         }
     }
 
-    fun getButtonState(buttonId: Int): Int {
-        return actions[buttonId]?.getIndex() ?: 0
-    }
+    fun getButtonState(buttonId: Int): Int = actions[buttonId]?.getIndex() ?: 0
 
     /** The app-owned action with that id, shown or not (the shorts panel acts by id). */
     protected fun getPlaybackAction(actionId: Int): PlaybackAction? = actions[actionId]
@@ -352,7 +342,8 @@ open class VideoPlayerGlue(
 
         if (iconUrls.size > 1) {
             ChannelAvatars.loadGroup(
-                getContext(), iconUrls,
+                getContext(),
+                iconUrls,
                 Math.min(originIcon.intrinsicWidth, originIcon.intrinsicHeight)
             ) { avatar ->
                 if (avatar != null && request == channelIconRequest) {

@@ -3,6 +3,26 @@ package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.youtubeapi.browse.gen.*
+import com.campsite1191.cove.media.youtubeapi.browse.gen.AnchoredSectionRenderer
+import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResult
+import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResultTV
+import com.campsite1191.cove.media.youtubeapi.browse.gen.ChipItemWrapper
+import com.campsite1191.cove.media.youtubeapi.browse.gen.ContinuationResult
+import com.campsite1191.cove.media.youtubeapi.browse.gen.GuideItem
+import com.campsite1191.cove.media.youtubeapi.browse.gen.GuideResult
+import com.campsite1191.cove.media.youtubeapi.browse.gen.RichSectionRenderer
+import com.campsite1191.cove.media.youtubeapi.browse.gen.Shelf
+import com.campsite1191.cove.media.youtubeapi.browse.gen.ShelfListWrapper
+import com.campsite1191.cove.media.youtubeapi.browse.gen.TabRenderer
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getCollapsibleSubs
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getFirstSubs
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getLiveItems
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getPastLiveItems
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getSubscribedChannelId
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getThumbnails
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getTitle
+import com.campsite1191.cove.media.youtubeapi.browse.gen.hasNewContent
+import com.campsite1191.cove.media.youtubeapi.browse.gen.isRecommended
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getBrowseId
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getParams
@@ -32,8 +52,7 @@ internal data class BrowseMediaGroup(
     private val options: MediaGroupOptions,
     private val liveResult: BrowseResult? = null
 ) : BaseMediaGroup(options) {
-    override fun getItemWrappersInt(): List<ItemWrapper?> =
-        listOfNotNull(liveResult?.getLiveItems(), browseResult.getItems()).flatten()
+    override fun getItemWrappersInt(): List<ItemWrapper?> = listOfNotNull(liveResult?.getLiveItems(), browseResult.getItems()).flatten()
     override fun getNextPageKeyInt(): String? = browseResult.getContinuationToken()
     override fun getTitleInt(): String? = browseResult.getTitle()
 }
@@ -48,8 +67,7 @@ internal data class BrowseMediaGroupTV(
     private val overrideKey: String? = null,
     private val isLiveFirst: Boolean = true
 ) : BaseMediaGroup(options) {
-    override fun getItemWrappersInt(): List<ItemWrapper?>? =
-        overrideItems?.let { items -> if (isLiveFirst) items.sortedByDescending { it?.isLive() ?: false } else items } ?: browseResult.getItems()
+    override fun getItemWrappersInt(): List<ItemWrapper?>? = overrideItems?.let { items -> if (isLiveFirst) items.sortedByDescending { it?.isLive() ?: false } else items } ?: browseResult.getItems()
     override fun getNextPageKeyInt(): String? = if (overrideItems != null) overrideKey else browseResult.getContinuationToken()
     override fun getTitleInt(): String? = null
 }
@@ -154,8 +172,7 @@ internal data class KidsSectionMediaGroup(
      * The tiles of Kids have no feedback. "Not interested" by the Home one takes the video out of Recommended at once, while the
      * other sections keep it (tested 2026-12-13, SmartTube #4459): only Recommended's videos have it.
      */
-    override fun createMediaItem(itemWrapper: ItemWrapper): WrapperMediaItem =
-        if (anchoredSectionRenderer.isRecommended()) HomeFeedbackMediaItem(itemWrapper) else super.createMediaItem(itemWrapper)
+    override fun createMediaItem(itemWrapper: ItemWrapper): WrapperMediaItem = if (anchoredSectionRenderer.isRecommended()) HomeFeedbackMediaItem(itemWrapper) else super.createMediaItem(itemWrapper)
 }
 
 internal data class ChipMediaGroup(
@@ -200,7 +217,8 @@ internal data class ChannelListMediaGroup(
     private val tabs: List<TabRenderer>,
     private val options: MediaGroupOptions,
     private val sortBy: Int = SORT_DEFAULT,
-    private val withChannelIds: Boolean = false // see TabMediaItem
+    // See TabMediaItem
+    private val withChannelIds: Boolean = false
 ) : BaseMediaGroup(options) {
     override fun getItemWrappersInt(): List<ItemWrapper?>? = null
     override fun getNextPageKeyInt(): String? = null
@@ -310,7 +328,7 @@ internal data class SearchSectionMediaGroup(
 }
 
 internal data class SearchContinuationMediaGroup(
-    private val continuation: WatchNextResultContinuation,
+    private val continuation: WatchNextResultContinuation
 ) : BaseMediaGroup(MediaGroupOptions.create(groupType = MediaGroup.TYPE_SEARCH)) {
     override fun getItemWrappersInt(): List<ItemWrapper?>? = continuation.getItems()
     override fun getNextPageKeyInt(): String? = continuation.getContinuationToken()

@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.block
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
@@ -14,9 +15,7 @@ import retrofit2.Call
 class SponsorBlockService private constructor() {
     private val mSponsorBlockApi: SponsorBlockApi = RetrofitHelper.create(SponsorBlockApi::class.java)
 
-    fun getSegmentList(videoId: String?): SegmentList? {
-        return getSegmentList(videoId, null)
-    }
+    fun getSegmentList(videoId: String?): SegmentList? = getSegmentList(videoId, null)
 
     /**
      * Asks by the hash of the video id (its first 4 hex chars), so the server isn't told which video is watched, and keeps
@@ -29,15 +28,17 @@ class SponsorBlockService private constructor() {
             if (categories != null && categories.isNotEmpty()) ServiceHelper.toJsonArrayString(categories) else null
 
         val wrapper: Call<HashedSegmentList> = if (isAltServerEnabled()) {
-            if (categoriesJsonArray != null)
+            if (categoriesJsonArray != null) {
                 mSponsorBlockApi.getSegments2(hashPrefix, categoriesJsonArray)
-            else
+            } else {
                 mSponsorBlockApi.getSegments2(hashPrefix)
+            }
         } else {
-            if (categoriesJsonArray != null)
+            if (categoriesJsonArray != null) {
                 mSponsorBlockApi.getSegments(hashPrefix, categoriesJsonArray)
-            else
+            } else {
                 mSponsorBlockApi.getSegments(hashPrefix)
+            }
         }
 
         val hashedSegmentList: HashedSegmentList? = RetrofitHelper.get(wrapper)
@@ -65,7 +66,7 @@ class SponsorBlockService private constructor() {
     companion object {
         private var sInstance: SponsorBlockService? = null
 
-                fun instance(): SponsorBlockService {
+        fun instance(): SponsorBlockService {
             if (sInstance == null) {
                 sInstance = SponsorBlockService()
             }

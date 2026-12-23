@@ -54,9 +54,7 @@ open class PlaybackActivity : LeanbackActivity() {
     /**
      * Layout that hosts the playback fragment.
      */
-    protected open fun getContentLayoutId(): Int {
-        return R.layout.fragment_playback
-    }
+    protected open fun getContentLayoutId(): Int = R.layout.fragment_playback
 
     override fun initTheme() {
         val playerThemeResId = getMainUIData().colorScheme.playerThemeResId
@@ -108,14 +106,17 @@ open class PlaybackActivity : LeanbackActivity() {
                 playbackFragment!!.skipToNext()
                 return true
             }
+
             KeyEvent.KEYCODE_BUTTON_L1 -> {
                 playbackFragment!!.skipToPrevious()
                 return true
             }
+
             KeyEvent.KEYCODE_BUTTON_L2 -> {
                 playbackFragment!!.rewind()
                 return true
             }
+
             KeyEvent.KEYCODE_BUTTON_R2 -> {
                 playbackFragment!!.fastForward()
                 return true
@@ -127,18 +128,18 @@ open class PlaybackActivity : LeanbackActivity() {
 
     override fun onGenericMotionEvent(event: MotionEvent): Boolean {
         // This method will handle gamepad events.
-        if (event.getAxisValue(MotionEvent.AXIS_LTRIGGER) > GAMEPAD_TRIGGER_INTENSITY_ON
-            && !gamepadTriggerPressed
+        if (event.getAxisValue(MotionEvent.AXIS_LTRIGGER) > GAMEPAD_TRIGGER_INTENSITY_ON &&
+            !gamepadTriggerPressed
         ) {
             playbackFragment!!.rewind()
             gamepadTriggerPressed = true
-        } else if (event.getAxisValue(MotionEvent.AXIS_RTRIGGER) > GAMEPAD_TRIGGER_INTENSITY_ON
-            && !gamepadTriggerPressed
+        } else if (event.getAxisValue(MotionEvent.AXIS_RTRIGGER) > GAMEPAD_TRIGGER_INTENSITY_ON &&
+            !gamepadTriggerPressed
         ) {
             playbackFragment!!.fastForward()
             gamepadTriggerPressed = true
-        } else if (event.getAxisValue(MotionEvent.AXIS_LTRIGGER) < GAMEPAD_TRIGGER_INTENSITY_OFF
-            && event.getAxisValue(MotionEvent.AXIS_RTRIGGER) < GAMEPAD_TRIGGER_INTENSITY_OFF
+        } else if (event.getAxisValue(MotionEvent.AXIS_LTRIGGER) < GAMEPAD_TRIGGER_INTENSITY_OFF &&
+            event.getAxisValue(MotionEvent.AXIS_RTRIGGER) < GAMEPAD_TRIGGER_INTENSITY_OFF
         ) {
             gamepadTriggerPressed = false
         } else if ((event.source and InputDevice.SOURCE_CLASS_POINTER) != 0 && event.action == MotionEvent.ACTION_SCROLL) {
@@ -220,6 +221,7 @@ open class PlaybackActivity : LeanbackActivity() {
             PlayerConstants.BACKGROUND_MODE_PLAY_BEHIND -> {
                 // Do we need to do something additional when running Play Behind?
             }
+
             PlayerConstants.BACKGROUND_MODE_SOUND -> {
                 if (doNotDestroy()) {
                     // Ensure to continue a playback
@@ -231,17 +233,11 @@ open class PlaybackActivity : LeanbackActivity() {
         }
     }
 
-    fun getPlaybackView(): PlaybackView? {
-        return playbackFragment
-    }
+    fun getPlaybackView(): PlaybackView? = playbackFragment
 
-    private fun isEngineBlocked(): Boolean {
-        return playbackFragment != null && playbackFragment!!.isEngineBlocked()
-    }
+    private fun isEngineBlocked(): Boolean = playbackFragment != null && playbackFragment!!.isEngineBlocked()
 
-    private fun doNotDestroy(): Boolean {
-        return getPlayerData().getBackgroundMode() == PlayerConstants.BACKGROUND_MODE_SOUND || isEngineBlocked()
-    }
+    private fun doNotDestroy(): Boolean = getPlayerData().getBackgroundMode() == PlayerConstants.BACKGROUND_MODE_SOUND || isEngineBlocked()
 
     // private boolean isBackgroundBackEnabled() {
     //    return getGeneralData().getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK ||

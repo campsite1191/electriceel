@@ -3,6 +3,7 @@ package com.campsite1191.cove.playback.exoplayer.other
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.VisibleForTesting
+import androidx.core.content.edit
 import kotlin.random.Random
 
 /**
@@ -39,7 +40,7 @@ object TunnelingFallback {
     /**
      * @return whether it was on till now: a restart of the engine plays without it. Once off, a restart wouldn't change anything.
      */
-        fun turnOff(context: Context?): Boolean {
+    fun turnOff(context: Context?): Boolean {
         val wasOn = !isOff(context)
         off = true
 
@@ -50,13 +51,12 @@ object TunnelingFallback {
         return wasOn
     }
 
-        fun isOff(context: Context?): Boolean = off || isSuspended(context)
+    fun isOff(context: Context?): Boolean = off || isSuspended(context)
 
     /**
      * Off in every run, after it was turned off in RUNS_TO_SUSPEND of them: the setting still says on (see reset)
      */
-        fun isSuspended(context: Context?): Boolean =
-        context != null && getPrefs(context).getBoolean(KEY_SUSPENDED, false)
+    fun isSuspended(context: Context?): Boolean = context != null && getPrefs(context).getBoolean(KEY_SUSPENDED, false)
 
     /**
      * The user set the setting (on or off): it's tried again. Suspended on the device before, one frozen run suspends it again, this one
@@ -64,26 +64,25 @@ object TunnelingFallback {
      * and the very next tunneled start froze (Y1D66CNW #1), the device's fourth freeze of the kind, with two more runs to go before it
      * was suspended again. When the user did it is kept (see #getSuspendedResetAt): only the decoder's name told it before.
      */
-        fun reset(context: Context) {
+    fun reset(context: Context) {
         off = false
         val prefs = getPrefs(context)
         // Set off and on, the second one finds it no longer suspended: the first one's time stays
         val resetAtMs = if (prefs.getBoolean(KEY_SUSPENDED, false)) clock.now() else prefs.getLong(KEY_RESET_AT, -1)
-        val editor = prefs.edit().clear()
+        prefs.edit {
+            clear()
 
-        if (resetAtMs > 0) {
-            editor.putInt(KEY_RUNS, RUNS_TO_SUSPEND - 1)
-                .putLong(KEY_RESET_AT, resetAtMs)
+            if (resetAtMs > 0) {
+                putInt(KEY_RUNS, RUNS_TO_SUSPEND - 1)
+                    .putLong(KEY_RESET_AT, resetAtMs)
+            }
         }
-
-        editor.apply()
     }
 
     /**
      * When the user last set the setting while it was suspended (see #reset), by the device's clock: -1 for never
      */
-        fun getSuspendedResetAt(context: Context?): Long =
-        if (context != null) getPrefs(context).getLong(KEY_RESET_AT, -1) else -1
+    fun getSuspendedResetAt(context: Context?): Long = if (context != null) getPrefs(context).getLong(KEY_RESET_AT, -1) else -1
 
     @Synchronized
     private fun countRun(context: Context?) {
@@ -98,20 +97,19 @@ object TunnelingFallback {
         }
 
         val runs = prefs.getInt(KEY_RUNS, 0) + 1
-        prefs.edit()
-            .putInt(KEY_RUNS, runs)
-            .putLong(KEY_LAST_RUN, runId)
-            .putBoolean(KEY_SUSPENDED, runs >= RUNS_TO_SUSPEND)
-            .apply()
+        prefs.edit {
+            putInt(KEY_RUNS, runs)
+                .putLong(KEY_LAST_RUN, runId)
+                .putBoolean(KEY_SUSPENDED, runs >= RUNS_TO_SUSPEND)
+        }
     }
 
-    private fun getPrefs(context: Context): SharedPreferences =
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun getPrefs(context: Context): SharedPreferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /**
      * Another run, as the app's restart starts one
      */
-        @VisibleForTesting
+    @VisibleForTesting
     fun newRunForTesting() {
         off = false
         runId = Random.Default.nextLong()
@@ -120,10 +118,10 @@ object TunnelingFallback {
     /**
      * As on a new install: never turned off, nor suspended and set again
      */
-        @VisibleForTesting
+    @VisibleForTesting
     fun clearForTesting(context: Context) {
         off = false
-        getPrefs(context).edit().clear().apply()
+        getPrefs(context).edit { clear() }
     }
 
     fun interface Clock {

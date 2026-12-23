@@ -18,10 +18,10 @@ interface HomeRowsDataEntryPoint {
     fun homeRowsData(): HomeRowsData
 
     companion object {
-                fun from(context: Context?): HomeRowsData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, HomeRowsDataEntryPoint::class.java
-            )
-                .homeRowsData()
+        fun from(context: Context?): HomeRowsData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            HomeRowsDataEntryPoint::class.java
+        )
+            .homeRowsData()
     }
 }

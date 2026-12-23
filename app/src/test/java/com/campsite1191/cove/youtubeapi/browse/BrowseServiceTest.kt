@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.browse
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
@@ -56,7 +57,8 @@ class BrowseServiceTest {
 
         assertTrue("Channel list not empty", channels?.mediaItems?.size ?: 0 > 30)
 
-        assertTrue("Contains new content",
+        assertTrue(
+            "Contains new content",
             channels?.mediaItems?.fold(0) { acc, mediaItem -> acc + if (mediaItem!!.hasNewContent()) 1 else 0 } ?: 0 > 3
         )
 

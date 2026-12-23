@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.view.isNotEmpty
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.campsite1191.cove.R
@@ -65,13 +66,13 @@ data class ComposeShelf(
     val title: String?,
     val shorts: Boolean,
     val videos: List<Video>,
-    val adapter: VideoGroupObjectAdapter,
+    val adapter: VideoGroupObjectAdapter
 )
 
 data class RowsState(
     val shelves: List<ComposeShelf> = emptyList(),
     val focusedShelf: Int = 0,
-    val revision: Long = 0,
+    val revision: Long = 0
 )
 
 internal data class FocusRequest(val key: String, val generation: Long)
@@ -83,8 +84,9 @@ internal data class FocusRequest(val key: String, val generation: Long)
  */
 class ComposeRowsSection(
     context: Context,
-    private val presenter: VideoGroupPresenter,
-) : FrameLayout(context), Section {
+    private val presenter: VideoGroupPresenter
+) : FrameLayout(context),
+    Section {
     private var scope = createScope()
     private var applyingModel = false
     private val model = ShelfListModel(object : ShelfListModel.Listener {
@@ -268,7 +270,7 @@ class ComposeRowsSection(
                     title = shelf.title,
                     shorts = shelf.isShorts,
                     videos = shelf.adapter.all.toList(),
-                    adapter = shelf.adapter,
+                    adapter = shelf.adapter
                 )
             }
 
@@ -277,7 +279,7 @@ class ComposeRowsSection(
                 previous.copy(
                     shelves = shelves,
                     focusedShelf = focusedShelf,
-                    revision = previous.revision + 1,
+                    revision = previous.revision + 1
                 )
             }
 
@@ -321,12 +323,12 @@ private fun RowsContent(section: ComposeRowsSection) {
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(shelfSpacing),
+        verticalArrangement = Arrangement.spacedBy(shelfSpacing)
     ) {
         itemsIndexed(
             items = state.shelves,
             // The adapter isn't Bundle-saveable: a lazy item's key is saved with its state (SaveableStateHolder)
-            key = { _, shelf -> shelf.key },
+            key = { _, shelf -> shelf.key }
         ) { index, shelf ->
             ShelfRow(
                 section = section,
@@ -334,7 +336,7 @@ private fun RowsContent(section: ComposeRowsSection) {
                 shelfIndex = index,
                 enlargeRow = index == state.focusedShelf && section.enlargeFocused,
                 revision = state.revision,
-                focusRequest = focusRequest,
+                focusRequest = focusRequest
             )
         }
     }
@@ -347,7 +349,7 @@ private fun ShelfRow(
     shelfIndex: Int,
     enlargeRow: Boolean,
     revision: Long,
-    focusRequest: FocusRequest?,
+    focusRequest: FocusRequest?
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -402,9 +404,9 @@ private fun ShelfRow(
                     .padding(
                         start = contentLeft,
                         top = dimenDp(R.dimen.shelf_header_top),
-                        bottom = dimenDp(R.dimen.shelf_header_bottom),
+                        bottom = dimenDp(R.dimen.shelf_header_bottom)
                     )
-                    .height(dimenDp(R.dimen.shelf_header_line_height)),
+                    .height(dimenDp(R.dimen.shelf_header_line_height))
             )
         }
 
@@ -414,11 +416,11 @@ private fun ShelfRow(
             horizontalArrangement = Arrangement.spacedBy(gap),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = viewportStart),
+                .padding(start = viewportStart)
         ) {
             itemsIndexed(
                 items = shelfVideos,
-                key = { index, _ -> keys[index] },
+                key = { index, _ -> keys[index] }
             ) { itemIndex, video ->
                 val kindOfVideo = LegacyCard.kindOf(video)
                 val shorts = shelf.shorts
@@ -474,7 +476,7 @@ private fun ShelfRow(
                             section.onCardFocused(shelfIndex, shelf, itemIndex, video)
                         }
                     },
-                    focusRequester = requester,
+                    focusRequester = requester
                 )
             }
         }

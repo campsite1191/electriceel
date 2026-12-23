@@ -94,9 +94,7 @@ class HiddenRows<R>(private val rows: Rows<R>) {
         rows.add(index, row)
     }
 
-    fun isHidden(row: R): Boolean {
-        return contains(hidden, row)
-    }
+    fun isHidden(row: R): Boolean = contains(hidden, row)
 
     /**
      * The row is gone for good (e.g. removed from the screen)
@@ -142,9 +140,7 @@ class HiddenRows<R>(private val rows: Rows<R>) {
     }
 }
 
-private fun <R> contains(rows: List<R>, row: R): Boolean {
-    return indexOf(rows, row) != -1
-}
+private fun <R> contains(rows: List<R>, row: R): Boolean = indexOf(rows, row) != -1
 
 /**
  * By reference: rows of the same title are different rows

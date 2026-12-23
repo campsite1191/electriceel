@@ -34,8 +34,7 @@ class CommentItemBadgeTest {
         assertFalse(read("""{"commentThreadRenderer":{"comment":{"commentRenderer":{"commentId":"1","authorText":{"simpleText":"Someone"},"contentText":{"simpleText":"Nice"}}}}}""").isAuthorVerified)
     }
 
-    private fun comment(badge: String): String =
-        """{"commentThreadRenderer":{"comment":{"commentRenderer":{"commentId":"1","authorText":{"simpleText":"Blender"},"authorBadges":[$badge],"contentText":{"simpleText":"Nice"}}}}}"""
+    private fun comment(badge: String): String = """{"commentThreadRenderer":{"comment":{"commentRenderer":{"commentId":"1","authorText":{"simpleText":"Blender"},"authorBadges":[$badge],"contentText":{"simpleText":"Nice"}}}}}"""
 
     private fun read(json: String): CommentItemImpl {
         // As CommentsApi reads its answers (see @WithJson)

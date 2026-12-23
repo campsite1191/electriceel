@@ -26,7 +26,7 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
          */
         private const val PROFILE_NUMBER_DELIM = "#"
 
-                fun instance(signInService: YouTubeSignInService): YouTubeAccountManager {
+        fun instance(signInService: YouTubeSignInService): YouTubeAccountManager {
             if (sInstance == null) {
                 sInstance = YouTubeAccountManager(signInService)
             }
@@ -41,7 +41,7 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
          *                   get another start as a copy of it (see Account.getSharedProfileName).
          * @return any account got one
          */
-                fun assignProfileNames(accounts: List<Account>, isRestored: Boolean): Boolean {
+        fun assignProfileNames(accounts: List<Account>, isRestored: Boolean): Boolean {
             var isAssigned = false
 
             for (account in accounts) {
@@ -82,7 +82,7 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
          * user removed it, and adding it again brought it back on every start. A profile made on YouTube since comes with the next
          * sign-in (see persistRefreshToken).
          */
-                fun readAgain(storedAccounts: List<Account>, account: YouTubeAccount, refreshToken: String?): YouTubeAccount? {
+        fun readAgain(storedAccounts: List<Account>, account: YouTubeAccount, refreshToken: String?): YouTubeAccount? {
             // Before the match: by the token, the account renamed since is still the stored one
             if (refreshToken != null) {
                 account.setRefreshToken(refreshToken)
@@ -91,9 +91,7 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
             return if (storedAccounts.contains(account)) account else null
         }
 
-        private fun getAuthService(): AuthService {
-            return AuthService.instance()
-        }
+        private fun getAuthService(): AuthService = AuthService.instance()
     }
 
     private val mRestoreLock: Any = Any()
@@ -326,9 +324,7 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
         notifyListeners()
     }
 
-    fun isStorageSynced(): Boolean {
-        return mStorageSynced
-    }
+    fun isStorageSynced(): Boolean = mStorageSynced
 
     /**
      * The ones to sync the avatars, names and emails with, once (see syncStorage). Fetched apart: this makes a request.

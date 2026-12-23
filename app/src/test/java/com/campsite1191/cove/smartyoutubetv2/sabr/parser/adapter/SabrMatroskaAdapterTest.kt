@@ -47,7 +47,9 @@ class SabrMatroskaAdapterTest {
     @Test
     fun reportsABrokenConnection() {
         val error = HttpDataSourceException(
-            SocketTimeoutException("timeout"), DATA_SPEC, HttpDataSourceException.TYPE_READ
+            SocketTimeoutException("timeout"),
+            DATA_SPEC,
+            HttpDataSourceException.TYPE_READ
         )
 
         assertEquals(Extractor.RESULT_END_OF_INPUT, adapter.read(failingInput(error), PositionHolder()))
@@ -57,7 +59,9 @@ class SabrMatroskaAdapterTest {
     @Test
     fun doesNotReportACanceledRead() {
         val error = HttpDataSourceException(
-            InterruptedIOException("interrupted"), DATA_SPEC, HttpDataSourceException.TYPE_READ
+            InterruptedIOException("interrupted"),
+            DATA_SPEC,
+            HttpDataSourceException.TYPE_READ
         )
 
         assertEquals(Extractor.RESULT_END_OF_INPUT, adapter.read(failingInput(error), PositionHolder()))

@@ -22,8 +22,8 @@ open class DashDefaultLoadErrorHandlingPolicy : DefaultLoadErrorHandlingPolicy()
         if (exception is InvalidResponseCodeException) {
             val responseCode = exception.responseCode
 
-            if (responseCode == 404 // HTTP 404 Not Found.
-                || responseCode == 410
+            if (responseCode == 404 || // HTTP 404 Not Found.
+                responseCode == 410
             ) { // HTTP 410 Gone.
                 return LoadErrorHandlingPolicy.FallbackSelection(
                     LoadErrorHandlingPolicy.FALLBACK_TYPE_TRACK,

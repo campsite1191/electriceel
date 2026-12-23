@@ -16,8 +16,7 @@ class DisplayHolder {
      *
      * @return [Mode] instance object.
      */
-    fun getModeInstance(modeId: Int, width: Int, height: Int, refreshRate: Float): Mode =
-        Mode(modeId, width, height, refreshRate)
+    fun getModeInstance(modeId: Int, width: Int, height: Int, refreshRate: Float): Mode = Mode(modeId, width, height, refreshRate)
 
     /**
      * Inner class [Mode] holds the mode information.
@@ -27,9 +26,13 @@ class DisplayHolder {
         val physicalWidth: Int,
         val physicalHeight: Int,
         val refreshRate: Float
-    ) : Parcelable, Comparable<Mode> {
+    ) : Parcelable,
+        Comparable<Mode> {
         private constructor(parcel: Parcel) : this(
-            parcel.readInt(), parcel.readInt(), parcel.readInt(), parcel.readFloat()
+            parcel.readInt(),
+            parcel.readInt(),
+            parcel.readInt(),
+            parcel.readFloat()
         )
 
         override fun hashCode(): Int {
@@ -63,13 +66,11 @@ class DisplayHolder {
          * @param refreshRate refresh rate of the current display
          * @return `true` if width, height and refresh rate matches with the current mode.
          */
-        fun matches(width: Int, height: Int, refreshRate: Float): Boolean =
-            physicalWidth == width &&
-                physicalHeight == height &&
-                java.lang.Float.floatToIntBits(this.refreshRate) == java.lang.Float.floatToIntBits(refreshRate)
+        fun matches(width: Int, height: Int, refreshRate: Float): Boolean = physicalWidth == width &&
+            physicalHeight == height &&
+            java.lang.Float.floatToIntBits(this.refreshRate) == java.lang.Float.floatToIntBits(refreshRate)
 
-        override fun toString(): String =
-            "Mode [mModeId=$modeId, mHeight=$physicalHeight, mWidth=$physicalWidth, mRefreshRate=$refreshRate]"
+        override fun toString(): String = "Mode [mModeId=$modeId, mHeight=$physicalHeight, mWidth=$physicalWidth, mRefreshRate=$refreshRate]"
 
         override fun describeContents(): Int = 0
 
@@ -83,12 +84,11 @@ class DisplayHolder {
         /**
          * Sort in descendant order
          */
-        override fun compareTo(other: Mode): Int =
-            if (physicalWidth == other.physicalWidth) {
-                ((other.refreshRate * 1_000) - (refreshRate * 1_000)).toInt()
-            } else {
-                other.physicalWidth - physicalWidth
-            }
+        override fun compareTo(other: Mode): Int = if (physicalWidth == other.physicalWidth) {
+            ((other.refreshRate * 1_000) - (refreshRate * 1_000)).toInt()
+        } else {
+            other.physicalWidth - physicalWidth
+        }
 
         companion object {
             @JvmField

@@ -47,9 +47,7 @@ class MediaItemFormatInfoTest {
     /**
      * Its approxDurationMs only
      */
-    private fun format(approxDurationMs: Int): MediaFormat {
-        return Proxy.newProxyInstance(MediaFormat::class.java.classLoader, arrayOf(MediaFormat::class.java)) { _, method, _ ->
-            if (method.name == "getApproxDurationMs") approxDurationMs else null
-        } as MediaFormat
-    }
+    private fun format(approxDurationMs: Int): MediaFormat = Proxy.newProxyInstance(MediaFormat::class.java.classLoader, arrayOf(MediaFormat::class.java)) { _, method, _ ->
+        if (method.name == "getApproxDurationMs") approxDurationMs else null
+    } as MediaFormat
 }

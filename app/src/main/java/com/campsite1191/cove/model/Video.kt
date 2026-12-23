@@ -4,6 +4,7 @@ import android.content.Context
 import android.text.TextUtils
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.di.AiSListEntryPoint
@@ -39,199 +40,199 @@ class Video {
 
     var title: String? = null
 
-        var deArrowTitle: String? = null
+    var deArrowTitle: String? = null
 
     /**
      * The title as its channel wrote it, untranslated (see UnlocalizedTitleProcessor). DeArrow's title goes before it.
      */
-        var unlocalizedTitle: String? = null
+    var unlocalizedTitle: String? = null
 
     var secondTitle: CharSequence? = null
 
     private var mMetadataTitle: String? = null
     private var mMetadataSecondTitle: CharSequence? = null
 
-        var description: String? = null
+    var description: String? = null
 
-        var category: String? = null
+    var category: String? = null
 
-        var itemType = -1
+    var itemType = -1
 
-        var channelId: String? = null
+    var channelId: String? = null
 
-        var channelHandle: String? = null
+    var channelHandle: String? = null
 
-        var aiMarkList = -1 // AiSListFilterData.LIST_* the channel is marked for, or -1
+    var aiMarkList = -1 // AiSListFilterData.LIST_* the channel is marked for, or -1
 
-        var isCollaboration = false // marked as a collaboration (see CollaborationManager)
+    var isCollaboration = false // marked as a collaboration (see CollaborationManager)
 
-        var isInWatchLater = false // marked as in Watch later (see WatchLaterManager)
+    var isInWatchLater = false // marked as in Watch later (see WatchLaterManager)
 
-        var isShowMarked = false // marked as a show (see ShowsData)
+    var isShowMarked = false // marked as a show (see ShowsData)
 
-        var isMembersMarked = false // marked as a video only the channel's members watch (see MembersData)
+    var isMembersMarked = false // marked as a video only the channel's members watch (see MembersData)
 
-        var isStreamedMarked = false // marked as a live stream that ended (see StreamedData)
+    var isStreamedMarked = false // marked as a live stream that ended (see StreamedData)
 
-        var isLiveMarked = false // marked as a stream that's live now (see StreamedData)
+    var isLiveMarked = false // marked as a stream that's live now (see StreamedData)
 
-        var isTopChannelMarked = false // marked as a channel of a row of channels (see TopChannelsData)
+    var isTopChannelMarked = false // marked as a channel of a row of channels (see TopChannelsData)
 
-        var isExploreTopicMarked = false // marked as a topic of a row of topics (see ExploreTopicsData)
+    var isExploreTopicMarked = false // marked as a topic of a row of topics (see ExploreTopicsData)
 
-        var categoryMarks = 0 // the categories marked in Home, bits by the index of the filter (see CategoryFilterData)
+    var categoryMarks = 0 // the categories marked in Home, bits by the index of the filter (see CategoryFilterData)
 
-        var isDateAdded = false // the date of a short is in the second title (see ShortsDateManager)
+    var isDateAdded = false // the date of a short is in the second title (see ShortsDateManager)
 
-        var videoId: String? = null
+    var videoId: String? = null
 
     var playlistId: String? = null
 
-        var remotePlaylistId: String? = null
+    var remotePlaylistId: String? = null
 
-        var playlistIndex = -1
+    var playlistIndex = -1
 
-        var playlistParams: String? = null
+    var playlistParams: String? = null
 
     var reloadPageKey: String? = null
 
-        var bgImageUrl: String? = null
+    var bgImageUrl: String? = null
 
     var cardImageUrl: String? = null
 
-        var altCardImageUrl: String? = null
+    var altCardImageUrl: String? = null
 
     var author: String? = null
 
-        var badge: String? = null
+    var badge: String? = null
 
     /**
      * The channel has YouTube's verified badge (the check after its name), once the metadata is synced
      */
-        var isVerified = false
+    var isVerified = false
 
-        var previewUrl: String? = null
+    var previewUrl: String? = null
 
-        var percentWatched = -1f
+    var percentWatched = -1f
 
-        var startTimeSeconds = 0
+    var startTimeSeconds = 0
 
-        var mediaItem: MediaItem? = null
+    var mediaItem: MediaItem? = null
 
-        var nextMediaItem: MediaItem? = null
+    var nextMediaItem: MediaItem? = null
 
-        var shuffleMediaItem: MediaItem? = null
+    var shuffleMediaItem: MediaItem? = null
 
-        var playlistInfo: PlaylistInfo? = null
+    var playlistInfo: PlaylistInfo? = null
 
-        var hasNewContent = false
+    var hasNewContent = false
 
-        var isLive = false
+    var isLive = false
 
-        var isUpcoming = false
+    var isUpcoming = false
 
-        var isUnplayable = false
+    var isUnplayable = false
 
-        var isShorts = false
+    var isShorts = false
 
-        var isChapter = false
+    var isChapter = false
 
-        var isMovie = false
+    var isMovie = false
 
-        var isShow = false // a show (podcast) of episodes, see MediaItem.isShow()
+    var isShow = false // a show (podcast) of episodes, see MediaItem.isShow()
 
     /**
      * Only the channel's members watch it: the label of its badge ("Members only", "Members first", translated), empty without one, null
      * for any other video (see MediaItem.getMembersLabel)
      */
-        var membersLabel: String? = null
+    var membersLabel: String? = null
 
     /**
      * The tab of a channel's page it opens (e.g. "Videos" at the end of the page), one of MediaItem.CHANNEL_TAB_*
      * (see MediaItem.getChannelTab)
      */
-        var channelTab = 0
+    var channelTab = 0
 
-        var isSubscribed = false
+    var isSubscribed = false
 
-        var isRemote = false
+    var isRemote = false
 
-        var groupPosition = -1 // group position in multi-grid fragments
+    var groupPosition = -1 // group position in multi-grid fragments
 
-        var clickTrackingParams: String? = null
+    var clickTrackingParams: String? = null
 
-        var isSynced = false
+    var isSynced = false
 
-        val timestamp: Long = System.currentTimeMillis()
+    val timestamp: Long = System.currentTimeMillis()
 
-        var sectionId = -1
+    var sectionId = -1
 
-        var channelGroupId: String? = null
+    var channelGroupId: String? = null
 
-        var startTimeMs = 0L
+    var startTimeMs = 0L
 
-        var pendingPosMs = 0L
+    var pendingPosMs = 0L
 
-        var fromQueue = false
+    var fromQueue = false
 
     /**
      * Added to the playback queue (Add to queue, Play next, the phone's queue, a link's add_to_queue) and not played yet: Close and
      * Pause after each video go on with it. Not a video played before, which the queue keeps too (e.g. the next one after Previous):
      * fromQueue only says it's in the queue already.
      */
-        var isQueued = false
+    var isQueued = false
 
-        var fromCrashRestorer = false
+    var fromCrashRestorer = false
 
     /**
      * Opened again by a reload (e.g. ErrorFixerController's): it stays where it was, even near its end (see VideoStateController)
      */
-        var fromReload = false
+    var fromReload = false
 
-        var isPending = false
+    var isPending = false
 
-        var finishOnEnded = false
+    var finishOnEnded = false
 
-        var incognito = false
+    var incognito = false
 
-        var likeCount: String? = null
+    var likeCount: String? = null
 
-        var dislikeCount: String? = null
+    var dislikeCount: String? = null
 
     /**
      * As YouTube words it ("212", "1.1K"), null when it doesn't tell it (see MediaItemMetadata#getCommentCount)
      */
-        var commentCount: String? = null
+    var commentCount: String? = null
 
-        var subscriberCount: String? = null
+    var subscriberCount: String? = null
 
-        var volume = 1.0f
+    var volume = 1.0f
 
-        var deArrowProcessed = false
+    var deArrowProcessed = false
 
     /**
      * Its own, not DeArrow's flag: DeArrow goes first and marked every video, so with DeArrow on no title was looked up
      */
-        var unlocalizedTitleProcessed = false
+    var unlocalizedTitleProcessed = false
 
-        var isLiveEnd = false
+    var isLiveEnd = false
 
-        var isShuffled = false
+    var isShuffled = false
 
-        var searchQuery: String? = null
+    var searchQuery: String? = null
 
     private var mStartSegmentNum = 0
     private var mLiveDurationMs = -1L
     private var mDurationMs = -1L
     private var mGroup: WeakReference<VideoGroup>? = null // Memory leak fix. Used to get next page when scrolling.
 
-        var notificationStates: List<NotificationState>? = null
+    var notificationStates: List<NotificationState>? = null
 
     /**
      * The channels of a collaboration, the uploader's first, as channel items (see from(Collaborator)). Empty for one channel's video.
      * Once the metadata is synced.
      */
-        var collaborators: List<Video> = emptyList()
+    var collaborators: List<Video> = emptyList()
 
     /**
      * The video is a collaboration of channels (see collaborators)
@@ -252,7 +253,7 @@ class Video {
      * Old logic is equality by reference!<br/>
      * Adapters may not work properly when detecting scroll position (same video may appear twice).
      */
-    override fun equals(@Nullable obj: Any?): Boolean {
+    override fun equals(obj: Any?): Boolean {
         if (obj is Video) {
             return hashCode() == obj.hashCode() && isMix() == obj.isMix()
         }
@@ -323,8 +324,7 @@ class Video {
 
     fun getTitleFull(): String? = deArrowTitle ?: unlocalizedTitle ?: mMetadataTitle ?: title
 
-    fun getSecondTitleFull(): CharSequence? =
-        // Don't sync future translation because of not precise info
+    fun getSecondTitleFull(): CharSequence? = // Don't sync future translation because of not precise info
         if (mMetadataSecondTitle != null && !isUpcoming) mMetadataSecondTitle else secondTitle
 
     fun resolvedPlaylistId(): String? = if (isRemote && remotePlaylistId != null) remotePlaylistId else playlistId
@@ -355,8 +355,7 @@ class Video {
         return if (!group.isEmpty()) group.videos.indexOf(this) else -1
     }
 
-    private fun extractAuthor(secondTitle: CharSequence?): String? =
-        extractAuthor(Helpers.toString(secondTitle))
+    private fun extractAuthor(secondTitle: CharSequence?): String? = extractAuthor(Helpers.toString(secondTitle))
 
     private fun extractAuthor(secondTitle: String?): String? {
         var title = secondTitle
@@ -377,8 +376,11 @@ class Video {
         }
 
         // Skip subtitles starting with number of views (e.g. 1.4M views). Usually found in channel uploads.
-        return if (!TextUtils.isEmpty(result) && (!belongsToChannelUploads() || !Helpers.isNumeric(result!!.substring(0, 1))))
-            result!!.trim() else null
+        return if (!TextUtils.isEmpty(result) && (!belongsToChannelUploads() || !Helpers.isNumeric(result!!.substring(0, 1)))) {
+            result!!.trim()
+        } else {
+            null
+        }
     }
 
     fun describeContents(): Int = 0
@@ -412,8 +414,11 @@ class Video {
             return playlistId
         }
 
-        return if (channelId != null && channelId!!.length > PLAYLIST_CHANNEL_ID_PREFIX.length && channelId!!.startsWith(PLAYLIST_CHANNEL_ID_PREFIX))
-            channelId!!.substring(PLAYLIST_CHANNEL_ID_PREFIX.length) else null
+        return if (channelId != null && channelId!!.length > PLAYLIST_CHANNEL_ID_PREFIX.length && channelId!!.startsWith(PLAYLIST_CHANNEL_ID_PREFIX)) {
+            channelId!!.substring(PLAYLIST_CHANNEL_ID_PREFIX.length)
+        } else {
+            null
+        }
     }
 
     fun hasNextPlaylist(): Boolean {
@@ -451,10 +456,9 @@ class Video {
      */
     fun isBadgePlaylistInChannel(): Boolean = belongsToChannel() && hasPlaylist() && !belongsToSamePlaylistGroup()
 
-    fun isMix(): Boolean =
-        // NOTE: don't check for 'mediaItem != null'. some objects are lightweight
+    fun isMix(): Boolean = // NOTE: don't check for 'mediaItem != null'. some objects are lightweight
         !isLive && !isLiveEnd && Helpers.hasWords(badge) &&
-                (mDurationMs <= 0 || isSynced) && (hasPlaylist() || hasChannel() || hasNestedItems())
+            (mDurationMs <= 0 || isSynced) && (hasPlaylist() || hasChannel() || hasNestedItems())
 
     fun isFullLive(): Boolean = isLive && mStartSegmentNum == 0
 
@@ -677,7 +681,7 @@ class Video {
      * No client gave its formats, each one said why (see ErrorFixerController): as with formats that say so (see
      * sync(MediaItemFormatInfo)), the reason stays the title once its metadata comes
      */
-    fun syncUnplayable(@Nullable reason: String?) {
+    fun syncUnplayable(reason: String?) {
         if (reason != null) {
             mMetadataTitle = reason
         }
@@ -792,7 +796,7 @@ class Video {
 
                     val video = item?.let { Video.from(it) }
                     video != null && video.videoId != null &&
-                            !BlockedChannelManagerEntryPoint.from(GlobalPreferencesEntryPoint.context()).isBlocked(video)
+                        !BlockedChannelManagerEntryPoint.from(GlobalPreferencesEntryPoint.context()).isBlocked(video)
                 }
             }
         }
@@ -870,10 +874,9 @@ class Video {
     /**
      * The section playlist intended (as a backup replacement) for cases when regular playlist not available
      */
-    fun isSectionPlaylistEnabled(context: Context?): Boolean =
-        PlayerTweaksDataEntryPoint.from(context).isSectionPlaylistEnabled() && !belongsToSuggestions() && !belongsToPlaybackQueue() &&
-                (!checkAllVideosHasPlaylist() || nextMediaItem == null || !isMix()) // skip hidden playlists (music videos usually)
-                && (!isRemote || remotePlaylistId == null)
+    fun isSectionPlaylistEnabled(context: Context?): Boolean = PlayerTweaksDataEntryPoint.from(context).isSectionPlaylistEnabled() && !belongsToSuggestions() && !belongsToPlaybackQueue() &&
+        (!checkAllVideosHasPlaylist() || nextMediaItem == null || !isMix()) && // skip hidden playlists (music videos usually)
+        (!isRemote || remotePlaylistId == null)
 
     fun createPlaylistTitle(): String? {
         if (!hasPlaylist()) {
@@ -883,7 +886,13 @@ class Video {
         // Trying to properly format channel playlists, mixes etc
         val isChannelPlaylistItem = getGroupTitle() != null && belongsToSameAuthorGroup() && belongsToSamePlaylistGroup()
         val isUserPlaylistItem = getGroupTitle() != null && belongsToSamePlaylistGroup()
-        val title = if (isChannelPlaylistItem) displayAuthor() else if (isUserPlaylistItem) null else displayTitle()
+        val title = if (isChannelPlaylistItem) {
+            displayAuthor()
+        } else if (isUserPlaylistItem) {
+            null
+        } else {
+            displayTitle()
+        }
         val subtitle = if (isChannelPlaylistItem || isUserPlaylistItem || belongsToUserPlaylists()) getGroupTitle() else displayAuthor()
         return if (title != null && subtitle != null) String.format("%s - %s", title, subtitle) else String.format("%s", title ?: subtitle)
     }
@@ -896,8 +905,20 @@ class Video {
         // Trying to properly format channel playlists, mixes etc
         val hasChannel = hasChannel() && !isChannel()
         val isUserPlaylistItem = getGroupTitle() != null && belongsToSamePlaylistGroup()
-        val title = if (hasChannel) displayAuthor() else if (isUserPlaylistItem) null else displayTitle()
-        val subtitle = if (isUserPlaylistItem) getGroupTitle() else if (hasChannel || isChannel()) null else displayAuthor()
+        val title = if (hasChannel) {
+            displayAuthor()
+        } else if (isUserPlaylistItem) {
+            null
+        } else {
+            displayTitle()
+        }
+        val subtitle = if (isUserPlaylistItem) {
+            getGroupTitle()
+        } else if (hasChannel || isChannel()) {
+            null
+        } else {
+            displayAuthor()
+        }
         return if (title != null && subtitle != null) String.format("%s - %s", title, subtitle) else String.format("%s", title ?: subtitle)
     }
 
@@ -912,7 +933,7 @@ class Video {
         private const val BLACK_PLACEHOLDER_URL = "https://via.placeholder.com/1280x720/000000/000000"
         private const val PLAYLIST_CHANNEL_ID_PREFIX = "VL" // a playlist page is opened as a channel "VL<playlist id>"
 
-                fun from(item: MediaItem?): Video? {
+        fun from(item: MediaItem?): Video? {
             if (item == null) {
                 return null
             }
@@ -956,7 +977,7 @@ class Video {
             return video
         }
 
-                fun from(item: Video): Video {
+        fun from(item: Video): Video {
             val video = Video()
 
             video.id = item.id
@@ -1002,13 +1023,13 @@ class Video {
             return video
         }
 
-                fun from(videoId: String?): Video {
+        fun from(videoId: String?): Video {
             val video = Video()
             video.videoId = videoId
             return video
         }
 
-                fun from(chapter: ChapterItem): Video {
+        fun from(chapter: ChapterItem): Video {
             val video = Video()
             video.isChapter = true
             video.title = chapter.title
@@ -1018,7 +1039,7 @@ class Video {
             return video
         }
 
-                fun from(group: ItemGroup): Video {
+        fun from(group: ItemGroup): Video {
             val video = Video()
             video.title = group.title
             video.cardImageUrl = group.iconUrl
@@ -1026,7 +1047,7 @@ class Video {
             return video
         }
 
-                fun from(channel: ItemGroup.Item): Video {
+        fun from(channel: ItemGroup.Item): Video {
             val video = Video()
             video.title = channel.title
             video.cardImageUrl = channel.iconUrl
@@ -1037,7 +1058,7 @@ class Video {
         /**
          * A channel of a collaboration, as a channel item: blocked, subscribed to and opened as one (see CollaboratorsPresenter)
          */
-                fun from(collaborator: Collaborator): Video {
+        fun from(collaborator: Collaborator): Video {
             val video = Video()
             video.channelId = collaborator.channelId
             video.title = collaborator.title
@@ -1049,17 +1070,23 @@ class Video {
             return video
         }
 
-                fun printDebugInfo(context: Context?, item: Video) {
+        fun printDebugInfo(context: Context?, item: Video) {
             MessageHelpers.showLongMessage(
                 context,
                 String.format(
                     "videoId=%s, playlistId=%s, reloadPageKey=%s, playlistParams=%s, channelId=%s, mediaItem=%s, extra=%s",
-                    item.videoId, item.playlistId, item.reloadPageKey, item.playlistParams, item.channelId, item.mediaItem, item.sectionId
+                    item.videoId,
+                    item.playlistId,
+                    item.reloadPageKey,
+                    item.playlistParams,
+                    item.channelId,
+                    item.mediaItem,
+                    item.sectionId
                 )
             )
         }
 
-                fun equals(video1: Video?, video2: Video?): Boolean {
+        fun equals(video1: Video?, video2: Video?): Boolean {
             if (video1 == null) {
                 return false
             }
@@ -1067,9 +1094,9 @@ class Video {
             return video1 == video2
         }
 
-                fun isEmpty(video: Video?): Boolean = video == null || video.videoId == null
+        fun isEmpty(video: Video?): Boolean = video == null || video.videoId == null
 
-                fun findVideosByAuthor(group: VideoGroup?, author: String?): List<Video> {
+        fun findVideosByAuthor(group: VideoGroup?, author: String?): List<Video> {
             val result = ArrayList<Video>()
 
             if (group != null) {
@@ -1083,7 +1110,7 @@ class Video {
             return result
         }
 
-                fun fromString(spec: String?): Video? {
+        fun fromString(spec: String?): Video? {
             if (spec == null) {
                 return null
             }
@@ -1194,7 +1221,7 @@ class Video {
         /**
          * As channel items (see from(Collaborator)). Empty for one channel's video.
          */
-                fun fromCollaborators(collaborators: List<Collaborator>?): List<Video> {
+        fun fromCollaborators(collaborators: List<Collaborator>?): List<Video> {
             if (collaborators == null || collaborators.size < 2) {
                 return emptyList()
             }
@@ -1213,9 +1240,8 @@ class Video {
         /**
          * The type (MediaGroup.TYPE_*) of Home or of a section loaded by the same API
          */
-                fun isHomeLikeType(type: Int): Boolean =
-            type == MediaGroup.TYPE_HOME || type == MediaGroup.TYPE_GAMING || type == MediaGroup.TYPE_MUSIC ||
-                    type == MediaGroup.TYPE_NEWS || type == MediaGroup.TYPE_SPORTS || type == MediaGroup.TYPE_LIVE ||
-                    type == MediaGroup.TYPE_MOVIES
+        fun isHomeLikeType(type: Int): Boolean = type == MediaGroup.TYPE_HOME || type == MediaGroup.TYPE_GAMING || type == MediaGroup.TYPE_MUSIC ||
+            type == MediaGroup.TYPE_NEWS || type == MediaGroup.TYPE_SPORTS || type == MediaGroup.TYPE_LIVE ||
+            type == MediaGroup.TYPE_MOVIES
     }
 }

@@ -7,11 +7,12 @@ import com.campsite1191.cove.util.helpers.Helpers
 /**
  * An action for displaying chat/comments.
  */
-class ChatAction(context: Context) : TwoStateAction(
-    context,
-    com.campsite1191.cove.R.id.action_chat,
-    com.campsite1191.cove.R.drawable.action_chat
-) {
+class ChatAction(context: Context) :
+    TwoStateAction(
+        context,
+        com.campsite1191.cove.R.id.action_chat,
+        com.campsite1191.cove.R.drawable.action_chat
+    ) {
     private val label: String = context.getString(com.campsite1191.cove.R.string.open_chat)
     private var count: String? = null
 

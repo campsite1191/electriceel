@@ -17,7 +17,9 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class WebBrowserFragment : Fragment(), WebBrowserView {
+class WebBrowserFragment :
+    Fragment(),
+    WebBrowserView {
     private lateinit var webView: WebView
 
     @Inject

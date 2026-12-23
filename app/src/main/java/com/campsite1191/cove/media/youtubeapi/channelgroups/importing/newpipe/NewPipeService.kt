@@ -40,9 +40,7 @@ internal object NewPipeService : GroupImportService {
         return parseGroups(grayJayContent)
     }
 
-    override fun importGroups(file: File): List<ItemGroup>? {
-        return parseGroups(file.readText())
-    }
+    override fun importGroups(file: File): List<ItemGroup>? = parseGroups(file.readText())
 
     private fun parseGroups(newPipeContent: String): List<ItemGroup>? {
         val response: NewPipeSubscriptionsGroup = try {

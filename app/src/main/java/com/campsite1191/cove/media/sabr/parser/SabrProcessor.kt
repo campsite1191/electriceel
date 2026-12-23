@@ -115,9 +115,7 @@ class SabrProcessor(
         initializeFormatSelector()
     }
 
-    fun getPlayerTimeMs(): Long {
-        return playerTimeMs
-    }
+    fun getPlayerTimeMs(): Long = playerTimeMs
 
     fun setPlayerTimeMs(playerTimeMs: Long) {
         this.playerTimeMs = playerTimeMs
@@ -345,8 +343,17 @@ class SabrProcessor(
 
         if (segment.initializedFormat.currentSegment != null && isLive()) {
             val previousSegment = segment.initializedFormat.currentSegment!!
-            Log.d(TAG, String.format("Previous segment %s for format %s " +
-                        "estimated duration difference from this segment (%s): %sms", previousSegment.sequenceNumber, segment.formatId, segment.sequenceNumber, segment.startMs - (previousSegment.startMs + previousSegment.durationMs)))
+            Log.d(
+                TAG,
+                String.format(
+                    "Previous segment %s for format %s " +
+                        "estimated duration difference from this segment (%s): %sms",
+                    previousSegment.sequenceNumber,
+                    segment.formatId,
+                    segment.sequenceNumber,
+                    segment.startMs - (previousSegment.startMs + previousSegment.durationMs)
+                )
+            )
         }
 
         segment.initializedFormat.currentSegment = segment
@@ -418,7 +425,9 @@ class SabrProcessor(
             throw SabrStreamError(
                 String.format(
                     "Received unexpected Format Initialization Metadata for video" +
-                            "  %s (expecting %s)", metadataVideoId, videoId
+                        "  %s (expecting %s)",
+                    metadataVideoId,
+                    videoId
                 )
             )
         }
@@ -596,15 +605,17 @@ class SabrProcessor(
             sabrContextUpdates.containsKey(type)
         ) {
             Log.d(
-                TAG, "Received a SABR Context Update with write_policy=KEEP_EXISTING" +
-                        " matching an existing SABR Context Update. Ignoring update"
+                TAG,
+                "Received a SABR Context Update with write_policy=KEEP_EXISTING" +
+                    " matching an existing SABR Context Update. Ignoring update"
             )
             return
         }
 
         Log.w(
-            TAG, "Received a SABR Context Update. YouTube is likely trying to force ads on the client. " +
-                    "This may cause issues with playback."
+            TAG,
+            "Received a SABR Context Update. YouTube is likely trying to force ads on the client. " +
+                "This may cause issues with playback."
         )
 
         sabrContextUpdates[type] = sabrCtxUpdate
@@ -637,9 +648,7 @@ class SabrProcessor(
         }
     }
 
-    fun isLive(): Boolean {
-        return liveMetadata != null || live
-    }
+    fun isLive(): Boolean = liveMetadata != null || live
 
     fun getLiveHeadSequenceNumber(): Long {
         val metadata = liveMetadata
@@ -657,13 +666,9 @@ class SabrProcessor(
         attestation = poToken
     }
 
-    fun getLiveSegmentTargetDurationToleranceMs(): Int {
-        return liveSegmentTargetDurationToleranceMs
-    }
+    fun getLiveSegmentTargetDurationToleranceMs(): Int = liveSegmentTargetDurationToleranceMs
 
-    fun getLiveSegmentTargetDurationSec(): Int {
-        return liveSegmentTargetDurationSec
-    }
+    fun getLiveSegmentTargetDurationSec(): Int = liveSegmentTargetDurationSec
 
     fun getSegmentStartTimeMs(iTag: Int): Long {
         val mediaHeader = initializedFormats[iTag]
@@ -685,13 +690,9 @@ class SabrProcessor(
         return mediaHeader?.start_ms != null && mediaHeader.start_ms != -1L
     }
 
-    fun getSegmentDurationMs(iTag: Int): Long {
-        return initializedFormats[iTag]?.duration_ms ?: 0L
-    }
+    fun getSegmentDurationMs(iTag: Int): Long = initializedFormats[iTag]?.duration_ms ?: 0L
 
-    fun getBackoffTimeMs(): Int {
-        return nextRequestPolicy?.backoff_time_ms ?: 0
-    }
+    fun getBackoffTimeMs(): Int = nextRequestPolicy?.backoff_time_ms ?: 0
 
     fun createStreamerContext(): StreamerContext {
         val attestation = this.attestation
@@ -756,33 +757,25 @@ class SabrProcessor(
         return emptySelector
     }
 
-    fun getFormatSelector(): FormatSelector {
-        return formatSelector!!
-    }
+    fun getFormatSelector(): FormatSelector = formatSelector!!
 
     fun setFormatSelector(formatSelector: FormatSelector) {
         this.formatSelector = formatSelector
         initializeFormatSelector()
     }
 
-    fun getInitializedFormats(): MutableMap<Int, MediaHeader> {
-        return initializedFormats
-    }
+    fun getInitializedFormats(): MutableMap<Int, MediaHeader> = initializedFormats
 
     /**
      * Of a live stream, the newest media segment's header read for the format since the last reset, its media maybe still to come;
      * null for none
      */
-    fun getNewestLiveHeader(iTag: Int): MediaHeader? {
-        return newestLiveHeaders[iTag]
-    }
+    fun getNewestLiveHeader(iTag: Int): MediaHeader? = newestLiveHeaders[iTag]
 
     /**
      * Of the response being read (or the last one read), the first media segment's header of the format that ended in it; null for none
      */
-    fun getResponseFirstHeader(iTag: Int): MediaHeader? {
-        return responseFirstHeaders[iTag]
-    }
+    fun getResponseFirstHeader(iTag: Int): MediaHeader? = responseFirstHeaders[iTag]
 
     fun onResponseStart() {
         responseFirstHeaders.clear()

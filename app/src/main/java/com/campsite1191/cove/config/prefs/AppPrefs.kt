@@ -4,6 +4,7 @@ import android.content.Context
 import android.text.TextUtils
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.di.MediaServiceEntryPoint
 import com.campsite1191.cove.manager.MediaServiceManager
@@ -23,7 +24,8 @@ import javax.inject.Singleton
 
 @Singleton
 class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
-    SharedPreferencesBase(context, null, -1, false), AccountChangeListener {
+    SharedPreferencesBase(context, null, -1, false),
+    AccountChangeListener {
     private var bootResolution: String? = null
 
     /**
@@ -132,7 +134,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      * @param account the selected one
      */
     @VisibleForTesting
-    fun takeRestoredSettings(@Nullable account: Account?) {
+    fun takeRestoredSettings(account: Account?) {
         val marker = getDataFile(RESTORED_SETTINGS_PROFILE_NAME)
         val to = FileHelpers.getFileContents(marker)
 
@@ -175,7 +177,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      * An account that shared the profile named after it with the others of its name gets a copy of it, once
      * (see Account.getSharedProfileName). Not its home screen channels: the launcher would show each channel twice.
      */
-    fun copySharedProfiles(@Nullable accounts: List<Account>?) {
+    fun copySharedProfiles(accounts: List<Account>?) {
         if (accounts == null) {
             return
         }
@@ -345,8 +347,8 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
         for (key in getProfileKeys()) {
             val profileKey = getProfileKey(key)
 
-            if (hasData(profileKey)
-                || (isSharedSettingsProfile && isProfileDataKey(key) && profileKey != key && hasData(key))
+            if (hasData(profileKey) ||
+                (isSharedSettingsProfile && isProfileDataKey(key) && profileKey != key && hasData(key))
             ) {
                 return true
             }
@@ -359,8 +361,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      * Saved in its file, or still being written to it (see PendingSave), or still in the preferences it's moved from when first read
      * (see getData)
      */
-    private fun hasData(key: String?): Boolean =
-        getDataFile(key!!).length() > 0 || hasPendingData(key) || !TextUtils.isEmpty(getString(key, null))
+    private fun hasData(key: String?): Boolean = getDataFile(key!!).length() > 0 || hasPendingData(key) || !TextUtils.isEmpty(getString(key, null))
 
     /**
      * No account (or None) was picked yet: the profile in use is the settings without a profile name
@@ -415,7 +416,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      * @param noneSettings the ones None has in use, null when the account isn't picked from None
      * @param isNoneNew None had no settings of its own when it was picked: the ones it never saved are the defaults of new users
      */
-    private fun takeNoneSettings(@Nullable noneSettings: Map<String, String?>?, isNoneNew: Boolean) {
+    private fun takeNoneSettings(noneSettings: Map<String, String?>?, isNoneNew: Boolean) {
         if (noneSettings == null || !isNewProfile) {
             return
         }
@@ -446,7 +447,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      *
      * @param noneSidebar the one None has saved, null when it has none or the account isn't picked from None
      */
-    private fun takeNoneSidebar(@Nullable noneSidebar: String?) {
+    private fun takeNoneSidebar(noneSidebar: String?) {
         if (!TextUtils.isEmpty(noneSidebar) && TextUtils.isEmpty(getSidebarData())) {
             setSidebarData(noneSidebar)
         }
@@ -582,14 +583,12 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
         listenerSnapshot().forEach { it.onProfileChanged() }
     }
 
-    private fun listenerSnapshot(): List<ProfileChangeListener> {
-        return synchronized(listeners) {
-            listeners.sortedBy { listener ->
-                when (listener) {
-                    is GeneralData -> 0
-                    is SidebarService -> 1
-                    else -> 2
-                }
+    private fun listenerSnapshot(): List<ProfileChangeListener> = synchronized(listeners) {
+        listeners.sortedBy { listener ->
+            when (listener) {
+                is GeneralData -> 0
+                is SidebarService -> 1
+                else -> 2
             }
         }
     }
@@ -648,13 +647,13 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      * The key the given account's data is kept under, whichever account is selected (see getProfileKey)
      * @param account null: signed out
      */
-    fun getAccountDataKey(@Nullable account: Account?, key: String): String = getProfileKey(account, key)
+    fun getAccountDataKey(account: Account?, key: String): String = getProfileKey(account, key)
 
     /**
      * The account's profile is the selected one
      * @param account null: signed out
      */
-    fun isSelectedProfile(@Nullable account: Account?): Boolean {
+    fun isSelectedProfile(account: Account?): Boolean {
         val selected = getProfileName()
         return getProfileName(account) == selected || (account == null && TextUtils.isEmpty(selected))
     }
@@ -676,7 +675,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
     /**
      * The selected one's is the key above: signed out, it's the shared one until an account is selected
      */
-    private fun getProfileKey(@Nullable account: Account?, key: String): String {
+    private fun getProfileKey(account: Account?, key: String): String {
         val profileName = getProfileName(account)
         val selectedProfileName = getProfileName()
 
@@ -740,7 +739,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
         )
 
         @VisibleForTesting
-                fun getProfileKeys(): MutableSet<String> {
+        fun getProfileKeys(): MutableSet<String> {
             val result = LinkedHashSet<String>()
 
             result.add(STATE_UPDATER_DATA)

@@ -4,6 +4,7 @@ import android.os.SystemClock
 import android.util.Base64
 import android.util.Log
 import androidx.annotation.VisibleForTesting
+import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.StreamKey
 import androidx.media3.common.util.Util
@@ -174,37 +175,25 @@ open class SabrManifest(
         visitorCookie, liveSegmentTargetDurationSec, false
     )
 
-    fun getPeriodCount(): Int {
-        return periods.size
+    fun getPeriodCount(): Int = periods.size
+
+    fun getPeriod(index: Int): Period = periods[index]
+
+    fun getPeriodDurationMs(index: Int): Long = if (index == periods.size - 1) {
+        if (durationMs == C.TIME_UNSET) C.TIME_UNSET else durationMs - periods[index].startMs
+    } else {
+        periods[index + 1].startMs - periods[index].startMs
     }
 
-    fun getPeriod(index: Int): Period {
-        return periods[index]
-    }
-
-    fun getPeriodDurationMs(index: Int): Long {
-        return if (index == periods.size - 1) {
-            if (durationMs == C.TIME_UNSET) C.TIME_UNSET else durationMs - periods[index].startMs
-        } else {
-            periods[index + 1].startMs - periods[index].startMs
-        }
-    }
-
-    fun getPeriodDurationUs(index: Int): Long {
-        return Util.msToUs(getPeriodDurationMs(index))
-    }
+    fun getPeriodDurationUs(index: Int): Long = Util.msToUs(getPeriodDurationMs(index))
 
     @Suppress("UNCHECKED_CAST")
-    override fun copy(streamKeys: List<StreamKey>): SabrManifest {
-        return null as SabrManifest
-    }
+    override fun copy(streamKeys: List<StreamKey>): SabrManifest = null as SabrManifest
 
     /**
      * A live stream's, not a finished one's (see [.liveSegmentTargetDurationSec])
      */
-    fun isLive(): Boolean {
-        return liveSegmentTargetDurationSec != NOT_LIVE
-    }
+    fun isLive(): Boolean = liveSegmentTargetDurationSec != NOT_LIVE
 
     /**
      * The server plays the live stream at one position only, 10 s behind its head, and answers a request for any other time with
@@ -213,9 +202,7 @@ open class SabrManifest(
      * most of the time, 5 or 10 s while the playback was behind, and from 0 to its head in the answer to a seek, where a rule on it
      * let the next rewinds through (iioKLQTmkIk, 2026-12-09).
      */
-    fun isPinnedToLiveEdge(): Boolean {
-        return isLive() && isLiveDvrDisabled
-    }
+    fun isPinnedToLiveEdge(): Boolean = isLive() && isLiveDvrDisabled
 
     @Synchronized
     fun getSabrStream(trackType: Int): SabrStream {
@@ -298,51 +285,37 @@ open class SabrManifest(
      * requestSessionRefresh)
      */
     @Synchronized
-    fun getSessionId(): Int {
-        return sessionCoordinator.getSessionId()
-    }
+    fun getSessionId(): Int = sessionCoordinator.getSessionId()
 
     /**
      * The server asked for the player response again (see ReloadPlayerResponse): the requests wait for a new session (see
      * SabrSessionCoordinator).
      */
-    fun requestSessionRefresh(requestSessionId: Int, reloadPlaybackToken: String?): Boolean {
-        return sessionCoordinator.requestSessionRefresh(requestSessionId, reloadPlaybackToken)
-    }
+    fun requestSessionRefresh(requestSessionId: Int, reloadPlaybackToken: String?): Boolean = sessionCoordinator.requestSessionRefresh(requestSessionId, reloadPlaybackToken)
 
     /**
      * A new session is asked for and not given yet (see requestSessionRefresh): the requests wait for it.
      */
     @Synchronized
-    fun isSessionRefreshPending(): Boolean {
-        return sessionCoordinator.isSessionRefreshPending()
-    }
+    fun isSessionRefreshPending(): Boolean = sessionCoordinator.isSessionRefreshPending()
 
     /**
      * The stream's requests crawl on host after host: a new session is asked for (see SabrSessionCoordinator).
      */
-    fun requestSessionRenewal(requestSessionId: Int): Boolean {
-        return sessionCoordinator.requestSessionRenewal(requestSessionId)
-    }
+    fun requestSessionRenewal(requestSessionId: Int): Boolean = sessionCoordinator.requestSessionRenewal(requestSessionId)
 
     /**
      * How long ago the session in use was swapped in (see refreshSession), -1 for the stream's first one
      */
     @Synchronized
-    fun getSessionAgeMs(): Long {
-        return sessionCoordinator.getSessionAgeMs()
-    }
+    fun getSessionAgeMs(): Long = sessionCoordinator.getSessionAgeMs()
 
     /**
      * How the session in use came: first, server-asked (with a token or not), or refetched (see describeRequest)
      */
-    fun getSessionOrigin(): String {
-        return sessionCoordinator.getSessionOrigin()
-    }
+    fun getSessionOrigin(): String = sessionCoordinator.getSessionOrigin()
 
-    fun getSabrRequestNumber(): Int {
-        return sabrRequestNumber
-    }
+    fun getSabrRequestNumber(): Int = sabrRequestNumber
 
     @Synchronized
     fun getRequestUrl(trackType: Int): String {
@@ -352,13 +325,9 @@ open class SabrManifest(
         return Utils.updateQuery(activeStream.getUrl(), "rn", ++sabrRequestNumber)!!
     }
 
-    fun createVideoPlaybackAbrRequest(trackType: Int, isInit: Boolean): VideoPlaybackAbrRequest {
-        return createVideoPlaybackAbrRequest(trackType, isInit, C.TIME_UNSET)
-    }
+    fun createVideoPlaybackAbrRequest(trackType: Int, isInit: Boolean): VideoPlaybackAbrRequest = createVideoPlaybackAbrRequest(trackType, isInit, C.TIME_UNSET)
 
-    fun createVideoPlaybackAbrRequest(trackType: Int, isInit: Boolean, seekTimeUs: Long): VideoPlaybackAbrRequest {
-        return createVideoPlaybackAbrRequest(trackType, isInit, seekTimeUs, null)
-    }
+    fun createVideoPlaybackAbrRequest(trackType: Int, isInit: Boolean, seekTimeUs: Long): VideoPlaybackAbrRequest = createVideoPlaybackAbrRequest(trackType, isInit, seekTimeUs, null)
 
     /**
      * A live stream's request for the segment after the given one, as if it were the newest received: the player asks for one segment
@@ -366,12 +335,12 @@ open class SabrManifest(
      *
      * @param lastSegment the format's segment taken as the newest one buffered: its sequence number, start and duration
      */
-    fun createLiveRequestAfter(trackType: Int, lastSegment: MediaHeader): VideoPlaybackAbrRequest {
-        return createVideoPlaybackAbrRequest(
-            trackType, false,
-            ((lastSegment.start_ms ?: 0L) + (lastSegment.duration_ms ?: 0L)) * 1_000L, lastSegment
-        )
-    }
+    fun createLiveRequestAfter(trackType: Int, lastSegment: MediaHeader): VideoPlaybackAbrRequest = createVideoPlaybackAbrRequest(
+        trackType,
+        false,
+        ((lastSegment.start_ms ?: 0L) + (lastSegment.duration_ms ?: 0L)) * 1_000L,
+        lastSegment
+    )
 
     private fun createVideoPlaybackAbrRequest(
         trackType: Int,
@@ -384,14 +353,27 @@ open class SabrManifest(
 
         val selectedVideoFormat = getFormatSelector(C.TRACK_TYPE_VIDEO).getSelectedFormat()
         val selectedAudioFormat = getFormatSelector(C.TRACK_TYPE_AUDIO).getSelectedFormat()
-        val height = if (trackType == C.TRACK_TYPE_VIDEO && selectedVideoFormat != null)
-            selectedVideoFormat.height else -1
-        val bandwidthEstimate = if (trackType == C.TRACK_TYPE_VIDEO && selectedVideoFormat != null)
-            selectedVideoFormat.bitrate else if (selectedAudioFormat != null) selectedAudioFormat.bitrate else -1
+        val height = if (trackType == C.TRACK_TYPE_VIDEO && selectedVideoFormat != null) {
+            selectedVideoFormat.height
+        } else {
+            -1
+        }
+        val bandwidthEstimate = if (trackType == C.TRACK_TYPE_VIDEO && selectedVideoFormat != null) {
+            selectedVideoFormat.bitrate
+        } else if (selectedAudioFormat != null) {
+            selectedAudioFormat.bitrate
+        } else {
+            -1
+        }
 
         val formatId = getFormatSelector(trackType).getSelectedFormatId()
-        val startTimeMs = if (isInit) 0L else if (seekTimeUs != C.TIME_UNSET)
-            seekTimeUs / 1_000 else activeStream.getSegmentStartTimeMs(formatId?.itag ?: -1)
+        val startTimeMs = if (isInit) {
+            0L
+        } else if (seekTimeUs != C.TIME_UNSET) {
+            seekTimeUs / 1_000
+        } else {
+            activeStream.getSegmentStartTimeMs(formatId?.itag ?: -1)
+        }
 
         // Voice boost is opt-in. Tell the server when the user has picked it.
         val selectedAudioMetadata = if (selectedAudioFormat != null) SabrFormatMetadata.from(selectedAudioFormat) else null
@@ -457,9 +439,7 @@ open class SabrManifest(
     /**
      * The track's last request (see describeRequest), null for none yet
      */
-    fun getLastRequest(trackType: Int): String? {
-        return lastRequests[trackType]
-    }
+    fun getLastRequest(trackType: Int): String? = lastRequests[trackType]
 
     /**
      * Adds buffering information to the ABR request for all active formats.<br></br><br></br>
@@ -684,13 +664,11 @@ open class SabrManifest(
         /**
          * The formats a request names, for a refusal's diagnostics: e.g. "init, video 248, audio 251:drc, selected none, session 1 (server-asked)"
          */
-        internal fun describeRequest(request: VideoPlaybackAbrRequest, isInit: Boolean, sessionId: Int, sessionOrigin: String): String {
-            return (if (isInit) "init" else "media") +
-                    ", video " + describeFormats(request.preferred_video_format_ids) +
-                    ", audio " + describeFormats(request.preferred_audio_format_ids) +
-                    ", selected " + describeFormats(request.selected_format_ids) +
-                    ", session " + sessionId + " (" + sessionOrigin + ")"
-        }
+        internal fun describeRequest(request: VideoPlaybackAbrRequest, isInit: Boolean, sessionId: Int, sessionOrigin: String): String = (if (isInit) "init" else "media") +
+            ", video " + describeFormats(request.preferred_video_format_ids) +
+            ", audio " + describeFormats(request.preferred_audio_format_ids) +
+            ", selected " + describeFormats(request.selected_format_ids) +
+            ", session " + sessionId + " (" + sessionOrigin + ")"
 
         private fun describeFormats(formats: List<FormatId>): String {
             if (formats.isEmpty()) {

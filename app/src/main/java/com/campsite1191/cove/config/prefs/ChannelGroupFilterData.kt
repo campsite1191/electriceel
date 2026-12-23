@@ -13,10 +13,9 @@ import javax.inject.Singleton
  * The areas every subscribed channel is hidden from, apart (see isSupportedSubscribedArea). None by default.<br></br>
  * And whether the watched videos are hidden from the groups (see VideoGroup). Each account has its own values.
  */
+// Saved right away: a save still pending when the account changes is dropped
 @Singleton
-class ChannelGroupFilterData @Inject constructor(@ApplicationContext context: Context) :
-    // Saved right away: a save still pending when the account changes is dropped
-    DataSaverBase(context, true, true) {
+class ChannelGroupFilterData @Inject constructor(@ApplicationContext context: Context) : DataSaverBase(context, true, true) {
     /**
      * The videos of the channels of the groups are left out of the area (see isSupportedArea)
      */
@@ -43,8 +42,7 @@ class ChannelGroupFilterData @Inject constructor(@ApplicationContext context: Co
     /**
      * The videos of every subscribed channel are left out of the area (see isSupportedSubscribedArea)
      */
-    fun isSubscribedHidden(area: Int): Boolean =
-        isSupportedSubscribedArea(area) && (getAreas(SUBSCRIBED_AREAS_INDEX) and (1 shl area)) != 0
+    fun isSubscribedHidden(area: Int): Boolean = isSupportedSubscribedArea(area) && (getAreas(SUBSCRIBED_AREAS_INDEX) and (1 shl area)) != 0
 
     fun setSubscribedHidden(area: Int, hide: Boolean) {
         if (!isSupportedSubscribedArea(area)) {
@@ -82,7 +80,7 @@ class ChannelGroupFilterData @Inject constructor(@ApplicationContext context: Co
          * Then the sections of the feeds. Not History, Watch later, Playlists or My videos: the lists the user keeps.
          * Not Channels: its cards are channels. Pinned items use hash ids, they're never filtered.
          */
-                fun isSupportedArea(area: Int): Boolean = when (area) {
+        fun isSupportedArea(area: Int): Boolean = when (area) {
             MediaGroup.TYPE_HOME,
             AREA_HOME_SUBSCRIPTIONS_ROW,
             MediaGroup.TYPE_SHORTS,
@@ -93,6 +91,7 @@ class ChannelGroupFilterData @Inject constructor(@ApplicationContext context: Co
             MediaGroup.TYPE_NEWS,
             MediaGroup.TYPE_MUSIC,
             MediaGroup.TYPE_SUBSCRIPTIONS -> true
+
             else -> false
         }
 
@@ -100,7 +99,6 @@ class ChannelGroupFilterData @Inject constructor(@ApplicationContext context: Co
          * The areas of the channels in the subscription groups (see isSupportedArea) but Subscriptions and the Subscriptions row added
          * to Home: they'd be left with nothing. In Home, the rows YouTube recommends alone (see VideoGroup).
          */
-                fun isSupportedSubscribedArea(area: Int): Boolean =
-            isSupportedArea(area) && area != MediaGroup.TYPE_SUBSCRIPTIONS && area != AREA_HOME_SUBSCRIPTIONS_ROW
+        fun isSupportedSubscribedArea(area: Int): Boolean = isSupportedArea(area) && area != MediaGroup.TYPE_SUBSCRIPTIONS && area != AREA_HOME_SUBSCRIPTIONS_ROW
     }
 }

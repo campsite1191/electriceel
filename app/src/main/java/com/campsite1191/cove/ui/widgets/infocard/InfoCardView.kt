@@ -23,6 +23,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
+import androidx.core.graphics.drawable.toDrawable
+import androidx.core.view.isVisible
 import coil3.dispose
 import coil3.load
 import coil3.size.Scale
@@ -38,7 +40,7 @@ import com.campsite1191.cove.util.helpers.Helpers
  * Its image (round for a channel) and the teaser's text, with what the card opens under it when the teaser says something else, or else
  * the video's author, the channel's subscribers or the link's description. A video's length is on its image.
  */
-class InfoCardView(@NonNull context: Context, @Nullable attrs: AttributeSet?) : FrameLayout(context, attrs) {
+class InfoCardView(context: Context, attrs: AttributeSet?) : FrameLayout(context, attrs) {
     private val videoFrame = Rect()
 
     private val cardMargin = resources.getDimensionPixelSize(R.dimen.info_card_margin)
@@ -54,29 +56,21 @@ class InfoCardView(@NonNull context: Context, @Nullable attrs: AttributeSet?) : 
     // Laid out again after the frame and the corner, not inside their layout
     private val relayout = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> post { requestLayout() } }
 
-    @Nullable
     private var frameView: View? = null
 
-    @Nullable
     private var cornerView: ViewGroup? = null
 
-    @Nullable
     private var cardListener: Listener? = null
 
-    @Nullable
     private var focusBefore: View? = null
 
     // The one shown, and the one to show once the shown one is left (see setItem)
-    @Nullable
     private var shownItem: InfoCardItem? = null
 
-    @Nullable
     private var requestedItem: InfoCardItem? = null
 
-    @Nullable
     private var card: View? = null
 
-    @Nullable
     private var image: ImageView? = null
 
     fun interface Listener {
@@ -90,7 +84,7 @@ class InfoCardView(@NonNull context: Context, @Nullable attrs: AttributeSet?) : 
     /**
      * The view the video is drawn in: the teaser goes at its top end
      */
-    fun setFrameView(@Nullable frameView: View?) {
+    fun setFrameView(frameView: View?) {
         this.frameView?.removeOnLayoutChangeListener(relayout)
 
         this.frameView = frameView
@@ -103,7 +97,7 @@ class InfoCardView(@NonNull context: Context, @Nullable attrs: AttributeSet?) : 
     /**
      * The corner clock (global clock and ending time) at the top end of the screen: the teaser goes below it when it shows
      */
-    fun setCornerView(@Nullable cornerView: ViewGroup?) {
+    fun setCornerView(cornerView: ViewGroup?) {
         this.cornerView?.removeOnLayoutChangeListener(relayout)
 
         this.cornerView = cornerView
@@ -113,7 +107,7 @@ class InfoCardView(@NonNull context: Context, @Nullable attrs: AttributeSet?) : 
         requestLayout()
     }
 
-    fun setListener(@Nullable listener: Listener?) {
+    fun setListener(listener: Listener?) {
         cardListener = listener
     }
 
@@ -121,7 +115,7 @@ class InfoCardView(@NonNull context: Context, @Nullable attrs: AttributeSet?) : 
      * The card whose teaser shows now, null for none. One that has the focus stays till it's left (see [.exit]): then this one
      * shows.
      */
-    fun setItem(@Nullable item: InfoCardItem?) {
+    fun setItem(item: InfoCardItem?) {
         requestedItem = item
 
         if (!isActive()) {
@@ -129,16 +123,12 @@ class InfoCardView(@NonNull context: Context, @Nullable attrs: AttributeSet?) : 
         }
     }
 
-    fun hasCard(): Boolean {
-        return card != null && visibility == VISIBLE
-    }
+    fun hasCard(): Boolean = card != null && isVisible
 
     /**
      * The teaser has the focus (see [.enter])
      */
-    fun isActive(): Boolean {
-        return descendantFocusability != FOCUS_BLOCK_DESCENDANTS
-    }
+    fun isActive(): Boolean = descendantFocusability != FOCUS_BLOCK_DESCENDANTS
 
     /**
      * The focus moves to the teaser
@@ -205,6 +195,7 @@ class InfoCardView(@NonNull context: Context, @Nullable attrs: AttributeSet?) : 
                 }
                 return true
             }
+
             KeyEvent.KEYCODE_DPAD_DOWN,
             KeyEvent.KEYCODE_BACK,
             KeyEvent.KEYCODE_ESCAPE -> {
@@ -212,9 +203,11 @@ class InfoCardView(@NonNull context: Context, @Nullable attrs: AttributeSet?) : 
                 exit()
                 return true
             }
+
             KeyEvent.KEYCODE_DPAD_UP,
             KeyEvent.KEYCODE_DPAD_LEFT,
             KeyEvent.KEYCODE_DPAD_RIGHT -> return true
+
             else -> return false
         }
     }
@@ -269,7 +262,7 @@ class InfoCardView(@NonNull context: Context, @Nullable attrs: AttributeSet?) : 
         }
 
         for (i in 0 until cornerView.childCount) {
-            if (cornerView.getChildAt(i).visibility == VISIBLE) {
+            if (cornerView.getChildAt(i).isVisible) {
                 return cornerView.bottom - top
             }
         }
@@ -277,7 +270,7 @@ class InfoCardView(@NonNull context: Context, @Nullable attrs: AttributeSet?) : 
         return 0
     }
 
-    private fun show(@Nullable item: InfoCardItem?) {
+    private fun show(item: InfoCardItem?) {
         if (item == shownItem) {
             return
         }
@@ -365,7 +358,7 @@ class InfoCardView(@NonNull context: Context, @Nullable attrs: AttributeSet?) : 
         val context = context
 
         val frame = FrameLayout(context)
-        frame.background = ColorDrawable(PLACEHOLDER_COLOR)
+        frame.background = PLACEHOLDER_COLOR.toDrawable()
         frame.outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(v: View, outline: Outline) {
                 if (isRound) {
@@ -418,7 +411,7 @@ class InfoCardView(@NonNull context: Context, @Nullable attrs: AttributeSet?) : 
 
         val result = StateListDrawable()
         result.addState(intArrayOf(android.R.attr.state_focused), ring)
-        result.addState(intArrayOf(), ColorDrawable(Color.TRANSPARENT))
+        result.addState(intArrayOf(), Color.TRANSPARENT.toDrawable())
         return result
     }
 

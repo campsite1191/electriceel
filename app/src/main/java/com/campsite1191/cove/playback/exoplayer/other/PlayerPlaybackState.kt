@@ -57,7 +57,7 @@ fun Player.playbackState(tickMs: Long = 500): Flow<PlaybackState> = callbackFlow
  */
 class PlaybackStateWatcher(
     private val player: Player,
-    private val tickMs: Long = 500,
+    private val tickMs: Long = 500
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 

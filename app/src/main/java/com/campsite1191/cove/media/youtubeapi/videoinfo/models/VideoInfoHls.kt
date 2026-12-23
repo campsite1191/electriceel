@@ -14,45 +14,38 @@ class VideoInfoHls {
 
     private var mDashManifestUrl: String? = null
 
-    fun getHlsManifestUrl(): String? {
-        return mHlsManifestUrl
-    }
+    fun getHlsManifestUrl(): String? = mHlsManifestUrl
 
-    fun getStoryboardSpec(): String? {
-        return mStoryboardSpec
-    }
+    fun getStoryboardSpec(): String? = mStoryboardSpec
 
-    fun getDashManifestUrl(): String? {
-        return mDashManifestUrl
-    }
+    fun getDashManifestUrl(): String? = mDashManifestUrl
 
     @Serializable
     internal data class JsonWire(
-            val streamingData: JsonWireStreamingData? = null,
-            val storyboards: JsonWireStoryboards? = null
+        val streamingData: JsonWireStreamingData? = null,
+        val storyboards: JsonWireStoryboards? = null
     ) {
 
         @Serializable
         internal data class JsonWireStreamingData(
-                val hlsManifestUrl: String? = null,
-                val dashManifestUrl: String? = null
+            val hlsManifestUrl: String? = null,
+            val dashManifestUrl: String? = null
         )
 
         @Serializable
         internal data class JsonWirePlayerStoryboardSpecRenderer(
-                val spec: String? = null
+            val spec: String? = null
         )
 
         @Serializable
         internal data class JsonWireStoryboards(
-                val playerStoryboardSpecRenderer: JsonWirePlayerStoryboardSpecRenderer? = null
+            val playerStoryboardSpecRenderer: JsonWirePlayerStoryboardSpecRenderer? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<VideoInfoHls> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): VideoInfoHls =
-            VideoInfoHls().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): VideoInfoHls = VideoInfoHls().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: VideoInfoHls) {
             error("VideoInfoHls is decode-only")
         }

@@ -9,11 +9,13 @@ import java.text.Collator
  * (see sort), or as YouTube gives them, the latest edited first (see sortByEdit).
  */
 internal object PlaylistOrder {
-        fun <T> sort(playlists: List<T>, getTitle: (T) -> String?, isWatchLater: (T) -> Boolean, isLiked: (T) -> Boolean): List<T> {
+    fun <T> sort(playlists: List<T>, getTitle: (T) -> String?, isWatchLater: (T) -> Boolean, isLiked: (T) -> Boolean): List<T> {
         val collator = Collator.getInstance()
 
-        return playlists.sortedWith(compareBy<T>({ !isWatchLater(it) }, { !isLiked(it) })
-            .thenComparator { first, second -> collator.compare(getTitle(first) ?: "", getTitle(second) ?: "") })
+        return playlists.sortedWith(
+            compareBy<T>({ !isWatchLater(it) }, { !isLiked(it) })
+                .thenComparator { first, second -> collator.compare(getTitle(first) ?: "", getTitle(second) ?: "") }
+        )
     }
 
     /**
@@ -22,20 +24,28 @@ internal object PlaylistOrder {
      *
      * @param lastAdded each playlist's latest add in the app by its id, a later one greater (see RecentPlaylistEdits.getLastAdded)
      */
-        fun <T> sortByEdit(playlists: List<T>, getId: (T) -> String?, lastAdded: Map<String, Long>, isWatchLater: (T) -> Boolean,
-                       isLiked: (T) -> Boolean): List<T> {
+    fun <T> sortByEdit(
+        playlists: List<T>,
+        getId: (T) -> String?,
+        lastAdded: Map<String, Long>,
+        isWatchLater: (T) -> Boolean,
+        isLiked: (T) -> Boolean
+    ): List<T> {
         // Stable: the rest keep the order given
-        return playlists.sortedWith(compareBy<T>({ !isWatchLater(it) }, { !isLiked(it) },
-            { -(getId(it)?.let { id -> lastAdded[id] } ?: 0L) }))
+        return playlists.sortedWith(
+            compareBy<T>(
+                { !isWatchLater(it) },
+                { !isLiked(it) },
+                { -(getId(it)?.let { id -> lastAdded[id] } ?: 0L) }
+            )
+        )
     }
 
     /**
      * The playlists of the Playlists section: YouTube's opened as a channel ("VL" + the playlist id). One kept on this device has its
      * own id (see BrowseServiceWrapper), a playlist of its own also when it's titled Watch later.
      */
-        fun sort(playlists: List<MediaItem>): List<MediaItem> {
-        return sort(playlists, { it.title }, ::isWatchLater, ::isLiked)
-    }
+    fun sort(playlists: List<MediaItem>): List<MediaItem> = sort(playlists, { it.title }, ::isWatchLater, ::isLiked)
 
     /**
      * The playlists of the Playlists section as YouTube gives them, the latest edited first, but the ones a video was added to in the
@@ -45,10 +55,13 @@ internal object PlaylistOrder {
      * @param keptOnDevice the ids of the playlists kept on this device: the section gives them as the channel id, not "VL" + the
      * playlist id (see BrowseServiceWrapper)
      */
-        fun sortByEdit(playlists: List<MediaItem>, lastAdded: Map<String, Long>, keptOnDevice: Set<String>): List<MediaItem> {
-        return sortByEdit(playlists, { it.channelId?.let { id -> if (id in keptOnDevice) id else id.removePrefix(PLAYLIST_BROWSE_PREFIX) } },
-            lastAdded, ::isWatchLater, ::isLiked)
-    }
+    fun sortByEdit(playlists: List<MediaItem>, lastAdded: Map<String, Long>, keptOnDevice: Set<String>): List<MediaItem> = sortByEdit(
+        playlists,
+        { it.channelId?.let { id -> if (id in keptOnDevice) id else id.removePrefix(PLAYLIST_BROWSE_PREFIX) } },
+        lastAdded,
+        ::isWatchLater,
+        ::isLiked
+    )
 
     private fun isWatchLater(playlist: MediaItem): Boolean = playlist.channelId == BrowseApiHelper.WATCH_LATER_CHANNEL_ID
 

@@ -4,6 +4,7 @@ import android.content.Context
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.TextUtils
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
@@ -30,7 +31,7 @@ class ChatItemMessage {
         private const val MAX_LENGTH = 700
         private const val LINE_LENGTH = 30
 
-                fun from(chatItem: ChatItem): ChatItemMessage {
+        fun from(chatItem: ChatItem): ChatItemMessage {
             val message = ChatItemMessage()
             message.id = chatItem.id
             val chatMessage = chatItem.message
@@ -45,7 +46,7 @@ class ChatItemMessage {
             return message
         }
 
-                fun from(context: Context, commentItem: CommentItem): ChatItemMessage {
+        fun from(context: Context, commentItem: CommentItem): ChatItemMessage {
             val message = ChatItemMessage()
             message.id = commentItem.id
             val comment = commentItem.message
@@ -97,7 +98,7 @@ class ChatItemMessage {
             return TextUtils.concat(authorName, badge)
         }
 
-                fun fromSplit(context: Context, commentItem: CommentItem): List<ChatItemMessage> {
+        fun fromSplit(context: Context, commentItem: CommentItem): List<ChatItemMessage> {
             val text = commentItem.message
 
             if (text != null && shouldSplit(commentItem)) {
@@ -108,29 +109,34 @@ class ChatItemMessage {
                     val prefix = if (i > 0) "..." else ""
                     val postfix = if (i < comments.size - 1) "..." else ""
                     val comment = prefix + comments[i] + postfix
-                    result.add(from(context, object : CommentItem {
-                        override val id: String? get() = comment.hashCode().toString()
+                    result.add(
+                        from(
+                            context,
+                            object : CommentItem {
+                                override val id: String? get() = comment.hashCode().toString()
 
-                        override val message: String? get() = comment
+                                override val message: String? get() = comment
 
-                        override val authorName: String? get() = commentItem.authorName
+                                override val authorName: String? get() = commentItem.authorName
 
-                        override val isAuthorVerified: Boolean get() = commentItem.isAuthorVerified
+                                override val isAuthorVerified: Boolean get() = commentItem.isAuthorVerified
 
-                        override val authorPhoto: String? get() = commentItem.authorPhoto
+                                override val authorPhoto: String? get() = commentItem.authorPhoto
 
-                        override val publishedDate: String? get() = commentItem.publishedDate
+                                override val publishedDate: String? get() = commentItem.publishedDate
 
-                        override val nestedCommentsKey: String? get() = commentItem.nestedCommentsKey
+                                override val nestedCommentsKey: String? get() = commentItem.nestedCommentsKey
 
-                        override val isLiked: Boolean get() = commentItem.isLiked
+                                override val isLiked: Boolean get() = commentItem.isLiked
 
-                        override val likeCount: String? get() = commentItem.likeCount
+                                override val likeCount: String? get() = commentItem.likeCount
 
-                        override val replyCount: String? get() = commentItem.replyCount
+                                override val replyCount: String? get() = commentItem.replyCount
 
-                        override fun isEmpty(): Boolean = commentItem.isEmpty()
-                    }))
+                                override fun isEmpty(): Boolean = commentItem.isEmpty()
+                            }
+                        )
+                    )
                 }
 
                 return result
@@ -139,7 +145,7 @@ class ChatItemMessage {
             return listOf(from(context, commentItem))
         }
 
-                fun shouldSplit(commentItem: CommentItem?): Boolean {
+        fun shouldSplit(commentItem: CommentItem?): Boolean {
             val text = commentItem?.message ?: return false
 
             return width(text) > getRealMaxLen(text)
@@ -181,7 +187,7 @@ class ChatItemMessage {
          * Display width: CJK (Chinese, Japanese, Korean) and other full-width characters take about twice the room of Latin ones. Counted
          * in characters, a Japanese comment that fit the limit didn't fit its card.
          */
-                fun width(text: CharSequence): Int = width(text, 0, text.length)
+        fun width(text: CharSequence): Int = width(text, 0, text.length)
 
         private fun width(text: CharSequence, start: Int, end: Int): Int {
             var result = 0
@@ -198,22 +204,21 @@ class ChatItemMessage {
 
         private fun width(codePoint: Int): Int = if (isWide(codePoint)) 2 else 1
 
-        private fun isWide(codePoint: Int): Boolean =
-            (codePoint in 0x1100..0x115F) // Hangul Jamo
-                || (codePoint in 0x2E80..0xA4CF) // CJK radicals and symbols, Hiragana, Katakana, Bopomofo, ideographs, Yi
-                || (codePoint in 0xAC00..0xD7A3) // Hangul syllables
-                || (codePoint in 0xF900..0xFAFF) // CJK compatibility ideographs
-                || (codePoint in 0xFE30..0xFE4F) // CJK compatibility forms
-                || (codePoint in 0xFF00..0xFF60) // Full-width forms
-                || (codePoint in 0xFFE0..0xFFE6) // Full-width signs
-                || codePoint > 0xFFFF // Emoji and the CJK ideographs beyond the BMP
+        private fun isWide(codePoint: Int): Boolean = (codePoint in 0x1100..0x115F) || // Hangul Jamo
+            (codePoint in 0x2E80..0xA4CF) || // CJK radicals and symbols, Hiragana, Katakana, Bopomofo, ideographs, Yi
+            (codePoint in 0xAC00..0xD7A3) || // Hangul syllables
+            (codePoint in 0xF900..0xFAFF) || // CJK compatibility ideographs
+            (codePoint in 0xFE30..0xFE4F) || // CJK compatibility forms
+            (codePoint in 0xFF00..0xFF60) || // Full-width forms
+            (codePoint in 0xFFE0..0xFFE6) || // Full-width signs
+            codePoint > 0xFFFF // Emoji and the CJK ideographs beyond the BMP
 
         /**
          * Pieces of at most maxWidth (see [width]). A piece ends at its last space when that's in its latter half; otherwise it's cut
          * inside the text, as CJK has no spaces (split at spaces only, a Japanese comment stayed in one piece), and an early space (e.g.
          * "Great video! " before the Japanese) made a piece of a few words. Never inside a character: an emoji cut in two showed as garbage.
          */
-                fun splitByWidth(text: String, maxWidth: Int): List<String> {
+        fun splitByWidth(text: String, maxWidth: Int): List<String> {
             val result = ArrayList<String>()
 
             if (maxWidth <= 0) {

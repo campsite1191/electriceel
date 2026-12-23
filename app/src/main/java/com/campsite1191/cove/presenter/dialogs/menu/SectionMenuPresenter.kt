@@ -30,7 +30,7 @@ import javax.inject.Singleton
 class SectionMenuPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val dialogPresenter: AppDialogPresenter,
-    private val mediaServiceManager: MediaServiceManager,
+    private val mediaServiceManager: MediaServiceManager
 ) : BaseMenuPresenter(context) {
     private var video: Video? = null
     private var section: BrowseSection? = null
@@ -326,7 +326,11 @@ class SectionMenuPresenter @Inject constructor(
 
         // Only one of them at a time: the pinned channel or playlist, or the section
         menuMapping[MainUIData.MENU_ITEM_PIN_TO_SIDEBAR] = MenuAction(
-            { appendUnpinVideoFromSidebarButton(); appendUnpinSectionFromSidebarButton() }, false
+            {
+                appendUnpinVideoFromSidebarButton()
+                appendUnpinSectionFromSidebarButton()
+            },
+            false
         )
         menuMapping[MainUIData.MENU_ITEM_ADD_TO_HOME_ROWS] = MenuAction({ appendToggleSectionHomeRowButton() }, false)
         menuMapping[MainUIData.MENU_ITEM_SELECT_ACCOUNT] = MenuAction({ appendAccountSelectionButton() }, false)

@@ -10,10 +10,9 @@ import javax.inject.Singleton
  * Hides every video with progress on it, however little, from the feeds (see VideoGroup). Off by default.<br></br>
  * Each account has its own values.
  */
+// Saved right away: a save still pending when the account changes is dropped
 @Singleton
-class OpenedVideosData @Inject constructor(@ApplicationContext context: Context) :
-    // Saved right away: a save still pending when the account changes is dropped
-    DataSaverBase(context, true, true) {
+class OpenedVideosData @Inject constructor(@ApplicationContext context: Context) : DataSaverBase(context, true, true) {
     var isHidden: Boolean
         get() = getBoolean(HIDDEN_INDEX)
         set(hide) = setBoolean(HIDDEN_INDEX, hide)

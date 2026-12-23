@@ -18,10 +18,10 @@ interface FilterExclusionDataEntryPoint {
     fun filterExclusionData(): FilterExclusionData
 
     companion object {
-                fun from(context: Context?): FilterExclusionData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, FilterExclusionDataEntryPoint::class.java
-            )
-                .filterExclusionData()
+        fun from(context: Context?): FilterExclusionData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            FilterExclusionDataEntryPoint::class.java
+        )
+            .filterExclusionData()
     }
 }

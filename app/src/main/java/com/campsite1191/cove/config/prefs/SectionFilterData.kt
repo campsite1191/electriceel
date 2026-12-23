@@ -11,9 +11,8 @@ import com.campsite1191.cove.util.helpers.Helpers
  * The label of a marked video has the colors of the AiSList marker (see AiSListFilterData.getMarkShade).<br></br>
  * Each subclass is saved apart, under its own name (the class name, unless it gives one). Each account has its own values.
  */
-abstract class SectionFilterData protected constructor(context: Context, dataKey: String?) :
-    // Saved right away: a save still pending when the account changes is dropped
-    DataSaverBase(context, true, true, dataKey) {
+// Saved right away: a save still pending when the account changes is dropped
+abstract class SectionFilterData protected constructor(context: Context, dataKey: String?) : DataSaverBase(context, true, true, dataKey) {
     protected constructor(context: Context) : this(context, null)
 
     /**
@@ -161,8 +160,7 @@ abstract class SectionFilterData protected constructor(context: Context, dataKey
      */
     open fun isFilteredSection(sectionId: Int): Boolean = isSupportedSection(sectionId)
 
-    private fun isSection(sectionId: Int): Boolean =
-        sectionId >= 0 && sectionId <= MAX_SECTION_ID && isFilteredSection(sectionId)
+    private fun isSection(sectionId: Int): Boolean = sectionId >= 0 && sectionId <= MAX_SECTION_ID && isFilteredSection(sectionId)
 
     /**
      * ARGB color of the label or [AiSListFilterData.MARK_COLOR_OFF] (the card text color).
@@ -265,15 +263,14 @@ abstract class SectionFilterData protected constructor(context: Context, dataKey
          * The sections a filter can apply to: the ones old videos are hidden from, and History, where its videos are only marked
          * (see isHidingEnabled)
          */
-                fun isSupportedSection(sectionId: Int): Boolean =
-            sectionId == MediaGroup.TYPE_HISTORY || OldVideoFilter.isSupportedSection(sectionId)
+        fun isSupportedSection(sectionId: Int): Boolean = sectionId == MediaGroup.TYPE_HISTORY || OldVideoFilter.isSupportedSection(sectionId)
 
         /**
          * The saved values of a filter set to hide its videos in the one section, unless its mode was picked already
          *
          * @return the new values or null when the mode was picked
          */
-                fun setToHideIn(data: String?, sectionId: Int): String? {
+        fun setToHideIn(data: String?, sectionId: Int): String? {
             val split = Helpers.splitData(data)
 
             if (isMode(Helpers.parseInt(split, MODE_INDEX, -1)) || Helpers.parseInt(split, HIDE_SECTIONS_INDEX, -1) != -1) {

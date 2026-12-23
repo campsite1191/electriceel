@@ -42,8 +42,10 @@ class TypingCorrectionTest {
         val editorInfo = EditorInfo()
         field.onCreateInputConnection(editorInfo)
 
-        assertEquals(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_FILTER or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
-            editorInfo.inputType)
+        assertEquals(
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_FILTER or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
+            editorInfo.inputType
+        )
     }
 
     /**

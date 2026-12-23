@@ -11,7 +11,7 @@ import javax.inject.Singleton
 
 @Singleton
 open class SignInPresenter @Inject constructor(
-    @ApplicationContext context: Context,
+    @ApplicationContext context: Context
 ) : BasePresenter<SignInView>(context) {
     private var presenter: SignInPresenter? = null
     private var waiting = false

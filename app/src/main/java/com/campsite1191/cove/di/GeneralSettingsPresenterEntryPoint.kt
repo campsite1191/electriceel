@@ -18,13 +18,13 @@ interface GeneralSettingsPresenterEntryPoint {
     fun generalSettingsPresenter(): GeneralSettingsPresenter
 
     companion object {
-                fun from(context: Context?): GeneralSettingsPresenter =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, GeneralSettingsPresenterEntryPoint::class.java
-            )
-                .generalSettingsPresenter()
-                // The legacy instance(context) accessor also kept the caller's context: the presenter localizes and shows
-                // its dialogs with it while no view is set (its view's activity wins once there is one, see BasePresenter).
-                .also { it.context = context }
+        fun from(context: Context?): GeneralSettingsPresenter = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            GeneralSettingsPresenterEntryPoint::class.java
+        )
+            .generalSettingsPresenter()
+            // The legacy instance(context) accessor also kept the caller's context: the presenter localizes and shows
+            // its dialogs with it while no view is set (its view's activity wins once there is one, see BasePresenter).
+            .also { it.context = context }
     }
 }

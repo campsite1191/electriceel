@@ -22,7 +22,7 @@ import javax.inject.Singleton
 @Singleton
 class HiddenVideosData @Inject constructor(
     @ApplicationContext context: Context,
-    private val prefs: AppPrefs,
+    private val prefs: AppPrefs
 ) : ProfileChangeListener {
 
     // Read for each video of the rows, off the main thread too. Replaced, never changed.
@@ -33,7 +33,7 @@ class HiddenVideosData @Inject constructor(
      * A section and its hidden videos, the newest hidden first
      */
     class Section(val sectionId: Int, val title: String?, sectionVideos: List<Video>) {
-                val videos: List<Video> = sectionVideos.toList()
+        val videos: List<Video> = sectionVideos.toList()
     }
 
     private class Entry(val sectionId: Int, val title: String?, val video: Video)
@@ -62,8 +62,7 @@ class HiddenVideosData @Inject constructor(
      * playback queue), the playlists (Playlists, Watch later; a pinned one or a playlist page has no section, see
      * VideoGroup.getHiddenVideosSection), a channel page (no section either) or a place that's no section.
      */
-    fun isHidden(sectionId: Int, videoId: String?): Boolean =
-        videoId != null && isSupportedSection(sectionId) && snapshot.videoIds.contains(videoId)
+    fun isHidden(sectionId: Int, videoId: String?): Boolean = videoId != null && isSupportedSection(sectionId) && snapshot.videoIds.contains(videoId)
 
     /**
      * A card of its own is kept, as the video was shown: the Unhide section shows it as it was, in the row of the section.
@@ -71,7 +70,7 @@ class HiddenVideosData @Inject constructor(
      * are shown again.
      * @param title the section's, kept for a section without a title of its own (e.g. a pinned channel), or null
      */
-    fun hide(sectionId: Int, @Nullable title: String?, video: Video?) {
+    fun hide(sectionId: Int, title: String?, video: Video?) {
         if (video == null) {
             return
         }
@@ -239,7 +238,7 @@ class HiddenVideosData @Inject constructor(
         // Past it, the ones hidden first are shown again: the feeds have long moved on from them
         const val MAX_VIDEOS = 500
 
-                fun isSupportedSection(sectionId: Int): Boolean = when (sectionId) {
+        fun isSupportedSection(sectionId: Int): Boolean = when (sectionId) {
             MediaGroup.TYPE_UNDEFINED,
             MediaGroup.TYPE_USER_PLAYLISTS,
             MediaGroup.TYPE_WATCH_LATER,
@@ -257,14 +256,16 @@ class HiddenVideosData @Inject constructor(
          * the pinned sections (e.g. a channel), search, the channel pages (hidden there before #178) and the player's suggestions
          * @param sidebarOrder the ids of the sidebar's sections in their default order (see SidebarService.getDefaultSections)
          */
-                fun sortForRows(sections: List<Section>, sidebarOrder: Collection<Int>): List<Section> {
+        fun sortForRows(sections: List<Section>, sidebarOrder: Collection<Int>): List<Section> {
             val order = ArrayList(sidebarOrder)
             val result = ArrayList(sections)
 
             // Stable: the pinned ones stay in their order (see getSections)
-            result.sortWith(Comparator { section1, section2 ->
-                getRowRank(section1.sectionId, order).compareTo(getRowRank(section2.sectionId, order))
-            })
+            result.sortWith(
+                Comparator { section1, section2 ->
+                    getRowRank(section1.sectionId, order).compareTo(getRowRank(section2.sectionId, order))
+                }
+            )
 
             return result
         }

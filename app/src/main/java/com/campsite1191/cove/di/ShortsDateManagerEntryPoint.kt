@@ -18,10 +18,10 @@ interface ShortsDateManagerEntryPoint {
     fun shortsDateManager(): ShortsDateManager
 
     companion object {
-                fun from(context: Context?): ShortsDateManager =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, ShortsDateManagerEntryPoint::class.java
-            )
-                .shortsDateManager()
+        fun from(context: Context?): ShortsDateManager = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            ShortsDateManagerEntryPoint::class.java
+        )
+            .shortsDateManager()
     }
 }

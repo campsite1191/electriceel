@@ -54,8 +54,15 @@ class CategoryFilterDataTest {
             data.setMode(SectionFilterData.MODE_MARK)
             assertTrue(data.isMarkingEnabled(MediaGroup.TYPE_HOME))
 
-            for (sectionId in intArrayOf(MediaGroup.TYPE_SUBSCRIPTIONS, MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_GAMING,
-                MediaGroup.TYPE_MUSIC, MediaGroup.TYPE_SEARCH, MediaGroup.TYPE_CHANNEL, SectionFilterData.SECTION_CHANNEL_GROUPS)) {
+            for (sectionId in intArrayOf(
+                MediaGroup.TYPE_SUBSCRIPTIONS,
+                MediaGroup.TYPE_HISTORY,
+                MediaGroup.TYPE_GAMING,
+                MediaGroup.TYPE_MUSIC,
+                MediaGroup.TYPE_SEARCH,
+                MediaGroup.TYPE_CHANNEL,
+                SectionFilterData.SECTION_CHANNEL_GROUPS
+            )) {
                 assertFalse(data.isFilteredSection(sectionId))
                 assertFalse(data.isEnabled(sectionId))
             }
@@ -65,11 +72,21 @@ class CategoryFilterDataTest {
     @Test
     fun inTheOrderOfTheSettingsWithTheirLabels() {
         val categories = all()
-        val titles = intArrayOf(R.string.categories_music, R.string.categories_gaming, R.string.categories_sports,
-            R.string.categories_news, R.string.categories_tech)
+        val titles = intArrayOf(
+            R.string.categories_music,
+            R.string.categories_gaming,
+            R.string.categories_sports,
+            R.string.categories_news,
+            R.string.categories_tech
+        )
         // The title, unless it's too long for a card
-        val labels = intArrayOf(R.string.categories_music, R.string.categories_gaming, R.string.categories_sports,
-            R.string.news_label, R.string.tech_label)
+        val labels = intArrayOf(
+            R.string.categories_music,
+            R.string.categories_gaming,
+            R.string.categories_sports,
+            R.string.news_label,
+            R.string.tech_label
+        )
 
         assertEquals(5, categories.size)
 
@@ -163,8 +180,11 @@ class CategoryFilterDataTest {
 
     private companion object {
         private val KEYS = arrayOf(
-            CategoryFilterData.MUSIC_KEY, CategoryFilterData.GAMING_KEY, CategoryFilterData.SPORTS_KEY,
-            CategoryFilterData.NEWS_KEY, CategoryFilterData.TECH_KEY
+            CategoryFilterData.MUSIC_KEY,
+            CategoryFilterData.GAMING_KEY,
+            CategoryFilterData.SPORTS_KEY,
+            CategoryFilterData.NEWS_KEY,
+            CategoryFilterData.TECH_KEY
         )
 
         /**

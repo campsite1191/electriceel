@@ -6,6 +6,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
+import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
@@ -49,7 +50,9 @@ import kotlin.math.roundToLong
  * stall's fixes take over (see ErrorFixerController#onBuffering).
  */
 class CrawlCutDataSource private constructor(private val upstream: DataSource) :
-    DataSource, SabrNextHost.Receiver, SabrSessionRenewal.Receiver {
+    DataSource,
+    SabrNextHost.Receiver,
+    SabrSessionRenewal.Receiver {
 
     /**
      * Of this source's responses, the ones told (see #close): their bytes, and the time from their headers to their last byte
@@ -275,7 +278,11 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
             TAG,
             String.format(
                 "%s crawled at %s kbps after %s KB, the responses before at %s kbps: ended for the rest to be asked again (session %s)",
-                load, kbps, bytes / 1024, provenKbps, sessionRenewal
+                load,
+                kbps,
+                bytes / 1024,
+                provenKbps,
+                sessionRenewal
             )
         )
         throw HttpDataSourceException(
@@ -362,10 +369,9 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
         @Volatile
         var playbackSpeed = 1f
 
-                fun wrap(factory: DataSource.Factory): DataSource.Factory =
-            DataSource.Factory { CrawlCutDataSource(factory.createDataSource()) }
+        fun wrap(factory: DataSource.Factory): DataSource.Factory = DataSource.Factory { CrawlCutDataSource(factory.createDataSource()) }
 
-                @VisibleForTesting
+        @VisibleForTesting
         fun create(upstream: DataSource): DataSource = CrawlCutDataSource(upstream)
 
         /**

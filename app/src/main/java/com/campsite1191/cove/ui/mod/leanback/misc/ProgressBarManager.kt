@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ProgressBar
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getDrawableOrThrow
 import androidx.leanback.app.BrowseFragment
 import androidx.leanback.app.VerticalGridFragment
 import com.campsite1191.cove.R
@@ -81,9 +82,7 @@ class ProgressBarManager {
         Utils.postDelayed(hideRunnable, HIDE_DELAY_MS)
     }
 
-    fun isShowing(): Boolean {
-        return isShowing
-    }
+    fun isShowing(): Boolean = isShowing
 
     /**
      * Sets a custom view to be shown in place of the default [ProgressBar]. This
@@ -122,7 +121,7 @@ class ProgressBarManager {
         private const val SHOW_DELAY_MS = 500L
         private const val HIDE_DELAY_MS = 50L
 
-                fun setup(manager: androidx.leanback.app.ProgressBarManager, rootView: ViewGroup?) {
+        fun setup(manager: androidx.leanback.app.ProgressBarManager, rootView: ViewGroup?) {
             if (rootView != null) {
                 manager.setProgressBarView(createProgressBar(rootView, Gravity.CENTER))
             }

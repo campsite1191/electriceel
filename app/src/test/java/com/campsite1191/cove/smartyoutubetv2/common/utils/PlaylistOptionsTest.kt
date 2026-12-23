@@ -28,8 +28,10 @@ private const val SEPARATOR = ""
 class PlaylistOptionsTest {
     // As YouTube gives them: Watch later, then the latest edited first
     private val playlists = listOf(
-        playlist("WL", "Watch later"), playlist("PLmusic", "Music"),
-        playlist("PLzoo", "zoo"), playlist("PLarc", "Arc")
+        playlist("WL", "Watch later"),
+        playlist("PLmusic", "Music"),
+        playlist("PLzoo", "zoo"),
+        playlist("PLarc", "Arc")
     )
 
     @Before
@@ -95,8 +97,7 @@ class PlaylistOptionsTest {
         assertFalse(AppDialogUtil.isInAnyPlaylist(context(), video(), null))
     }
 
-    private fun createOptions(): List<OptionItem> =
-        AppDialogUtil.createPlaylistOptions(context(), video(), null, playlists)
+    private fun createOptions(): List<OptionItem> = AppDialogUtil.createPlaylistOptions(context(), video(), null, playlists)
 
     private fun isChecked(options: List<OptionItem>, title: String): Boolean {
         for (option in options) {

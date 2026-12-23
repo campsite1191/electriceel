@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.next.infocards
 
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -52,65 +53,64 @@ class InfoCardsResult {
 
     @Serializable
     internal data class JsonWire(
-            val cards: JsonWireCards? = null,
-            val engagementPanels: List<JsonWireEngagementPanelsItem?>? = null
+        val cards: JsonWireCards? = null,
+        val engagementPanels: List<JsonWireEngagementPanelsItem?>? = null
     ) {
 
         @Serializable
         internal data class JsonWireCardsItem(
-                val cardRenderer: InfoCardTeaser? = null
+            val cardRenderer: InfoCardTeaser? = null
         )
 
         @Serializable
         internal data class JsonWireCardCollectionRenderer(
-                val cards: List<JsonWireCardsItem?>? = null
+            val cards: List<JsonWireCardsItem?>? = null
         )
 
         @Serializable
         internal data class JsonWireCards(
-                val cardCollectionRenderer: JsonWireCardCollectionRenderer? = null
+            val cardCollectionRenderer: JsonWireCardCollectionRenderer? = null
         )
 
         @Serializable
         internal data class JsonWireInfocardsItem(
-                val compactInfocardRenderer: InfoCardTarget? = null
+            val compactInfocardRenderer: InfoCardTarget? = null
         )
 
         @Serializable
         internal data class JsonWireVideoDescriptionInfocardsSectionRenderer(
-                val infocards: List<JsonWireInfocardsItem?>? = null
+            val infocards: List<JsonWireInfocardsItem?>? = null
         )
 
         @Serializable
         internal data class JsonWireItemsItem(
-                val videoDescriptionInfocardsSectionRenderer: JsonWireVideoDescriptionInfocardsSectionRenderer? = null
+            val videoDescriptionInfocardsSectionRenderer: JsonWireVideoDescriptionInfocardsSectionRenderer? = null
         )
 
         @Serializable
         internal data class JsonWireStructuredDescriptionContentRenderer(
-                val items: List<JsonWireItemsItem?>? = null
+            val items: List<JsonWireItemsItem?>? = null
         )
 
         @Serializable
         internal data class JsonWireContent(
-                val structuredDescriptionContentRenderer: JsonWireStructuredDescriptionContentRenderer? = null
+            val structuredDescriptionContentRenderer: JsonWireStructuredDescriptionContentRenderer? = null
         )
 
         @Serializable
         internal data class JsonWireEngagementPanelSectionListRenderer(
-                val content: JsonWireContent? = null
+            val content: JsonWireContent? = null
         )
 
         @Serializable
         internal data class JsonWireEngagementPanelsItem(
-                val engagementPanelSectionListRenderer: JsonWireEngagementPanelSectionListRenderer? = null
+            val engagementPanelSectionListRenderer: JsonWireEngagementPanelSectionListRenderer? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<InfoCardsResult> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): InfoCardsResult =
-            InfoCardsResult().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): InfoCardsResult = InfoCardsResult().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: InfoCardsResult) {
             error("InfoCardsResult is decode-only")
         }

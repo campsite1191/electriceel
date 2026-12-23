@@ -6,6 +6,8 @@ import android.util.Pair
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getColorOrThrow
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.di.AppDialogEntryPoint
@@ -41,7 +43,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.flowOf
 
 open class SuggestionsController(
-    private val hiddenVideoResolver: HiddenVideoResolver,
+    private val hiddenVideoResolver: HiddenVideoResolver
 ) : BasePlayerController() {
     private val mActions: MutableList<Job?> = ArrayList()
     private lateinit var mMediaItemService: MediaItemService
@@ -74,7 +76,6 @@ open class SuggestionsController(
     /**
      * Of the last load of the metadata (see loadSuggestions): going on, failed or asked again soon
      */
-    @Nullable
     private var mMetadataVideoId: String? = null
     private var mIsMetadataLoading = false
     private var mIsMetadataRetryDue = false
@@ -87,7 +88,6 @@ open class SuggestionsController(
     /**
      * Why the last load of mMetadataVideoId failed, null when it answered
      */
-    @Nullable
     private var mMetadataError: String? = null
     private val mRetryMetadata = Runnable {
         mIsMetadataRetryDue = false
@@ -292,8 +292,8 @@ open class SuggestionsController(
         val loader = getController(VideoLoaderController::class.java)
 
         // Or it was skipped before this said what's next (its formats failed first, see VideoLoaderController.skipMembersVideo)
-        if (loader != null && (MembersVideos.isHidden(getContext(), video) || loader.isMembersSkipPending(video))
-            && loader.skipMembersVideo(video)
+        if (loader != null && (MembersVideos.isHidden(getContext(), video) || loader.isMembersSkipPending(video)) &&
+            loader.skipMembersVideo(video)
         ) {
             return false
         }
@@ -354,7 +354,6 @@ open class SuggestionsController(
      * describeMetadataError), e.g. "HTTP 429 (www.youtube.com)" or "timed out (www.youtube.com)". Null when it answered, or none was
      * made.
      */
-    @Nullable
     open fun getMetadataError(): String? {
         val video = getVideo()
 
@@ -367,7 +366,7 @@ open class SuggestionsController(
      * @param trigger what asked for it (one of the Plays.METADATA_ triggers): its load is tracked, asked again after a failure. Null
      *                for one that isn't (a live video's description, refreshed).
      */
-    private fun loadMetadata(video: Video?, @Nullable trigger: String?, callback: OnMetadata) {
+    private fun loadMetadata(video: Video?, trigger: String?, callback: OnMetadata) {
         disposeActions()
 
         if (video == null) {
@@ -444,9 +443,8 @@ open class SuggestionsController(
     /**
      * Got no answer to read: the network failed, the server answered with an error or nothing (see RetrofitHelper#takeNoAnswerReason)
      */
-    private fun isNoAnswer(error: Throwable?): Boolean =
-        error is NoAnswerException || ConnectionErrors.isConnectionError(error) || error?.cause is IOException ||
-                ErrorMessages.isNullResult(error)
+    private fun isNoAnswer(error: Throwable?): Boolean = error is NoAnswerException || ConnectionErrors.isConnectionError(error) || error?.cause is IOException ||
+        ErrorMessages.isNullResult(error)
 
     /**
      * The video played next: of the queue, the mix, the section the video was opened from, else YouTube's next one. A Short of the
@@ -519,8 +517,8 @@ open class SuggestionsController(
             for (i in start until videos.size) {
                 val video = videos[i]
 
-                if (video.hasVideo() && !video.isChapter && !video.isUpcoming && !Helpers.equals(video.videoId, current.videoId)
-                    && !MembersVideos.isHidden(getContext(), video)
+                if (video.hasVideo() && !video.isChapter && !video.isUpcoming && !Helpers.equals(video.videoId, current.videoId) &&
+                    !MembersVideos.isHidden(getContext(), video)
                 ) {
                     return video
                 }
@@ -561,8 +559,7 @@ open class SuggestionsController(
      * The video playing again: the next video is never it, which played it again with Repeat off. YouTube's next one is it when a
      * playlist has it twice in a row; the cards of a row and the queue are told apart by the video (see Video#equals), checked anyway.
      */
-    private fun isSameVideo(@Nullable videoId: String?, @Nullable current: Video?): Boolean =
-        videoId != null && current != null && videoId == current.videoId
+    private fun isSameVideo(videoId: String?, current: Video?): Boolean = videoId != null && current != null && videoId == current.videoId
 
     /**
      * The group of a Short of the Shorts section or of the Shorts row of Home (see Video.belongsToShortsGroup): the next video is its next
@@ -570,7 +567,7 @@ open class SuggestionsController(
      * setting. Null for another video, or one its group doesn't have.
      */
     @Nullable
-    private fun getShortsGroup(@Nullable video: Video?): VideoGroup? {
+    private fun getShortsGroup(video: Video?): VideoGroup? {
         if (video == null || !video.belongsToShortsGroup()) {
             return null
         }
@@ -594,8 +591,8 @@ open class SuggestionsController(
         var found = false
 
         for (item in group.videos) {
-            if (found && item.hasVideo() && !item.isUpcoming && !isSameVideo(item.videoId, current)
-                && !MembersVideos.isHidden(getContext(), item)
+            if (found && item.hasVideo() && !item.isUpcoming && !isSameVideo(item.videoId, current) &&
+                !MembersVideos.isHidden(getContext(), item)
             ) {
                 return item
             }
@@ -659,7 +656,8 @@ open class SuggestionsController(
         Log.d(TAG, String.format("continueShortsGroup: %s", group.title))
 
         mShortsContinueAction = hiddenVideoResolver.resolveGroup(
-            mContentService.continueGroupObserve(group.getMediaGroup()), group.getSection()
+            mContentService.continueGroupObserve(group.getMediaGroup()),
+            group.getSection()
         )
             .subscribe(
                 { page -> onShortsPage(group, page) },
@@ -896,8 +894,9 @@ open class SuggestionsController(
     }
 
     private fun mergeUserAndRemoteQueue(videoGroup: VideoGroup) {
-        if (getPlayer() == null)
+        if (getPlayer() == null) {
             return
+        }
 
         val video = getVideo() ?: return
         if (videoGroup.isQueue) {
@@ -1226,7 +1225,7 @@ open class SuggestionsController(
     private fun showChapterDialog(chapter: ChapterItem?) {
         val dialogPresenter = AppDialogEntryPoint.from(getContext())
 
-        if (dialogPresenter.isDialogShown() && dialogPresenter.id != CHAPTER_NOTIFICATION_Id) {
+        if (dialogPresenter.isDialogShown() && dialogPresenter.id != CHAPTER_NOTIFICATION_ID) {
             // Another dialog is opened. Don't distract a user.
             return
         }
@@ -1255,7 +1254,7 @@ open class SuggestionsController(
         dialogPresenter.enableTransparent(true)
         dialogPresenter.enableOverlay(true)
         dialogPresenter.enableExpandable(false)
-        dialogPresenter.setId(CHAPTER_NOTIFICATION_Id)
+        dialogPresenter.setId(CHAPTER_NOTIFICATION_ID)
         dialogPresenter.showDialog()
     }
 
@@ -1349,7 +1348,7 @@ open class SuggestionsController(
     companion object {
         private val TAG = SuggestionsController::class.java.simpleName
         private const val MAX_PLAYLIST_CONTINUATIONS = 20
-        private const val CHAPTER_NOTIFICATION_Id = 565
+        private const val CHAPTER_NOTIFICATION_ID = 565
 
         /**
          * At most this many cards after the Short playing in its group, the group's next page is loaded ahead (see
@@ -1375,7 +1374,7 @@ open class SuggestionsController(
          * e.g. "HTTP 429 (www.youtube.com)" or "timed out (www.youtube.com)", not the IllegalStateException that carries it
          */
         @VisibleForTesting
-                fun describeMetadataError(error: Throwable): String {
+        fun describeMetadataError(error: Throwable): String {
             val description = ErrorMessages.describe(error)
 
             return description ?: error.javaClass.simpleName

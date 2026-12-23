@@ -57,7 +57,7 @@ fun CoveNavHost(
     fragmentManager: FragmentManager,
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
-    onNavControllerCreated: (NavHostController) -> Unit = {},
+    onNavControllerCreated: (NavHostController) -> Unit = {}
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -158,13 +158,13 @@ fun CoveNavHost(
     NavHost(
         navController = navController,
         startDestination = BrowseRoute,
-        modifier = modifier,
+        modifier = modifier
     ) {
         composable<BrowseRoute> {
             FragmentContainer(
                 fragmentManager = fragmentManager,
                 containerId = R.id.browse_container,
-                tag = BROWSE_FRAGMENT_TAG,
+                tag = BROWSE_FRAGMENT_TAG
             ) { BrowseFragment() }
         }
 
@@ -184,7 +184,7 @@ fun CoveNavHost(
             FragmentContainer(
                 fragmentManager = fragmentManager,
                 containerId = R.id.search_container,
-                tag = SEARCH_FRAGMENT_TAG,
+                tag = SEARCH_FRAGMENT_TAG
             ) {
                 SearchFragment().apply {
                     finishAction = { navController.popBackStack() }
@@ -210,7 +210,7 @@ fun CoveNavHost(
             FragmentContainer(
                 fragmentManager = fragmentManager,
                 containerId = R.id.channel_container,
-                tag = CHANNEL_FRAGMENT_TAG,
+                tag = CHANNEL_FRAGMENT_TAG
             ) {
                 // The presenter shows the channel the route names, as its activity did.
                 ChannelEntryPoint.from(context).setChannelId(route.channelId)
@@ -236,7 +236,7 @@ fun CoveNavHost(
             FragmentContainer(
                 fragmentManager = fragmentManager,
                 containerId = R.id.channel_uploads_container,
-                tag = CHANNEL_UPLOADS_FRAGMENT_TAG,
+                tag = CHANNEL_UPLOADS_FRAGMENT_TAG
             ) {
                 // The presenter shows the uploads the route names, as its activity did.
                 ChannelUploadsEntryPoint.from(context).setChannelIds(route.channelId, route.playlistId)
@@ -259,7 +259,7 @@ fun CoveNavHost(
             FragmentContainer(
                 fragmentManager = fragmentManager,
                 containerId = R.id.settings_container,
-                tag = SETTINGS_FRAGMENT_TAG,
+                tag = SETTINGS_FRAGMENT_TAG
             ) {
                 SettingsCardsFragment.newInstance(route.path).apply {
                     finishAction = { navController.popBackStack() }
@@ -278,7 +278,7 @@ private fun FragmentContainer(
     fragmentManager: FragmentManager,
     containerId: Int,
     tag: String,
-    createFragment: () -> Fragment,
+    createFragment: () -> Fragment
 ) {
     // A transaction is posted, so guard against queueing a second one before it runs.
     var transactionQueued by remember { mutableStateOf(false) }
@@ -295,6 +295,6 @@ private fun FragmentContainer(
                     replace(container.id, createFragment(), tag)
                 }
             }
-        },
+        }
     )
 }

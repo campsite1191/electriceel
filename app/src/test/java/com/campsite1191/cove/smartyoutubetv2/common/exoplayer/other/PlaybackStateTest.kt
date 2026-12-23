@@ -24,10 +24,12 @@ import org.robolectric.annotation.Config
 class PlaybackStateTest {
     @Test
     fun playingIsNotBufferingNorEnded() {
-        val state = PlaybackState.of(player {
-            setPlayWhenReady(true, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
-            setPlaybackState(Player.STATE_READY)
-        })
+        val state = PlaybackState.of(
+            player {
+                setPlayWhenReady(true, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
+                setPlaybackState(Player.STATE_READY)
+            }
+        )
 
         assertTrue(state.playWhenReady)
         assertTrue(state.isPlaying)
@@ -38,10 +40,12 @@ class PlaybackStateTest {
 
     @Test
     fun bufferingIsNotPlaying() {
-        val state = PlaybackState.of(player {
-            setPlayWhenReady(true, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
-            setPlaybackState(Player.STATE_BUFFERING)
-        })
+        val state = PlaybackState.of(
+            player {
+                setPlayWhenReady(true, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
+                setPlaybackState(Player.STATE_BUFFERING)
+            }
+        )
 
         assertFalse(state.isPlaying)
         assertTrue(state.isBuffering)
@@ -49,10 +53,12 @@ class PlaybackStateTest {
 
     @Test
     fun ended() {
-        val state = PlaybackState.of(player {
-            setPlayWhenReady(true, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
-            setPlaybackState(Player.STATE_ENDED)
-        })
+        val state = PlaybackState.of(
+            player {
+                setPlayWhenReady(true, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
+                setPlaybackState(Player.STATE_ENDED)
+            }
+        )
 
         assertTrue(state.hasEnded)
         assertFalse(state.isBuffering)
@@ -60,11 +66,13 @@ class PlaybackStateTest {
 
     @Test
     fun positionAndSpeed() {
-        val state = PlaybackState.of(player {
-            setPlaybackState(Player.STATE_READY)
-            setContentPositionMs(42_000)
-            setPlaybackParameters(PlaybackParameters(1.5f))
-        })
+        val state = PlaybackState.of(
+            player {
+                setPlaybackState(Player.STATE_READY)
+                setContentPositionMs(42_000)
+                setPlaybackParameters(PlaybackParameters(1.5f))
+            }
+        )
 
         assertEquals(42_000, state.positionMs)
         assertEquals(1.5f, state.speed, 0.001f)
@@ -86,7 +94,12 @@ class PlaybackStateTest {
 
     companion object {
         private val TIMELINE = SinglePeriodTimeline(
-            60_000_000L, true, false, false, null, MediaItem.fromUri("https://example.com/video")
+            60_000_000L,
+            true,
+            false,
+            false,
+            null,
+            MediaItem.fromUri("https://example.com/video")
         )
     }
 }

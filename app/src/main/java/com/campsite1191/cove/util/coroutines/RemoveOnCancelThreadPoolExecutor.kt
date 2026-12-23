@@ -20,13 +20,9 @@ internal open class RemoveOnCancelThreadPoolExecutor(
     workQueue: BlockingQueue<Runnable>,
     handler: RejectedExecutionHandler
 ) : ThreadPoolExecutor(corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue, handler) {
-    override fun <T> newTaskFor(runnable: Runnable, value: T): RunnableFuture<T> {
-        return RemoveOnCancelTask(runnable, value)
-    }
+    override fun <T> newTaskFor(runnable: Runnable, value: T): RunnableFuture<T> = RemoveOnCancelTask(runnable, value)
 
-    override fun <T> newTaskFor(callable: Callable<T>): RunnableFuture<T> {
-        return RemoveOnCancelTask(callable)
-    }
+    override fun <T> newTaskFor(callable: Callable<T>): RunnableFuture<T> = RemoveOnCancelTask(callable)
 
     private open inner class RemoveOnCancelTask<T> : FutureTask<T> {
         constructor(callable: Callable<T>) : super(callable)

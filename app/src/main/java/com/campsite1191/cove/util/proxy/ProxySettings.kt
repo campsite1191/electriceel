@@ -25,7 +25,7 @@ object ProxySettings {
     /**
      * Applies the saved settings and listens to their changes: once per process, from the app's start.
      */
-        fun init(context: Context) {
+    fun init(context: Context) {
         if (onChange != null) {
             return
         }

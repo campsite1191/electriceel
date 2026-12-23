@@ -21,8 +21,9 @@ class MainUISectionSettingsPresenter @Inject constructor(
     private val mMainUISettingsPresenter: MainUISettingsPresenter,
     private val mDeArrowSettingsPresenter: DeArrowSettingsPresenter,
     private val mGeneralSettingsPresenter: MainUIGeneralSettingsPresenter,
-    private val mSettingsCardsPresenter: SettingsCardsPresenter,
-) : BasePresenter<Void>(context), SettingsCardsPresenter.Cards {
+    private val mSettingsCardsPresenter: SettingsCardsPresenter
+) : BasePresenter<Void>(context),
+    SettingsCardsPresenter.Cards {
 
     fun show() {
         mSettingsCardsPresenter.show(this)

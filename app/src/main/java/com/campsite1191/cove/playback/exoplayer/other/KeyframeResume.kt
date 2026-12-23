@@ -90,7 +90,7 @@ object KeyframeResume {
      * @param decodedFrames the frames decoded to get to the position
      * @param decodingMs from the first of them to the position's
      */
-        fun onReached(height: Int, decodedFrames: Int, decodingMs: Long) {
+    fun onReached(height: Int, decodedFrames: Int, decodingMs: Long) {
         if (decodedFrames < MIN_PACED_FRAMES || decodingMs < MIN_PACED_MS) {
             return
         }
@@ -118,8 +118,7 @@ object KeyframeResume {
     /**
      * A pace was told, within LEARNED_KEEP_MS
      */
-    private fun isLearned(frameMs: Float, atMs: Long, nowMs: Long): Boolean =
-        frameMs > 0 && nowMs - atMs <= LEARNED_KEEP_MS
+    private fun isLearned(frameMs: Float, atMs: Long, nowMs: Long): Boolean = frameMs > 0 && nowMs - atMs <= LEARNED_KEEP_MS
 
     /**
      * What a frame decoded only to get to the position takes before the decoder has shown its pace: the device's own when a resume
@@ -138,7 +137,7 @@ object KeyframeResume {
         }
     }
 
-        fun resetForTesting() {
+    fun resetForTesting() {
         frameMs = 0f
         largeFrameMs = 0f
         frameAtMs = 0
@@ -152,21 +151,20 @@ object KeyframeResume {
      * @param decodedFrames the frames decoded so far to get to the position (see DebugInfoMediaCodecVideoRenderer#getSkippedToPosition)
      * @param decodingMs since the first of them was decoded
      */
-        fun isWorthIt(gapMs: Long, frameRate: Float, height: Int, decodedFrames: Int, decodingMs: Long): Boolean =
-        getRemainingMs(gapMs, frameRate, height, decodedFrames, decodingMs) >= MIN_SAVED_MS
+    fun isWorthIt(gapMs: Long, frameRate: Float, height: Int, decodedFrames: Int, decodingMs: Long): Boolean = getRemainingMs(gapMs, frameRate, height, decodedFrames, decodingMs) >= MIN_SAVED_MS
 
     /**
      * When a resume not gone back to is asked again (see MAX_RECHECKS), from now: the remaining time it was told, and a margin
      *
      * @param remainingMs as getRemainingMs told it
      */
-        fun getRecheckDelayMs(remainingMs: Long): Long = maxOf(0L, remainingMs) + RECHECK_MARGIN_MS
+    fun getRecheckDelayMs(remainingMs: Long): Long = maxOf(0L, remainingMs) + RECHECK_MARGIN_MS
 
     /**
      * How long the decoder still takes to get to the position, as far as can be told: at its own pace once it has shown one, at the
      * usual one before (see #getUsualFrameMs)
      */
-        fun getRemainingMs(gapMs: Long, frameRate: Float, height: Int, decodedFrames: Int, decodingMs: Long): Long {
+    fun getRemainingMs(gapMs: Long, frameRate: Float, height: Int, decodedFrames: Int, decodingMs: Long): Long {
         val remainingFrames = maxOf(
             0f,
             gapMs * (if (frameRate > 0) frameRate else DEFAULT_FRAME_RATE) / 1_000 - decodedFrames

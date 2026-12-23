@@ -10,9 +10,7 @@ class HeaderVideoGroupObjectAdapter : VideoGroupObjectAdapter() {
     private var allItems: List<Video>? = null
     private var allGroupsKept: List<VideoGroup>? = null // keep away from garbage collector
 
-    override fun size(): Int {
-        return super.size() + if (header != null) 1 else 0
-    }
+    override fun size(): Int = super.size() + if (header != null) 1 else 0
 
     override fun get(index: Int): Any? {
         if (index == 0 && header != null) {
@@ -47,9 +45,7 @@ class HeaderVideoGroupObjectAdapter : VideoGroupObjectAdapter() {
         this.header = header
     }
 
-    fun getHeader(): Any? {
-        return header
-    }
+    fun getHeader(): Any? = header
 
     /**
      * The header is bound again, e.g. the field that filters the channels shows a text set elsewhere
@@ -84,14 +80,22 @@ class HeaderVideoGroupObjectAdapter : VideoGroupObjectAdapter() {
 
         // Move 'started with text' channels to the top
         if (result != null && (text!!.length > 1 || Helpers.isNumeric(text))) {
-            result.sortWith(Comparator { o1, o2 ->
-                val title1 = o1.displayTitle()
-                val title2 = o2.displayTitle()
-                val starts1 = Helpers.startsWith(title1, text)
-                val starts2 = Helpers.startsWith(title2, text)
+            result.sortWith(
+                Comparator { o1, o2 ->
+                    val title1 = o1.displayTitle()
+                    val title2 = o2.displayTitle()
+                    val starts1 = Helpers.startsWith(title1, text)
+                    val starts2 = Helpers.startsWith(title2, text)
 
-                if (starts1 == starts2) title1!!.compareTo(title2!!) else if (starts1) -1 else 1
-            })
+                    if (starts1 == starts2) {
+                        title1!!.compareTo(title2!!)
+                    } else if (starts1) {
+                        -1
+                    } else {
+                        1
+                    }
+                }
+            )
         }
 
         add(result)

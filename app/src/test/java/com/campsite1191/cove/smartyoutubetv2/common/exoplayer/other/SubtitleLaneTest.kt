@@ -45,8 +45,10 @@ class SubtitleLaneTest {
         lane.align(listOf(Cue.Builder().setText("so we went\nto the shop").build()))
         lane.reset()
 
-        assertEquals(listOf("to the shop\nand bought bread"),
-            textsOf(lane.align(listOf(Cue.Builder().setText("to the shop\nand bought bread").build()))))
+        assertEquals(
+            listOf("to the shop\nand bought bread"),
+            textsOf(lane.align(listOf(Cue.Builder().setText("to the shop\nand bought bread").build())))
+        )
     }
 
     @Test

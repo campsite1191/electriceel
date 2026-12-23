@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.items
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
@@ -54,111 +55,110 @@ class RadioItem {
 
     @Serializable
     internal data class JsonWire(
-            val playlistId: String? = null,
-            val navigationEndpoint: JsonWireNavigationEndpoint? = null,
-            val title: JsonWireTitle? = null,
-            val secondaryNavigationEndpoint: JsonWireSecondaryNavigationEndpoint? = null,
-            val videoCountText: JsonWireVideoCountText? = null,
-            val videoCountShortText: JsonWireVideoCountShortText? = null,
-            val longBylineText: JsonWireLongBylineText? = null,
-            val thumbnailText: JsonWireThumbnailText? = null,
-            val thumbnailRenderer: JsonWireThumbnailRenderer? = null,
-            val thumbnail: JsonWireThumbnail2? = null
+        val playlistId: String? = null,
+        val navigationEndpoint: JsonWireNavigationEndpoint? = null,
+        val title: JsonWireTitle? = null,
+        val secondaryNavigationEndpoint: JsonWireSecondaryNavigationEndpoint? = null,
+        val videoCountText: JsonWireVideoCountText? = null,
+        val videoCountShortText: JsonWireVideoCountShortText? = null,
+        val longBylineText: JsonWireLongBylineText? = null,
+        val thumbnailText: JsonWireThumbnailText? = null,
+        val thumbnailRenderer: JsonWireThumbnailRenderer? = null,
+        val thumbnail: JsonWireThumbnail2? = null
     ) {
 
         @Serializable
         internal data class JsonWireWatchEndpoint(
-                val playlistId: String? = null,
-                val videoId: String? = null,
-                val params: String? = null
+            val playlistId: String? = null,
+            val videoId: String? = null,
+            val params: String? = null
         )
 
         @Serializable
         internal data class JsonWireNavigationEndpoint(
-                val watchEndpoint: JsonWireWatchEndpoint? = null
+            val watchEndpoint: JsonWireWatchEndpoint? = null
         )
 
         @Serializable
         internal data class JsonWireRunsItem(
-                val text: String? = null
+            val text: String? = null
         )
 
         @Serializable
         internal data class JsonWireTitle(
-                val runs: List<JsonWireRunsItem?>? = null,
-                val simpleText: String? = null
+            val runs: List<JsonWireRunsItem?>? = null,
+            val simpleText: String? = null
         )
 
         @Serializable
         internal data class JsonWireWatchEndpoint2(
-                val videoId: String? = null
+            val videoId: String? = null
         )
 
         @Serializable
         internal data class JsonWireSecondaryNavigationEndpoint(
-                val watchEndpoint: JsonWireWatchEndpoint2? = null
+            val watchEndpoint: JsonWireWatchEndpoint2? = null
         )
 
         @Serializable
         internal data class JsonWireRunsItem2(
-                val text: String? = null
+            val text: String? = null
         )
 
         @Serializable
         internal data class JsonWireVideoCountText(
-                val runs: List<JsonWireRunsItem2?>? = null
+            val runs: List<JsonWireRunsItem2?>? = null
         )
 
         @Serializable
         internal data class JsonWireRunsItem3(
-                val text: String? = null
+            val text: String? = null
         )
 
         @Serializable
         internal data class JsonWireVideoCountShortText(
-                val runs: List<JsonWireRunsItem3?>? = null
+            val runs: List<JsonWireRunsItem3?>? = null
         )
 
         @Serializable
         internal data class JsonWireLongBylineText(
-                val simpleText: String? = null
+            val simpleText: String? = null
         )
 
         @Serializable
         internal data class JsonWireRunsItem4(
-                val text: String? = null
+            val text: String? = null
         )
 
         @Serializable
         internal data class JsonWireThumbnailText(
-                val runs: List<JsonWireRunsItem4?>? = null
+            val runs: List<JsonWireRunsItem4?>? = null
         )
 
         @Serializable
         internal data class JsonWireThumbnail(
-                val thumbnails: List<Thumbnail?>? = null
+            val thumbnails: List<Thumbnail?>? = null
         )
 
         @Serializable
         internal data class JsonWirePlaylistVideoThumbnailRenderer(
-                val thumbnail: JsonWireThumbnail? = null
+            val thumbnail: JsonWireThumbnail? = null
         )
 
         @Serializable
         internal data class JsonWireThumbnailRenderer(
-                val playlistVideoThumbnailRenderer: JsonWirePlaylistVideoThumbnailRenderer? = null
+            val playlistVideoThumbnailRenderer: JsonWirePlaylistVideoThumbnailRenderer? = null
         )
 
         @Serializable
         internal data class JsonWireThumbnail2(
-                val thumbnails: List<Thumbnail?>? = null
+            val thumbnails: List<Thumbnail?>? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<RadioItem> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): RadioItem =
-            RadioItem().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): RadioItem = RadioItem().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: RadioItem) {
             error("RadioItem is decode-only")
         }

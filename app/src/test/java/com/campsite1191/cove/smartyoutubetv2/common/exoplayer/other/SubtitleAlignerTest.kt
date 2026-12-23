@@ -221,13 +221,9 @@ class SubtitleAlignerTest {
         return webvtt.toString()
     }
 
-    private fun timestamp(ms: Long): String {
-        return String.format(Locale.ROOT, "%02d:%02d:%02d.%03d", ms / 3_600_000, ms / 60_000 % 60, ms / 1000 % 60, ms % 1000)
-    }
+    private fun timestamp(ms: Long): String = String.format(Locale.ROOT, "%02d:%02d:%02d.%03d", ms / 3_600_000, ms / 60_000 % 60, ms / 1000 % 60, ms % 1000)
 
-    private fun decode(webvtt: String): Subtitle {
-        return SecondSubtitles.decode(Util.getUtf8Bytes(webvtt), MimeTypes.TEXT_VTT)
-    }
+    private fun decode(webvtt: String): Subtitle = SecondSubtitles.decode(Util.getUtf8Bytes(webvtt), MimeTypes.TEXT_VTT)
 
     private fun textAt(subtitle: Subtitle, timeUs: Long): String? {
         val cues = subtitle.getCues(timeUs)

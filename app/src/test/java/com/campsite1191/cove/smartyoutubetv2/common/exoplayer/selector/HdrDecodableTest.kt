@@ -34,8 +34,10 @@ class HdrDecodableTest {
 
             val softwareOnly = name.startsWith("OMX.google.") || name.startsWith("c2.android.")
 
-            return MediaCodecInfo.newInstance(name, mimeType, mimeType, capabilities,
-                !softwareOnly, softwareOnly, !softwareOnly, false, false)
+            return MediaCodecInfo.newInstance(
+                name, mimeType, mimeType, capabilities,
+                !softwareOnly, softwareOnly, !softwareOnly, false, false
+            )
         }
 
         private fun profile(profile: Int, level: Int): CodecProfileLevel {
@@ -50,11 +52,14 @@ class HdrDecodableTest {
     fun shieldVP9_profile0Only_noHdr() {
         val nvidia = decoder("OMX.Nvidia.vp9.decode", MimeTypes.VIDEO_VP9, profile(CodecProfileLevel.VP9Profile0, VP9_LEVEL_51))
         // Lists profile 2, but is software: 2048x2048 at most, in 8-bit colours
-        val google = decoder("OMX.google.vp9.decoder", MimeTypes.VIDEO_VP9,
+        val google = decoder(
+            "OMX.google.vp9.decoder",
+            MimeTypes.VIDEO_VP9,
             profile(CodecProfileLevel.VP9Profile0, VP9_LEVEL_5),
             profile(CodecProfileLevel.VP9Profile2, VP9_LEVEL_5),
             profile(CodecProfileLevel.VP9Profile2HDR, VP9_LEVEL_5),
-            profile(CodecProfileLevel.VP9Profile2HDR10Plus, VP9_LEVEL_5))
+            profile(CodecProfileLevel.VP9Profile2HDR10Plus, VP9_LEVEL_5)
+        )
 
         assertFalse(TrackSelectorUtil.isVP9HdrDecodable(listOf(nvidia, google)))
     }
@@ -89,9 +94,14 @@ class HdrDecodableTest {
 
     @Test
     fun av1_main10() {
-        assertFalse(TrackSelectorUtil.isAV1HdrDecodable(listOf(
-            decoder("c2.amlogic.av1.decoder", MimeTypes.VIDEO_AV1, profile(CodecProfileLevel.AV1ProfileMain8, AV1_LEVEL_51)),
-            decoder("c2.android.av1.decoder", MimeTypes.VIDEO_AV1, profile(CodecProfileLevel.AV1ProfileMain10, AV1_LEVEL_51)))))
+        assertFalse(
+            TrackSelectorUtil.isAV1HdrDecodable(
+                listOf(
+                    decoder("c2.amlogic.av1.decoder", MimeTypes.VIDEO_AV1, profile(CodecProfileLevel.AV1ProfileMain8, AV1_LEVEL_51)),
+                    decoder("c2.android.av1.decoder", MimeTypes.VIDEO_AV1, profile(CodecProfileLevel.AV1ProfileMain10, AV1_LEVEL_51))
+                )
+            )
+        )
         assertTrue(TrackSelectorUtil.isAV1HdrDecodable(listOf(decoder("c2.amlogic.av1.decoder", MimeTypes.VIDEO_AV1, profile(CodecProfileLevel.AV1ProfileMain10HDR10, AV1_LEVEL_51)))))
     }
 }

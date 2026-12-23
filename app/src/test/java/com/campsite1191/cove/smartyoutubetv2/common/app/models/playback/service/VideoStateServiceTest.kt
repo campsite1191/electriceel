@@ -152,7 +152,7 @@ class VideoStateServiceTest {
             "old_video_id&sf;1000",
             "x&sf;5&sf;&sf;",
             " &sf;7",
-            "&sf;&sf;",
+            "&sf;&sf;"
         )
 
         for (data in cases) {

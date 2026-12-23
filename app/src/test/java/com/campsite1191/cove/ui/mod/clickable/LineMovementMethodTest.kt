@@ -93,9 +93,7 @@ class LineMovementMethodTest {
         assertEquals(view.layout.getLineTop(5).toLong(), view.scrollY.toLong())
     }
 
-    private fun press(keyCode: Int): Boolean {
-        return view.movementMethod!!.onKeyDown(view, view.text as Spannable, keyCode, KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
-    }
+    private fun press(keyCode: Int): Boolean = view.movementMethod!!.onKeyDown(view, view.text as Spannable, keyCode, KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
 
     companion object {
         private const val LINES = 40

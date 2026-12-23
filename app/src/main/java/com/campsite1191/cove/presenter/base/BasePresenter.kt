@@ -196,18 +196,23 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
             is BrowseView -> {
                 view.updateSection(group)
             }
+
             is ChannelView -> {
                 view.update(group)
             }
+
             is ChannelUploadsView -> {
                 view.update(group)
             }
+
             is SearchView -> {
                 view.updateSearch(group)
             }
+
             is PlaybackView -> {
                 view.updateSuggestions(group)
             }
+
             else -> {
                 return false
             }
@@ -270,9 +275,15 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
             var activity: Activity? = null
 
             when (view) {
-                is Fragment -> activity = view.activity // regular fragment
-                is android.app.Fragment -> activity = view.activity // dialog fragment
-                is Activity -> activity = view // splash view
+                is Fragment -> activity = view.activity
+
+                // regular fragment
+                is android.app.Fragment -> activity = view.activity
+
+                // dialog fragment
+                is Activity -> activity = view
+
+                // splash view
                 is View -> {
                     val context = view.context
                     if (context is Activity) {

@@ -66,7 +66,7 @@ internal class OkHttpCommons private constructor() {
             CipherSuite.TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA
         )
 
-                private fun setupConnectionParams(okBuilder: OkHttpClient.Builder) {
+        private fun setupConnectionParams(okBuilder: OkHttpClient.Builder) {
             // Setup default timeout
             // https://stackoverflow.com/questions/39219094/sockettimeoutexception-in-retrofit
             okBuilder.connectTimeout(CONNECT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
@@ -85,7 +85,7 @@ internal class OkHttpCommons private constructor() {
         /**
          * Fixing SSL handshake timed out (probably provider issues in some countries)
          */
-                private fun setupConnectionFix(okBuilder: OkHttpClient.Builder) {
+        private fun setupConnectionFix(okBuilder: OkHttpClient.Builder) {
             // Alter cipher list to create unique TLS fingerprint
             val cs = ConnectionSpec.Builder(ConnectionSpec.MODERN_TLS)
                 .cipherSuites(*APPROVED_CIPHER_SUITES)
@@ -107,7 +107,7 @@ internal class OkHttpCommons private constructor() {
         /**
          * The proxy in the settings, when it's on and has a server. None is set otherwise: the system's proxy applies, as before.
          */
-                fun setupProxy(okBuilder: OkHttpClient.Builder) {
+        fun setupProxy(okBuilder: OkHttpClient.Builder) {
             val config = ProxySettings.config
 
             if (!config.isUsable) {
@@ -136,7 +136,7 @@ internal class OkHttpCommons private constructor() {
             builder.addInterceptor(BrotliInterceptor)
         }
 
-                private fun debugSetup(okBuilder: OkHttpClient.Builder) {
+        private fun debugSetup(okBuilder: OkHttpClient.Builder) {
             if (BuildConfig.DEBUG && enableLogging) {
                 // Profiler could cause OutOfMemoryError when testing.
                 // Also outputs to logcat tons of info.
@@ -148,11 +148,11 @@ internal class OkHttpCommons private constructor() {
             }
         }
 
-                private fun addProfiler(okBuilder: OkHttpClient.Builder) {
+        private fun addProfiler(okBuilder: OkHttpClient.Builder) {
             okBuilder.addInterceptor(OkHttpProfilerInterceptor())
         }
 
-                private fun addLogger(okBuilder: OkHttpClient.Builder) {
+        private fun addLogger(okBuilder: OkHttpClient.Builder) {
             val logging = HttpLoggingInterceptor()
             logging.level = HttpLoggingInterceptor.Level.BODY
             okBuilder.addInterceptor(logging)

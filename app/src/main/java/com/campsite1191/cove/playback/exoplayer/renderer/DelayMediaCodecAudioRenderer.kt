@@ -22,17 +22,13 @@ class DelayMediaCodecAudioRenderer(
     private var mDelayUs = 0
     private var mIsAudioSyncFixEnabled = false
 
-    override fun getPositionUs(): Long {
-        return super.getPositionUs() + mDelayUs
-    }
+    override fun getPositionUs(): Long = super.getPositionUs() + mDelayUs
 
     fun setAudioDelayMs(delayMs: Int) {
         mDelayUs = delayMs * 1_000
     }
 
-    fun getAudioDelayMs(): Int {
-        return mDelayUs / 1_000
-    }
+    fun getAudioDelayMs(): Int = mDelayUs / 1_000
 
     /**
      * Disables the use of AudioTrack.getTimestamp for all the tracks to come, a seek or the next video making a new one. The position
@@ -43,7 +39,5 @@ class DelayMediaCodecAudioRenderer(
         // Media3's DefaultAudioSink has no setAudioTimestampsDisabled: the fix no longer applies, the flag is kept for callers
     }
 
-    fun isAudioSyncFixEnabled(): Boolean {
-        return mIsAudioSyncFixEnabled
-    }
+    fun isAudioSyncFixEnabled(): Boolean = mIsAudioSyncFixEnabled
 }

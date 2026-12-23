@@ -74,8 +74,8 @@ class AppPreferenceManager constructor(
         for ((category, pref) in built) {
             val categoryOptions = category.options
 
-            if (categoryOptions == null || categoryOptions.isEmpty()
-                || pref is StringListPreference || pref is ReorderListPreference
+            if (categoryOptions == null || categoryOptions.isEmpty() ||
+                pref is StringListPreference || pref is ReorderListPreference
             ) {
                 continue // no states: texts and orders
             }
@@ -148,19 +148,17 @@ class AppPreferenceManager constructor(
         }
     }
 
-    private fun createPreferenceInt(category: OptionCategory): Preference? {
-        return when (category.type) {
-            OptionCategory.TYPE_CHECKBOX_LIST -> createCheckedListPreference(category)
-            OptionCategory.TYPE_RADIO_LIST -> createRadioListPreference(category)
-            OptionCategory.TYPE_STRING_LIST -> createStringListPreference(category)
-            OptionCategory.TYPE_REORDER_LIST -> createReorderListPreference(category)
-            OptionCategory.TYPE_SINGLE_SWITCH -> createSwitchPreference(category)
-            OptionCategory.TYPE_SINGLE_BUTTON -> createButtonPreference(category)
-            OptionCategory.TYPE_LONG_TEXT -> createLongTextPreference(category)
-            OptionCategory.TYPE_CHAT -> createChatPreference(category)
-            OptionCategory.TYPE_COMMENTS -> createCommentsPreference(category)
-            else -> throw IllegalStateException("Can't find matched preference for type: " + category.type)
-        }
+    private fun createPreferenceInt(category: OptionCategory): Preference? = when (category.type) {
+        OptionCategory.TYPE_CHECKBOX_LIST -> createCheckedListPreference(category)
+        OptionCategory.TYPE_RADIO_LIST -> createRadioListPreference(category)
+        OptionCategory.TYPE_STRING_LIST -> createStringListPreference(category)
+        OptionCategory.TYPE_REORDER_LIST -> createReorderListPreference(category)
+        OptionCategory.TYPE_SINGLE_SWITCH -> createSwitchPreference(category)
+        OptionCategory.TYPE_SINGLE_BUTTON -> createButtonPreference(category)
+        OptionCategory.TYPE_LONG_TEXT -> createLongTextPreference(category)
+        OptionCategory.TYPE_CHAT -> createChatPreference(category)
+        OptionCategory.TYPE_COMMENTS -> createCommentsPreference(category)
+        else -> throw IllegalStateException("Can't find matched preference for type: " + category.type)
     }
 
     /**
@@ -283,8 +281,11 @@ class AppPreferenceManager constructor(
         if (categoryOptions != null && categoryOptions.size == 1) {
             val item = categoryOptions[0]
             // A description in a fixed number of lines: the rows below don't move when it changes
-            val preference: Preference = if (item.getSummaryLines() > 0) FixedLinesSwitchPreference(context, item.getSummaryLines())
-            else SwitchPreference(context)
+            val preference: Preference = if (item.getSummaryLines() > 0) {
+                FixedLinesSwitchPreference(context, item.getSummaryLines())
+            } else {
+                SwitchPreference(context)
+            }
             preference.isPersistent = false
             preference.title = item.getTitle()
             // A second line in a smaller font, as on a button
@@ -328,8 +329,11 @@ class AppPreferenceManager constructor(
 
     fun createCheckedListPreference(category: OptionCategory): Preference {
         val categoryOptions = category.options!!
-        val pref: MultiSelectListPreference = if (hasDependentItems(category)) DependentListPreference(context)
-        else MultiSelectListPreference(context)
+        val pref: MultiSelectListPreference = if (hasDependentItems(category)) {
+            DependentListPreference(context)
+        } else {
+            MultiSelectListPreference(context)
+        }
 
         initMultiSelectListPreference(category, pref)
 
@@ -572,8 +576,8 @@ class AppPreferenceManager constructor(
 
         private fun hasDependentItems(category: OptionCategory): Boolean {
             for (item in category.options!!) {
-                if (item.getDisabledBy() != null || !item.isEnabled() || item.isNote() || item.isSeparator() || item.isLabel() || item.isMenu() || item.isToggle()
-                    || item.getRadio() != null || item.getSelectAll() != null
+                if (item.getDisabledBy() != null || !item.isEnabled() || item.isNote() || item.isSeparator() || item.isLabel() || item.isMenu() || item.isToggle() ||
+                    item.getRadio() != null || item.getSelectAll() != null
                 ) {
                     return true
                 }

@@ -6,7 +6,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.DeArrowData
 internal object DeArrowService {
     private val mDeArrowApi = RetrofitHelper.create(DeArrowApi::class.java)
 
-        fun getData(videoId: String?): DeArrowData? {
+    fun getData(videoId: String?): DeArrowData? {
         if (videoId == null) {
             return null
         }

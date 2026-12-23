@@ -170,29 +170,25 @@ class YouTubeMediaFormat : MediaFormat {
         mIndexRange = indexRange
     }
 
-    override fun compareTo(other: MediaFormat): Int {
-        return ITagUtils.compare(iTag, other.iTag)
-    }
+    override fun compareTo(other: MediaFormat): Int = ITagUtils.compare(iTag, other.iTag)
 
-    override fun toString(): String {
-        return String.format(
-            "{Url: %s, Source url: %s, Signature: %s, Clen: %s, Width: %s, Height: %s, ITag: %s}",
-            url,
-            sourceUrl,
-            signature,
-            clen,
-            width,
-            height,
-            iTag
-        )
-    }
+    override fun toString(): String = String.format(
+        "{Url: %s, Source url: %s, Signature: %s, Clen: %s, Width: %s, Height: %s, ITag: %s}",
+        url,
+        sourceUrl,
+        signature,
+        clen,
+        width,
+        height,
+        iTag
+    )
 
     fun getAudioQuality(): String? = mAudioQuality
 
     override val formatType: Int get() = mFormatType
 
     companion object {
-                fun from(format: AdaptiveVideoFormat): MediaFormat {
+        fun from(format: AdaptiveVideoFormat): MediaFormat {
             val mediaFormat = createBaseFormat(format)
 
             mediaFormat.mFormatType = if (format.isBroken()) MediaFormat.FORMAT_TYPE_SABR else MediaFormat.FORMAT_TYPE_DASH
@@ -210,7 +206,7 @@ class YouTubeMediaFormat : MediaFormat {
             return mediaFormat
         }
 
-                fun from(format: RegularVideoFormat): MediaFormat {
+        fun from(format: RegularVideoFormat): MediaFormat {
             val mediaFormat = createBaseFormat(format)
 
             mediaFormat.mFormatType = MediaFormat.FORMAT_TYPE_REGULAR

@@ -37,10 +37,14 @@ import kotlin.math.abs
 class TooltipCompatHandler private constructor(
     private val anchor: View,
     private val tooltipText: CharSequence
-) : View.OnLongClickListener, View.OnHoverListener, View.OnAttachStateChangeListener, View.OnFocusChangeListener {
+) : View.OnLongClickListener,
+    View.OnHoverListener,
+    View.OnAttachStateChangeListener,
+    View.OnFocusChangeListener {
     private val hoverSlop: Int = ViewConfigurationCompat.getScaledHoverSlop(ViewConfiguration.get(anchor.context))
 
-    private val showRunnable = Runnable { show(false /* not from touch*/) }
+    // Not from touch
+    private val showRunnable = Runnable { show(false) }
     private val hideRunnable = Runnable { hide() }
 
     private var anchorX = 0
@@ -64,7 +68,7 @@ class TooltipCompatHandler private constructor(
     override fun onLongClick(v: View): Boolean {
         anchorX = v.width / 2
         anchorY = v.height / 2
-        show(true /* from touch */)
+        show(true) // from touch
         return true
     }
 
@@ -82,6 +86,7 @@ class TooltipCompatHandler private constructor(
                     setPendingHandler(this)
                 }
             }
+
             MotionEvent.ACTION_HOVER_EXIT -> {
                 clearAnchorPos()
                 hide()
@@ -125,8 +130,11 @@ class TooltipCompatHandler private constructor(
 
         val timeout: Long = if (this.fromTouch) {
             LONG_CLICK_HIDE_TIMEOUT_MS
-        } else if ((ViewCompat.getWindowSystemUiVisibility(anchor)
-                    and View.SYSTEM_UI_FLAG_LOW_PROFILE) == View.SYSTEM_UI_FLAG_LOW_PROFILE) {
+        } else if ((
+                ViewCompat.getWindowSystemUiVisibility(anchor)
+                    and View.SYSTEM_UI_FLAG_LOW_PROFILE
+                ) == View.SYSTEM_UI_FLAG_LOW_PROFILE
+        ) {
             HOVER_HIDE_TIMEOUT_SHORT_MS - ViewConfiguration.getLongPressTimeout()
         } else {
             HOVER_HIDE_TIMEOUT_MS - ViewConfiguration.getLongPressTimeout()
@@ -208,7 +216,7 @@ class TooltipCompatHandler private constructor(
          * @param view        view to set the tooltip on
          * @param tooltipText the tooltip text
          */
-                fun setTooltipText(view: View?, tooltipText: CharSequence?) {
+        fun setTooltipText(view: View?, tooltipText: CharSequence?) {
             // The code below is not attempting to update the tooltip text
             // for a pending or currently active tooltip, because it may lead
             // to updating the wrong tooltip in in some rare cases (e.g. when

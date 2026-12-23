@@ -28,7 +28,7 @@ class DescriptionTimestamps private constructor() {
          *                   them.
          * @return the first time code of each line that has one, in the order of the description
          */
-                fun parse(description: String?, durationMs: Long): List<Timestamp> {
+        fun parse(description: String?, durationMs: Long): List<Timestamp> {
             if (description == null || description.isEmpty()) {
                 return emptyList()
             }
@@ -42,7 +42,7 @@ class DescriptionTimestamps private constructor() {
                     continue
                 }
 
-                result.add(Timestamp(positionMs, line.trim { it <= ' ' }))
+                result.add(Timestamp(positionMs, line.trim()))
             }
 
             return result
@@ -51,7 +51,7 @@ class DescriptionTimestamps private constructor() {
         /**
          * @return the one playing at the position: the latest that starts at it or before, or null before them all
          */
-                fun current(timestamps: List<Timestamp>, positionMs: Long): Timestamp? {
+        fun current(timestamps: List<Timestamp>, positionMs: Long): Timestamp? {
             var result: Timestamp? = null
 
             for (timestamp in timestamps) {

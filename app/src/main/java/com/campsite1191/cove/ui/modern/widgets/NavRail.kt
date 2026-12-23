@@ -17,6 +17,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.annotation.Nullable
+import androidx.core.view.isVisible
 import androidx.core.widget.ImageViewCompat
 import coil3.dispose
 import coil3.load
@@ -83,7 +84,7 @@ class NavRail(context: Context) : FrameLayout(context) {
     init {
         val res = resources
         listShiftCollapsed = res.getDimensionPixelSize(R.dimen.rail_first_item_y_collapsed) -
-                res.getDimensionPixelSize(R.dimen.rail_first_item_y_expanded)
+            res.getDimensionPixelSize(R.dimen.rail_first_item_y_expanded)
         primaryColor = ColorScheme.textPrimary(context)
         inactiveColor = ColorScheme.iconInactive(context)
         onLightColor = ColorScheme.onFocusedPill(context)
@@ -183,7 +184,7 @@ class NavRail(context: Context) : FrameLayout(context) {
 
     private fun firstVisibleIndex(): Int {
         for (i in items.indices) {
-            if (items[i].visibility == View.VISIBLE) {
+            if (items[i].isVisible) {
                 return i
             }
         }
@@ -372,6 +373,7 @@ class NavRail(context: Context) : FrameLayout(context) {
                     true
                 }
             }
+
             else -> {
                 val section = model!!.get(model!!.indexOf(entry.id))
                 label.text = section.getTitle().sentenceCase()
@@ -392,8 +394,8 @@ class NavRail(context: Context) : FrameLayout(context) {
             // item are dead ends.
             val index = items.indexOf(v)
             keyCode == Rtl.startKey(v) ||
-                    (keyCode == KeyEvent.KEYCODE_DPAD_UP && index == firstVisibleIndex()) ||
-                    (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && index == items.size - 1)
+                (keyCode == KeyEvent.KEYCODE_DPAD_UP && index == firstVisibleIndex()) ||
+                (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && index == items.size - 1)
         }
 
         return item
@@ -503,7 +505,13 @@ class NavRail(context: Context) : FrameLayout(context) {
 
             item.setBackgroundResource(if (pill) R.drawable.rail_pill else 0)
 
-            val color = if (pill) onLightColor else if (expanded || filled) primaryColor else inactiveColor
+            val color = if (pill) {
+                onLightColor
+            } else if (expanded || filled) {
+                primaryColor
+            } else {
+                inactiveColor
+            }
             val icon = item.findViewById<ImageView>(R.id.modern_rail_icon)
             val label = item.findViewById<TextView>(R.id.modern_rail_label)
             label.setTextColor(if (pill) onLightColor else primaryColor)

@@ -19,10 +19,10 @@ interface AiSListEntryPoint {
     fun aiSListManager(): AiSListManager
 
     companion object {
-                fun from(context: Context?): AiSListManager =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, AiSListEntryPoint::class.java
-            )
-                .aiSListManager()
+        fun from(context: Context?): AiSListManager = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            AiSListEntryPoint::class.java
+        )
+            .aiSListManager()
     }
 }

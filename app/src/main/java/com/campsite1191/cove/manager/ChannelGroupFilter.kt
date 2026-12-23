@@ -17,7 +17,7 @@ class ChannelGroupFilter @Inject constructor(
     private val subscriptionsManager: SubscriptionsManager,
     private val collaborationManager: CollaborationManager,
     private val channelGroupService: ChannelGroupServiceWrapper,
-    private val channelGroupFilterData: ChannelGroupFilterData,
+    private val channelGroupFilterData: ChannelGroupFilterData
 ) {
     private fun interface Channels {
         /**

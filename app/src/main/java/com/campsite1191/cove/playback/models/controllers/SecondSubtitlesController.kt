@@ -34,7 +34,9 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
  * Second subtitles, in another language, shown under the subtitles the player shows (see SecondSubtitles, SecondSubtitlesData):
  * the video's own captions in that language, or YouTube's translation of the first subtitles into it. Not on live streams.
  */
-class SecondSubtitlesController : BasePlayerController(), OnDataChange {
+class SecondSubtitlesController :
+    BasePlayerController(),
+    OnDataChange {
     private var mData: SecondSubtitlesData? = null
     private var mVideoId: String? = null
 
@@ -67,12 +69,12 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
         /**
          * YouTube's code, e.g. "de"
          */
-                @NonNull
+        @NonNull
         val code: String,
         /**
          * As YouTube names it, e.g. "German"
          */
-                @NonNull
+        @NonNull
         val name: String
     )
 
@@ -266,8 +268,11 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
 
             try {
                 val first = SecondSubtitles.load(source.firstUrl, source.firstMimeType, visitorCookie)
-                val inStep = if (source.isOwn) SubtitleAligner.shift(first, second, source.isFirstRolling)
-                             else SubtitleAligner.align(first, second, source.isFirstRolling)
+                val inStep = if (source.isOwn) {
+                    SubtitleAligner.shift(first, second, source.isFirstRolling)
+                } else {
+                    SubtitleAligner.align(first, second, source.isFirstRolling)
+                }
 
                 if (inStep != null) {
                     return inStep
@@ -275,8 +280,11 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
 
                 Log.d(
                     TAG,
-                    if (source.isOwn) "The video's own second subtitles aren't off from the first by one time: shown as they came"
-                    else "The translation can't be put in step with the first subtitles: shown as it came"
+                    if (source.isOwn) {
+                        "The video's own second subtitles aren't off from the first by one time: shown as they came"
+                    } else {
+                        "The translation can't be put in step with the first subtitles: shown as it came"
+                    }
                 )
             } catch (e: IOException) {
                 Log.e(TAG, String.format("Can't load the first subtitles to put the second in step with them: %s", ErrorMessages.describe(e)))
@@ -295,7 +303,7 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
          */
         @VisibleForTesting
         @Nullable
-                fun findSource(
+        fun findSource(
             @Nullable subtitles: List<MediaSubtitle>?,
             @Nullable firstLanguage: String?,
             @Nullable language: String?
@@ -316,8 +324,8 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
             // they're off by one time (measured under people's captions only, see SubtitleAligner#shift).
             for (subtitle in subtitles) {
                 val subtitleUrl = subtitle.baseUrl
-                if (subtitle !== first && subtitleUrl != null && !isTranslation(subtitle) && TYPE_ASR != subtitle.type
-                    && language.equals(subtitle.languageCode, ignoreCase = true)
+                if (subtitle !== first && subtitleUrl != null && !isTranslation(subtitle) && TYPE_ASR != subtitle.type &&
+                    language.equals(subtitle.languageCode, ignoreCase = true)
                 ) {
                     val isCaptionTrack = TYPE_ASR != first.type && !isTranslation(first)
                     return Source(subtitleUrl, subtitle.mimeType, if (isCaptionTrack) first else null, true)
@@ -350,7 +358,7 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
          * translation's de, both "German").
          */
         @VisibleForTesting
-                fun listLanguages(@Nullable subtitles: List<MediaSubtitle>?): List<Language> {
+        fun listLanguages(@Nullable subtitles: List<MediaSubtitle>?): List<Language> {
             if (subtitles == null) {
                 return emptyList()
             }
@@ -412,8 +420,7 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
         /**
          * E.g. "de" of "de-DE"
          */
-        private fun mainLanguageOf(code: String): String =
-            code.replace('_', '-').lowercase(Locale.ROOT).split("-")[0]
+        private fun mainLanguageOf(code: String): String = code.replace('_', '-').lowercase(Locale.ROOT).split("-")[0]
 
         /**
          * The one the player shows: its track has its name (see YouTubeMPDBuilder, SabrManifestBuilder)
@@ -483,7 +490,7 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
          * E.g. "en" and "en-GB" are, "zh-Hans" and "zh-Hant" aren't
          */
         @VisibleForTesting
-                fun isSameLanguage(@Nullable language1: String?, @Nullable language2: String?): Boolean {
+        fun isSameLanguage(@Nullable language1: String?, @Nullable language2: String?): Boolean {
             if (language1 == null || language2 == null) {
                 return false
             }

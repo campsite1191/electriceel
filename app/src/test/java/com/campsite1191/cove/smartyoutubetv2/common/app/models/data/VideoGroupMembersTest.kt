@@ -145,9 +145,7 @@ class VideoGroupMembersTest {
         assertTrue(videoCopy.isMembersMarked)
     }
 
-    private fun createGroup(type: Int): VideoGroup {
-        return VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0))
-    }
+    private fun createGroup(type: Int): VideoGroup = VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0))
 
     private fun createMembersVideo(videoId: String, label: String): Video {
         val video = createVideo(videoId)

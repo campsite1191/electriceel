@@ -145,9 +145,7 @@ class AccountListTest {
         return list
     }
 
-    private fun account(name: String?, email: String?, token: String?, pageId: String?): YouTubeAccount {
-        return account(name, email, token, pageId, null)
-    }
+    private fun account(name: String?, email: String?, token: String?, pageId: String?): YouTubeAccount = account(name, email, token, pageId, null)
 
     private fun account(name: String?, email: String?, token: String?, pageId: String?, channelName: String?): YouTubeAccount {
         val account = YouTubeAccount.from(Helpers.mergeData(0, name, null, false, "pending", email, true, pageId, channelName))!!

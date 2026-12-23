@@ -30,7 +30,11 @@ import java.lang.ref.WeakReference
 abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
     context: Context,
     impl: T
-) : PlaybackTransportControlGlue<T>(context, impl), TopEdgeFocusListener, SeekUiListener, LiveClickListener, PlayerView {
+) : PlaybackTransportControlGlue<T>(context, impl),
+    TopEdgeFocusListener,
+    SeekUiListener,
+    LiveClickListener,
+    PlayerView {
     private val pausedLiveStateUpdater = Runnable { updatePausedLiveState() }
     private var qualityInfo: String? = null
     private var video: Video? = null
@@ -73,7 +77,9 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
                  */
                 private fun fixThumbOverlapping(viewHolder: ViewHolder) {
                     val textParam = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        1.0f
                     )
 
                     viewHolder.title.layoutParams = textParam
@@ -123,18 +129,16 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
         updateLiveState()
     }
 
-    override fun getVideoSurfaceView(): View? {
-        return if (host is SurfacePlaybackFragmentGlueHost) (host as SurfacePlaybackFragmentGlueHost).getSurfaceView() else null
-    }
+    override fun getVideoSurfaceView(): View? = if (host is SurfacePlaybackFragmentGlueHost) (host as SurfacePlaybackFragmentGlueHost).getSurfaceView() else null
 
-    override fun onVideoFormatChanged(@Nullable format: FormatItem?) {
+    override fun onVideoFormatChanged(format: FormatItem?) {
         if (host !is SurfacePlaybackFragmentGlueHost) {
             return
         }
 
         val track = format
-        val isHdr = track != null && track.track != null
-                && TrackSelectorUtil.getHdrTier(track.track!!.format) > 0
+        val isHdr = track != null && track.track != null &&
+            TrackSelectorUtil.getHdrTier(track.track!!.format) > 0
 
         (host as SurfacePlaybackFragmentGlueHost).setHdrPlayback(isHdr)
     }
@@ -147,9 +151,7 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
     /**
      * MOD: after frame stepping, the frame on screen is ahead of the player's own position
      */
-    override fun getCurrentPosition(): Long {
-        return if (framePositionMs != -1L) framePositionMs else super.getCurrentPosition()
-    }
+    override fun getCurrentPosition(): Long = if (framePositionMs != -1L) framePositionMs else super.getCurrentPosition()
 
     override fun play() {
         super.play()
@@ -236,8 +238,8 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
         viewHolder.view.removeCallbacks(pausedLiveStateUpdater)
         val video = video
 
-        if (isPlaying() || !isControlsVisible() || video == null || !video.isLive || video.isLiveEnd
-            || !viewHolder.view.isAttachedToWindow
+        if (isPlaying() || !isControlsVisible() || video == null || !video.isLive || video.isLiveEnd ||
+            !viewHolder.view.isAttachedToWindow
         ) {
             return
         }
@@ -262,7 +264,8 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
             val controlsRow = controlsRow ?: return PlaybackTransportRowPresenter.LIVE_AT_EDGE
 
             val isBehind = LiveEdge.isBehind(
-                controlsRow.duration, controlsRow.currentPosition,
+                controlsRow.duration,
+                controlsRow.currentPosition,
                 PlayerTweaksDataEntryPoint.from(context).isBufferOnStreamsDisabled
             )
 

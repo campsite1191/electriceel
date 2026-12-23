@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.core.view.isNotEmpty
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.campsite1191.cove.R
@@ -60,7 +61,7 @@ import kotlinx.coroutines.launch
 
 data class GridState(
     val videos: List<Video> = emptyList(),
-    val revision: Long = 0,
+    val revision: Long = 0
 )
 
 internal data class GridFocusRequest(val index: Int, val generation: Long)
@@ -72,8 +73,9 @@ internal data class GridScrollRequest(val index: Int, val generation: Long)
  */
 class GridView(
     context: Context,
-    private val presenter: VideoGroupPresenter,
-) : FrameLayout(context), Section {
+    private val presenter: VideoGroupPresenter
+) : FrameLayout(context),
+    Section {
     private var scope = createScope()
     private val adapter = VideoGroupObjectAdapter()
     private val resources = context.resources
@@ -114,7 +116,7 @@ class GridView(
     init {
         fitTiles(
             Tiles.size(context, R.dimen.tile_width_row),
-            Tiles.size(context, R.dimen.tile_thumb_height_row),
+            Tiles.size(context, R.dimen.tile_thumb_height_row)
         )
         adapter.setOnFiltered { publish() }
         val composeView = ComposeView(context)
@@ -226,7 +228,7 @@ class GridView(
         channelGrid = true
         fitTiles(
             Tiles.size(context, R.dimen.channel_tile_size),
-            Tiles.size(context, R.dimen.channel_tile_size),
+            Tiles.size(context, R.dimen.channel_tile_size)
         )
     }
 
@@ -411,7 +413,7 @@ private fun GridContent(section: GridView) {
     val gridAlpha by animateFloatAsState(
         targetValue = if (stale) 0.5f else 1f,
         animationSpec = tween(Theme.ANIM_FAST_MS, easing = LinearEasing),
-        label = "gridStale",
+        label = "gridStale"
     )
 
     LaunchedEffect(scrollRequest) {
@@ -441,7 +443,7 @@ private fun GridContent(section: GridView) {
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .graphicsLayer { alpha = gridAlpha },
+            .graphicsLayer { alpha = gridAlpha }
     ) {
         val parentWidthPx = with(density) { maxWidth.roundToPx() }
         val endPaddingPx = (parentWidthPx - section.contentStartPx - (columns * tileWidthPx + (columns - 1).coerceAtLeast(0) * gapPx)).coerceAtLeast(0)
@@ -458,7 +460,7 @@ private fun GridContent(section: GridView) {
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = startDp, end = dimenDp(R.dimen.grid_end_margin), top = topMarginDp),
+                        .padding(start = startDp, end = dimenDp(R.dimen.grid_end_margin), top = topMarginDp)
                 )
             }
 
@@ -473,11 +475,11 @@ private fun GridContent(section: GridView) {
                 contentPadding = PaddingValues(start = startDp, end = endDp, top = topMarginDp),
                 horizontalArrangement = Arrangement.spacedBy(with(density) { gapPx.toDp() }),
                 verticalArrangement = Arrangement.spacedBy(shelfSpacingDp),
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize()
             ) {
                 items(
                     count = videos.size,
-                    key = { index -> keys[index] },
+                    key = { index -> keys[index] }
                 ) { index ->
                     val video = videos[index]
                     val requester = remember(index) { FocusRequester() }
@@ -507,7 +509,7 @@ private fun GridContent(section: GridView) {
                         onClick = { section.onCardClicked(video) },
                         onLongClick = { section.onCardLongClicked(video) },
                         onFocusChanged = { focused -> section.onCardFocusChanged(index, focused) },
-                        focusRequester = requester,
+                        focusRequester = requester
                     )
                 }
             }

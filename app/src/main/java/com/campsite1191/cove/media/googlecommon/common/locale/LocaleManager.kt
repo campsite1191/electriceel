@@ -53,7 +53,7 @@ class LocaleManager private constructor() {
     companion object {
         private var sInstance: LocaleManager? = null
 
-                fun instance(): LocaleManager {
+        fun instance(): LocaleManager {
             if (sInstance == null) {
                 sInstance = LocaleManager()
             }
@@ -61,7 +61,7 @@ class LocaleManager private constructor() {
             return sInstance!!
         }
 
-                fun unhold() {
+        fun unhold() {
             sInstance = null
         }
     }

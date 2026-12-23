@@ -1,6 +1,7 @@
 package com.campsite1191.cove.util.coroutines
 
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.util.coroutines.Coroutines.concatMapEager
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import com.campsite1191.cove.util.helpers.Helpers
@@ -75,7 +76,7 @@ object Coroutines {
      * A source that gives nothing says why after NULL_RESULT, e.g. "fromNullable result is null: HTTP 429 (www.youtube.com)": the
      * messages shown said nothing of the server that refused (electriceel#157)
      */
-        fun setNoResultReason(reason: NoResultReason?) {
+    fun setNoResultReason(reason: NoResultReason?) {
         sNoResultReason = reason
     }
 
@@ -174,18 +175,27 @@ object Coroutines {
     private fun handleGlobalError(e: Throwable) {
         when {
             e is CancellationException -> Unit
+
             e.cause is SocketException || e.cause is SocketTimeoutException || e.cause is UnknownHostException -> {
                 Log.e(TAG, "Network error", e.cause)
             }
-            e is IOException -> Unit // fine, irrelevant network problem or API that throws on cancellation
-            e is InterruptedException -> Unit // fine, some blocking code was interrupted by a dispose call
+
+            e is IOException -> Unit
+
+            // fine, irrelevant network problem or API that throws on cancellation
+            e is InterruptedException -> Unit
+
+            // fine, some blocking code was interrupted by a dispose call
             e is NullPointerException && e.stackTrace.isNotEmpty() &&
-                Helpers.equals(e.stackTrace[0].className, "java.net.SocksSocketImpl") -> Unit // Proxy connection error?
+                Helpers.equals(e.stackTrace[0].className, "java.net.SocksSocketImpl") -> Unit
+
+            // Proxy connection error?
             e is NullPointerException || e is IllegalArgumentException || e is IllegalStateException -> {
                 // that's likely a bug in the application or in a custom operator
                 Thread.currentThread().uncaughtExceptionHandler?.uncaughtException(Thread.currentThread(), e)
                     ?: Log.e(TAG, "Uncaught error", e)
             }
+
             else -> Log.e(TAG, "Uncaught error", e)
         }
     }
@@ -194,7 +204,7 @@ object Coroutines {
      * What the threads of the tasks are busy with right now, e.g. "pool 4 of 4 busy, 6 queued, 1 now": a task given to the pool waits
      * for one of its threads (see #io), one the user waits on doesn't (see #fromCallableNow). Null before any task ran.
      */
-        fun describeLoad(): String? {
+    fun describeLoad(): String? {
         val pool = sCachedExecutor
         val now = sNowExecutor
 
@@ -216,7 +226,7 @@ object Coroutines {
         return result.toString()
     }
 
-        fun disposeActions(vararg actions: Job?) {
+    fun disposeActions(vararg actions: Job?) {
         for (action in actions) {
             if (isActionRunning(action)) {
                 action!!.cancel()
@@ -224,7 +234,7 @@ object Coroutines {
         }
     }
 
-        fun disposeActions(actions: MutableList<Job?>?) {
+    fun disposeActions(actions: MutableList<Job?>?) {
         if (actions != null) {
             for (action in actions) {
                 if (isActionRunning(action)) {
@@ -238,7 +248,7 @@ object Coroutines {
     /**
      * NOTE: Don't use it to check that action in completed inside other action (scrollEnd bug).
      */
-        fun isAnyActionRunning(vararg actions: Job?): Boolean {
+    fun isAnyActionRunning(vararg actions: Job?): Boolean {
         for (action in actions) {
             if (isActionRunning(action)) {
                 return true
@@ -251,7 +261,7 @@ object Coroutines {
     /**
      * NOTE: Don't use it to check that action in completed inside other action (scrollEnd bug).
      */
-        fun isAnyActionRunning(actions: MutableList<Job?>?): Boolean {
+    fun isAnyActionRunning(actions: MutableList<Job?>?): Boolean {
         if (actions != null) {
             for (action in actions) {
                 if (isActionRunning(action)) {
@@ -263,11 +273,9 @@ object Coroutines {
         return false
     }
 
-    private fun isActionRunning(action: Job?): Boolean {
-        return action != null && action.isActive
-    }
+    private fun isActionRunning(action: Job?): Boolean = action != null && action.isActive
 
-        fun <T> execute(flow: Flow<T>, onResult: OnResult<T>?, onError: OnError?, onFinish: Runnable?): Job {
+    fun <T> execute(flow: Flow<T>, onResult: OnResult<T>?, onError: OnError?, onFinish: Runnable?): Job {
         val resultCallback: OnResult<T> = onResult ?: OnResult { }
         val errorCallback: OnError = onError ?: OnError { error ->
             Log.e(TAG, String.format("Execute error: %s", error?.message))
@@ -302,52 +310,51 @@ object Coroutines {
         return job
     }
 
-        fun <T> execute(flow: Flow<T>): Job {
-        return execute(flow, null, null, null)
-    }
+    fun <T> execute(flow: Flow<T>): Job = execute(flow, null, null, null)
 
-        fun <T> execute(flow: Flow<T>, onResult: OnResult<T>?, onError: OnError?): Job {
-        return execute(flow, onResult, onError, null)
-    }
+    fun <T> execute(flow: Flow<T>, onResult: OnResult<T>?, onError: OnError?): Job = execute(flow, onResult, onError, null)
 
-        fun <T> execute(flow: Flow<T>, onError: OnError?): Job {
-        return execute(flow, null, onError, null)
-    }
+    fun <T> execute(flow: Flow<T>, onError: OnError?): Job = execute(flow, null, onError, null)
 
-        fun <T> execute(flow: Flow<T>, onFinish: Runnable?): Job {
-        return execute(flow, null, null, onFinish)
-    }
+    fun <T> execute(flow: Flow<T>, onFinish: Runnable?): Job = execute(flow, null, null, onFinish)
 
-        fun <T> execute(flow: Flow<T>, onError: OnError?, onFinish: Runnable?): Job {
-        return execute(flow, null, onError, onFinish)
-    }
+    fun <T> execute(flow: Flow<T>, onError: OnError?, onFinish: Runnable?): Job = execute(flow, null, onError, onFinish)
 
     /**
      * The coroutine form of Observable#subscribe: collects [this] on the main thread, as the old streams were observed there.
      */
-        fun <T> Flow<T>.subscribe(): Job {
-        return execute(this)
-    }
+    fun <T> Flow<T>.subscribe(): Job = execute(this)
 
-        fun <T> Flow<T>.subscribe(onNext: (T) -> Unit): Job {
+    fun <T> Flow<T>.subscribe(onNext: (T) -> Unit): Job {
         val onResultCallback = OnResult<T> { result -> onNext(result!!) }
         return execute(this, onResultCallback, null)
     }
 
-        fun <T> Flow<T>.subscribe(onNext: (T) -> Unit, onError: (Throwable) -> Unit): Job {
+    fun <T> Flow<T>.subscribe(onNext: (T) -> Unit, onError: (Throwable) -> Unit): Job {
         val onResultCallback = OnResult<T> { result -> onNext(result!!) }
         val onErrorCallback = OnError { error -> onError(error!!) }
         return execute(this, onResultCallback, onErrorCallback)
     }
 
-        fun <T> Flow<T>.subscribe(onNext: (T) -> Unit, onError: (Throwable) -> Unit, onComplete: () -> Unit): Job {
+    fun <T> Flow<T>.subscribe(onNext: (T) -> Unit, onError: (Throwable) -> Unit, onComplete: () -> Unit): Job {
         val onResultCallback = OnResult<T> { result -> onNext(result!!) }
         val onErrorCallback = OnError { error -> onError(error!!) }
         return execute(this, onResultCallback, onErrorCallback, Runnable(onComplete))
     }
 
-        fun runAsync(callback: Runnable): Job {
-        return appScope.launch(io) {
+    fun runAsync(callback: Runnable): Job = appScope.launch(io) {
+        try {
+            callback.run()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (error: Throwable) {
+            Log.e(TAG, error.message ?: "null")
+        }
+    }
+
+    fun runAsync(callback: Runnable, delayMs: Long): Job = appScope.launch {
+        delay(delayMs)
+        withContext(io) {
             try {
                 callback.run()
             } catch (e: CancellationException) {
@@ -358,43 +365,20 @@ object Coroutines {
         }
     }
 
-        fun runAsync(callback: Runnable, delayMs: Long): Job {
-        return appScope.launch {
-            delay(delayMs)
-            withContext(io) {
-                try {
-                    callback.run()
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (error: Throwable) {
-                    Log.e(TAG, error.message ?: "null")
-                }
-            }
-        }
-    }
+    fun runAsyncUser(callback: Runnable): Job = runAsyncUser(callback, null, null)
 
-        fun runAsyncUser(callback: Runnable): Job {
-        return runAsyncUser(callback, null, null)
-    }
+    fun runAsyncUser(callback: Runnable, onFinish: Runnable?): Job = runAsyncUser(callback, null, onFinish)
 
-        fun runAsyncUser(callback: Runnable, onFinish: Runnable?): Job {
-        return runAsyncUser(callback, null, onFinish)
-    }
+    fun runUser(callback: Runnable?): Job = runAsyncUser(Runnable { }, null, callback)
 
-        fun runUser(callback: Runnable?): Job {
-        return runAsyncUser(Runnable { }, null, callback)
-    }
-
-        fun runAsyncUser(callback: Runnable, onError: OnError?, onFinish: Runnable?): Job {
-        return appScope.launch {
-            try {
-                withContext(io) { callback.run() }
-                onFinish?.run()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (error: Throwable) {
-                onError?.onError(error)
-            }
+    fun runAsyncUser(callback: Runnable, onError: OnError?, onFinish: Runnable?): Job = appScope.launch {
+        try {
+            withContext(io) { callback.run() }
+            onFinish?.run()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (error: Throwable) {
+            onError?.onError(error)
         }
     }
 
@@ -402,98 +386,78 @@ object Coroutines {
      * A source of values read on [io], emitted to the main thread, and cancellable: cancelling it cancels the requests it makes (see
      * RequestScope).
      */
-        fun <T> create(source: suspend (FlowCollector<T>) -> Unit): Flow<T> {
-        return cancellable(source).flowOn(io)
-    }
+    fun <T> create(source: suspend (FlowCollector<T>) -> Unit): Flow<T> = cancellable(source).flowOn(io)
 
     /**
      * Long running sources: a thread of their own, never the pool's (e.g. SponsorBlock not responding).
      */
-        fun <T> createLong(source: suspend (FlowCollector<T>) -> Unit): Flow<T> {
-        return cancellable(source).flowOn(longTasks)
-    }
+    fun <T> createLong(source: suspend (FlowCollector<T>) -> Unit): Flow<T> = cancellable(source).flowOn(longTasks)
 
     /**
      * Cancelling the collector cancels the requests the source makes (see RequestScope), even while its thread waits on one.
      * The interrupt of a cancellation doesn't reach a request that waits on a connect: it holds the thread to the timeout.
      */
-    private fun <T> cancellable(source: suspend (FlowCollector<T>) -> Unit): Flow<T> {
-        return flow {
-            val scope = RequestScope()
-            // A child that is cancelled as soon as this flow is: a plain Job reaches its final state at once, so the calls are
-            // cancelled while the source's thread still waits on one.
-            val watcher = Job(currentCoroutineContext()[Job])
-            watcher.invokeOnCompletion { cause ->
-                if (cause is CancellationException) {
-                    scope.cancel()
-                }
+    private fun <T> cancellable(source: suspend (FlowCollector<T>) -> Unit): Flow<T> = flow {
+        val scope = RequestScope()
+        // A child that is cancelled as soon as this flow is: a plain Job reaches its final state at once, so the calls are
+        // cancelled while the source's thread still waits on one.
+        val watcher = Job(currentCoroutineContext()[Job])
+        watcher.invokeOnCompletion { cause ->
+            if (cause is CancellationException) {
+                scope.cancel()
             }
+        }
 
-            val previous = scope.enter()
+        val previous = scope.enter()
 
-            try {
-                source(this)
-            } finally {
-                watcher.complete()
-                scope.exit(previous)
-            }
+        try {
+            source(this)
+        } finally {
+            watcher.complete()
+            scope.exit(previous)
         }
     }
 
-        fun <T> fromCallable(callback: suspend () -> T?): Flow<T> {
-        return fromNullable(callback)
-    }
+    fun <T> fromCallable(callback: suspend () -> T?): Flow<T> = fromNullable(callback)
 
     /**
      * As {@link #fromCallable}, on a thread of its own: a task the user waits on (e.g. the formats of the video opened) doesn't queue
      * behind the pool's others. The pool takes 4 at a time on most devices and 16 more before it grows: a video opened as the app
      * started waited 7.4-13.4 s for one of its threads before its fetch began (CGHFJ3BZ).
      */
-        fun <T> fromCallableNow(callback: suspend () -> T?): Flow<T> {
-        return cancellable(nullableSource(callback)).flowOn(now)
-    }
+    fun <T> fromCallableNow(callback: suspend () -> T?): Flow<T> = cancellable(nullableSource(callback)).flowOn(now)
 
-        fun fromRunnable(callback: Runnable): Flow<Unit> {
-        return create { callback.run() }
-    }
+    fun fromRunnable(callback: Runnable): Flow<Unit> = create { callback.run() }
 
-    private fun <T> fromNullable(callback: suspend () -> T?): Flow<T> {
-        return create(nullableSource(callback))
-    }
+    private fun <T> fromNullable(callback: suspend () -> T?): Flow<T> = create(nullableSource(callback))
 
-    private fun <T> nullableSource(callback: suspend () -> T?): suspend (FlowCollector<T>) -> Unit {
-        return { emitter ->
-            // Of a task before on this thread
-            clearNoResultReason()
-            val result = callback()
+    private fun <T> nullableSource(callback: suspend () -> T?): suspend (FlowCollector<T>) -> Unit = { emitter ->
+        // Of a task before on this thread
+        clearNoResultReason()
+        val result = callback()
 
-            if (result != null) {
-                emitter.emit(result)
-            } else {
-                val message = nullResultMessage(NULL_RESULT)
-                // Essential part to notify about problems. Don't remove!
-                Log.e(TAG, message)
-                throw IllegalStateException(message)
-            }
+        if (result != null) {
+            emitter.emit(result)
+        } else {
+            val message = nullResultMessage(NULL_RESULT)
+            // Essential part to notify about problems. Don't remove!
+            Log.e(TAG, message)
+            throw IllegalStateException(message)
         }
     }
 
-        fun interval(period: Long, unit: TimeUnit): Flow<Long> {
-        return flow {
-            var count = 0L
-            while (true) {
-                delay(unit.toMillis(period))
-                emit(count++)
-            }
-        }.flowOn(Dispatchers.Default)
-    }
+    fun interval(period: Long, unit: TimeUnit): Flow<Long> = flow {
+        var count = 0L
+        while (true) {
+            delay(unit.toMillis(period))
+            emit(count++)
+        }
+    }.flowOn(Dispatchers.Default)
 
     /**
      * The failure of a source: the old emitter's tryOnError.
      */
-        fun onError(msg: String): Nothing {
-        throw IllegalStateException(msg)
-    }
+    fun onError(msg: String): Nothing = throw IllegalStateException(msg)
 
     /**
      * Runs once, shared by every collector, and ends as the source does: the old cache(). (A shared flow never ends, so a collector
@@ -512,22 +476,20 @@ object Coroutines {
      * Maps each value to a flow, running up to [maxConcurrency] of them at once, and emits their values in the source order (the old
      * concatMapEager): a slow page holds the ones after it, not the reading of the ones before.
      */
-    fun <T, R> Flow<T>.concatMapEager(maxConcurrency: Int, transform: suspend (T) -> Flow<R>): Flow<R> {
-        return flow {
-            coroutineScope {
-                val queue = ArrayDeque<Deferred<List<R>>>()
+    fun <T, R> Flow<T>.concatMapEager(maxConcurrency: Int, transform: suspend (T) -> Flow<R>): Flow<R> = flow {
+        coroutineScope {
+            val queue = ArrayDeque<Deferred<List<R>>>()
 
-                collect { item ->
-                    if (queue.size >= maxConcurrency) {
-                        queue.removeFirst().await().forEach { emit(it) }
-                    }
-
-                    queue.addLast(async { transform(item).toList() })
-                }
-
-                while (queue.isNotEmpty()) {
+            collect { item ->
+                if (queue.size >= maxConcurrency) {
                     queue.removeFirst().await().forEach { emit(it) }
                 }
+
+                queue.addLast(async { transform(item).toList() })
+            }
+
+            while (queue.isNotEmpty()) {
+                queue.removeFirst().await().forEach { emit(it) }
             }
         }
     }

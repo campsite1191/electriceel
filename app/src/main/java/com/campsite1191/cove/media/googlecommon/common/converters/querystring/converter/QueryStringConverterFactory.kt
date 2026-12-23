@@ -20,7 +20,6 @@ class QueryStringConverterFactory private constructor(private val delegateFactor
     }
 
     companion object {
-        fun create(): QueryStringConverterFactory =
-            QueryStringConverterFactory(APP_JSON.asConverterFactory(JSON_MEDIA_TYPE))
+        fun create(): QueryStringConverterFactory = QueryStringConverterFactory(APP_JSON.asConverterFactory(JSON_MEDIA_TYPE))
     }
 }

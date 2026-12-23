@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.feedback.models
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.models.items.TextItem
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
@@ -23,31 +24,30 @@ class FeedbackResponse {
 
     @Serializable
     internal data class JsonWire(
-            val feedbackResponses: List<JsonWireFeedbackResponsesItem?>? = null
+        val feedbackResponses: List<JsonWireFeedbackResponsesItem?>? = null
     ) {
 
         @Serializable
         internal data class JsonWireDismissalFollowUpRenderer(
-                val reasons: List<FeedbackReason?>? = null,
-                val dismissalReasonsPrompt: TextItem? = null
+            val reasons: List<FeedbackReason?>? = null,
+            val dismissalReasonsPrompt: TextItem? = null
         )
 
         @Serializable
         internal data class JsonWireFollowUpDialog(
-                val dismissalFollowUpRenderer: JsonWireDismissalFollowUpRenderer? = null
+            val dismissalFollowUpRenderer: JsonWireDismissalFollowUpRenderer? = null
         )
 
         @Serializable
         internal data class JsonWireFeedbackResponsesItem(
-                val isProcessed: Boolean? = null,
-                val followUpDialog: JsonWireFollowUpDialog? = null
+            val isProcessed: Boolean? = null,
+            val followUpDialog: JsonWireFollowUpDialog? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<FeedbackResponse> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): FeedbackResponse =
-            FeedbackResponse().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): FeedbackResponse = FeedbackResponse().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: FeedbackResponse) {
             error("FeedbackResponse is decode-only")
         }

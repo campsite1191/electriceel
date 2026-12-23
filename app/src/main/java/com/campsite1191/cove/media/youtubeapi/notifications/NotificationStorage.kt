@@ -74,9 +74,7 @@ internal object NotificationStorage : MediaServicePrefs.ProfileChangeListener {
         }
     }
 
-    fun getChannels(): List<String>? {
-        return ChannelGroupServiceImpl.getNotificationChannelGroup().items.filter { it.likeCount == -1 || it.likeCount > MIN_LIKE_COUNT }.mapNotNull { it.channelId }
-    }
+    fun getChannels(): List<String>? = ChannelGroupServiceImpl.getNotificationChannelGroup().items.filter { it.likeCount == -1 || it.likeCount > MIN_LIKE_COUNT }.mapNotNull { it.channelId }
 
     /**
      * The bell of the channel on the account: All adds it, Personalized and None take it away.
@@ -124,9 +122,7 @@ internal object NotificationStorage : MediaServicePrefs.ProfileChangeListener {
      * The one that is running, if any
      */
     @Synchronized
-    private fun startSync(): Future<*> {
-        return mSync?.takeIf { !it.isDone } ?: mSyncExecutor.submit(::syncAll).also { mSync = it }
-    }
+    private fun startSync(): Future<*> = mSync?.takeIf { !it.isDone } ?: mSyncExecutor.submit(::syncAll).also { mSync = it }
 
     private fun syncAll() {
         val profileVersion = mProfileVersion
@@ -164,17 +160,15 @@ internal object NotificationStorage : MediaServicePrefs.ProfileChangeListener {
     /**
      * Null when the page can't be read, so that pages without a bell don't make each visit read them all again
      */
-    private fun readState(channelId: String): Int? {
-        return try {
-            BrowseServiceWrapper.getNotificationStateIndex(channelId) ?: STATE_UNKNOWN
-        } catch (e: Exception) {
-            // No network, or a page that can't be read: the other channels are still synced
-            e.printStackTrace()
-            null
-        }
+    private fun readState(channelId: String): Int? = try {
+        BrowseServiceWrapper.getNotificationStateIndex(channelId) ?: STATE_UNKNOWN
+    } catch (e: Exception) {
+        // No network, or a page that can't be read: the other channels are still synced
+        e.printStackTrace()
+        null
     }
 
-        fun setLike(up: Boolean) {
+    fun setLike(up: Boolean) {
         val channelId = ChannelGroupServiceImpl.cachedChannel?.channelId ?: return
         val notifications = ChannelGroupServiceImpl.getNotificationChannelGroup()
         val channel: ItemGroup.Item? = notifications.findItem(channelId)

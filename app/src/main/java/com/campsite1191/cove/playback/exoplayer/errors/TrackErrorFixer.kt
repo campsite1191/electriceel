@@ -194,10 +194,12 @@ class TrackErrorFixer(private val trackSelectorManager: TrackSelectorManager?) :
             // about once a minute, and the swaps went back and forth between its two AAC renditions, 6 times with a ~0.8 s rebuffer each.
             // Audio also stays within the playing track's language.
             if (isOtherCodec(currentFormat, format, isAudio) &&
-                (!isAudio || Helpers.equals(
-                    TrackSelectorUtil.languageBase(format.language),
-                    TrackSelectorUtil.languageBase(currentFormat.language)
-                )) &&
+                (
+                    !isAudio || Helpers.equals(
+                        TrackSelectorUtil.languageBase(format.language),
+                        TrackSelectorUtil.languageBase(currentFormat.language)
+                    )
+                    ) &&
                 !TrackSelectorUtil.isUnwantedVb(currentFormat, format) && !isFailedLately(format, isAudio)
             ) {
                 trackSelectorManager?.selectTrack(track)
@@ -287,7 +289,7 @@ class TrackErrorFixer(private val trackSelectorManager: TrackSelectorManager?) :
          * AVC's profiles apart, so a 1080p AVC's failure picked a 720p one (Q19MW058 #2). Of an audio, another codec string (e.g. AAC's
          * HE profile for its LC one), as before: an audio has no size.
          */
-                fun isOtherCodec(current: Format, other: Format, isAudio: Boolean): Boolean {
+        fun isOtherCodec(current: Format, other: Format, isAudio: Boolean): Boolean {
             val currentCodecs = current.codecs ?: return false
             val otherCodecs = other.codecs ?: return false
 
@@ -307,7 +309,7 @@ class TrackErrorFixer(private val trackSelectorManager: TrackSelectorManager?) :
          * video. The URL names it in its path (a YouTube manifest's segment) or its query (the app's own manifests', see
          * YouTubeMPDBuilder).
          */
-                fun trackOf(data: MediaLoadData?, url: String): String {
+        fun trackOf(data: MediaLoadData?, url: String): String {
             if (data != null) {
                 when (data.trackType) {
                     C.TRACK_TYPE_AUDIO -> return TRACK_AUDIO
@@ -338,7 +340,7 @@ class TrackErrorFixer(private val trackSelectorManager: TrackSelectorManager?) :
          * Of a server's name, its domain only: googlevideo.com (the media), youtube.com (e.g. subtitles), else other. Not the server
          * itself: its name says where the user is. Null when not known.
          */
-                fun describeHost(host: String?): String? {
+        fun describeHost(host: String?): String? {
             if (host == null || host.isEmpty()) {
                 return null
             }

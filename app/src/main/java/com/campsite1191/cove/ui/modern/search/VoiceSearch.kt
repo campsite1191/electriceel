@@ -22,7 +22,7 @@ import net.gotev.speech.SpeechRecognitionNotAvailable
  */
 class VoiceSearch(
     private val context: Context,
-    private val callback: Callback,
+    private val callback: Callback
 ) {
     interface Callback {
         fun onListening(listening: Boolean)
@@ -111,7 +111,7 @@ class VoiceSearch(
         })
 
         speechRecognizer.startListening(
-            createIntent().apply { putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true) },
+            createIntent().apply { putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true) }
         )
     }
 
@@ -159,10 +159,8 @@ class VoiceSearch(
     companion object {
         private const val TAG = "VoiceSearch"
 
-        private fun createIntent(): Intent {
-            return Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            }
+        private fun createIntent(): Intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
         }
 
         private fun first(results: Bundle?): String? {

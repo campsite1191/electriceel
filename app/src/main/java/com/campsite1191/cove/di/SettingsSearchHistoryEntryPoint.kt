@@ -18,11 +18,10 @@ interface SettingsSearchHistoryEntryPoint {
     fun settingsSearchHistory(): SettingsSearchHistory
 
     companion object {
-                fun from(context: Context?): SettingsSearchHistory =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext,
-                SettingsSearchHistoryEntryPoint::class.java
-            )
-                .settingsSearchHistory()
+        fun from(context: Context?): SettingsSearchHistory = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            SettingsSearchHistoryEntryPoint::class.java
+        )
+            .settingsSearchHistory()
     }
 }

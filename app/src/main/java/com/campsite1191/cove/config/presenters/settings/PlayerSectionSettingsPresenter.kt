@@ -21,8 +21,9 @@ class PlayerSectionSettingsPresenter @Inject constructor(
     private val mPlayerSettingsPresenter: PlayerSettingsPresenter,
     private val mSubtitleSettingsPresenter: SubtitleSettingsPresenter,
     private val mAutoFrameRateSettingsPresenter: AutoFrameRateSettingsPresenter,
-    private val mPlayerGeneralSettingsPresenter: PlayerGeneralSettingsPresenter,
-) : BasePresenter<Void>(context), SettingsCardsPresenter.Cards {
+    private val mPlayerGeneralSettingsPresenter: PlayerGeneralSettingsPresenter
+) : BasePresenter<Void>(context),
+    SettingsCardsPresenter.Cards {
 
     fun show() {
         mSettingsCardsPresenter.show(this)

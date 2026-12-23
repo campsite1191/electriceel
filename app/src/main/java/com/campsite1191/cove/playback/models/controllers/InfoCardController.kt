@@ -24,16 +24,16 @@ import kotlinx.coroutines.Job
  * clients sends them.<br/>
  * None in Child mode: like the suggestions, the cards lead to other videos and channels. None on live streams and shorts.
  */
-class InfoCardController : BasePlayerController(), OnDataChange {
+class InfoCardController :
+    BasePlayerController(),
+    OnDataChange {
     private var mData: InfoCardData? = null
     private var mVideoId: String? = null
 
     // Of mVideoId, null while not known
-    @Nullable
     private var mItems: List<InfoCardItem>? = null
     private var mIsFetchStarted = false
 
-    @Nullable
     private var mShown: InfoCardItem? = null
 
     // Of mVideoId
@@ -96,7 +96,7 @@ class InfoCardController : BasePlayerController(), OnDataChange {
         val data = mData ?: return false
 
         return !video.isLive && !video.isShorts && !video.belongsToShortsGroup() && data.isShowEnabled &&
-                !getGeneralData().isChildModeEnabled && !isEmbedPlayer()
+            !getGeneralData().isChildModeEnabled && !isEmbedPlayer()
     }
 
     private fun reset(videoId: String?) {
@@ -196,7 +196,7 @@ class InfoCardController : BasePlayerController(), OnDataChange {
             )
     }
 
-    private fun show(@Nullable item: InfoCardItem?) {
+    private fun show(item: InfoCardItem?) {
         if (item === mShown) {
             return
         }
@@ -218,7 +218,6 @@ class InfoCardController : BasePlayerController(), OnDataChange {
         // The cards shown since the position came where YouTube shows their teaser
         private val mShownItems = HashSet<InfoCardItem>()
 
-        @Nullable
         private var mItem: InfoCardItem? = null
 
         // How long mItem's teaser could be seen so far, and when that was last counted
@@ -229,7 +228,6 @@ class InfoCardController : BasePlayerController(), OnDataChange {
          * @param nowMs real time, e.g. SystemClock#elapsedRealtime
          * @param isSeen whether the teaser on the screen can be seen: its time only counts then, not while e.g. the controls hide it
          */
-        @Nullable
         fun update(items: List<InfoCardItem>, positionMs: Long, nowMs: Long, isSeen: Boolean): InfoCardItem? {
             var latest: InfoCardItem? = null
             var hasNew = false
@@ -287,8 +285,7 @@ class InfoCardController : BasePlayerController(), OnDataChange {
         /**
          * Started and not over
          */
-        private fun isActive(item: InfoCardItem, positionMs: Long): Boolean =
-            positionMs >= item.startMs && (item.endMs < 0 || positionMs < item.endMs)
+        private fun isActive(item: InfoCardItem, positionMs: Long): Boolean = positionMs >= item.startMs && (item.endMs < 0 || positionMs < item.endMs)
     }
 
     companion object {
@@ -303,7 +300,7 @@ class InfoCardController : BasePlayerController(), OnDataChange {
         /**
          * The cards that can be shown and opened: a known kind, with where they go and a teaser at a time
          */
-                fun filterCards(@Nullable items: List<InfoCardItem>?): List<InfoCardItem> {
+        fun filterCards(items: List<InfoCardItem>?): List<InfoCardItem> {
             val result = ArrayList<InfoCardItem>()
 
             if (items == null) {
@@ -330,8 +327,7 @@ class InfoCardController : BasePlayerController(), OnDataChange {
         /**
          * The card as a suggestion would be: a video (in its playlist), a playlist page or a channel
          */
-        @Nullable
-                fun toVideo(item: InfoCardItem): Video? {
+        fun toVideo(item: InfoCardItem): Video? {
             val video = Video()
             video.title = item.title
             video.cardImageUrl = item.imageUrl
@@ -341,7 +337,9 @@ class InfoCardController : BasePlayerController(), OnDataChange {
                     video.videoId = item.videoId
                     video.playlistId = item.playlistId
                 }
+
                 InfoCardItem.TYPE_CHANNEL -> video.channelId = item.channelId
+
                 else -> return null
             }
 

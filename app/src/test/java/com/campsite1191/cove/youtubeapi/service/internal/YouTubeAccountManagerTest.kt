@@ -16,8 +16,9 @@ class YouTubeAccountManagerTest {
     @Test
     fun sameNameRestoredGetProfilesOfTheirOwn() {
         val accounts = listOf(
-            stored("Nathan Grennan", "first@example.com"), stored("Other", "other@example.com"),
-            stored("Nathan Grennan", "second@example.com"),
+            stored("Nathan Grennan", "first@example.com"),
+            stored("Other", "other@example.com"),
+            stored("Nathan Grennan", "second@example.com")
         )
 
         assertTrue(YouTubeAccountManager.assignProfileNames(accounts, true))
@@ -59,7 +60,7 @@ class YouTubeAccountManagerTest {
 
         val restored = listOf(
             YouTubeAccount.from(accounts[1].toString())!!,
-            YouTubeAccount.from(accounts[0].toString())!!,
+            YouTubeAccount.from(accounts[0].toString())!!
         )
 
         assertFalse(YouTubeAccountManager.assignProfileNames(restored, true))
@@ -123,7 +124,7 @@ class YouTubeAccountManagerTest {
     fun keptProfileReadAgain() {
         val stored = listOf(
             profile("Nathan Grennan", "first@example.com", null, "token"),
-            profile("Brand channel", "first@example.com", "page-2", "token"),
+            profile("Brand channel", "first@example.com", "page-2", "token")
         )
         val readAgain = profile("Brand channel", "first@example.com", "page-2", null)
 
@@ -151,14 +152,10 @@ class YouTubeAccountManagerTest {
         return account
     }
 
-    private fun listOf(vararg accounts: Account): MutableList<Account> {
-        return ArrayList(accounts.asList())
-    }
+    private fun listOf(vararg accounts: Account): MutableList<Account> = ArrayList(accounts.asList())
 
     /**
      * As kept before each account had a profile of its own
      */
-    private fun stored(name: String?, email: String): YouTubeAccount {
-        return YouTubeAccount.from(Helpers.mergeData(0, name, null, false, "refresh-token-$email", email, true, null, name))!!
-    }
+    private fun stored(name: String?, email: String): YouTubeAccount = YouTubeAccount.from(Helpers.mergeData(0, name, null, false, "refresh-token-$email", email, true, null, name))!!
 }

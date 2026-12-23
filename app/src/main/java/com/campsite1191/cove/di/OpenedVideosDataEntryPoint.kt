@@ -18,10 +18,10 @@ interface OpenedVideosDataEntryPoint {
     fun openedVideosData(): OpenedVideosData
 
     companion object {
-                fun from(context: Context?): OpenedVideosData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, OpenedVideosDataEntryPoint::class.java
-            )
-                .openedVideosData()
+        fun from(context: Context?): OpenedVideosData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            OpenedVideosDataEntryPoint::class.java
+        )
+            .openedVideosData()
     }
 }

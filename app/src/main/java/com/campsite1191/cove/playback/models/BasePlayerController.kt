@@ -59,10 +59,11 @@ abstract class BasePlayerController : PlayerEventListener {
         }
         player.showControls(false)
         player.setVideoGravity(
-            if (settingsPresenter.isComments() && getPlayerTweaksData().isCommentsPlacedLeft)
+            if (settingsPresenter.isComments() && getPlayerTweaksData().isCommentsPlacedLeft) {
                 Gravity.END or Gravity.CENTER_VERTICAL
-            else
+            } else {
                 Gravity.START or Gravity.CENTER_VERTICAL
+            }
         )
     }
     private val mFitVideoFinish = Runnable {
@@ -79,13 +80,10 @@ abstract class BasePlayerController : PlayerEventListener {
 
     protected open fun getMainController(): PlayerEventListener? = mMainController
 
-    protected open fun <T : PlayerEventListener> getController(clazz: Class<T>): T? =
-        mMainController?.getController(clazz)
+    protected open fun <T : PlayerEventListener> getController(clazz: Class<T>): T? = mMainController?.getController(clazz)
 
-    @Nullable
     open fun getPlayer(): PlaybackView? = mMainController?.getPlayer()
 
-    @Nullable
     open fun getVideo(): Video? = mMainController?.getVideo()
 
     protected open fun setAltContext(context: Context?) {

@@ -18,10 +18,10 @@ interface ShowsDataEntryPoint {
     fun showsData(): ShowsData
 
     companion object {
-                fun from(context: Context?): ShowsData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, ShowsDataEntryPoint::class.java
-            )
-                .showsData()
+        fun from(context: Context?): ShowsData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            ShowsDataEntryPoint::class.java
+        )
+            .showsData()
     }
 }

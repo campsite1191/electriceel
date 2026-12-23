@@ -3,6 +3,7 @@ package com.campsite1191.cove.config.prefs
 import android.content.Context
 import android.os.Build
 import android.text.TextUtils
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.common.DataChangeBase
@@ -18,8 +19,9 @@ import javax.inject.Singleton
 @Singleton
 class MainUIData @Inject constructor(
     @ApplicationContext context: Context,
-    private val prefs: AppPrefs,
-) : DataChangeBase(), ProfileChangeListener {
+    private val prefs: AppPrefs
+) : DataChangeBase(),
+    ProfileChangeListener {
     private val context: Context = context
     private var mIsCardMultilineTitleEnabled = false
     private var mIsCardMultilineSubtitleEnabled = false
@@ -579,9 +581,9 @@ class MainUIData @Inject constructor(
 
             order.retainAll(items)
 
-            val isSubscriptionGroupMoved = !isSubscriptionGroupPlaced && order.isNotEmpty()
-                && order[order.size - 1] == MENU_ITEM_SUBSCRIPTION_GROUP
-                && (menuItemsByMenu[menu] and MENU_ITEM_SUBSCRIPTION_GROUP) == 0L
+            val isSubscriptionGroupMoved = !isSubscriptionGroupPlaced && order.isNotEmpty() &&
+                order[order.size - 1] == MENU_ITEM_SUBSCRIPTION_GROUP &&
+                (menuItemsByMenu[menu] and MENU_ITEM_SUBSCRIPTION_GROUP) == 0L
 
             // The ones new to the menu
             var idx = -1
@@ -658,7 +660,8 @@ class MainUIData @Inject constructor(
         }
 
         prefs.setProfileData(
-            MAIN_UI_DATA, Helpers.mergeData(
+            MAIN_UI_DATA,
+            Helpers.mergeData(
                 null,
                 mVideoGridScale, uiScale, colorSchemeId, mIsCardMultilineTitleEnabled,
                 channelCategorySorting, playlistsStyle, cardTitleLinesNum, mIsCardTextAutoScrollEnabled,
@@ -688,11 +691,11 @@ class MainUIData @Inject constructor(
         settingsTheme: String?,
         context: Context
     ) {
-                val playerThemeResId: Int = Helpers.getResourceId(playerTheme, "style", context)
+        val playerThemeResId: Int = Helpers.getResourceId(playerTheme, "style", context)
 
-                val browseThemeResId: Int = Helpers.getResourceId(browseTheme, "style", context)
+        val browseThemeResId: Int = Helpers.getResourceId(browseTheme, "style", context)
 
-                val settingsThemeResId: Int = Helpers.getResourceId(settingsTheme, "style", context)
+        val settingsThemeResId: Int = Helpers.getResourceId(settingsTheme, "style", context)
     }
 
     private fun updateDefaultValues() {
@@ -836,34 +839,46 @@ class MainUIData @Inject constructor(
          */
         private const val TOP_BUTTON_LANGUAGE_REMOVED = 1 shl 1
         const val UI_TWEAK_ROUNDED_CORNERS = 1L
-        const val MENU_ITEM_DEFAULT = (MENU_ITEM_PIN_TO_SIDEBAR or MENU_ITEM_NOT_INTERESTED or MENU_ITEM_NOT_RECOMMEND_CHANNEL
-            or MENU_ITEM_REMOVE_FROM_HISTORY or MENU_ITEM_BLOCK_CHANNEL or MENU_ITEM_MOVE_SECTION_UP or MENU_ITEM_MOVE_SECTION_DOWN
-            or MENU_ITEM_RENAME_SECTION or MENU_ITEM_SAVE_REMOVE_PLAYLIST or MENU_ITEM_ADD_TO_PLAYLIST or MENU_ITEM_CREATE_PLAYLIST
-            or MENU_ITEM_RENAME_PLAYLIST or MENU_ITEM_ADD_TO_NEW_PLAYLIST or MENU_ITEM_PLAYLIST_ORDER
-            or MENU_ITEM_OPEN_CHANNEL or MENU_ITEM_HIDE or MENU_ITEM_PLAY_NEXT or MENU_ITEM_OPEN_PLAYLIST
-            or MENU_ITEM_SUBSCRIBE or MENU_ITEM_CLEAR_HISTORY or MENU_ITEM_HIDE_KEYWORDS or MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE
-            or MENU_ITEM_CREATE_LOCAL_PLAYLIST or MENU_ITEM_REPORT_AI_CHANNEL or MENU_ITEM_ADD_TO_HOME_ROWS
-            or MENU_ITEM_MARK_AS_WATCHED or MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING or MENU_ITEM_SUBSCRIPTION_GROUP
-            or MENU_ITEM_REFRESH_SECTION or MENU_ITEM_MERGE_PLAYLIST or MENU_ITEM_SEARCH_PLAYLIST or MENU_ITEM_SEARCH_HISTORY
-            or MENU_ITEM_SEARCH_SUBSCRIPTIONS or MENU_ITEM_SEARCH_MY_VIDEOS)
+        const val MENU_ITEM_DEFAULT = (
+            MENU_ITEM_PIN_TO_SIDEBAR or MENU_ITEM_NOT_INTERESTED or MENU_ITEM_NOT_RECOMMEND_CHANNEL
+                or MENU_ITEM_REMOVE_FROM_HISTORY or MENU_ITEM_BLOCK_CHANNEL or MENU_ITEM_MOVE_SECTION_UP or MENU_ITEM_MOVE_SECTION_DOWN
+                or MENU_ITEM_RENAME_SECTION or MENU_ITEM_SAVE_REMOVE_PLAYLIST or MENU_ITEM_ADD_TO_PLAYLIST or MENU_ITEM_CREATE_PLAYLIST
+                or MENU_ITEM_RENAME_PLAYLIST or MENU_ITEM_ADD_TO_NEW_PLAYLIST or MENU_ITEM_PLAYLIST_ORDER
+                or MENU_ITEM_OPEN_CHANNEL or MENU_ITEM_HIDE or MENU_ITEM_PLAY_NEXT or MENU_ITEM_OPEN_PLAYLIST
+                or MENU_ITEM_SUBSCRIBE or MENU_ITEM_CLEAR_HISTORY or MENU_ITEM_HIDE_KEYWORDS or MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE
+                or MENU_ITEM_CREATE_LOCAL_PLAYLIST or MENU_ITEM_REPORT_AI_CHANNEL or MENU_ITEM_ADD_TO_HOME_ROWS
+                or MENU_ITEM_MARK_AS_WATCHED or MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING or MENU_ITEM_SUBSCRIPTION_GROUP
+                or MENU_ITEM_REFRESH_SECTION or MENU_ITEM_MERGE_PLAYLIST or MENU_ITEM_SEARCH_PLAYLIST or MENU_ITEM_SEARCH_HISTORY
+                or MENU_ITEM_SEARCH_SUBSCRIPTIONS or MENU_ITEM_SEARCH_MY_VIDEOS
+            )
 
         /**
          * The items on in each menu of a fresh install, the rest off until turned on in the settings (see getFreshMenuItems). Of the
          * app's own they are the ones used most: Like, Share and Mark as watched are off.
          */
-        private const val MENU_VIDEOS_DEFAULT = (MENU_ITEM_REFRESH_SECTION or MENU_ITEM_ADD_TO_WATCH_LATER or MENU_ITEM_BLOCK_CHANNEL
-            or MENU_ITEM_PLAY_FROM_START or MENU_ITEM_NOT_RECOMMEND_CHANNEL or MENU_ITEM_OPEN_PLAYLIST or MENU_ITEM_PLAY_VIDEO_INCOGNITO
-            or MENU_ITEM_HIDE or MENU_ITEM_OPEN_CHANNEL or MENU_ITEM_NOT_INTERESTED)
-        private const val MENU_SUBSCRIPTIONS_DEFAULT = (MENU_ITEM_REFRESH_SECTION or MENU_ITEM_SEARCH_PLAYLIST
-            or MENU_ITEM_OPEN_PLAYLIST or MENU_ITEM_OPEN_CHANNEL or MENU_ITEM_SUBSCRIBE or MENU_ITEM_PIN_TO_SIDEBAR)
-        private const val MENU_HISTORY_DEFAULT = (MENU_ITEM_REFRESH_SECTION or MENU_ITEM_SEARCH_PLAYLIST or MENU_ITEM_SEARCH_HISTORY
-            or MENU_ITEM_OPEN_PLAYLIST or MENU_ITEM_HIDE or MENU_ITEM_OPEN_CHANNEL
-            or MENU_ITEM_CLEAR_HISTORY or MENU_ITEM_SUBSCRIBE or MENU_ITEM_REMOVE_FROM_HISTORY)
-        private const val MENU_PLAYLISTS_DEFAULT = (MENU_ITEM_REFRESH_SECTION or MENU_ITEM_SEARCH_PLAYLIST or MENU_ITEM_PLAY_FROM_START
-            or MENU_ITEM_OPEN_PLAYLIST or MENU_ITEM_PLAY_VIDEO_INCOGNITO or MENU_ITEM_OPEN_CHANNEL or MENU_ITEM_PLAYLIST_ORDER
-            or MENU_ITEM_SUBSCRIBE or MENU_ITEM_PLAY_VIDEO)
-        private const val MENU_SIDEBAR_DEFAULT = (MENU_ITEM_ADD_TO_HOME_ROWS
-            or MENU_ITEM_MOVE_SECTION_DOWN or MENU_ITEM_MOVE_SECTION_UP or MENU_ITEM_PIN_TO_SIDEBAR)
+        private const val MENU_VIDEOS_DEFAULT = (
+            MENU_ITEM_REFRESH_SECTION or MENU_ITEM_ADD_TO_WATCH_LATER or MENU_ITEM_BLOCK_CHANNEL
+                or MENU_ITEM_PLAY_FROM_START or MENU_ITEM_NOT_RECOMMEND_CHANNEL or MENU_ITEM_OPEN_PLAYLIST or MENU_ITEM_PLAY_VIDEO_INCOGNITO
+                or MENU_ITEM_HIDE or MENU_ITEM_OPEN_CHANNEL or MENU_ITEM_NOT_INTERESTED
+            )
+        private const val MENU_SUBSCRIPTIONS_DEFAULT = (
+            MENU_ITEM_REFRESH_SECTION or MENU_ITEM_SEARCH_PLAYLIST
+                or MENU_ITEM_OPEN_PLAYLIST or MENU_ITEM_OPEN_CHANNEL or MENU_ITEM_SUBSCRIBE or MENU_ITEM_PIN_TO_SIDEBAR
+            )
+        private const val MENU_HISTORY_DEFAULT = (
+            MENU_ITEM_REFRESH_SECTION or MENU_ITEM_SEARCH_PLAYLIST or MENU_ITEM_SEARCH_HISTORY
+                or MENU_ITEM_OPEN_PLAYLIST or MENU_ITEM_HIDE or MENU_ITEM_OPEN_CHANNEL
+                or MENU_ITEM_CLEAR_HISTORY or MENU_ITEM_SUBSCRIBE or MENU_ITEM_REMOVE_FROM_HISTORY
+            )
+        private const val MENU_PLAYLISTS_DEFAULT = (
+            MENU_ITEM_REFRESH_SECTION or MENU_ITEM_SEARCH_PLAYLIST or MENU_ITEM_PLAY_FROM_START
+                or MENU_ITEM_OPEN_PLAYLIST or MENU_ITEM_PLAY_VIDEO_INCOGNITO or MENU_ITEM_OPEN_CHANNEL or MENU_ITEM_PLAYLIST_ORDER
+                or MENU_ITEM_SUBSCRIBE or MENU_ITEM_PLAY_VIDEO
+            )
+        private const val MENU_SIDEBAR_DEFAULT = (
+            MENU_ITEM_ADD_TO_HOME_ROWS
+                or MENU_ITEM_MOVE_SECTION_DOWN or MENU_ITEM_MOVE_SECTION_UP or MENU_ITEM_PIN_TO_SIDEBAR
+            )
 
         // Refresh section is the second item of each card menu (see CARD_MENU_ITEMS): Return to background video isn't one of theirs
         private val MENU_ITEM_DEFAULT_ORDER = arrayOf(
@@ -888,15 +903,17 @@ class MainUIData @Inject constructor(
         const val MENU_COUNT = 5
 
         // The items of the menu of any card. Not Return to background video: it's always there.
-        private const val CARD_MENU_ITEMS = (MENU_ITEM_PLAY_VIDEO or MENU_ITEM_REFRESH_SECTION or MENU_ITEM_PLAY_VIDEO_INCOGNITO or MENU_ITEM_PLAY_FROM_START
-            or MENU_ITEM_PLAY_AS_REGULAR_VIDEO or MENU_ITEM_RECENT_PLAYLIST or MENU_ITEM_ADD_TO_WATCH_LATER or MENU_ITEM_LIKE or MENU_ITEM_ADD_TO_PLAYLIST
-            or MENU_ITEM_ADD_TO_NEW_PLAYLIST or MENU_ITEM_BLOCK_CHANNEL or MENU_ITEM_REPORT_AI_CHANNEL or MENU_ITEM_HIDE_KEYWORDS
-            or MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING or MENU_ITEM_HIDE or MENU_ITEM_MARK_AS_WATCHED or MENU_ITEM_PLAY_NEXT or MENU_ITEM_ADD_TO_QUEUE
-            or MENU_ITEM_SHOW_QUEUE or MENU_ITEM_OPEN_CHANNEL or MENU_ITEM_OPEN_PLAYLIST or MENU_ITEM_SEARCH_PLAYLIST or MENU_ITEM_SUBSCRIBE
-            or MENU_ITEM_SUBSCRIPTION_GROUP
-            or MENU_ITEM_PIN_TO_SIDEBAR or MENU_ITEM_ADD_TO_HOME_ROWS or MENU_ITEM_SAVE_REMOVE_PLAYLIST or MENU_ITEM_OPEN_DESCRIPTION
-            or MENU_ITEM_OPEN_COMMENTS
-            or MENU_ITEM_SELECT_ACCOUNT or MENU_ITEM_TOGGLE_HISTORY)
+        private const val CARD_MENU_ITEMS = (
+            MENU_ITEM_PLAY_VIDEO or MENU_ITEM_REFRESH_SECTION or MENU_ITEM_PLAY_VIDEO_INCOGNITO or MENU_ITEM_PLAY_FROM_START
+                or MENU_ITEM_PLAY_AS_REGULAR_VIDEO or MENU_ITEM_RECENT_PLAYLIST or MENU_ITEM_ADD_TO_WATCH_LATER or MENU_ITEM_LIKE or MENU_ITEM_ADD_TO_PLAYLIST
+                or MENU_ITEM_ADD_TO_NEW_PLAYLIST or MENU_ITEM_BLOCK_CHANNEL or MENU_ITEM_REPORT_AI_CHANNEL or MENU_ITEM_HIDE_KEYWORDS
+                or MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING or MENU_ITEM_HIDE or MENU_ITEM_MARK_AS_WATCHED or MENU_ITEM_PLAY_NEXT or MENU_ITEM_ADD_TO_QUEUE
+                or MENU_ITEM_SHOW_QUEUE or MENU_ITEM_OPEN_CHANNEL or MENU_ITEM_OPEN_PLAYLIST or MENU_ITEM_SEARCH_PLAYLIST or MENU_ITEM_SUBSCRIBE
+                or MENU_ITEM_SUBSCRIPTION_GROUP
+                or MENU_ITEM_PIN_TO_SIDEBAR or MENU_ITEM_ADD_TO_HOME_ROWS or MENU_ITEM_SAVE_REMOVE_PLAYLIST or MENU_ITEM_OPEN_DESCRIPTION
+                or MENU_ITEM_OPEN_COMMENTS
+                or MENU_ITEM_SELECT_ACCOUNT or MENU_ITEM_TOGGLE_HISTORY
+            )
 
         // In the order the menu of a section had before it followed one
         private val SIDEBAR_MENU_DEFAULT_ORDER = arrayOf(
@@ -928,12 +945,16 @@ class MainUIData @Inject constructor(
 
             when (menu) {
                 MENU_SUBSCRIPTIONS -> menuItems = menuItems or MENU_ITEM_NOT_INTERESTED or MENU_ITEM_SEARCH_SUBSCRIPTIONS
-                MENU_HISTORY -> menuItems =
-                    menuItems or MENU_ITEM_REMOVE_FROM_HISTORY or MENU_ITEM_CLEAR_HISTORY or MENU_ITEM_SEARCH_HISTORY
+
+                MENU_HISTORY ->
+                    menuItems =
+                        menuItems or MENU_ITEM_REMOVE_FROM_HISTORY or MENU_ITEM_CLEAR_HISTORY or MENU_ITEM_SEARCH_HISTORY
 
                 MENU_PLAYLISTS -> {
-                    menuItems = (menuItems or MENU_ITEM_CREATE_PLAYLIST or MENU_ITEM_CREATE_LOCAL_PLAYLIST or MENU_ITEM_RENAME_PLAYLIST
-                        or MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE or MENU_ITEM_MERGE_PLAYLIST or MENU_ITEM_PLAYLIST_ORDER)
+                    menuItems = (
+                        menuItems or MENU_ITEM_CREATE_PLAYLIST or MENU_ITEM_CREATE_LOCAL_PLAYLIST or MENU_ITEM_RENAME_PLAYLIST
+                            or MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE or MENU_ITEM_MERGE_PLAYLIST or MENU_ITEM_PLAYLIST_ORDER
+                        )
                     // The playlists keep the hidden videos: nothing is hidden there (see HiddenVideosData.isSupportedSection)
                     menuItems = menuItems and MENU_ITEM_HIDE.inv()
                 }
@@ -957,8 +978,7 @@ class MainUIData @Inject constructor(
         /**
          * The ones new to a menu of settings saved before it had them: the app's old defaults, the same for every menu
          */
-        private fun getDefaultMenuItems(menu: Int): Long =
-            if (menu == MENU_SUBSCRIPTIONS) MENU_ITEM_DEFAULT and MENU_ITEM_NOT_INTERESTED.inv() else MENU_ITEM_DEFAULT
+        private fun getDefaultMenuItems(menu: Int): Long = if (menu == MENU_SUBSCRIPTIONS) MENU_ITEM_DEFAULT and MENU_ITEM_NOT_INTERESTED.inv() else MENU_ITEM_DEFAULT
 
         /**
          * The ones each menu has on in a fresh install, or when the defaults are put back (see setDefaultMenuItemsEnabled)
@@ -972,7 +992,6 @@ class MainUIData @Inject constructor(
             else -> 0
         }
 
-        private fun getProviderMenuType(menu: Int): Int =
-            if (menu == MENU_SIDEBAR) ContextMenuProvider.MENU_TYPE_SECTION else ContextMenuProvider.MENU_TYPE_VIDEO
+        private fun getProviderMenuType(menu: Int): Int = if (menu == MENU_SIDEBAR) ContextMenuProvider.MENU_TYPE_SECTION else ContextMenuProvider.MENU_TYPE_VIDEO
     }
 }

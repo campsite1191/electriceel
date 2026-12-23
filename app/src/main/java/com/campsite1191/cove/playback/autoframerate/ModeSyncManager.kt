@@ -142,8 +142,7 @@ class ModeSyncManager private constructor() {
     companion object {
         private var instance: ModeSyncManager? = null
 
-                fun instance(): ModeSyncManager =
-            instance ?: ModeSyncManager().also { instance = it }
+        fun instance(): ModeSyncManager = instance ?: ModeSyncManager().also { instance = it }
 
         /**
          * The refresh rate is the lowest kept or above (see PlayerData#getAfrKeepModeMinRate): the NTSC rate of a minimum counts as it
@@ -151,8 +150,7 @@ class ModeSyncManager private constructor() {
          *
          * @param minRateHz 0 for any
          */
-                fun isKeptRate(refreshRate: Float, minRateHz: Int): Boolean =
-            minRateHz <= 0 || refreshRate >= minRateHz * 1000f / 1001f - UhdHelper.RATE_TOLERANCE
+        fun isKeptRate(refreshRate: Float, minRateHz: Int): Boolean = minRateHz <= 0 || refreshRate >= minRateHz * 1000f / 1001f - UhdHelper.RATE_TOLERANCE
 
         /**
          * The refresh rate is kept (see isKeptRate), and isn't one the user skips (see PlayerData#getAfrSkipRefreshRates): a mode at it
@@ -160,7 +158,6 @@ class ModeSyncManager private constructor() {
          *
          * @param skippedRatesMilli in thousandths of Hz
          */
-                fun isKeptRate(refreshRate: Float, minRateHz: Int, skippedRatesMilli: List<Int>?): Boolean =
-            isKeptRate(refreshRate, minRateHz) && !UhdHelper.isListedRate(refreshRate, skippedRatesMilli)
+        fun isKeptRate(refreshRate: Float, minRateHz: Int, skippedRatesMilli: List<Int>?): Boolean = isKeptRate(refreshRate, minRateHz) && !UhdHelper.isListedRate(refreshRate, skippedRatesMilli)
     }
 }

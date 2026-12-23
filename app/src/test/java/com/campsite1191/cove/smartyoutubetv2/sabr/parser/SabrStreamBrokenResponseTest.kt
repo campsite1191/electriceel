@@ -153,12 +153,10 @@ class SabrStreamBrokenResponseTest {
         throw AssertionError()
     }
 
-    private fun formatMetadata(): ByteArray {
-        return FormatInitializationMetadata(
-            format_id = FormatId(itag = ITAG),
-            mime_type = "audio/mp4; codecs=\"mp4a.40.2\""
-        ).encode()
-    }
+    private fun formatMetadata(): ByteArray = FormatInitializationMetadata(
+        format_id = FormatId(itag = ITAG),
+        mime_type = "audio/mp4; codecs=\"mp4a.40.2\""
+    ).encode()
 
     private fun newStream(): SabrStream {
         val sabrStream = SabrStream(

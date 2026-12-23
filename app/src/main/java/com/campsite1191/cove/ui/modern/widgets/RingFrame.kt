@@ -17,7 +17,7 @@ import com.campsite1191.cove.ui.modern.common.ColorScheme
  */
 class RingFrame(
     context: Context,
-    attrs: AttributeSet?,
+    attrs: AttributeSet?
 ) : FrameLayout(context, attrs) {
     constructor(context: Context) : this(context, null)
 

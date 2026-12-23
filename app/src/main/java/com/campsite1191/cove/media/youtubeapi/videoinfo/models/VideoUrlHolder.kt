@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
 import android.net.Uri
+import androidx.core.net.toUri
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -19,9 +20,11 @@ private const val PARAM_SIGNATURE_SPECIAL_MARK = "lsig"
 private const val PARAM_EVENT_ID = "ei"
 private const val PARAM_N = "n"
 
-class VideoUrlHolder(private var url: String? = null,
-                              private var cipher: String? = null,
-                              private var signatureCipher: String? = null) {
+class VideoUrlHolder(
+    private var url: String? = null,
+    private var cipher: String? = null,
+    private var signatureCipher: String? = null
+) {
     private var extractedSParam: String? = null
     private var realSignature: String? = null
     private var urlQuery: HttpUrl? = null
@@ -52,22 +55,16 @@ class VideoUrlHolder(private var url: String? = null,
     /**
      * Contains segments list and durations (required for stream switch!!!)
      */
-    fun getOtfInitUrl(): String? {
-        return getUrl()?.let { "$it&sq=0" }
-    }
+    fun getOtfInitUrl(): String? = getUrl()?.let { "$it&sq=0" }
 
-    fun getOtfTemplateUrl(): String? {
-        return getUrl()?.let { "$it&sq=\$Number$" }
-    }
+    fun getOtfTemplateUrl(): String? = getUrl()?.let { "$it&sq=\$Number$" }
 
     fun getSParam(): String? {
         parseCipher()
         return extractedSParam
     }
 
-    fun getSignature(): String? {
-        return realSignature
-    }
+    fun getSignature(): String? = realSignature
 
     fun setSignature(signature: String?) {
         if (signature != null) {
@@ -77,9 +74,7 @@ class VideoUrlHolder(private var url: String? = null,
         }
     }
 
-    fun getNParam(): String? {
-        return getParam(PARAM_N)
-    }
+    fun getNParam(): String? = getParam(PARAM_N)
 
     fun setNParam(throttleCipher: String?) {
         setParam(PARAM_N, throttleCipher)
@@ -102,7 +97,7 @@ class VideoUrlHolder(private var url: String? = null,
         val xtags = urlQuery.queryParameter("xtags") ?: return null
 
         // Example: acont=dubbed:lang=ar
-        val xtagsQuery = Uri.parse("?${xtags.replace(":", "&")}")
+        val xtagsQuery = "?${xtags.replace(":", "&")}".toUri()
         val lang = xtagsQuery.getQueryParameter("lang")
         val acont = xtagsQuery.getQueryParameter("acont")
         // original, descriptive, dubbed, dubbed-auto, secondary
@@ -132,7 +127,7 @@ class VideoUrlHolder(private var url: String? = null,
             val cipherUri: String? = cipher ?: signatureCipher
 
             if (cipherUri != null) {
-                val queryString = if (cipherUri.contains('?')) Uri.parse(cipherUri) else Uri.parse("?$cipherUri")
+                val queryString = if (cipherUri.contains('?')) cipherUri.toUri() else "?$cipherUri".toUri()
                 url = queryString.getQueryParameter(PARAM_URL)
                 extractedSParam = queryString.getQueryParameter(PARAM_S)
             }

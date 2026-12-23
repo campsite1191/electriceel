@@ -55,7 +55,7 @@ object ActionStyle {
         playbackModeIcons[PlayerConstants.PLAYBACK_MODE_REVERSE_LIST] = R.drawable.ic_replay
     }
 
-        fun groupOf(actionId: Int, isTransport: Boolean): Int {
+    fun groupOf(actionId: Int, isTransport: Boolean): Int {
         if (isTransport) {
             return GROUP_TRANSPORT
         }
@@ -63,19 +63,17 @@ object ActionStyle {
         return groups[actionId] ?: GROUP_OTHER
     }
 
-        fun shapeOf(actionId: Int): Int {
-        return if (actionId == CommonR.id.action_channel) SHAPE_AVATAR else SHAPE_ICON
-    }
+    fun shapeOf(actionId: Int): Int = if (actionId == CommonR.id.action_channel) SHAPE_AVATAR else SHAPE_ICON
 
     /**
      * @return icon for the action state or 0 to keep the action's own icon
      */
-        fun iconOf(actionId: Int, active: Boolean): Int {
+    fun iconOf(actionId: Int, active: Boolean): Int {
         val icons = icons[actionId] ?: return 0
         return if (active) icons[1] else icons[0]
     }
 
-        fun playbackModeIconOf(mode: Int): Int = playbackModeIcons[mode] ?: R.drawable.ic_repeat
+    fun playbackModeIconOf(mode: Int): Int = playbackModeIcons[mode] ?: R.drawable.ic_repeat
 
     private fun group(group: Int, row: PlayerButtons.Row) {
         for (button in row.buttons) {

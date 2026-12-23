@@ -18,10 +18,10 @@ interface ChannelGroupServiceWrapperEntryPoint {
     fun channelGroupService(): ChannelGroupServiceWrapper
 
     companion object {
-                fun from(context: Context?): ChannelGroupServiceWrapper =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, ChannelGroupServiceWrapperEntryPoint::class.java
-            )
-                .channelGroupService()
+        fun from(context: Context?): ChannelGroupServiceWrapper = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            ChannelGroupServiceWrapperEntryPoint::class.java
+        )
+            .channelGroupService()
     }
 }

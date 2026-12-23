@@ -23,13 +23,19 @@ class SabrManifestSessionTest {
     @Test
     fun eachSessionSaysHowItCame() {
         val manifest = SabrManifestBuilder().build(formatInfo())
-        manifest.setSessionRefresher(SabrManifest.SessionRefresher { _, callback ->
-            callback.onSession(
-                SabrSession(
-                    "https://media.example/videoplayback?n=2", "Cg==", null, manifest.clientInfo, emptySet()
+        manifest.setSessionRefresher(
+            SabrManifest.SessionRefresher { _, callback ->
+                callback.onSession(
+                    SabrSession(
+                        "https://media.example/videoplayback?n=2",
+                        "Cg==",
+                        null,
+                        manifest.clientInfo,
+                        emptySet()
+                    )
                 )
-            )
-        })
+            }
+        )
 
         assertEquals(SabrManifest.SESSION_FIRST, manifest.getSessionOrigin())
 
@@ -51,13 +57,19 @@ class SabrManifestSessionTest {
     @Test
     fun aRenewalForCrawlingRequestsSwapsInANewSession() {
         val manifest = SabrManifestBuilder().build(formatInfo())
-        manifest.setSessionRefresher(SabrManifest.SessionRefresher { _, callback ->
-            callback.onSession(
-                SabrSession(
-                    "https://media.example/videoplayback?n=2", "Cg==", null, manifest.clientInfo, emptySet()
+        manifest.setSessionRefresher(
+            SabrManifest.SessionRefresher { _, callback ->
+                callback.onSession(
+                    SabrSession(
+                        "https://media.example/videoplayback?n=2",
+                        "Cg==",
+                        null,
+                        manifest.clientInfo,
+                        emptySet()
+                    )
                 )
-            )
-        })
+            }
+        )
 
         assertTrue(manifest.requestSessionRenewal(0))
         assertEquals(1, manifest.getSessionId())
@@ -81,13 +93,19 @@ class SabrManifestSessionTest {
     @Test
     fun aServersAskSoonAfterARenewalGetsANewSession() {
         val manifest = SabrManifestBuilder().build(formatInfo())
-        manifest.setSessionRefresher(SabrManifest.SessionRefresher { _, callback ->
-            callback.onSession(
-                SabrSession(
-                    "https://media.example/videoplayback?n=2", "Cg==", null, manifest.clientInfo, emptySet()
+        manifest.setSessionRefresher(
+            SabrManifest.SessionRefresher { _, callback ->
+                callback.onSession(
+                    SabrSession(
+                        "https://media.example/videoplayback?n=2",
+                        "Cg==",
+                        null,
+                        manifest.clientInfo,
+                        emptySet()
+                    )
                 )
-            )
-        })
+            }
+        )
         manifest.requestSessionRenewal(0)
 
         assertTrue(manifest.requestSessionRefresh(1, "reload-token"))
@@ -101,16 +119,23 @@ class SabrManifestSessionTest {
     @Test
     fun aRenewalWithNoSessionKeepsTheOneInUse() {
         val manifest = SabrManifestBuilder().build(formatInfo())
-        manifest.setSessionRefresher(SabrManifest.SessionRefresher { token, callback ->
-            callback.onSession(
-                if (token != null)
-                    SabrSession(
-                        "https://media.example/videoplayback?n=2", "Cg==", null, manifest.clientInfo, emptySet()
-                    )
-                else
-                    null
-            )
-        })
+        manifest.setSessionRefresher(
+            SabrManifest.SessionRefresher { token, callback ->
+                callback.onSession(
+                    if (token != null) {
+                        SabrSession(
+                            "https://media.example/videoplayback?n=2",
+                            "Cg==",
+                            null,
+                            manifest.clientInfo,
+                            emptySet()
+                        )
+                    } else {
+                        null
+                    }
+                )
+            }
+        )
 
         assertTrue(manifest.requestSessionRenewal(0))
         assertEquals(0, manifest.getSessionId())

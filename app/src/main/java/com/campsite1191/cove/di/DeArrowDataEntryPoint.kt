@@ -18,10 +18,10 @@ interface DeArrowDataEntryPoint {
     fun deArrowData(): DeArrowData
 
     companion object {
-                fun from(context: Context?): DeArrowData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, DeArrowDataEntryPoint::class.java
-            )
-                .deArrowData()
+        fun from(context: Context?): DeArrowData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            DeArrowDataEntryPoint::class.java
+        )
+            .deArrowData()
     }
 }

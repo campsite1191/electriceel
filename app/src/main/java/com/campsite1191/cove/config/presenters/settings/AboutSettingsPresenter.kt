@@ -21,7 +21,7 @@ class AboutSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mAppDialogPresenter: AppDialogPresenter,
     private val mATVBridgePresenter: ATVBridgePresenter,
-    private val mAmazonBridgePresenter: AmazonBridgePresenter,
+    private val mAmazonBridgePresenter: AmazonBridgePresenter
 ) : BasePresenter<Void>(context) {
 
     fun show() {

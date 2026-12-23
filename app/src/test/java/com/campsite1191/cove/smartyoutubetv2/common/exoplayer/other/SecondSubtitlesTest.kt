@@ -1,5 +1,6 @@
 package com.campsite1191.cove.playback.exoplayer.other
 
+import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
@@ -167,8 +168,7 @@ class SecondSubtitlesTest {
         return outputs[outputs.size - 1]
     }
 
-    private fun isShown(outputs: List<List<Cue>>): Boolean =
-        outputs.isNotEmpty() && outputs[outputs.size - 1].isNotEmpty()
+    private fun isShown(outputs: List<List<Cue>>): Boolean = outputs.isNotEmpty() && outputs[outputs.size - 1].isNotEmpty()
 
     private fun decode(webvtt: String): Subtitle = SecondSubtitles.decode(Util.getUtf8Bytes(webvtt), MimeTypes.TEXT_VTT)
 

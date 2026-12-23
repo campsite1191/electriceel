@@ -17,7 +17,7 @@ class IconFetcher private constructor() {
     }
 
     companion object {
-                fun fetchDrawables(context: Context, iconUrls: List<String?>?, onFetch: Callback) {
+        fun fetchDrawables(context: Context, iconUrls: List<String?>?, onFetch: Callback) {
             if (iconUrls == null || iconUrls.isEmpty()) {
                 onFetch.onDone(null)
                 return

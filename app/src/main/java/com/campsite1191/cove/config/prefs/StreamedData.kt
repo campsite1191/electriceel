@@ -17,8 +17,7 @@ class StreamedData @Inject constructor(@ApplicationContext context: Context) : S
     /**
      * Not the Live section, where every video is a stream
      */
-    override fun isFilteredSection(sectionId: Int): Boolean =
-        sectionId != MediaGroup.TYPE_LIVE && super.isFilteredSection(sectionId)
+    override fun isFilteredSection(sectionId: Int): Boolean = sectionId != MediaGroup.TYPE_LIVE && super.isFilteredSection(sectionId)
 
     companion object {
         /**
@@ -27,7 +26,6 @@ class StreamedData @Inject constructor(@ApplicationContext context: Context) : S
          *
          * @return the new values or null when the mode was picked
          */
-                fun hideInSubscriptions(data: String?): String? =
-            SectionFilterData.setToHideIn(data, MediaGroup.TYPE_SUBSCRIPTIONS)
+        fun hideInSubscriptions(data: String?): String? = SectionFilterData.setToHideIn(data, MediaGroup.TYPE_SUBSCRIPTIONS)
     }
 }

@@ -27,7 +27,7 @@ open class BaseMediaItem : MediaItem {
         get() = field ?: playlistIdItem
     private var _playlistIndexItem: Int? = null
         get() = field ?: playlistIndexItem
-    private var _paramsItem: String? = null
+    private var paramsItem: String? = null
         get() = field ?: playlistParamsItem
     private var _isShortsItem: Boolean? = null
         get() = field ?: isShortsItem
@@ -145,11 +145,11 @@ open class BaseMediaItem : MediaItem {
     }
 
     override val params: String? get() {
-        return _paramsItem
+        return paramsItem
     }
 
     fun setParams(params: String?) {
-        _paramsItem = params
+        paramsItem = params
     }
 
     override val reloadPageKey: String? get() {
@@ -215,9 +215,7 @@ open class BaseMediaItem : MediaItem {
         _contentFlags = flags
     }
 
-    override fun hasPortraitThumbnail(): Boolean {
-        return hasPortraitThumbnailItem ?: false
-    }
+    override fun hasPortraitThumbnail(): Boolean = hasPortraitThumbnailItem ?: false
 
     override val isDateMissing: Boolean get() {
         // A second title given afterwards (e.g. the metadata of the video, see sync) has the date
@@ -240,13 +238,9 @@ open class BaseMediaItem : MediaItem {
         return channelTabItem ?: MediaItem.CHANNEL_TAB_NONE
     }
 
-    override fun hasNewContent(): Boolean {
-        return hasNewContentItem ?: false
-    }
+    override fun hasNewContent(): Boolean = hasNewContentItem ?: false
 
-    override fun hasUploads(): Boolean {
-        return hasUploadsItem ?: false
-    }
+    override fun hasUploads(): Boolean = hasUploadsItem ?: false
 
     override val percentWatched: Int get() {
         return percentWatchedItem ?: -1
@@ -329,9 +323,7 @@ open class BaseMediaItem : MediaItem {
         setChannelId(metadata.channelId)
     }
 
-    override fun toString(): String {
-        return String.format("%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s", reloadPageKey, title, secondTitle, cardImageUrl, videoId, playlistId, channelId)
-    }
+    override fun toString(): String = String.format("%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s", reloadPageKey, title, secondTitle, cardImageUrl, videoId, playlistId, channelId)
 
     override fun equals(other: Any?): Boolean {
         if (other is MediaItem) {

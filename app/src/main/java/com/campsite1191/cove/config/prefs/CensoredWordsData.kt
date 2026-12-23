@@ -10,10 +10,9 @@ import javax.inject.Singleton
  * Mutes the words YouTube's automatic captions censor (see CensoredWordsController). Off by default.<br></br>
  * Each account has its own value.
  */
+// Saved right away: a save still pending when the account changes is dropped
 @Singleton
-class CensoredWordsData @Inject constructor(@ApplicationContext context: Context) :
-    // Saved right away: a save still pending when the account changes is dropped
-    DataSaverBase(context, true, true) {
+class CensoredWordsData @Inject constructor(@ApplicationContext context: Context) : DataSaverBase(context, true, true) {
     var isMuteEnabled: Boolean
         get() = getBoolean(MUTE_INDEX)
         set(enable) = setBoolean(MUTE_INDEX, enable)

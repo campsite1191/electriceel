@@ -16,6 +16,7 @@ import android.widget.ProgressBar
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.compose.ui.platform.ComposeView
+import androidx.core.content.res.getDrawableOrThrow
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
 import com.campsite1191.cove.R
@@ -74,7 +75,11 @@ import kotlin.math.min
  * Modern main screen: navigation rail, top search bar and the content of the selected section.
  */
 @AndroidEntryPoint
-class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener {
+class BrowseFragment :
+    Fragment(),
+    BrowseView,
+    ShellHost,
+    AccountChangeListener {
     @Inject lateinit var mainUIData: MainUIData
 
     @Inject lateinit var generalData: GeneralData
@@ -384,9 +389,7 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
         }
     }
 
-    override fun isProgressBarShowing(): Boolean {
-        return isLoading
-    }
+    override fun isProgressBarShowing(): Boolean = isLoading
 
     override fun focusOnContent() {
         val errorView = errorView
@@ -449,18 +452,23 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
         if (isChannelsSearch && section is ChannelsView) {
             // Empty: all the channels again
             SimpleEditDialog.showSearch(
-                context, getString(com.campsite1191.cove.R.string.search_box_channels),
-                section.filter, { text ->
+                context,
+                getString(com.campsite1191.cove.R.string.search_box_channels),
+                section.filter,
+                { text ->
                     filterChannels(text)
                     true
-                }, true
+                },
+                true
             )
             return
         }
 
         SimpleEditDialog.showSearch(
-            context, getString(BrowsePresenter.getSectionSearchName(sectionId)),
-            presenter.getSectionSearchQuery(), { query ->
+            context,
+            getString(BrowsePresenter.getSectionSearchName(sectionId)),
+            presenter.getSectionSearchQuery(),
+            { query ->
                 if (!TextUtils.isEmpty(query)) {
                     presenter.searchSection(query)
                 }
@@ -638,7 +646,15 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
             }
 
             if (this::shellController.isInitialized) {
-                shellController.focusSelected(if (sectionId != -1) sectionId else if (railModel.size() > 0) railModel.get(0).id else -1)
+                shellController.focusSelected(
+                    if (sectionId != -1) {
+                        sectionId
+                    } else if (railModel.size() > 0) {
+                        railModel.get(0).id
+                    } else {
+                        -1
+                    }
+                )
             }
 
             return true
@@ -647,7 +663,8 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP && content.hasFocus() && isAtTopEdge) {
             // The first top-bar button takes the focus; pages without one keep it where it is
             if (this::shellState.isInitialized && shellState.searchGroupVisible &&
-                (shellState.kindToggleVisible || shellState.quickToggleVisible || shellState.backgroundVideoTitle != null)) {
+                (shellState.kindToggleVisible || shellState.quickToggleVisible || shellState.backgroundVideoTitle != null)
+            ) {
                 shellController.focusTopBar()
             }
             return true
@@ -851,9 +868,7 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
         }
     }
 
-    private fun isShown(@Nullable section: BrowseSection?): Boolean {
-        return section == null || section.id == sectionId
-    }
+    private fun isShown(@Nullable section: BrowseSection?): Boolean = section == null || section.id == sectionId
 
     private fun onSectionSelected() {
         if (focusOnContent) {
@@ -869,11 +884,13 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
 
         when (section.getType()) {
             BrowseSection.TYPE_ROW -> return ComposeRowsSection(context, presenter)
+
             BrowseSection.TYPE_GRID -> {
                 val grid = GridView(context, presenter)
                 grid.setMessage(section.getMessage())
                 return grid
             }
+
             BrowseSection.TYPE_MULTI_GRID -> {
                 return if (section.id == MediaGroup.TYPE_CHANNEL_UPLOADS) {
                     ChannelsView(context, section.getTitle() ?: "", presenter)
@@ -881,12 +898,15 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
                     GridView(context, presenter)
                 }
             }
+
             BrowseSection.TYPE_SHORTS_GRID -> {
                 val shorts = GridView(context, presenter)
                 shorts.setShorts(true)
                 return shorts
             }
+
             BrowseSection.TYPE_SETTINGS_GRID -> return SettingsView(context, section.getTitle() ?: "")
+
             BrowseSection.TYPE_ERROR -> {
                 handler.post { showErrorView(section.getData() as ErrorFragmentData?) }
                 return null
@@ -1035,8 +1055,11 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
 
         val current = mediaServiceManager.getSelectedAccount()
 
-        shellState.accountName = if (current != null) current.name ?: current.email ?: ""
-        else getString(com.campsite1191.cove.R.string.dialog_add_account)
+        shellState.accountName = if (current != null) {
+            current.name ?: current.email ?: ""
+        } else {
+            getString(com.campsite1191.cove.R.string.dialog_add_account)
+        }
     }
 
     private fun updateRailModel() {
@@ -1057,9 +1080,7 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
     private companion object {
         private const val SECTION_SELECTED_DELAY_MS = 100L
 
-        private fun isSingleColumn(grid: ViewGroup): Boolean {
-            return grid.childCount < 2 || minChildLeft(grid) == maxChildLeft(grid)
-        }
+        private fun isSingleColumn(grid: ViewGroup): Boolean = grid.childCount < 2 || minChildLeft(grid) == maxChildLeft(grid)
 
         private fun minChildLeft(grid: ViewGroup): Int {
             var left = Int.MAX_VALUE

@@ -53,12 +53,10 @@ class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) 
         context: Context,
         enableFloatOutput: Boolean,
         enableAudioTrackPlaybackParams: Boolean
-    ): AudioSink {
-        return DefaultAudioSink.Builder(context)
-            .setEnableFloatOutput(enableFloatOutput)
-            .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
-            .build()
-    }
+    ): AudioSink = DefaultAudioSink.Builder(context)
+        .setEnableFloatOutput(enableFloatOutput)
+        .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+        .build()
 
     override fun buildAudioRenderers(
         context: Context,
@@ -71,7 +69,14 @@ class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) 
         out: ArrayList<Renderer>
     ) {
         super.buildAudioRenderers(
-            context, extensionRendererMode, mediaCodecSelector, enableDecoderFallback, audioSink, eventHandler, eventListener, out
+            context,
+            extensionRendererMode,
+            mediaCodecSelector,
+            enableDecoderFallback,
+            audioSink,
+            eventHandler,
+            eventListener,
+            out
         )
 
         if ((mPlayerData.audioDelayMs == 0 || !mPlayerData.isAudioDelayEnabled) && !mPlayerTweaksData.isAudioSyncFixEnabled()) {
@@ -79,7 +84,12 @@ class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) 
         }
 
         val audioRenderer = DelayMediaCodecAudioRenderer(
-            context, mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, audioSink
+            context,
+            mediaCodecSelector,
+            enableDecoderFallback,
+            eventHandler,
+            eventListener,
+            audioSink
         )
 
         audioRenderer.setAudioDelayMs(if (mPlayerData.isAudioDelayEnabled) mPlayerData.audioDelayMs else 0)
@@ -99,12 +109,23 @@ class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) 
         out: ArrayList<Renderer>
     ) {
         super.buildVideoRenderers(
-            context, extensionRendererMode, mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener,
-            allowedVideoJoiningTimeMs, out
+            context,
+            extensionRendererMode,
+            mediaCodecSelector,
+            enableDecoderFallback,
+            eventHandler,
+            eventListener,
+            allowedVideoJoiningTimeMs,
+            out
         )
 
         val builder = createVideoRendererBuilder(
-            context, mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, allowedVideoJoiningTimeMs
+            context,
+            mediaCodecSelector,
+            enableDecoderFallback,
+            eventHandler,
+            eventListener,
+            allowedVideoJoiningTimeMs
         )
 
         if (!mPlayerTweaksData.isAmazonFrameDropFixEnabled() && !mPlayerTweaksData.isAmlogicFixEnabled()) {
@@ -146,16 +167,12 @@ class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) 
     /**
      * What shows the subtitles one sentence at a time: once the player has been created with this factory, it's to be given the player.
      */
-    fun getSentenceSubtitles(): SentenceSubtitles {
-        return mSentenceSubtitles
-    }
+    fun getSentenceSubtitles(): SentenceSubtitles = mSentenceSubtitles
 
     /**
      * The video renderer built for the player, once the player has been created with this factory.
      */
-    fun getVideoRenderer(): DebugInfoMediaCodecVideoRenderer? {
-        return mVideoRenderer
-    }
+    fun getVideoRenderer(): DebugInfoMediaCodecVideoRenderer? = mVideoRenderer
 
     companion object {
         /**

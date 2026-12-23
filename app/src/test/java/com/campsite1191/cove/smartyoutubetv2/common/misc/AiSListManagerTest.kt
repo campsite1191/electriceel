@@ -219,8 +219,11 @@ class AiSListManagerTest {
         assertEquals(0xFFCE2029.toInt(), AiSListFilterData.getMarkShade(AiSListFilterData.MARK_COLOR_RED, true))
 
         val colors = intArrayOf(
-            AiSListFilterData.MARK_COLOR_ORANGE, AiSListFilterData.MARK_COLOR_YELLOW,
-            AiSListFilterData.MARK_COLOR_GREEN, AiSListFilterData.MARK_COLOR_BLUE, AiSListFilterData.MARK_COLOR_PURPLE
+            AiSListFilterData.MARK_COLOR_ORANGE,
+            AiSListFilterData.MARK_COLOR_YELLOW,
+            AiSListFilterData.MARK_COLOR_GREEN,
+            AiSListFilterData.MARK_COLOR_BLUE,
+            AiSListFilterData.MARK_COLOR_PURPLE
         )
 
         for (color in colors) {
@@ -235,8 +238,7 @@ class AiSListManagerTest {
         assertEquals(0xFF123456.toInt(), AiSListFilterData.getMarkShade(0xFF123456.toInt(), true))
     }
 
-    private fun luminance(color: Int): Double =
-        0.2126 * ((color shr 16) and 0xFF) + 0.7152 * ((color shr 8) and 0xFF) + 0.0722 * (color and 0xFF)
+    private fun luminance(color: Int): Double = 0.2126 * ((color shr 16) and 0xFF) + 0.7152 * ((color shr 8) and 0xFF) + 0.0722 * (color and 0xFF)
 
     @Test
     fun eachListMarksOrHidesOnItsOwn() {
@@ -816,17 +818,16 @@ class AiSListManagerTest {
         assertEquals("@Alpha", manager.getCachedHandle("Alpha", -1))
     }
 
-    private fun createChannel(id: String, handle: String?, title: String?): VideoChannel =
-        object : VideoChannel {
-            override val channelId: String
-                get() = id
+    private fun createChannel(id: String, handle: String?, title: String?): VideoChannel = object : VideoChannel {
+        override val channelId: String
+            get() = id
 
-            override val handle: String?
-                get() = handle
+        override val handle: String?
+            get() = handle
 
-            override val title: String?
-                get() = title
-        }
+        override val title: String?
+            get() = title
+    }
 
     private fun setMarkEnabled(enable: Boolean) {
         setMarkMode(if (enable) AiSListFilterData.MARK_MODE_ALL else AiSListFilterData.MARK_MODE_OFF)
@@ -851,8 +852,7 @@ class AiSListManagerTest {
         }
     }
 
-    private fun createGroup(type: Int): VideoGroup =
-        VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0))
+    private fun createGroup(type: Int): VideoGroup = VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0))
 
     private fun addVideos(group: VideoGroup) {
         group.add(createVideo("1", AI_HANDLE))
@@ -913,8 +913,7 @@ class AiSListManagerTest {
      * A map of handles to channel ids where a channel's id may not be known yet, as the Java tests had them
      */
     @Suppress("UNCHECKED_CAST")
-    private fun handleMap(vararg entries: Pair<String, String?>): MutableMap<String, String> =
-        entries.associateTo(LinkedHashMap()) { (handle, channelId) -> handle to channelId } as MutableMap<String, String>
+    private fun handleMap(vararg entries: Pair<String, String?>): MutableMap<String, String> = entries.associateTo(LinkedHashMap()) { (handle, channelId) -> handle to channelId } as MutableMap<String, String>
 
     private companion object {
         private const val AI_HANDLE = "@AiSlopChannel"

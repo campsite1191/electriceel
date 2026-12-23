@@ -139,9 +139,7 @@ class AppPrefsHiddenStreamsTest {
         getPrefs().setData(profileName + "_" + HideContentData.HIDE_CONTENT_DATA, Helpers.mergeData(hiddenContent, false, false))
     }
 
-    private fun getSavedHiddenContent(profileName: String): Int {
-        return Helpers.parseInt(Helpers.splitData(getPrefs().getData(profileName + "_" + HideContentData.HIDE_CONTENT_DATA)), 0, -1)
-    }
+    private fun getSavedHiddenContent(profileName: String): Int = Helpers.parseInt(Helpers.splitData(getPrefs().getData(profileName + "_" + HideContentData.HIDE_CONTENT_DATA)), 0, -1)
 
     /**
      * AppPrefs outlives the test, so do the saved values. So does MediaServiceData, which doesn't read its saved values in the tests.
@@ -153,17 +151,11 @@ class AppPrefsHiddenStreamsTest {
         getMedia().setHiddenContentInSettings(MediaServiceData.CONTENT_HIDDEN_DEFAULT)
     }
 
-    private fun getPrefs(): AppPrefs {
-        return AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
-    }
+    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getStreamed(): StreamedData {
-        return StreamedDataEntryPoint.from(RuntimeEnvironment.getApplication())
-    }
+    private fun getStreamed(): StreamedData = StreamedDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getMedia(): MediaServiceData {
-        return MediaServiceData.instance()
-    }
+    private fun getMedia(): MediaServiceData = MediaServiceData.instance()
 
     private companion object {
         private val STREAMED_KEY = StreamedData::class.java.simpleName

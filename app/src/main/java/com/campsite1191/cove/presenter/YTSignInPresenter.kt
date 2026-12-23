@@ -16,7 +16,7 @@ import kotlinx.coroutines.Job
 class YTSignInPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val signInService: SignInService,
-    private val accountSelectionPresenter: AccountSelectionPresenter,
+    private val accountSelectionPresenter: AccountSelectionPresenter
 ) : SignInPresenter(context) {
     private var signInAction: Job? = null
 

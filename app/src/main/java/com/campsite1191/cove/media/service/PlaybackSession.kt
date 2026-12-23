@@ -111,27 +111,21 @@ internal class SessionCallbackForwarder(
         session: MediaSession,
         controller: MediaSession.ControllerInfo,
         command: Int
-    ): Int {
-        return delegate?.onPlayerCommandRequest(session, controller, command)
-            ?: super.onPlayerCommandRequest(session, controller, command)
-    }
+    ): Int = delegate?.onPlayerCommandRequest(session, controller, command)
+        ?: super.onPlayerCommandRequest(session, controller, command)
 
     override fun onMediaButtonEvent(
         session: MediaSession,
         controller: MediaSession.ControllerInfo,
         mediaButtonIntent: Intent
-    ): Boolean {
-        return delegate?.onMediaButtonEvent(session, controller, mediaButtonIntent)
-            ?: super.onMediaButtonEvent(session, controller, mediaButtonIntent)
-    }
+    ): Boolean = delegate?.onMediaButtonEvent(session, controller, mediaButtonIntent)
+        ?: super.onMediaButtonEvent(session, controller, mediaButtonIntent)
 
     override fun onCustomCommand(
         session: MediaSession,
         controller: MediaSession.ControllerInfo,
         command: SessionCommand,
         args: Bundle
-    ): ListenableFuture<SessionResult> {
-        return delegate?.onCustomCommand(session, controller, command, args)
-            ?: super.onCustomCommand(session, controller, command, args)
-    }
+    ): ListenableFuture<SessionResult> = delegate?.onCustomCommand(session, controller, command, args)
+        ?: super.onCustomCommand(session, controller, command, args)
 }

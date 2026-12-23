@@ -6,7 +6,7 @@ package com.campsite1191.cove.media.googlecommon.common.models.auth
 class AuthHeader(
     val header: String?,
     val createdMs: Long,
-    val expiresMs: Long,
+    val expiresMs: Long
 ) {
     companion object {
         /**
@@ -29,7 +29,7 @@ class AuthHeader(
          * @param createdMs when the token was asked for: its lifetime counts from then
          * @return null with no token
          */
-                fun from(token: AccessToken?, createdMs: Long): AuthHeader? {
+        fun from(token: AccessToken?, createdMs: Long): AuthHeader? {
             if (token == null || token.getAccessToken() == null) {
                 return null
             }
@@ -40,7 +40,7 @@ class AuthHeader(
         /**
          * @param expiresInSec the token's lifetime, 0 or less when it's not known
          */
-                fun of(header: String?, createdMs: Long, expiresInSec: Long): AuthHeader {
+        fun of(header: String?, createdMs: Long, expiresInSec: Long): AuthHeader {
             val lifetimeMs = if (expiresInSec > 0) expiresInSec * 1_000 else DEFAULT_LIFETIME_MS
 
             return AuthHeader(header, createdMs, createdMs + lifetimeMs)

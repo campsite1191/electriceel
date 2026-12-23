@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.compose.ui.platform.ComposeView
+import androidx.core.view.isNotEmpty
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.preference.DialogPreference
@@ -41,7 +42,7 @@ class CommentsPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
     private class CommentsBackup(
         val backupMessages: List<ChatItemMessage>?,
         val focusedMessage: ChatItemMessage?,
-        val currentGroup: CommentGroup?,
+        val currentGroup: CommentGroup?
     ) : Backup
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -84,7 +85,7 @@ class CommentsPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
             listState,
             { message -> receiver.onCommentClicked(message.commentItem) },
             { message -> receiver.onCommentLongClicked(message.commentItem) },
-            { receiver.onLoadMore(currentGroup) },
+            { receiver.onLoadMore(currentGroup) }
         )
         messagesList.requestFocus() // hold focus even when there's no messages
         chatState.loadingMessage = receiver.loadingMessage
@@ -191,8 +192,7 @@ class CommentsPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
     /**
      * What a message must have to take the focus: the first complete one gets it, as before.
      */
-    private fun isFocusable(message: ChatItemMessage): Boolean =
-        message.id != null && message.text != null && message.user?.id != null
+    private fun isFocusable(message: ChatItemMessage): Boolean = message.id != null && message.text != null && message.user?.id != null
 
     fun enableTransparent(enable: Boolean) {
         isTransparent = enable
@@ -214,7 +214,7 @@ class CommentsPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
     }
 
     companion object {
-                fun newInstance(commentsReceiver: CommentsReceiver?, key: String): CommentsPreferenceDialogFragment {
+        fun newInstance(commentsReceiver: CommentsReceiver?, key: String): CommentsPreferenceDialogFragment {
             val args = Bundle(1)
             args.putString(ARG_KEY, key)
 

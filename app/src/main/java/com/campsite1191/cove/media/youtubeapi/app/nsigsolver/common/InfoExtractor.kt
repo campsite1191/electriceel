@@ -19,10 +19,12 @@ internal abstract class InfoExtractor {
                 return content ?: throw InfoExtractorError(formatError(errorMsg, "Empty content received for the $url"))
             } catch (e: Exception) {
                 tryCount++
-                if (tryCount >= tries)
+                if (tryCount >= tries) {
                     throw InfoExtractorError(formatError(errorMsg, "Can't load the $url"), e)
-                if (timeoutMs > 0)
+                }
+                if (timeoutMs > 0) {
                     delay(timeoutMs)
+                }
             }
         }
     }

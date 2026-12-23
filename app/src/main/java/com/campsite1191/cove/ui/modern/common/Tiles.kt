@@ -12,19 +12,17 @@ object Tiles {
     /**
      * A tile dimension (width, thumbnail height, channel size) multiplied by the grid scale.
      */
-        fun size(context: Context, dimenResId: Int): Int {
-        return Math.round(context.resources.getDimensionPixelSize(dimenResId) * gridScale(context))
-    }
+    fun size(context: Context, dimenResId: Int): Int = Math.round(context.resources.getDimensionPixelSize(dimenResId) * gridScale(context))
 
     /**
      * The width of a Shorts tile.
      */
-        fun shortsWidth(context: Context): Int = size(context, R.dimen.shorts_tile_width)
+    fun shortsWidth(context: Context): Int = size(context, R.dimen.shorts_tile_width)
 
     /**
      * The thumbnail height of a Shorts tile.
      */
-        fun shortsHeight(context: Context): Int = size(context, R.dimen.shorts_tile_height)
+    fun shortsHeight(context: Context): Int = size(context, R.dimen.shorts_tile_height)
 
     private fun gridScale(context: Context): Float {
         val scale = MainUIDataEntryPoint.from(context).videoGridScale
@@ -34,7 +32,5 @@ object Tiles {
     /**
      * How many whole tiles fit in the available width.
      */
-        fun columns(availableWidth: Int, tileWidth: Int, gap: Int): Int {
-        return maxOf(1, (availableWidth + gap) / (tileWidth + gap))
-    }
+    fun columns(availableWidth: Int, tileWidth: Int, gap: Int): Int = maxOf(1, (availableWidth + gap) / (tileWidth + gap))
 }

@@ -3,6 +3,7 @@ package com.campsite1191.cove.playback.exoplayer.other
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.VisibleForTesting
+import androidx.core.content.edit
 
 /**
  * The audio codecs (e.g. "audio/opus") whose sound the device played, decoded with sound in it (see SilenceDetector): a stream of one
@@ -29,7 +30,7 @@ object SoundCodecs {
      *
      * @param mimeType of the format, e.g. "audio/opus"
      */
-        @Synchronized
+    @Synchronized
     fun onSound(context: Context?, mimeType: String?) {
         if (context == null || mimeType == null) {
             return
@@ -43,13 +44,13 @@ object SoundCodecs {
             return
         }
 
-        prefs.edit().putLong(mimeType, now).apply()
+        prefs.edit { putLong(mimeType, now) }
     }
 
     /**
      * How long ago the codec's sound was last heard (see #onSound), -1 for not within KEEP_MS
      */
-        @Synchronized
+    @Synchronized
     fun getHeardAgoMs(context: Context?, mimeType: String?): Long {
         if (context == null || mimeType == null) {
             return -1
@@ -61,8 +62,7 @@ object SoundCodecs {
         return if (heardMs > 0 && agoMs >= 0 && agoMs <= KEEP_MS) agoMs else -1
     }
 
-    private fun getPrefs(context: Context): SharedPreferences =
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun getPrefs(context: Context): SharedPreferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     fun interface Clock {
         fun now(): Long

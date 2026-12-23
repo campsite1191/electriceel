@@ -21,8 +21,10 @@ interface TrackingApi {
         @Query("cmt") watchStartSec: Float, // e.g. 119.405
         @Query("cpn") clientPlaybackNonce: String?, // Client Playback Nonce, unique hash code for each query (see AppService)
         @Query("ei") eventId: String?, // Event Id, ei param from get_video_info
-        @Query("vm") vm: String?, // Visitor Monitoring?, vm param from get_video_info
-        @Query("of") of: String? // New param. Mandatory.
+        // Visitor Monitoring?, vm param from get_video_info
+        @Query("vm") vm: String?,
+        // New param. Mandatory.
+        @Query("of") of: String?
     ): Call<WatchTimeEmptyResult>
 
     /**
@@ -36,8 +38,10 @@ interface TrackingApi {
         @Query("docid") videoId: String?, // Video Id
         @Query("cpn") clientPlaybackNonce: String?, // Client Playback Nonce, unique hash code for each query (see AppService)
         @Query("ei") eventId: String?, // Event Id, ei param from get_video_info
-        @Query("vm") vm: String?, // Visitor Monitoring?, vm param from get_video_info
-        @Query("of") of: String? // New param. Mandatory.
+        // Visitor Monitoring?, vm param from get_video_info
+        @Query("vm") vm: String?,
+        // New param. Mandatory.
+        @Query("of") of: String?
     ): Call<WatchTimeEmptyResult>
 
     /**
@@ -58,8 +62,10 @@ interface TrackingApi {
         @Query("cmt") jumpFromToSecAlt2: Float, // e.g. 119.405
         @Query("cpn") clientPlaybackNonce: String?, // Client Playback Nonce, unique hash code for each query (see AppService)
         @Query("ei") eventId: String?, // Event Id, ei param from get_video_info
-        @Query("vm") vm: String?, // Visitor Monitoring?, vm param from get_video_info
-        @Query("of") of: String? // New param. Mandatory.
+        // Visitor Monitoring?, vm param from get_video_info
+        @Query("vm") vm: String?,
+        // New param. Mandatory.
+        @Query("of") of: String?
     ): Call<WatchTimeEmptyResult>
 
     /**
@@ -76,7 +82,9 @@ interface TrackingApi {
         @Query("et") jumpFromToSecAlt: Float, // e.g. 0,119.405 or 119.405
         @Query("cpn") clientPlaybackNonce: String?, // Client Playback Nonce, unique hash code for each query (see AppService)
         @Query("ei") eventId: String?, // Event Id, ei param from get_video_info
-        @Query("vm") vm: String?, // Visitor Monitoring?, vm param from get_video_info
-        @Query("of") of: String? // New param. Mandatory.
+        // Visitor Monitoring?, vm param from get_video_info
+        @Query("vm") vm: String?,
+        // New param. Mandatory.
+        @Query("of") of: String?
     ): Call<WatchTimeEmptyResult>
 }

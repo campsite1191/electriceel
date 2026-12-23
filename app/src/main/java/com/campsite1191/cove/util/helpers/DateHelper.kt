@@ -1,5 +1,6 @@
 package com.campsite1191.cove.util.helpers
 
+import androidx.core.view.isNotEmpty
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -23,9 +24,7 @@ open class DateHelper {
         /**
          * Input example: "2022-09-11T23:39:38+00:00"
          */
-        fun toUnixTimeMs(timestamp: String?): Long {
-            return toInstant(timestamp)?.toEpochMilli() ?: 0L
-        }
+        fun toUnixTimeMs(timestamp: String?): Long = toInstant(timestamp)?.toEpochMilli() ?: 0L
 
         private fun toInstant(timestamp: String?): Instant? {
             if (timestamp.isNullOrEmpty()) {
@@ -41,6 +40,7 @@ open class DateHelper {
                             LocalDateTime.parse(timestamp).toInstant(ZoneOffset.UTC)
                         }
                     }
+
                     else -> LocalDate.parse(timestamp).atStartOfDay(ZoneOffset.UTC).toInstant()
                 }
             } catch (e: DateTimeParseException) {
@@ -48,32 +48,20 @@ open class DateHelper {
             }
         }
 
-        fun getCurrentDateTimeShort(): String {
-            return toShortDate(System.currentTimeMillis(), true, false, true)
-        }
+        fun getCurrentDateTimeShort(): String = toShortDate(System.currentTimeMillis(), true, false, true)
 
-        fun getCurrentTimeShort(): String {
-            return toShortDate(System.currentTimeMillis(), false, false, true)
-        }
+        fun getCurrentTimeShort(): String = toShortDate(System.currentTimeMillis(), false, false, true)
 
-        fun getCurrentDateShort(): String {
-            return toShortDate(System.currentTimeMillis(), true, false, false)
-        }
+        fun getCurrentDateShort(): String = toShortDate(System.currentTimeMillis(), true, false, false)
 
-        fun toShortTime(timeMs: Long): String {
-            return toShortDate(timeMs, false, false, true)
-        }
+        fun toShortTime(timeMs: Long): String = toShortDate(timeMs, false, false, true)
 
-        fun toShortDate(timeMs: Long, showDate: Boolean, showYear: Boolean, showHours: Boolean): String {
-            return toShortDate(Instant.ofEpochMilli(timeMs), showDate, showYear, showHours)
-        }
+        fun toShortDate(timeMs: Long, showDate: Boolean, showYear: Boolean, showHours: Boolean): String = toShortDate(Instant.ofEpochMilli(timeMs), showDate, showYear, showHours)
 
         /**
          * Input example: "2022-09-11T23:39:38+00:00"
          */
-        fun toShortDate(timestamp: String?, showDate: Boolean, showYear: Boolean, showHours: Boolean): String {
-            return toShortDate(toInstant(timestamp), showDate, showYear, showHours)
-        }
+        fun toShortDate(timestamp: String?, showDate: Boolean, showYear: Boolean, showHours: Boolean): String = toShortDate(toInstant(timestamp), showDate, showYear, showHours)
 
         private fun toShortDate(date: Instant?, showDate: Boolean, showYear: Boolean, showHours: Boolean): String {
             if (date == null) {
@@ -94,8 +82,6 @@ open class DateHelper {
         /**
          * Example output: 20260428-015416
          */
-        fun createTimestamp(): String {
-            return DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", Locale.US).format(LocalDateTime.now())
-        }
+        fun createTimestamp(): String = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", Locale.US).format(LocalDateTime.now())
     }
 }

@@ -62,22 +62,30 @@ open class UMPDecoder {
     }
 
     @Throws(IOException::class, InterruptedException::class)
-    fun readVarInt(input: ExtractorInput): Long {
-        return readVarInt(StreamWrapper { target, offset, length, allowEndOfInput ->
+    fun readVarInt(input: ExtractorInput): Long = readVarInt(
+        StreamWrapper { target, offset, length, allowEndOfInput ->
             input.readFully(target, offset, length, allowEndOfInput)
-        })
-    }
+        }
+    )
 
     @Throws(IOException::class, InterruptedException::class)
-    fun readVarInt(inputStream: ByteArrayInputStream): Long {
-        return readVarInt(StreamWrapper { target, offset, length, _ ->
+    fun readVarInt(inputStream: ByteArrayInputStream): Long = readVarInt(
+        StreamWrapper { target, offset, length, _ ->
             val numRead = inputStream.read(target, offset, length)
             numRead != -1
-        })
-    }
+        }
+    )
 
-    private fun varIntSize(byteInt: Long): Int {
-        return if (byteInt < 128) 1 else if (byteInt < 192) 2 else if (byteInt < 224) 3 else if (byteInt < 240) 4 else 5
+    private fun varIntSize(byteInt: Long): Int = if (byteInt < 128) {
+        1
+    } else if (byteInt < 192) {
+        2
+    } else if (byteInt < 224) {
+        3
+    } else if (byteInt < 240) {
+        4
+    } else {
+        5
     }
 
     private fun interface StreamWrapper {

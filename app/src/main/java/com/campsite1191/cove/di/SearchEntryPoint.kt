@@ -19,8 +19,7 @@ interface SearchEntryPoint {
     fun searchPresenter(): SearchPresenter
 
     companion object {
-                fun from(context: Context): SearchPresenter =
-            EntryPointAccessors.fromApplication(context.applicationContext, SearchEntryPoint::class.java)
-                .searchPresenter()
+        fun from(context: Context): SearchPresenter = EntryPointAccessors.fromApplication(context.applicationContext, SearchEntryPoint::class.java)
+            .searchPresenter()
     }
 }

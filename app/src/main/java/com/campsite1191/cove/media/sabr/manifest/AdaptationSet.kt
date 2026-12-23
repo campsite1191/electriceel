@@ -22,7 +22,7 @@ open class AdaptationSet(
     /**
      * {@link Representation}s in the adaptation set.
      */
-        val representations: List<Representation> = representations.toList()
+    val representations: List<Representation> = representations.toList()
 
     companion object {
         /**

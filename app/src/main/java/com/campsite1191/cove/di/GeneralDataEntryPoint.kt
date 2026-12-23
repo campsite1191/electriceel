@@ -18,10 +18,10 @@ interface GeneralDataEntryPoint {
     fun generalData(): GeneralData
 
     companion object {
-                fun from(context: Context?): GeneralData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, GeneralDataEntryPoint::class.java
-            )
-                .generalData()
+        fun from(context: Context?): GeneralData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            GeneralDataEntryPoint::class.java
+        )
+            .generalData()
     }
 }

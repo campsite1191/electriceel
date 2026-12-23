@@ -40,16 +40,10 @@ class DashInfoSabrTest {
     }
 
     private class Headers : DashInfoBase() {
-        override fun getLastSegmentNum(): Int {
-            return HEAD_SEGMENT
-        }
+        override fun getLastSegmentNum(): Int = HEAD_SEGMENT
 
-        override fun getLastSegmentTimeMs(): Long {
-            return WALL_TIME_MS
-        }
+        override fun getLastSegmentTimeMs(): Long = WALL_TIME_MS
 
-        override fun getStreamDurationMs(): Long {
-            return HEAD_TIME_MS
-        }
+        override fun getStreamDurationMs(): Long = HEAD_TIME_MS
     }
 }

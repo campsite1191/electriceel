@@ -14,7 +14,8 @@ class VolumeBooster(
     isEnabled: Boolean,
     private val volume: Float,
     private val player: ExoPlayer?
-) : Player.Listener, TickleListener {
+) : Player.Listener,
+    TickleListener {
     private var enabled = isEnabled
     private var booster: LoudnessEnhancer? = null
     private var supported = false

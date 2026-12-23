@@ -10,59 +10,56 @@ import kotlinx.serialization.encoding.Encoder
 class RegularVideoFormat : VideoFormat() {
     private var mAudioQuality: String? = null
 
-    fun getAudioQuality(): String? {
-        return mAudioQuality
-    }
+    fun getAudioQuality(): String? = mAudioQuality
 
     @Serializable
     internal data class JsonWire(
-            val itag: Int? = null,
-            val url: String? = null,
-            val cipher: String? = null,
-            val signatureCipher: String? = null,
-            val mimeType: String? = null,
-            val contentLength: String? = null,
-            val bitrate: Int? = null,
-            val averageBitrate: Int? = null,
-            val projectionType: String? = null,
-            val xtags: String? = null,
-            val audioTrack: JsonWireAudioTrack? = null,
-            val width: Int? = null,
-            val height: Int? = null,
-            val fps: Int? = null,
-            val qualityLabel: String? = null,
-            val quality: String? = null,
-            val audioSampleRate: String? = null,
-            val type: String? = null,
-            val approxDurationMs: String? = null,
-            val lastModified: String? = null,
-            val targetDurationSec: Int? = null,
-            val maxDvrDurationSec: Int? = null,
-            val isDrc: Boolean? = null,
-            val isVb: Boolean? = null,
-            val captionTrack: JsonWireCaptionTrack? = null,
-            val audioQuality: String? = null
+        val itag: Int? = null,
+        val url: String? = null,
+        val cipher: String? = null,
+        val signatureCipher: String? = null,
+        val mimeType: String? = null,
+        val contentLength: String? = null,
+        val bitrate: Int? = null,
+        val averageBitrate: Int? = null,
+        val projectionType: String? = null,
+        val xtags: String? = null,
+        val audioTrack: JsonWireAudioTrack? = null,
+        val width: Int? = null,
+        val height: Int? = null,
+        val fps: Int? = null,
+        val qualityLabel: String? = null,
+        val quality: String? = null,
+        val audioSampleRate: String? = null,
+        val type: String? = null,
+        val approxDurationMs: String? = null,
+        val lastModified: String? = null,
+        val targetDurationSec: Int? = null,
+        val maxDvrDurationSec: Int? = null,
+        val isDrc: Boolean? = null,
+        val isVb: Boolean? = null,
+        val captionTrack: JsonWireCaptionTrack? = null,
+        val audioQuality: String? = null
     ) {
 
         @Serializable
         internal data class JsonWireAudioTrack(
-                val id: String? = null,
-                val audioIsDefault: Boolean? = null,
-                val isAutoDubbed: Boolean? = null
+            val id: String? = null,
+            val audioIsDefault: Boolean? = null,
+            val isAutoDubbed: Boolean? = null
         )
 
         @Serializable
         internal data class JsonWireCaptionTrack(
-                val displayName: String? = null,
-                val vssId: String? = null,
-                val kind: String? = null
+            val displayName: String? = null,
+            val vssId: String? = null,
+            val kind: String? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<RegularVideoFormat> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): RegularVideoFormat =
-            RegularVideoFormat().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): RegularVideoFormat = RegularVideoFormat().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: RegularVideoFormat) {
             error("RegularVideoFormat is decode-only")
         }

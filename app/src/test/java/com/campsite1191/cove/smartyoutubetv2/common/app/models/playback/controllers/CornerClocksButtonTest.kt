@@ -126,7 +126,8 @@ class CornerClocksButtonTest {
         var clocksAutoHide: Boolean? = null
         val buttonStates = HashMap<Int, Int>()
         val view: PlaybackView = Proxy.newProxyInstance(
-            PlaybackView::class.java.classLoader, arrayOf<Class<*>>(PlaybackView::class.java)
+            PlaybackView::class.java.classLoader,
+            arrayOf<Class<*>>(PlaybackView::class.java)
         ) { _, method, args ->
             when (method.name) {
                 "setCornerClocksAutoHide" -> clocksAutoHide = args[0] as Boolean

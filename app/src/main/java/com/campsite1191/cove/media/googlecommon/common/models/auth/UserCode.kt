@@ -54,17 +54,16 @@ class UserCode {
 
     @Serializable
     internal data class JsonWire(
-            val device_code: String? = null,
-            val user_code: String? = null,
-            val expires_in: Int? = null,
-            val interval: Int? = null,
-            val verification_url: String? = null
+        val device_code: String? = null,
+        val user_code: String? = null,
+        val expires_in: Int? = null,
+        val interval: Int? = null,
+        val verification_url: String? = null
     )
 
     internal object JsonSerializer2 : KSerializer<UserCode> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): UserCode =
-            UserCode().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): UserCode = UserCode().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: UserCode) {
             error("UserCode is decode-only")
         }

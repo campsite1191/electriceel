@@ -21,7 +21,8 @@ internal data class VideoCategoryResult(
         val category: String? = null, // e.g. "Music", in English whatever the language
         val publishDate: String? = null, // e.g. "2026-09-27T09:00:14-07:00"
         val uploadDate: String? = null,
-        val liveBroadcastDetails: LiveBroadcastDetails? = null // a live stream or a premiere
+        // A live stream or a premiere
+        val liveBroadcastDetails: LiveBroadcastDetails? = null
     )
 
     @Serializable
@@ -33,7 +34,9 @@ internal data class VideoCategoryResult(
     data class VideoDetails(
         val isLiveContent: Boolean? = null, // a live stream, live or ended. A premiere isn't one.
         val isUpcoming: Boolean? = null,
-        val author: String? = null, // the channel's name
-        val viewCount: String? = null // a number in a string, e.g. "1234567"
+        // The channel's name
+        val author: String? = null,
+        // A number in a string, e.g. "1234567"
+        val viewCount: String? = null
     )
 }

@@ -4,6 +4,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
 import com.campsite1191.cove.media.youtubeapi.videoinfo.VideoInfoService
@@ -33,7 +34,6 @@ open class SubtitlesLookupController : BasePlayerController() {
     /**
      * Of mVideoId, VISIONOS's: null while not known (not asked yet, asked, or the request failed), empty for none
      */
-    @Nullable
     private var mFound: List<MediaSubtitle>? = null
 
     /**
@@ -69,7 +69,7 @@ open class SubtitlesLookupController : BasePlayerController() {
      *
      * @param client the name of the client the formats came from (see VideoLoaderController#getClientName), null when not known
      */
-    fun onFormatInfo(video: Video, formatInfo: MediaItemFormatInfo, @Nullable client: String?) {
+    fun onFormatInfo(video: Video, formatInfo: MediaItemFormatInfo, client: String?) {
         if (!Helpers.equals(mVideoId, video.videoId)) {
             reset(video.videoId)
         }
@@ -183,7 +183,7 @@ open class SubtitlesLookupController : BasePlayerController() {
     /**
      * @param subtitles null when the request failed: not kept, the video's next load asks again
      */
-    private fun onLookupDone(videoId: String?, @Nullable subtitles: List<MediaSubtitle>?) {
+    private fun onLookupDone(videoId: String?, subtitles: List<MediaSubtitle>?) {
         if (!Helpers.equals(videoId, mVideoId)) {
             return
         }
@@ -215,8 +215,7 @@ open class SubtitlesLookupController : BasePlayerController() {
      * VISIONOS's subtitles of the video (see MediaItemService#getSubtitlesObserve)
      */
     @VisibleForTesting
-    protected open fun getSubtitlesObserve(videoId: String?): Flow<List<MediaSubtitle>> =
-        getMediaItemService().getSubtitlesObserve(videoId)
+    protected open fun getSubtitlesObserve(videoId: String?): Flow<List<MediaSubtitle>> = getMediaItemService().getSubtitlesObserve(videoId)
 
     /**
      * The video loaded again, with the subtitles found (see onFormatInfo)
@@ -248,7 +247,7 @@ open class SubtitlesLookupController : BasePlayerController() {
         }
     }
 
-    private fun reset(@Nullable videoId: String?) {
+    private fun reset(videoId: String?) {
         Coroutines.disposeActions(mLookupAction)
         mVideoId = videoId
         mFound = null
@@ -278,15 +277,14 @@ open class SubtitlesLookupController : BasePlayerController() {
          * the one asked: its answer is the one there would be.
          */
         @VisibleForTesting
-                fun isLookupNeeded(formatInfo: MediaItemFormatInfo, @Nullable client: String?): Boolean =
-            formatInfo.subtitles == null && !formatInfo.isUnplayable && !formatInfo.isLive &&
-                    (formatInfo.containsSabrFormats() || formatInfo.containsDashFormats()) &&
-                    SUBTITLES_CLIENT_NAME != client
+        fun isLookupNeeded(formatInfo: MediaItemFormatInfo, client: String?): Boolean = formatInfo.subtitles == null && !formatInfo.isUnplayable && !formatInfo.isLive &&
+            (formatInfo.containsSabrFormats() || formatInfo.containsDashFormats()) &&
+            SUBTITLES_CLIENT_NAME != client
 
         /**
          * @param foundMs when they came, elapsed realtime
          */
         @VisibleForTesting
-                fun isFresh(foundMs: Long, nowMs: Long): Boolean = nowMs - foundMs < FOUND_MAX_AGE_MS
+        fun isFresh(foundMs: Long, nowMs: Long): Boolean = nowMs - foundMs < FOUND_MAX_AGE_MS
     }
 }

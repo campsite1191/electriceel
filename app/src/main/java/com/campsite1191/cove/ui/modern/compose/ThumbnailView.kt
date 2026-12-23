@@ -6,6 +6,9 @@ import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.widget.ImageView
+import androidx.core.graphics.drawable.toBitmap
+import androidx.core.graphics.get
+import androidx.core.graphics.scale
 import coil3.dispose
 import coil3.load
 import coil3.request.crossfade
@@ -24,15 +27,15 @@ import com.campsite1191.cove.util.Utils
  */
 class ThumbnailView constructor(
     context: Context,
-    attrs: AttributeSet? = null,
-) : ImageView(context, attrs) {
+    attrs: AttributeSet? = null
+) : androidx.appcompat.widget.AppCompatImageView(context, attrs) {
     private data class LoadKey(
         val imageUrl: String?,
         val fallbackUrl: String?,
         val videoId: String?,
         val width: Int,
         val height: Int,
-        val version: Long,
+        val version: Long
     )
 
     private var loadKey: LoadKey? = null
@@ -53,7 +56,7 @@ class ThumbnailView constructor(
         heightPx: Int,
         kind: Int,
         onStackColor: ((Int) -> Unit)?,
-        onReady: (() -> Unit)?,
+        onReady: (() -> Unit)?
     ) {
         boundVideo = video
         this.onStackColor = if (kind == VideoCardView.KIND_PLAYLIST) onStackColor else null
@@ -149,15 +152,15 @@ class ThumbnailView constructor(
                     onStackColor?.let { callback ->
                         val bitmap = result.image.toBitmap()
                         if (!bitmap.isRecycled) {
-                            val pixel = Bitmap.createScaledBitmap(bitmap, 1, 1, true)
-                            val color = pixel.getPixel(0, 0)
+                            val pixel = bitmap.scale(1, 1)
+                            val color = pixel[0, 0]
                             val darken = 0.6f
                             callback(
                                 Color.rgb(
                                     (Color.red(color) * darken).toInt(),
                                     (Color.green(color) * darken).toInt(),
-                                    (Color.blue(color) * darken).toInt(),
-                                ),
+                                    (Color.blue(color) * darken).toInt()
+                                )
                             )
                         }
                     }

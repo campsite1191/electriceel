@@ -24,18 +24,16 @@ class CommentGroupImplTest {
     @Test
     fun anEmptyAnswerSaysWhatItLacked() {
         assertEquals("no continuationContents", CommentGroupImpl(CommentsResult(null)).emptyReason)
-        assertEquals("no continuationContents, onResponseReceivedEndpoints instead",
-            CommentGroupImpl(CommentsResult(null, listOf(APP_JSON.parseToJsonElement("""{"reloadContinuationItemsCommand":null}""")))).emptyReason)
+        assertEquals(
+            "no continuationContents, onResponseReceivedEndpoints instead",
+            CommentGroupImpl(CommentsResult(null, listOf(APP_JSON.parseToJsonElement("""{"reloadContinuationItemsCommand":null}""")))).emptyReason
+        )
         assertEquals("no itemSectionContinuation", CommentGroupImpl(CommentsResult(ContinuationContents(null))).emptyReason)
         assertEquals("no contents", group(null).emptyReason)
         assertEquals("2 items, none a comment", group(listOf(CommentItemWrapper(null, null), null)).emptyReason)
     }
 
-    private fun group(contents: List<CommentItemWrapper?>?): CommentGroupImpl {
-        return CommentGroupImpl(CommentsResult(ContinuationContents(ItemSectionContinuation(contents, null))))
-    }
+    private fun group(contents: List<CommentItemWrapper?>?): CommentGroupImpl = CommentGroupImpl(CommentsResult(ContinuationContents(ItemSectionContinuation(contents, null))))
 
-    private fun renderer(): CommentRenderer {
-        return CommentRenderer("id", null, null, null, null, null, null, null, null, null, null)
-    }
+    private fun renderer(): CommentRenderer = CommentRenderer("id", null, null, null, null, null, null, null, null, null, null)
 }

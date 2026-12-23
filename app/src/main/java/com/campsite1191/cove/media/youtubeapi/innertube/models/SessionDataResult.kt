@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.innertube.models
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
@@ -130,8 +131,7 @@ internal class DeviceInfo {
             val element = decoder.decodeSerializableValue(JsonElement.serializer())
             val result = DeviceInfo()
             if (element is JsonArray) {
-                fun stringAt(index: Int): String? =
-                    (element.getOrNull(index) as? JsonPrimitive)?.takeIf { it.isString }?.content
+                fun stringAt(index: Int): String? = (element.getOrNull(index) as? JsonPrimitive)?.takeIf { it.isString }?.content
 
                 result.hl = stringAt(0)
                 result.gl = stringAt(1)

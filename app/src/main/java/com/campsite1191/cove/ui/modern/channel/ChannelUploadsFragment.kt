@@ -36,7 +36,9 @@ import javax.inject.Inject
  * ChannelUploadsPresenter.toggleKind).
  */
 @AndroidEntryPoint
-class ChannelUploadsFragment : Fragment(), ChannelUploadsView {
+class ChannelUploadsFragment :
+    Fragment(),
+    ChannelUploadsView {
     @Inject lateinit var presenter: ChannelUploadsPresenter
     private lateinit var grid: GridView
     private var progress: View? = null
@@ -131,32 +133,35 @@ class ChannelUploadsFragment : Fragment(), ChannelUploadsView {
         // Listening in the accent of the scheme and throbbing, as the mic of the search screen
         voiceMic = VoiceMic(mic)
         mic.setOnClickListener { voice.start() }
-        voice = VoiceSearch(requireContext(), object : VoiceSearch.Callback {
-            override fun onListening(listening: Boolean) {
-                voiceMic.setListening(listening)
+        voice = VoiceSearch(
+            requireContext(),
+            object : VoiceSearch.Callback {
+                override fun onListening(listening: Boolean) {
+                    voiceMic.setListening(listening)
 
-                if (listening) {
-                    searchBox!!.setText(com.campsite1191.cove.R.string.search_speak_now)
-                } else {
-                    setSearchQuery(presenter.searchQuery)
+                    if (listening) {
+                        searchBox!!.setText(com.campsite1191.cove.R.string.search_speak_now)
+                    } else {
+                        setSearchQuery(presenter.searchQuery)
+                    }
+                }
+
+                override fun onPartialResult(text: String) {
+                    searchBox!!.text = text
+                }
+
+                override fun onResult(text: String) {
+                    if (!TextUtils.isEmpty(text)) {
+                        presenter.onSearchSubmit(text)
+                    }
+                }
+
+                override fun onUnavailable() {
+                    // As the search screen: the keyboard, with its own voice input where it has one
+                    showSearchKeyboard()
                 }
             }
-
-            override fun onPartialResult(text: String) {
-                searchBox!!.text = text
-            }
-
-            override fun onResult(text: String) {
-                if (!TextUtils.isEmpty(text)) {
-                    presenter.onSearchSubmit(text)
-                }
-            }
-
-            override fun onUnavailable() {
-                // As the search screen: the keyboard, with its own voice input where it has one
-                showSearchKeyboard()
-            }
-        })
+        )
     }
 
     override fun onViewCreated(@NonNull view: View, @Nullable savedInstanceState: Bundle?) {
@@ -213,9 +218,7 @@ class ChannelUploadsFragment : Fragment(), ChannelUploadsView {
     /**
      * @return true if consumed: the results of a search close, the playlist is back
      */
-    fun onBackPressed(): Boolean {
-        return presenter.onBack()
-    }
+    fun onBackPressed(): Boolean = presenter.onBack()
 
     override fun update(videoGroup: VideoGroup) {
         grid.update(videoGroup)

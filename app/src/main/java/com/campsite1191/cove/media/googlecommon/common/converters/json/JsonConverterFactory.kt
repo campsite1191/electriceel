@@ -29,14 +29,13 @@ class JsonConverterFactory private constructor() : Converter.Factory() {
         parameterAnnotations: Array<out Annotation>,
         methodAnnotations: Array<out Annotation>,
         retrofit: Retrofit
-    ): Converter<*, RequestBody> =
-        requireNotNull(json.requestBodyConverter(type, parameterAnnotations, methodAnnotations, retrofit))
+    ): Converter<*, RequestBody> = requireNotNull(json.requestBodyConverter(type, parameterAnnotations, methodAnnotations, retrofit))
 
     companion object {
         /**
          * Create an instance using kotlinx.serialization for conversion.
          */
-                fun create(): JsonConverterFactory = JsonConverterFactory()
+        fun create(): JsonConverterFactory = JsonConverterFactory()
     }
 }
 

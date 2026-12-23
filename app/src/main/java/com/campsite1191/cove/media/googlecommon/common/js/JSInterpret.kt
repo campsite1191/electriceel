@@ -13,12 +13,10 @@ internal object JSInterpret {
     // The interpreter's JSON can write a value without quotes; the lenient parser reads it
     private val json = Json { isLenient = true }
 
-    fun extractFunctionFromCode(argNames: List<String>, code: String): (List<String>) -> String? {
-        return { args: List<String> ->
-            val fullCode =
-                "(function (${argNames.joinToString(separator = ",")}) { $code })(${args.joinToString(separator = ",", prefix = "'", postfix = "'")})"
-            V8Runtime.instance().evaluateWithErrors(fullCode)
-        }
+    fun extractFunctionFromCode(argNames: List<String>, code: String): (List<String>) -> String? = { args: List<String> ->
+        val fullCode =
+            "(function (${argNames.joinToString(separator = ",")}) { $code })(${args.joinToString(separator = ",", prefix = "'", postfix = "'")})"
+        V8Runtime.instance().evaluateWithErrors(fullCode)
     }
 
     /**
@@ -75,11 +73,14 @@ internal object JSInterpret {
 
         val funcNameRegex = """(?:[a-zA-Z$0-9]+|"[a-zA-Z$0-9]+"|'[a-zA-Z$}0-9]+')"""
 
-        val objPattern = Regex("""(?x)
+        val objPattern = Regex(
+            """(?x)
                 (?<![a-zA-Z$0-9.])$escapedObjName\s*=\s*\{\s*
                     (($funcNameRegex\s*:\s*function\s*\(.*?\)\s*\{.*?\}(?:,\s*)?)*)
                 \}\s*;
-                """, RegexOption.COMMENTS)
+                """,
+            RegexOption.COMMENTS
+        )
 
         val objMatch = objPattern.find(jsCode)
             ?: throw IllegalStateException("Could not find JS function \"$objName\"")
@@ -92,7 +93,7 @@ internal object JSInterpret {
      */
     private fun separateAtParen(expr: String, delim: Char? = null): Pair<String, String> {
         val delimiter = delim ?: expr.firstOrNull()?.let { MATCHING_PARENS[it] }
-        ?: throw IllegalStateException("No delimiter provided and expression is empty")
+            ?: throw IllegalStateException("No delimiter provided and expression is empty")
 
         // val separated = separate(expr, delimiter, 1).toList()
         val separated = separate2(expr, delimiter.toString(), 1).toList()
@@ -115,7 +116,7 @@ internal object JSInterpret {
     private fun separate2(expr: String, delim: String = ",", maxSplit: Int? = null): Sequence<String> = sequence {
         if (expr.isEmpty()) return@sequence
 
-        val OP_CHARS = "+-*/%&|^=<>!,;{}:["
+        val opChars = "+-*/%&|^=<>!,;{}:["
         val delimLen = delim.length - 1
         val counters = MATCHING_PARENS.values.associateWith { 0 }.toMutableMap()
         var start = 0
@@ -144,7 +145,13 @@ internal object JSInterpret {
 
             escaping = !escaping && inQuote != null && char == '\\'
             val inUnaryOp = (inQuote == null && !inRegexCharGroup && afterOp !is Boolean && char in "-+")
-            afterOp = if (inQuote == null && OP_CHARS.contains(char)) char else if (char.isWhitespace()) afterOp else false
+            afterOp = if (inQuote == null && opChars.contains(char)) {
+                char
+            } else if (char.isWhitespace()) {
+                afterOp
+            } else {
+                false
+            }
 
             if (char != delim[pos] || counters.values.any { it > 0 } || inQuote != null || inUnaryOp) {
                 pos = 0
@@ -164,8 +171,12 @@ internal object JSInterpret {
         yield(expr.substring(start))
     }
 
-    fun searchJson(startPattern: Regex, content: String, endPattern: Regex = Regex(";"),
-                   containsPattern: Regex = Regex("""\{(?s:.+?)\}""")): String? {
+    fun searchJson(
+        startPattern: Regex,
+        content: String,
+        endPattern: Regex = Regex(";"),
+        containsPattern: Regex = Regex("""\{(?s:.+?)\}""")
+    ): String? {
         val jsonRegex = Regex("""(?:${startPattern.pattern})\s*(${containsPattern.pattern})\s*(?:${endPattern.pattern})""")
         val match = jsonRegex.find(content)
 

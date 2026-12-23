@@ -3,6 +3,7 @@ package com.campsite1191.cove.presenter
 import android.app.Activity
 import android.content.Context
 import android.view.View
+import androidx.core.view.isVisible
 import com.campsite1191.cove.di.ViewManagerEntryPoint
 import com.campsite1191.cove.playback.models.ui.OptionCallback
 import com.campsite1191.cove.playback.models.ui.OptionCategory
@@ -32,7 +33,9 @@ class AppDialogPresenterTest {
     /**
      * A dialog's view that isn't a fragment, as the page of the modern skins (see DialogPageView)
      */
-    private class DialogView(context: Context, private val mIsPage: Boolean) : View(context), AppDialogView {
+    private class DialogView(context: Context, private val mIsPage: Boolean) :
+        View(context),
+        AppDialogView {
         var shown = true
         var paused = false
 
@@ -326,13 +329,15 @@ class AppDialogPresenterTest {
         mPresenter.appendCheckedCategory("Misc options", shown)
         mPresenter.showDialog("Misc options")
 
-        val built = mPresenter.buildUnseen(Runnable {
-            mPresenter.appendCheckedCategory(
-                "Misc options",
-                arrayListOf(UiOptionItem.from("Loop Shorts", OptionCallback { }, true))
-            )
-            mPresenter.showDialog("Misc options", Runnable { finished[0]++ })
-        })
+        val built = mPresenter.buildUnseen(
+            Runnable {
+                mPresenter.appendCheckedCategory(
+                    "Misc options",
+                    arrayListOf(UiOptionItem.from("Loop Shorts", OptionCallback { }, true))
+                )
+                mPresenter.showDialog("Misc options", Runnable { finished[0]++ })
+            }
+        )
 
         assertEquals(1, built!!.size)
         assertTrue(built[0].options!![0].isSelected())

@@ -22,7 +22,7 @@ open class Period(
     /**
      * The adaptation sets belonging to the period.
      */
-        val adaptationSets: List<AdaptationSet> = adaptationSets.toList()
+    val adaptationSets: List<AdaptationSet> = adaptationSets.toList()
 
     /**
      * Returns the index of the first adaptation set of a given type, or {@link C#INDEX_UNSET} if no

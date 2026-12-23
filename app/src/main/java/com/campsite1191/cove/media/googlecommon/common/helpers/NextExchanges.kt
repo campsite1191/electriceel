@@ -2,6 +2,7 @@ package com.campsite1191.cove.media.googlecommon.common.helpers
 
 import android.os.SystemClock
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.InetAddress
@@ -219,7 +220,7 @@ object NextExchanges {
     /**
      * Null for none
      */
-        fun setListener(listener: Listener?) {
+    fun setListener(listener: Listener?) {
         this.listener = listener
     }
 
@@ -228,7 +229,7 @@ object NextExchanges {
      *
      * @param videoId the video they're of, null for a continuation's
      */
-        @Throws(Exception::class)
+    @Throws(Exception::class)
     fun <T> withPurpose(purpose: String, videoId: String?, callable: Callable<T>): T {
         val previous = told.get()
         told.set(arrayOf(purpose, videoId))
@@ -243,18 +244,14 @@ object NextExchanges {
     /**
      * As withPurpose, for Kotlin
      */
-    inline fun <T> purpose(purpose: String, videoId: String? = null, crossinline block: () -> T): T {
-        return withPurpose(purpose, videoId) { block() }
-    }
+    inline fun <T> purpose(purpose: String, videoId: String? = null, crossinline block: () -> T): T = withPurpose(purpose, videoId) { block() }
 
     internal fun isNext(request: Request): Boolean = request.url.encodedPath == PATH
 
     /**
      * The /next calls are recorded, the others get the base's listener
      */
-    internal fun eventListenerFactory(base: EventListener.Factory): EventListener.Factory {
-        return EventListener.Factory { call -> if (isNext(call.request())) Recorder() else base.create(call) }
-    }
+    internal fun eventListenerFactory(base: EventListener.Factory): EventListener.Factory = EventListener.Factory { call -> if (isNext(call.request())) Recorder() else base.create(call) }
 
     /**
      * RetrofitHelper#getResponse begins a request. Made inside a /next's (the account's token made again after a 401, see
@@ -262,7 +259,7 @@ object NextExchanges {
      *
      * @return the exchange of the request it's made inside, null for none
      */
-        fun begin(): Any? {
+    fun begin(): Any? {
         val outer = current.get()
         current.remove()
 
@@ -276,7 +273,7 @@ object NextExchanges {
      * @param outer as begin gave it
      * @param error why no answer came, null for none
      */
-        fun end(outer: Any?, response: retrofit2.Response<*>?, error: Throwable?) {
+    fun end(outer: Any?, response: retrofit2.Response<*>?, error: Throwable?) {
         val exchange = current.get()
 
         if (outer is Exchange) current.set(outer) else current.remove()

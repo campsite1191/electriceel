@@ -55,10 +55,8 @@ class AppService private constructor() {
      */
     fun bulkSigExtract(
         nParams: List<String?>?,
-        sParams: List<String?>?,
-    ): Pair<List<String?>?, List<String?>?>? {
-        return bulkSigExtract(null, nParams, sParams)
-    }
+        sParams: List<String?>?
+    ): Pair<List<String?>?, List<String?>?>? = bulkSigExtract(null, nParams, sParams)
 
     /**
      * nParams - throttle params<br></br>
@@ -67,7 +65,7 @@ class AppService private constructor() {
     fun bulkSigExtract(
         client: AppClient?,
         nParams: List<String?>?,
-        sParams: List<String?>?,
+        sParams: List<String?>?
     ): Pair<List<String?>?, List<String?>?>? {
         if (listOf(nParams, sParams).all { it == null }) {
             return null
@@ -109,9 +107,7 @@ class AppService private constructor() {
      * NOTE: Unique per video info instance<br></br>
      * A nonce is a unique value chosen by an entity in a protocol, and it is used to protect that entity against attacks which fall under the very large umbrella of "replay".
      */
-    fun getClientPlaybackNonce(): String? {
-        return getClientPlaybackNonce(null)
-    }
+    fun getClientPlaybackNonce(): String? = getClientPlaybackNonce(null)
 
     /**
      * NOTE: Unique per video info instance<br></br>
@@ -145,9 +141,7 @@ class AppService private constructor() {
     /**
      * The nonce of the last player request, null when none is made yet: not made here
      */
-    fun peekClientPlaybackNonce(): String? {
-        return mClientPlaybackNonce
-    }
+    fun peekClientPlaybackNonce(): String? = mClientPlaybackNonce
 
     /**
      * The nonce of the video playing again, after a player request for another one (see FormatInfoWrapper#prefetchFormatInfo): its
@@ -160,37 +154,27 @@ class AppService private constructor() {
     /**
      * Used by the auth requests
      */
-    fun getClientId(): String? {
-        return mAppServiceCore.getClientId()
-    }
+    fun getClientId(): String? = mAppServiceCore.getClientId()
 
     /**
      * Used by the auth requests
      */
-    fun getClientSecret(): String? {
-        return mAppServiceCore.getClientSecret()
-    }
+    fun getClientSecret(): String? = mAppServiceCore.getClientSecret()
 
     /**
      * Used in get_video_info
      */
-    fun getSignatureTimestamp(): String? {
-        return getSignatureTimestamp(null)
-    }
+    fun getSignatureTimestamp(): String? = getSignatureTimestamp(null)
 
     /**
      * Used in get_video_info
      */
-    fun getSignatureTimestamp(client: AppClient?): String? {
-        return mAppServiceCore.getPlayerDataExtractor(client).getSignatureTimestamp()
-    }
+    fun getSignatureTimestamp(client: AppClient?): String? = mAppServiceCore.getPlayerDataExtractor(client).getSignatureTimestamp()
 
     /**
      * Used with get_video_info, anonymous search and suggestions
      */
-    fun getVisitorData(): String? {
-        return mAppServiceCore.getVisitorData()
-    }
+    fun getVisitorData(): String? = mAppServiceCore.getVisitorData()
 
     fun invalidateCache() {
         mAppServiceCore.invalidateCache()
@@ -215,24 +199,18 @@ class AppService private constructor() {
         mAppServiceCore.invalidateVisitorData()
     }
 
-    fun isPlayerCacheActual(): Boolean {
-        return mAppServiceCore.isPlayerCacheActual()
-    }
+    fun isPlayerCacheActual(): Boolean = mAppServiceCore.isPlayerCacheActual()
 
     /**
      * The client's player data is ready for its first extraction (see warmUpPlayerData)
      */
-    fun isPlayerDataWarm(client: AppClient?): Boolean {
-        return mAppServiceCore.isPlayerDataWarm(client)
-    }
+    fun isPlayerDataWarm(client: AppClient?): Boolean = mAppServiceCore.isPlayerDataWarm(client)
 
     /**
      * The app info is due its refresh within the hour, or past it, or a new TV player another one stood in for is preprocessed, due its
      * swap (see refreshPlayerData)
      */
-    fun isPlayerDataToRefresh(): Boolean {
-        return mAppServiceCore.isPlayerDataToRefresh()
-    }
+    fun isPlayerDataToRefresh(): Boolean = mAppServiceCore.isPlayerDataToRefresh()
 
     /**
      * Gets the app info again before it's due, and loads the player of its url if YouTube changed it, in the background: otherwise the
@@ -261,18 +239,14 @@ class AppService private constructor() {
         return context
     }
 
-    fun getTvConfig(): TvConfig? {
-        return mAppServiceCore.getTvConfig()
-    }
+    fun getTvConfig(): TvConfig? = mAppServiceCore.getTvConfig()
 
-    fun getAppInfo(userAgent: String?): AppInfo? {
-        return mAppServiceCore.getAppInfo(userAgent)
-    }
+    fun getAppInfo(userAgent: String?): AppInfo? = mAppServiceCore.getAppInfo(userAgent)
 
     companion object {
         private var sInstance: AppService? = null
 
-                fun instance(): AppService {
+        fun instance(): AppService {
             if (sInstance == null) {
                 sInstance = AppService()
             }

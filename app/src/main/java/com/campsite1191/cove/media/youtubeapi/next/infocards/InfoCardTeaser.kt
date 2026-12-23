@@ -75,54 +75,53 @@ class InfoCardTeaser {
 
     @Serializable
     internal data class JsonWire(
-            val trackingParams: String? = null,
-            val teaser: JsonWireTeaser? = null,
-            val cueRanges: List<JsonWireCueRangesItem?>? = null
+        val trackingParams: String? = null,
+        val teaser: JsonWireTeaser? = null,
+        val cueRanges: List<JsonWireCueRangesItem?>? = null
     ) {
 
         @Serializable
         internal data class JsonWireSectionListEngagementPanelExtras(
-                val scrollToItemSectionIdentifier: String? = null
+            val scrollToItemSectionIdentifier: String? = null
         )
 
         @Serializable
         internal data class JsonWireEngagementPanelExtras(
-                val sectionListEngagementPanelExtras: JsonWireSectionListEngagementPanelExtras? = null
+            val sectionListEngagementPanelExtras: JsonWireSectionListEngagementPanelExtras? = null
         )
 
         @Serializable
         internal data class JsonWireShowEngagementPanelEndpoint(
-                val engagementPanelExtras: JsonWireEngagementPanelExtras? = null
+            val engagementPanelExtras: JsonWireEngagementPanelExtras? = null
         )
 
         @Serializable
         internal data class JsonWireOnTapCommand(
-                val showEngagementPanelEndpoint: JsonWireShowEngagementPanelEndpoint? = null
+            val showEngagementPanelEndpoint: JsonWireShowEngagementPanelEndpoint? = null
         )
 
         @Serializable
         internal data class JsonWireSimpleCardTeaserRenderer(
-                val message: TextItem? = null,
-                val onTapCommand: JsonWireOnTapCommand? = null
+            val message: TextItem? = null,
+            val onTapCommand: JsonWireOnTapCommand? = null
         )
 
         @Serializable
         internal data class JsonWireTeaser(
-                val simpleCardTeaserRenderer: JsonWireSimpleCardTeaserRenderer? = null
+            val simpleCardTeaserRenderer: JsonWireSimpleCardTeaserRenderer? = null
         )
 
         @Serializable
         internal data class JsonWireCueRangesItem(
-                val startCardActiveMs: String? = null,
-                val endCardActiveMs: String? = null,
-                val teaserDurationMs: String? = null
+            val startCardActiveMs: String? = null,
+            val endCardActiveMs: String? = null,
+            val teaserDurationMs: String? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<InfoCardTeaser> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): InfoCardTeaser =
-            InfoCardTeaser().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): InfoCardTeaser = InfoCardTeaser().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: InfoCardTeaser) {
             error("InfoCardTeaser is decode-only")
         }

@@ -3,6 +3,7 @@ package com.campsite1191.cove.playback.exoplayer.other
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.VisibleForTesting
+import androidx.core.content.edit
 
 /**
  * The format bigger than the display that last dropped frames on it (see ErrorFixerController#applyDisplaySizeLowering): its codec, size
@@ -30,19 +31,19 @@ object DisplaySizeDrops {
      * @param size the format's shorter side
      * @param displaySize the longest side of the display's biggest mode (see DeviceCapabilities#getLargestModeSize)
      */
-        @Synchronized
+    @Synchronized
     fun remember(context: Context?, codec: String?, size: Int, frameRate: Float, displaySize: Int) {
         if (context == null || codec == null || size <= 0 || displaySize <= 0) {
             return
         }
 
-        getPrefs(context).edit()
-            .putString(KEY_CODEC, codec)
-            .putInt(KEY_SIZE, size)
-            .putFloat(KEY_FRAME_RATE, frameRate)
-            .putInt(KEY_DISPLAY_SIZE, displaySize)
-            .putLong(KEY_TIME, clock.now())
-            .apply()
+        getPrefs(context).edit {
+            putString(KEY_CODEC, codec)
+                .putInt(KEY_SIZE, size)
+                .putFloat(KEY_FRAME_RATE, frameRate)
+                .putInt(KEY_DISPLAY_SIZE, displaySize)
+                .putLong(KEY_TIME, clock.now())
+        }
     }
 
     /**
@@ -50,7 +51,7 @@ object DisplaySizeDrops {
      *
      * @param displaySize as #remember's
      */
-        @Synchronized
+    @Synchronized
     fun get(context: Context?, displaySize: Int): Drop? {
         if (context == null || displaySize <= 0) {
             return null
@@ -70,13 +71,12 @@ object DisplaySizeDrops {
         return Drop(codec, size, prefs.getFloat(KEY_FRAME_RATE, 0f))
     }
 
-    private fun getPrefs(context: Context): SharedPreferences =
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun getPrefs(context: Context): SharedPreferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-        @VisibleForTesting
+    @VisibleForTesting
     @Synchronized
     fun resetForTesting(context: Context) {
-        getPrefs(context).edit().clear().commit()
+        getPrefs(context).edit(commit = true) { clear() }
     }
 
     /**

@@ -14,14 +14,11 @@ import com.campsite1191.cove.util.ViewUtil
 class RadioListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment() {
     private var isTransparent = false
 
-    override fun onCreateAdapter(): RecyclerView.Adapter<LeanbackListPreferenceDialogFragment.ViewHolder> {
-        return AdapterRadio(mEntries, mEntryValues, mInitialSelection)
-    }
+    override fun onCreateAdapter(): RecyclerView.Adapter<LeanbackListPreferenceDialogFragment.ViewHolder> = AdapterRadio(mEntries, mEntryValues, mInitialSelection)
 
     /**
      * MOD: Set focus on selected radio item
      */
-    @Nullable
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         val view = super.onCreateView(inflater, container, savedInstanceState)
 
@@ -98,7 +95,7 @@ class RadioListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment()
     }
 
     companion object {
-                fun newInstanceSingle(key: String?): RadioListPreferenceDialogFragment {
+        fun newInstanceSingle(key: String?): RadioListPreferenceDialogFragment {
             val args = Bundle(1)
             args.putString(ARG_KEY, key)
 

@@ -1,9 +1,12 @@
 package com.campsite1191.cove.media.youtubeapi.comments
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.comments.gen.*
+import com.campsite1191.cove.media.youtubeapi.comments.gen.CommentRenderer
+import com.campsite1191.cove.media.youtubeapi.comments.gen.CommentsResult
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.next.WatchNextApi
 import com.campsite1191.cove.media.youtubeapi.next.WatchNextApiHelper
@@ -15,8 +18,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowLog
-
-private const val videoId = "unfpnIF0OMo" // THE DOR BROTHERS
 
 @RunWith(RobolectricTestRunner::class)
 class CommentsApiTest {

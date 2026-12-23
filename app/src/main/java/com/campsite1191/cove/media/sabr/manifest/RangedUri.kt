@@ -42,9 +42,7 @@ class RangedUri(
      * @param baseUri The base Uri.
      * @return The [Uri] represented by the instance.
      */
-    fun resolveUri(baseUri: String): Uri {
-        return UriUtil.resolveToUri(baseUri, referenceUri)
-    }
+    fun resolveUri(baseUri: String): Uri = UriUtil.resolveToUri(baseUri, referenceUri)
 
     /**
      * Returns the resolved uri represented by the instance as a string.
@@ -52,9 +50,7 @@ class RangedUri(
      * @param baseUri The base Uri.
      * @return The uri represented by the instance.
      */
-    fun resolveUriString(baseUri: String): String {
-        return UriUtil.resolve(baseUri, referenceUri)
-    }
+    fun resolveUriString(baseUri: String): String = UriUtil.resolve(baseUri, referenceUri)
 
     /**
      * Attempts to merge this [RangedUri] with another and an optional common base uri.
@@ -76,12 +72,14 @@ class RangedUri(
             return null
         } else if (length != C.LENGTH_UNSET.toLong() && start + length == other.start) {
             return RangedUri(
-                resolvedUri, start,
+                resolvedUri,
+                start,
                 if (other.length == C.LENGTH_UNSET.toLong()) C.LENGTH_UNSET.toLong() else length + other.length
             )
         } else if (other.length != C.LENGTH_UNSET.toLong() && other.start + other.length == start) {
             return RangedUri(
-                resolvedUri, other.start,
+                resolvedUri,
+                other.start,
                 if (length == C.LENGTH_UNSET.toLong()) C.LENGTH_UNSET.toLong() else other.length + length
             )
         } else {
@@ -114,14 +112,12 @@ class RangedUri(
         return start == other.start && length == other.length && referenceUri == other.referenceUri
     }
 
-    override fun toString(): String {
-        return "RangedUri(" +
-                "referenceUri=" +
-                referenceUri +
-                ", start=" +
-                start +
-                ", length=" +
-                length +
-                ")"
-    }
+    override fun toString(): String = "RangedUri(" +
+        "referenceUri=" +
+        referenceUri +
+        ", start=" +
+        start +
+        ", length=" +
+        length +
+        ")"
 }

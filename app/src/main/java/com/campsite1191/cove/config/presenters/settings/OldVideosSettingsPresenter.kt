@@ -25,7 +25,7 @@ class OldVideosSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mSidebarService: SidebarService,
     private val mAppDialogPresenter: AppDialogPresenter,
-    private val mOldVideosData: OldVideosData,
+    private val mOldVideosData: OldVideosData
 ) : BasePresenter<Void>(context) {
 
     /**
@@ -128,10 +128,9 @@ class OldVideosSettingsPresenter @Inject constructor(
         presenter.showDialog(title)
     }
 
-    private fun createSectionItem(data: OldVideosData, titleResId: Int, sectionId: Int): OptionItem =
-        UiOptionItem.from(
-            context!!.getString(titleResId),
-            { option -> data.setSectionEnabled(sectionId, option.isSelected()) },
-            data.isSectionEnabled(sectionId)
-        )
+    private fun createSectionItem(data: OldVideosData, titleResId: Int, sectionId: Int): OptionItem = UiOptionItem.from(
+        context!!.getString(titleResId),
+        { option -> data.setSectionEnabled(sectionId, option.isSelected()) },
+        data.isSectionEnabled(sectionId)
+    )
 }

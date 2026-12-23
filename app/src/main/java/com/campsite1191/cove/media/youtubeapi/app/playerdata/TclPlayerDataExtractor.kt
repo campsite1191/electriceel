@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.playerdata
 
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.YouTubeInfoExtractor
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.impl.TclChallengeProvider
@@ -81,13 +82,9 @@ internal class TclPlayerDataExtractor(override val playerUrl: String) : PlayerDa
         }
     }
 
-    override fun extractNSig(nParam: String): String? {
-        return bulkSigExtract(listOf(nParam), null).first?.firstOrNull()
-    }
+    override fun extractNSig(nParam: String): String? = bulkSigExtract(listOf(nParam), null).first?.firstOrNull()
 
-    override fun extractSig(sParams: List<String?>): List<String?>? {
-        return bulkSigExtract(null, sParams).second
-    }
+    override fun extractSig(sParams: List<String?>): List<String?>? = bulkSigExtract(null, sParams).second
 
     override fun bulkSigExtract(nParams: List<String?>?, sParams: List<String?>?): Pair<List<String?>?, List<String?>?> {
         if (listOf(nParams, sParams).all { it == null }) {
@@ -102,16 +99,12 @@ internal class TclPlayerDataExtractor(override val playerUrl: String) : PlayerDa
     /**
      * "cpn":"KjdxegeSaJXRctIl"
      */
-    override fun createClientPlaybackNonce(): String? {
-        return cpnCode?.let { ClientPlaybackNonceExtractor.createClientPlaybackNonce(it) } ?: YouTubeHelper.generateCPNParameter2()
-    }
+    override fun createClientPlaybackNonce(): String? = cpnCode?.let { ClientPlaybackNonceExtractor.createClientPlaybackNonce(it) } ?: YouTubeHelper.generateCPNParameter2()
 
     /**
      * "signatureTimestamp":20522
      */
-    override fun getSignatureTimestamp(): String? {
-        return signatureTimestamp
-    }
+    override fun getSignatureTimestamp(): String? = signatureTimestamp
 
     override fun setSignatureTimestamp(timestamp: String) {
         signatureTimestamp = timestamp
@@ -147,9 +140,7 @@ internal class TclPlayerDataExtractor(override val playerUrl: String) : PlayerDa
         return Pair(nProcessed, null)
     }
 
-    private fun loadPlayer(): String? {
-        return PlayerDownload.time { YouTubeInfoExtractor.loadPlayerSilent(fixedPlayerUrl) }
-    }
+    private fun loadPlayer(): String? = PlayerDownload.time { YouTubeInfoExtractor.loadPlayerSilent(fixedPlayerUrl) }
 
     private fun fetchAllData() {
         val jsCode = playerCode
@@ -178,8 +169,9 @@ internal class TclPlayerDataExtractor(override val playerUrl: String) : PlayerDa
         cpnCode?.let {
             try {
                 val result = createClientPlaybackNonce()
-                if (result == null)
+                if (result == null) {
                     cpnCode = null
+                }
             } catch (_: V8ScriptExecutionException) {
                 cpnCode = null
             }
@@ -207,7 +199,7 @@ internal class TclPlayerDataExtractor(override val playerUrl: String) : PlayerDa
          * The n-function of the player of the url made ready ahead of the player's load, with no extractor of it yet: its preprocess,
          * for the solver to load (see TclChallengeProvider#preprocessAhead, AppServiceCoreCached#preparePlayerDataRefresh)
          */
-                fun preprocessAhead(playerUrl: String) {
+        fun preprocessAhead(playerUrl: String) {
             val url = toTclPlayerUrl(playerUrl)
             TclChallengeProvider.preprocessAhead(url) { YouTubeInfoExtractor.loadPlayerSilent(url) }
         }
@@ -216,11 +208,11 @@ internal class TclPlayerDataExtractor(override val playerUrl: String) : PlayerDa
          * The n-function of the player of the url is there to load without a preprocess: loaded, cached or preprocessed ahead (see
          * AppServiceCoreCached#getStandIn)
          */
-                fun isPreprocessed(playerUrl: String): Boolean = TclChallengeProvider.isReady(toTclPlayerUrl(playerUrl))
+        fun isPreprocessed(playerUrl: String): Boolean = TclChallengeProvider.isReady(toTclPlayerUrl(playerUrl))
 
         /**
          * Of the last player loaded that worked, whose timestamp and nonce are kept (see persistAllData). Null for none.
          */
-                fun getLastWorkingPlayerUrl(): String? = MediaServiceData.instance().tclPlayerExtractorCache?.playerUrl
+        fun getLastWorkingPlayerUrl(): String? = MediaServiceData.instance().tclPlayerExtractorCache?.playerUrl
     }
 }

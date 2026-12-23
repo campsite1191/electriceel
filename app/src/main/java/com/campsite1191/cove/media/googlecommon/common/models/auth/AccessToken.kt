@@ -33,19 +33,18 @@ class AccessToken : ErrorResponse() {
 
     @Serializable
     internal data class JsonWire(
-            val error: String? = null,
-            val error_description: String? = null,
-            val access_token: String? = null,
-            val expires_in: Int? = null,
-            val refresh_token: String? = null,
-            val scope: String? = null,
-            val token_type: String? = null
+        val error: String? = null,
+        val error_description: String? = null,
+        val access_token: String? = null,
+        val expires_in: Int? = null,
+        val refresh_token: String? = null,
+        val scope: String? = null,
+        val token_type: String? = null
     )
 
     internal object JsonSerializer2 : KSerializer<AccessToken> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): AccessToken =
-            AccessToken().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): AccessToken = AccessToken().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: AccessToken) {
             error("AccessToken is decode-only")
         }

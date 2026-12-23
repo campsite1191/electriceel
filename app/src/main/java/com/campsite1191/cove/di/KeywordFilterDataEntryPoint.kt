@@ -18,10 +18,10 @@ interface KeywordFilterDataEntryPoint {
     fun keywordFilterData(): KeywordFilterData
 
     companion object {
-                fun from(context: Context?): KeywordFilterData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, KeywordFilterDataEntryPoint::class.java
-            )
-                .keywordFilterData()
+        fun from(context: Context?): KeywordFilterData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            KeywordFilterDataEntryPoint::class.java
+        )
+            .keywordFilterData()
     }
 }

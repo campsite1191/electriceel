@@ -7,9 +7,7 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import kotlinx.coroutines.flow.Flow
 
 internal object YouTubeCommentsService : CommentsService {
-    private fun getComments(key: String?): CommentGroup? {
-        return key?.let { CommentsServiceInt.getComments(key) }
-    }
+    private fun getComments(key: String?): CommentGroup? = key?.let { CommentsServiceInt.getComments(key) }
 
     private fun toggleLike(key: String?) {
         key?.let { CommentsServiceInt.toggleLike(key) }
@@ -19,15 +17,9 @@ internal object YouTubeCommentsService : CommentsService {
         key?.let { CommentsServiceInt.toggleDislike(key) }
     }
 
-    override fun getCommentsObserve(key: String?): Flow<CommentGroup> {
-        return Coroutines.fromCallable { getComments(key) }
-    }
+    override fun getCommentsObserve(key: String?): Flow<CommentGroup> = Coroutines.fromCallable { getComments(key) }
 
-    override fun toggleLikeObserve(key: String?): Flow<Unit> {
-        return Coroutines.fromRunnable { toggleLike(key) }
-    }
+    override fun toggleLikeObserve(key: String?): Flow<Unit> = Coroutines.fromRunnable { toggleLike(key) }
 
-    override fun toggleDislikeObserve(key: String?): Flow<Unit> {
-        return Coroutines.fromRunnable { toggleDislike(key) }
-    }
+    override fun toggleDislikeObserve(key: String?): Flow<Unit> = Coroutines.fromRunnable { toggleDislike(key) }
 }

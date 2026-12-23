@@ -28,13 +28,11 @@ class CommentsController : BasePlayerController {
     /**
      * The next try of a failed load, null for none
      */
-    @Nullable
     private var mCommentsRetry: Runnable? = null
 
     /**
      * The panel the load going on (or its next try) is for, null for none: closed, its load is dropped (see #onPanelClosed)
      */
-    @Nullable
     private var mCommentsReceiver: CommentsReceiver? = null
 
     private var mLiveChatKey: String? = null
@@ -343,7 +341,7 @@ class CommentsController : BasePlayerController {
         override fun isEmpty(): Boolean = mIsEmpty
 
         companion object {
-                        fun from(commentItem: CommentItem): MyCommentItem = MyCommentItem(
+            fun from(commentItem: CommentItem): MyCommentItem = MyCommentItem(
                 commentItem.id, commentItem.message, commentItem.authorName,
                 commentItem.authorPhoto, commentItem.publishedDate, commentItem.nestedCommentsKey,
                 commentItem.isLiked, commentItem.likeCount, commentItem.replyCount, commentItem.isEmpty()

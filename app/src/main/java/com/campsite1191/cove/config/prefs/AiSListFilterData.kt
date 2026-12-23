@@ -10,12 +10,11 @@ import javax.inject.Singleton
  * Where to hide videos from channels listed by AiSList, and how channels are reported to it.<br></br>
  * Each list has its own set of sections. Every section but Search is on and the lists mark in them by default (they don't hide).
  * Search is off because its cards carry no channel handles: each new channel would have to be looked up before it could be
- * marked (see AiSListManager.resolveHandles), which holds the results back. Each account has its own.
+ * marked (see AiSListManager.resolveHandles), which holds the results back. Each account has its own.<br></br>
+ * Saved right away: a save still pending when the account changes is dropped.
  */
 @Singleton
-class AiSListFilterData @Inject constructor(@ApplicationContext context: Context) :
-    // Saved right away: a save still pending when the account changes is dropped
-    DataSaverBase(context, true, true) {
+class AiSListFilterData @Inject constructor(@ApplicationContext context: Context) : DataSaverBase(context, true, true) {
 
     /**
      * The list applies to the section (its own switch or Everything)
@@ -185,7 +184,7 @@ class AiSListFilterData @Inject constructor(@ApplicationContext context: Context
          * The shade of a saved marker color that reads well on the card
          * @param selected the card is selected (light background)
          */
-                fun getMarkShade(color: Int, selected: Boolean): Int {
+        fun getMarkShade(color: Int, selected: Boolean): Int {
             for (shades in MARK_SHADES) {
                 if (shades[0] == color) {
                     return if (selected) shades[2] else shades[1]
@@ -195,13 +194,12 @@ class AiSListFilterData @Inject constructor(@ApplicationContext context: Context
             return color
         }
 
-        private fun getMarkColorIndex(list: Int): Int =
-            if (list == LIST_WARNLIST) WARNLIST_MARK_COLOR_INDEX else MARK_COLOR_INDEX
+        private fun getMarkColorIndex(list: Int): Int = if (list == LIST_WARNLIST) WARNLIST_MARK_COLOR_INDEX else MARK_COLOR_INDEX
 
         /**
          * Listed videos in these sections are only marked (in the mark mode), never hidden
          */
-                fun isMarkOnly(section: Int): Boolean = section == SECTION_CHANNELS || section >= FIRST_SECTION_COUNT
+        fun isMarkOnly(section: Int): Boolean = section == SECTION_CHANNELS || section >= FIRST_SECTION_COUNT
 
         private fun getIndex(list: Int, section: Int): Int {
             if (section < FIRST_SECTION_COUNT) {

@@ -44,9 +44,14 @@ class CollaborationsDataTest {
         assertEquals(AiSListFilterData.MARK_COLOR_GREEN, data.getMarkColor())
 
         for (sectionId in intArrayOf(
-            MediaGroup.TYPE_HOME, MediaGroup.TYPE_SUBSCRIPTIONS, MediaGroup.TYPE_GAMING,
-            MediaGroup.TYPE_USER_PLAYLISTS, MediaGroup.TYPE_CHANNEL_UPLOADS, MediaGroup.TYPE_MY_VIDEOS,
-            MediaGroup.TYPE_SEARCH, MediaGroup.TYPE_CHANNEL
+            MediaGroup.TYPE_HOME,
+            MediaGroup.TYPE_SUBSCRIPTIONS,
+            MediaGroup.TYPE_GAMING,
+            MediaGroup.TYPE_USER_PLAYLISTS,
+            MediaGroup.TYPE_CHANNEL_UPLOADS,
+            MediaGroup.TYPE_MY_VIDEOS,
+            MediaGroup.TYPE_SEARCH,
+            MediaGroup.TYPE_CHANNEL
         )) {
             assertEquals(SectionFilterData.MODE_MARK, data.getMode(sectionId))
             assertTrue(data.isMarkingEnabled(sectionId))
@@ -64,8 +69,10 @@ class CollaborationsDataTest {
         data.setMode(SectionFilterData.MODE_HIDE)
 
         for (sectionId in intArrayOf(
-            MediaGroup.TYPE_SETTINGS, MediaGroup.TYPE_PLAYBACK_QUEUE,
-            MediaGroup.TYPE_BLOCKED_CHANNELS, MediaGroup.TYPE_BLOCKED_AI_CHANNELS
+            MediaGroup.TYPE_SETTINGS,
+            MediaGroup.TYPE_PLAYBACK_QUEUE,
+            MediaGroup.TYPE_BLOCKED_CHANNELS,
+            MediaGroup.TYPE_BLOCKED_AI_CHANNELS
         )) {
             data.setMode(sectionId, SectionFilterData.MODE_MARK)
 

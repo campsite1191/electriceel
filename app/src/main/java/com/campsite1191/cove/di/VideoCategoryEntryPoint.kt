@@ -18,10 +18,10 @@ interface VideoCategoryEntryPoint {
     fun videoCategoryManager(): VideoCategoryManager
 
     companion object {
-                fun from(context: Context?): VideoCategoryManager =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, VideoCategoryEntryPoint::class.java
-            )
-                .videoCategoryManager()
+        fun from(context: Context?): VideoCategoryManager = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            VideoCategoryEntryPoint::class.java
+        )
+            .videoCategoryManager()
     }
 }

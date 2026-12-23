@@ -10,12 +10,10 @@ internal object PanelApiHelper {
     const val CONTEXT_MENU_PANEL_ID = "PAcontext_menu"
     private const val HOME_BROWSE_ID = "FEwhat_to_watch"
 
-    fun getPanelQuery(panelId: String, params: String): InnertubeRequest {
-        return QueryBuilder(AppClient.TV)
-            .setPanelId(panelId)
-            .setParams(params)
-            .build()
-    }
+    fun getPanelQuery(panelId: String, params: String): InnertubeRequest = QueryBuilder(AppClient.TV)
+        .setPanelId(panelId)
+        .setParams(params)
+        .build()
 
     /**
      * The params of the context menu of a Home tile (protobuf): `175 { 1: videoId, 4: 158, 8 { 1: 2, 2: "FEwhat_to_watch" } }`.

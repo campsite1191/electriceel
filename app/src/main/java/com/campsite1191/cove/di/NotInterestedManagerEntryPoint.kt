@@ -18,10 +18,10 @@ interface NotInterestedManagerEntryPoint {
     fun notInterestedManager(): NotInterestedManager
 
     companion object {
-                fun from(context: Context?): NotInterestedManager =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, NotInterestedManagerEntryPoint::class.java
-            )
-                .notInterestedManager()
+        fun from(context: Context?): NotInterestedManager = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            NotInterestedManagerEntryPoint::class.java
+        )
+            .notInterestedManager()
     }
 }

@@ -16,6 +16,7 @@ import com.campsite1191.cove.media.youtubeapi.browse.gen.getFeedbackTokens
 import com.campsite1191.cove.media.youtubeapi.browse.gen.getItems
 import com.campsite1191.cove.media.youtubeapi.common.models.MetadataBadge
 import com.campsite1191.cove.media.youtubeapi.next.gen.getContinuationToken
+import androidx.core.view.isNotEmpty
 
 // A badge before the image
 private const val BADGE_STYLE_LIVE = "LIVE"

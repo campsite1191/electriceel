@@ -3,6 +3,7 @@ package com.campsite1191.cove.manager
 import android.content.Context
 import android.text.TextUtils
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.di.MainUIDataEntryPoint
@@ -40,9 +41,7 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
 
     // Access order, so the least recently seen video is dropped first
     private val mDateById: MutableMap<String, Long> = object : LinkedHashMap<String, Long>(16, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean {
-            return size > MAX_DATES
-        }
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean = size > MAX_DATES
     }
 
     // The dates saved on disk are known
@@ -67,9 +66,7 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
     /**
      * Not kept: the option is the account's (see MainUIData)
      */
-    private fun isEnabled(): Boolean {
-        return MainUIDataEntryPoint.from(mContext).isShortsDateEnabled()
-    }
+    private fun isEnabled(): Boolean = MainUIDataEntryPoint.from(mContext).isShortsDateEnabled()
 
     /**
      * Holds until the dates of the shorts that come without are known (see HiddenVideoResolver).
@@ -220,18 +217,20 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
         }
 
         // Always emitted, on the main thread like the lookups: the cards wait for it
-        Utils.post(Runnable {
-            synchronized(mDateById) {
-                for (entry in restored.entries) {
-                    // Found this session meanwhile: the same date
-                    if (!mDateById.containsKey(entry.key)) {
-                        mDateById[entry.key] = entry.value
+        Utils.post(
+            Runnable {
+                synchronized(mDateById) {
+                    for (entry in restored.entries) {
+                        // Found this session meanwhile: the same date
+                        if (!mDateById.containsKey(entry.key)) {
+                            mDateById[entry.key] = entry.value
+                        }
                     }
                 }
-            }
 
-            mRestored.tryEmit(true)
-        })
+                mRestored.tryEmit(true)
+            }
+        )
     }
 
     private fun saveDates() {
@@ -280,7 +279,7 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
          * The date goes after the channel or the views, before the handle that ends the line (e.g. "Channel • 3 days ago • @handle"),
          * so a narrow card still shows it
          */
-                fun addDate(secondTitle: CharSequence?, date: CharSequence): CharSequence {
+        fun addDate(secondTitle: CharSequence?, date: CharSequence): CharSequence {
             val title = secondTitle ?: return date
 
             if (TextUtils.isEmpty(title)) {
@@ -305,7 +304,7 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
         /**
          * The age as YouTube shows it on the other cards (e.g. "3 days ago"): rounded down, a month is 30 days
          */
-                fun getDateText(context: Context, publishedMs: Long, nowMs: Long): String {
+        fun getDateText(context: Context, publishedMs: Long, nowMs: Long): String {
             val ageMs = Math.max(0L, nowMs - publishedMs)
             val days = ageMs / DAY_MS
 
@@ -336,12 +335,8 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
             return getQuantityText(context, R.plurals.seconds_ago, ageMs / 1_000)
         }
 
-        private fun isHandle(text: String): Boolean {
-            return BIDI_MARKS.replace(text, "").trim().startsWith("@")
-        }
+        private fun isHandle(text: String): Boolean = BIDI_MARKS.replace(text, "").trim().startsWith("@")
 
-        private fun getQuantityText(context: Context, resId: Int, count: Long): String {
-            return context.resources.getQuantityString(resId, count.toInt(), count.toString())
-        }
+        private fun getQuantityText(context: Context, resId: Int, count: Long): String = context.resources.getQuantityString(resId, count.toInt(), count.toString())
     }
 }

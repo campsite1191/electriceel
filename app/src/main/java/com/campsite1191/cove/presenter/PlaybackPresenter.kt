@@ -46,8 +46,9 @@ import javax.inject.Singleton
 class PlaybackPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mMediaServiceManager: MediaServiceManager,
-    private val mHiddenVideoResolver: HiddenVideoResolver,
-) : BasePresenter<PlaybackView>(context), PlayerEventListener {
+    private val mHiddenVideoResolver: HiddenVideoResolver
+) : BasePresenter<PlaybackView>(context),
+    PlayerEventListener {
     private val mEventListeners: MutableList<PlayerEventListener> =
         object : CopyOnWriteArrayList<PlayerEventListener>() {
             override fun add(listener: PlayerEventListener): Boolean {
@@ -241,8 +242,7 @@ class PlaybackPresenter @Inject constructor(
 
     // Helpers
 
-    private fun chainProcess(processor: ChainProcessor<PlayerEventListener>): Boolean =
-        Utils.chainProcess(mEventListeners, processor)
+    private fun chainProcess(processor: ChainProcessor<PlayerEventListener>): Boolean = Utils.chainProcess(mEventListeners, processor)
 
     private fun process(processor: Processor<PlayerEventListener>) {
         Utils.process(mEventListeners, processor)

@@ -21,9 +21,7 @@ class YouTubeUrlListBuilder(formatInfo: MediaItemFormatInfo) : UrlListBuilder {
         }
     }
 
-    override fun isEmpty(): Boolean {
-        return mVideos.isEmpty()
-    }
+    override fun isEmpty(): Boolean = mVideos.isEmpty()
 
     override fun buildUriList(): List<String>? {
         if (!mInfo.containsUrlFormats()) {
@@ -42,7 +40,7 @@ class YouTubeUrlListBuilder(formatInfo: MediaItemFormatInfo) : UrlListBuilder {
     }
 
     companion object {
-                fun from(formatInfo: MediaItemFormatInfo): UrlListBuilder {
+        fun from(formatInfo: MediaItemFormatInfo): UrlListBuilder {
             val builder: UrlListBuilder = YouTubeUrlListBuilder(formatInfo)
 
             if (formatInfo.containsUrlFormats()) {

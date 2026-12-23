@@ -80,7 +80,7 @@ internal object PlaylistItemInfo {
      * the user's own key, else the player). When the lookup fails, it's done again when the playlist is opened (see [refresh]).
      * On the caller's thread: it waits for the request.
      */
-        fun withPublishDate(item: Item): Item {
+    fun withPublishDate(item: Item): Item {
         val videoId = item.videoId ?: return item
         val details = lookUp(listOf(videoId), listOf(videoId))[videoId]
 
@@ -106,9 +106,7 @@ internal object PlaylistItemInfo {
      * The channel of the video: the one looked up, else the one kept with it. Null when neither is known, e.g. a video saved before the
      * channel was kept and not looked up yet: the text it was saved with may still name it.
      */
-    fun getAuthor(item: Item, details: VideoCardDetails?): String? {
-        return details?.channelName ?: (item as? ItemImpl)?.author
-    }
+    fun getAuthor(item: Item, details: VideoCardDetails?): String? = details?.channelName ?: (item as? ItemImpl)?.author
 
     /**
      * As YouTube's cards tell it, e.g. "3 days ago", "2 months ago", in the language of the app
@@ -165,13 +163,11 @@ internal object PlaylistItemInfo {
     /**
      * Nothing found when it fails: the playlist still opens, the video is still saved
      */
-    private fun lookUp(videoIds: List<String>, playerVideoIds: Collection<String>): Map<String, VideoCardDetails> {
-        return try {
-            mLookup(videoIds, playerVideoIds)
-        } catch (e: Exception) {
-            Log.e(TAG, String.format("Can't look the videos up: %s", e.message))
-            emptyMap()
-        }
+    private fun lookUp(videoIds: List<String>, playerVideoIds: Collection<String>): Map<String, VideoCardDetails> = try {
+        mLookup(videoIds, playerVideoIds)
+    } catch (e: Exception) {
+        Log.e(TAG, String.format("Can't look the videos up: %s", e.message))
+        emptyMap()
     }
 
     private fun getPublishedMs(item: Item): Long? = (item as? ItemImpl)?.publishedMs?.takeIf { it > 0 }

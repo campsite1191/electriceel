@@ -6,13 +6,14 @@ import android.content.Context
  * Whether the top right corner clocks (the clock and the ending time) show and hide with the controls, for the video playing. On:
  * they auto-hide.
  */
-class ClocksAction(context: Context) : TwoStateAction(
-    context,
-    // Nothing on a long press
-    com.campsite1191.cove.R.id.action_clocks,
-    com.campsite1191.cove.R.drawable.action_clocks,
-    false
-) {
+class ClocksAction(context: Context) :
+    TwoStateAction(
+        context,
+        // Nothing on a long press
+        com.campsite1191.cove.R.id.action_clocks,
+        com.campsite1191.cove.R.drawable.action_clocks,
+        false
+    ) {
     init {
         val labels = arrayOfNulls<String>(2)
         // Note, labels denote the action taken when clicked

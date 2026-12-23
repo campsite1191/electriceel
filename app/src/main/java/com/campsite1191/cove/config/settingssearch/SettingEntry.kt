@@ -21,52 +21,52 @@ class SettingEntry internal constructor(
     val menuItemTitle: String?,
     englishNames: SettingsEnglishNames?
 ) {
-        val path: List<String> = pathParts.toList()
+    val path: List<String> = pathParts.toList()
 
-        val choices: List<String> = choicesList.toList()
+    val choices: List<String> = choicesList.toList()
 
     /**
      * The title and the choices as they're searched (see SettingsSearch.normalize): made once, not on each letter typed
      */
-        val searchTitle: String = SettingsSearch.normalize(title)
+    val searchTitle: String = SettingsSearch.normalize(title)
 
-        val searchChoices: List<String> = choices.map { SettingsSearch.normalize(it) }.toList()
+    val searchChoices: List<String> = choices.map { SettingsSearch.normalize(it) }.toList()
 
     /**
      * Its title, choices and place as they're searched, with their words
      */
-        val texts: SettingsSearch.Texts = SettingsSearch.Texts(
-        listOf(searchTitle), searchChoices, path.map { SettingsSearch.normalize(it) }
+    val texts: SettingsSearch.Texts = SettingsSearch.Texts(
+        listOf(searchTitle),
+        searchChoices,
+        path.map { SettingsSearch.normalize(it) }
     )
 
     /**
      * Their English names, when the app isn't in English and one of them has another English name: null otherwise
      */
-        val english: SettingsSearch.Texts? =
+    val english: SettingsSearch.Texts? =
         englishNames?.let { SettingsSearch.Texts.of(it.get(texts.titles), it.get(texts.choices), it.get(texts.paths)) }
 
     /**
      * Both: null without English names
      */
-        val withEnglish: SettingsSearch.Texts? = english?.let { texts.plus(it) }
+    val withEnglish: SettingsSearch.Texts? = english?.let { texts.plus(it) }
 
     /**
      * The same for the same setting listed twice (see SettingsSearch.getSameKey)
      */
-        val sameKey: String = SettingsSearch.getSameKey(searchTitle, path)
+    val sameKey: String = SettingsSearch.getSameKey(searchTitle, path)
 
     /**
      * The row of the panel that opens the menu it's in
      */
-    fun matchesMenu(category: OptionCategory, item: OptionItem): Boolean =
-        menuItemTitle != null && item.isMenu() && sameText(category.title, menuCategoryTitle) &&
-            sameText(item.getTitle(), menuItemTitle)
+    fun matchesMenu(category: OptionCategory, item: OptionItem): Boolean = menuItemTitle != null && item.isMenu() && sameText(category.title, menuCategoryTitle) &&
+        sameText(item.getTitle(), menuItemTitle)
 
     /**
      * Its row in the panel shown: the list it's in and its title. Any row of a list of choices.
      */
-    fun matches(category: OptionCategory, item: OptionItem): Boolean =
-        isRow && sameText(category.title, categoryTitle) && (itemTitle == null || sameText(item.getTitle(), itemTitle))
+    fun matches(category: OptionCategory, item: OptionItem): Boolean = isRow && sameText(category.title, categoryTitle) && (itemTitle == null || sameText(item.getTitle(), itemTitle))
 
     override fun toString(): String = TextUtils.join(" › ", path) + " › " + title
 
@@ -96,7 +96,6 @@ class SettingEntry internal constructor(
          */
         const val KIND_BUTTON = 4
 
-        private fun sameText(text1: CharSequence?, text2: CharSequence?): Boolean =
-            if (text1 == null || text2 == null) text1 == text2 else TextUtils.equals(text1.toString(), text2.toString())
+        private fun sameText(text1: CharSequence?, text2: CharSequence?): Boolean = if (text1 == null || text2 == null) text1 == text2 else TextUtils.equals(text1.toString(), text2.toString())
     }
 }

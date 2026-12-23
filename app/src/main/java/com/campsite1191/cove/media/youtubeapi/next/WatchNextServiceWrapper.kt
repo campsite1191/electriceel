@@ -39,32 +39,30 @@ internal object WatchNextServiceWrapper : WatchNextService() {
      * Its first row is the playlist, or it has the playlist's info. Both have the id as it's asked for, e.g. "PL…" or "UU…",
      * without the "VL" of the playlist opened as a channel.
      */
-    private fun isOfPlaylist(metadata: MediaItemMetadata, playlistId: String) =
-        metadata.suggestions?.firstOrNull()?.mediaItems?.firstOrNull()?.playlistId == playlistId ||
-            metadata.playlistInfo?.playlistId == playlistId
+    private fun isOfPlaylist(metadata: MediaItemMetadata, playlistId: String) = metadata.suggestions?.firstOrNull()?.mediaItems?.firstOrNull()?.playlistId == playlistId ||
+        metadata.playlistInfo?.playlistId == playlistId
 
-    private fun transformMetadata(metadata: MediaItemMetadata?, videoId: String?, playlistId: String?, playlistIndex: Int) =
-        getCachedGroup(playlistId)?.let { cached ->
-            val currentIdx = cached.mediaItems?.indexOfFirst { it?.videoId == videoId }.takeIf { it != -1 } ?: playlistIndex
-            val currentItem = cached.mediaItems?.getOrNull(currentIdx)
-            YouTubeMediaItemMetadata().apply {
-                setVideoId(currentItem?.videoId)
-                setTitle(currentItem?.title)
-                setSecondTitle(currentItem?.secondTitle)
-                val suggestionList = mutableListOf<MediaGroup>()
-                suggestionList.add(cached)
-                metadata?.suggestions?.let { suggestionList.addAll(it.filterNotNull()) }
-                setSuggestions(suggestionList)
-                setNextVideo(cached.mediaItems?.getOrNull(currentIdx + 1))
-                setPlaylistInfo(object : PlaylistInfo {
-                    override val title: String? get() = cached.title
-                    override val playlistId: String? get() = playlistId
-                    override val isSelected: Boolean get() = false
-                    override val size: Int get() = cached.mediaItems?.size ?: -1
-                    override val currentIndex: Int get() = currentIdx
-                })
-            }
-        } ?: metadata
+    private fun transformMetadata(metadata: MediaItemMetadata?, videoId: String?, playlistId: String?, playlistIndex: Int) = getCachedGroup(playlistId)?.let { cached ->
+        val currentIdx = cached.mediaItems?.indexOfFirst { it?.videoId == videoId }.takeIf { it != -1 } ?: playlistIndex
+        val currentItem = cached.mediaItems?.getOrNull(currentIdx)
+        YouTubeMediaItemMetadata().apply {
+            setVideoId(currentItem?.videoId)
+            setTitle(currentItem?.title)
+            setSecondTitle(currentItem?.secondTitle)
+            val suggestionList = mutableListOf<MediaGroup>()
+            suggestionList.add(cached)
+            metadata?.suggestions?.let { suggestionList.addAll(it.filterNotNull()) }
+            setSuggestions(suggestionList)
+            setNextVideo(cached.mediaItems?.getOrNull(currentIdx + 1))
+            setPlaylistInfo(object : PlaylistInfo {
+                override val title: String? get() = cached.title
+                override val playlistId: String? get() = playlistId
+                override val isSelected: Boolean get() = false
+                override val size: Int get() = cached.mediaItems?.size ?: -1
+                override val currentIndex: Int get() = currentIdx
+            })
+        }
+    } ?: metadata
 
     private fun getCachedGroup(playlistId: String?): MediaGroup? {
         val group = PlaylistGroupServiceImpl.findPlaylistGroup(playlistId)
@@ -74,17 +72,19 @@ internal object WatchNextServiceWrapper : WatchNextService() {
 
             return YouTubeMediaGroup(MediaGroup.TYPE_SUGGESTIONS).apply {
                 setTitle(group.title)
-                setMediaItems(group.items?.map {
-                    YouTubeMediaItem().apply {
-                        setTitle(it.title)
-                        setSecondTitle(PlaylistItemInfo.getSecondTitle(it, null, nowMs))
-                        setCardImageUrl(it.iconUrl)
-                        setVideoId(it.videoId)
-                        setChannelId(it.channelId)
-                        setPlaylistId(playlistId)
-                        setBadgeText(it.badge)
+                setMediaItems(
+                    group.items?.map {
+                        YouTubeMediaItem().apply {
+                            setTitle(it.title)
+                            setSecondTitle(PlaylistItemInfo.getSecondTitle(it, null, nowMs))
+                            setCardImageUrl(it.iconUrl)
+                            setVideoId(it.videoId)
+                            setChannelId(it.channelId)
+                            setPlaylistId(playlistId)
+                            setBadgeText(it.badge)
+                        }
                     }
-                })
+                )
             }
         }
 

@@ -22,7 +22,7 @@ import javax.inject.Singleton
 @Singleton
 class VideoActionPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val playbackPresenter: PlaybackPresenter,
+    private val playbackPresenter: PlaybackPresenter
 ) : BasePresenter<Void>(context) {
     fun apply(item: Video?) {
         val video = item ?: return

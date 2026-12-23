@@ -132,12 +132,13 @@ internal object PoTokenGate {
         return mWebPoToken?.playerRequestPoToken
     }
 
-    private fun getWebSessionPoToken(): String? {
-        return if (WebPoTokenProvider.isPotSupported()) {
-            if (mWebPoToken == null)
-                mWebPoToken = makeWebPoToken("")
-            mWebPoToken?.streamingDataPoToken
-        } else null
+    private fun getWebSessionPoToken(): String? = if (WebPoTokenProvider.isPotSupported()) {
+        if (mWebPoToken == null) {
+            mWebPoToken = makeWebPoToken("")
+        }
+        mWebPoToken?.streamingDataPoToken
+    } else {
+        null
     }
 
     /**
@@ -185,9 +186,14 @@ internal object PoTokenGate {
      * The one the client's last call took, valid: nothing is made (see isTvPotMissing, getWebContentPoToken)
      */
     private fun isPoTokenInUse(client: AppClient, videoId: String?): Boolean = when {
-        client.isWebPotRequired -> if (videoId != null) mWebPoToken?.videoId == videoId && !WebPoTokenProvider.isPotExpired()
-            else WebPoTokenProvider.isPotSupported() && mWebPoToken != null
+        client.isWebPotRequired -> if (videoId != null) {
+            mWebPoToken?.videoId == videoId && !WebPoTokenProvider.isPotExpired()
+        } else {
+            WebPoTokenProvider.isPotSupported() && mWebPoToken != null
+        }
+
         client.isTvPotRequired -> !isTvPotMissing()
+
         else -> false
     }
 
@@ -272,7 +278,7 @@ internal object PoTokenGate {
      * The last poToken whose making failed on its connection on this thread (see timePoToken), taken once, null for none: a client's
      * attempt that threw it tells its own poToken's failure from its request's (see VideoInfoService#firstInfoWith)
      */
-        fun takePoTokenConnectionFailure(): Throwable? {
+    fun takePoTokenConnectionFailure(): Throwable? {
         val failure = mConnectionFailure.get()
         mConnectionFailure.remove()
 
@@ -282,8 +288,7 @@ internal object PoTokenGate {
     /**
      * Should be passed to the player request: tvAppInfo.livingRoomPoTokenId
      */
-        fun getLivingRoomPoTokenId(client: AppClient): String? =
-        if (client.isTvPotRequired && !mTvPotRejected) TvPoTokenProvider.livingRoomPoTokenId else null
+    fun getLivingRoomPoTokenId(client: AppClient): String? = if (client.isTvPotRequired && !mTvPotRejected) TvPoTokenProvider.livingRoomPoTokenId else null
 
     /**
      * Timed as a stage of the fetch open on this thread (see FetchStages), its detail the client, why the TV one is made, and how it
@@ -295,26 +300,35 @@ internal object PoTokenGate {
             client.isWebPotRequired -> {
                 val take = { if (videoId != null) getWebContentPoToken(videoId) else getWebSessionPoToken() }
 
-                if (isPoTokenInUse(client, videoId)) take() else timePoToken(client.name, mWebBackoff.isOn()) {
-                    take().let { it to if (it != null) TAKEN_MADE else none(WebPoTokenProvider.getUnsupportedCause()) }
+                if (isPoTokenInUse(client, videoId)) {
+                    take()
+                } else {
+                    timePoToken(client.name, mWebBackoff.isOn()) {
+                        take().let { it to if (it != null) TAKEN_MADE else none(WebPoTokenProvider.getUnsupportedCause()) }
+                    }
                 }
             }
+
             client.isTvPotRequired -> when {
                 mTvPotRejected -> {
                     FetchStages.mark(STAGE, "${client.name}, $TAKEN_REJECTED")
                     null
                 }
+
                 isPoTokenInUse(client, videoId) -> mTvPoToken?.playerRequestPoToken
+
                 // The request goes without one at once, as it would after waiting for an attempt that fails (EV8S1ENN: 52 of 52 fetches
                 // waited 0.61-20 s for one, and requested without it)
                 TvPoTokenProvider.isCoolingDown() -> {
                     FetchStages.mark(STAGE, "${client.name}, ${none(describeCooldown())}")
                     null
                 }
+
                 else -> timePoToken(FormatInfoWrapper.warmUpDetail(FormatInfoWrapper.WARM_UP_POTOKEN, getTvPotDetail(client))) {
                     getTvPoToken(videoId)
                 }
             }
+
             else -> null
         }
     }
@@ -346,10 +360,8 @@ internal object PoTokenGate {
      * while a make that failed on its network backs off (see PoTokenBackoff), nor while BotGuard can't connect (see
      * TvPoTokenProvider#isCoolingDown): none is made then.
      */
-        fun isPoTokenToMake(client: AppClient, videoId: String?): Boolean {
-        return client.isTvPotRequired && !mTvPotRejected && !TvPoTokenProvider.isCoolingDown() && WebPoTokenProvider.isWebViewSupported()
-                && isTvPotMissing() && (videoId == null || videoId != mTvPotFailedVideoId) && !mTvBackoff.isOn()
-    }
+    fun isPoTokenToMake(client: AppClient, videoId: String?): Boolean = client.isTvPotRequired && !mTvPotRejected && !TvPoTokenProvider.isCoolingDown() && WebPoTokenProvider.isWebViewSupported() &&
+        isTvPotMissing() && (videoId == null || videoId != mTvPotFailedVideoId) && !mTvBackoff.isOn()
 
     /**
      * A fetch would wait for it being made: not when one kept by a run before is taken, nor while a make that failed on its network
@@ -357,10 +369,9 @@ internal object PoTokenGate {
      * click and its prefetch of the next video wait for nothing (EV8S1ENN: the fetch began only once the player screen was up,
      * +181-530 ms on every start). Asked on the main thread: whether the WebView is supported is asked last, the first time loads it.
      */
-        fun isPoTokenToWaitFor(client: AppClient): Boolean =
-        client.isTvPotRequired && !mTvPotRejected && !TvPoTokenProvider.isCoolingDown() && isTvPotMissing()
-                && TvPoTokenProvider.currentResult() == null && !TvPoTokenProvider.hasKeptToTake() && !mTvBackoff.isOn()
-                && WebPoTokenProvider.isWebViewSupported()
+    fun isPoTokenToWaitFor(client: AppClient): Boolean = client.isTvPotRequired && !mTvPotRejected && !TvPoTokenProvider.isCoolingDown() && isTvPotMissing() &&
+        TvPoTokenProvider.currentResult() == null && !TvPoTokenProvider.hasKeptToTake() && !mTvBackoff.isOn() &&
+        WebPoTokenProvider.isWebViewSupported()
 
     /**
      * The TV poToken's make can't connect: BotGuard's cooldown (see TvPoTokenProvider#isCoolingDown), or a backoff for a failure of its
@@ -368,9 +379,10 @@ internal object PoTokenGate {
      * fails the same way: 7R8WXK5J #1, the warm-up's BotGuard request to www.google.com refused 4-5 s before the fix made it again. A
      * timeout may be the box's, busy after its start, and a make again went through (JP3QJBR5 #1: "backed off, timeout").
      */
-        fun isTvMakeUnreachable(): Boolean {
-        if (TvPoTokenProvider.isCoolingDown())
+    fun isTvMakeUnreachable(): Boolean {
+        if (TvPoTokenProvider.isCoolingDown()) {
             return true
+        }
 
         val description = ConnectionErrors.describe(mTvBackoff.errorIfOn() ?: return false)
 
@@ -381,28 +393,24 @@ internal object PoTokenGate {
      * A poToken make that couldn't connect since this was last asked, e.g. "TLS failed (www.google.com)": it isn't made again for a
      * while (see PoTokenBackoff). Null for none.
      */
-        fun takeNetworkFailure(): String? = mNetworkFailureToTell.getAndSet(null)
+    fun takeNetworkFailure(): String? = mNetworkFailureToTell.getAndSet(null)
 
     /**
      * Or made again in the background (see refreshPoToken): the new one is taken
      */
-    internal fun isTvPotMissing() =
-        mTvPoToken == null || TvPoTokenProvider.isPotExpired() || mTvPoToken !== TvPoTokenProvider.currentResult()
+    internal fun isTvPotMissing() = mTvPoToken == null || TvPoTokenProvider.isPotExpired() || mTvPoToken !== TvPoTokenProvider.currentResult()
 
     /**
      * The TV poToken in use expires soon: it's made again in the background while it's still used (see refreshPoToken)
      */
-        fun isPoTokenToRefresh(client: AppClient): Boolean {
-        return client.isTvPotRequired && !mTvPotRejected && WebPoTokenProvider.isWebViewSupported() && mTvPoToken != null
-                && TvPoTokenProvider.isPotExpiring()
-    }
+    fun isPoTokenToRefresh(client: AppClient): Boolean = client.isTvPotRequired && !mTvPotRejected && WebPoTokenProvider.isWebViewSupported() && mTvPoToken != null &&
+        TvPoTokenProvider.isPotExpiring()
 
     /**
      * BotGuard couldn't connect, and the cooldown's time is up: the TV poToken is made in the background, as a refresh is (see
      * TvPoTokenProvider#retryAfterCooldown)
      */
-        fun isPoTokenToRetry(client: AppClient): Boolean =
-        client.isTvPotRequired && !mTvPotRejected && TvPoTokenProvider.isCooldownRetryDue() && WebPoTokenProvider.isWebViewSupported()
+    fun isPoTokenToRetry(client: AppClient): Boolean = client.isTvPotRequired && !mTvPotRejected && TvPoTokenProvider.isCooldownRetryDue() && WebPoTokenProvider.isWebViewSupported()
 
     /**
      * The TV poToken that expires soon is made again, while it's still used: the fetch that would wait for it after it expired then
@@ -425,7 +433,7 @@ internal object PoTokenGate {
      *
      * @return false when the client has no poToken to go on without (a web one is required, the TV one was rejected before)
      */
-        fun rejectPoToken(client: AppClient): Boolean {
+    fun rejectPoToken(client: AppClient): Boolean {
         if (!client.isTvPotRequired || mTvPotRejected) {
             return false
         }
@@ -438,50 +446,44 @@ internal object PoTokenGate {
         return true
     }
 
-        fun getColdStartPoToken(client: AppClient, videoId: String): String? =
-        if (client.isWebPotRequired) PoTokenService.generateColdStartToken(videoId) else null
+    fun getColdStartPoToken(client: AppClient, videoId: String): String? = if (client.isWebPotRequired) PoTokenService.generateColdStartToken(videoId) else null
 
-        fun getVisitorData(client: AppClient): String? {
-        return when {
-            client.isWebPotRequired -> mWebPoToken?.visitorData
-            client.isTvPotRequired -> if (mTvPotRejected) null else mTvPoToken?.visitorData
-            else -> null
-        }
+    fun getVisitorData(client: AppClient): String? = when {
+        client.isWebPotRequired -> mWebPoToken?.visitorData
+        client.isTvPotRequired -> if (mTvPotRejected) null else mTvPoToken?.visitorData
+        else -> null
     }
 
-        fun isPotSupported() = WebPoTokenProvider.isPotSupported()
+    fun isPotSupported() = WebPoTokenProvider.isPotSupported()
 
-        fun isPotExpired(client: AppClient): Boolean {
-        return when {
-            client.isWebPotRequired -> WebPoTokenProvider.isPotExpired()
-            client.isTvPotRequired -> !mTvPotRejected && TvPoTokenProvider.isPotExpired()
-            else -> false
-        }
+    fun isPotExpired(client: AppClient): Boolean = when {
+        client.isWebPotRequired -> WebPoTokenProvider.isPotExpired()
+        client.isTvPotRequired -> !mTvPotRejected && TvPoTokenProvider.isPotExpired()
+        else -> false
     }
 
     /**
      * After the client's video failed: its poToken may be why, so the next run doesn't take it either
      */
-        fun resetCache(client: AppClient): Boolean {
-        return when {
-            client.isWebPotRequired -> resetWebCache()
-            client.isTvPotRequired -> !mTvPotRejected && resetTvCache(MADE_VIDEO_FAILED).also { if (it) KeptTokens.clearTvPoToken() }
-            else -> false
-        }
+    fun resetCache(client: AppClient): Boolean = when {
+        client.isWebPotRequired -> resetWebCache()
+        client.isTvPotRequired -> !mTvPotRejected && resetTvCache(MADE_VIDEO_FAILED).also { if (it) KeptTokens.clearTvPoToken() }
+        else -> false
     }
 
     /**
      * @param reason why the TV poToken is made after this, see getTvPotMakeReason
      */
-        fun resetCache(reason: String) {
+    fun resetCache(reason: String) {
         resetWebCache()
         resetTvCache(reason)
     }
 
     private fun resetWebCache(): Boolean {
         val currentTimeMs = System.currentTimeMillis()
-        if (currentTimeMs < mCacheResetTimeMs)
+        if (currentTimeMs < mCacheResetTimeMs) {
             return false
+        }
 
         if (WebPoTokenProvider.isPotSupported()) {
             mWebPoToken = null
@@ -495,8 +497,9 @@ internal object PoTokenGate {
 
     private fun resetTvCache(reason: String): Boolean {
         val currentTimeMs = System.currentTimeMillis()
-        if (currentTimeMs < mTvCacheResetTimeMs)
+        if (currentTimeMs < mTvCacheResetTimeMs) {
             return false
+        }
 
         mTvPoToken = null
         mTvPotFailedVideoId = null

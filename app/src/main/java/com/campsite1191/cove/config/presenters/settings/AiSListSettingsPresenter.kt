@@ -20,7 +20,7 @@ class AiSListSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mFilterData: AiSListFilterData,
     private val mAiSListManager: AiSListManager,
-    private val mAppDialogPresenter: AppDialogPresenter,
+    private val mAppDialogPresenter: AppDialogPresenter
 ) : BasePresenter<Void>(context) {
 
     fun show(onFinish: Runnable?) {
@@ -199,8 +199,11 @@ class AiSListSettingsPresenter @Inject constructor(
         val options = mutableListOf<OptionItem>()
 
         for (pair in REPORT_AS) {
-            val description = if (pair[1] == AiSListFilterData.REPORT_AS_ACCOUNT_NAME)
-                context!!.getString(R.string.aislist_report_as_account_name_desc) else null
+            val description = if (pair[1] == AiSListFilterData.REPORT_AS_ACCOUNT_NAME) {
+                context!!.getString(R.string.aislist_report_as_account_name_desc)
+            } else {
+                null
+            }
             options.add(
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
@@ -226,10 +229,11 @@ class AiSListSettingsPresenter @Inject constructor(
     private fun appendStatus(settingsPresenter: SettingsRows) {
         val manager = mAiSListManager
 
-        val status = if (manager.getUpdatedTimeMs() > 0)
+        val status = if (manager.getUpdatedTimeMs() > 0) {
             context!!.getString(R.string.aislist_status, manager.getBlocklistSize(), manager.getWarnlistSize())
-        else
+        } else {
             context!!.getString(R.string.aislist_status_not_loaded)
+        }
 
         settingsPresenter.appendSingleButton(UiOptionItem.from(status) { })
     }

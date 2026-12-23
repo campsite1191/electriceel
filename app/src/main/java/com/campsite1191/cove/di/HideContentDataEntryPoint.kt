@@ -18,10 +18,10 @@ interface HideContentDataEntryPoint {
     fun hideContentData(): HideContentData
 
     companion object {
-                fun from(context: Context?): HideContentData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, HideContentDataEntryPoint::class.java
-            )
-                .hideContentData()
+        fun from(context: Context?): HideContentData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            HideContentDataEntryPoint::class.java
+        )
+            .hideContentData()
     }
 }

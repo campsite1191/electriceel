@@ -2,6 +2,7 @@ package com.campsite1191.cove.presenter.dialogs
 
 import android.content.Context
 import androidx.annotation.VisibleForTesting
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
@@ -48,24 +49,26 @@ class QuickTogglePresenter @Inject constructor(
     private val openedVideosData: OpenedVideosData,
     private val streamedData: StreamedData,
     private val hideContentData: HideContentData,
-    private val aiSListFilterData: AiSListFilterData,
+    private val aiSListFilterData: AiSListFilterData
 ) : BasePresenter<Void>(context) {
     /**
      * The quick toggle of the filter is enabled. The hiding of Hide or mark content and AiSList also has to be set to hide, and
      * a watched option has to be on: the toggle would change nothing otherwise.
      */
-    fun isToggleEnabled(toggle: Int): Boolean {
-        return when (toggle) {
-            TOGGLE_OLD_VIDEOS -> oldVideosData.isQuickToggleEnabled()
-            TOGGLE_SHORTS -> MediaServiceData.instance().isShortsQuickToggleEnabled()
-            TOGGLE_WATCHED -> MediaServiceData.instance().isWatchedQuickToggleEnabled() && isWatchedHidden()
-            TOGGLE_AI -> {
-                aiSListFilterData.isQuickToggleEnabled() && aiSListFilterData.isSetToHide()
-            }
-            else -> {
-                val data = getFilterData(toggle)
-                data.isQuickToggleEnabled() && data.getMode() == SectionFilterData.MODE_HIDE
-            }
+    fun isToggleEnabled(toggle: Int): Boolean = when (toggle) {
+        TOGGLE_OLD_VIDEOS -> oldVideosData.isQuickToggleEnabled()
+
+        TOGGLE_SHORTS -> MediaServiceData.instance().isShortsQuickToggleEnabled()
+
+        TOGGLE_WATCHED -> MediaServiceData.instance().isWatchedQuickToggleEnabled() && isWatchedHidden()
+
+        TOGGLE_AI -> {
+            aiSListFilterData.isQuickToggleEnabled() && aiSListFilterData.isSetToHide()
+        }
+
+        else -> {
+            val data = getFilterData(toggle)
+            data.isQuickToggleEnabled() && data.getMode() == SectionFilterData.MODE_HIDE
         }
     }
 
@@ -86,14 +89,12 @@ class QuickTogglePresenter @Inject constructor(
     /**
      * The toggle is on: its filter hides the videos, as it's set
      */
-    fun isHiding(toggle: Int): Boolean {
-        return when (toggle) {
-            TOGGLE_OLD_VIDEOS -> oldVideosData.isEnabled()
-            TOGGLE_SHORTS -> MediaServiceData.instance().isShortsQuickToggleHiding()
-            TOGGLE_WATCHED -> MediaServiceData.instance().isWatchedQuickToggleHiding()
-            TOGGLE_AI -> aiSListFilterData.isQuickToggleHiding()
-            else -> getFilterData(toggle).isQuickToggleHiding()
-        }
+    fun isHiding(toggle: Int): Boolean = when (toggle) {
+        TOGGLE_OLD_VIDEOS -> oldVideosData.isEnabled()
+        TOGGLE_SHORTS -> MediaServiceData.instance().isShortsQuickToggleHiding()
+        TOGGLE_WATCHED -> MediaServiceData.instance().isWatchedQuickToggleHiding()
+        TOGGLE_AI -> aiSListFilterData.isQuickToggleHiding()
+        else -> getFilterData(toggle).isQuickToggleHiding()
     }
 
     private fun setHiding(toggle: Int, hide: Boolean) {
@@ -139,17 +140,23 @@ class QuickTogglePresenter @Inject constructor(
                     context.getString(R.string.hide_old_videos_off)
                 }
             }
+
             TOGGLE_SHORTS -> context.getString(if (isHiding) R.string.hide_shorts_on else R.string.hide_shorts_off)
+
             TOGGLE_WATCHED -> context.getString(
                 if (isHiding) R.string.quick_toggle_watched_on else R.string.quick_toggle_watched_off
             )
+
             TOGGLE_WATCH_LATER -> context.getString(
                 if (isHiding) R.string.quick_toggle_watch_later_on else R.string.quick_toggle_watch_later_off
             )
+
             TOGGLE_AI -> context.getString(if (isHiding) R.string.quick_toggle_ai_on else R.string.quick_toggle_ai_off)
+
             TOGGLE_STREAMED -> context.getString(
                 if (isHiding) R.string.quick_toggle_streamed_on else R.string.quick_toggle_streamed_off
             )
+
             else -> context.getString(
                 if (isHiding) R.string.quick_toggle_collaborations_on else R.string.quick_toggle_collaborations_off
             )
@@ -164,11 +171,17 @@ class QuickTogglePresenter @Inject constructor(
                 R.string.hide_old_videos_period,
                 OldVideoFilter.getPeriodTitle(context, oldVideosData.getPeriodMonths())
             )
+
             TOGGLE_SHORTS -> context.getString(R.string.enable_hide_shorts_options)
+
             TOGGLE_WATCHED -> context.getString(R.string.quick_toggle_watched)
+
             TOGGLE_WATCH_LATER -> context.getString(R.string.quick_toggle_watch_later)
+
             TOGGLE_AI -> context.getString(R.string.quick_toggle_ai)
+
             TOGGLE_STREAMED -> context.getString(R.string.quick_toggle_streamed)
+
             else -> context.getString(R.string.quick_toggle_collaborations)
         }
     }
@@ -254,7 +267,9 @@ class QuickTogglePresenter @Inject constructor(
 
         for (row in homeRowsData.getRows()) {
             if (row.type == Row.TYPE_SUBSCRIPTIONS && appliesTo(
-                    toggle, MediaGroup.TYPE_SUBSCRIPTIONS, MediaGroup.TYPE_SUBSCRIPTIONS,
+                    toggle,
+                    MediaGroup.TYPE_SUBSCRIPTIONS,
+                    MediaGroup.TYPE_SUBSCRIPTIONS,
                     AiSListFilterData.SECTION_SUBSCRIPTIONS
                 )
             ) {
@@ -262,7 +277,9 @@ class QuickTogglePresenter @Inject constructor(
             }
 
             if (row.type == Row.TYPE_CHANNEL_GROUP && appliesTo(
-                    toggle, MediaGroup.TYPE_UNDEFINED, SectionFilterData.SECTION_CHANNEL_GROUPS,
+                    toggle,
+                    MediaGroup.TYPE_UNDEFINED,
+                    SectionFilterData.SECTION_CHANNEL_GROUPS,
                     AiSListFilterData.SECTION_CHANNEL_GROUPS
                 )
             ) {
@@ -278,14 +295,12 @@ class QuickTogglePresenter @Inject constructor(
      * @param filterSectionId the section the filters know the feed by (see VideoGroup.getFilterSectionId), the subscription groups as one
      * @param aiSListSection the section AiSList knows the feed by (see VideoGroup.getAiSListSection)
      */
-    private fun appliesTo(toggle: Int, groupType: Int, filterSectionId: Int, aiSListSection: Int): Boolean {
-        return when (toggle) {
-            TOGGLE_OLD_VIDEOS -> oldVideosData.isSectionEnabled(filterSectionId)
-            TOGGLE_SHORTS -> isShortsSection(groupType)
-            TOGGLE_WATCHED -> VideoGroup.isOpenedVideoSection(aiSListSection, groupType)
-            TOGGLE_AI -> AiSListEntryPoint.from(context).isSetToHide(aiSListSection)
-            else -> getFilterData(toggle).isSetToHide(filterSectionId)
-        }
+    private fun appliesTo(toggle: Int, groupType: Int, filterSectionId: Int, aiSListSection: Int): Boolean = when (toggle) {
+        TOGGLE_OLD_VIDEOS -> oldVideosData.isSectionEnabled(filterSectionId)
+        TOGGLE_SHORTS -> isShortsSection(groupType)
+        TOGGLE_WATCHED -> VideoGroup.isOpenedVideoSection(aiSListSection, groupType)
+        TOGGLE_AI -> AiSListEntryPoint.from(context).isSetToHide(aiSListSection)
+        else -> getFilterData(toggle).isSetToHide(filterSectionId)
     }
 
     /**
@@ -304,12 +319,10 @@ class QuickTogglePresenter @Inject constructor(
     /**
      * The filter of a toggle of Hide or mark content
      */
-    private fun getFilterData(toggle: Int): SectionFilterData {
-        return when (toggle) {
-            TOGGLE_WATCH_LATER -> watchLaterData
-            TOGGLE_STREAMED -> streamedData
-            else -> collaborationsData
-        }
+    private fun getFilterData(toggle: Int): SectionFilterData = when (toggle) {
+        TOGGLE_WATCH_LATER -> watchLaterData
+        TOGGLE_STREAMED -> streamedData
+        else -> collaborationsData
     }
 
     private fun requireContext(): Context = checkNotNull(context) { "No context" }
@@ -331,17 +344,21 @@ class QuickTogglePresenter @Inject constructor(
 
         // In the order of the panel
         private val TOGGLES = intArrayOf(
-            TOGGLE_OLD_VIDEOS, TOGGLE_SHORTS, TOGGLE_WATCHED, TOGGLE_WATCH_LATER, TOGGLE_AI, TOGGLE_STREAMED,
+            TOGGLE_OLD_VIDEOS,
+            TOGGLE_SHORTS,
+            TOGGLE_WATCHED,
+            TOGGLE_WATCH_LATER,
+            TOGGLE_AI,
+            TOGGLE_STREAMED,
             TOGGLE_COLLABORATIONS
         )
 
         /**
          * The sections the Shorts are hidden from (see MediaGroupOptions of MediaServiceCore). Not History: they're a row of their own there.
          */
-        private fun isShortsSection(sectionId: Int): Boolean =
-            sectionId == MediaGroup.TYPE_HOME || sectionId == MediaGroup.TYPE_SUBSCRIPTIONS ||
-                sectionId == MediaGroup.TYPE_CHANNEL_UPLOADS || sectionId == MediaGroup.TYPE_NEWS ||
-                sectionId == MediaGroup.TYPE_GAMING || sectionId == MediaGroup.TYPE_MUSIC || sectionId == MediaGroup.TYPE_SPORTS ||
-                sectionId == MediaGroup.TYPE_LIVE || sectionId == MediaGroup.TYPE_MY_VIDEOS
+        private fun isShortsSection(sectionId: Int): Boolean = sectionId == MediaGroup.TYPE_HOME || sectionId == MediaGroup.TYPE_SUBSCRIPTIONS ||
+            sectionId == MediaGroup.TYPE_CHANNEL_UPLOADS || sectionId == MediaGroup.TYPE_NEWS ||
+            sectionId == MediaGroup.TYPE_GAMING || sectionId == MediaGroup.TYPE_MUSIC || sectionId == MediaGroup.TYPE_SPORTS ||
+            sectionId == MediaGroup.TYPE_LIVE || sectionId == MediaGroup.TYPE_MY_VIDEOS
     }
 }

@@ -80,8 +80,11 @@ internal class SabrSampleDeduplicator(private val sabrStream: SabrStream) {
         if (queuedBy != null && queuedBy !== chunk) {
             if (segment.resentBy !== chunk) {
                 segment.resentBy = chunk
-                Log.w(TAG, "Segment " + sequenceNumber + " of itag " + itag +
-                        " was sent again, dropping the samples already queued")
+                Log.w(
+                    TAG,
+                    "Segment " + sequenceNumber + " of itag " + itag +
+                        " was sent again, dropping the samples already queued"
+                )
             }
 
             return false
@@ -107,9 +110,7 @@ internal class SabrSampleDeduplicator(private val sabrStream: SabrStream) {
             length: Int,
             allowEndOfInput: Boolean,
             sampleDataPart: Int
-        ): Int {
-            return output.sampleData(input, length, allowEndOfInput, sampleDataPart)
-        }
+        ): Int = output.sampleData(input, length, allowEndOfInput, sampleDataPart)
 
         override fun sampleData(data: ParsableByteArray, length: Int, sampleLength: Int) {
             output.sampleData(data, length, sampleLength)

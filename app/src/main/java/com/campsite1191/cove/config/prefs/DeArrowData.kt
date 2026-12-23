@@ -9,10 +9,9 @@ import javax.inject.Singleton
 /**
  * Each account has its own
  */
+// Saved right away: a save still pending when the account changes is dropped
 @Singleton
-class DeArrowData @Inject constructor(@ApplicationContext context: Context) :
-    // Saved right away: a save still pending when the account changes is dropped
-    DataSaverBase(context, true, true) {
+class DeArrowData @Inject constructor(@ApplicationContext context: Context) : DataSaverBase(context, true, true) {
     var isDeArrowEnabled: Boolean
         get() = getBoolean(0)
         set(enable) = setBoolean(0, enable)

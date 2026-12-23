@@ -42,8 +42,9 @@ class SearchPresenter @Inject constructor(
     private val mVideoMenuPresenter: VideoMenuPresenter,
     browseProcessorManager: BrowseProcessorManager,
     private val mSearchData: SearchData,
-    private val accountsData: AccountsData,
-) : BasePresenter<SearchView>(context), VideoGroupPresenter {
+    private val accountsData: AccountsData
+) : BasePresenter<SearchView>(context),
+    VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
     private var mScrollAction: Job? = null
 
@@ -153,38 +154,44 @@ class SearchPresenter @Inject constructor(
      * search
      */
     private fun appendEditSearchTagButton(settingsPresenter: AppDialogPresenter, item: Tag) {
-        settingsPresenter.appendSingleButton(UiOptionItem.from(context!!.getString(R.string.edit_search)) { _ ->
-            settingsPresenter.closeDialog()
-            SimpleEditDialog.showSearch(context, context!!.getString(R.string.edit_search), item.tag) { searchText ->
-                if (view != null) {
-                    view!!.startSearch(searchText)
-                }
+        settingsPresenter.appendSingleButton(
+            UiOptionItem.from(context!!.getString(R.string.edit_search)) { _ ->
+                settingsPresenter.closeDialog()
+                SimpleEditDialog.showSearch(context, context!!.getString(R.string.edit_search), item.tag) { searchText ->
+                    if (view != null) {
+                        view!!.startSearch(searchText)
+                    }
 
-                true
+                    true
+                }
             }
-        })
+        )
     }
 
     private fun appendRemoveSearchTagButton(settingsPresenter: AppDialogPresenter, item: Tag) {
-        settingsPresenter.appendSingleButton(UiOptionItem.from(context!!.getString(R.string.remove_from_search_history)) { _ ->
-            mMediaServiceManager.removeSearchTag(item.tag)
-            view!!.removeSearchTag(item)
-            settingsPresenter.closeDialog()
-        })
+        settingsPresenter.appendSingleButton(
+            UiOptionItem.from(context!!.getString(R.string.remove_from_search_history)) { _ ->
+                mMediaServiceManager.removeSearchTag(item.tag)
+                view!!.removeSearchTag(item)
+                settingsPresenter.closeDialog()
+            }
+        )
     }
 
     private fun appendClearSearchHistoryButton(settingsPresenter: AppDialogPresenter) {
-        settingsPresenter.appendSingleButton(UiOptionItem.from(context!!.getString(R.string.clear_search_history)) { _ ->
-            val currentContext = context!!
-            AppDialogUtil.showConfirmationDialog(
-                currentContext,
-                currentContext.getString(R.string.clear_search_history)
-            ) {
-                mMediaServiceManager.clearSearchHistory()
-                view!!.clearSearchTags()
-                settingsPresenter.closeDialog()
+        settingsPresenter.appendSingleButton(
+            UiOptionItem.from(context!!.getString(R.string.clear_search_history)) { _ ->
+                val currentContext = context!!
+                AppDialogUtil.showConfirmationDialog(
+                    currentContext,
+                    currentContext.getString(R.string.clear_search_history)
+                ) {
+                    mMediaServiceManager.clearSearchHistory()
+                    view!!.clearSearchTags()
+                    settingsPresenter.closeDialog()
+                }
             }
-        })
+        )
     }
 
     override fun hasPendingActions(): Boolean = Coroutines.isAnyActionRunning(mLoadAction, mScrollAction)
@@ -510,8 +517,7 @@ class SearchPresenter @Inject constructor(
         settingsPresenter.appendRadioCategory(context!!.getString(R.string.search_sorting), options)
     }
 
-    private fun hasSearchOptions(): Boolean =
-        (mUploadDateOptions or mDurationOptions or mTypeOptions or mFeatureOptions or mSortingOptions) != 0
+    private fun hasSearchOptions(): Boolean = (mUploadDateOptions or mDurationOptions or mTypeOptions or mFeatureOptions or mSortingOptions) != 0
 
     private fun onSearchOptionsChanged() {
         if (view != null) {

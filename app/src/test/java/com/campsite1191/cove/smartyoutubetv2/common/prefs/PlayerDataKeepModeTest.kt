@@ -135,8 +135,6 @@ class PlayerDataKeepModeTest {
             ModeSyncManager.instance().keepMode(MODE_24HZ)
         }
 
-        private fun getData(): PlayerData {
-            return PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
-        }
+        private fun getData(): PlayerData = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
     }
 }

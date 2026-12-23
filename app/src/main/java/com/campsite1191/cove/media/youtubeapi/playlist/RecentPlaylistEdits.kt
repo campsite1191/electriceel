@@ -96,8 +96,6 @@ internal class RecentPlaylistEdits {
     }
 
     companion object {
-        private fun getKey(playlistId: String?, videoId: String?): String {
-            return "$playlistId|$videoId"
-        }
+        private fun getKey(playlistId: String?, videoId: String?): String = "$playlistId|$videoId"
     }
 }

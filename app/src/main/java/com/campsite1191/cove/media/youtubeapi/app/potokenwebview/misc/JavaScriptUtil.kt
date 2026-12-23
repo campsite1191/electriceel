@@ -21,13 +21,9 @@ private fun JsonObjectBuilder.putString(key: String, value: String?) {
     put(key, if (value == null) JsonNull else JsonPrimitive(value))
 }
 
-private fun JsonElement?.stringOrNull(): String? {
-    return (this as? JsonPrimitive)?.takeIf { it.isString }?.content
-}
+private fun JsonElement?.stringOrNull(): String? = (this as? JsonPrimitive)?.takeIf { it.isString }?.content
 
-private fun JsonElement?.stringArrayValue(): List<String?>? {
-    return (this as? JsonArray)?.map { it.stringOrNull() }
-}
+private fun JsonElement?.stringArrayValue(): List<String?>? = (this as? JsonArray)?.map { it.stringOrNull() }
 
 /**
  * Parses the raw challenge data obtained from the Create endpoint and returns an object that can be
@@ -56,17 +52,23 @@ internal fun parseChallengeData(rawChallengeData: String): String {
     val privateDoNotAccessOrElseSafeScriptWrappedValue = challengeData.getOrNull(1)?.stringArrayValue()?.firstOrNull { it != null }
     val privateDoNotAccessOrElseTrustedResourceUrlWrappedValue = challengeData.getOrNull(2)?.stringArrayValue()?.firstOrNull { it != null }
 
-    return Json.encodeToString(JsonElement.serializer(), buildJsonObject {
-        putString("messageId", messageId)
-        put("interpreterJavascript", buildJsonObject {
-            putString("privateDoNotAccessOrElseSafeScriptWrappedValue", privateDoNotAccessOrElseSafeScriptWrappedValue)
-            putString("privateDoNotAccessOrElseTrustedResourceUrlWrappedValue", privateDoNotAccessOrElseTrustedResourceUrlWrappedValue)
-        })
-        putString("interpreterHash", interpreterHash)
-        putString("program", program)
-        putString("globalName", globalName)
-        putString("clientExperimentsStateBlob", clientExperimentsStateBlob)
-    })
+    return Json.encodeToString(
+        JsonElement.serializer(),
+        buildJsonObject {
+            putString("messageId", messageId)
+            put(
+                "interpreterJavascript",
+                buildJsonObject {
+                    putString("privateDoNotAccessOrElseSafeScriptWrappedValue", privateDoNotAccessOrElseSafeScriptWrappedValue)
+                    putString("privateDoNotAccessOrElseTrustedResourceUrlWrappedValue", privateDoNotAccessOrElseTrustedResourceUrlWrappedValue)
+                }
+            )
+            putString("interpreterHash", interpreterHash)
+            putString("program", program)
+            putString("globalName", globalName)
+            putString("clientExperimentsStateBlob", clientExperimentsStateBlob)
+        }
+    )
 }
 
 /**
@@ -94,16 +96,22 @@ internal fun parseDescrambledChallengeData(rawChallengeData: String, download: (
     val privateDoNotAccessOrElseSafeScriptWrappedValue =
         download("https:$privateDoNotAccessOrElseTrustedResourceUrlWrappedValue") ?: throw PoTokenException("Empty response body")
 
-    return Json.encodeToString(JsonElement.serializer(), buildJsonObject {
-        put("interpreterJavascript", buildJsonObject {
-            putString("privateDoNotAccessOrElseSafeScriptWrappedValue", privateDoNotAccessOrElseSafeScriptWrappedValue)
-            putString("privateDoNotAccessOrElseTrustedResourceUrlWrappedValue", privateDoNotAccessOrElseTrustedResourceUrlWrappedValue)
-        })
-        putString("interpreterHash", interpreterHash)
-        putString("program", program)
-        putString("globalName", globalName)
-        putString("clientExperimentsStateBlob", clientExperimentsStateBlob)
-    })
+    return Json.encodeToString(
+        JsonElement.serializer(),
+        buildJsonObject {
+            put(
+                "interpreterJavascript",
+                buildJsonObject {
+                    putString("privateDoNotAccessOrElseSafeScriptWrappedValue", privateDoNotAccessOrElseSafeScriptWrappedValue)
+                    putString("privateDoNotAccessOrElseTrustedResourceUrlWrappedValue", privateDoNotAccessOrElseTrustedResourceUrlWrappedValue)
+                }
+            )
+            putString("interpreterHash", interpreterHash)
+            putString("program", program)
+            putString("globalName", globalName)
+            putString("clientExperimentsStateBlob", clientExperimentsStateBlob)
+        }
+    )
 }
 
 /**
@@ -172,34 +180,40 @@ internal fun parseLooseJSON(looseJson: String): Map<String, String> {
     return result
 }
 
-private fun quoteJson(value: String): String =
-    buildString {
-        append('"')
-        for (char in value) {
-            when (char) {
-                '\\' -> append("\\\\")
-                '"' -> append("\\\"")
-                '\b' -> append("\\b")
-                '\u000C' -> append("\\f")
-                '\n' -> append("\\n")
-                '\r' -> append("\\r")
-                '\t' -> append("\\t")
-                else -> {
-                    if (char.code < 0x20) {
-                        // Securely escape raw control chars to match RFC spec
-                        // append("\\u%04x".format(char.code))
-                        append("\\u00")
-                        // Fast hex conversion for values 0-31 without allocations
-                        append("0123456789abcdef"[char.code ushr 4])
-                        append("0123456789abcdef"[char.code and 0x0F])
-                    } else {
-                        append(char)
-                    }
+private fun quoteJson(value: String): String = buildString {
+    append('"')
+    for (char in value) {
+        when (char) {
+            '\\' -> append("\\\\")
+
+            '"' -> append("\\\"")
+
+            '\b' -> append("\\b")
+
+            '\u000C' -> append("\\f")
+
+            '\n' -> append("\\n")
+
+            '\r' -> append("\\r")
+
+            '\t' -> append("\\t")
+
+            else -> {
+                if (char.code < 0x20) {
+                    // Securely escape raw control chars to match RFC spec
+                    // append("\\u%04x".format(char.code))
+                    append("\\u00")
+                    // Fast hex conversion for values 0-31 without allocations
+                    append("0123456789abcdef"[char.code ushr 4])
+                    append("0123456789abcdef"[char.code and 0x0F])
+                } else {
+                    append(char)
                 }
             }
         }
-        append('"')
     }
+    append('"')
+}
 
 /**
  * Parses the raw integrity token data obtained from the GenerateIT endpoint to a JavaScript
@@ -225,46 +239,36 @@ internal fun parseIntegrityTokenData(rawIntegrityTokenData: String): Pair<String
  * Converts a string (usually the identifier used as input to `obtainPoToken`) to a JavaScript
  * `Uint8Array` that can be embedded directly in JavaScript code.
  */
-internal fun stringToU8(identifier: String): String {
-    return newUint8Array(identifier.toByteArray())
-}
+internal fun stringToU8(identifier: String): String = newUint8Array(identifier.toByteArray())
 
 /**
  * Takes a poToken encoded as a sequence of bytes represented as integers separated by commas
  * (e.g. "97,98,99" would be "abc"), which is the output of `Uint8Array::toString()` in JavaScript,
  * and converts it to the specific base64 representation for poTokens.
  */
-internal fun u8ToBase64(poToken: String): String {
-    return poToken.split(",")
-        .map { it.toUByte().toByte() }
-        .toByteArray()
-        .toByteString()
-        .base64()
-        .replace("+", "-")
-        .replace("/", "_")
-}
+internal fun u8ToBase64(poToken: String): String = poToken.split(",")
+    .map { it.toUByte().toByte() }
+    .toByteArray()
+    .toByteString()
+    .base64()
+    .replace("+", "-")
+    .replace("/", "_")
 
 /**
  * Takes the scrambled challenge, decodes it from base64, adds 97 to each byte.
  */
-private fun descramble(scrambledChallenge: String): String {
-    return base64ToByteString(scrambledChallenge)
-        .map { (it + 97).toByte() }
-        .toByteArray()
-        .decodeToString()
-}
+private fun descramble(scrambledChallenge: String): String = base64ToByteString(scrambledChallenge)
+    .map { (it + 97).toByte() }
+    .toByteArray()
+    .decodeToString()
 
 /**
  * Decodes a base64 string encoded in the specific base64 representation used by YouTube, and
  * returns a JavaScript `Uint8Array` that can be embedded directly in JavaScript code.
  */
-private fun base64ToU8(base64: String): String {
-    return newUint8Array(base64ToByteString(base64))
-}
+private fun base64ToU8(base64: String): String = newUint8Array(base64ToByteString(base64))
 
-private fun newUint8Array(contents: ByteArray): String {
-    return "new Uint8Array([" + contents.joinToString(separator = ",") { it.toUByte().toString() } + "])"
-}
+private fun newUint8Array(contents: ByteArray): String = "new Uint8Array([" + contents.joinToString(separator = ",") { it.toUByte().toString() } + "])"
 
 /**
  * Decodes a base64 string encoded in the specific base64 representation used by YouTube.

@@ -3,6 +3,7 @@ package com.campsite1191.cove.ui.modern.playback
 import android.content.Context
 import android.text.TextUtils
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getColorOrThrow
 import androidx.leanback.media.PlayerAdapter
 import androidx.leanback.widget.Action
 import androidx.leanback.widget.ArrayObjectAdapter
@@ -25,7 +26,7 @@ import com.campsite1191.cove.ui.modern.common.ColorScheme
 class ModernVideoPlayerGlue(
     context: Context,
     playerAdapter: PlayerAdapter,
-    actionListener: OnActionClickedListener,
+    actionListener: OnActionClickedListener
 ) : VideoPlayerGlue(context, playerAdapter, actionListener) {
     /**
      * The Compose transport row over this glue's row (see ModernPlaybackFragment): it gets what
@@ -43,9 +44,7 @@ class ModernVideoPlayerGlue(
     private var seekSegments: List<SeekBarSegment> = emptyList()
     private var modernActions: List<PlaybackAction> = emptyList()
 
-    override fun onCreateControlButtonPresenterSelector(): ControlButtonPresenterSelector {
-        return ControlButtonPresenterSelector(false)
-    }
+    override fun onCreateControlButtonPresenterSelector(): ControlButtonPresenterSelector = ControlButtonPresenterSelector(false)
 
     override fun onCreateRowPresenter(): PlaybackRowPresenter {
         val presenter = super.onCreateRowPresenter()
@@ -75,9 +74,7 @@ class ModernVideoPlayerGlue(
         return true
     }
 
-    fun isActionActive(actionId: Int): Boolean {
-        return (getPlaybackAction(actionId)?.getIndex() ?: 0) > 0
-    }
+    fun isActionActive(actionId: Int): Boolean = (getPlaybackAction(actionId)?.getIndex() ?: 0) > 0
 
     override fun onCreatePrimaryActions(adapter: ArrayObjectAdapter) {
         super.onCreatePrimaryActions(adapter)
@@ -91,11 +88,9 @@ class ModernVideoPlayerGlue(
     }
 
     /** The three Leanback transport actions: play/pause, previous and next. */
-    private fun isTransport(action: Action): Boolean {
-        return action is PlaybackControlsRow.PlayPauseAction ||
-            action is PlaybackControlsRow.SkipNextAction ||
-            action is PlaybackControlsRow.SkipPreviousAction
-    }
+    private fun isTransport(action: Action): Boolean = action is PlaybackControlsRow.PlayPauseAction ||
+        action is PlaybackControlsRow.SkipNextAction ||
+        action is PlaybackControlsRow.SkipPreviousAction
 
     override fun onCreateSecondaryActions(adapter: ArrayObjectAdapter) {
         // The app-owned actions are what the Compose pills show: the Leanback action bar is not bound
@@ -120,7 +115,7 @@ class ModernVideoPlayerGlue(
                     label = label,
                     contentDescription = description,
                     icon = action.icon,
-                    group = action.group,
+                    group = action.group
                 )
             )
         }

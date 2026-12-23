@@ -210,8 +210,7 @@ class PlaylistSearchTest {
         return video
     }
 
-    private fun find(playlist: PlaylistSearch.Videos, query: String?): List<String> =
-        ids(playlist.find(PlaylistSearch.getQueryWords(query)))
+    private fun find(playlist: PlaylistSearch.Videos, query: String?): List<String> = ids(playlist.find(PlaylistSearch.getQueryWords(query)))
 
     private fun ids(videos: List<Video>): List<String> {
         val result = ArrayList<String>()

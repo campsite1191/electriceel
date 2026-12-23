@@ -7,11 +7,12 @@ import android.content.Context
  *
  * Its id is the Leanback one: the player's settings and the modern action styles are keyed by it.
  */
-class ClosedCaptioningAction(context: Context) : TwoStateAction(
-    context,
-    androidx.leanback.R.id.lb_control_closed_captioning,
-    androidx.leanback.R.drawable.lb_ic_cc
-) {
+class ClosedCaptioningAction(context: Context) :
+    TwoStateAction(
+        context,
+        androidx.leanback.R.id.lb_control_closed_captioning,
+        androidx.leanback.R.drawable.lb_ic_cc
+    ) {
     init {
         val labels = arrayOfNulls<String>(2)
         // Note, labels denote the action taken when clicked

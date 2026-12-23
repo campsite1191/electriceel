@@ -24,20 +24,19 @@ class TextItem {
 
     @Serializable
     internal data class JsonWire(
-            val runs: List<JsonWireRunsItem?>? = null,
-            val simpleText: String? = null
+        val runs: List<JsonWireRunsItem?>? = null,
+        val simpleText: String? = null
     ) {
 
         @Serializable
         internal data class JsonWireRunsItem(
-                val text: String? = null
+            val text: String? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<TextItem> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): TextItem =
-            TextItem().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): TextItem = TextItem().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: TextItem) {
             error("TextItem is decode-only")
         }

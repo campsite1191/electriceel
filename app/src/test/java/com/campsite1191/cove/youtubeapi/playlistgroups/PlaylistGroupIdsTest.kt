@@ -50,11 +50,22 @@ class PlaylistGroupIdsTest {
      */
     @Test
     fun randomIdsBecomeTheTitles() {
-        restore(playlist("Ab12Cd34Ef56", "Climbing", "video1"), playlist("PLyoutubeplaylist00", "Music", "video2"),
-            playlist("WL", "Watch later", "video3"), playlist("123456789", "Old", "video4"))
+        restore(
+            playlist("Ab12Cd34Ef56", "Climbing", "video1"),
+            playlist("PLyoutubeplaylist00", "Music", "video2"),
+            playlist("WL", "Watch later", "video3"),
+            playlist("123456789", "Old", "video4")
+        )
 
-        assertEquals(listOf("p-acc35f14123a6dca", ItemGroupImpl.playlistCopyId("PLyoutubeplaylist00"), ItemGroupImpl.playlistCopyId("WL"),
-            ItemGroupImpl.playlistGroupId("Old") { null }), PlaylistGroupServiceImpl.getPlaylistGroups().map { it.id })
+        assertEquals(
+            listOf(
+                "p-acc35f14123a6dca",
+                ItemGroupImpl.playlistCopyId("PLyoutubeplaylist00"),
+                ItemGroupImpl.playlistCopyId("WL"),
+                ItemGroupImpl.playlistGroupId("Old") { null }
+            ),
+            PlaylistGroupServiceImpl.getPlaylistGroups().map { it.id }
+        )
         assertEquals("p-acc35f14123a6dca", ServiceProfileData.playlistGroupId("Ab12Cd34Ef56"))
         assertNull(ServiceProfileData.playlistGroupId("PLyoutubeplaylist00"))
         assertNull(ServiceProfileData.playlistGroupId("PLunknown"))
@@ -97,8 +108,7 @@ class PlaylistGroupIdsTest {
         assertTrue(PlaylistGroupServiceImpl.getPlaylistGroups().isEmpty())
     }
 
-    private fun playlist(id: String, title: String, vararg videoIds: String): ItemGroup =
-        ItemGroupImpl(id, title, null, videoIds.map { ItemImpl(videoId = it) }.toMutableList<ItemGroup.Item>(), onChange = {})
+    private fun playlist(id: String, title: String, vararg videoIds: String): ItemGroup = ItemGroupImpl(id, title, null, videoIds.map { ItemImpl(videoId = it) }.toMutableList<ItemGroup.Item>(), onChange = {})
 
     private fun restore(vararg playlists: ItemGroup) {
         PlaylistGroupServiceImpl.onDataSynced(Helpers.mergeData(playlists.toList()))

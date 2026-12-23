@@ -308,7 +308,9 @@ class ChannelUploadsPresenterSearchTest {
 
     private fun ids(videos: List<Video>): List<String?> = videos.map { it.videoId }
 
-    class FakeView : Activity(), ChannelUploadsView {
+    class FakeView :
+        Activity(),
+        ChannelUploadsView {
         val mUpdates = ArrayList<VideoGroup>()
         var mPosition = -1
         var mIsSearchEnabled = false

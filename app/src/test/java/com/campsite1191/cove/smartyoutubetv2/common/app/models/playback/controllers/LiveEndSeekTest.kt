@@ -149,11 +149,9 @@ class LiveEndSeekTest {
         isLive = true
     }
 
-    private fun getStateService(): VideoStateService =
-        VideoStateServiceEntryPoint.from(RuntimeEnvironment.getApplication())
+    private fun getStateService(): VideoStateService = VideoStateServiceEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getTweaksData(): PlayerTweaksData =
-        PlayerTweaksDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private fun getTweaksData(): PlayerTweaksData = PlayerTweaksDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
     private class TestStateController : VideoStateController() {
         val player = RecordingPlayer()
@@ -205,13 +203,17 @@ class LiveEndSeekTest {
                     seeks++
                     null
                 }
+
                 "setPositionMs" -> {
                     positionMs = args?.get(0) as Long
                     seeks++
                     null
                 }
+
                 "getPositionMs" -> positionMs
+
                 "getDurationMs" -> durationMs
+
                 else -> when (method.returnType) {
                     Boolean::class.javaPrimitiveType -> false
                     Int::class.javaPrimitiveType -> 0

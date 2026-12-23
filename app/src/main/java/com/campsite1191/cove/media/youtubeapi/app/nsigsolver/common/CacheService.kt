@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.util.prefs.SharedPreferencesBase
 import java.lang.ref.WeakReference
@@ -22,9 +23,7 @@ internal object CacheService {
     private const val ORDER_DELIM = "\n"
     private val prefs: MutableMap<String, WeakReference<SharedPreferencesBase>> = mutableMapOf()
 
-    fun load(section: String, key: String): CachedData? {
-        return loadFromStorage(section, key)
-    }
+    fun load(section: String, key: String): CachedData? = loadFromStorage(section, key)
 
     fun store(section: String, key: String, content: CachedData) {
         persistToStorage(section, key, content)
@@ -110,8 +109,9 @@ internal object CacheService {
     private fun getCodeKey(key: String) = "$key${KEY_DELIM}code"
     private fun getVersionKey(key: String) = "$key${KEY_DELIM}version"
     private fun getVariantKey(key: String) = "$key${KEY_DELIM}variant"
-    private fun getPrefsName(section: String) =
-        if (section.contains("/"))
-            throw CacheError("Slashes aren't allowed inside the pref name: $section")
-        else "$PREF_NAME$KEY_DELIM$section"
+    private fun getPrefsName(section: String) = if (section.contains("/")) {
+        throw CacheError("Slashes aren't allowed inside the pref name: $section")
+    } else {
+        "$PREF_NAME$KEY_DELIM$section"
+    }
 }

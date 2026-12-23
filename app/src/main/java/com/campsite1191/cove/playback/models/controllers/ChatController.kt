@@ -181,8 +181,7 @@ class ChatController : BasePlayerController() {
         }
     }
 
-    private fun isChatPlacedLeft(): Boolean =
-        if (mLiveChatKey != null) getPlayerTweaksData().isChatPlacedLeft else getPlayerTweaksData().isCommentsPlacedLeft
+    private fun isChatPlacedLeft(): Boolean = if (mLiveChatKey != null) getPlayerTweaksData().isChatPlacedLeft else getPlayerTweaksData().isCommentsPlacedLeft
 
     companion object {
         private val TAG = ChatController::class.java.simpleName

@@ -75,8 +75,10 @@ internal object BotGuardIdentity {
 
         try {
             val own = WebSettingsCompat.getUserAgentMetadata(settings)
-            WebSettingsCompat.setUserAgentMetadata(settings,
-                UserAgentMetadata.Builder(own).setPlatformVersion(PLATFORM_VERSION).setModel(MODEL).build())
+            WebSettingsCompat.setUserAgentMetadata(
+                settings,
+                UserAgentMetadata.Builder(own).setPlatformVersion(PLATFORM_VERSION).setModel(MODEL).build()
+            )
         } catch (e: RuntimeException) {
             // The user agent still names the Shield
             Log.e(TAG, String.format("Client hints not set: %s", e.message))
@@ -86,6 +88,5 @@ internal object BotGuardIdentity {
     /**
      * The WebView's user agent, its system part (platform, model and build) a Shield's. One with no such part is kept as it is.
      */
-    fun userAgentOf(webViewUserAgent: String): String =
-        webViewUserAgent.replaceFirst(SYSTEM_PART, "Mozilla/5.0 (Linux; $DEVICE; wv)")
+    fun userAgentOf(webViewUserAgent: String): String = webViewUserAgent.replaceFirst(SYSTEM_PART, "Mozilla/5.0 (Linux; $DEVICE; wv)")
 }

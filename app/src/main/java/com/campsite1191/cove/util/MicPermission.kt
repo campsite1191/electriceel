@@ -25,7 +25,7 @@ class MicPermission private constructor() {
         /**
          * @param onGranted runs at once when the microphone is allowed, otherwise once the prompt allows it
          */
-                fun run(context: Context?, onGranted: Runnable) {
+        fun run(context: Context?, onGranted: Runnable) {
             if (PermissionHelpers.hasMicPermissions(context)) {
                 onGranted.run()
                 return

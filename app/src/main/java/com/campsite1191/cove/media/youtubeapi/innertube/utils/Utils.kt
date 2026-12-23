@@ -37,17 +37,14 @@ internal enum class DeviceCategory {
     DESKTOP
 }
 
-internal fun UserAgents.byCategory(category: DeviceCategory): List<String> =
-    when (category) {
-        DeviceCategory.DESKTOP -> desktop
-        DeviceCategory.MOBILE -> mobile
-    }
-
-internal fun getRandomUserAgent(type: DeviceCategory): String {
-    return UserAgents
-        .byCategory(type)
-        .random()
+internal fun UserAgents.byCategory(category: DeviceCategory): List<String> = when (category) {
+    DeviceCategory.DESKTOP -> desktop
+    DeviceCategory.MOBILE -> mobile
 }
+
+internal fun getRandomUserAgent(type: DeviceCategory): String = UserAgents
+    .byCategory(type)
+    .random()
 
 /**
  * The app's own JSON: null fields left out, the ones with a default value kept.

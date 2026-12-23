@@ -177,9 +177,9 @@ open class PlayerUIController : BasePlayerController() {
         }
 
         val isHandled = handleBackKey(keyCode) || handleMenuKey(keyCode) ||
-                handleConfirmKey(keyCode) || handleStopKey(keyCode) || handleNumKeys(keyCode) ||
-                handlePlayPauseKey(keyCode) || handleNextFrameKey(keyCode) || handleLeftRightSkip(keyCode) || handleUpDownSkip(keyCode) ||
-                handleUpSkip(keyCode)
+            handleConfirmKey(keyCode) || handleStopKey(keyCode) || handleNumKeys(keyCode) ||
+            handlePlayPauseKey(keyCode) || handleNextFrameKey(keyCode) || handleLeftRightSkip(keyCode) || handleUpDownSkip(keyCode) ||
+            handleUpSkip(keyCode)
 
         if (isHandled) {
             return true // don't show UI
@@ -247,8 +247,11 @@ open class PlayerUIController : BasePlayerController() {
             return false
         }
 
-        return if (SubtitleTrack.isOriginalChoice(format.language)) FormatItem.findOriginalSubtitles(formats, format) != null
-        else formats.contains(format)
+        return if (SubtitleTrack.isOriginalChoice(format.language)) {
+            FormatItem.findOriginalSubtitles(formats, format) != null
+        } else {
+            formats.contains(format)
+        }
     }
 
     /**
@@ -527,10 +530,8 @@ open class PlayerUIController : BasePlayerController() {
         }
     }
 
-    /**
-     * "Subtitles disabled" (the default) shows the spinner of the lookup (see SubtitlesLookupController#getBusyState). Every time,
-     * not only while it runs: the row keeps the spinner's room in both states, so nothing moves when it ends.
-     */
+    // "Subtitles disabled" (the default) shows the spinner of the lookup (see SubtitlesLookupController#getBusyState). Every time,
+    // not only while it runs: the row keeps the spinner's room in both states, so nothing moves when it ends.
 
     /**
      * Subtitles the client's answer left out were found, and the player has them now (see SubtitlesLookupController): a subtitle
@@ -742,19 +743,20 @@ open class PlayerUIController : BasePlayerController() {
             val itemGroup = item.getGroup() // read once: a weak reference
 
             val player = getPlayer()
-            if (player == null || itemGroup == null)
+            if (player == null || itemGroup == null) {
                 return@showMenu
+            }
 
-            if (action == VideoMenuCallback.ACTION_REMOVE_FROM_PLAYLIST
-                || action == VideoMenuCallback.ACTION_REMOVE || action == VideoMenuCallback.ACTION_HIDE
+            if (action == VideoMenuCallback.ACTION_REMOVE_FROM_PLAYLIST ||
+                action == VideoMenuCallback.ACTION_REMOVE || action == VideoMenuCallback.ACTION_HIDE
             ) {
                 val id = itemGroup.id
                 val group = VideoGroup.from(videoItem)
                 group.id = id
                 player.removeSuggestions(group)
-            } else if (action == VideoMenuCallback.ACTION_ADD_TO_QUEUE
-                || action == VideoMenuCallback.ACTION_REMOVE_FROM_QUEUE
-                || action == VideoMenuCallback.ACTION_PLAY_NEXT
+            } else if (action == VideoMenuCallback.ACTION_ADD_TO_QUEUE ||
+                action == VideoMenuCallback.ACTION_REMOVE_FROM_QUEUE ||
+                action == VideoMenuCallback.ACTION_PLAY_NEXT
             ) {
                 val title = getContext()!!.getString(R.string.action_playback_queue)
                 val id = title.hashCode()
@@ -778,8 +780,9 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     private fun onDislikeClicked(buttonState: Int) {
-        if (getPlayer() == null)
+        if (getPlayer() == null) {
             return
+        }
 
         val dislike = buttonState == PlayerUI.BUTTON_ON
 
@@ -804,8 +807,9 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     private fun onLikeClicked(buttonState: Int) {
-        if (getPlayer() == null)
+        if (getPlayer() == null) {
             return
+        }
 
         val like = buttonState == PlayerUI.BUTTON_ON
 
@@ -1208,13 +1212,16 @@ open class PlayerUIController : BasePlayerController() {
                     player.showOverlay(true)
                     return true // don't show ui
                 }
+
                 PlayerData.OK_UI_AND_PAUSE -> {
                     // NOP
                 }
+
                 PlayerData.OK_ONLY_PAUSE -> {
                     player.setPlayWhenReady(!player.getPlayWhenReady())
                     return true // don't show ui
                 }
+
                 PlayerData.OK_TOGGLE_SPEED -> {
                     getMainController()?.onButtonClicked(R.id.action_video_speed, player.getButtonState(R.id.action_video_speed))
                     val speed = getPlayerData().speed
@@ -1286,8 +1293,10 @@ open class PlayerUIController : BasePlayerController() {
         val video = getVideo() ?: return false
 
         if (player.isOverlayShown() ||
-            (video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipShortsEnabled() ||
-                    (!video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipVideosEnabled()))
+            (
+                (video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipShortsEnabled()) ||
+                    (!video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipVideosEnabled())
+                )
         ) {
             return false
         }
@@ -1310,8 +1319,10 @@ open class PlayerUIController : BasePlayerController() {
         val video = getVideo() ?: return false
 
         if (player.isOverlayShown() ||
-            (video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipShortsAltEnabled() ||
-                    (!video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipVideosAltEnabled))
+            (
+                (video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipShortsAltEnabled()) ||
+                    (!video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipVideosAltEnabled)
+                )
         ) {
             return false
         }
@@ -1419,8 +1430,7 @@ open class PlayerUIController : BasePlayerController() {
         return isSelected
     }
 
-    private fun isSubtitleEnabled(): Boolean =
-        !getPlayerData().isSubtitlesPerChannelEnabled || getPlayerData().isSubtitlesPerChannelEnabled(getChannelId())
+    private fun isSubtitleEnabled(): Boolean = !getPlayerData().isSubtitlesPerChannelEnabled || getPlayerData().isSubtitlesPerChannelEnabled(getChannelId())
 
     private fun enableSubtitleForChannel(enable: Boolean) {
         if (getPlayer() == null || !getPlayerData().isSubtitlesPerChannelEnabled) {
@@ -1585,7 +1595,8 @@ open class PlayerUIController : BasePlayerController() {
         }
 
         val category = AppDialogUtil.createPlaybackModeCategory(
-            getContext()!!, getVideo()
+            getContext()!!,
+            getVideo()
         ) {
             // Picked later: the player may be gone (e.g. the opaque dialog of Android 8 stops it)
             if (getPlayer() == null) {
@@ -1603,8 +1614,12 @@ open class PlayerUIController : BasePlayerController() {
 
     private fun getNextRepeatMode(buttonState: Int): Int {
         val modeList = arrayOf(
-            PlayerConstants.PLAYBACK_MODE_ALL, PlayerConstants.PLAYBACK_MODE_ONE, PlayerConstants.PLAYBACK_MODE_SHUFFLE,
-            PlayerConstants.PLAYBACK_MODE_LIST, PlayerConstants.PLAYBACK_MODE_REVERSE_LIST, PlayerConstants.PLAYBACK_MODE_PAUSE,
+            PlayerConstants.PLAYBACK_MODE_ALL,
+            PlayerConstants.PLAYBACK_MODE_ONE,
+            PlayerConstants.PLAYBACK_MODE_SHUFFLE,
+            PlayerConstants.PLAYBACK_MODE_LIST,
+            PlayerConstants.PLAYBACK_MODE_REVERSE_LIST,
+            PlayerConstants.PLAYBACK_MODE_PAUSE,
             PlayerConstants.PLAYBACK_MODE_CLOSE
         )
         return Helpers.getNextValue(modeList, buttonState)!!
@@ -1702,19 +1717,22 @@ open class PlayerUIController : BasePlayerController() {
      * The channels of the collaboration, as YouTube's Collaborators panel: each one opened, subscribed to or blocked
      */
     private fun showCollaborators(video: Video) {
-        CollaboratorsPresenterEntryPoint.from(getContext()).show(video.collaborators, object : CollaboratorsPresenter.Listener {
-            override fun onOpenChannel(channel: Video) {
-                openChannel(channel)
-            }
+        CollaboratorsPresenterEntryPoint.from(getContext()).show(
+            video.collaborators,
+            object : CollaboratorsPresenter.Listener {
+                override fun onOpenChannel(channel: Video) {
+                    openChannel(channel)
+                }
 
-            override fun onSubscriptionChanged(channel: Video) {
-                // The Subscribe button is the uploader's
-                if (getPlayer() != null && video === getVideo() && Helpers.equals(channel.channelId, video.channelId)) {
-                    video.isSubscribed = channel.isSubscribed
-                    getPlayer()?.setButtonState(R.id.action_subscribe, if (video.isSubscribed) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
+                override fun onSubscriptionChanged(channel: Video) {
+                    // The Subscribe button is the uploader's
+                    if (getPlayer() != null && video === getVideo() && Helpers.equals(channel.channelId, video.channelId)) {
+                        video.isSubscribed = channel.isSubscribed
+                        getPlayer()?.setButtonState(R.id.action_subscribe, if (video.isSubscribed) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
+                    }
                 }
             }
-        })
+        )
     }
 
     /**

@@ -20,6 +20,8 @@ import android.view.View
 import android.view.Window
 import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getDrawableOrThrow
+import androidx.core.graphics.drawable.toDrawable
 import androidx.interpolator.view.animation.FastOutLinearInInterpolator
 import kotlin.math.max
 import kotlin.math.min
@@ -41,7 +43,7 @@ class BackgroundManager(private val activity: Activity) {
     private var changeRunnable: ChangeBackgroundRunnable? = null
     private var changeRunnablePending = false
     private val handler = Handler(Looper.getMainLooper())
-    private val emptyDrawable = ColorDrawable(Color.TRANSPARENT)
+    private val emptyDrawable = Color.TRANSPARENT.toDrawable()
 
     private val animator = ValueAnimator.ofInt(0, FULL_ALPHA).apply {
         duration = FADE_DURATION_MS
@@ -174,7 +176,7 @@ class BackgroundManager(private val activity: Activity) {
 
     private fun defaultDrawable(): Drawable {
         if (backgroundColor != Color.TRANSPARENT) {
-            return ColorDrawable(backgroundColor)
+            return backgroundColor.toDrawable()
         }
 
         val typedArray = activity.theme.obtainStyledAttributes(intArrayOf(android.R.attr.windowBackground))

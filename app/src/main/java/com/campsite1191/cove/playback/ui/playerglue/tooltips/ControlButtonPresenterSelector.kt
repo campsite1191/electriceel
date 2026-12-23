@@ -50,27 +50,19 @@ open class ControlButtonPresenterSelector constructor(
     /**
      * Returns the presenter for primary controls.
      */
-    open fun getPrimaryPresenter(): Presenter {
-        return primaryPresenter
-    }
+    open fun getPrimaryPresenter(): Presenter = primaryPresenter
 
     /**
      * Returns the presenter for secondary controls.
      */
-    open fun getSecondaryPresenter(): Presenter {
-        return secondaryPresenter
-    }
+    open fun getSecondaryPresenter(): Presenter = secondaryPresenter
 
     /**
      * Always returns the presenter for primary controls.
      */
-    override fun getPresenter(item: Any?): Presenter {
-        return primaryPresenter
-    }
+    override fun getPresenter(item: Any?): Presenter = primaryPresenter
 
-    override fun getPresenters(): Array<Presenter> {
-        return presenters
-    }
+    override fun getPresenters(): Array<Presenter> = presenters
 
     internal class ActionViewHolder(view: View) : Presenter.ViewHolder(view) {
         val icon: ImageView = view.findViewById(LbR.id.icon)

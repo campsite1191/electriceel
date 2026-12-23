@@ -107,48 +107,40 @@ class SectionListPagesTest {
         assertEquals(listOf(MediaGroup.TYPE_HOME), types)
     }
 
-    private fun read(source: YouTubeContentService.SectionListPages): List<List<MediaGroup>> {
-        return runBlocking {
-            flow { mService.emitGroupsPartial(this, page("key 1"), source) }
-                .toList()
-        }
+    private fun read(source: YouTubeContentService.SectionListPages): List<List<MediaGroup>> = runBlocking {
+        flow { mService.emitGroupsPartial(this, page("key 1"), source) }
+            .toList()
     }
 
     /**
      * Pages "key 1" to the count's, each leading to the next, the last to none
      */
-    private fun numbered(count: Int): YouTubeContentService.SectionListPages {
-        return YouTubeContentService.SectionListPages { nextKey, _ ->
-            mAsked.add(nextKey!!)
-            val number = nextKey.substring("key ".length).toInt() + 1
+    private fun numbered(count: Int): YouTubeContentService.SectionListPages = YouTubeContentService.SectionListPages { nextKey, _ ->
+        mAsked.add(nextKey!!)
+        val number = nextKey.substring("key ".length).toInt() + 1
 
-            page(if (number < count) "key $number" else null)
-        }
+        page(if (number < count) "key $number" else null)
     }
 
     companion object {
         /**
          * A page of one row, and the key of the page after it
          */
-        private fun page(nextKey: String?): Pair<List<MediaGroup>, String?> {
-            return Pair(listOf(row()), nextKey)
-        }
+        private fun page(nextKey: String?): Pair<List<MediaGroup>, String?> = Pair(listOf(row()), nextKey)
 
         /**
          * A row of Home with videos in it
          */
-        private fun row(): MediaGroup {
-            return Proxy.newProxyInstance(MediaGroup::class.java.classLoader, arrayOf(MediaGroup::class.java)) { proxy, method, args ->
-                when (method.name) {
-                    "getType" -> MediaGroup.TYPE_HOME
-                    "isEmpty", "isChannelRow", "isSearchTopicRow" -> false
-                    "getTopic", "getRowKind" -> 0
-                    "hashCode" -> System.identityHashCode(proxy)
-                    "equals" -> proxy === args!![0]
-                    "toString" -> "row"
-                    else -> null
-                }
-            } as MediaGroup
-        }
+        private fun row(): MediaGroup = Proxy.newProxyInstance(MediaGroup::class.java.classLoader, arrayOf(MediaGroup::class.java)) { proxy, method, args ->
+            when (method.name) {
+                "getType" -> MediaGroup.TYPE_HOME
+                "isEmpty", "isChannelRow", "isSearchTopicRow" -> false
+                "getTopic", "getRowKind" -> 0
+                "hashCode" -> System.identityHashCode(proxy)
+                "equals" -> proxy === args!![0]
+                "toString" -> "row"
+                else -> null
+            }
+        } as MediaGroup
     }
 }

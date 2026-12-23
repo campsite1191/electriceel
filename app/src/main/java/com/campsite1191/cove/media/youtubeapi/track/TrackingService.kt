@@ -12,8 +12,12 @@ class TrackingService private constructor() {
     private var mPosition: Triple<String?, Float, Long>? = null
 
     fun updateWatchTime(
-        videoId: String?, positionSec: Float, lengthSeconds: Float,
-        eventId: String?, visitorMonitoringData: String?, ofParam: String?
+        videoId: String?,
+        positionSec: Float,
+        lengthSeconds: Float,
+        eventId: String?,
+        visitorMonitoringData: String?,
+        ofParam: String?
     ) {
         if (listOf(videoId, eventId, visitorMonitoringData, ofParam).any { it == null }) {
             return
@@ -34,8 +38,14 @@ class TrackingService private constructor() {
     }
 
     private fun updateWatchTimeFull(
-        videoId: String?, lengthSec: Float, oldPositionSec: Float, positionSec: Float, clientPlaybackNonce: String?,
-        eventId: String?, visitorMonitoringData: String?, ofParam: String?
+        videoId: String?,
+        lengthSec: Float,
+        oldPositionSec: Float,
+        positionSec: Float,
+        clientPlaybackNonce: String?,
+        eventId: String?,
+        visitorMonitoringData: String?,
+        ofParam: String?
     ) {
         // Mark video as full watched if less than couple minutes remains
         val isVideoAlmostWatched = lengthSec - positionSec < getEndThresholdSec(lengthSec)
@@ -55,13 +65,20 @@ class TrackingService private constructor() {
     }
 
     private fun createWatchRecordLong(
-        videoId: String?, lengthSec: Float, watchStartSec: Float, clientPlaybackNonce: String?,
-        eventId: String?, visitorMonitoringData: String?, ofParam: String?
+        videoId: String?,
+        lengthSec: Float,
+        watchStartSec: Float,
+        clientPlaybackNonce: String?,
+        eventId: String?,
+        visitorMonitoringData: String?,
+        ofParam: String?
     ) {
         Log.d(TAG, String.format("Creating watch record long... Video Id: %s, length: %s, start position: %s", videoId, lengthSec, watchStartSec))
 
         val wrapper: Call<WatchTimeEmptyResult> = mTrackingApi.createWatchRecord(
-            videoId, lengthSec, watchStartSec,
+            videoId,
+            lengthSec,
+            watchStartSec,
             clientPlaybackNonce,
             eventId,
             visitorMonitoringData,
@@ -72,8 +89,14 @@ class TrackingService private constructor() {
     }
 
     private fun updateWatchTimeLong(
-        videoId: String?, lengthSec: Float, oldPositionSec: Float, positionSec: Float, clientPlaybackNonce: String?,
-        eventId: String?, visitorMonitoringData: String?, ofParam: String?
+        videoId: String?,
+        lengthSec: Float,
+        oldPositionSec: Float,
+        positionSec: Float,
+        clientPlaybackNonce: String?,
+        eventId: String?,
+        visitorMonitoringData: String?,
+        ofParam: String?
     ) {
         Log.d(TAG, String.format("Updating watch time long... Video Id: %s, length: %s, position: %s", videoId, lengthSec, positionSec))
 
@@ -89,8 +112,11 @@ class TrackingService private constructor() {
     }
 
     private fun createWatchRecordShort(
-        videoId: String?, clientPlaybackNonce: String?,
-        eventId: String?, visitorMonitoringData: String?, ofParam: String?
+        videoId: String?,
+        clientPlaybackNonce: String?,
+        eventId: String?,
+        visitorMonitoringData: String?,
+        ofParam: String?
     ) {
         Log.d(TAG, String.format("Creating watch record short... Video Id: %s", videoId))
 
@@ -106,13 +132,21 @@ class TrackingService private constructor() {
     }
 
     private fun updateWatchTimeShort(
-        videoId: String?, lengthSec: Float, oldPositionSec: Float, positionSec: Float, clientPlaybackNonce: String?,
-        eventId: String?, visitorMonitoringData: String?, ofParam: String?
+        videoId: String?,
+        lengthSec: Float,
+        oldPositionSec: Float,
+        positionSec: Float,
+        clientPlaybackNonce: String?,
+        eventId: String?,
+        visitorMonitoringData: String?,
+        ofParam: String?
     ) {
         Log.d(TAG, String.format("Updating watch time short... Video Id: %s, length: %s, position: %s", videoId, lengthSec, positionSec))
 
         val wrapper: Call<WatchTimeEmptyResult> = mTrackingApi.updateWatchTimeShort(
-            videoId, oldPositionSec, positionSec,
+            videoId,
+            oldPositionSec,
+            positionSec,
             clientPlaybackNonce,
             eventId,
             visitorMonitoringData,
@@ -122,9 +156,7 @@ class TrackingService private constructor() {
         RetrofitHelper.get(wrapper) // execute
     }
 
-    private fun needNewRecord(videoId: String?): Boolean {
-        return !containsRecord(videoId) || isRecordOutdated()
-    }
+    private fun needNewRecord(videoId: String?): Boolean = !containsRecord(videoId) || isRecordOutdated()
 
     private fun getOldPositionSec(videoId: String?, positionSec: Float): Float {
         val position = mPosition
@@ -142,7 +174,7 @@ class TrackingService private constructor() {
         val position = mPosition
 
         return position != null && Helpers.equals(position.first, videoId) &&
-                lengthSec - position.second < getEndThresholdSec(lengthSec)
+            lengthSec - position.second < getEndThresholdSec(lengthSec)
     }
 
     private fun containsRecord(videoId: String?): Boolean {
@@ -157,9 +189,7 @@ class TrackingService private constructor() {
         return position == null || System.currentTimeMillis() - position.third > HISTORY_RENEW_MS
     }
 
-    private fun getEndThresholdSec(lengthSec: Float): Float {
-        return lengthSec * 0.05f
-    }
+    private fun getEndThresholdSec(lengthSec: Float): Float = lengthSec * 0.05f
 
     fun clearCache() {
         mPosition = null
@@ -171,7 +201,7 @@ class TrackingService private constructor() {
         private const val HISTORY_RENEW_MS = 30 * 60_000L
         private var sInstance: TrackingService? = null
 
-                fun instance(): TrackingService {
+        fun instance(): TrackingService {
             if (sInstance == null) {
                 sInstance = TrackingService()
             }
@@ -179,8 +209,6 @@ class TrackingService private constructor() {
             return sInstance!!
         }
 
-        private fun getAppService(): AppService {
-            return AppService.instance()
-        }
+        private fun getAppService(): AppService = AppService.instance()
     }
 }

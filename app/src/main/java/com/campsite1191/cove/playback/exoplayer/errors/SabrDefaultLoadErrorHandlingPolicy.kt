@@ -34,18 +34,21 @@ class SabrDefaultLoadErrorHandlingPolicy : DashDefaultLoadErrorHandlingPolicy() 
                 Log.e(TAG, "Player response reload requested, errorCount: $errorCount")
                 return C.TIME_UNSET // fatal, no retry. Propagate to ErrorFixerController
             }
+
             // The server sent NextRequestPolicy.backoff_time_ms instead of media. Wait it out
             // rather than re-requesting at full speed.
             is SabrBackoffError -> {
                 Log.d(TAG, "Honouring SABR backoff: ${cause.backoffMs} ms, errorCount: $errorCount")
                 return C.TIME_UNSET // fatal, no retry. Propagate to ErrorFixerController
             }
+
             // The server won't send media past its grace period with this poToken (attestation required, or still pending). Retrying
             // with the same one is pointless.
             is PoTokenError -> {
                 Log.e(TAG, "No media past the grace period, poToken: ${cause.status}, errorCount: $errorCount")
                 return C.TIME_UNSET // fatal, no retry. Propagate to ErrorFixerController
             }
+
             // The server refused the request with a SabrError. The same request gets the same answer.
             is SabrProtocolError -> {
                 Log.e(TAG, "${cause.message}, errorCount: $errorCount")

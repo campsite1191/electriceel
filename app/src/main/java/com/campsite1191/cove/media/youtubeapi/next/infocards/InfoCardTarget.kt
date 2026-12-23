@@ -24,22 +24,21 @@ class InfoCardTarget {
 
     @Serializable
     internal data class JsonWire(
-            val trackingParams: String? = null,
-            val content: JsonWireContent? = null
+        val trackingParams: String? = null,
+        val content: JsonWireContent? = null
     ) {
 
         @Serializable
         internal data class JsonWireContent(
-                val structuredDescriptionVideoLockupRenderer: InfoCardLockup? = null,
-                val structuredDescriptionChannelLockupRenderer: InfoCardLockup? = null,
-                val mediaLockupRenderer: InfoCardLockup? = null
+            val structuredDescriptionVideoLockupRenderer: InfoCardLockup? = null,
+            val structuredDescriptionChannelLockupRenderer: InfoCardLockup? = null,
+            val mediaLockupRenderer: InfoCardLockup? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<InfoCardTarget> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): InfoCardTarget =
-            InfoCardTarget().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): InfoCardTarget = InfoCardTarget().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: InfoCardTarget) {
             error("InfoCardTarget is decode-only")
         }

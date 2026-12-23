@@ -352,20 +352,17 @@ class VideoGroupSubscriptionGroupSectionsTest {
             return group
         }
 
-        private fun createRow(addedHomeRow: Row?, vararg videos: Video): VideoGroup =
-            VideoGroup.from(TestMediaGroup(MediaGroup.TYPE_UNDEFINED, *videos), HOME, 0, null, addedHomeRow)
+        private fun createRow(addedHomeRow: Row?, vararg videos: Video): VideoGroup = VideoGroup.from(TestMediaGroup(MediaGroup.TYPE_UNDEFINED, *videos), HOME, 0, null, addedHomeRow)
 
         /**
          * The Subscriptions row added to Home: the feed of Subscriptions, of its type
          */
-        private fun createSubscriptionsRow(vararg videos: Video): VideoGroup =
-            VideoGroup.from(TestMediaGroup(MediaGroup.TYPE_SUBSCRIPTIONS, *videos), HOME, 0, null, Row.subscriptions())
+        private fun createSubscriptionsRow(vararg videos: Video): VideoGroup = VideoGroup.from(TestMediaGroup(MediaGroup.TYPE_SUBSCRIPTIONS, *videos), HOME, 0, null, Row.subscriptions())
 
         /**
          * A row of YouTube's Home
          */
-        private fun createYouTubeRow(vararg videos: Video): VideoGroup =
-            VideoGroup.from(TestMediaGroup(MediaGroup.TYPE_HOME, *videos), HOME, 0, null, null)
+        private fun createYouTubeRow(vararg videos: Video): VideoGroup = VideoGroup.from(TestMediaGroup(MediaGroup.TYPE_HOME, *videos), HOME, 0, null, null)
     }
 
     /**

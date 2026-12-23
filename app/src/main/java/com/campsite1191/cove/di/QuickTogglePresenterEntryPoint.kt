@@ -18,13 +18,13 @@ interface QuickTogglePresenterEntryPoint {
     fun quickTogglePresenter(): QuickTogglePresenter
 
     companion object {
-                fun from(context: Context?): QuickTogglePresenter =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, QuickTogglePresenterEntryPoint::class.java
-            )
-                .quickTogglePresenter()
-                // The legacy instance(context) accessor also kept the caller's context: the presenter localizes with it and
-                // its dialogs are made with it (see BasePresenter).
-                .also { it.context = context }
+        fun from(context: Context?): QuickTogglePresenter = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            QuickTogglePresenterEntryPoint::class.java
+        )
+            .quickTogglePresenter()
+            // The legacy instance(context) accessor also kept the caller's context: the presenter localizes with it and
+            // its dialogs are made with it (see BasePresenter).
+            .also { it.context = context }
     }
 }

@@ -7,11 +7,9 @@ class AppInfoCached private constructor(
     private val mPlayerUrl: String?,
     private val mClientUrl: String?,
     private val mVisitorData: String?,
-    private val mLivingRoomPoTokenId: String?,
+    private val mLivingRoomPoTokenId: String?
 ) : AppInfo() {
-    override fun toString(): String {
-        return Helpers.merge(DELIM, mPlayerUrl, mClientUrl, mVisitorData, mLivingRoomPoTokenId)
-    }
+    override fun toString(): String = Helpers.merge(DELIM, mPlayerUrl, mClientUrl, mVisitorData, mLivingRoomPoTokenId)
 
     override fun getPlayerUrl(): String? = mPlayerUrl
 
@@ -21,14 +19,12 @@ class AppInfoCached private constructor(
 
     override fun getLivingRoomPoTokenId(): String? = mLivingRoomPoTokenId
 
-    fun validate(): Boolean {
-        return mPlayerUrl != null && mClientUrl != null && mVisitorData != null && mLivingRoomPoTokenId != null
-    }
+    fun validate(): Boolean = mPlayerUrl != null && mClientUrl != null && mVisitorData != null && mLivingRoomPoTokenId != null
 
     companion object {
         private const val DELIM = "%aic%"
 
-                fun fromString(spec: String?): AppInfoCached? {
+        fun fromString(spec: String?): AppInfoCached? {
             if (spec == null) {
                 return null
             }
@@ -43,13 +39,16 @@ class AppInfoCached private constructor(
             return AppInfoCached(playerUrl, clientUrl, visitorData, livingRoomPoTokenId)
         }
 
-                fun from(appInfo: AppInfo?): AppInfoCached? {
+        fun from(appInfo: AppInfo?): AppInfoCached? {
             if (appInfo == null) {
                 return null
             }
 
             return AppInfoCached(
-                appInfo.getPlayerUrl(), appInfo.getClientUrl(), appInfo.getVisitorData(), appInfo.getLivingRoomPoTokenId()
+                appInfo.getPlayerUrl(),
+                appInfo.getClientUrl(),
+                appInfo.getVisitorData(),
+                appInfo.getLivingRoomPoTokenId()
             )
         }
     }

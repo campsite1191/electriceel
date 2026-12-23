@@ -21,69 +21,80 @@ class VideoTrackPolicyTest {
     fun resolutionBeatsFpsAndBitrate() {
         assertAbove(
             video("313", MimeTypes.VIDEO_VP9, "vp9", 5_000_000, 3840, 2160, 30),
-            video("137", MimeTypes.VIDEO_H264, "avc1.640028", 20_000_000, 1920, 1080, 60))
+            video("137", MimeTypes.VIDEO_H264, "avc1.640028", 20_000_000, 1920, 1080, 60)
+        )
     }
 
     @Test
     fun fpsBeatsHdr() {
         assertAbove(
             video("316", MimeTypes.VIDEO_VP9, "vp9", 10_000_000, 3840, 2160, 60),
-            video("337", MimeTypes.VIDEO_VP9, "vp9.2", 10_000_000, 3840, 2160, 30))
+            video("337", MimeTypes.VIDEO_VP9, "vp9.2", 10_000_000, 3840, 2160, 30)
+        )
     }
 
     @Test
     fun hdrBeatsSdrAtSameFps() {
         assertAbove(
             video("337", MimeTypes.VIDEO_VP9, "vp9.2", 10_000_000, 3840, 2160, 60),
-            video("316", MimeTypes.VIDEO_VP9, "vp9", 10_000_000, 3840, 2160, 60))
+            video("316", MimeTypes.VIDEO_VP9, "vp9", 10_000_000, 3840, 2160, 60)
+        )
     }
 
     @Test
     fun dolbyVisionBeatsHdr() {
         assertAbove(
             video("778", MimeTypes.VIDEO_DOLBY_VISION, "dvh1.05.06", 10_000_000, 3840, 2160, 60),
-            video("337", MimeTypes.VIDEO_VP9, "vp9.2", 20_000_000, 3840, 2160, 60))
+            video("337", MimeTypes.VIDEO_VP9, "vp9.2", 20_000_000, 3840, 2160, 60)
+        )
     }
 
     @Test
     fun hdrBeatsPremiumSdr() {
         assertAbove(
             video("337", MimeTypes.VIDEO_VP9, "vp9.2", 8_000_000, 1920, 1080, 60),
-            video("356", MimeTypes.VIDEO_VP9, "vp9", 20_000_000, 1920, 1080, 60))
+            video("356", MimeTypes.VIDEO_VP9, "vp9", 20_000_000, 1920, 1080, 60)
+        )
     }
 
     @Test
     fun premiumBeatsRegularAcrossCodecs() {
         assertAbove(
             video("712", MimeTypes.VIDEO_AV1, "av01.0.08M.10", 3_000_000, 1920, 1080, 30),
-            video("248", MimeTypes.VIDEO_VP9, "vp9", 8_000_000, 1920, 1080, 30))
+            video("248", MimeTypes.VIDEO_VP9, "vp9", 8_000_000, 1920, 1080, 30)
+        )
     }
 
     @Test
     fun codecGroupBeatsBitrate() {
         assertAbove(
             video("399", MimeTypes.VIDEO_AV1, "av01.0.08M.10", 1_000_000, 1920, 1080, 30),
-            video("788", MimeTypes.VIDEO_H265, "hvc1.1.6.L120.B0", 20_000_000, 1920, 1080, 30))
+            video("788", MimeTypes.VIDEO_H265, "hvc1.1.6.L120.B0", 20_000_000, 1920, 1080, 30)
+        )
         assertAbove(
             video("788", MimeTypes.VIDEO_H265, "hvc1.1.6.L120.B0", 1_000_000, 1920, 1080, 30),
-            video("137", MimeTypes.VIDEO_H264, "avc1.640028", 20_000_000, 1920, 1080, 30))
+            video("137", MimeTypes.VIDEO_H264, "avc1.640028", 20_000_000, 1920, 1080, 30)
+        )
     }
 
     @Test
     fun bitrateDecidesAv1VsVp9() {
         assertAbove(
             video("399", MimeTypes.VIDEO_AV1, "av01.0.08M.10", 10_000_000, 1920, 1080, 30),
-            video("248", MimeTypes.VIDEO_VP9, "vp9", 5_000_000, 1920, 1080, 30))
+            video("248", MimeTypes.VIDEO_VP9, "vp9", 5_000_000, 1920, 1080, 30)
+        )
         assertAbove(
             video("248", MimeTypes.VIDEO_VP9, "vp9", 10_000_000, 1920, 1080, 30),
-            video("399", MimeTypes.VIDEO_AV1, "av01.0.08M.10", 5_000_000, 1920, 1080, 30))
+            video("399", MimeTypes.VIDEO_AV1, "av01.0.08M.10", 5_000_000, 1920, 1080, 30)
+        )
     }
 
     @Test
     fun bitrateDecidesWithinPremiumToo() {
         assertAbove(
             video("356", MimeTypes.VIDEO_VP9, "vp9", 15_000_000, 1920, 1080, 60),
-            video("712", MimeTypes.VIDEO_AV1, "av01.0.08M.10", 6_000_000, 1920, 1080, 60))
+            video("712", MimeTypes.VIDEO_AV1, "av01.0.08M.10", 6_000_000, 1920, 1080, 60)
+        )
     }
 
     @Test
@@ -91,25 +102,29 @@ class VideoTrackPolicyTest {
         // Within the [AV1/VP9] group: AV1 first
         assertAbove(
             video("399", MimeTypes.VIDEO_AV1, "av01.0.08M.10", 5_000_000, 1920, 1080, 30),
-            video("248", MimeTypes.VIDEO_VP9, "vp9", 5_000_000, 1920, 1080, 30))
+            video("248", MimeTypes.VIDEO_VP9, "vp9", 5_000_000, 1920, 1080, 30)
+        )
         // Across groups the group decides first, tie or not: VP9 (group A) over HEVC (group B)
         assertAbove(
             video("248", MimeTypes.VIDEO_VP9, "vp9", 5_000_000, 1920, 1080, 30),
-            video("788", MimeTypes.VIDEO_H265, "hvc1.1.6.L120.B0", 5_000_000, 1920, 1080, 30))
+            video("788", MimeTypes.VIDEO_H265, "hvc1.1.6.L120.B0", 5_000_000, 1920, 1080, 30)
+        )
     }
 
     @Test
     fun realResolutionBeatsAiUpscaleAtSameHeight() {
         assertAbove(
             video("137", MimeTypes.VIDEO_H264, "avc1.640028", 20_000_000, 1920, 1080, 30),
-            srVideo("137-sr", MimeTypes.VIDEO_H264, "avc1.640028", 20_000_000, 1920, 1080, 30))
+            srVideo("137-sr", MimeTypes.VIDEO_H264, "avc1.640028", 20_000_000, 1920, 1080, 30)
+        )
     }
 
     @Test
     fun aiUpscaleStillBeatsLowerRealResolution() {
         assertAbove(
             srVideo("sr-2160", MimeTypes.VIDEO_VP9, "vp9", 10_000_000, 3840, 2160, 30),
-            video("137", MimeTypes.VIDEO_H264, "avc1.640028", 20_000_000, 1920, 1080, 30))
+            video("137", MimeTypes.VIDEO_H264, "avc1.640028", 20_000_000, 1920, 1080, 30)
+        )
     }
 
     private fun assertAbove(above: Format, below: Format) {
@@ -124,12 +139,10 @@ class VideoTrackPolicyTest {
         return track
     }
 
-    private fun video(id: String, mimeType: String, codecs: String, bitrate: Int, width: Int, height: Int, frameRate: Int): Format =
-        Format.Builder().setId(id).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(bitrate)
-            .setMaxInputSize(Format.NO_VALUE).setWidth(width).setHeight(height).setFrameRate(frameRate.toFloat()).build()
+    private fun video(id: String, mimeType: String, codecs: String, bitrate: Int, width: Int, height: Int, frameRate: Int): Format = Format.Builder().setId(id).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(bitrate)
+        .setMaxInputSize(Format.NO_VALUE).setWidth(width).setHeight(height).setFrameRate(frameRate.toFloat()).build()
 
-    private fun srVideo(id: String, mimeType: String, codecs: String, bitrate: Int, width: Int, height: Int, frameRate: Int): Format =
-        video(id, mimeType, codecs, bitrate, width, height, frameRate).buildUpon()
-            .setMetadata(Metadata(SabrFormatMetadata(null, null, 0L, false, false, true)))
-            .build()
+    private fun srVideo(id: String, mimeType: String, codecs: String, bitrate: Int, width: Int, height: Int, frameRate: Int): Format = video(id, mimeType, codecs, bitrate, width, height, frameRate).buildUpon()
+        .setMetadata(Metadata(SabrFormatMetadata(null, null, 0L, false, false, true)))
+        .build()
 }

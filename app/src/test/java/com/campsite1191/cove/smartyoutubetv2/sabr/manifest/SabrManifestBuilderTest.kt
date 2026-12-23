@@ -197,12 +197,18 @@ class SabrManifestBuilderTest {
         )
         val stream = manifest.getSabrStream(C.TRACK_TYPE_AUDIO)
         val otherVideo = sabrFormatInfo(
-            "https://rr2---sn-new.googlevideo.com/videoplayback", "bmV3", "cG90", "WEB",
+            "https://rr2---sn-new.googlevideo.com/videoplayback",
+            "bmV3",
+            "cG90",
+            "WEB",
             audio("1700000000000000")
         )
         `when`(otherVideo.videoId).thenReturn("other")
         val live = sabrFormatInfo(
-            "https://rr2---sn-new.googlevideo.com/videoplayback", "bmV3", "cG90", "WEB",
+            "https://rr2---sn-new.googlevideo.com/videoplayback",
+            "bmV3",
+            "cG90",
+            "WEB",
             audio("1700000000000000")
         )
         `when`(live.isLive).thenReturn(true)
@@ -275,7 +281,10 @@ class SabrManifestBuilderTest {
     }
 
     private fun sabrFormatInfo(
-        url: String, ustreamerConfig: String, poToken: String, client: String,
+        url: String,
+        ustreamerConfig: String,
+        poToken: String,
+        client: String,
         vararg formats: MediaFormat
     ): MediaItemFormatInfo {
         val formatInfo = videoFormatInfo("60", false, *formats)
@@ -307,9 +316,7 @@ class SabrManifestBuilderTest {
         return format
     }
 
-    private fun bytes(base64: String): ByteString {
-        return Base64.decode(base64, Base64.URL_SAFE).toByteString()
-    }
+    private fun bytes(base64: String): ByteString = Base64.decode(base64, Base64.URL_SAFE).toByteString()
 
     private fun videoFormatInfo(lengthSeconds: String, isLive: Boolean, vararg formats: MediaFormat): MediaItemFormatInfo {
         val formatInfo = mock(MediaItemFormatInfo::class.java)

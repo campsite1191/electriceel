@@ -17,6 +17,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.Nullable
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getColorOrThrow
+import androidx.core.graphics.withClip
 import androidx.core.widget.ImageViewCompat
 import coil3.dispose
 import coil3.load
@@ -34,7 +36,7 @@ import kotlin.math.min
  * Shorts screen: vertical video on the start side, details and actions on the end side.<br></br>
  * The background is drawn around the video area, the video surface shows through it.
  */
-class ShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : FrameLayout(context, attrs) {
+class ShortsOverlay(context: Context, attrs: AttributeSet?) : FrameLayout(context, attrs) {
     private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val background = Path()
     private val videoRect = RectF()
@@ -143,8 +145,11 @@ class ShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : FrameLay
     fun refreshActions() {
         val listener = listener
         val subscribed = listener != null && listener.isShortsActionActive(com.campsite1191.cove.R.id.action_subscribe)
-        bindRow(subscribe, if (subscribed) R.drawable.ic_notifications_filled else R.drawable.ic_add,
-            context.getString(if (subscribed) com.campsite1191.cove.R.string.subscribed_to_channel else com.campsite1191.cove.R.string.action_subscribe))
+        bindRow(
+            subscribe,
+            if (subscribed) R.drawable.ic_notifications_filled else R.drawable.ic_add,
+            context.getString(if (subscribed) com.campsite1191.cove.R.string.subscribed_to_channel else com.campsite1191.cove.R.string.action_subscribe)
+        )
 
         for (i in 0 until actions.childCount) {
             val button = actions.getChildAt(i)
@@ -225,9 +230,7 @@ class ShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : FrameLay
         removeCallbacks(tick)
     }
 
-    fun isPanelFocused(): Boolean {
-        return panel.hasFocus()
-    }
+    fun isPanelFocused(): Boolean = panel.hasFocus()
 
     /**
      * Keys while the video (not the panel) is focused.
@@ -242,21 +245,25 @@ class ShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : FrameLay
                 listener!!.onShortsNext()
                 return true
             }
+
             KeyEvent.KEYCODE_DPAD_UP -> {
                 listener!!.onShortsPrevious()
                 return true
             }
+
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
                 listener!!.onShortsTogglePlayback()
                 // The new state shows at once, not at the next tick
                 post { updatePlaybackState() }
                 return true
             }
+
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
                 title.isFocusable = false
                 channel.requestFocus()
                 return true
             }
+
             KeyEvent.KEYCODE_DPAD_LEFT -> {
                 return true
             }
@@ -312,6 +319,7 @@ class ShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : FrameLay
                 }
                 return inActions
             }
+
             KeyEvent.KEYCODE_DPAD_UP -> {
                 if (inActions) {
                     return subscribe.requestFocus()
@@ -321,6 +329,7 @@ class ShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : FrameLay
                 }
                 return focused == channel
             }
+
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
                 return !inActions || focused == actions.getChildAt(actions.childCount - 1)
             }
@@ -345,11 +354,10 @@ class ShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : FrameLay
             val height = resources.getDimensionPixelSize(R.dimen.shorts_progress_height)
             videoClip.reset()
             videoClip.addRoundRect(videoRect, radius, radius, Path.Direction.CW)
-            canvas.save()
-            canvas.clipPath(videoClip)
-            canvas.drawRect(videoRect.left, videoRect.bottom - height, videoRect.right, videoRect.bottom, trackPaint)
-            canvas.drawRect(videoRect.left, videoRect.bottom - height, videoRect.left + videoRect.width() * progress, videoRect.bottom, progressPaint)
-            canvas.restore()
+            canvas.withClip(videoClip) {
+                drawRect(videoRect.left, videoRect.bottom - height, videoRect.right, videoRect.bottom, trackPaint)
+                drawRect(videoRect.left, videoRect.bottom - height, videoRect.left + videoRect.width() * progress, videoRect.bottom, progressPaint)
+            }
         }
 
         super.onDraw(canvas)
@@ -400,10 +408,8 @@ class ShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : FrameLay
             return String.format(Locale.US, "%d:%02d", seconds / 60, seconds % 60)
         }
 
-        private fun isHandledKey(keyCode: Int): Boolean {
-            return keyCode == KeyEvent.KEYCODE_DPAD_DOWN || keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_CENTER
-                    || keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
-        }
+        private fun isHandledKey(keyCode: Int): Boolean = keyCode == KeyEvent.KEYCODE_DPAD_DOWN || keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
+            keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
 
         private fun isInside(view: View, parent: View): Boolean {
             var current: View? = view
@@ -416,8 +422,6 @@ class ShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : FrameLay
             return false
         }
 
-                fun inflate(parent: ViewGroup): ShortsOverlay {
-            return LayoutInflater.from(parent.context).inflate(R.layout.shorts_overlay, parent, false) as ShortsOverlay
-        }
+        fun inflate(parent: ViewGroup): ShortsOverlay = LayoutInflater.from(parent.context).inflate(R.layout.shorts_overlay, parent, false) as ShortsOverlay
     }
 }

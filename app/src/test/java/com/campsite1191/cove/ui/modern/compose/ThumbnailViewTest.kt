@@ -20,7 +20,7 @@ class ThumbnailViewTest {
     fun bucketSize_handlesUnknownSize() {
         assertArrayEquals(
             intArrayOf(ThumbnailView.SIZE_ORIGINAL, ThumbnailView.SIZE_ORIGINAL),
-            ThumbnailView.bucketSize(0, 0),
+            ThumbnailView.bucketSize(0, 0)
         )
     }
 }

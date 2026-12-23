@@ -24,31 +24,17 @@ import com.campsite1191.cove.media.sabr.SabrSegmentIndex
 internal class SingleSegmentIndex(
     private val uri: RangedUri
 ) : SabrSegmentIndex {
-    override fun getSegmentNum(timeUs: Long, periodDurationUs: Long): Long {
-        return 0
-    }
+    override fun getSegmentNum(timeUs: Long, periodDurationUs: Long): Long = 0
 
-    override fun getTimeUs(segmentNum: Long): Long {
-        return 0
-    }
+    override fun getTimeUs(segmentNum: Long): Long = 0
 
-    override fun getDurationUs(segmentNum: Long, periodDurationUs: Long): Long {
-        return periodDurationUs
-    }
+    override fun getDurationUs(segmentNum: Long, periodDurationUs: Long): Long = periodDurationUs
 
-    override fun getSegmentUrl(segmentNum: Long): RangedUri {
-        return uri
-    }
+    override fun getSegmentUrl(segmentNum: Long): RangedUri = uri
 
-    override fun getFirstSegmentNum(): Long {
-        return 0
-    }
+    override fun getFirstSegmentNum(): Long = 0
 
-    override fun getSegmentCount(periodDurationUs: Long): Int {
-        return 1
-    }
+    override fun getSegmentCount(periodDurationUs: Long): Int = 1
 
-    override fun isExplicit(): Boolean {
-        return true
-    }
+    override fun isExplicit(): Boolean = true
 }

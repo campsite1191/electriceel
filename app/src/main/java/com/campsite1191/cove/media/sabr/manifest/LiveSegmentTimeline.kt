@@ -8,7 +8,8 @@ internal class LiveSegmentTimeline(
     private val startTime: Long,
     private val duration: Long,
     private val count: Int
-) : AbstractList<SegmentTimelineElement>(), RandomAccess {
+) : AbstractList<SegmentTimelineElement>(),
+    RandomAccess {
     override fun get(index: Int): SegmentTimelineElement {
         if (index < 0 || index >= count) {
             throw IndexOutOfBoundsException("Index: $index, size: $count")

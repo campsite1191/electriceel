@@ -258,7 +258,6 @@ class FrameRateMeterTest {
          */
         private const val GOP = 120
 
-        private fun videoFormat(id: String, frameRate: Float): Format =
-            Format.Builder().setId(id).setSampleMimeType(MimeTypes.VIDEO_H264).setCodecs(null).setAverageBitrate(Format.NO_VALUE).setMaxInputSize(Format.NO_VALUE).setWidth(1920).setHeight(1080).setFrameRate(frameRate).build()
+        private fun videoFormat(id: String, frameRate: Float): Format = Format.Builder().setId(id).setSampleMimeType(MimeTypes.VIDEO_H264).setCodecs(null).setAverageBitrate(Format.NO_VALUE).setMaxInputSize(Format.NO_VALUE).setWidth(1920).setHeight(1080).setFrameRate(frameRate).build()
     }
 }

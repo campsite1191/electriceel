@@ -4,7 +4,9 @@ import com.campsite1191.cove.model.Video
 
 // is paused, position, tracks (audio, video, subs), codecs, aspect, speed
 // title, subtitle (description), subscribed/liked nums, published date, toggle buttons, simple buttons
-interface PlayerManager : PlayerEngine, PlayerUI {
+interface PlayerManager :
+    PlayerEngine,
+    PlayerUI {
     fun setVideo(item: Video?)
     fun getVideo(): Video?
     fun finish()

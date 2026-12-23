@@ -9,7 +9,7 @@ import javax.inject.Singleton
 
 @Singleton
 class WebBrowserPresenter @Inject constructor(
-    @ApplicationContext context: Context,
+    @ApplicationContext context: Context
 ) : BasePresenter<WebBrowserView>(context) {
     private var url: String? = null
 

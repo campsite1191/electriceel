@@ -291,8 +291,7 @@ class KeywordFilterTest {
         }
     }
 
-    private fun createGroup(type: Int): VideoGroup =
-        VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0))
+    private fun createGroup(type: Int): VideoGroup = VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0))
 
     private fun createVideo(videoId: String?, title: String?): Video {
         val video = Video()

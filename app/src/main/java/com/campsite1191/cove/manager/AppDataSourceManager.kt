@@ -25,29 +25,41 @@ class AppDataSourceManager private constructor() {
 
         settingItems.add(SettingsItem(context.getString(R.string.settings_accounts), Runnable { AccountSettingsPresenterEntryPoint.from(context).show() }, R.drawable.settings_account))
         val systemSectionSettingsPresenter = SystemSectionSettingsPresenterEntryPoint.from(context)
-        settingItems.add(SettingsItem(context.getString(R.string.settings_system), Runnable { systemSectionSettingsPresenter.show() }, R.drawable.settings_app)
-            .setCards(systemSectionSettingsPresenter))
+        settingItems.add(
+            SettingsItem(context.getString(R.string.settings_system), Runnable { systemSectionSettingsPresenter.show() }, R.drawable.settings_app)
+                .setCards(systemSectionSettingsPresenter)
+        )
         val mainUISectionSettingsPresenter = MainUISectionSettingsPresenterEntryPoint.from(context)
-        settingItems.add(SettingsItem(context.getString(R.string.settings_main_ui), Runnable { mainUISectionSettingsPresenter.show() }, R.drawable.settings_main_ui)
-            .setCards(mainUISectionSettingsPresenter))
+        settingItems.add(
+            SettingsItem(context.getString(R.string.settings_main_ui), Runnable { mainUISectionSettingsPresenter.show() }, R.drawable.settings_main_ui)
+                .setCards(mainUISectionSettingsPresenter)
+        )
         val contentFilteringSettingsPresenter = ContentFilteringSettingsPresenterEntryPoint.from(context)
-        settingItems.add(SettingsItem(context.getString(R.string.settings_content_filtering), Runnable { contentFilteringSettingsPresenter.show() }, R.drawable.settings_content_filtering)
-            .setCards(contentFilteringSettingsPresenter))
+        settingItems.add(
+            SettingsItem(context.getString(R.string.settings_content_filtering), Runnable { contentFilteringSettingsPresenter.show() }, R.drawable.settings_content_filtering)
+                .setCards(contentFilteringSettingsPresenter)
+        )
         val playerSectionSettingsPresenter = PlayerSectionSettingsPresenterEntryPoint.from(context)
-        settingItems.add(SettingsItem(context.getString(R.string.settings_player), Runnable { playerSectionSettingsPresenter.show() }, R.drawable.settings_player)
-            .setCards(playerSectionSettingsPresenter))
+        settingItems.add(
+            SettingsItem(context.getString(R.string.settings_player), Runnable { playerSectionSettingsPresenter.show() }, R.drawable.settings_player)
+                .setCards(playerSectionSettingsPresenter)
+        )
         val searchSectionSettingsPresenter = SearchSectionSettingsPresenterEntryPoint.from(context)
-        settingItems.add(SettingsItem(context.getString(R.string.settings_search), Runnable { searchSectionSettingsPresenter.show() }, R.drawable.settings_search)
-            .setCards(searchSectionSettingsPresenter))
+        settingItems.add(
+            SettingsItem(context.getString(R.string.settings_search), Runnable { searchSectionSettingsPresenter.show() }, R.drawable.settings_search)
+                .setCards(searchSectionSettingsPresenter)
+        )
 
         if (Helpers.equalsAny(context.packageName, *Utils.KNOWN_PACKAGES)) {
             val aboutSettingsPresenter = AboutSettingsPresenterEntryPoint.from(context)
-            settingItems.add(SettingsItem(context.getString(R.string.settings_about), Runnable { aboutSettingsPresenter.show() }, R.drawable.settings_about)
-                .setPanel(object : SettingsPanel {
-                    override fun appendRows(rows: SettingsRows) {
-                        aboutSettingsPresenter.appendRows(rows)
-                    }
-                }))
+            settingItems.add(
+                SettingsItem(context.getString(R.string.settings_about), Runnable { aboutSettingsPresenter.show() }, R.drawable.settings_about)
+                    .setPanel(object : SettingsPanel {
+                        override fun appendRows(rows: SettingsRows) {
+                            aboutSettingsPresenter.appendRows(rows)
+                        }
+                    })
+            )
         }
 
         return settingItems
@@ -143,7 +155,7 @@ class AppDataSourceManager private constructor() {
     companion object {
         private var sInstance: AppDataSourceManager? = null
 
-                fun instance(): AppDataSourceManager {
+        fun instance(): AppDataSourceManager {
             var instance = sInstance
 
             if (instance == null) {
@@ -163,9 +175,9 @@ class AppDataSourceManager private constructor() {
             }
         }
 
-        private fun audioFormat(iTag: String, codecs: String, bitrate: Int, isDrc: Boolean, isVb: Boolean): FormatItem? {
-            return ExoFormatItem.from(FormatItem.TYPE_AUDIO, TrackSelectorManager.RENDERER_INDEX_AUDIO, iTag, codecs,
-                -1, -1, -1f, null, false, bitrate, isDrc, isVb)
-        }
+        private fun audioFormat(iTag: String, codecs: String, bitrate: Int, isDrc: Boolean, isVb: Boolean): FormatItem? = ExoFormatItem.from(
+            FormatItem.TYPE_AUDIO, TrackSelectorManager.RENDERER_INDEX_AUDIO, iTag, codecs,
+            -1, -1, -1f, null, false, bitrate, isDrc, isVb
+        )
     }
 }

@@ -34,9 +34,7 @@ class DependentListPreference(context: Context) : MultiSelectListPreference(cont
     /**
      * Shown as a line of text, never checked
      */
-    fun isNote(entryValue: String): Boolean {
-        return notes.contains(entryValue)
-    }
+    fun isNote(entryValue: String): Boolean = notes.contains(entryValue)
 
     fun setSeparator(entryValue: String) {
         separators.add(entryValue)
@@ -45,9 +43,7 @@ class DependentListPreference(context: Context) : MultiSelectListPreference(cont
     /**
      * Shown as a line between the entries above and below it, never checked
      */
-    fun isSeparator(entryValue: String): Boolean {
-        return separators.contains(entryValue)
-    }
+    fun isSeparator(entryValue: String): Boolean = separators.contains(entryValue)
 
     fun setLabel(entryValue: String) {
         labels.add(entryValue)
@@ -56,9 +52,7 @@ class DependentListPreference(context: Context) : MultiSelectListPreference(cont
     /**
      * Shown as the title of the entries below it, never checked
      */
-    fun isLabel(entryValue: String): Boolean {
-        return labels.contains(entryValue)
-    }
+    fun isLabel(entryValue: String): Boolean = labels.contains(entryValue)
 
     fun setToggle(entryValue: String) {
         toggles.add(entryValue)
@@ -67,9 +61,7 @@ class DependentListPreference(context: Context) : MultiSelectListPreference(cont
     /**
      * Shown as a switch: set so, or an entry that disables others
      */
-    fun isToggle(entryValue: String): Boolean {
-        return toggles.contains(entryValue) || disabledBy.containsValue(entryValue)
-    }
+    fun isToggle(entryValue: String): Boolean = toggles.contains(entryValue) || disabledBy.containsValue(entryValue)
 
     fun isDisabled(entryValue: String, selections: Set<String>): Boolean {
         if (disabled.contains(entryValue)) {
@@ -85,9 +77,7 @@ class DependentListPreference(context: Context) : MultiSelectListPreference(cont
         menus[entryValue] = openMenu
     }
 
-    fun isMenu(entryValue: String): Boolean {
-        return menus.containsKey(entryValue)
-    }
+    fun isMenu(entryValue: String): Boolean = menus.containsKey(entryValue)
 
     fun openMenu(entryValue: String) {
         menus[entryValue]?.run()
@@ -100,16 +90,12 @@ class DependentListPreference(context: Context) : MultiSelectListPreference(cont
     /**
      * Shown as a radio button
      */
-    fun isRadio(entryValue: String): Boolean {
-        return radio.containsKey(entryValue)
-    }
+    fun isRadio(entryValue: String): Boolean = radio.containsKey(entryValue)
 
     /**
      * The entries unchecked when this one is checked
      */
-    fun getRadio(entryValue: String): Set<String> {
-        return radio[entryValue] ?: emptySet()
-    }
+    fun getRadio(entryValue: String): Set<String> = radio[entryValue] ?: emptySet()
 
     fun setSelectAll(entryValue: String, otherEntryValues: Set<String>) {
         selectAll[entryValue] = otherEntryValues

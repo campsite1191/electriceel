@@ -37,7 +37,10 @@ import com.campsite1191.cove.util.helpers.Helpers
  * times of both, and the output picks the one's cues to show as the setting is then.<br></br>
  * A second track's file is shown under the first's subtitles the same way, if set (see #setSecond, SecondSubtitles).
  */
-class SentenceSubtitles(context: Context) : SubtitleDecoderFactory, OnDataChange, TextOutput {
+class SentenceSubtitles(context: Context) :
+    SubtitleDecoderFactory,
+    OnDataChange,
+    TextOutput {
     private val data = SentenceSubtitlesDataEntryPoint.from(context)
 
     // Written on the playback thread once there's a player (see #onDataChange), and read there. The decoders read it too, to make
@@ -273,7 +276,7 @@ class SentenceSubtitles(context: Context) : SubtitleDecoderFactory, OnDataChange
             if (sentences != null) mergeEventTimes(original, sentences) else eventTimesOf(original)
 
         override fun getNextEventTimeIndex(timeUs: Long): Int {
-            val index = Util.binarySearchCeil(eventTimesUs, timeUs, /* inclusive= */ false, /* stayInBounds= */ false)
+            val index = Util.binarySearchCeil(eventTimesUs, timeUs, false, false)
             return if (index < eventTimesUs.size) index else C.INDEX_UNSET
         }
 
@@ -423,7 +426,8 @@ class SentenceSubtitles(context: Context) : SubtitleDecoderFactory, OnDataChange
                     TAG,
                     String.format(
                         "%s sentences of %s subtitle events",
-                        if (sentences != null) sentences.sentenceCount else 0, eventTimesUs.size
+                        if (sentences != null) sentences.sentenceCount else 0,
+                        eventTimesUs.size
                     )
                 )
             } catch (e: RuntimeException) {
@@ -492,7 +496,6 @@ class SentenceSubtitles(context: Context) : SubtitleDecoderFactory, OnDataChange
         /**
          * A video's subtitles, a WebVTT or TTML file (see YouTubeMPDBuilder, YouTubeDashManifestFactory). A live stream's are mp4 segments.
          */
-        fun isWholeFile(format: Format): Boolean =
-            MimeTypes.TEXT_VTT == format.containerMimeType || MimeTypes.APPLICATION_TTML == format.containerMimeType
+        fun isWholeFile(format: Format): Boolean = MimeTypes.TEXT_VTT == format.containerMimeType || MimeTypes.APPLICATION_TTML == format.containerMimeType
     }
 }

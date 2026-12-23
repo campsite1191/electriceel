@@ -121,10 +121,9 @@ class PlayerFactoryTest {
         assertTrue(timed.shouldContinueLoading(parameters(0)))
     }
 
-    private fun parameters(bufferedDurationUs: Long): LoadControl.Parameters =
-        LoadControl.Parameters(
-            PlayerId.UNSET, timeline(), MediaSource.MediaPeriodId(PERIOD_UID), 0, bufferedDurationUs, 1f, false, false, 0, 0
-        )
+    private fun parameters(bufferedDurationUs: Long): LoadControl.Parameters = LoadControl.Parameters(
+        PlayerId.UNSET, timeline(), MediaSource.MediaPeriodId(PERIOD_UID), 0, bufferedDurationUs, 1f, false, false, 0, 0
+    )
 
     /**
      * A timeline of one period (the parameters' own): DefaultLoadControl looks the period up by its uid to tell a local

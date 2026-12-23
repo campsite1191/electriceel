@@ -1,6 +1,7 @@
 package com.campsite1191.cove.browse.adapter
 
 import androidx.annotation.Nullable
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.util.helpers.Helpers
@@ -47,9 +48,7 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
         }
     }
 
-    open fun size(): Int {
-        return videoItems.size
-    }
+    open fun size(): Int = videoItems.size
 
     open operator fun get(index: Int): Any? {
         if (index < 0 || index >= videoItems.size) {
@@ -406,9 +405,7 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
         notifyOtherAdapters(group, TYPE_SYNC)
     }
 
-    fun isEmpty(): Boolean {
-        return size() == 0
-    }
+    fun isEmpty(): Boolean = size() == 0
 
     private fun removeFromGroup(video: Video?) {
         video?.getGroup()?.remove(video)
@@ -464,7 +461,7 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
          * @param kept a video left as it is (see VideoGroup.refilter)
          * @return the groups of the cards
          */
-                fun refilterAll(@Nullable kept: Video?): List<VideoGroup> {
+        fun refilterAll(kept: Video?): List<VideoGroup> {
             val adapters = synchronized(adapterRegistry) { adapterRegistry.toList() }
             // A group may be in two adapters at once (see notifyOtherAdapters): applied once, for both. Null: no filter looks at it.
             val marksChanged: MutableMap<VideoGroup, Set<Video>?> = IdentityHashMap()

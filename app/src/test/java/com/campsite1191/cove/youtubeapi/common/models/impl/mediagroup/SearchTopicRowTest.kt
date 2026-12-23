@@ -51,8 +51,8 @@ class SearchTopicRowTest {
     @Test
     fun otherRowsAreNotSearchTopicRows() {
         val rows = continuationRows(TestHelpers.readResource(TOPICS_CONTINUATION)).filterIndexed { index, _ -> index != TOPICS } +
-                continuationRows(TestHelpers.readResource(CHANNELS_CONTINUATION)) +
-                homeRows(HOME_EN) + homeRows(HOME_RU) + homeRows(GAMING)
+            continuationRows(TestHelpers.readResource(CHANNELS_CONTINUATION)) +
+            homeRows(HOME_EN) + homeRows(HOME_RU) + homeRows(GAMING)
 
         assertTrue(rows.size > 10)
         assertTrue(rows.any { it.isChannelRow })

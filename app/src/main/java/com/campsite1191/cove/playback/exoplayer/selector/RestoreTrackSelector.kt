@@ -46,8 +46,10 @@ class RestoreTrackSelector(context: Context) : DefaultTrackSelector(context) {
     }
 
     override fun selectVideoTrack(
-        mappedTrackInfo: MappedTrackInfo, formatSupports: Array<Array<IntArray>>,
-        mixedMimeTypeAdaptationSupports: IntArray, params: Parameters,
+        mappedTrackInfo: MappedTrackInfo,
+        formatSupports: Array<Array<IntArray>>,
+        mixedMimeTypeAdaptationSupports: IntArray,
+        params: Parameters,
         selectedAudioLanguage: String?
     ): Pair<Definition, Int>? {
         val groups = groupsForType(mappedTrackInfo, C.TRACK_TYPE_VIDEO)
@@ -66,8 +68,13 @@ class RestoreTrackSelector(context: Context) : DefaultTrackSelector(context) {
 
         Log.d(TAG, "selectVideoTrack: choose default video processing")
 
-        val definitionPair = super.selectVideoTrack(mappedTrackInfo, formatSupports,
-            mixedMimeTypeAdaptationSupports, params, selectedAudioLanguage)
+        val definitionPair = super.selectVideoTrack(
+            mappedTrackInfo,
+            formatSupports,
+            mixedMimeTypeAdaptationSupports,
+            params,
+            selectedAudioLanguage
+        )
 
         // Don't invoke if track already has been selected by the app
         if (callback != null && definitionPair != null) {
@@ -78,8 +85,10 @@ class RestoreTrackSelector(context: Context) : DefaultTrackSelector(context) {
     }
 
     override fun selectAudioTrack(
-        mappedTrackInfo: MappedTrackInfo, formatSupports: Array<Array<IntArray>>,
-        mixedMimeTypeAdaptationSupports: IntArray, params: Parameters
+        mappedTrackInfo: MappedTrackInfo,
+        formatSupports: Array<Array<IntArray>>,
+        mixedMimeTypeAdaptationSupports: IntArray,
+        params: Parameters
     ): Pair<Definition, Int>? {
         val groups = groupsForType(mappedTrackInfo, C.TRACK_TYPE_AUDIO)
         val callback = mCallback
@@ -96,8 +105,12 @@ class RestoreTrackSelector(context: Context) : DefaultTrackSelector(context) {
 
         Log.d(TAG, "selectAudioTrack: choose default audio processing")
 
-        val definitionPair = super.selectAudioTrack(mappedTrackInfo, formatSupports,
-            mixedMimeTypeAdaptationSupports, params)
+        val definitionPair = super.selectAudioTrack(
+            mappedTrackInfo,
+            formatSupports,
+            mixedMimeTypeAdaptationSupports,
+            params
+        )
 
         // Don't invoke if track already has been selected by the app
         if (callback != null && definitionPair != null) {
@@ -108,7 +121,9 @@ class RestoreTrackSelector(context: Context) : DefaultTrackSelector(context) {
     }
 
     override fun selectTextTrack(
-        mappedTrackInfo: MappedTrackInfo, formatSupports: Array<Array<IntArray>>, params: Parameters,
+        mappedTrackInfo: MappedTrackInfo,
+        formatSupports: Array<Array<IntArray>>,
+        params: Parameters,
         selectedAudioLanguage: String?
     ): Pair<Definition, Int>? {
         val groups = groupsForType(mappedTrackInfo, C.TRACK_TYPE_TEXT)

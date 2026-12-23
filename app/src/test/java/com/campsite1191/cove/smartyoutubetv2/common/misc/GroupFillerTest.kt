@@ -103,10 +103,15 @@ class GroupFillerTest {
         mKeywordData.addKeyword("reaction")
         val row = VideoGroup.from(
             createMediaGroup(
-                createVideo("Reaction"), createVideo("Trailer"), createVideo("Reaction"),
-                createVideo("Reaction"), createVideo("Review"), createVideo("Reaction")
+                createVideo("Reaction"),
+                createVideo("Trailer"),
+                createVideo("Reaction"),
+                createVideo("Reaction"),
+                createVideo("Review"),
+                createVideo("Reaction")
             ),
-            HOME, 0
+            HOME,
+            0
         )
         val shown = ArrayList<List<VideoGroup>>()
 
@@ -115,11 +120,15 @@ class GroupFillerTest {
         launch {
             mFiller.fill(listOf(row), MIN_SIZE) {
                 continueGroup(
-                    it, TestSubject<MediaGroup>().apply {
+                    it,
+                    TestSubject<MediaGroup>().apply {
                         onNext(
                             createMediaGroup(
-                                createVideo("Reaction"), createVideo("Teaser"),
-                                createVideo("Recap"), createVideo("Reaction"), createVideo("Interview")
+                                createVideo("Reaction"),
+                                createVideo("Teaser"),
+                                createVideo("Recap"),
+                                createVideo("Reaction"),
+                                createVideo("Interview")
                             )
                         )
                     }
@@ -251,9 +260,12 @@ class GroupFillerTest {
 
         launch {
             mFiller.fill(listOf(row), MIN_SIZE) {
-                continueGroup(it, TestSubject<MediaGroup>().apply {
-                    onNext(createMediaGroup(createVideo("Reaction"), createVideo("Reaction")))
-                })
+                continueGroup(
+                    it,
+                    TestSubject<MediaGroup>().apply {
+                        onNext(createMediaGroup(createVideo("Reaction"), createVideo("Reaction")))
+                    }
+                )
             }.collect { shown.add(it) }
         }
         advanceUntilIdle()
@@ -368,9 +380,7 @@ class GroupFillerTest {
         }
     }
 
-    private fun createRow(size: Int): VideoGroup {
-        return VideoGroup.from(createPage(size), HOME, 0)
-    }
+    private fun createRow(size: Int): VideoGroup = VideoGroup.from(createPage(size), HOME, 0)
 
     private fun createPage(size: Int): MediaGroup {
         val videos = arrayOfNulls<Video>(size)

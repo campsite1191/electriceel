@@ -8,7 +8,7 @@ import kotlinx.serialization.encoding.Encoder
 
 @Serializable(with = AdaptiveVideoFormat.JsonSerializer2::class)
 open class AdaptiveVideoFormat : VideoFormat() {
-@Serializable(with = Range.JsonSerializer2::class)
+    @Serializable(with = Range.JsonSerializer2::class)
     class Range {
         private var start: String? = null
 
@@ -22,28 +22,27 @@ open class AdaptiveVideoFormat : VideoFormat() {
             return String.format("%s-%s", start, end)
         }
 
-    @Serializable
-    internal data class JsonWire(
+        @Serializable
+        internal data class JsonWire(
             val start: String? = null,
             val end: String? = null
-    )
+        )
 
-    internal object JsonSerializer2 : KSerializer<Range> {
-        override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): Range =
-            Range().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
-        override fun serialize(encoder: Encoder, value: Range) {
-            error("Range is decode-only")
+        internal object JsonSerializer2 : KSerializer<Range> {
+            override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
+            override fun deserialize(decoder: Decoder): Range = Range().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+            override fun serialize(encoder: Encoder, value: Range) {
+                error("Range is decode-only")
+            }
+        }
+
+        private fun applyWire(wire: JsonWire) {
+            val value0 = listOf(wire).mapNotNull { it?.start }.firstOrNull()
+            value0?.let { start = it }
+            val value1 = listOf(wire).mapNotNull { it?.end }.firstOrNull()
+            value1?.let { end = it }
         }
     }
-
-    private fun applyWire(wire: JsonWire) {
-        val value0 = listOf(wire).mapNotNull { it?.start }.firstOrNull()
-        value0?.let { start = it }
-        val value1 = listOf(wire).mapNotNull { it?.end }.firstOrNull()
-        value1?.let { end = it }
-    }
-}
 
     private var mIndexRange: Range? = null
 
@@ -76,64 +75,59 @@ open class AdaptiveVideoFormat : VideoFormat() {
         mInit = init
     }
 
-    fun getIndexRange(): Range? {
-        return mIndexRange
-    }
+    fun getIndexRange(): Range? = mIndexRange
 
-    fun getInitRange(): Range? {
-        return mInitRange
-    }
+    fun getInitRange(): Range? = mInitRange
 
     @Serializable
     internal data class JsonWire(
-            val itag: Int? = null,
-            val url: String? = null,
-            val cipher: String? = null,
-            val signatureCipher: String? = null,
-            val mimeType: String? = null,
-            val contentLength: String? = null,
-            val bitrate: Int? = null,
-            val averageBitrate: Int? = null,
-            val projectionType: String? = null,
-            val xtags: String? = null,
-            val audioTrack: JsonWireAudioTrack? = null,
-            val width: Int? = null,
-            val height: Int? = null,
-            val fps: Int? = null,
-            val qualityLabel: String? = null,
-            val quality: String? = null,
-            val audioSampleRate: String? = null,
-            val type: String? = null,
-            val approxDurationMs: String? = null,
-            val lastModified: String? = null,
-            val targetDurationSec: Int? = null,
-            val maxDvrDurationSec: Int? = null,
-            val isDrc: Boolean? = null,
-            val isVb: Boolean? = null,
-            val captionTrack: JsonWireCaptionTrack? = null,
-            val indexRange: Range? = null,
-            val initRange: Range? = null
+        val itag: Int? = null,
+        val url: String? = null,
+        val cipher: String? = null,
+        val signatureCipher: String? = null,
+        val mimeType: String? = null,
+        val contentLength: String? = null,
+        val bitrate: Int? = null,
+        val averageBitrate: Int? = null,
+        val projectionType: String? = null,
+        val xtags: String? = null,
+        val audioTrack: JsonWireAudioTrack? = null,
+        val width: Int? = null,
+        val height: Int? = null,
+        val fps: Int? = null,
+        val qualityLabel: String? = null,
+        val quality: String? = null,
+        val audioSampleRate: String? = null,
+        val type: String? = null,
+        val approxDurationMs: String? = null,
+        val lastModified: String? = null,
+        val targetDurationSec: Int? = null,
+        val maxDvrDurationSec: Int? = null,
+        val isDrc: Boolean? = null,
+        val isVb: Boolean? = null,
+        val captionTrack: JsonWireCaptionTrack? = null,
+        val indexRange: Range? = null,
+        val initRange: Range? = null
     ) {
 
         @Serializable
         internal data class JsonWireAudioTrack(
-                val id: String? = null,
-                val audioIsDefault: Boolean? = null,
-                val isAutoDubbed: Boolean? = null
+            val id: String? = null,
+            val audioIsDefault: Boolean? = null,
+            val isAutoDubbed: Boolean? = null
         )
 
         @Serializable
         internal data class JsonWireCaptionTrack(
-                val displayName: String? = null,
-                val vssId: String? = null,
-                val kind: String? = null
+            val displayName: String? = null,
+            val vssId: String? = null,
+            val kind: String? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<AdaptiveVideoFormat> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): AdaptiveVideoFormat =
-            AdaptiveVideoFormat().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): AdaptiveVideoFormat = AdaptiveVideoFormat().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: AdaptiveVideoFormat) {
             error("AdaptiveVideoFormat is decode-only")
         }

@@ -14,28 +14,26 @@ import kotlinx.coroutines.launch
 internal class YouTubeLiveChatService private constructor() : LiveChatService {
     private val mLiveChatServiceInt: LiveChatServiceInt = LiveChatServiceInt
 
-    override fun openLiveChatObserve(chatKey: String?): Flow<ChatItem> {
-        return callbackFlow {
-            // A thread of its own: the chat reads forever (see the old createLong)
-            launch(start = CoroutineStart.UNDISPATCHED) {
-                mLiveChatServiceInt.openLiveChat(
-                    chatKey!!,
-                    object : LiveChatServiceInt.OnChatItem {
-                        override fun onChatItem(chatItem: ChatItem) {
-                            trySend(chatItem)
-                        }
+    override fun openLiveChatObserve(chatKey: String?): Flow<ChatItem> = callbackFlow {
+        // A thread of its own: the chat reads forever (see the old createLong)
+        launch(start = CoroutineStart.UNDISPATCHED) {
+            mLiveChatServiceInt.openLiveChat(
+                chatKey!!,
+                object : LiveChatServiceInt.OnChatItem {
+                    override fun onChatItem(chatItem: ChatItem) {
+                        trySend(chatItem)
                     }
-                )
-            }
+                }
+            )
+        }
 
-            awaitClose { }
-        }.flowOn(Dispatchers.IO)
-    }
+        awaitClose { }
+    }.flowOn(Dispatchers.IO)
 
     companion object {
         private var sInstance: YouTubeLiveChatService? = null
 
-                fun instance(): YouTubeLiveChatService {
+        fun instance(): YouTubeLiveChatService {
             if (sInstance == null) {
                 sInstance = YouTubeLiveChatService()
             }

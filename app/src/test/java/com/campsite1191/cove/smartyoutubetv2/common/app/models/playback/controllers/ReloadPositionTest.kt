@@ -190,9 +190,13 @@ class ReloadPositionTest {
                     positionMs = args!![0] as Long
                     null
                 }
+
                 "getPositionMs" -> positionMs
+
                 "getDurationMs" -> DURATION_MS
+
                 "containsMedia" -> hasMedia
+
                 else -> defaultValue(method.returnType)
             }
         } as PlaybackView

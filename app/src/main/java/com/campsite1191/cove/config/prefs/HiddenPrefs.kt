@@ -7,8 +7,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class HiddenPrefs @Inject constructor(@ApplicationContext context: Context) :
-    SharedPreferencesBase(context, SHARED_PREFERENCES_NAME) {
+class HiddenPrefs @Inject constructor(@ApplicationContext context: Context) : SharedPreferencesBase(context, SHARED_PREFERENCES_NAME) {
     fun getUniqueId(): String? = getString(UNIQUE_ID, null)
 
     fun setUniqueId(id: String?) {

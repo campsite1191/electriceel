@@ -72,9 +72,7 @@ class SabrManifestBuilderLiveTimelineTest {
     /**
      * Of the 48 h window, as SabrManifestBuilder#parseSegmentTemplate counts them
      */
-    private fun segmentCount(): Int {
-        return Math.ceil(LIVE_WINDOW_MS / 1_000 * 1_000_000.0 / SEGMENT_DURATION_US).toInt()
-    }
+    private fun segmentCount(): Int = Math.ceil(LIVE_WINDOW_MS / 1_000 * 1_000_000.0 / SEGMENT_DURATION_US).toInt()
 
     /**
      * As the parser built them before: one after another, each starting at the last one's end (writeLiveMediaSegmentList)

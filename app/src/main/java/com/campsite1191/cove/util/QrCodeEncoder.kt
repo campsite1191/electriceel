@@ -3,6 +3,7 @@ package com.campsite1191.cove.util
 import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.annotation.Nullable
+import androidx.core.graphics.createBitmap
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.WriterException
@@ -27,7 +28,7 @@ class QrCodeEncoder private constructor() {
          * @return the modules without any white around them, or null if there's no text or it doesn't fit in a QR code
          */
         @Nullable
-                fun encode(@Nullable text: String?): BitMatrix? {
+        fun encode(@Nullable text: String?): BitMatrix? {
             if (text == null || text.isEmpty()) {
                 return null
             }
@@ -51,7 +52,7 @@ class QrCodeEncoder private constructor() {
          * @return null if there's no text, it doesn't fit in a QR code, or the code doesn't fit in sizePx
          */
         @Nullable
-                fun toBitmap(@Nullable text: String?, sizePx: Int): Bitmap? {
+        fun toBitmap(@Nullable text: String?, sizePx: Int): Bitmap? {
             val modules = encode(text) ?: return null
 
             val moduleCount = modules.width

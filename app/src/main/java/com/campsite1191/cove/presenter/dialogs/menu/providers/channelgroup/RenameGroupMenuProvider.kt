@@ -12,7 +12,7 @@ import com.campsite1191.cove.util.SimpleEditDialog
 class RenameGroupMenuProvider(
     context: Context,
     idx: Int,
-    private val service: ChannelGroupServiceWrapper,
+    private val service: ChannelGroupServiceWrapper
 ) : ContextMenuProvider(context, idx) {
 
     override fun getTitleResId(): Int = R.string.rename_group

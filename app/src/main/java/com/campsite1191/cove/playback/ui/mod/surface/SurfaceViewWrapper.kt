@@ -8,10 +8,10 @@ import android.view.ViewGroup
 
 class SurfaceViewWrapper(context: Context, root: ViewGroup) : SurfaceWrapper {
     private val videoSurface: SurfaceView = LayoutInflater.from(context).inflate(
-        androidx.leanback.R.layout.lb_video_surface, root, false
+        androidx.leanback.R.layout.lb_video_surface,
+        root,
+        false
     ) as SurfaceView
 
-    override fun getSurfaceView(): View {
-        return videoSurface
-    }
+    override fun getSurfaceView(): View = videoSurface
 }

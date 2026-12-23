@@ -102,7 +102,8 @@ class PlayerDataDefaultFormatTest {
         assertFalse(getData().isSubtitlesOffFor("other"))
         val untilMs = getSubtitlesOffPrefs().getLong("eXUgFSMAd5U", 0)
         assertTrue(
-            untilMs.toString(), untilMs >= beforeMs + PlayerData.SUBTITLES_OFF_KEEP_MS &&
+            untilMs.toString(),
+            untilMs >= beforeMs + PlayerData.SUBTITLES_OFF_KEEP_MS &&
                 untilMs <= afterMs + PlayerData.SUBTITLES_OFF_KEEP_MS
         )
     }
@@ -206,11 +207,10 @@ class PlayerDataDefaultFormatTest {
          */
         private var sData: PlayerData? = null
 
-        private fun videoTrack(itag: String, width: Int, height: Int): FormatItem =
-            ExoFormatItem.from(
-                FormatItem.TYPE_VIDEO, TrackSelectorManager.RENDERER_INDEX_VIDEO, itag, "vp9", width, height, 60f, null,
-                false, -1, false, false
-            )!!
+        private fun videoTrack(itag: String, width: Int, height: Int): FormatItem = ExoFormatItem.from(
+            FormatItem.TYPE_VIDEO, TrackSelectorManager.RENDERER_INDEX_VIDEO, itag, "vp9", width, height, 60f, null,
+            false, -1, false, false
+        )!!
 
         /**
          * The video format, saved with the other values as an older version did
@@ -248,8 +248,7 @@ class PlayerDataDefaultFormatTest {
             return field.get(getData()) as MutableMap<String, Long>
         }
 
-        private fun getSubtitlesOffPrefs(): SharedPreferences =
-            getContext().getSharedPreferences(SUBTITLES_OFF_PREFS, Context.MODE_PRIVATE)
+        private fun getSubtitlesOffPrefs(): SharedPreferences = getContext().getSharedPreferences(SUBTITLES_OFF_PREFS, Context.MODE_PRIVATE)
 
         private fun getData(): PlayerData = sData!!
 

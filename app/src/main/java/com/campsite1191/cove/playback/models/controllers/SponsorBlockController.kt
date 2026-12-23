@@ -3,6 +3,7 @@ package com.campsite1191.cove.playback.models.controllers
 import android.util.Log
 import androidx.annotation.NonNull
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getColorOrThrow
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.SponsorBlockData
 import com.campsite1191.cove.di.AppDialogEntryPoint
@@ -33,15 +34,14 @@ class SponsorBlockController : BasePlayerController() {
     private var mVideoId: String? = null
 
     class SegmentAction {
-                var segmentCategory: String? = null
+        var segmentCategory: String? = null
 
-                var actionType: Int = 0
+        var actionType: Int = 0
 
-        @NonNull
         override fun toString(): String = String.format("%s,%s", segmentCategory, actionType)
 
         companion object {
-                        fun from(spec: String?): SegmentAction? {
+            fun from(spec: String?): SegmentAction? {
                 if (spec == null) {
                     return null
                 }
@@ -58,7 +58,7 @@ class SponsorBlockController : BasePlayerController() {
                 return from(name, action)
             }
 
-                        fun from(name: String?, action: Int): SegmentAction {
+            fun from(name: String?, action: Int): SegmentAction {
                 val blockedSegment = SegmentAction()
                 blockedSegment.segmentCategory = name
                 blockedSegment.actionType = action
@@ -356,7 +356,7 @@ class SponsorBlockController : BasePlayerController() {
         for (segment in segments) {
             val action = getSponsorBlockData().getAction(segment.category)
             val isSkipAction = action == SponsorBlockData.ACTION_SKIP_ONLY ||
-                    action == SponsorBlockData.ACTION_SKIP_WITH_TOAST
+                action == SponsorBlockData.ACTION_SKIP_WITH_TOAST
             if (foundSegment == null) {
                 if (isPositionInsideSegment(positionMs, segment)) {
                     foundSegment = ArrayList()
@@ -397,7 +397,7 @@ class SponsorBlockController : BasePlayerController() {
         // Fix infinite skip loop by ignoring short segments. TextureView has a seek bug.
         val skipDurationMs = Math.min(skipPosMs, player.getDurationMs()) - player.getPositionMs()
         val isDurationIgnored = (skipDurationMs < 10_000 && getPlayerTweaksData().isTextureViewEnabled) ||
-                (skipDurationMs < getSponsorBlockData().getIgnoredDurationMs())
+            (skipDurationMs < getSponsorBlockData().getIgnoredDurationMs())
 
         if (!isDurationIgnored) {
             if (type == SponsorBlockData.ACTION_SKIP_ONLY || isEmbedPlayer()) {

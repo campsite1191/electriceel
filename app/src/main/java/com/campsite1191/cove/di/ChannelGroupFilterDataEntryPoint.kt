@@ -18,10 +18,10 @@ interface ChannelGroupFilterDataEntryPoint {
     fun channelGroupFilterData(): ChannelGroupFilterData
 
     companion object {
-                fun from(context: Context?): ChannelGroupFilterData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, ChannelGroupFilterDataEntryPoint::class.java
-            )
-                .channelGroupFilterData()
+        fun from(context: Context?): ChannelGroupFilterData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            ChannelGroupFilterDataEntryPoint::class.java
+        )
+            .channelGroupFilterData()
     }
 }

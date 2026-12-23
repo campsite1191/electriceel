@@ -79,8 +79,7 @@ class VideoGroupFilteredVideosTest {
         assertTrue(row.hasOnlyHiddenVideos())
     }
 
-    private fun createGroup(mediaGroup: MediaGroup): VideoGroup =
-        VideoGroup.from(mediaGroup, BrowseSection(MediaGroup.TYPE_HOME, "Home", BrowseSection.TYPE_ROW, 0), 1)
+    private fun createGroup(mediaGroup: MediaGroup): VideoGroup = VideoGroup.from(mediaGroup, BrowseSection(MediaGroup.TYPE_HOME, "Home", BrowseSection.TYPE_ROW, 0), 1)
 
     /**
      * Like "More music" of "Listen again": a mix, no video id

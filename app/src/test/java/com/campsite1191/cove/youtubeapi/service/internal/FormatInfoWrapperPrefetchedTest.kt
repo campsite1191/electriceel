@@ -32,8 +32,10 @@ class FormatInfoWrapperPrefetchedTest {
             Attempt.ok("WEB")
         )
 
-        assertEquals("prefetched, after TV, TV_SAMSUNG unplayable LOGIN_REQUIRED: Sign in to confirm you're not a bot; "
-                + "VISIONOS null_response; TV_DOWNGRADED unplayable LOGIN_REQUIRED: Sign in to confirm you're not a bot",
-            FormatInfoWrapper.describePrefetched(attempts))
+        assertEquals(
+            "prefetched, after TV, TV_SAMSUNG unplayable LOGIN_REQUIRED: Sign in to confirm you're not a bot; " +
+                "VISIONOS null_response; TV_DOWNGRADED unplayable LOGIN_REQUIRED: Sign in to confirm you're not a bot",
+            FormatInfoWrapper.describePrefetched(attempts)
+        )
     }
 }

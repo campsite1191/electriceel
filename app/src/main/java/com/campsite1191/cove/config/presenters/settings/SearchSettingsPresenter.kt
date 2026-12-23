@@ -24,7 +24,7 @@ class SearchSettingsPresenter @Inject constructor(
     private val mDialogPresenter: AppDialogPresenter,
     private val mAtvBridgePresenter: ATVBridgePresenter,
     private val mAmazonBridgePresenter: AmazonBridgePresenter,
-    private val mMediaServiceManager: MediaServiceManager,
+    private val mMediaServiceManager: MediaServiceManager
 ) : BasePresenter<Void>(context) {
 
     /**

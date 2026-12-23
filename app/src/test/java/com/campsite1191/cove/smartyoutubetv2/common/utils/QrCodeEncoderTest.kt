@@ -2,6 +2,7 @@ package com.campsite1191.cove.util
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import androidx.core.graphics.drawable.toBitmap
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.HybridBinarizer

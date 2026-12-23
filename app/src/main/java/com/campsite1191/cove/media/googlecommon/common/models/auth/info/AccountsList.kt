@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.googlecommon.common.models.auth.info
 
+import androidx.core.view.isNotEmpty
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -14,39 +15,38 @@ class AccountsList {
 
     @Serializable
     internal data class JsonWire(
-            val contents: List<JsonWireContentsItem?>? = null
+        val contents: List<JsonWireContentsItem?>? = null
     ) {
 
         @Serializable
         internal data class JsonWireContentsItem3(
-                val accountItem: AccountInt? = null
+            val accountItem: AccountInt? = null
         )
 
         @Serializable
         internal data class JsonWireAccountItemSectionRenderer(
-                val contents: List<JsonWireContentsItem3?>? = null
+            val contents: List<JsonWireContentsItem3?>? = null
         )
 
         @Serializable
         internal data class JsonWireContentsItem2(
-                val accountItemSectionRenderer: JsonWireAccountItemSectionRenderer? = null
+            val accountItemSectionRenderer: JsonWireAccountItemSectionRenderer? = null
         )
 
         @Serializable
         internal data class JsonWireAccountSectionListRenderer(
-                val contents: List<JsonWireContentsItem2?>? = null
+            val contents: List<JsonWireContentsItem2?>? = null
         )
 
         @Serializable
         internal data class JsonWireContentsItem(
-                val accountSectionListRenderer: JsonWireAccountSectionListRenderer? = null
+            val accountSectionListRenderer: JsonWireAccountSectionListRenderer? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<AccountsList> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): AccountsList =
-            AccountsList().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): AccountsList = AccountsList().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: AccountsList) {
             error("AccountsList is decode-only")
         }

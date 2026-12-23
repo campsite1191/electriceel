@@ -12,19 +12,14 @@ import javax.inject.Singleton
  * The period is kept while the filter is off, so the quick toggle on the main screen turns it back on as it was.<br></br>
  * Each account has its own values.
  */
+// Saved right away: a save still pending when the account changes is dropped
 @Singleton
-class OldVideosData @Inject constructor(@ApplicationContext context: Context) :
-    // Saved right away: a save still pending when the account changes is dropped
-    DataSaverBase(context, true, true) {
+class OldVideosData @Inject constructor(@ApplicationContext context: Context) : DataSaverBase(context, true, true) {
     fun isEnabled(): Boolean = getBoolean(ENABLED_INDEX)
 
     fun setEnabled(enable: Boolean) {
         setBoolean(ENABLED_INDEX, enable)
     }
-
-    /**
-     * One of [PERIODS_MONTHS]
-     */
 
     /**
      * One of [PERIODS_MONTHS]

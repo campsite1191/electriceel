@@ -5,6 +5,7 @@ import android.os.SystemClock
 import android.text.TextUtils
 import android.util.Log
 import androidx.annotation.Nullable
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.manager.BrowseProcessor
 import com.campsite1191.cove.manager.BrowseProcessorManager
@@ -56,8 +57,9 @@ class ChannelUploadsPresenter @Inject constructor(
     private val mHiddenVideoResolver: HiddenVideoResolver,
     private val mPlaylistOrderKeeper: PlaylistOrderKeeper,
     private val mVideoMenuPresenter: VideoMenuPresenter,
-    browseProcessorManager: BrowseProcessorManager,
-) : BasePresenter<ChannelUploadsView>(context), VideoGroupPresenter {
+    browseProcessorManager: BrowseProcessorManager
+) : BasePresenter<ChannelUploadsView>(context),
+    VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
     private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var mUpdateAction: Job? = null
@@ -93,10 +95,10 @@ class ChannelUploadsPresenter @Inject constructor(
     var openHandler: ((String?, String?) -> Boolean)? = null
 
     // Reads a playlist whole (see ContentService.getPlaylistVideosObserve). Replaced in tests.
-        var mPlaylistReader: PlaylistReader = PlaylistReader { playlistId -> getContentService().getPlaylistVideosObserve(playlistId) }
+    var mPlaylistReader: PlaylistReader = PlaylistReader { playlistId -> getContentService().getPlaylistVideosObserve(playlistId) }
 
     // Holds the found videos until what hides some of them after a lookup is known (see HiddenVideoResolver). Replaced in tests.
-        var mHiddenResolver: HiddenResolver =
+    var mHiddenResolver: HiddenResolver =
         HiddenResolver { _, found -> mHiddenVideoResolver.resolveGroup(found, null) }
 
     fun interface PlaylistReader {
@@ -302,7 +304,8 @@ class ChannelUploadsPresenter @Inject constructor(
         val mediaGroup = group.getMediaGroup()
 
         val continuation = mHiddenVideoResolver.resolveGroup(
-            markShorts(getContentService().continueGroupObserve(mediaGroup))!!, group.getSection()
+            markShorts(getContentService().continueGroupObserve(mediaGroup))!!,
+            group.getSection()
         )
 
         mScrollAction = continuation

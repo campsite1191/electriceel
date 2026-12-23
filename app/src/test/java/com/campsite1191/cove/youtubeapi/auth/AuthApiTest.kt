@@ -53,7 +53,7 @@ class AuthApiTest {
     @Test
     fun testThatUserCanRefreshToken() {
         val wrapper: Call<AccessToken> = mService.updateAccessToken(
-                AuthApiHelper.getAccessTokenQuery(REFRESH_TOKEN, CLIENT_ID, CLIENT_SECRET)
+            AuthApiHelper.getAccessTokenQuery(REFRESH_TOKEN, CLIENT_ID, CLIENT_SECRET)
         )
 
         val execute: Response<AccessToken> = wrapper.execute()

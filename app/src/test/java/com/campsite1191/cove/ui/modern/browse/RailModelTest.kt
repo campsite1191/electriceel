@@ -6,9 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class RailModelTest {
-    private fun section(id: Int): BrowseSection {
-        return BrowseSection(id, "s$id", BrowseSection.TYPE_ROW, 0)
-    }
+    private fun section(id: Int): BrowseSection = BrowseSection(id, "s$id", BrowseSection.TYPE_ROW, 0)
 
     @Test
     fun add_appendsOrInsertsLikeClassicHeaders() {

@@ -13,11 +13,11 @@ internal open class NotificationStateImpl(
     val params: String?,
     val isSubscribed: Boolean
 ) : NotificationState {
-    private var _selected: Boolean? = null
+    private var selected: Boolean? = null
     lateinit var allStates: List<NotificationStateImpl>
 
     override val isSelected: Boolean get() {
-        return _selected ?: (notificationStateItem.getStateId() == selectedSateId)
+        return selected ?: (notificationStateItem.getStateId() == selectedSateId)
     }
 
     override val title: String? get() {
@@ -29,6 +29,6 @@ internal open class NotificationStateImpl(
     val index by lazy { allStates.indexOf(this) }
 
     fun setSelected() {
-        allStates.forEach { it._selected = it == this }
+        allStates.forEach { it.selected = it == this }
     }
 }

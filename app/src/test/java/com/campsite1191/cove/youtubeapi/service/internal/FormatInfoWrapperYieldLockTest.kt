@@ -50,8 +50,11 @@ class FormatInfoWrapperYieldLockTest {
     @Test
     fun theVideosOwnStuckPrefetchIsCancelledLate() {
         ShadowSystemClock.advanceBy(Duration.ofSeconds(30))
-        val holderScope = holdAndFetch("${FormatInfoWrapper.LOCK_PREFETCH} $VIDEO_ID", SystemClock.elapsedRealtime() - 12_000,
-            waitMs = 3_000)
+        val holderScope = holdAndFetch(
+            "${FormatInfoWrapper.LOCK_PREFETCH} $VIDEO_ID",
+            SystemClock.elapsedRealtime() - 12_000,
+            waitMs = 3_000
+        )
 
         assertTrue(holderScope.isCancelled())
     }
@@ -62,8 +65,11 @@ class FormatInfoWrapperYieldLockTest {
     @Test
     fun theVideosOwnRecentPrefetchIsWaitedFor() {
         ShadowSystemClock.advanceBy(Duration.ofSeconds(30))
-        val holderScope = holdAndFetch("${FormatInfoWrapper.LOCK_PREFETCH} $VIDEO_ID", SystemClock.elapsedRealtime() - 2_000,
-            waitMs = 2_500)
+        val holderScope = holdAndFetch(
+            "${FormatInfoWrapper.LOCK_PREFETCH} $VIDEO_ID",
+            SystemClock.elapsedRealtime() - 2_000,
+            waitMs = 2_500
+        )
 
         assertFalse(holderScope.isCancelled())
     }

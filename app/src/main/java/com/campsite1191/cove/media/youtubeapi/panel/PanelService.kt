@@ -10,12 +10,12 @@ internal object PanelService {
     private var mCachedToken: CachedToken? = null
 
     private data class CachedToken(
-        val panelId: String, val params: String, val tokens: List<String>?
+        val panelId: String,
+        val params: String,
+        val tokens: List<String>?
     )
 
-    fun getFeedbackTokens(endpoint: FeedbackEndpoint): List<String>? {
-        return getFeedbackTokens(endpoint.panelId, endpoint.params)
-    }
+    fun getFeedbackTokens(endpoint: FeedbackEndpoint): List<String>? = getFeedbackTokens(endpoint.panelId, endpoint.params)
 
     /**
      * The context menu of the video as on a Home tile, with its feedback ("Not interested", "Don't recommend channel").

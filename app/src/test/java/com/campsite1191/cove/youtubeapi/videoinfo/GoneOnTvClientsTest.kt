@@ -85,8 +85,12 @@ class GoneOnTvClientsTest {
         val answers = HashMap<AppClient, VideoInfo?>()
         answers[AppClient.WEB_EMBED] = answer("ERROR")
 
-        assertFalse(VideoInfoService.isGoneOnTvClients(arrayOf(AppClient.WEB_EMBED, AppClient.WEB_SAFARI, AppClient.IOS),
-            answers))
+        assertFalse(
+            VideoInfoService.isGoneOnTvClients(
+                arrayOf(AppClient.WEB_EMBED, AppClient.WEB_SAFARI, AppClient.IOS),
+                answers
+            )
+        )
     }
 
     /**
@@ -98,8 +102,17 @@ class GoneOnTvClientsTest {
         answers[AppClient.TV] = answer("ERROR")
         answers[AppClient.VISIONOS] = answer("ERROR")
 
-        assertTrue(VideoInfoService.isGoneOnTvClients(arrayOf(AppClient.WEB_EMBED, AppClient.WEB, AppClient.TV,
-            AppClient.VISIONOS), answers))
+        assertTrue(
+            VideoInfoService.isGoneOnTvClients(
+                arrayOf(
+                    AppClient.WEB_EMBED,
+                    AppClient.WEB,
+                    AppClient.TV,
+                    AppClient.VISIONOS
+                ),
+                answers
+            )
+        )
     }
 
     /**
@@ -124,8 +137,15 @@ class GoneOnTvClientsTest {
     }
 
     private companion object {
-        private val ORDER = arrayOf(AppClient.TV, AppClient.TV_SAMSUNG, AppClient.VISIONOS, AppClient.TV_DOWNGRADED,
-            AppClient.WEB, AppClient.WEB_EMBED, AppClient.IOS)
+        private val ORDER = arrayOf(
+            AppClient.TV,
+            AppClient.TV_SAMSUNG,
+            AppClient.VISIONOS,
+            AppClient.TV_DOWNGRADED,
+            AppClient.WEB,
+            AppClient.WEB_EMBED,
+            AppClient.IOS
+        )
 
         private fun ageGated(status: String): VideoInfo {
             val info = answer(status)

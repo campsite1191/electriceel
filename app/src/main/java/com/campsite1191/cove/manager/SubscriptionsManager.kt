@@ -152,9 +152,7 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
      * Completes once the list is known, can't be read, or [MAX_HOLD_MS] after the read started: the read goes on, and applies
      * to the cards after.
      */
-    fun resolve(): Flow<Boolean> {
-        return mRestored.take(1).flatMapConcat { resolveNow() }
-    }
+    fun resolve(): Flow<Boolean> = mRestored.take(1).flatMapConcat { resolveNow() }
 
     private fun resolveNow(): Flow<Boolean> {
         val account = mAccountSource.getAccount()
@@ -196,34 +194,30 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
         }
     }
 
-    private fun isRetryPending(account: String, now: Long): Boolean {
-        return account == mFailedAccount && now - mFailedTimeMs < RETRY_PERIOD_MS
-    }
+    private fun isRetryPending(account: String, now: Long): Boolean = account == mFailedAccount && now - mFailedTimeMs < RETRY_PERIOD_MS
 
     /**
      * One load per account at a time, shared by the groups that need it. It ends even when nobody waits for it anymore (cache).
      */
-    private fun load(account: String): Flow<Boolean> {
-        return mRunningLoads.computeIfAbsent(account) {
-            mLoadStartTimes[account] = System.currentTimeMillis()
+    private fun load(account: String): Flow<Boolean> = mRunningLoads.computeIfAbsent(account) {
+        mLoadStartTimes[account] = System.currentTimeMillis()
 
-            mLoader.getChannels()
-                .map { channels ->
-                    apply(account, channels)
-                    true
-                }
-                .catch { error ->
-                    Log.e(TAG, String.format("Can't read the subscriptions: %s", error.message))
-                    mFailedAccount = account
-                    mFailedTimeMs = System.currentTimeMillis()
-                    emit(true)
-                }
-                .onCompletion {
-                    mRunningLoads.remove(account)
-                    mLoadStartTimes.remove(account)
-                }
-                .cacheIn(mScope)
-        }
+        mLoader.getChannels()
+            .map { channels ->
+                apply(account, channels)
+                true
+            }
+            .catch { error ->
+                Log.e(TAG, String.format("Can't read the subscriptions: %s", error.message))
+                mFailedAccount = account
+                mFailedTimeMs = System.currentTimeMillis()
+                emit(true)
+            }
+            .onCompletion {
+                mRunningLoads.remove(account)
+                mLoadStartTimes.remove(account)
+            }
+            .cacheIn(mScope)
     }
 
     private fun apply(account: String, channels: Map<String, String?>) {

@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import androidx.annotation.VisibleForTesting
+import androidx.core.view.isVisible
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionCategory
@@ -17,8 +18,9 @@ import javax.inject.Singleton
 
 @Singleton
 class AppDialogPresenter @Inject constructor(
-    @ApplicationContext context: Context,
-) : BasePresenter<AppDialogView>(context), SettingsRows {
+    @ApplicationContext context: Context
+) : BasePresenter<AppDialogView>(context),
+    SettingsRows {
     private val mHandler = Handler(Looper.getMainLooper())
     private val mCloseDialog = Runnable { closeDialog() }
     private val mOnStart: MutableSet<Runnable> = HashSet()
@@ -125,7 +127,12 @@ class AppDialogPresenter @Inject constructor(
 
     override fun onViewInitialized() {
         view!!.show(
-            mBackupCategories!!, mBackupTitle!!, mBackupIsExpandable, mBackupIsTransparent, mBackupIsOverlay, mBackupId
+            mBackupCategories!!,
+            mBackupTitle!!,
+            mBackupIsExpandable,
+            mBackupIsTransparent,
+            mBackupIsOverlay,
+            mBackupId
         )
         Utils.runMyCallbacks(mOnStart)
     }
@@ -379,8 +386,7 @@ class AppDialogPresenter @Inject constructor(
      * DialogPageView): it says so itself. Not counted, a page was shown only while its screen was pending, and what
      * opens over it once it's loaded (e.g. the releases of Release notes) was dropped without a word.
      */
-    private fun isVisible(view: AppDialogView): Boolean =
-        getViewManager().isVisible(view) || (view.isPage && view.isShown())
+    private fun isVisible(view: AppDialogView): Boolean = getViewManager().isVisible(view) || (view.isPage && view.isShown())
 
     /**
      * The list of the category is shown, on top (see AppDialogView#isListShown)
@@ -487,7 +493,7 @@ class AppDialogPresenter @Inject constructor(
         /**
          * @return the first item it matches, null for none
          */
-                fun findItem(categories: List<OptionCategory>, matcher: ItemMatcher): OptionItem? {
+        fun findItem(categories: List<OptionCategory>, matcher: ItemMatcher): OptionItem? {
             for (category in categories) {
                 val options = category.options ?: continue
 
@@ -514,7 +520,7 @@ class AppDialogPresenter @Inject constructor(
          * Each shown item takes the state of the new one in the same place: the same category title and item title (both lists are
          * built by the same code, so in the same order). Returns true when a state changed.
          */
-                @VisibleForTesting
+        @VisibleForTesting
         fun copyStates(from: List<OptionCategory>, to: List<OptionCategory>): Boolean {
             var isChanged = false
 
@@ -547,7 +553,6 @@ class AppDialogPresenter @Inject constructor(
             return isChanged
         }
 
-        private fun sameText(a: CharSequence?, b: CharSequence?): Boolean =
-            if (a == null) b == null else b != null && a.toString() == b.toString()
+        private fun sameText(a: CharSequence?, b: CharSequence?): Boolean = if (a == null) b == null else b != null && a.toString() == b.toString()
     }
 }

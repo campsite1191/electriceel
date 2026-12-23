@@ -47,9 +47,7 @@ class PlaybackMediaSessionService : MediaSessionService() {
         super.onDestroy()
     }
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {
-        return sessionHolder.session
-    }
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = sessionHolder.session
 
     internal val session: MediaSession?
         get() = sessionHolder.session
@@ -72,11 +70,9 @@ class PlaybackMediaSessionService : MediaSessionService() {
         private var pendingCallback: MediaSession.Callback? = null
         private var pendingPlayer: Player? = null
 
-                fun getSessionInstance(): MediaSession? {
-            return synchronized(LOCK) { instance?.session }
-        }
+        fun getSessionInstance(): MediaSession? = synchronized(LOCK) { instance?.session }
 
-                fun setCallback(callback: MediaSession.Callback?) {
+        fun setCallback(callback: MediaSession.Callback?) {
             synchronized(LOCK) {
                 val service = instance
 
@@ -88,7 +84,7 @@ class PlaybackMediaSessionService : MediaSessionService() {
             }
         }
 
-                fun clearCallback(callback: MediaSession.Callback?) {
+        fun clearCallback(callback: MediaSession.Callback?) {
             synchronized(LOCK) {
                 if (pendingCallback === callback) {
                     pendingCallback = null
@@ -102,7 +98,7 @@ class PlaybackMediaSessionService : MediaSessionService() {
             }
         }
 
-                fun setPlayer(player: Player) {
+        fun setPlayer(player: Player) {
             synchronized(LOCK) {
                 val service = instance
 
@@ -119,7 +115,7 @@ class PlaybackMediaSessionService : MediaSessionService() {
          * process keeps the statics otherwise).
          */
         @VisibleForTesting
-                internal fun resetForTests() {
+        internal fun resetForTests() {
             synchronized(LOCK) {
                 instance?.sessionHolder?.release()
                 instance = null
@@ -134,19 +130,17 @@ class PlaybackMediaSessionService : MediaSessionService() {
  * The app's session buttons: the previous and next videos of the queue, as the custom layout and
  * the media button preferences (see [PlaybackMediaSessionService]).
  */
-internal fun playbackButtons(): List<CommandButton> {
-    return listOf(
-        CommandButton.Builder()
-            .setSessionCommand(PlaybackMediaSessionService.COMMAND_PREVIOUS)
-            .setDisplayName("Previous")
-            .setIconResId(R.drawable.ic_skip_previous_filled)
-            .setEnabled(true)
-            .build(),
-        CommandButton.Builder()
-            .setSessionCommand(PlaybackMediaSessionService.COMMAND_NEXT)
-            .setDisplayName("Next")
-            .setIconResId(R.drawable.ic_skip_next_filled)
-            .setEnabled(true)
-            .build()
-    )
-}
+internal fun playbackButtons(): List<CommandButton> = listOf(
+    CommandButton.Builder()
+        .setSessionCommand(PlaybackMediaSessionService.COMMAND_PREVIOUS)
+        .setDisplayName("Previous")
+        .setIconResId(R.drawable.ic_skip_previous_filled)
+        .setEnabled(true)
+        .build(),
+    CommandButton.Builder()
+        .setSessionCommand(PlaybackMediaSessionService.COMMAND_NEXT)
+        .setDisplayName("Next")
+        .setIconResId(R.drawable.ic_skip_next_filled)
+        .setEnabled(true)
+        .build()
+)

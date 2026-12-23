@@ -42,19 +42,20 @@ class PreviewCardView(
         this.videoUrl = videoUrl
     }
 
-    fun getImageView(): ImageView {
-        return imageView
-    }
+    fun getImageView(): ImageView = imageView
 
     fun setLoading() {
         overlayView.visibility = View.VISIBLE
         progressCard.visibility = View.VISIBLE
         videoView.visibility = View.VISIBLE
-        videoView.setupMediaPlayer(videoUrl!!, LoopingVideoView.OnVideoReadyListener {
-            overlayView.visibility = View.INVISIBLE
-            progressCard.visibility = View.INVISIBLE
-            imageView.visibility = View.INVISIBLE
-        })
+        videoView.setupMediaPlayer(
+            videoUrl!!,
+            LoopingVideoView.OnVideoReadyListener {
+                overlayView.visibility = View.INVISIBLE
+                progressCard.visibility = View.INVISIBLE
+                imageView.visibility = View.INVISIBLE
+            }
+        )
     }
 
     fun setFinished() {

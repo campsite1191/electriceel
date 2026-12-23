@@ -1,11 +1,15 @@
 package com.campsite1191.cove.media.youtubeapi.browse
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.youtubeapi.browse.gen.*
+import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResultKids
+import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResultTV
+import com.campsite1191.cove.media.youtubeapi.browse.gen.GuideResult
 import com.campsite1191.cove.media.youtubeapi.browse.mock.HomeApiMock
 import com.campsite1191.cove.media.youtubeapi.browse.mock.HomeApiMock2
 import com.campsite1191.cove.media.youtubeapi.browse.mock.SubscriptionsApiMock
@@ -345,9 +349,7 @@ class BrowseApiSignedTest {
         return RetrofitHelper.get(result)
     }
 
-    private fun createOptions(groupType: Int = MediaGroup.TYPE_SUBSCRIPTIONS): MediaGroupOptions {
-        return MediaGroupOptions.create(
-            groupType = groupType
-        )
-    }
+    private fun createOptions(groupType: Int = MediaGroup.TYPE_SUBSCRIPTIONS): MediaGroupOptions = MediaGroupOptions.create(
+        groupType = groupType
+    )
 }

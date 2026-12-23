@@ -61,9 +61,15 @@ class ErrorMessagesTest {
      */
     @Test
     fun aNetworkFailureIsItsConnectionsWordsAndTheHost() {
-        assertEquals("timed out (www.youtube.com)", ErrorMessages.describe(IllegalStateException(
-            "java.net.SocketTimeoutException: timeout, request to https://www.youtube.com/youtubei/v1/browse",
-            SocketTimeoutException("timeout"))))
+        assertEquals(
+            "timed out (www.youtube.com)",
+            ErrorMessages.describe(
+                IllegalStateException(
+                    "java.net.SocketTimeoutException: timeout, request to https://www.youtube.com/youtubei/v1/browse",
+                    SocketTimeoutException("timeout")
+                )
+            )
+        )
         assertEquals("TLS failed (www.google.com)", ErrorMessages.describe(IllegalStateException("Interrupted OkHttp request to https://www.google.com/js/th/botguard.js", SSLHandshakeException("trust anchor"))))
         assertEquals("refused (www.youtube.com)", ErrorMessages.describe(NoAnswerException("refused (www.youtube.com)")))
     }
@@ -76,8 +82,11 @@ class ErrorMessagesTest {
         val dataSpec = DataSpec(Uri.parse("https://$GOOGLEVIDEO/videoplayback?sig=secret&expire=1"))
         val refused = HttpDataSource.InvalidResponseCodeException(403, "Forbidden", null, emptyMap(), dataSpec, ByteArray(0))
         val timedOut = HttpDataSource.HttpDataSourceException(
-            "Unable to connect to " + dataSpec.uri, SocketTimeoutException("timeout"), dataSpec,
-            HttpDataSource.HttpDataSourceException.TYPE_OPEN)
+            "Unable to connect to " + dataSpec.uri,
+            SocketTimeoutException("timeout"),
+            dataSpec,
+            HttpDataSource.HttpDataSourceException.TYPE_OPEN
+        )
 
         assertEquals("HTTP 403 ($GOOGLEVIDEO)", ErrorMessages.describe(ExoPlaybackException.createForSource(refused, PlaybackException.ERROR_CODE_IO_UNSPECIFIED)))
         assertEquals("timed out ($GOOGLEVIDEO)", ErrorMessages.describe(timedOut))
@@ -94,8 +103,10 @@ class ErrorMessagesTest {
 
         backoff.setHost(GOOGLEVIDEO)
 
-        assertEquals("Server asked to back off for 20000 ms ($GOOGLEVIDEO)",
-            ErrorMessages.describe(ExoPlaybackException.createForSource(IOException(backoff), PlaybackException.ERROR_CODE_IO_UNSPECIFIED)))
+        assertEquals(
+            "Server asked to back off for 20000 ms ($GOOGLEVIDEO)",
+            ErrorMessages.describe(ExoPlaybackException.createForSource(IOException(backoff), PlaybackException.ERROR_CODE_IO_UNSPECIFIED))
+        )
     }
 
     /**
@@ -103,10 +114,14 @@ class ErrorMessagesTest {
      */
     @Test
     fun aTryOfAUrlIsItsCodeOrFailureAndItsHost() {
-        assertEquals("HTTP 404 (raw.githubusercontent.com)",
-            ErrorMessages.describe(null, "https://raw.githubusercontent.com/a/manifest.json", 404))
-        assertEquals("name not resolved (github.com)",
-            ErrorMessages.describe(UnknownHostException("github.com"), "https://github.com/a/app.apk", -1))
+        assertEquals(
+            "HTTP 404 (raw.githubusercontent.com)",
+            ErrorMessages.describe(null, "https://raw.githubusercontent.com/a/manifest.json", 404)
+        )
+        assertEquals(
+            "name not resolved (github.com)",
+            ErrorMessages.describe(UnknownHostException("github.com"), "https://github.com/a/app.apk", -1)
+        )
     }
 
     /**
@@ -114,8 +129,10 @@ class ErrorMessagesTest {
      */
     @Test
     fun aRequestsFailureCarriesItsUrlWithoutTheQuery() {
-        val error = ErrorMessages.withRequest(SocketTimeoutException("timeout"),
-            "https://electriceel-data.cygnusx-1.org/v1/submissions?key=secret".toHttpUrl())
+        val error = ErrorMessages.withRequest(
+            SocketTimeoutException("timeout"),
+            "https://electriceel-data.cygnusx-1.org/v1/submissions?key=secret".toHttpUrl()
+        )
 
         assertFalse(error.message, error.message!!.contains("secret"))
         assertEquals("timed out (electriceel-data.cygnusx-1.org)", ErrorMessages.describe(error))
@@ -127,8 +144,10 @@ class ErrorMessagesTest {
     @Test
     fun anAppsOwnErrorIsItsMessage() {
         assertNull(ErrorMessages.describe(null))
-        assertEquals("ErrorResponse: Maximum playlist size exceeded (www.youtube.com)",
-            ErrorMessages.describe(IllegalStateException("ErrorResponse: Maximum playlist size exceeded (www.youtube.com)")))
+        assertEquals(
+            "ErrorResponse: Maximum playlist size exceeded (www.youtube.com)",
+            ErrorMessages.describe(IllegalStateException("ErrorResponse: Maximum playlist size exceeded (www.youtube.com)"))
+        )
         assertEquals("NullPointerException", ErrorMessages.describe(NullPointerException()))
     }
 

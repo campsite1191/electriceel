@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.annotation.Nullable
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.model.errors.UpdateFoundData
 import kotlin.math.ceil
 
@@ -22,7 +23,7 @@ object UpdateChangelog {
      * The changes by version, the newest first: each version's name on a line of its own, its changes under it, an empty line before
      * the next version. A change is a paragraph after a dash: one too long for one line goes on under its own text, not under the dash.
      */
-        fun setChanges(view: TextView, changesByVersion: Map<String, List<String>>) {
+    fun setChanges(view: TextView, changesByVersion: Map<String, List<String>>) {
         val indent = ceil(view.paint.measureText(UpdateFoundData.CHANGE_PREFIX).toDouble()).toInt()
         val text = SpannableStringBuilder()
 
@@ -44,8 +45,11 @@ object UpdateChangelog {
         // In the changelog's own direction, not the page's, all of it one way (a version's name has none of its own): English stays
         // left-justified on a right-to-left page, its block at the column's start (the layouts' ShrinkWrapTextView, textStart)
         view.setTextDirection(
-            if (TextDirectionHeuristics.FIRSTSTRONG_LTR.isRtl(text, 0, text.length)) View.TEXT_DIRECTION_RTL
-            else View.TEXT_DIRECTION_LTR
+            if (TextDirectionHeuristics.FIRSTSTRONG_LTR.isRtl(text, 0, text.length)) {
+                View.TEXT_DIRECTION_RTL
+            } else {
+                View.TEXT_DIRECTION_LTR
+            }
         )
         view.text = text
     }
@@ -55,7 +59,7 @@ object UpdateChangelog {
      * Up from their top goes back to the button, not past it (the classic skin sends Up from anywhere to its title), and the end key
      * stays (the classic skin sends it to the button).
      */
-        fun setupScroll(scroll: ScrollView, @Nullable button: View?) {
+    fun setupScroll(scroll: ScrollView, button: View?) {
         scroll.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
             view.isFocusable = view.canScrollVertically(1) || view.canScrollVertically(-1)
         }

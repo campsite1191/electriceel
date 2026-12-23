@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.common.models
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
@@ -144,23 +145,23 @@ class TileItem {
 
     @Serializable
     internal data class JsonWire(
-            val style: String? = null,
-            val header: JsonWireHeader? = null,
-            val metadata: JsonWireMetadata? = null,
-            val onSelectCommand: JsonWireOnSelectCommand? = null,
-            val menu: JsonWireMenu? = null,
-            val onLongPressCommand: JsonWireOnLongPressCommand? = null,
-            val contentType: String? = null
+        val style: String? = null,
+        val header: JsonWireHeader? = null,
+        val metadata: JsonWireMetadata? = null,
+        val onSelectCommand: JsonWireOnSelectCommand? = null,
+        val menu: JsonWireMenu? = null,
+        val onLongPressCommand: JsonWireOnLongPressCommand? = null,
+        val contentType: String? = null
     ) {
 
         @Serializable
         internal data class JsonWireThumbnailOverlaysItem(
-                val tileMetadataRenderer: Metadata? = null
+            val tileMetadataRenderer: Metadata? = null
         )
 
         @Serializable
         internal data class JsonWireTileHeaderRendererExtra(
-                val thumbnailOverlays: List<JsonWireThumbnailOverlaysItem?>? = null
+            val thumbnailOverlays: List<JsonWireThumbnailOverlaysItem?>? = null
         )
 
         @Serializable(with = JsonWireTileHeaderRenderer.NestedSerializer::class)
@@ -185,172 +186,171 @@ class TileItem {
 
         @Serializable
         internal data class JsonWireHeader(
-                val tileHeaderRenderer: JsonWireTileHeaderRenderer? = null,
-                val trackTileHeaderRenderer: Header? = null
+            val tileHeaderRenderer: JsonWireTileHeaderRenderer? = null,
+            val trackTileHeaderRenderer: Header? = null
         )
 
         @Serializable
         internal data class JsonWireMetadata(
-                val tileMetadataRenderer: Metadata? = null
+            val tileMetadataRenderer: Metadata? = null
         )
 
         @Serializable
         internal data class JsonWireReelWatchEndpoint(
-                val videoId: String? = null
+            val videoId: String? = null
         )
 
         @Serializable
         internal data class JsonWireWatchEndpoint(
-                val videoId: String? = null,
-                val startTimeSeconds: Int? = null,
-                val playlistId: String? = null
+            val videoId: String? = null,
+            val startTimeSeconds: Int? = null,
+            val playlistId: String? = null
         )
 
         @Serializable
         internal data class JsonWireShowMenuCommand(
-                val contentId: String? = null
+            val contentId: String? = null
         )
 
         @Serializable
         internal data class JsonWireWatchPlaylistEndpoint(
-                val playlistId: String? = null
+            val playlistId: String? = null
         )
 
         @Serializable
         internal data class JsonWirePreloadPageConfig(
-                val ghostState: String? = null
+            val ghostState: String? = null
         )
 
         @Serializable
         internal data class JsonWirePageAnimation(
-                val preloadPageConfig: JsonWirePreloadPageConfig? = null
+            val preloadPageConfig: JsonWirePreloadPageConfig? = null
         )
 
         @Serializable
         internal data class JsonWireBrowseEndpoint(
-                val params: String? = null,
-                val browseId: String? = null,
-                val pageAnimation: JsonWirePageAnimation? = null
+            val params: String? = null,
+            val browseId: String? = null,
+            val pageAnimation: JsonWirePageAnimation? = null
         )
 
         @Serializable
         internal data class JsonWireOnSelectCommand(
-                val reelWatchEndpoint: JsonWireReelWatchEndpoint? = null,
-                val watchEndpoint: JsonWireWatchEndpoint? = null,
-                val showMenuCommand: JsonWireShowMenuCommand? = null,
-                val watchPlaylistEndpoint: JsonWireWatchPlaylistEndpoint? = null,
-                val browseEndpoint: JsonWireBrowseEndpoint? = null
+            val reelWatchEndpoint: JsonWireReelWatchEndpoint? = null,
+            val watchEndpoint: JsonWireWatchEndpoint? = null,
+            val showMenuCommand: JsonWireShowMenuCommand? = null,
+            val watchPlaylistEndpoint: JsonWireWatchPlaylistEndpoint? = null,
+            val browseEndpoint: JsonWireBrowseEndpoint? = null
         )
 
         @Serializable
         internal data class JsonWireWatchEndpoint2(
-                val videoId: String? = null,
-                val playlistId: String? = null
+            val videoId: String? = null,
+            val playlistId: String? = null
         )
 
         @Serializable
         internal data class JsonWireNavigationEndpoint(
-                val watchEndpoint: JsonWireWatchEndpoint2? = null
+            val watchEndpoint: JsonWireWatchEndpoint2? = null
         )
 
         @Serializable
         internal data class JsonWireMenuNavigationItemRenderer(
-                val navigationEndpoint: JsonWireNavigationEndpoint? = null
+            val navigationEndpoint: JsonWireNavigationEndpoint? = null
         )
 
         @Serializable
         internal data class JsonWireFeedbackEndpoint(
-                val feedbackToken: String? = null
+            val feedbackToken: String? = null
         )
 
         @Serializable
         internal data class JsonWireServiceEndpoint(
-                val feedbackEndpoint: JsonWireFeedbackEndpoint? = null
+            val feedbackEndpoint: JsonWireFeedbackEndpoint? = null
         )
 
         @Serializable
         internal data class JsonWireMenuServiceItemRenderer(
-                val serviceEndpoint: JsonWireServiceEndpoint? = null
+            val serviceEndpoint: JsonWireServiceEndpoint? = null
         )
 
         @Serializable
         internal data class JsonWireItemsItem(
-                val menuNavigationItemRenderer: JsonWireMenuNavigationItemRenderer? = null,
-                val menuServiceItemRenderer: JsonWireMenuServiceItemRenderer? = null
+            val menuNavigationItemRenderer: JsonWireMenuNavigationItemRenderer? = null,
+            val menuServiceItemRenderer: JsonWireMenuServiceItemRenderer? = null
         )
 
         @Serializable
         internal data class JsonWireMenuRenderer(
-                val items: List<JsonWireItemsItem?>? = null
+            val items: List<JsonWireItemsItem?>? = null
         )
 
         @Serializable
         internal data class JsonWireMenu(
-                val menuRenderer: JsonWireMenuRenderer? = null
+            val menuRenderer: JsonWireMenuRenderer? = null
         )
 
         @Serializable
         internal data class JsonWireWatchEndpoint3(
-                val videoId: String? = null,
-                val playlistId: String? = null
+            val videoId: String? = null,
+            val playlistId: String? = null
         )
 
         @Serializable
         internal data class JsonWireNavigationEndpoint2(
-                val watchEndpoint: JsonWireWatchEndpoint3? = null
+            val watchEndpoint: JsonWireWatchEndpoint3? = null
         )
 
         @Serializable
         internal data class JsonWireMenuNavigationItemRenderer2(
-                val navigationEndpoint: JsonWireNavigationEndpoint2? = null
+            val navigationEndpoint: JsonWireNavigationEndpoint2? = null
         )
 
         @Serializable
         internal data class JsonWireFeedbackEndpoint2(
-                val feedbackToken: String? = null
+            val feedbackToken: String? = null
         )
 
         @Serializable
         internal data class JsonWireServiceEndpoint2(
-                val feedbackEndpoint: JsonWireFeedbackEndpoint2? = null
+            val feedbackEndpoint: JsonWireFeedbackEndpoint2? = null
         )
 
         @Serializable
         internal data class JsonWireMenuServiceItemRenderer2(
-                val serviceEndpoint: JsonWireServiceEndpoint2? = null
+            val serviceEndpoint: JsonWireServiceEndpoint2? = null
         )
 
         @Serializable
         internal data class JsonWireItemsItem2(
-                val menuNavigationItemRenderer: JsonWireMenuNavigationItemRenderer2? = null,
-                val menuServiceItemRenderer: JsonWireMenuServiceItemRenderer2? = null
+            val menuNavigationItemRenderer: JsonWireMenuNavigationItemRenderer2? = null,
+            val menuServiceItemRenderer: JsonWireMenuServiceItemRenderer2? = null
         )
 
         @Serializable
         internal data class JsonWireMenuRenderer2(
-                val items: List<JsonWireItemsItem2?>? = null
+            val items: List<JsonWireItemsItem2?>? = null
         )
 
         @Serializable
         internal data class JsonWireMenu2(
-                val menuRenderer: JsonWireMenuRenderer2? = null
+            val menuRenderer: JsonWireMenuRenderer2? = null
         )
 
         @Serializable
         internal data class JsonWireShowMenuCommand2(
-                val menu: JsonWireMenu2? = null
+            val menu: JsonWireMenu2? = null
         )
 
         @Serializable
         internal data class JsonWireOnLongPressCommand(
-                val showMenuCommand: JsonWireShowMenuCommand2? = null
+            val showMenuCommand: JsonWireShowMenuCommand2? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<TileItem> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): TileItem =
-            TileItem().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): TileItem = TileItem().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: TileItem) {
             error("TileItem is decode-only")
         }

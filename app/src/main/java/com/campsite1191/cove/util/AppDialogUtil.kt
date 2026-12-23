@@ -6,6 +6,7 @@ import android.text.TextUtils
 import android.util.Log
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
@@ -76,11 +77,9 @@ class AppDialogUtil private constructor() {
         private const val SUBTITLE_SIZE_ID = 46
         private const val SUBTITLE_POSITION_ID = 47
 
-                fun createBackgroundPlaybackCategory(context: Context, playerData: PlayerData, generalData: GeneralData): OptionCategory {
-            return createBackgroundPlaybackCategory(context, playerData, generalData, Runnable { })
-        }
+        fun createBackgroundPlaybackCategory(context: Context, playerData: PlayerData, generalData: GeneralData): OptionCategory = createBackgroundPlaybackCategory(context, playerData, generalData, Runnable { })
 
-                fun createBackgroundPlaybackCategory(context: Context, playerData: PlayerData, generalData: GeneralData, onSetCallback: Runnable): OptionCategory {
+        fun createBackgroundPlaybackCategory(context: Context, playerData: PlayerData, generalData: GeneralData, onSetCallback: Runnable): OptionCategory {
             val categoryTitle = context.getString(R.string.category_background_playback)
 
             val options: MutableList<OptionItem> = ArrayList()
@@ -141,17 +140,15 @@ class AppDialogUtil private constructor() {
          * The line above the formats when their HDR ones are hidden and none is left, so HDR not working on e.g. a
          * Shield isn't taken for a bug (see TrackSelectorUtil#isVP9HdrDecodable). It can't be focused or chosen.
          */
-                fun createHdrNotDecodableNote(context: Context): OptionItem {
+        fun createHdrNotDecodableNote(context: Context): OptionItem {
             val note = UiOptionItem.from(context.getString(R.string.hdr_not_decodable))
             note.setNote(true)
             return note
         }
 
-                fun createVideoBufferCategory(context: Context): OptionCategory {
-            return createVideoBufferCategory(context, Runnable { })
-        }
+        fun createVideoBufferCategory(context: Context): OptionCategory = createVideoBufferCategory(context, Runnable { })
 
-                fun createVideoBufferCategory(context: Context, onBufferSelected: Runnable): OptionCategory {
+        fun createVideoBufferCategory(context: Context, onBufferSelected: Runnable): OptionCategory {
             val playerData = PlayerDataEntryPoint.from(context)
             val videoBufferTitle = context.getString(R.string.video_buffer)
             val optionItems: MutableList<OptionItem> = ArrayList()
@@ -162,21 +159,19 @@ class AppDialogUtil private constructor() {
             return OptionCategory.from(VIDEO_BUFFER_ID, OptionCategory.TYPE_RADIO_LIST, videoBufferTitle, optionItems)
         }
 
-        private fun createVideoBufferOption(context: Context, playerData: PlayerData, titleResId: Int, type: Int, onBufferSelected: Runnable): OptionItem {
-            return UiOptionItem.from(
-                context.getString(titleResId),
-                { _ ->
-                    playerData.setVideoBufferType(type)
-                    onBufferSelected.run()
-                },
-                playerData.videoBufferType == type
-            )
-        }
+        private fun createVideoBufferOption(context: Context, playerData: PlayerData, titleResId: Int, type: Int, onBufferSelected: Runnable): OptionItem = UiOptionItem.from(
+            context.getString(titleResId),
+            { _ ->
+                playerData.setVideoBufferType(type)
+                onBufferSelected.run()
+            },
+            playerData.videoBufferType == type
+        )
 
         /**
          * The lowest quality the app lowers a video to by itself (see PlayerData#getMinVideoHeight)
          */
-                fun createMinVideoHeightCategory(context: Context): OptionCategory {
+        fun createMinVideoHeightCategory(context: Context): OptionCategory {
             val playerData = PlayerDataEntryPoint.from(context)
             val options: MutableList<OptionItem> = ArrayList()
 
@@ -193,11 +188,9 @@ class AppDialogUtil private constructor() {
             return OptionCategory.from(MIN_VIDEO_HEIGHT_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.min_video_resolution), options)
         }
 
-                fun createAudioLanguageCategory(context: Context): OptionCategory {
-            return createAudioLanguageCategory(context, Runnable { })
-        }
+        fun createAudioLanguageCategory(context: Context): OptionCategory = createAudioLanguageCategory(context, Runnable { })
 
-                fun createAudioLanguageCategory(context: Context, onSetCallback: Runnable): OptionCategory {
+        fun createAudioLanguageCategory(context: Context, onSetCallback: Runnable): OptionCategory {
             val playerData = PlayerDataEntryPoint.from(context)
             val title = context.getString(R.string.audio_language)
 
@@ -267,11 +260,9 @@ class AppDialogUtil private constructor() {
             return OptionCategory.from(AUDIO_LANGUAGE_ID, OptionCategory.TYPE_RADIO_LIST, title, options)
         }
 
-                fun createAudioDelayCategory(context: Context): OptionCategory {
-            return createAudioDelayCategory(context, Runnable { })
-        }
+        fun createAudioDelayCategory(context: Context): OptionCategory = createAudioDelayCategory(context, Runnable { })
 
-                fun createAudioDelayCategory(context: Context, onSetCallback: Runnable): OptionCategory {
+        fun createAudioDelayCategory(context: Context, onSetCallback: Runnable): OptionCategory {
             val playerData = PlayerDataEntryPoint.from(context)
             val title = context.getString(R.string.audio_shift)
             val dialogTitle = context.resources.getQuantityString(R.plurals.seconds, 10, context.getString(R.string.audio_shift))
@@ -331,7 +322,7 @@ class AppDialogUtil private constructor() {
          */
         @VisibleForTesting
         @Nullable
-                fun parseAudioDelayMs(@Nullable value: String?): Int? {
+        fun parseAudioDelayMs(@Nullable value: String?): Int? {
             val normalized = value?.trim()?.replace(',', '.')
 
             if (!Helpers.isNumeric(normalized)) {
@@ -355,11 +346,9 @@ class AppDialogUtil private constructor() {
             return delayMs
         }
 
-                fun createAudioVolumeCategory(context: Context): OptionCategory {
-            return createAudioVolumeCategory(context, Runnable { })
-        }
+        fun createAudioVolumeCategory(context: Context): OptionCategory = createAudioVolumeCategory(context, Runnable { })
 
-                fun createAudioVolumeCategory(context: Context, onSetCallback: Runnable): OptionCategory {
+        fun createAudioVolumeCategory(context: Context, onSetCallback: Runnable): OptionCategory {
             val playerData = PlayerDataEntryPoint.from(context)
             // val playerTweaksData = PlayerTweaksDataEntryPoint.from(context)
             val title = context.getString(R.string.player_volume)
@@ -389,7 +378,7 @@ class AppDialogUtil private constructor() {
             return OptionCategory.from(AUDIO_VOLUME_ID, OptionCategory.TYPE_RADIO_LIST, title, options)
         }
 
-                fun createPitchEffectCategory(context: Context): OptionCategory {
+        fun createPitchEffectCategory(context: Context): OptionCategory {
             val title = context.getString(R.string.pitch_effect)
 
             val options: MutableList<OptionItem> = ArrayList()
@@ -419,13 +408,13 @@ class AppDialogUtil private constructor() {
             }
         }
 
-                fun createSubtitleStylesCategory(context: Context): OptionCategory {
+        fun createSubtitleStylesCategory(context: Context): OptionCategory {
             val subtitleStyleTitle = context.getString(R.string.subtitle_style)
 
             return OptionCategory.from(SUBTITLE_STYLES_ID, OptionCategory.TYPE_RADIO_LIST, subtitleStyleTitle, createSubtitleStyles(context))
         }
 
-                fun createSubtitleChannelOption(context: Context): OptionItem {
+        fun createSubtitleChannelOption(context: Context): OptionItem {
             val playerData = PlayerDataEntryPoint.from(context)
             return UiOptionItem.from(
                 context.getString(R.string.subtitle_remember),
@@ -434,7 +423,7 @@ class AppDialogUtil private constructor() {
             )
         }
 
-                fun createSentenceSubtitlesOption(context: Context): OptionItem {
+        fun createSentenceSubtitlesOption(context: Context): OptionItem {
             val data = SentenceSubtitlesDataEntryPoint.from(context)
             return UiOptionItem.from(
                 context.getString(R.string.subtitle_sentences),
@@ -447,7 +436,7 @@ class AppDialogUtil private constructor() {
         /**
          * @param isShownStyled the captions shown now have colors, italics or places of their own (see StyledCaptions#isTrackStyled)
          */
-                fun createCaptionStylesOption(context: Context, isShownStyled: Boolean): OptionItem {
+        fun createCaptionStylesOption(context: Context, isShownStyled: Boolean): OptionItem {
             val data = CaptionStylesDataEntryPoint.from(context)
             return UiOptionItem.from(
                 context.getString(R.string.caption_styles),
@@ -457,7 +446,7 @@ class AppDialogUtil private constructor() {
             )
         }
 
-                fun createMuteCensoredWordsOption(context: Context): OptionItem {
+        fun createMuteCensoredWordsOption(context: Context): OptionItem {
             val data = CensoredWordsDataEntryPoint.from(context)
             return UiOptionItem.from(
                 context.getString(R.string.mute_censored_words),
@@ -489,7 +478,7 @@ class AppDialogUtil private constructor() {
             return styleOptions
         }
 
-                fun createSubtitleSizeCategory(context: Context): OptionCategory {
+        fun createSubtitleSizeCategory(context: Context): OptionCategory {
             val playerData = PlayerDataEntryPoint.from(context)
             val options: MutableList<OptionItem> = ArrayList()
 
@@ -510,7 +499,7 @@ class AppDialogUtil private constructor() {
             return OptionCategory.from(SUBTITLE_SIZE_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.subtitle_scale), options)
         }
 
-                fun createSubtitlePositionCategory(context: Context): OptionCategory {
+        fun createSubtitlePositionCategory(context: Context): OptionCategory {
             val playerData = PlayerDataEntryPoint.from(context)
             val options: MutableList<OptionItem> = ArrayList()
 
@@ -531,7 +520,7 @@ class AppDialogUtil private constructor() {
             return OptionCategory.from(SUBTITLE_POSITION_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.subtitle_position), options)
         }
 
-                fun createVideoAspectCategory(context: Context, playerData: PlayerData, onSelectAspectMode: Runnable): OptionCategory {
+        fun createVideoAspectCategory(context: Context, playerData: PlayerData, onSelectAspectMode: Runnable): OptionCategory {
             val options: MutableList<OptionItem> = ArrayList()
 
             val pairs = LinkedHashMap<String, Float>()
@@ -565,13 +554,18 @@ class AppDialogUtil private constructor() {
             return OptionCategory.from(SUBTITLE_STYLES_ID, OptionCategory.TYPE_RADIO_LIST, videoZoomTitle, options)
         }
 
-                fun createSpeedListCategory(context: Context, playbackController: PlayerManager?): OptionCategory {
+        fun createSpeedListCategory(context: Context, playbackController: PlayerManager?): OptionCategory {
             val playerData = PlayerDataEntryPoint.from(context)
             val items: MutableList<OptionItem> = ArrayList()
 
             val data = PlayerTweaksDataEntryPoint.from(context)
-            for (speed in if (data.isLongSpeedListEnabled()) Utils.SPEED_LIST_LONG
-            else if (data.isExtraLongSpeedListEnabled()) Utils.SPEED_LIST_EXTRA_LONG else Utils.SPEED_LIST_SHORT) {
+            for (speed in if (data.isLongSpeedListEnabled()) {
+                Utils.SPEED_LIST_LONG
+            } else if (data.isExtraLongSpeedListEnabled()) {
+                Utils.SPEED_LIST_EXTRA_LONG
+            } else {
+                Utils.SPEED_LIST_SHORT
+            }) {
                 items.add(
                     UiOptionItem.from(
                         speed.toString(),
@@ -591,7 +585,7 @@ class AppDialogUtil private constructor() {
             return OptionCategory.from(PLAYER_SPEED_LIST_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.video_speed), items)
         }
 
-                fun createRememberSpeedCategory(context: Context): OptionCategory {
+        fun createRememberSpeedCategory(context: Context): OptionCategory {
             val playerData = PlayerDataEntryPoint.from(context)
             val options: MutableList<OptionItem> = ArrayList()
 
@@ -636,7 +630,7 @@ class AppDialogUtil private constructor() {
             return OptionCategory.from(PLAYER_REMEMBER_SPEED_ID, OptionCategory.TYPE_RADIO_LIST, title, options)
         }
 
-                fun createSpeedMiscCategory(context: Context): OptionCategory {
+        fun createSpeedMiscCategory(context: Context): OptionCategory {
             val playerTweaksData = PlayerTweaksDataEntryPoint.from(context)
             val options: MutableList<OptionItem> = ArrayList()
 
@@ -661,27 +655,25 @@ class AppDialogUtil private constructor() {
             return OptionCategory.toggleList(PLAYER_SPEED_MISC_ID, title, options)
         }
 
-                fun createPlaybackModeCategory(context: Context): OptionCategory {
-            return createPlaybackModeCategory(context, null, Runnable { })
-        }
+        fun createPlaybackModeCategory(context: Context): OptionCategory = createPlaybackModeCategory(context, null, Runnable { })
 
         /**
          * @param video the mode of a music video is its own with Music autoplay on (see MusicAutoplayManager), null for the other videos
          */
-                fun createPlaybackModeCategory(context: Context, video: Video?, onModeSelected: Runnable): OptionCategory {
+        fun createPlaybackModeCategory(context: Context, video: Video?, onModeSelected: Runnable): OptionCategory {
             val musicAutoplayManager = MusicAutoplayManagerEntryPoint.from(context)
             val playbackMode = musicAutoplayManager.getPlaybackMode(video)
             val options: MutableList<OptionItem> = ArrayList()
 
             for (pair in arrayOf(
-                    intArrayOf(R.string.repeat_mode_all, PlayerConstants.PLAYBACK_MODE_ALL),
-                    intArrayOf(R.string.repeat_mode_one, PlayerConstants.PLAYBACK_MODE_ONE),
-                    intArrayOf(R.string.repeat_mode_shuffle, PlayerConstants.PLAYBACK_MODE_SHUFFLE),
-                    intArrayOf(R.string.repeat_mode_pause_alt, PlayerConstants.PLAYBACK_MODE_LIST),
-                    intArrayOf(R.string.repeat_mode_reverse_list, PlayerConstants.PLAYBACK_MODE_REVERSE_LIST),
-                    intArrayOf(R.string.repeat_mode_pause, PlayerConstants.PLAYBACK_MODE_PAUSE),
-                    intArrayOf(R.string.repeat_mode_none, PlayerConstants.PLAYBACK_MODE_CLOSE)
-                )) {
+                intArrayOf(R.string.repeat_mode_all, PlayerConstants.PLAYBACK_MODE_ALL),
+                intArrayOf(R.string.repeat_mode_one, PlayerConstants.PLAYBACK_MODE_ONE),
+                intArrayOf(R.string.repeat_mode_shuffle, PlayerConstants.PLAYBACK_MODE_SHUFFLE),
+                intArrayOf(R.string.repeat_mode_pause_alt, PlayerConstants.PLAYBACK_MODE_LIST),
+                intArrayOf(R.string.repeat_mode_reverse_list, PlayerConstants.PLAYBACK_MODE_REVERSE_LIST),
+                intArrayOf(R.string.repeat_mode_pause, PlayerConstants.PLAYBACK_MODE_PAUSE),
+                intArrayOf(R.string.repeat_mode_none, PlayerConstants.PLAYBACK_MODE_CLOSE)
+            )) {
                 options.add(
                     UiOptionItem.from(
                         context.getString(pair[0]),
@@ -702,20 +694,16 @@ class AppDialogUtil private constructor() {
             )
         }
 
-                fun createNetworkEngineCategory(context: Context): OptionCategory {
-            return createNetworkEngineCategory(context, Runnable { })
-        }
+        fun createNetworkEngineCategory(context: Context): OptionCategory = createNetworkEngineCategory(context, Runnable { })
 
         /**
          * The YouTube client's name, as the clients' order shows it: the ones that are signed in (TV, TV_SAMSUNG and TV_DOWNGRADED) say so
          *
          * @param client e.g. TV, one of the order's (see MediaServiceData#getClientOrder)
          */
-                fun getClientTitle(context: Context, client: String): String {
-            return if (AppClient.valueOf(client).isAuthSupported) context.getString(R.string.client_signed_in, client) else client
-        }
+        fun getClientTitle(context: Context, client: String): String = if (AppClient.valueOf(client).isAuthSupported) context.getString(R.string.client_signed_in, client) else client
 
-                fun createNetworkEngineCategory(context: Context, onModeSelected: Runnable): OptionCategory {
+        fun createNetworkEngineCategory(context: Context, onModeSelected: Runnable): OptionCategory {
             val playerTweaksData = PlayerTweaksDataEntryPoint.from(context)
             val options: MutableList<OptionItem> = ArrayList()
 
@@ -763,11 +751,9 @@ class AppDialogUtil private constructor() {
             )
         }
 
-                fun createIgnoreShortSegmentsCategory(context: Context): OptionCategory {
-            return createIgnoreShortSegmentsCategory(context, Runnable { })
-        }
+        fun createIgnoreShortSegmentsCategory(context: Context): OptionCategory = createIgnoreShortSegmentsCategory(context, Runnable { })
 
-                fun createIgnoreShortSegmentsCategory(context: Context, onSetCallback: Runnable): OptionCategory {
+        fun createIgnoreShortSegmentsCategory(context: Context, onSetCallback: Runnable): OptionCategory {
             val sponsorBlockData = SponsorBlockDataEntryPoint.from(context)
             val title = context.getString(R.string.ignore_short_segments)
 
@@ -777,8 +763,11 @@ class AppDialogUtil private constructor() {
                 val sec = durationMs / 1_000f
                 options.add(
                     UiOptionItem.from(
-                        if (durationMs == 0) context.getString(R.string.option_disabled)
-                        else context.resources.getQuantityString(R.plurals.seconds, sec.toInt(), Helpers.toString(sec)),
+                        if (durationMs == 0) {
+                            context.getString(R.string.option_disabled)
+                        } else {
+                            context.resources.getQuantityString(R.plurals.seconds, sec.toInt(), Helpers.toString(sec))
+                        },
                         { _ ->
                             sponsorBlockData.setIgnoredDurationMs(durationMs.toLong())
                             onSetCallback.run()
@@ -791,11 +780,11 @@ class AppDialogUtil private constructor() {
             return OptionCategory.from(IGNORE_DURATION_ID, OptionCategory.TYPE_RADIO_LIST, title, options)
         }
 
-                fun showConfirmationDialog(context: Context, title: String, onConfirm: Runnable) {
+        fun showConfirmationDialog(context: Context, title: String, onConfirm: Runnable) {
             showConfirmationDialog(context, title, onConfirm, Runnable { })
         }
 
-                fun showConfirmationDialog(context: Context, title: String, onConfirm: Runnable, onCancel: Runnable) {
+        fun showConfirmationDialog(context: Context, title: String, onConfirm: Runnable, onCancel: Runnable) {
             val settingsPresenter = AppDialogEntryPoint.from(context)
 
             val options: MutableList<OptionItem> = ArrayList()
@@ -819,7 +808,7 @@ class AppDialogUtil private constructor() {
             settingsPresenter.showDialog(title)
         }
 
-                fun appendSeekIntervalDialogItems(context: Context, dialogPresenter: SettingsRows, playerData: PlayerData, closeOnSelect: Boolean) {
+        fun appendSeekIntervalDialogItems(context: Context, dialogPresenter: SettingsRows, playerData: PlayerData, closeOnSelect: Boolean) {
             val options: MutableList<OptionItem> = ArrayList()
 
             for (intervalMs in intArrayOf(1_000, 2_000, 3_000, 5_000, 7_000, 10_000, 15_000, 20_000, 30_000, 60_000)) {
@@ -843,7 +832,7 @@ class AppDialogUtil private constructor() {
             dialogPresenter.appendRadioCategory(context.getString(R.string.seek_interval), options)
         }
 
-                fun showAddToPlaylistDialog(context: Context, video: Video?, callback: VideoMenuCallback?) {
+        fun showAddToPlaylistDialog(context: Context, video: Video?, callback: VideoMenuCallback?) {
             if (video == null) {
                 return
             }
@@ -860,7 +849,7 @@ class AppDialogUtil private constructor() {
             )
         }
 
-                fun showAddToPlaylistDialog(context: Context, video: Video?, callback: VideoMenuCallback?, playlistInfos: List<PlaylistInfo>?, onFinish: Runnable?) {
+        fun showAddToPlaylistDialog(context: Context, video: Video?, callback: VideoMenuCallback?, playlistInfos: List<PlaylistInfo>?, onFinish: Runnable?) {
             // The player might have no video yet (see PlayerUIController)
             if (video == null) {
                 return
@@ -878,7 +867,11 @@ class AppDialogUtil private constructor() {
         }
 
         private fun appendPlaylistDialogContent(
-            context: Context, video: Video, callback: VideoMenuCallback?, dialogPresenter: AppDialogPresenter, playlistInfos: List<PlaylistInfo>
+            context: Context,
+            video: Video,
+            callback: VideoMenuCallback?,
+            dialogPresenter: AppDialogPresenter,
+            playlistInfos: List<PlaylistInfo>
         ) {
             dialogPresenter.appendCheckedCategory(
                 context.getString(R.string.dialog_add_to_playlist),
@@ -890,7 +883,7 @@ class AppDialogUtil private constructor() {
          * The playlists of Add/Remove from playlist, Watch later on top
          */
         @VisibleForTesting
-                fun createPlaylistOptions(context: Context, video: Video, callback: VideoMenuCallback?, playlistInfos: List<PlaylistInfo>): MutableList<OptionItem> {
+        fun createPlaylistOptions(context: Context, video: Video, callback: VideoMenuCallback?, playlistInfos: List<PlaylistInfo>): MutableList<OptionItem> {
             val options: MutableList<OptionItem> = ArrayList()
             // YouTube never marks Watch later as selected
             val isInWatchLater = WatchLaterEntryPoint.from(context).isInWatchLater(video.videoId)
@@ -946,7 +939,7 @@ class AppDialogUtil private constructor() {
          * The video is in one of the playlists, as Add/Remove from playlist shows them checked (see isInPlaylist): the player's button
          * shows the same
          */
-                fun isInAnyPlaylist(context: Context, video: Video?, @Nullable playlistInfos: List<PlaylistInfo>?): Boolean {
+        fun isInAnyPlaylist(context: Context, video: Video?, @Nullable playlistInfos: List<PlaylistInfo>?): Boolean {
             if (video == null || playlistInfos == null) {
                 return false
             }
@@ -1023,7 +1016,7 @@ class AppDialogUtil private constructor() {
             }
         }
 
-                fun showPlaylistOrderDialog(context: Context, video: Video?, onClose: Runnable?) {
+        fun showPlaylistOrderDialog(context: Context, video: Video?, onClose: Runnable?) {
             if (video == null) {
                 return
             }
@@ -1044,7 +1037,7 @@ class AppDialogUtil private constructor() {
             }
         }
 
-                fun showPlaylistOrderDialog(context: Context, playlistId: String?, onClose: Runnable?) {
+        fun showPlaylistOrderDialog(context: Context, playlistId: String?, onClose: Runnable?) {
             val dialogPresenter = AppDialogEntryPoint.from(context)
 
             val generalData = GeneralDataEntryPoint.from(context)
@@ -1052,12 +1045,12 @@ class AppDialogUtil private constructor() {
             val options: MutableList<OptionItem> = ArrayList()
 
             for (pair in arrayOf(
-                    intArrayOf(R.string.playlist_order_added_date_newer_first, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_NEWER_FIRST),
-                    intArrayOf(R.string.playlist_order_added_date_older_first, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_OLDER_FIRST),
-                    intArrayOf(R.string.playlist_order_popularity, MediaItemService.PLAYLIST_ORDER_POPULARITY),
-                    intArrayOf(R.string.playlist_order_published_date_newer_first, MediaItemService.PLAYLIST_ORDER_PUBLISHED_DATE_NEWER_FIRST),
-                    intArrayOf(R.string.playlist_order_published_date_older_first, MediaItemService.PLAYLIST_ORDER_PUBLISHED_DATE_OLDER_FIRST)
-                )) {
+                intArrayOf(R.string.playlist_order_added_date_newer_first, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_NEWER_FIRST),
+                intArrayOf(R.string.playlist_order_added_date_older_first, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_OLDER_FIRST),
+                intArrayOf(R.string.playlist_order_popularity, MediaItemService.PLAYLIST_ORDER_POPULARITY),
+                intArrayOf(R.string.playlist_order_published_date_newer_first, MediaItemService.PLAYLIST_ORDER_PUBLISHED_DATE_NEWER_FIRST),
+                intArrayOf(R.string.playlist_order_published_date_older_first, MediaItemService.PLAYLIST_ORDER_PUBLISHED_DATE_OLDER_FIRST)
+            )) {
                 options.add(
                     UiOptionItem.from(context.getString(pair[0])) { optionItem ->
                         if (optionItem.isSelected()) {
@@ -1084,7 +1077,7 @@ class AppDialogUtil private constructor() {
             dialogPresenter.showDialog(context.getString(R.string.playlist_order))
         }
 
-                fun showPlaybackQueueDialog(context: Context, onClick: OnVideoClick) {
+        fun showPlaybackQueueDialog(context: Context, onClick: OnVideoClick) {
             val playbackQueueCategoryTitle = context.getString(R.string.playback_queue_category_title)
 
             val settingsPresenter = AppDialogEntryPoint.from(context)

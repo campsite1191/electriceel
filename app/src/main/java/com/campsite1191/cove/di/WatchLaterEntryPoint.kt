@@ -19,10 +19,10 @@ interface WatchLaterEntryPoint {
     fun watchLaterManager(): WatchLaterManager
 
     companion object {
-                fun from(context: Context?): WatchLaterManager =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, WatchLaterEntryPoint::class.java
-            )
-                .watchLaterManager()
+        fun from(context: Context?): WatchLaterManager = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            WatchLaterEntryPoint::class.java
+        )
+            .watchLaterManager()
     }
 }

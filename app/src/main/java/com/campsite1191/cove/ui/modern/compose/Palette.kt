@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getColorOrThrow
 import com.campsite1191.cove.R
 import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.ui.modern.common.ColorScheme
@@ -28,7 +29,7 @@ data class Palette(
     val background: Color,
     val liveBadge: Color,
     val durationBadge: Color,
-    val thumbPlaceholder: Color,
+    val thumbPlaceholder: Color
 )
 
 @Composable
@@ -52,7 +53,7 @@ fun rememberPalette(): Palette {
             background = Color(ColorScheme.background(context)),
             liveBadge = Color(ContextCompat.getColor(context, CommonR.color.dark_red)),
             durationBadge = Color(ContextCompat.getColor(context, R.color.duration_bg)),
-            thumbPlaceholder = Color(ContextCompat.getColor(context, R.color.surface_thumb_placeholder)),
+            thumbPlaceholder = Color(ContextCompat.getColor(context, R.color.surface_thumb_placeholder))
         )
     }
 }

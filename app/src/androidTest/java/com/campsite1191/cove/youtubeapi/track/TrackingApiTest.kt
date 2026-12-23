@@ -100,8 +100,14 @@ class TrackingApiTest {
         val videoInfo = mVideoInfoService.getAuthVideoInfo(videoId, null)!!
 
         val wrapper = mTrackingApi.createWatchRecord(
-            videoId, videoInfo.getVideoDetails()!!.getLengthSeconds()!!.toFloat(), positionSec,
-            playbackNonce, videoInfo.getEventId(), videoInfo.getVisitorMonitoringData(), videoInfo.getOfParam())
+            videoId,
+            videoInfo.getVideoDetails()!!.getLengthSeconds()!!.toFloat(),
+            positionSec,
+            playbackNonce,
+            videoInfo.getEventId(),
+            videoInfo.getVisitorMonitoringData(),
+            videoInfo.getOfParam()
+        )
 
         return wrapper.execute()
     }
@@ -112,7 +118,8 @@ class TrackingApiTest {
 
         val wrapper = mTrackingApi.updateWatchTime(
             videoId, videoInfo.getVideoDetails()!!.getLengthSeconds()!!.toFloat(), positionSec,
-            positionSec, positionSec, playbackNonce, videoInfo.getEventId(), videoInfo.getVisitorMonitoringData(), videoInfo.getOfParam())
+            positionSec, positionSec, playbackNonce, videoInfo.getEventId(), videoInfo.getVisitorMonitoringData(), videoInfo.getOfParam()
+        )
 
         return wrapper.execute()
     }

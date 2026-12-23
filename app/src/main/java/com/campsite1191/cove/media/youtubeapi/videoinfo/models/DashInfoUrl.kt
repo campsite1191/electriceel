@@ -68,9 +68,7 @@ class DashInfoUrl : DashInfo {
     private var mMinimumUpdatePeriodMs = -1
     private var mTimeShiftBufferDepthMs = -1
 
-    override fun getSegmentDurationUs(): Int {
-        return getMinimumUpdatePeriodMs() * 1_000
-    }
+    override fun getSegmentDurationUs(): Int = getMinimumUpdatePeriodMs() * 1_000
 
     override fun getStartSegmentNum(): Int {
         calculateTimings()
@@ -88,9 +86,7 @@ class DashInfoUrl : DashInfo {
         return -1 // the start segment's number × the duration
     }
 
-    override fun isSeekable(): Boolean {
-        return getEarliestMediaSequenceNum() == getSequenceStartNumber()
-    }
+    override fun isSeekable(): Boolean = getEarliestMediaSequenceNum() == getSequenceStartNumber()
 
     private fun getMpdRequestTimeMs(): Long {
         if (mMpdRequestTimeMs == -1L) {

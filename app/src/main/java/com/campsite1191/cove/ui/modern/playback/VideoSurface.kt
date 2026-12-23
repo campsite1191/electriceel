@@ -28,10 +28,9 @@ class VideoSurfaceState {
 }
 
 /** The Compose host of [PlayerSurface] for the modern player. */
-fun createVideoSurface(context: Context, state: VideoSurfaceState): ComposeView =
-    ComposeView(context).apply {
-        setContent { VideoSurface(state) }
-    }
+fun createVideoSurface(context: Context, state: VideoSurfaceState): ComposeView = ComposeView(context).apply {
+    setContent { VideoSurface(state) }
+}
 
 /**
  * media3's [PlayerSurface] over the whole area: it owns the SurfaceView/TextureView and attaches
@@ -44,6 +43,6 @@ fun VideoSurface(state: VideoSurfaceState) {
     PlayerSurface(
         player = player,
         modifier = Modifier.fillMaxSize(),
-        surfaceType = state.surfaceType,
+        surfaceType = state.surfaceType
     )
 }

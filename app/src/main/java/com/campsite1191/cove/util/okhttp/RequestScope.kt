@@ -51,9 +51,7 @@ class RequestScope {
      * The task was cancelled (e.g. its observer disposed, see Coroutines#create): nobody waits for what it gets any more
      */
     @Synchronized
-    fun isCancelled(): Boolean {
-        return mIsCancelled
-    }
+    fun isCancelled(): Boolean = mIsCancelled
 
     fun cancel() {
         val calls: List<Call> = synchronized(this) {
@@ -74,8 +72,6 @@ class RequestScope {
         /**
          * The scope of the task running on this thread or null
          */
-                fun current(): RequestScope? {
-            return sCurrent.get()
-        }
+        fun current(): RequestScope? = sCurrent.get()
     }
 }

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -62,6 +63,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.core.view.isNotEmpty
 import androidx.media3.common.Player
 import androidx.media3.ui.compose.indicators.TimeText
 import androidx.media3.ui.compose.state.ProgressStateWithTickInterval
@@ -125,8 +127,7 @@ class TransportState {
         return true
     }
 
-    internal fun requesterFor(actionId: Int): FocusRequester =
-        pillRequesters.getOrPut(actionId) { FocusRequester() }
+    internal fun requesterFor(actionId: Int): FocusRequester = pillRequesters.getOrPut(actionId) { FocusRequester() }
 }
 
 /** Where the transport row should put the focus (see [TransportState.focusRequest]). */
@@ -175,9 +176,19 @@ fun TransportRow(state: TransportState, callbacks: TransportCallbacks) {
     val player = state.player ?: return
 
     LaunchedEffect(state.focusRequest) {
+        android.util.Log.d("EE_DBG", "TransportRow focusRequest=${state.focusRequest}")
         when (state.focusRequest) {
             TransportFocus.PLAY_PAUSE -> state.playPauseRequester.requestFocus()
-            TransportFocus.SEEK -> state.seekRequester.requestFocus()
+
+            TransportFocus.SEEK -> {
+                try {
+                    state.seekRequester.requestFocus()
+                    android.util.Log.d("EE_DBG", "seekRequester.requestFocus returned")
+                } catch (t: Throwable) {
+                    android.util.Log.e("EE_DBG", "seekRequester.requestFocus failed", t)
+                }
+            }
+
             TransportFocus.NONE -> {}
         }
         state.focusRequest = TransportFocus.NONE
@@ -194,7 +205,7 @@ fun TransportRow(state: TransportState, callbacks: TransportCallbacks) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = margin),
+                .padding(horizontal = margin)
         ) {
             TimeLine(progress, state, playerData, palette)
             Spacer(Modifier.height(dimensionResource(R.dimen.player_seek_top)))
@@ -211,7 +222,7 @@ private fun TimeLine(
     progress: ProgressStateWithTickInterval,
     state: TransportState,
     playerData: PlayerData,
-    palette: Palette,
+    palette: Palette
 ) {
     val positionMs = progress.currentPositionMs.coerceAtLeast(0)
     val durationMs = progress.durationMs
@@ -227,9 +238,10 @@ private fun TimeLine(
                 Separator(style, palette)
                 when {
                     playerData.isRemainingTimeEnabled -> TimeLabel("- ${formatTime(remainingMs)}", style)
+
                     playerData.isEndingTimeEnabled -> TimeLabel(
                         stringResource(CommonR.string.player_ending_time, DateHelper.toShortTime(System.currentTimeMillis() + remainingMs)),
-                        style,
+                        style
                     )
                 }
             }
@@ -245,7 +257,7 @@ private fun TimeLine(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.End,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f)
                 )
                 Separator(style, palette)
             }
@@ -268,7 +280,7 @@ private fun Separator(style: androidx.compose.ui.text.TextStyle, palette: Palett
         style = style,
         color = palette.secondary,
         maxLines = 1,
-        modifier = Modifier.padding(horizontal = gap),
+        modifier = Modifier.padding(horizontal = gap)
     )
 }
 
@@ -281,7 +293,7 @@ private fun TransportSeekBar(
     progress: ProgressStateWithTickInterval,
     state: TransportState,
     callbacks: TransportCallbacks,
-    palette: Palette,
+    palette: Palette
 ) {
     var focused by remember { mutableStateOf(false) }
     val accelerator = remember { SeekAccelerator() }
@@ -312,25 +324,32 @@ private fun TransportSeekBar(
             modifier = Modifier
                 .fillMaxSize()
                 .focusRequester(state.seekRequester)
-                .focusable()
                 .focusProperties { down = state.playPauseRequester }
-                .onFocusChanged { focused = it.isFocused }
+                .onFocusChanged {
+                    focused = it.isFocused
+                    android.util.Log.d("EE_DBG", "seekbar onFocusChanged focused=${it.isFocused}")
+                }
                 .onKeyEvent { event: KeyEvent ->
                     when (event.key) {
                         Key.DirectionLeft, Key.Minus, Key.MediaRewind -> onSeekKey(event, accelerator, seekIntervalMs, false, callbacks)
+
                         Key.DirectionRight, Key.Plus, Key.MediaFastForward -> onSeekKey(event, accelerator, seekIntervalMs, true, callbacks)
+
                         Key.DirectionUp -> {
                             if (event.type == KeyEventType.KeyDown) callbacks.onTopEdgeFocused()
                             true
                         }
+
                         Key.DirectionCenter, Key.Enter -> {
                             // As the old progress bar's click: the press is the row's, the release toggles
                             if (event.type == KeyEventType.KeyUp) callbacks.onPlayPauseClicked()
                             true
                         }
+
                         else -> false
                     }
-                },
+                }
+                .focusable()
         ) {
             val height = (if (focused) activeBarHeight else barHeight).toPx()
             val radius = knobRadius.toPx()
@@ -344,19 +363,19 @@ private fun TransportSeekBar(
                 color = palette.surface30,
                 topLeft = Offset(trackInset, centerY - height / 2f),
                 size = Size(trackWidth, height),
-                cornerRadius = corner,
+                cornerRadius = corner
             )
             drawRoundRect(
                 color = palette.surface30,
                 topLeft = Offset(trackInset, centerY - height / 2f),
                 size = Size(trackWidth * bufferedFraction, height),
-                cornerRadius = corner,
+                cornerRadius = corner
             )
             drawRoundRect(
                 color = palette.accent,
                 topLeft = Offset(trackInset, centerY - height / 2f),
                 size = Size(trackWidth * progressFraction, height),
-                cornerRadius = corner,
+                cornerRadius = corner
             )
 
             for (segment in state.segments) {
@@ -370,14 +389,14 @@ private fun TransportSeekBar(
                     color = Color(segment.color),
                     topLeft = Offset(left, centerY - height / 2f),
                     size = Size(right - left, height),
-                    cornerRadius = corner,
+                    cornerRadius = corner
                 )
             }
 
             drawCircle(
                 color = palette.focusedPill,
                 radius = radius,
-                center = Offset(radius + progressWidth * progressFraction, centerY),
+                center = Offset(radius + progressWidth * progressFraction, centerY)
             )
         }
 
@@ -388,7 +407,7 @@ private fun TransportSeekBar(
                 time = formatTime(preview.timeMs),
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .offset(y = -seekHeight),
+                    .offset(y = -seekHeight)
             )
         }
     }
@@ -403,7 +422,7 @@ private fun SeekPreview(bitmap: Bitmap, time: String, modifier: Modifier = Modif
     val corner = RoundedCornerShape(dimensionResource(R.dimen.player_seek_preview_corner))
     val gap = dimensionResource(R.dimen.player_seek_preview_gap)
 
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.wrapContentHeight(Alignment.Bottom, unbounded = true), horizontalAlignment = Alignment.CenterHorizontally) {
         Image(
             bitmap = bitmap.asImageBitmap(),
             contentDescription = null,
@@ -412,7 +431,7 @@ private fun SeekPreview(bitmap: Bitmap, time: String, modifier: Modifier = Modif
                 .width(dimensionResource(R.dimen.player_seek_preview_width))
                 .aspectRatio(16f / 9f)
                 .clip(corner)
-                .background(Color.Black),
+                .background(Color.Black)
         )
         Spacer(Modifier.height(gap))
         Text(
@@ -421,7 +440,7 @@ private fun SeekPreview(bitmap: Bitmap, time: String, modifier: Modifier = Modif
             color = Color.White,
             modifier = Modifier
                 .background(Color.Black.copy(alpha = PREVIEW_PILL_ALPHA), corner)
-                .padding(horizontal = gap, vertical = gap),
+                .padding(horizontal = gap, vertical = gap)
         )
     }
 }
@@ -432,12 +451,13 @@ private fun onSeekKey(
     accelerator: SeekAccelerator,
     intervalMs: Long,
     forward: Boolean,
-    callbacks: TransportCallbacks,
+    callbacks: TransportCallbacks
 ): Boolean {
     when (event.type) {
         KeyEventType.KeyDown -> callbacks.onSeekBy(
-            (if (forward) 1 else -1) * accelerator.nextStepMs(intervalMs, event.nativeKeyEvent.repeatCount > 0),
+            (if (forward) 1 else -1) * accelerator.nextStepMs(intervalMs, event.nativeKeyEvent.repeatCount > 0)
         )
+
         KeyEventType.KeyUp -> accelerator.reset()
     }
 
@@ -483,7 +503,7 @@ private fun PlayPause(
     player: Player,
     state: TransportState,
     callbacks: TransportCallbacks,
-    palette: Palette,
+    palette: Palette
 ) {
     val playPause = rememberPlayPauseButtonState(player)
     var focused by remember { mutableStateOf(false) }
@@ -494,7 +514,7 @@ private fun PlayPause(
         modifier = Modifier
             .fillMaxWidth()
             .height(size),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) {
         Box(
             modifier = Modifier
@@ -517,21 +537,21 @@ private fun PlayPause(
                         false
                     }
                 },
-            contentAlignment = Alignment.Center,
+            contentAlignment = Alignment.Center
         ) {
             Icon(
                 painter = painterResource(
-                    if (playPause.showPlay) R.drawable.ic_play_arrow_filled else R.drawable.ic_pause_filled,
+                    if (playPause.showPlay) R.drawable.ic_play_arrow_filled else R.drawable.ic_pause_filled
                 ),
                 contentDescription = stringResource(
                     if (playPause.showPlay) {
                         R.string.player_play
                     } else {
                         R.string.player_pause
-                    },
+                    }
                 ),
                 tint = if (focused) palette.onFocusedPill else palette.primary,
-                modifier = Modifier.size(dimensionResource(R.dimen.player_transport_icon)),
+                modifier = Modifier.size(dimensionResource(R.dimen.player_transport_icon))
             )
         }
     }
@@ -544,11 +564,11 @@ private fun PlayPause(
                         R.string.player_play
                     } else {
                         R.string.player_pause
-                    },
+                    }
                 ),
                 style = MaterialTheme.typography.labelSmall,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(top = labelTop),
+                modifier = Modifier.fillMaxWidth().padding(top = labelTop)
             )
         }
     }
@@ -563,7 +583,7 @@ private fun TransportControls(
     player: Player,
     state: TransportState,
     callbacks: TransportCallbacks,
-    palette: Palette,
+    palette: Palette
 ) {
     val playSize = dimensionResource(R.dimen.player_play_button)
     val buttonSize = dimensionResource(R.dimen.player_button)
@@ -590,7 +610,7 @@ private fun TransportControls(
                 callbacks = callbacks,
                 palette = palette,
                 buttonWidth = pillButtonSize,
-                modifier = Modifier.align(Alignment.TopStart),
+                modifier = Modifier.align(Alignment.TopStart)
             )
         }
 
@@ -602,7 +622,7 @@ private fun TransportControls(
                 callbacks = callbacks,
                 palette = palette,
                 buttonWidth = pillButtonSize,
-                modifier = Modifier.align(Alignment.TopEnd),
+                modifier = Modifier.align(Alignment.TopEnd)
             )
         }
     }
@@ -620,7 +640,7 @@ private fun PillGroup(
     callbacks: TransportCallbacks,
     palette: Palette,
     buttonWidth: Dp,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(percent = 50)
 
@@ -629,7 +649,7 @@ private fun PillGroup(
             .height(dimensionResource(R.dimen.player_controls_height))
             .background(palette.surface20, shape)
             .border(dimensionResource(R.dimen.player_pill_border), palette.surface20, shape),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         pills.forEachIndexed { index, pill ->
             val previous = when {
@@ -651,7 +671,7 @@ private fun PillGroup(
                 state = state,
                 callbacks = callbacks,
                 palette = palette,
-                buttonWidth = buttonWidth,
+                buttonWidth = buttonWidth
             )
         }
     }
@@ -670,7 +690,7 @@ private fun Pill(
     state: TransportState,
     callbacks: TransportCallbacks,
     palette: Palette,
-    buttonWidth: Dp,
+    buttonWidth: Dp
 ) {
     var focused by remember { mutableStateOf(false) }
     var longClicked by remember { mutableStateOf(false) }
@@ -713,10 +733,12 @@ private fun Pill(
                         }
                         true
                     }
+
                     center && event.type == KeyEventType.KeyUp && longClicked -> {
                         longClicked = false
                         true
                     }
+
                     else -> false
                 }
             }
@@ -727,7 +749,7 @@ private fun Pill(
                     contentDescription = description
                 }
             },
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) {
         if (painter != null) {
             Image(
@@ -740,13 +762,13 @@ private fun Pill(
                 },
                 modifier = Modifier
                     .size(dimensionResource(R.dimen.player_button_icon))
-                    .alpha(if (tintable || focused) 1f else AVATAR_UNFOCUSED_ALPHA),
+                    .alpha(if (tintable || focused) 1f else AVATAR_UNFOCUSED_ALPHA)
             )
         } else if (pill.label != null) {
             Text(
                 text = pill.label.toString(),
                 style = MaterialTheme.typography.labelMedium,
-                maxLines = 1,
+                maxLines = 1
             )
         }
     }
@@ -759,11 +781,9 @@ private const val AVATAR_UNFOCUSED_ALPHA = 0.65f
 private const val PREVIEW_PILL_ALPHA = 0.7f
 
 /** The progress of [positionMs] in [durationMs], clamped to 0..1 (0 when the duration is unknown). */
-private fun fraction(positionMs: Long, durationMs: Long): Float =
-    if (durationMs <= 0) 0f else (positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
+private fun fraction(positionMs: Long, durationMs: Long): Float = if (durationMs <= 0) 0f else (positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
 
 /** As PlaybackTransportRowPresenter#formatTime: hours only when there are some. */
-private fun formatTime(ms: Long): String =
-    if (ms < 0) "--" else com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper.millisToTimeText(ms)
+private fun formatTime(ms: Long): String = if (ms < 0) "--" else com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper.millisToTimeText(ms)
 
 private const val TICK_MS = 250

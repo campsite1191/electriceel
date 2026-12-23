@@ -21,9 +21,7 @@ import com.campsite1191.cove.util.ViewUtil
 class ReorderListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment() {
     private var isTransparent = false
 
-    override fun onCreateAdapter(): RecyclerView.Adapter<LeanbackListPreferenceDialogFragment.ViewHolder> {
-        return AdapterReorder()
-    }
+    override fun onCreateAdapter(): RecyclerView.Adapter<LeanbackListPreferenceDialogFragment.ViewHolder> = AdapterReorder()
 
     @Nullable
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
@@ -40,7 +38,8 @@ class ReorderListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment
         isTransparent = enable
     }
 
-    private inner class AdapterReorder : RecyclerView.Adapter<LeanbackListPreferenceDialogFragment.ViewHolder>(),
+    private inner class AdapterReorder :
+        RecyclerView.Adapter<LeanbackListPreferenceDialogFragment.ViewHolder>(),
         LeanbackListPreferenceDialogFragment.ViewHolder.OnItemClickListener {
         // The entries by their place
         private val order = ArrayList<Int>()
@@ -66,8 +65,11 @@ class ReorderListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment
             holder.titleView.text = String.format("%s %s", position + 1, mEntries[order[position]])
             val handle = holder.itemView.findViewById<ImageView>(R.id.reorder_handle)
             handle.setImageResource(
-                if (position == pickedPosition) R.drawable.dialog_list_preference_item_reorder_move
-                else R.drawable.dialog_list_preference_item_reorder_handle
+                if (position == pickedPosition) {
+                    R.drawable.dialog_list_preference_item_reorder_move
+                } else {
+                    R.drawable.dialog_list_preference_item_reorder_handle
+                }
             )
         }
 
@@ -79,9 +81,7 @@ class ReorderListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment
             onBindViewHolder(holder, position)
         }
 
-        override fun getItemCount(): Int {
-            return order.size
-        }
+        override fun getItemCount(): Int = order.size
 
         /**
          * Picks the entry up, or puts it down
@@ -122,13 +122,16 @@ class ReorderListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment
                     }
                     true
                 }
+
                 KeyEvent.KEYCODE_DPAD_DOWN -> {
                     if (isDown) {
                         move(position, position + 1)
                     }
                     true
                 }
+
                 KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> true
+
                 else -> false
             }
         }
@@ -167,7 +170,7 @@ class ReorderListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment
         // Rebinds an entry in place: a new view would take the focus away from the one moved
         private val PAYLOAD_NUMBER = Any()
 
-                fun newInstance(key: String?): ReorderListPreferenceDialogFragment {
+        fun newInstance(key: String?): ReorderListPreferenceDialogFragment {
             val args = Bundle(1)
             args.putString(ARG_KEY, key)
 

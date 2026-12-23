@@ -23,7 +23,7 @@ class FilteringSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mSectionFilterSettingsPresenter: SectionFilterSettingsPresenter,
     private val mAppDialogPresenter: AppDialogPresenter,
-    private val mCategoryFilterData: Array<CategoryFilterData>,
+    private val mCategoryFilterData: Array<CategoryFilterData>
 ) : BasePresenter<Void>(context) {
 
     fun show() {

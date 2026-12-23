@@ -49,7 +49,7 @@ class ChannelRowTest {
     @Test
     fun videoRowsAreNotChannelRows() {
         val rows = continuationRows(TestHelpers.readResource(HOME_CONTINUATION)).filterIndexed { index, _ -> index != TOP_CHANNELS } +
-                homeRows(HOME_EN) + homeRows(HOME_RU)
+            homeRows(HOME_EN) + homeRows(HOME_RU)
 
         assertTrue(rows.size > 5)
         rows.forEach { assertFalse(it.title, it.isChannelRow) }
@@ -101,7 +101,9 @@ class ChannelRowTest {
                 element["shelfRenderer"]?.let { result.add(APP_JSON.decodeFromJsonElement<ShelfRenderer>(it)) }
                 element.values.forEach { collectShelves(it, result) }
             }
+
             is JsonArray -> element.forEach { collectShelves(it, result) }
+
             else -> Unit
         }
     }

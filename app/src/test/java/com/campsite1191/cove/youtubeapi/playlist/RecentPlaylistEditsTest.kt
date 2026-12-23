@@ -124,7 +124,5 @@ class RecentPlaylistEditsTest {
         edits.apply(null, "video1")
     }
 
-    private fun playlist(id: String, isSelected: Boolean): PlaylistInfo {
-        return YouTubePlaylistInfo.from(ItemGroupImpl(id = id, title = id, itemList = mutableListOf(), onChange = {}), isSelected)
-    }
+    private fun playlist(id: String, isSelected: Boolean): PlaylistInfo = YouTubePlaylistInfo.from(ItemGroupImpl(id = id, title = id, itemList = mutableListOf(), onChange = {}), isSelected)
 }

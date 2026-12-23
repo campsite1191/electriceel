@@ -19,5 +19,5 @@ class SabrSession(
     /**
      * Of the player response's formats: the stream's are to be among them
      */
-        val itags: Set<Int> = itags.toSet()
+    val itags: Set<Int> = itags.toSet()
 }

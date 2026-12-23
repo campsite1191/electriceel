@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
+import androidx.core.view.isNotEmpty
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
@@ -80,7 +81,7 @@ import kotlinx.coroutines.launch
 
 data class ChannelsState(
     val channels: List<Video> = emptyList(),
-    val revision: Long = 0,
+    val revision: Long = 0
 )
 
 internal data class ChannelFocusRequest(val index: Int, val generation: Long)
@@ -98,7 +99,7 @@ internal data class ChannelScrollRequest(val index: Int, val generation: Long)
 class ChannelsView(
     context: Context,
     title: String,
-    private val presenter: VideoGroupPresenter,
+    private val presenter: VideoGroupPresenter
 ) : SideListView(context, title, presenter) {
     // The presenter is only the adapter's: the channels are drawn in Compose (see ChannelRow)
     private val channels = HeaderVideoGroupObjectAdapter()
@@ -157,7 +158,9 @@ class ChannelsView(
                 mGrid.update(group)
                 return
             }
+
             COLUMN_CHANNELS -> Unit
+
             else -> return
         }
 
@@ -169,11 +172,13 @@ class ChannelsView(
                 updateShownChannel(null)
                 publish()
             }
+
             VideoGroup.ACTION_REMOVE -> {
                 channels.remove(group)
                 publish()
                 return
             }
+
             VideoGroup.ACTION_SYNC -> {
                 channels.sync(group)
                 publish()
@@ -393,8 +398,7 @@ class ChannelsView(
          */
         private const val SELECT_DELAY_MS = 300L
 
-        private fun isSame(first: Video?, second: Video?): Boolean =
-            first != null && second != null && first == second
+        private fun isSame(first: Video?, second: Video?): Boolean = first != null && second != null && first == second
     }
 }
 
@@ -430,11 +434,11 @@ private fun ChannelsContent(section: ChannelsView) {
 
     LazyColumn(
         state = listState,
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize()
     ) {
         itemsIndexed(
             items = channels,
-            key = { index, _ -> keys[index] },
+            key = { index, _ -> keys[index] }
         ) { index, channel ->
             val requester = remember(index) { FocusRequester() }
             val isTarget = focusRequest?.index == index
@@ -467,7 +471,7 @@ private fun ChannelsContent(section: ChannelsView) {
                 onClick = { section.onChannelClicked(channel) },
                 onLongClick = { section.onChannelLongClicked(channel) },
                 onFocusChanged = { focused -> section.onChannelFocusChanged(index, focused) },
-                focusRequester = requester,
+                focusRequester = requester
             )
         }
     }
@@ -490,7 +494,7 @@ private fun ChannelRow(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onFocusChanged: (Boolean) -> Unit,
-    focusRequester: FocusRequester,
+    focusRequester: FocusRequester
 ) {
     val context = LocalContext.current
     var focused by remember { mutableStateOf(false) }
@@ -517,10 +521,10 @@ private fun ChannelRow(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onClick,
-                onLongClick = onLongClick,
+                onLongClick = onLongClick
             )
             .padding(horizontal = padding),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         AsyncImage(
             model = ImageRequest.Builder(context)
@@ -531,7 +535,7 @@ private fun ChannelRow(
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(avatarSize)
-                .clip(CircleShape),
+                .clip(CircleShape)
         )
         Spacer(Modifier.width(padding))
         Text(
@@ -539,7 +543,7 @@ private fun ChannelRow(
             style = MaterialTheme.typography.labelLarge,
             color = contentColor,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -548,7 +552,7 @@ private fun channelName(context: Context, channel: Video): AnnotatedString = bui
     if (channel.aiMarkList != -1) {
         val markColor = AiSListFilterData.getMarkShade(
             AiSListFilterDataEntryPoint.from(context).getMarkColor(channel.aiMarkList),
-            false,
+            false
         )
         withStyle(SpanStyle(color = Color(markColor), fontWeight = FontWeight.Bold)) {
             append(context.getString(R.string.aislist_mark))

@@ -73,7 +73,10 @@ class DefaultSabrChunkSourceTest {
         val out = ChunkHolder()
 
         source.getNextChunk(
-            LoadingInfo.Builder().setPlaybackPositionUs(30_000_000).build(), 30_000_000, emptyList(), out
+            LoadingInfo.Builder().setPlaybackPositionUs(30_000_000).build(),
+            30_000_000,
+            emptyList(),
+            out
         )
 
         assertTrue(out.chunk is SingleSampleMediaChunk)
@@ -91,7 +94,10 @@ class DefaultSabrChunkSourceTest {
         out.clear()
 
         source.getNextChunk(
-            LoadingInfo.Builder().setPlaybackPositionUs(0).build(), C.TIME_UNSET, listOf(captionChunk), out
+            LoadingInfo.Builder().setPlaybackPositionUs(0).build(),
+            C.TIME_UNSET,
+            listOf(captionChunk),
+            out
         )
 
         assertTrue(out.endOfStream)
@@ -104,12 +110,18 @@ class DefaultSabrChunkSourceTest {
         val source = createSource(manifest)
         val out = ChunkHolder()
         source.getNextChunk(
-            LoadingInfo.Builder().setPlaybackPositionUs(30_000_000).build(), 30_000_000, emptyList(), out
+            LoadingInfo.Builder().setPlaybackPositionUs(30_000_000).build(),
+            30_000_000,
+            emptyList(),
+            out
         )
         out.clear()
 
         source.getNextChunk(
-            LoadingInfo.Builder().setPlaybackPositionUs(5_000_000).build(), 5_000_000, emptyList(), out
+            LoadingInfo.Builder().setPlaybackPositionUs(5_000_000).build(),
+            5_000_000,
+            emptyList(),
+            out
         )
 
         assertTrue(out.chunk is SingleSampleMediaChunk)
@@ -129,7 +141,8 @@ class DefaultSabrChunkSourceTest {
         val sampleQueue = SampleQueue.createWithoutDrm(DefaultAllocator(true, 1024))
         chunk.init(
             BaseMediaChunkOutput(
-                intArrayOf(C.TRACK_TYPE_TEXT), arrayOf(sampleQueue)
+                intArrayOf(C.TRACK_TYPE_TEXT),
+                arrayOf(sampleQueue)
             )
         )
 
@@ -143,7 +156,10 @@ class DefaultSabrChunkSourceTest {
         assertEquals(
             C.RESULT_FORMAT_READ,
             sampleQueue.read(
-                formatHolder, buffer, SampleStream.FLAG_REQUIRE_FORMAT or SampleStream.FLAG_PEEK, false
+                formatHolder,
+                buffer,
+                SampleStream.FLAG_REQUIRE_FORMAT or SampleStream.FLAG_PEEK,
+                false
             )
         )
         assertEquals(MimeTypes.TEXT_VTT, formatHolder.format!!.sampleMimeType)
@@ -155,7 +171,10 @@ class DefaultSabrChunkSourceTest {
         assertArrayEquals(CAPTIONS, actual)
         out.clear()
         source.getNextChunk(
-            LoadingInfo.Builder().setPlaybackPositionUs(0).build(), chunk.endTimeUs, listOf(chunk), out
+            LoadingInfo.Builder().setPlaybackPositionUs(0).build(),
+            chunk.endTimeUs,
+            listOf(chunk),
+            out
         )
         assertTrue(out.endOfStream)
         assertNull(out.chunk)
@@ -165,7 +184,8 @@ class DefaultSabrChunkSourceTest {
     @Test
     fun captionRequestIncludesVisitorCookieWithoutSabrHeaders() {
         val manifest = createManifest(
-            DURATION_MS, "VISITOR_INFO1_LIVE=test",
+            DURATION_MS,
+            "VISITOR_INFO1_LIVE=test",
             createAdaptationSet(createTextFormat(MimeTypes.TEXT_VTT), C.TRACK_TYPE_TEXT)
         )
         val out = ChunkHolder()
@@ -183,7 +203,8 @@ class DefaultSabrChunkSourceTest {
     fun enablingCaptionsDoesNotAdvertiseThemAsSabrFormats() {
         val video = createVideoFormat()
         val manifest = createManifest(
-            DURATION_MS, null,
+            DURATION_MS,
+            null,
             createAdaptationSet(video, C.TRACK_TYPE_VIDEO),
             createAdaptationSet(createTextFormat(MimeTypes.TEXT_VTT), C.TRACK_TYPE_TEXT)
         )
@@ -214,10 +235,13 @@ class DefaultSabrChunkSourceTest {
         source.getNextChunk(LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, emptyList(), out)
 
         val handled = source.onChunkLoadError(
-            out.chunk!!, true,
+            out.chunk!!,
+            true,
             LoadErrorInfo(
                 LoadEventInfo(0, out.chunk!!.dataSpec, out.chunk!!.dataSpec.uri, emptyMap(), 0, 0, 0),
-                MediaLoadData(C.DATA_TYPE_MEDIA), IOException("caption connection failed"), 1
+                MediaLoadData(C.DATA_TYPE_MEDIA),
+                IOException("caption connection failed"),
+                1
             ),
             DefaultLoadErrorHandlingPolicy()
         )
@@ -242,11 +266,13 @@ class DefaultSabrChunkSourceTest {
     @Test
     fun videoInitializationStillUsesSabrPost() {
         val representation = Representation.newInstance(
-            createVideoFormat(), SABR_URL,
+            createVideoFormat(),
+            SABR_URL,
             SingleSegmentBase(RangedUri(null, 0, 100), 1, 0, 0, 0)
         )
         val manifest = createManifest(
-            DURATION_MS, null,
+            DURATION_MS,
+            null,
             AdaptationSet(0, C.TRACK_TYPE_VIDEO, listOf(representation))
         )
         val out = ChunkHolder()
@@ -260,7 +286,9 @@ class DefaultSabrChunkSourceTest {
 
     private fun assertSabrRequest(format: Format, trackType: Int) {
         val manifest = createManifest(
-            DURATION_MS, "VISITOR_INFO1_LIVE=test", createAdaptationSet(format, trackType)
+            DURATION_MS,
+            "VISITOR_INFO1_LIVE=test",
+            createAdaptationSet(format, trackType)
         )
         val out = ChunkHolder()
 
@@ -289,21 +317,15 @@ class DefaultSabrChunkSourceTest {
         assertEquals(-1, manifest.getSabrRequestNumber())
     }
 
-    private fun createTextFormat(containerMimeType: String?): Format {
-        return Format.Builder().setId("en").setLabel(null).setContainerMimeType(containerMimeType)
-            .setSampleMimeType(if (containerMimeType == null) MimeTypes.TEXT_VTT else containerMimeType).setCodecs(null)
-            .setAverageBitrate(Format.NO_VALUE).setSelectionFlags(0).setRoleFlags(C.ROLE_FLAG_SUBTITLE).setLanguage("en").build()
-    }
+    private fun createTextFormat(containerMimeType: String?): Format = Format.Builder().setId("en").setLabel(null).setContainerMimeType(containerMimeType)
+        .setSampleMimeType(if (containerMimeType == null) MimeTypes.TEXT_VTT else containerMimeType).setCodecs(null)
+        .setAverageBitrate(Format.NO_VALUE).setSelectionFlags(0).setRoleFlags(C.ROLE_FLAG_SUBTITLE).setLanguage("en").build()
 
-    private fun createManifest(format: Format, durationMs: Long): SabrManifest {
-        return createManifest(durationMs, null, createAdaptationSet(format, C.TRACK_TYPE_TEXT))
-    }
+    private fun createManifest(format: Format, durationMs: Long): SabrManifest = createManifest(durationMs, null, createAdaptationSet(format, C.TRACK_TYPE_TEXT))
 
-    private fun createVideoFormat(): Format {
-        return Format.Builder().setId("137").setLabel(null).setContainerMimeType(MimeTypes.VIDEO_MP4)
-            .setSampleMimeType(MimeTypes.VIDEO_H264).setCodecs(null).setAverageBitrate(1_000_000).setWidth(1920)
-            .setHeight(1080).setFrameRate(30f).setSelectionFlags(0).setRoleFlags(0).build()
-    }
+    private fun createVideoFormat(): Format = Format.Builder().setId("137").setLabel(null).setContainerMimeType(MimeTypes.VIDEO_MP4)
+        .setSampleMimeType(MimeTypes.VIDEO_H264).setCodecs(null).setAverageBitrate(1_000_000).setWidth(1920)
+        .setHeight(1080).setFrameRate(30f).setSelectionFlags(0).setRoleFlags(0).build()
 
     private fun createAdaptationSet(format: Format, trackType: Int): AdaptationSet {
         val representation = Representation.newInstance(
@@ -315,7 +337,9 @@ class DefaultSabrChunkSourceTest {
     }
 
     private fun createManifest(
-        durationMs: Long, visitorCookie: String?, vararg adaptationSets: AdaptationSet
+        durationMs: Long,
+        visitorCookie: String?,
+        vararg adaptationSets: AdaptationSet
     ): SabrManifest {
         val period = Period("test", 0, listOf(*adaptationSets))
         return SabrManifest(
@@ -326,9 +350,7 @@ class DefaultSabrChunkSourceTest {
         )
     }
 
-    private fun createSource(manifest: SabrManifest): DefaultSabrChunkSource {
-        return createSource(manifest, 0)
-    }
+    private fun createSource(manifest: SabrManifest): DefaultSabrChunkSource = createSource(manifest, 0)
 
     private fun createSource(manifest: SabrManifest, adaptationSetIndex: Int): DefaultSabrChunkSource {
         val adaptationSet = manifest.getPeriod(0).adaptationSets[adaptationSetIndex]
@@ -338,9 +360,13 @@ class DefaultSabrChunkSourceTest {
                 override fun maybeThrowError() {}
                 override fun maybeThrowError(errorCode: Int) {}
             },
-            manifest, 0, intArrayOf(adaptationSetIndex),
-            FixedTrackSelection(TrackGroup(format), 0), adaptationSet.type,
-            ByteArrayDataSource(CAPTIONS), 1
+            manifest,
+            0,
+            intArrayOf(adaptationSetIndex),
+            FixedTrackSelection(TrackGroup(format), 0),
+            adaptationSet.type,
+            ByteArrayDataSource(CAPTIONS),
+            1
         )
     }
 

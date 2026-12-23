@@ -59,8 +59,10 @@ class PlayerTweaksDataButtonsTest {
         assertTrue(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_NEXT_FRAME.toLong()))
         assertFalse(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE.toLong()))
         // Saved right away
-        assertEquals(OLD_BUTTONS or PlayerTweaksData.PLAYER_BUTTON_NEXT_FRAME.toLong() or PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong(),
-                savedButtons())
+        assertEquals(
+            OLD_BUTTONS or PlayerTweaksData.PLAYER_BUTTON_NEXT_FRAME.toLong() or PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong(),
+            savedButtons()
+        )
     }
 
     @Test
@@ -171,8 +173,10 @@ class PlayerTweaksDataButtonsTest {
 
         assertTrue(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS))
         assertFalse(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS))
-        assertEquals((PlayerTweaksData.PLAYER_BUTTON_CLOCKS ushr 32).toString(),
-                getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA))
+        assertEquals(
+            (PlayerTweaksData.PLAYER_BUTTON_CLOCKS ushr 32).toString(),
+            getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA)
+        )
     }
 
     /**

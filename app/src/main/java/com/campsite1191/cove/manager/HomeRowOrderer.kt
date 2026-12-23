@@ -1,5 +1,6 @@
 package com.campsite1191.cove.manager
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.config.prefs.HomeRowsData.Row
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import java.util.concurrent.atomic.AtomicReference
@@ -184,24 +185,30 @@ class HomeRowOrderer(private val mHiddenKinds: Set<Int>, order: List<Row>) {
     /**
      * YouTube's rows of Home and the added ones in the order. An error of YouTube's comes after the added rows.
      */
-    fun order(hiddenKinds: Set<Int>, order: List<Row>, youTubeRows: Flow<List<MediaGroup>>,
-              source: AddedRowSource): Flow<List<MediaGroup>> {
+    fun order(
+        hiddenKinds: Set<Int>,
+        order: List<Row>,
+        youTubeRows: Flow<List<MediaGroup>>,
+        source: AddedRowSource
+    ): Flow<List<MediaGroup>> {
         val orderer = HomeRowOrderer(hiddenKinds, order)
         val steps: MutableList<Flow<Step>> = ArrayList()
 
         val completeYouTube = Step { orderer.completeYouTube() }
-        steps.add(flow {
-            try {
-                youTubeRows.collect { rows -> emit(Step { orderer.addYouTubeRows(rows) }) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (error: Throwable) {
-                emit(completeYouTube)
-                throw error
-            }
+        steps.add(
+            flow {
+                try {
+                    youTubeRows.collect { rows -> emit(Step { orderer.addYouTubeRows(rows) }) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (error: Throwable) {
+                    emit(completeYouTube)
+                    throw error
+                }
 
-            emit(completeYouTube)
-        })
+                emit(completeYouTube)
+            }
+        )
 
         for (row in order) {
             if (!row.isAdded()) {
@@ -210,22 +217,28 @@ class HomeRowOrderer(private val mHiddenKinds: Set<Int>, order: List<Row>) {
 
             val noRow = Step { orderer.addRow(row, null) }
             val rowSource = source.getRow(row)
-            steps.add(if (rowSource == null) flowOf(noRow) else flow {
-                var emitted = false
+            steps.add(
+                if (rowSource == null) {
+                    flowOf(noRow)
+                } else {
+                    flow {
+                        var emitted = false
 
-                rowSource
-                    .take(1)
-                    .map { group -> Step { orderer.addRow(row, group) } }
-                    .catch { emit(noRow) }
-                    .collect { step ->
-                        emitted = true
-                        emit(step)
+                        rowSource
+                            .take(1)
+                            .map { group -> Step { orderer.addRow(row, group) } }
+                            .catch { emit(noRow) }
+                            .collect { step ->
+                                emitted = true
+                                emit(step)
+                            }
+
+                        if (!emitted) {
+                            emit(noRow)
+                        }
                     }
-
-                if (!emitted) {
-                    emit(noRow)
                 }
-            })
+            )
         }
 
         // The steps after the merge: one at a time, in the order they come in

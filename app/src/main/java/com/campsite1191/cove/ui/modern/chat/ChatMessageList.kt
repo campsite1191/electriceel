@@ -55,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import androidx.core.view.isNotEmpty
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
@@ -109,7 +110,7 @@ fun ComposeView.setChatListContent(
     listState: LazyListState,
     onMessageClicked: (ChatItemMessage) -> Unit,
     onMessageLongClicked: (ChatItemMessage) -> Unit,
-    onLoadMore: () -> Unit,
+    onLoadMore: () -> Unit
 ) {
     setContent {
         CoveTheme {
@@ -118,7 +119,7 @@ fun ComposeView.setChatListContent(
                 listState = listState,
                 onMessageClicked = onMessageClicked,
                 onMessageLongClicked = onMessageLongClicked,
-                onLoadMore = onLoadMore,
+                onLoadMore = onLoadMore
             )
         }
     }
@@ -135,7 +136,7 @@ fun ChatMessageList(
     onMessageClicked: (ChatItemMessage) -> Unit = {},
     onMessageLongClicked: (ChatItemMessage) -> Unit = {},
     onLoadMore: () -> Unit = {},
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val messages = chatState.messages
     val atEnd by remember {
@@ -159,11 +160,11 @@ fun ChatMessageList(
         state = listState,
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(4.dp),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
     ) {
         items(
             items = messages,
-            key = { message -> message.id ?: message.hashCode() },
+            key = { message -> message.id ?: message.hashCode() }
         ) { message ->
             ChatMessageRow(
                 message = message,
@@ -176,7 +177,7 @@ fun ChatMessageList(
                     } else if (chatState.focusedId == message.id) {
                         chatState.focusedId = null
                     }
-                },
+                }
             )
         }
 
@@ -187,7 +188,7 @@ fun ChatMessageList(
                     text = loading,
                     style = MaterialTheme.typography.bodyMedium,
                     color = rememberPalette().secondary,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp)
                 )
             }
         }
@@ -200,7 +201,7 @@ private fun ChatMessageRow(
     focused: Boolean,
     onClicked: () -> Unit,
     onLongClicked: () -> Unit,
-    onFocusChanged: (Boolean) -> Unit,
+    onFocusChanged: (Boolean) -> Unit
 ) {
     val palette = rememberPalette()
 
@@ -212,14 +213,14 @@ private fun ChatMessageRow(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onClicked,
-                onLongClick = onLongClicked,
+                onLongClick = onLongClicked
             )
             .background(
                 color = if (focused) palette.surface20 else Color.Transparent,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(12.dp)
             )
             .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.Top,
+        verticalAlignment = Alignment.Top
     ) {
         val avatar = message.user?.avatar
         if (!avatar.isNullOrEmpty()) {
@@ -229,7 +230,7 @@ private fun ChatMessageRow(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(40.dp)
-                    .clip(CircleShape),
+                    .clip(CircleShape)
             )
             Spacer(Modifier.width(12.dp))
         }
@@ -240,7 +241,7 @@ private fun ChatMessageRow(
             inlineContent = chatText?.inlineContent ?: emptyMap(),
             style = MaterialTheme.typography.bodyMedium,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 2.dp),
+            modifier = Modifier.padding(top = 2.dp)
         )
     }
 }
@@ -279,13 +280,13 @@ private fun CharSequence.toChatText(tint: Color): ChatText {
             } else {
                 val id = "icon:$iconRes:$index"
                 inlineContent[id] = InlineTextContent(
-                    Placeholder(1.em, 1.em, PlaceholderVerticalAlign.TextCenter),
+                    Placeholder(1.em, 1.em, PlaceholderVerticalAlign.TextCenter)
                 ) {
                     Image(
                         painter = painterResource(iconRes),
                         contentDescription = null,
                         colorFilter = ColorFilter.tint(tint),
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize()
                     )
                 }
                 appendInlineContent(id, " ")
@@ -310,16 +311,18 @@ private fun CharSequence.toChatText(tint: Color): ChatText {
                         fontStyle = when (span.style) {
                             Typeface.ITALIC -> FontStyle.Italic
                             else -> FontStyle.Normal
-                        },
+                        }
                     ),
                     start,
-                    end,
+                    end
                 )
+
                 is ForegroundColorSpan -> addStyle(SpanStyle(color = Color(span.foregroundColor)), start, end)
+
                 is AbsoluteSizeSpan -> addStyle(
                     SpanStyle(fontSize = with(density) { if (span.dip) span.size.dp.toSp() else span.size.toSp() }),
                     start,
-                    end,
+                    end
                 )
             }
         }

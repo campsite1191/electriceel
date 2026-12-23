@@ -20,10 +20,10 @@ interface MediaServiceEntryPoint {
     fun mediaServiceManager(): MediaServiceManager
 
     companion object {
-                fun from(context: Context?): MediaServiceManager =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, MediaServiceEntryPoint::class.java
-            )
-                .mediaServiceManager()
+        fun from(context: Context?): MediaServiceManager = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            MediaServiceEntryPoint::class.java
+        )
+            .mediaServiceManager()
     }
 }

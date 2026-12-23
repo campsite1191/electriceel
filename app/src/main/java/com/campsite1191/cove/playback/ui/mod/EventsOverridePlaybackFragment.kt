@@ -74,6 +74,7 @@ open class EventsOverridePlaybackFragment : SurfacePlaybackFragment() {
                     tickle()
                 }
             }
+
             KeyEvent.KEYCODE_BACK,
             KeyEvent.KEYCODE_ESCAPE -> {
                 if (isInSeek()) {
@@ -90,6 +91,7 @@ open class EventsOverridePlaybackFragment : SurfacePlaybackFragment() {
                     }
                 }
             }
+
             else -> {
                 if (consumeEvent) {
                     if (keyAction == KeyEvent.ACTION_DOWN) {

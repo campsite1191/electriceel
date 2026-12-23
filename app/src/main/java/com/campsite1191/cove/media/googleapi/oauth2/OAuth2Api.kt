@@ -26,7 +26,7 @@ internal interface OAuth2Api {
         @Field("client_id") clientId: String?,
         @Field("client_secret") clientSecret: String?,
         @Field("device_code") deviceCode: String?,
-        @Field("grant_type") grantType: String?,
+        @Field("grant_type") grantType: String?
     ): Call<AccessToken>
 
     @FormUrlEncoded
@@ -35,6 +35,6 @@ internal interface OAuth2Api {
         @Field("client_id") clientId: String?,
         @Field("client_secret") clientSecret: String?,
         @Field("grant_type") grantType: String?,
-        @Field("refresh_token") refreshToken: String?,
+        @Field("refresh_token") refreshToken: String?
     ): Call<AccessToken>
 }

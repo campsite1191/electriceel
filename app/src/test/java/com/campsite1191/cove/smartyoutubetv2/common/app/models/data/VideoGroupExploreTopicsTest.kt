@@ -169,11 +169,9 @@ class VideoGroupExploreTopicsTest {
     private companion object {
         private var topicCount = 0
 
-        private fun createGroup(type: Int, mediaGroup: MediaGroup): VideoGroup =
-            VideoGroup.from(mediaGroup, BrowseSection(type, "Section", BrowseSection.TYPE_ROW, 0), 0)
+        private fun createGroup(type: Int, mediaGroup: MediaGroup): VideoGroup = VideoGroup.from(mediaGroup, BrowseSection(type, "Section", BrowseSection.TYPE_ROW, 0), 0)
 
-        private fun createTopicRow(): MediaGroup =
-            TestMediaGroup(false, true, createTopic(), createTopic(), createTopic())
+        private fun createTopicRow(): MediaGroup = TestMediaGroup(false, true, createTopic(), createTopic(), createTopic())
 
         /**
          * Like the tiles of Explore more topics: a title and a search query, no video id and no second title

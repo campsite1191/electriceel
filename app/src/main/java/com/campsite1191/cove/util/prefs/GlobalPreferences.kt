@@ -11,49 +11,38 @@ import javax.inject.Singleton
  * [com.campsite1191.cove.di.GlobalPreferencesEntryPoint].
  */
 @Singleton
-class GlobalPreferences @Inject constructor(@ApplicationContext context: Context) :
-    SharedPreferencesBase(context, SHARED_PREFERENCES_NAME) {
+class GlobalPreferences @Inject constructor(@ApplicationContext context: Context) : SharedPreferencesBase(context, SHARED_PREFERENCES_NAME) {
     var recommendedPlaylistType: String?
         get() = getString(RECOMMENDED_PLAYLIST_TYPE, PLAYLIST_TYPE_RECOMMENDATIONS)
         set(type) {
             putString(RECOMMENDED_PLAYLIST_TYPE, type)
         }
 
-    fun getMediaServiceAccountData(): String? {
-        return getData(MEDIA_SERVICE_ACCOUNT_DATA)
-    }
+    fun getMediaServiceAccountData(): String? = getData(MEDIA_SERVICE_ACCOUNT_DATA)
 
     fun setMediaServiceAccountData(data: String?) {
         setData(MEDIA_SERVICE_ACCOUNT_DATA, data)
     }
 
-    fun getOAuth2AccountData(): String? {
-        return getData(OAUTH2_ACCOUNT_DATA)
-    }
+    fun getOAuth2AccountData(): String? = getData(OAUTH2_ACCOUNT_DATA)
 
     fun setOAuth2AccountData(data: String?) {
         setData(OAUTH2_ACCOUNT_DATA, data)
     }
 
-    fun getMediaServiceData(): String? {
-        return getData(MEDIA_SERVICE_DATA)
-    }
+    fun getMediaServiceData(): String? = getData(MEDIA_SERVICE_DATA)
 
     fun setMediaServiceData(data: String?) {
         setData(MEDIA_SERVICE_DATA, data)
     }
 
-    fun isContentBlockAltServerEnabled(): Boolean {
-        return getBoolean(CONTENT_BLOCK_ALT_SERVER, false)
-    }
+    fun isContentBlockAltServerEnabled(): Boolean = getBoolean(CONTENT_BLOCK_ALT_SERVER, false)
 
     fun setContentBlockAltServerEnabled(enable: Boolean) {
         putBoolean(CONTENT_BLOCK_ALT_SERVER, enable)
     }
 
-    override fun getPrefsDir(): String {
-        return PREFS_DIR
-    }
+    override fun getPrefsDir(): String = PREFS_DIR
 
     companion object {
         private const val PREFS_DIR = "global_prefs"

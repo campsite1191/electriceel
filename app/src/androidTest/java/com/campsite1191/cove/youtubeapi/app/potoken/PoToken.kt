@@ -10,17 +10,22 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 internal class PoToken {
-    data class Arguments(val privateScript: String?,
-                         val program: String?,
-                         val globalName: String?,
-                         val bgConfig: BotGuardConfig
+    data class Arguments(
+        val privateScript: String?,
+        val program: String?,
+        val globalName: String?,
+        val bgConfig: BotGuardConfig
     )
-    data class Result(val poToken: String?,
-                      val integrityTokenData: Data?)
-    data class Data(val integrityToken: String?,
-                    val estimatedTtlSecs: Int?,
-                    val mintRefreshThreshold: Int?,
-                    val webSafeFallbackToken: String?)
+    data class Result(
+        val poToken: String?,
+        val integrityTokenData: Data?
+    )
+    data class Data(
+        val integrityToken: String?,
+        val estimatedTtlSecs: Int?,
+        val mintRefreshThreshold: Int?,
+        val webSafeFallbackToken: String?
+    )
 
     private data class BotGuardResult(val integrityTokenData: Data?, val postProcessFunction: String?)
 
@@ -52,9 +57,7 @@ internal class PoToken {
      * Creates a placeholder PoToken. This can be used while `sps` (StreamProtectionStatus) is 2, but will not work once it changes to 3.
      * @param identifier - Visitor ID or Data Sync ID.
      */
-    fun generatePlaceholder(identifier: String, clientState: Int? = null): String? {
-        return null
-    }
+    fun generatePlaceholder(identifier: String, clientState: Int? = null): String? = null
 
     /**
      * Invokes the Botguard VM.
@@ -68,9 +71,9 @@ internal class PoToken {
 
             TestHelpers.readResource("potoken/jsdom_browserify.js"),
             "var mydom = new jsdom.JSDOM(); window = mydom.window; document = mydom.window.document; " +
-                    "addEventListener = function(type, listener, options) {document.addEventListener(type, listener, options);};" +
-                    "removeEventListener = function(type, listener, options) {document.removeEventListener(type, listener, options);};" +
-                    "dispatchEvent = function(event) {document.dispatchEvent(event);};",
+                "addEventListener = function(type, listener, options) {document.addEventListener(type, listener, options);};" +
+                "removeEventListener = function(type, listener, options) {document.removeEventListener(type, listener, options);};" +
+                "dispatchEvent = function(event) {document.dispatchEvent(event);};",
 
             // "var setTimeout = () => {}; var clearInterval = () => {}; var setInterval = () => {}; var clearTimeout = () => {};",
             // TestHelpers.readResource("potoken/domino_browserify.js"),
@@ -111,11 +114,13 @@ internal class PoToken {
 
         val (postProcessFunction, payload) = result.split(RESULT_DELIM)
 
-        if (payload.isEmpty())
+        if (payload.isEmpty()) {
             throw IllegalArgumentException("No response")
+        }
 
-        if (postProcessFunction.isEmpty())
+        if (postProcessFunction.isEmpty()) {
             throw IllegalArgumentException("Got response but no post-process functions")
+        }
 
         val wrapper = bgConfig.api.generateIntegrityToken(APP_JSON.decodeFromString<List<String>>(payload))
 
@@ -124,7 +129,8 @@ internal class PoToken {
         val (integrityToken, estimatedTtlSecs, mintRefreshThreshold, websafeFallbackToken) = response
 
         return BotGuardResult(
-            Data(asString(integrityToken), asInt(estimatedTtlSecs), asInt(mintRefreshThreshold), asString(websafeFallbackToken)), postProcessFunction
+            Data(asString(integrityToken), asInt(estimatedTtlSecs), asInt(mintRefreshThreshold), asString(websafeFallbackToken)),
+            postProcessFunction
         )
     }
 

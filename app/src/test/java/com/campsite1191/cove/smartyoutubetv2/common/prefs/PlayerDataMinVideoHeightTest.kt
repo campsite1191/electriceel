@@ -70,6 +70,5 @@ class PlayerDataMinVideoHeightTest {
         assertEquals(-1, TrackSelectorUtil.getQualityHeight(-1, -1))
     }
 
-    private fun getData(): PlayerData =
-        PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private fun getData(): PlayerData = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
 }

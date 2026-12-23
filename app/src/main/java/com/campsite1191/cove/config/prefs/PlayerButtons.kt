@@ -72,15 +72,21 @@ object PlayerButtons {
         ),
         listOf(
             Row(
-                R.string.player_buttons_left, PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL,
+                R.string.player_buttons_left,
+                PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL,
                 PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO,
-                PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS, PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS,
+                PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS,
+                PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS,
                 PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE,
-                PlayerTweaksData.PLAYER_BUTTON_REPEAT_MODE, PlayerTweaksData.PLAYER_BUTTON_NEXT_FRAME
+                PlayerTweaksData.PLAYER_BUTTON_REPEAT_MODE,
+                PlayerTweaksData.PLAYER_BUTTON_NEXT_FRAME
             ),
             Row(
-                R.string.player_buttons_social, PlayerTweaksData.PLAYER_BUTTON_LIKE, PlayerTweaksData.PLAYER_BUTTON_DISLIKE,
-                PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST, PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE,
+                R.string.player_buttons_social,
+                PlayerTweaksData.PLAYER_BUTTON_LIKE,
+                PlayerTweaksData.PLAYER_BUTTON_DISLIKE,
+                PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST,
+                PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE,
                 PlayerTweaksData.PLAYER_BUTTON_CHAT
             ),
             Row(
@@ -104,7 +110,8 @@ object PlayerButtons {
         button(PlayerTweaksData.PLAYER_BUTTON_AFR, R.id.action_afr, R.string.auto_frame_rate)
         button(PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF, R.id.action_sound_off, R.string.action_sound_off)
         button(
-            PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY, R.id.action_audio_only,
+            PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY,
+            R.id.action_audio_only,
             R.string.option_background_playback_only_audio
         )
         button(PlayerTweaksData.PLAYER_BUTTON_CHAT, R.id.action_chat, R.string.open_chat)
@@ -119,7 +126,8 @@ object PlayerButtons {
         button(PlayerTweaksData.PLAYER_BUTTON_SEARCH, R.id.action_search, R.string.action_search)
         button(PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED, R.id.action_video_speed, R.string.action_video_speed)
         button(
-            PlayerTweaksData.PLAYER_BUTTON_SUBTITLES, androidx.leanback.R.id.lb_control_closed_captioning,
+            PlayerTweaksData.PLAYER_BUTTON_SUBTITLES,
+            androidx.leanback.R.id.lb_control_closed_captioning,
             R.string.action_subtitles
         )
         button(PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE, R.id.action_subscribe, R.string.action_subscribe)
@@ -131,7 +139,8 @@ object PlayerButtons {
         button(PlayerTweaksData.PLAYER_BUTTON_NEXT, 0, R.string.action_next)
         button(PlayerTweaksData.PLAYER_BUTTON_PREVIOUS, 0, R.string.action_previous)
         button(
-            PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY, androidx.leanback.R.id.lb_control_high_quality,
+            PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY,
+            androidx.leanback.R.id.lb_control_high_quality,
             R.string.playback_settings
         )
     }
@@ -139,12 +148,12 @@ object PlayerButtons {
     /**
      * @param player [PLAYER_CLASSIC] or [PLAYER_MODERN]
      */
-        fun getRows(player: Int): List<Row> = ROWS[player]
+    fun getRows(player: Int): List<Row> = ROWS[player]
 
     /**
      * The buttons of all the rows of the player, in their default order
      */
-        fun getButtons(player: Int): List<Long> {
+    fun getButtons(player: Int): List<Long> {
         val result = ArrayList<Long>()
 
         for (row in getRows(player)) {
@@ -157,7 +166,7 @@ object PlayerButtons {
     /**
      * @return the id of the button's action in the player, 0 for previous, play/pause and next
      */
-        fun getActionId(button: Long): Int {
+    fun getActionId(button: Long): Int {
         val values = BUTTONS[button]
         return values?.get(0) ?: 0
     }
@@ -165,7 +174,7 @@ object PlayerButtons {
     /**
      * @return the button's name in the settings, 0 for one that isn't a player button
      */
-        fun getTitle(button: Long): Int {
+    fun getTitle(button: Long): Int {
         val values = BUTTONS[button]
         return values?.get(1) ?: 0
     }

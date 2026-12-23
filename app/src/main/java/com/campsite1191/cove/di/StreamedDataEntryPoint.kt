@@ -18,10 +18,10 @@ interface StreamedDataEntryPoint {
     fun streamedData(): StreamedData
 
     companion object {
-                fun from(context: Context?): StreamedData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, StreamedDataEntryPoint::class.java
-            )
-                .streamedData()
+        fun from(context: Context?): StreamedData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            StreamedDataEntryPoint::class.java
+        )
+            .streamedData()
     }
 }

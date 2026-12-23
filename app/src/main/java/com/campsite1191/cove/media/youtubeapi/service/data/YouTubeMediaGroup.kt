@@ -11,7 +11,7 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
     // Every item, also the ones the Hide content filters left out, while some are (see getAllMediaItems)
     private var mAllMediaItems: List<MediaItem?>? = null
 
-        var mNextPageKey: String? = null
+    var mNextPageKey: String? = null
 
     private var mChannelUrl: String? = null
     private var mChannelId: String? = null

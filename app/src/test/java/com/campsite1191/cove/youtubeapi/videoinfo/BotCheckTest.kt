@@ -44,8 +44,10 @@ class BotCheckTest {
         assertTrue(getService().isAtBotCheck(AppClient.VISIONOS))
         assertFalse(getService().isAtBotCheck(AppClient.TV_DOWNGRADED))
         // Switched to it (switch_next_client_now): the fetch begins past it
-        assertEquals(listOf(AppClient.TV_DOWNGRADED, AppClient.WEB, AppClient.TV, AppClient.TV_SAMSUNG, AppClient.VISIONOS),
-            getService().getAskOrder(null, ORDER, AppClient.VISIONOS))
+        assertEquals(
+            listOf(AppClient.TV_DOWNGRADED, AppClient.WEB, AppClient.TV, AppClient.TV_SAMSUNG, AppClient.VISIONOS),
+            getService().getAskOrder(null, ORDER, AppClient.VISIONOS)
+        )
     }
 
     /**
@@ -89,8 +91,10 @@ class BotCheckTest {
      */
     @Test
     fun aClientThatCouldNotConnectAfterAnotherAnsweredIsPassed() {
-        val tls: RuntimeException = IllegalStateException("Interrupted OkHttp request to https://www.google.com/js/th/x.js",
-            SSLHandshakeException("Connection closed by peer"))
+        val tls: RuntimeException = IllegalStateException(
+            "Interrupted OkHttp request to https://www.google.com/js/th/x.js",
+            SSLHandshakeException("Connection closed by peer")
+        )
         val answers = HashMap<AppClient, VideoInfo?>()
         answers[AppClient.TV] = null
 
@@ -106,9 +110,7 @@ class BotCheckTest {
         private val ORDER = arrayOf(AppClient.TV, AppClient.TV_SAMSUNG, AppClient.VISIONOS, AppClient.TV_DOWNGRADED, AppClient.WEB)
         private const val VIDEO_ID = "YiJJlaOeEsA"
 
-        private fun answers(client: AppClient, answer: VideoInfo): Map<AppClient, VideoInfo?> {
-            return mapOf(client to answer)
-        }
+        private fun answers(client: AppClient, answer: VideoInfo): Map<AppClient, VideoInfo?> = mapOf(client to answer)
 
         private fun ageGated(status: String): VideoInfo {
             val info = answer(status)
@@ -128,8 +130,6 @@ class BotCheckTest {
             return info
         }
 
-        private fun getService(): VideoInfoService {
-            return VideoInfoService.instance()
-        }
+        private fun getService(): VideoInfoService = VideoInfoService.instance()
     }
 }

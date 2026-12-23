@@ -18,10 +18,10 @@ interface SystemSectionSettingsPresenterEntryPoint {
     fun systemSectionSettingsPresenter(): SystemSectionSettingsPresenter
 
     companion object {
-                fun from(context: Context): SystemSectionSettingsPresenter =
-            EntryPointAccessors.fromApplication(
-                context.applicationContext, SystemSectionSettingsPresenterEntryPoint::class.java
-            )
-                .systemSectionSettingsPresenter()
+        fun from(context: Context): SystemSectionSettingsPresenter = EntryPointAccessors.fromApplication(
+            context.applicationContext,
+            SystemSectionSettingsPresenterEntryPoint::class.java
+        )
+            .systemSectionSettingsPresenter()
     }
 }

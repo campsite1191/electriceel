@@ -18,13 +18,13 @@ interface CollaboratorsPresenterEntryPoint {
     fun collaboratorsPresenter(): CollaboratorsPresenter
 
     companion object {
-                fun from(context: Context?): CollaboratorsPresenter =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, CollaboratorsPresenterEntryPoint::class.java
-            )
-                .collaboratorsPresenter()
-                // The legacy instance(context) accessor also kept the caller's context: the presenter localizes with it and
-                // its dialog presenter is set to it (see BasePresenter).
-                .also { it.context = context }
+        fun from(context: Context?): CollaboratorsPresenter = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            CollaboratorsPresenterEntryPoint::class.java
+        )
+            .collaboratorsPresenter()
+            // The legacy instance(context) accessor also kept the caller's context: the presenter localizes with it and
+            // its dialog presenter is set to it (see BasePresenter).
+            .also { it.context = context }
     }
 }

@@ -19,8 +19,7 @@ interface WebBrowserEntryPoint {
     fun webBrowserPresenter(): WebBrowserPresenter
 
     companion object {
-                fun from(context: Context): WebBrowserPresenter =
-            EntryPointAccessors.fromApplication(context.applicationContext, WebBrowserEntryPoint::class.java)
-                .webBrowserPresenter()
+        fun from(context: Context): WebBrowserPresenter = EntryPointAccessors.fromApplication(context.applicationContext, WebBrowserEntryPoint::class.java)
+            .webBrowserPresenter()
     }
 }

@@ -117,11 +117,9 @@ class SecondSubtitlesDataTest {
         getPrefs().onAccountChanged(null)
     }
 
-    private fun getPrefs(): AppPrefs =
-        AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): SecondSubtitlesData =
-        SecondSubtitlesDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private fun getData(): SecondSubtitlesData = SecondSubtitlesDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
     private companion object {
         val FIRST_ACCOUNT: Account = TestAccounts.FIRST

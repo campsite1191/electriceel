@@ -18,8 +18,9 @@ import javax.inject.Singleton
 class SearchSectionSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mSettingsCardsPresenter: SettingsCardsPresenter,
-    private val mSearchSettingsPresenter: SearchSettingsPresenter,
-) : BasePresenter<Void>(context), SettingsCardsPresenter.Cards {
+    private val mSearchSettingsPresenter: SearchSettingsPresenter
+) : BasePresenter<Void>(context),
+    SettingsCardsPresenter.Cards {
 
     fun show() {
         mSettingsCardsPresenter.show(this)

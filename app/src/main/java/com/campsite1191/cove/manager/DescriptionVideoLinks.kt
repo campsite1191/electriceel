@@ -31,7 +31,7 @@ class DescriptionVideoLinks private constructor() {
          * @param exceptVideoId the video of the description: its own links aren't another video's. Null: none left out.
          * @return each video link, in the order of the description: the same video at the same time once
          */
-                fun parse(description: String?, exceptVideoId: String?): List<VideoLink> {
+        fun parse(description: String?, exceptVideoId: String?): List<VideoLink> {
             if (description.isNullOrEmpty()) {
                 return emptyList()
             }
@@ -42,7 +42,7 @@ class DescriptionVideoLinks private constructor() {
             var label: String? = null
 
             for (rawLine in LINE_BREAK.split(description)) {
-                val line = rawLine.trim { it <= ' ' }
+                val line = rawLine.trim()
 
                 if (line.isEmpty()) {
                     label = null
@@ -103,9 +103,7 @@ class DescriptionVideoLinks private constructor() {
             return -1L
         }
 
-        private fun toLong(number: String?): Long {
-            return number?.toLong() ?: 0L
-        }
+        private fun toLong(number: String?): Long = number?.toLong() ?: 0L
 
         /**
          * Not only signs (e.g. "->", "▶ ", " | ")

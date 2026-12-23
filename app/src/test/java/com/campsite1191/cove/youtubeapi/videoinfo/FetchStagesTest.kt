@@ -536,8 +536,11 @@ class FetchStagesTest {
             FetchStages.time("n-function load", "preprocessed") { mNow.addAndGet(300L) }
             load.end("first of run")
 
-            assertEquals("player JS load (first of run) 14.3 s, player download 1.1 s, player preprocess (912 KB) 12.9 s, " +
-                    "n-function load (preprocessed) 0.3 s", FetchStages.describeWarmUp(before))
+            assertEquals(
+                "player JS load (first of run) 14.3 s, player download 1.1 s, player preprocess (912 KB) 12.9 s, " +
+                    "n-function load (preprocessed) 0.3 s",
+                FetchStages.describeWarmUp(before)
+            )
         }
     }
 

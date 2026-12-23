@@ -11,14 +11,19 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.util.TypedValue
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getColorOrThrow
+import androidx.core.content.res.getDrawableOrThrow
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.drawable.toDrawable
 import com.campsite1191.cove.R
 
 object ActionHelpers {
-        fun getIconHighlightColor(context: Context): Int {
+    fun getIconHighlightColor(context: Context): Int {
         val outValue = TypedValue()
         if (context.theme.resolveAttribute(
                 androidx.leanback.R.attr.playbackControlsIconHighlightColor,
-                outValue, true
+                outValue,
+                true
             )
         ) {
             return outValue.data
@@ -26,16 +31,13 @@ object ActionHelpers {
         return ContextCompat.getColor(context, androidx.leanback.R.color.lb_playback_icon_highlight_no_theme)
     }
 
-        fun getIconGrayedOutColor(context: Context): Int {
-        return ContextCompat.getColor(context, R.color.gray)
+    fun getIconGrayedOutColor(context: Context): Int = ContextCompat.getColor(context, R.color.gray)
+
+    fun createDrawable(context: Context, bitmapDrawable: BitmapDrawable?, bitmapColor: Int): BitmapDrawable? = bitmapDrawable?.let {
+        createBitmap(it.bitmap, bitmapColor).toDrawable(context.resources)
     }
 
-        fun createDrawable(context: Context, bitmapDrawable: BitmapDrawable?, bitmapColor: Int): BitmapDrawable? =
-        bitmapDrawable?.let {
-            BitmapDrawable(context.resources, createBitmap(it.bitmap, bitmapColor))
-        }
-
-        fun createBitmap(bitmap: Bitmap, color: Int): Bitmap {
+    fun createBitmap(bitmap: Bitmap, color: Int): Bitmap {
         val dst = bitmap.copy(bitmap.config!!, true)
         val canvas = Canvas(dst)
         val paint = Paint()
@@ -44,10 +46,12 @@ object ActionHelpers {
         return dst
     }
 
-        fun getStyledDrawable(context: Context, index: Int): Drawable? {
+    fun getStyledDrawable(context: Context, index: Int): Drawable? {
         val outValue = TypedValue()
         if (!context.theme.resolveAttribute(
-                androidx.leanback.R.attr.playbackControlsActionIcons, outValue, false
+                androidx.leanback.R.attr.playbackControlsActionIcons,
+                outValue,
+                false
             )
         ) {
             return null

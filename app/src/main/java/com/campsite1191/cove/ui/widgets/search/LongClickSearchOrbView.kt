@@ -14,6 +14,8 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getColorOrThrow
+import androidx.core.content.res.getDrawableOrThrow
 import com.campsite1191.cove.R
 import com.campsite1191.cove.di.GeneralDataEntryPoint
 
@@ -29,7 +31,9 @@ class LongClickSearchOrbView(
     context: Context,
     attrs: AttributeSet?,
     defStyle: Int
-) : FrameLayout(context, attrs, defStyle), View.OnClickListener, View.OnLongClickListener {
+) : FrameLayout(context, attrs, defStyle),
+    View.OnClickListener,
+    View.OnLongClickListener {
     constructor(context: Context, attrs: AttributeSet?) : this(context, attrs, 0)
 
     constructor(context: Context) : this(context, null, 0)
@@ -40,7 +44,7 @@ class LongClickSearchOrbView(
     class Colors constructor(
         var color: Int,
         var brightColor: Int = color,
-        var iconColor: Int = 0,
+        var iconColor: Int = 0
     ) {
         init {
             if (brightColor == color) {
@@ -49,14 +53,14 @@ class LongClickSearchOrbView(
         }
 
         companion object {
-                        fun getBrightColor(color: Int): Int {
+            fun getBrightColor(color: Int): Int {
                 val factor = 0.85f
                 val base = 38.25f
                 return Color.argb(
                     (Color.alpha(color) * factor + base).toInt(),
                     (Color.red(color) * factor + base).toInt(),
                     (Color.green(color) * factor + base).toInt(),
-                    (Color.blue(color) * factor + base).toInt(),
+                    (Color.blue(color) * factor + base).toInt()
                 )
             }
         }
@@ -110,7 +114,7 @@ class LongClickSearchOrbView(
             Colors(
                 ContextCompat.getColor(context, R.color.orb_color),
                 ContextCompat.getColor(context, R.color.orb_bright_color),
-                ContextCompat.getColor(context, R.color.orb_icon_color),
+                ContextCompat.getColor(context, R.color.orb_icon_color)
             )
         )
     }
@@ -214,7 +218,7 @@ class LongClickSearchOrbView(
                 colorEvaluator,
                 colors.color,
                 colors.brightColor,
-                colors.color,
+                colors.color
             ).apply {
                 repeatCount = ValueAnimator.INFINITE
                 duration = (pulseDurationMs * 2).toLong()
@@ -236,6 +240,5 @@ class LongClickSearchOrbView(
         super.onDetachedFromWindow()
     }
 
-    private fun dp(value: Float): Int =
-        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, resources.displayMetrics).toInt()
+    private fun dp(value: Float): Int = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, resources.displayMetrics).toInt()
 }

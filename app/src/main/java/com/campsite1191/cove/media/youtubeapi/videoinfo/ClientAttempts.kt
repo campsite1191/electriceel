@@ -79,67 +79,47 @@ class ClientAttempts private constructor() {
         }
 
         companion object {
-                        fun ok(client: String): Attempt {
-                return Attempt(client, ClientAttempts.RESULT_OK, null, null, null)
-            }
+            fun ok(client: String): Attempt = Attempt(client, ClientAttempts.RESULT_OK, null, null, null)
 
-                        fun nullResponse(client: String): Attempt {
-                return Attempt(client, ClientAttempts.RESULT_NULL_RESPONSE, null, null, null)
-            }
+            fun nullResponse(client: String): Attempt = Attempt(client, ClientAttempts.RESULT_NULL_RESPONSE, null, null, null)
 
-                        fun http(client: String, code: Int): Attempt {
-                return http(client, code, null)
-            }
+            fun http(client: String, code: Int): Attempt = http(client, code, null)
 
             /**
              * @param answer how the server answered, in its error (see VideoInfoService#describeErrorAnswer), e.g. "server 9480 ms,
              *               text/html: Sorry... automated queries", null when not known
              */
-                        fun http(client: String, code: Int, answer: String?): Attempt {
-                return Attempt(client, ClientAttempts.RESULT_HTTP_PREFIX + code, null, null, answer)
-            }
+            fun http(client: String, code: Int, answer: String?): Attempt = Attempt(client, ClientAttempts.RESULT_HTTP_PREFIX + code, null, null, answer)
 
-                        fun unplayable(client: String, status: String?, reason: String?): Attempt {
-                return unplayable(client, status, reason, false)
-            }
+            fun unplayable(client: String, status: String?, reason: String?): Attempt = unplayable(client, status, reason, false)
 
             /**
              * @param members only the channel's members watch it (see #members)
              */
-                        fun unplayable(client: String, status: String?, reason: String?, members: Boolean): Attempt {
-                return unplayable(client, status, reason, members, null)
-            }
+            fun unplayable(client: String, status: String?, reason: String?, members: Boolean): Attempt = unplayable(client, status, reason, members, null)
 
             /**
              * @param cause the check that judged it unplayable when its status doesn't say (see #cause)
              */
-                        fun unplayable(client: String, status: String?, reason: String?, members: Boolean, cause: String?): Attempt {
-                return unplayable(client, status, reason, members, cause, false)
-            }
+            fun unplayable(client: String, status: String?, reason: String?, members: Boolean, cause: String?): Attempt = unplayable(client, status, reason, members, cause, false)
 
             /**
              * @param ageGated refused for the viewer's age (see #ageGated)
              */
-                        fun unplayable(client: String, status: String?, reason: String?, members: Boolean, cause: String?, ageGated: Boolean): Attempt {
-                return Attempt(client, ClientAttempts.RESULT_UNPLAYABLE, status, reason, null, members, cause, null, ageGated)
-            }
+            fun unplayable(client: String, status: String?, reason: String?, members: Boolean, cause: String?, ageGated: Boolean): Attempt = Attempt(client, ClientAttempts.RESULT_UNPLAYABLE, status, reason, null, members, cause, null, ageGated)
 
-                        fun noLiveManifest(client: String): Attempt {
-                return Attempt(client, ClientAttempts.RESULT_NO_LIVE_MANIFEST, null, null, null)
-            }
+            fun noLiveManifest(client: String): Attempt = Attempt(client, ClientAttempts.RESULT_NO_LIVE_MANIFEST, null, null, null)
 
-                        fun noRegularFormats(client: String): Attempt {
-                return Attempt(client, ClientAttempts.RESULT_NO_REGULAR_FORMATS, null, null, null)
-            }
+            fun noRegularFormats(client: String): Attempt = Attempt(client, ClientAttempts.RESULT_NO_REGULAR_FORMATS, null, null, null)
 
             /**
              * Also of a request that got no response because it couldn't connect (see RetrofitHelper#takeConnectException), which a null
              * answer read as a null_response
              */
-                        fun exception(client: String, error: Throwable): Attempt {
-                return Attempt(client, ClientAttempts.RESULT_EXCEPTION, null, null, error.javaClass.simpleName + ": " + error.message,
-                    false, null, ConnectionErrors.describe(error), false)
-            }
+            fun exception(client: String, error: Throwable): Attempt = Attempt(
+                client, ClientAttempts.RESULT_EXCEPTION, null, null, error.javaClass.simpleName + ": " + error.message,
+                false, null, ConnectionErrors.describe(error), false
+            )
         }
     }
 
@@ -193,15 +173,13 @@ class ClientAttempts private constructor() {
         private const val DIRECTION_MARKS = "[\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]"
 
         private val sAttempts = object : LinkedHashMap<String, MutableList<Attempt>>() {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, MutableList<Attempt>>?): Boolean {
-                return size > MAX_VIDEOS
-            }
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, MutableList<Attempt>>?): Boolean = size > MAX_VIDEOS
         }
 
         /**
          * The formats of the video are fetched again: the attempts of the previous fetch are dropped
          */
-                fun clear(videoId: String?) {
+        fun clear(videoId: String?) {
             if (videoId == null) {
                 return
             }
@@ -214,7 +192,7 @@ class ClientAttempts private constructor() {
         /**
          * Past [MAX_ATTEMPTS] for the video, it isn't kept
          */
-                fun record(videoId: String?, attempt: Attempt?) {
+        fun record(videoId: String?, attempt: Attempt?) {
             if (videoId == null || attempt == null) {
                 return
             }
@@ -231,7 +209,7 @@ class ClientAttempts private constructor() {
         /**
          * The client's attempt when it throws, and the exception is thrown on as it was
          */
-                fun <T> recordException(videoId: String?, client: String, fetch: Fetch<T>): T {
+        fun <T> recordException(videoId: String?, client: String, fetch: Fetch<T>): T {
             try {
                 return fetch.fetch()
             } catch (e: RuntimeException) {
@@ -244,7 +222,7 @@ class ClientAttempts private constructor() {
          * The reason's first part (the subreason follows it), without the marks that keep its direction, at most MAX_REASON_CHARS long.
          * Null for none.
          */
-                fun shortReason(reason: String?): String? {
+        fun shortReason(reason: String?): String? {
             if (reason == null) {
                 return null
             }
@@ -263,7 +241,7 @@ class ClientAttempts private constructor() {
             return if (text.isEmpty()) null else text
         }
 
-                fun resetForTesting() {
+        fun resetForTesting() {
             synchronized(ClientAttempts::class.java) {
                 sAttempts.clear()
             }
@@ -272,7 +250,7 @@ class ClientAttempts private constructor() {
         /**
          * In the order they were tried. Empty when the video wasn't fetched (or long ago).
          */
-                fun get(videoId: String?): List<Attempt> {
+        fun get(videoId: String?): List<Attempt> {
             synchronized(ClientAttempts::class.java) {
                 val attempts = if (videoId != null) sAttempts[videoId] else null
 

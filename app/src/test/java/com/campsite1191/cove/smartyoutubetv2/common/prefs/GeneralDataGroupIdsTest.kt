@@ -95,11 +95,9 @@ class GeneralDataGroupIdsTest {
         getData().onProfileChanged()
     }
 
-    private fun getPrefs(): AppPrefs =
-        AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): GeneralData =
-        GeneralDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private fun getData(): GeneralData = GeneralDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
     private fun <T, R> nullableResult(block: (T) -> R?): (T) -> R? = block
 

@@ -13,10 +13,12 @@ class BotGuardIdentityTest {
     @Test
     fun theOnnIsNamedAsAShield() {
         val onn = "Mozilla/5.0 (Linux; Android 14; onn 4K Pro Streaming Device Build/URO3.260203.035.A1; wv) AppleWebKit/537.36 " +
-                "(KHTML, like Gecko) Version/4.0 Chrome/158.0.8127.92 Mobile Safari/537.36"
+            "(KHTML, like Gecko) Version/4.0 Chrome/158.0.8127.92 Mobile Safari/537.36"
 
-        assertEquals("$shieldSystem AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/158.0.8127.92 Mobile Safari/537.36",
-            BotGuardIdentity.userAgentOf(onn))
+        assertEquals(
+            "$shieldSystem AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/158.0.8127.92 Mobile Safari/537.36",
+            BotGuardIdentity.userAgentOf(onn)
+        )
     }
 
     /**
@@ -35,10 +37,12 @@ class BotGuardIdentityTest {
     @Test
     fun aFireTvKeepsItsEngine() {
         val fireTv = "Mozilla/5.0 (Linux; Android 9; AFTKRT Build/PS7646.4643N; wv) AppleWebKit/537.36 (KHTML, like Gecko) " +
-                "Version/4.0 Chrome/152.0.7977.120 Mobile Safari/537.36"
+            "Version/4.0 Chrome/152.0.7977.120 Mobile Safari/537.36"
 
-        assertEquals("$shieldSystem AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/152.0.7977.120 Mobile Safari/537.36",
-            BotGuardIdentity.userAgentOf(fireTv))
+        assertEquals(
+            "$shieldSystem AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/152.0.7977.120 Mobile Safari/537.36",
+            BotGuardIdentity.userAgentOf(fireTv)
+        )
     }
 
     /**

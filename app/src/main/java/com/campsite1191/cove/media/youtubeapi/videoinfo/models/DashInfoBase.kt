@@ -68,7 +68,5 @@ abstract class DashInfoBase : DashInfo {
         return Math.max(startTimeUs, 0)
     }
 
-    override fun isSeekable(): Boolean {
-        return true
-    }
+    override fun isSeekable(): Boolean = true
 }

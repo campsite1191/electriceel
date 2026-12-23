@@ -29,7 +29,8 @@ class ChunkExtractorWrapper(
     val extractor: Extractor,
     private val primaryTrackType: Int,
     private val primaryTrackManifestFormat: Format?
-) : ChunkExtractor, ExtractorOutput {
+) : ChunkExtractor,
+    ExtractorOutput {
     private val bindingTrackOutputs = SparseArray<BindingTrackOutput>()
     private val positionHolder = PositionHolder()
 
@@ -40,14 +41,10 @@ class ChunkExtractorWrapper(
     private var sampleFormats: Array<Format>? = null
 
     /** Returns the [SeekMap] most recently output by the extractor, or null. */
-    fun getSeekMap(): SeekMap? {
-        return seekMap
-    }
+    fun getSeekMap(): SeekMap? = seekMap
 
     /** Returns the sample [Format]s most recently output by the extractor, or null. */
-    override fun getSampleFormats(): Array<Format>? {
-        return sampleFormats
-    }
+    override fun getSampleFormats(): Array<Format>? = sampleFormats
 
     override fun getChunkIndex(): ChunkIndex? {
         // SABR tracks segment indices itself; the extractor's seek map is the one consulted.
@@ -87,12 +84,12 @@ class ChunkExtractorWrapper(
             extractor.init(this)
 
             if (startTimeUs != C.TIME_UNSET) {
-                extractor.seek(/* position= */ 0, startTimeUs)
+                extractor.seek(0, startTimeUs)
             }
 
             extractorInitialized = true
         } else {
-            extractor.seek(/* position= */ 0, if (startTimeUs == C.TIME_UNSET) 0 else startTimeUs)
+            extractor.seek(0, if (startTimeUs == C.TIME_UNSET) 0 else startTimeUs)
 
             for (i in 0 until bindingTrackOutputs.size()) {
                 bindingTrackOutputs.valueAt(i).bind(trackOutputProvider, endTimeUs)
@@ -107,7 +104,8 @@ class ChunkExtractorWrapper(
             // Assert that if we're seeing a new track we have not seen endTracks.
             Assertions.checkState(sampleFormats == null)
             bindingTrackOutput = BindingTrackOutput(
-                id, type,
+                id,
+                type,
                 if (type == primaryTrackType) primaryTrackManifestFormat else null
             )
             bindingTrackOutput.bind(trackOutputProvider, endTimeUs)
@@ -259,9 +257,7 @@ class ChunkExtractorWrapper(
             length: Int,
             allowEndOfInput: Boolean,
             sampleDataPart: Int
-        ): Int {
-            return length
-        }
+        ): Int = length
 
         override fun sampleData(data: ParsableByteArray, length: Int, sampleLength: Int) {
             // Do nothing
@@ -313,8 +309,11 @@ class ChunkExtractorWrapper(
 
             if (manifestFormat.metadata != null) {
                 builder.setMetadata(
-                    if (sampleFormat.metadata == null) manifestFormat.metadata
-                    else sampleFormat.metadata!!.copyWithAppendedEntriesFrom(manifestFormat.metadata)
+                    if (sampleFormat.metadata == null) {
+                        manifestFormat.metadata
+                    } else {
+                        sampleFormat.metadata!!.copyWithAppendedEntriesFrom(manifestFormat.metadata)
+                    }
                 )
             }
 
@@ -326,7 +325,8 @@ class ChunkExtractorWrapper(
             builder.setRoleFlags(sampleFormat.roleFlags or manifestFormat.roleFlags)
             builder.setDrmInitData(
                 DrmInitData.createSessionCreationData(
-                    manifestFormat.drmInitData, sampleFormat.drmInitData
+                    manifestFormat.drmInitData,
+                    sampleFormat.drmInitData
                 )
             )
 

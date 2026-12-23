@@ -51,7 +51,10 @@ class DefaultSabrChunkSourceLiveTest {
         val out = ChunkHolder()
 
         source(manifest, 0, FailingDataSource()).getNextChunk(
-            LoadingInfo.Builder().setPlaybackPositionUs(LIVE_POSITION_US).build(), LIVE_POSITION_US, emptyList(), out
+            LoadingInfo.Builder().setPlaybackPositionUs(LIVE_POSITION_US).build(),
+            LIVE_POSITION_US,
+            emptyList(),
+            out
         )
 
         assertTrue(out.chunk is ContainerMediaChunk)
@@ -73,7 +76,10 @@ class DefaultSabrChunkSourceLiveTest {
         val out = ChunkHolder()
 
         source(liveManifest(2, audio()), 0, FailingDataSource()).getNextChunk(
-            LoadingInfo.Builder().setPlaybackPositionUs(LIVE_POSITION_US).build(), LIVE_POSITION_US, emptyList(), out
+            LoadingInfo.Builder().setPlaybackPositionUs(LIVE_POSITION_US).build(),
+            LIVE_POSITION_US,
+            emptyList(),
+            out
         )
 
         assertTrue(out.chunk is ContainerMediaChunk)
@@ -86,7 +92,10 @@ class DefaultSabrChunkSourceLiveTest {
         val out = ChunkHolder()
 
         source(manifest, 0, FailingDataSource()).getNextChunk(
-            LoadingInfo.Builder().setPlaybackPositionUs(30_000_000).build(), 30_000_000, emptyList(), out
+            LoadingInfo.Builder().setPlaybackPositionUs(30_000_000).build(),
+            30_000_000,
+            emptyList(),
+            out
         )
 
         assertEquals(30_000L, VideoPlaybackAbrRequest.ADAPTER.decode(out.chunk!!.dataSpec.httpBody!!).client_abr_state?.player_time_ms)
@@ -102,14 +111,20 @@ class DefaultSabrChunkSourceLiveTest {
         val source = source(liveManifest(1, audio()), 0, upstream)
         val out = ChunkHolder()
         source.getNextChunk(
-            LoadingInfo.Builder().setPlaybackPositionUs(LIVE_POSITION_US).build(), LIVE_POSITION_US, emptyList(), out
+            LoadingInfo.Builder().setPlaybackPositionUs(LIVE_POSITION_US).build(),
+            LIVE_POSITION_US,
+            emptyList(),
+            out
         )
         val seek = out.chunk as MediaChunk
 
         source.onChunkLoadCompleted(seek) // no segment came
         out.clear()
         source.getNextChunk(
-            LoadingInfo.Builder().setPlaybackPositionUs(LIVE_POSITION_US).build(), LIVE_POSITION_US, listOf(seek), out
+            LoadingInfo.Builder().setPlaybackPositionUs(LIVE_POSITION_US).build(),
+            LIVE_POSITION_US,
+            listOf(seek),
+            out
         )
 
         val waitedMs = msUntilOpened(out.chunk, upstream)
@@ -133,7 +148,10 @@ class DefaultSabrChunkSourceLiveTest {
             val source = source(liveManifest(4, audio()), 0, FailingDataSource())
             val out = ChunkHolder()
             source.getNextChunk(
-                LoadingInfo.Builder().setPlaybackPositionUs(LIVE_POSITION_US).build(), LIVE_POSITION_US, emptyList(), out
+                LoadingInfo.Builder().setPlaybackPositionUs(LIVE_POSITION_US).build(),
+                LIVE_POSITION_US,
+                emptyList(),
+                out
             )
 
             source.onChunkLoadCompleted(out.chunk!!) // no segment came
@@ -151,14 +169,19 @@ class DefaultSabrChunkSourceLiveTest {
         val source = source(liveManifest(1, audio()), 0, upstream)
         val out = ChunkHolder()
         source.getNextChunk(
-            LoadingInfo.Builder().setPlaybackPositionUs(LIVE_POSITION_US).build(), LIVE_POSITION_US, emptyList(), out
+            LoadingInfo.Builder().setPlaybackPositionUs(LIVE_POSITION_US).build(),
+            LIVE_POSITION_US,
+            emptyList(),
+            out
         )
         source.onChunkLoadCompleted(out.chunk!!)
         out.clear()
 
         source.getNextChunk(
             LoadingInfo.Builder().setPlaybackPositionUs(LIVE_POSITION_US - 10_000_000).build(),
-            LIVE_POSITION_US - 10_000_000, emptyList(), out
+            LIVE_POSITION_US - 10_000_000,
+            emptyList(),
+            out
         )
 
         val waitedMs = msUntilOpened(out.chunk, upstream)
@@ -184,7 +207,8 @@ class DefaultSabrChunkSourceLiveTest {
     @Test
     fun theWaitEndsWhenTheLoadIsCanceled() {
         val dataSource = DelayedOpenDataSource(
-            FailingDataSource(), SystemClock.elapsedRealtime() + 60_000
+            FailingDataSource(),
+            SystemClock.elapsedRealtime() + 60_000
         )
         Thread.currentThread().interrupt() // as the loader does when it cancels
 
@@ -227,7 +251,8 @@ class DefaultSabrChunkSourceLiveTest {
         val trackType = MimeTypes.getTrackType(mediaChunk.trackFormat.sampleMimeType)
         mediaChunk.init(
             BaseMediaChunkOutput(
-                intArrayOf(trackType), arrayOf<SampleQueue>(SampleQueue.createWithoutDrm(DefaultAllocator(true, 1024)))
+                intArrayOf(trackType),
+                arrayOf<SampleQueue>(SampleQueue.createWithoutDrm(DefaultAllocator(true, 1024)))
             )
         )
         val startNs = System.nanoTime()
@@ -242,21 +267,15 @@ class DefaultSabrChunkSourceLiveTest {
         return (upstream.openedNs - startNs) / 1_000_000
     }
 
-    private fun audio(): Format {
-        return Format.Builder().setId("140").setLabel(null).setContainerMimeType(MimeTypes.AUDIO_MP4)
-            .setSampleMimeType(MimeTypes.AUDIO_AAC).setCodecs(null).setAverageBitrate(144_000).setChannelCount(2)
-            .setSampleRate(44_100).setSelectionFlags(0).setRoleFlags(0).setLanguage("en").build()
-    }
+    private fun audio(): Format = Format.Builder().setId("140").setLabel(null).setContainerMimeType(MimeTypes.AUDIO_MP4)
+        .setSampleMimeType(MimeTypes.AUDIO_AAC).setCodecs(null).setAverageBitrate(144_000).setChannelCount(2)
+        .setSampleRate(44_100).setSelectionFlags(0).setRoleFlags(0).setLanguage("en").build()
 
-    private fun video(): Format {
-        return Format.Builder().setId("248").setLabel(null).setContainerMimeType(MimeTypes.VIDEO_WEBM)
-            .setSampleMimeType(MimeTypes.VIDEO_VP9).setCodecs(null).setAverageBitrate(2_900_000).setWidth(1920)
-            .setHeight(1080).setFrameRate(30f).setSelectionFlags(0).setRoleFlags(0).build()
-    }
+    private fun video(): Format = Format.Builder().setId("248").setLabel(null).setContainerMimeType(MimeTypes.VIDEO_WEBM)
+        .setSampleMimeType(MimeTypes.VIDEO_VP9).setCodecs(null).setAverageBitrate(2_900_000).setWidth(1920)
+        .setHeight(1080).setFrameRate(30f).setSelectionFlags(0).setRoleFlags(0).build()
 
-    private fun liveManifest(targetDurationSec: Int, vararg formats: Format): SabrManifest {
-        return manifest(targetDurationSec, START_SEGMENT_TIME_US, *formats)
-    }
+    private fun liveManifest(targetDurationSec: Int, vararg formats: Format): SabrManifest = manifest(targetDurationSec, START_SEGMENT_TIME_US, *formats)
 
     private fun manifest(liveTargetDurationSec: Int, presentationTimeOffsetUs: Long, vararg formats: Format): SabrManifest {
         val isLive = liveTargetDurationSec != SabrManifest.NOT_LIVE
@@ -271,7 +290,8 @@ class DefaultSabrChunkSourceLiveTest {
             }
             val type = if (MimeTypes.isVideo(formats[i].sampleMimeType)) C.TRACK_TYPE_VIDEO else C.TRACK_TYPE_AUDIO
             AdaptationSet(
-                i, type,
+                i,
+                type,
                 listOf(Representation.newInstance(formats[i], SABR_URL, segmentBase))
             )
         }
@@ -292,9 +312,14 @@ class DefaultSabrChunkSourceLiveTest {
             object : LoaderErrorThrower {
                 override fun maybeThrowError() {}
                 override fun maybeThrowError(errorCode: Int) {}
-            }, manifest, 0, intArrayOf(adaptationSetIndex),
-            FixedTrackSelection(TrackGroup(format), 0), adaptationSet.type,
-            dataSource, 1
+            },
+            manifest,
+            0,
+            intArrayOf(adaptationSetIndex),
+            FixedTrackSelection(TrackGroup(format), 0),
+            adaptationSet.type,
+            dataSource,
+            1
         )
     }
 
@@ -313,13 +338,9 @@ class DefaultSabrChunkSourceLiveTest {
             throw IOException("test")
         }
 
-        override fun read(buffer: ByteArray, offset: Int, readLength: Int): Int {
-            return C.RESULT_END_OF_INPUT
-        }
+        override fun read(buffer: ByteArray, offset: Int, readLength: Int): Int = C.RESULT_END_OF_INPUT
 
-        override fun getUri(): Uri? {
-            return null
-        }
+        override fun getUri(): Uri? = null
 
         override fun close() {
         }

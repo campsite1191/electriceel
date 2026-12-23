@@ -18,10 +18,10 @@ interface BlockedChannelDataEntryPoint {
     fun blockedChannelData(): BlockedChannelData
 
     companion object {
-                fun from(context: Context?): BlockedChannelData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, BlockedChannelDataEntryPoint::class.java
-            )
-                .blockedChannelData()
+        fun from(context: Context?): BlockedChannelData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            BlockedChannelDataEntryPoint::class.java
+        )
+            .blockedChannelData()
     }
 }

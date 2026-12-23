@@ -181,22 +181,24 @@ class PerVideoAudioFormatTest {
                     audioFormat = args[0] as FormatItem
                     defaultValue(method.returnType)
                 }
+
                 "selectAudioByPolicy" == method.name -> {
                     policySelected = true
                     defaultValue(method.returnType)
                 }
+
                 "getVideo" == method.name -> video
+
                 else -> defaultValue(method.returnType)
             }
         } as PlaybackView
     }
 }
 
-private fun audio(id: String, codecs: String, bitrate: Int, isDrc: Boolean): FormatItem =
-    ExoFormatItem.from(
-        FormatItem.TYPE_AUDIO, TrackSelectorManager.RENDERER_INDEX_AUDIO, id, codecs,
-        -1, -1, -1f, "en", false, bitrate, isDrc, false
-    )!!
+private fun audio(id: String, codecs: String, bitrate: Int, isDrc: Boolean): FormatItem = ExoFormatItem.from(
+    FormatItem.TYPE_AUDIO, TrackSelectorManager.RENDERER_INDEX_AUDIO, id, codecs,
+    -1, -1, -1f, "en", false, bitrate, isDrc, false
+)!!
 
 private fun defaultValue(type: Class<*>): Any? = when (type) {
     Boolean::class.javaPrimitiveType -> false

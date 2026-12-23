@@ -35,7 +35,7 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
          */
         const val LIVE_CACHE_MS = 3 * 60_000L
 
-                fun from(videoInfo: VideoInfo?): YouTubeMediaItemFormatInfo? {
+        fun from(videoInfo: VideoInfo?): YouTubeMediaItemFormatInfo? {
             if (videoInfo == null) {
                 return null
             }
@@ -124,7 +124,7 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
          * How long the server gave a stream URL: its expire time less the time it was made (met), both the server's. -1 when it doesn't
          * say.
          */
-                fun getStreamsLifetimeMs(url: String?): Long {
+        fun getStreamsLifetimeMs(url: String?): Long {
             if (url == null) {
                 return -1
             }
@@ -150,17 +150,13 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
          * opened again had its formats of 19m48s before reused, 12 of its requests got an empty "live head" answer over 17.5 s, and it took
          * 26.8 s to start (its first open, 3.7 s).
          */
-                fun isLiveCacheStale(isLive: Boolean, createdTimeMs: Long): Boolean {
-            return isLive && System.currentTimeMillis() - createdTimeMs >= LIVE_CACHE_MS
-        }
+        fun isLiveCacheStale(isLive: Boolean, createdTimeMs: Long): Boolean = isLive && System.currentTimeMillis() - createdTimeMs >= LIVE_CACHE_MS
 
         /**
          * Played from now, streams that expire at this time (see #getStreamsExpireTimeMs) would expire before long (e.g. they were
          * fetched hours ago): the server would refuse them
          */
-                fun isStreamsExpiring(expireTimeMs: Long): Boolean {
-            return expireTimeMs > 0 && System.currentTimeMillis() >= expireTimeMs - MediaItemFormatInfo.STREAMS_EXPIRE_MARGIN_MS
-        }
+        fun isStreamsExpiring(expireTimeMs: Long): Boolean = expireTimeMs > 0 && System.currentTimeMillis() >= expireTimeMs - MediaItemFormatInfo.STREAMS_EXPIRE_MARGIN_MS
     }
 
     private var mLengthSeconds: String? = null
@@ -255,23 +251,17 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
 
     fun isLowLatencyStream(): Boolean = mIsLowLatencyLiveStream
 
-    override fun containsMedia(): Boolean {
-        return containsDashUrl() || containsHlsUrl() || containsAdaptiveVideoFormats() || containsUrlFormats()
-    }
+    override fun containsMedia(): Boolean = containsDashUrl() || containsHlsUrl() || containsAdaptiveVideoFormats() || containsUrlFormats()
 
-    override fun containsSabrFormats(): Boolean {
-        return mContainsAdaptiveVideoFormats &&
-                (mAdaptiveFormats!![0].formatType == MediaFormat.FORMAT_TYPE_SABR ||
-                        (mServerAbrStreamingUrl != null && mVideoPlaybackUstreamerConfig != null))
-    }
+    override fun containsSabrFormats(): Boolean = mContainsAdaptiveVideoFormats &&
+        (
+            mAdaptiveFormats!![0].formatType == MediaFormat.FORMAT_TYPE_SABR ||
+                (mServerAbrStreamingUrl != null && mVideoPlaybackUstreamerConfig != null)
+            )
 
-    override fun containsDashFormats(): Boolean {
-        return mContainsAdaptiveVideoFormats && mAdaptiveFormats!![0].formatType == MediaFormat.FORMAT_TYPE_DASH
-    }
+    override fun containsDashFormats(): Boolean = mContainsAdaptiveVideoFormats && mAdaptiveFormats!![0].formatType == MediaFormat.FORMAT_TYPE_DASH
 
-    private fun containsAdaptiveVideoFormats(): Boolean {
-        return mContainsAdaptiveVideoFormats
-    }
+    private fun containsAdaptiveVideoFormats(): Boolean = mContainsAdaptiveVideoFormats
 
     override fun containsHlsUrl(): Boolean = mHlsManifestUrl != null
 
@@ -305,17 +295,11 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
 
     override val dashManifestUrl: String? get() = mDashManifestUrl
 
-    override fun createMpdStream(): InputStream? {
-        return YouTubeMPDBuilder.from(this).build()
-    }
+    override fun createMpdStream(): InputStream? = YouTubeMPDBuilder.from(this).build()
 
-    override fun createMpdStreamObservable(): Flow<InputStream?> {
-        return Coroutines.fromCallable { createMpdStream() }
-    }
+    override fun createMpdStreamObservable(): Flow<InputStream?> = Coroutines.fromCallable { createMpdStream() }
 
-    override fun createUrlList(): List<String>? {
-        return YouTubeUrlListBuilder.from(this).buildUriList()
-    }
+    override fun createUrlList(): List<String>? = YouTubeUrlListBuilder.from(this).buildUriList()
 
     override fun createStoryboard(): MediaItemStoryboard? {
         val storyboardSpec = mStoryboardSpec ?: return null
@@ -426,12 +410,10 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
         // So, also check internal cache state.
         // Future translations (no media) should be polled constantly.
         return containsMedia() && AppService.instance().isPlayerCacheActual() && !PoTokenGate.isPotExpired(mClient!!) &&
-                !isStreamsExpiring() && !isLiveCacheStale(mIsLive, mCreatedTimeMs)
+            !isStreamsExpiring() && !isLiveCacheStale(mIsLive, mCreatedTimeMs)
     }
 
-    private fun isStreamsExpiring(): Boolean {
-        return isStreamsExpiring(streamsExpireTimeMs)
-    }
+    private fun isStreamsExpiring(): Boolean = isStreamsExpiring(streamsExpireTimeMs)
 
     /**
      * Sync history data<br/>

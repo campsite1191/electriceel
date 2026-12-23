@@ -38,7 +38,7 @@ object AuthApiHelper {
     private const val GRANT_TYPE_REFRESH = "refresh_token"
     private const val MODEL_NAME = "ytlr::"
 
-        fun getAccountsListQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) {
+    fun getAccountsListQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) {
         accountReadMask = InnertubeAccountReadMask(
             returnOwner = true,
             returnBrandAccounts = true,
@@ -46,26 +46,24 @@ object AuthApiHelper {
         )
     }
 
-        fun getUserCodeQuery(clientId: String?): OAuthUserCodeRequest = OAuthUserCodeRequest(
+    fun getUserCodeQuery(clientId: String?): OAuthUserCodeRequest = OAuthUserCodeRequest(
         clientId = clientId,
         deviceId = MediaServiceData.instance().getDeviceId(),
         modelName = MODEL_NAME,
         scope = APP_SCOPE
     )
 
-        fun getRefreshTokenQuery(deviceCode: String?, clientId: String?, clientSecret: String?): OAuthRefreshTokenRequest =
-        OAuthRefreshTokenRequest(
-            code = deviceCode,
-            clientId = clientId,
-            clientSecret = clientSecret,
-            grantType = GRANT_TYPE_DEFAULT
-        )
+    fun getRefreshTokenQuery(deviceCode: String?, clientId: String?, clientSecret: String?): OAuthRefreshTokenRequest = OAuthRefreshTokenRequest(
+        code = deviceCode,
+        clientId = clientId,
+        clientSecret = clientSecret,
+        grantType = GRANT_TYPE_DEFAULT
+    )
 
-        fun getAccessTokenQuery(refreshToken: String?, clientId: String?, clientSecret: String?): OAuthAccessTokenRequest =
-        OAuthAccessTokenRequest(
-            refreshToken = refreshToken,
-            clientId = clientId,
-            clientSecret = clientSecret,
-            grantType = GRANT_TYPE_REFRESH
-        )
+    fun getAccessTokenQuery(refreshToken: String?, clientId: String?, clientSecret: String?): OAuthAccessTokenRequest = OAuthAccessTokenRequest(
+        refreshToken = refreshToken,
+        clientId = clientId,
+        clientSecret = clientSecret,
+        grantType = GRANT_TYPE_REFRESH
+    )
 }

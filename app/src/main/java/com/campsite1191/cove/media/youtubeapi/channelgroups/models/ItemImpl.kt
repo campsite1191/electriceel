@@ -27,7 +27,7 @@ internal data class ItemImpl constructor(
     /**
      * The channel's name, for the card along with the age. Null when it isn't known: the card shows [subtitle] then.
      */
-    val author: String? = null,
+    val author: String? = null
 ) : Item {
     /**
      * A video kept without an image (e.g. added to a playlist of this device from the player, or a link of a playlists file) has the
@@ -37,9 +37,7 @@ internal data class ItemImpl constructor(
      */
     override val iconUrl: String? get() = iconUrlValue ?: videoId?.let { String.format(VIDEO_THUMBNAIL_URL, it) }
 
-    override fun toString(): String {
-        return Helpers.merge(ITEM_DELIM, title, iconUrl, channelId, videoId, subtitle, badge, likeCount, publishedMs, author)
-    }
+    override fun toString(): String = Helpers.merge(ITEM_DELIM, title, iconUrl, channelId, videoId, subtitle, badge, likeCount, publishedMs, author)
 
     override fun equals(other: Any?): Boolean {
         if (other is Item) {
@@ -49,14 +47,13 @@ internal data class ItemImpl constructor(
         return super.equals(other)
     }
 
-    override fun hashCode(): Int {
-        return super.hashCode()
-    }
+    override fun hashCode(): Int = super.hashCode()
 
     companion object {
-                fun fromString(spec: String?): Item? {
-            if (spec == null)
+        fun fromString(spec: String?): Item? {
+            if (spec == null) {
                 return null
+            }
 
             val split = Helpers.split(spec, ITEM_DELIM)
 
@@ -78,16 +75,29 @@ internal data class ItemImpl constructor(
             return ItemImpl(channelId, title, groupIconUrl, videoId, subtitle, badge, likeCount, publishedMs, author)
         }
 
-                fun fromMetadata(metadata: ItemMetadata): Item {
+        fun fromMetadata(metadata: ItemMetadata): Item {
             val secondTitle = ServiceHelper.createInfo(metadata.channelTitle, DateHelper.toShortDate(metadata.publishedAt, true, true, false))
             val badge = ServiceHelper.convertIsoDurationToHHMMSS(metadata.durationIso)
-            return ItemImpl(metadata.channelId, metadata.title, metadata.cardImageUrl, metadata.videoId, secondTitle, badge,
-                publishedMs = metadata.publishedAt?.let { VideoCategoryService.parseDateMs(it) } ?: -1, author = metadata.channelTitle)
+            return ItemImpl(
+                metadata.channelId,
+                metadata.title,
+                metadata.cardImageUrl,
+                metadata.videoId,
+                secondTitle,
+                badge,
+                publishedMs = metadata.publishedAt?.let { VideoCategoryService.parseDateMs(it) } ?: -1,
+                author = metadata.channelTitle
+            )
         }
 
-                fun fromMediaItem(mediaItem: MediaItem): Item {
-            return ItemImpl(mediaItem.channelId, mediaItem.title, mediaItem.cardImageUrl, mediaItem.videoId, mediaItem.secondTitle, mediaItem.badgeText,
-                author = mediaItem.author)
-        }
+        fun fromMediaItem(mediaItem: MediaItem): Item = ItemImpl(
+            mediaItem.channelId,
+            mediaItem.title,
+            mediaItem.cardImageUrl,
+            mediaItem.videoId,
+            mediaItem.secondTitle,
+            mediaItem.badgeText,
+            author = mediaItem.author
+        )
     }
 }

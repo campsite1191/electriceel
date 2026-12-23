@@ -11,18 +11,18 @@ open class SabrProtocolError : SabrStreamError {
     /**
      * E.g. sabr.malformed_config, null when the server sent none
      */
-        val type: String?
+    val type: String?
 
     /**
      * The action the server asks for (2 in every report so far, of sabr.malformed_config and sabr.no_available_formats). No client
      * documents its values. UNSET when the server sent none.
      */
-        val action: Int
+    val action: Int
 
     /**
      * The HTTP status the server gives the error, UNSET when it gave none
      */
-        val statusCode: Int
+    val statusCode: Int
 
     /**
      * What the refused request asked for (see SabrManifest#describeRequest), null when not known
@@ -61,17 +61,13 @@ open class SabrProtocolError : SabrStreamError {
     /**
      * E.g. "init, video 248:xtags, audio 251, selected none, session 2", null when not known
      */
-    fun getRequest(): String? {
-        return request
-    }
+    fun getRequest(): String? = request
 
     /**
      * How long before it the stream's session was refreshed (the player response fetched again, see SabrManifest#refreshSession),
      * UNSET for the session the stream started with. A refused fresh one says the client is refused, not a stale player response.
      */
-    fun getSessionAgeMs(): Long {
-        return sessionAgeMs
-    }
+    fun getSessionAgeMs(): Long = sessionAgeMs
 
     companion object {
         const val UNSET = -1

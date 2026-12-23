@@ -66,20 +66,19 @@ class LiveSegmentInitTest {
     private companion object {
         private const val LIVE_URL = "https://rr1---sn-test.googlevideo.com/videoplayback?source=yt_live_broadcast&live=1&itag="
 
-        private fun parse(vararg formats: MediaFormat): DashManifest =
-            YouTubeDashManifestFactory().create(
-                proxy(
-                    MediaItemFormatInfo::class.java,
-                    map(
-                        "getVideoId" to "1YXN4bsps9Y",
-                        "getLengthSeconds" to "0",
-                        "isLive" to true,
-                        "getAdaptiveFormats" to formats.toList(),
-                        "getSegmentDurationUs" to 5_000_000,
-                        "getStartSegmentNum" to 9092
-                    )
+        private fun parse(vararg formats: MediaFormat): DashManifest = YouTubeDashManifestFactory().create(
+            proxy(
+                MediaItemFormatInfo::class.java,
+                map(
+                    "getVideoId" to "1YXN4bsps9Y",
+                    "getLengthSeconds" to "0",
+                    "isLive" to true,
+                    "getAdaptiveFormats" to formats.toList(),
+                    "getSegmentDurationUs" to 5_000_000,
+                    "getStartSegmentNum" to 9092
                 )
             )
+        )
 
         private fun representationsOf(manifest: DashManifest): List<Representation> {
             val result = ArrayList<Representation>()
@@ -91,18 +90,17 @@ class LiveSegmentInitTest {
             return result
         }
 
-        private fun format(itag: String, mimeType: String, init: String?): MediaFormat =
-            proxy(
-                MediaFormat::class.java,
-                map(
-                    "getITag" to itag,
-                    "getMimeType" to mimeType,
-                    "getUrl" to LIVE_URL + itag,
-                    "getBitrate" to "144000",
-                    "getInit" to init,
-                    "getTargetDurationSec" to 5
-                )
+        private fun format(itag: String, mimeType: String, init: String?): MediaFormat = proxy(
+            MediaFormat::class.java,
+            map(
+                "getITag" to itag,
+                "getMimeType" to mimeType,
+                "getUrl" to LIVE_URL + itag,
+                "getBitrate" to "144000",
+                "getInit" to init,
+                "getTargetDurationSec" to 5
             )
+        )
 
         private fun map(vararg entries: Pair<String, Any?>): Map<String, Any?> = entries.toMap()
 
@@ -110,21 +108,24 @@ class LiveSegmentInitTest {
          * Answers the named getters, every other call gets the type's default
          */
         @Suppress("UNCHECKED_CAST")
-        private fun <T> proxy(type: Class<T>, values: Map<String, Any?>): T =
-            Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { self, method, args ->
-                when {
-                    values.containsKey(method.name) -> values[method.name]
-                    method.name == "hashCode" -> System.identityHashCode(self)
-                    method.name == "equals" -> self === args!![0]
-                    method.name == "toString" -> type.simpleName + values
-                    else -> when (method.returnType) {
-                        Boolean::class.javaPrimitiveType -> false
-                        Int::class.javaPrimitiveType -> 0
-                        Long::class.javaPrimitiveType -> 0L
-                        Float::class.javaPrimitiveType -> 0f
-                        else -> null
-                    }
+        private fun <T> proxy(type: Class<T>, values: Map<String, Any?>): T = Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { self, method, args ->
+            when {
+                values.containsKey(method.name) -> values[method.name]
+
+                method.name == "hashCode" -> System.identityHashCode(self)
+
+                method.name == "equals" -> self === args!![0]
+
+                method.name == "toString" -> type.simpleName + values
+
+                else -> when (method.returnType) {
+                    Boolean::class.javaPrimitiveType -> false
+                    Int::class.javaPrimitiveType -> 0
+                    Long::class.javaPrimitiveType -> 0L
+                    Float::class.javaPrimitiveType -> 0f
+                    else -> null
                 }
-            } as T
+            }
+        } as T
     }
 }

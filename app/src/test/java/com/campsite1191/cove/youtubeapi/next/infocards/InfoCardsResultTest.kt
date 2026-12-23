@@ -200,30 +200,22 @@ class InfoCardsResultTest {
         assertTrue(result.getCards().isEmpty())
     }
 
-    private fun teaser(message: String, startMs: String): String {
-        return "{\"cardRenderer\": {\"teaser\": {\"simpleCardTeaserRenderer\": {\"message\": {\"simpleText\": \"" + message + "\"}," +
-            " \"onTapCommand\": {\"showEngagementPanelEndpoint\": {\"engagementPanelExtras\": {\"sectionListEngagementPanelExtras\":" +
-            " {\"scrollToItemSectionIdentifier\": \"infocards-item-section\"}}}}}}," +
-            " \"cueRanges\": [{\"startCardActiveMs\": \"" + startMs + "\", \"endCardActiveMs\": \"0\", \"teaserDurationMs\": \"6000\"}]," +
-            " \"trackingParams\": \"T\"}}"
-    }
+    private fun teaser(message: String, startMs: String): String = "{\"cardRenderer\": {\"teaser\": {\"simpleCardTeaserRenderer\": {\"message\": {\"simpleText\": \"" + message + "\"}," +
+        " \"onTapCommand\": {\"showEngagementPanelEndpoint\": {\"engagementPanelExtras\": {\"sectionListEngagementPanelExtras\":" +
+        " {\"scrollToItemSectionIdentifier\": \"infocards-item-section\"}}}}}}," +
+        " \"cueRanges\": [{\"startCardActiveMs\": \"" + startMs + "\", \"endCardActiveMs\": \"0\", \"teaserDurationMs\": \"6000\"}]," +
+        " \"trackingParams\": \"T\"}}"
 
-    private fun correctionsTeaser(): String {
-        return "{\"cardRenderer\": {\"teaser\": {\"simpleCardTeaserRenderer\": {\"message\": {\"simpleText\": \"View corrections\"}," +
-            " \"onTapCommand\": {\"changeEngagementPanelVisibilityAction\": {\"targetId\": \"engagement-panel-error-corrections\"}}}}," +
-            " \"cueRanges\": [{\"startCardActiveMs\": \"0\", \"endCardActiveMs\": \"5000\", \"teaserDurationMs\": \"6000\"}]," +
-            " \"trackingParams\": \"T\"}}"
-    }
+    private fun correctionsTeaser(): String = "{\"cardRenderer\": {\"teaser\": {\"simpleCardTeaserRenderer\": {\"message\": {\"simpleText\": \"View corrections\"}," +
+        " \"onTapCommand\": {\"changeEngagementPanelVisibilityAction\": {\"targetId\": \"engagement-panel-error-corrections\"}}}}," +
+        " \"cueRanges\": [{\"startCardActiveMs\": \"0\", \"endCardActiveMs\": \"5000\", \"teaserDurationMs\": \"6000\"}]," +
+        " \"trackingParams\": \"T\"}}"
 
-    private fun videoCard(videoId: String): String {
-        return "{\"compactInfocardRenderer\": {\"content\": {\"structuredDescriptionVideoLockupRenderer\": {\"title\": {\"simpleText\": \"Title\"}," +
-            " \"navigationEndpoint\": {\"watchEndpoint\": {\"videoId\": \"" + videoId + "\"}}}}, \"trackingParams\": \"T\"}}"
-    }
+    private fun videoCard(videoId: String): String = "{\"compactInfocardRenderer\": {\"content\": {\"structuredDescriptionVideoLockupRenderer\": {\"title\": {\"simpleText\": \"Title\"}," +
+        " \"navigationEndpoint\": {\"watchEndpoint\": {\"videoId\": \"" + videoId + "\"}}}}, \"trackingParams\": \"T\"}}"
 
-    private fun panel(infocards: String): String {
-        return "\"engagementPanels\": [{\"engagementPanelSectionListRenderer\": {\"content\": {\"structuredDescriptionContentRenderer\":" +
-            " {\"items\": [{\"videoDescriptionInfocardsSectionRenderer\": {\"infocards\": [" + infocards + "]}}]}}}}]"
-    }
+    private fun panel(infocards: String): String = "\"engagementPanels\": [{\"engagementPanelSectionListRenderer\": {\"content\": {\"structuredDescriptionContentRenderer\":" +
+        " {\"items\": [{\"videoDescriptionInfocardsSectionRenderer\": {\"infocards\": [" + infocards + "]}}]}}}}]"
 
     private fun readFixture(fixture: String): InfoCardsResult {
         val stream = javaClass.classLoader.getResourceAsStream(fixture)
@@ -234,7 +226,5 @@ class InfoCardsResultTest {
         return result
     }
 
-    private fun read(json: String): InfoCardsResult {
-        return TestJson.readJson(InfoCardsResult::class.java, json)
-    }
+    private fun read(json: String): InfoCardsResult = TestJson.readJson(InfoCardsResult::class.java, json)
 }

@@ -39,6 +39,7 @@ class SeekPreviewState(context: Context) {
      * arrives: [updateDuration] inits again once it is known.
      */
     fun init(video: Video?, durationMs: Long) {
+        android.util.Log.d("EE_DBG", "SP init video=${video?.videoId} dur=$durationMs same=${video === this.video && durationMs == this.durationMs}")
         if (video === this.video && durationMs == this.durationMs) {
             return
         }
@@ -59,6 +60,7 @@ class SeekPreviewState(context: Context) {
 
     /** The duration arrived (or changed) after [init]: the storyboard is made for it. */
     fun updateDuration(durationMs: Long) {
+        android.util.Log.d("EE_DBG", "SP updateDuration $durationMs (have ${this.durationMs})")
         if (durationMs > 0 && durationMs != this.durationMs) {
             init(video, durationMs)
         }
@@ -66,7 +68,9 @@ class SeekPreviewState(context: Context) {
 
     /** The position scrubbed to: the frame there, requested when its index changed. */
     fun preview(positionMs: Long) {
-        val positions = seekPositions() ?: return
+        val positions = seekPositions()
+        android.util.Log.d("EE_DBG", "SP preview pos=$positionMs positions=${positions?.size}")
+        if (positions == null) return
         if (positions.isEmpty()) {
             return
         }
@@ -85,7 +89,9 @@ class SeekPreviewState(context: Context) {
         }
         requestedIndex = index
 
+        android.util.Log.d("EE_DBG", "SP request index=$index")
         storyboardManager.getBitmap(index) { frame ->
+            android.util.Log.d("EE_DBG", "SP frame loaded index=$index")
             cache.put(index, frame)
             // The user may have scrubbed on while it loaded
             if (index == requestedIndex) {

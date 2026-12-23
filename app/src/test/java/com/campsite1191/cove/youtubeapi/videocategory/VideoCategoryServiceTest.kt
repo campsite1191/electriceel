@@ -32,8 +32,10 @@ class VideoCategoryServiceTest {
         val channelUrls = mapOf("UCone" to "@one", "UCtwo" to "@Two", "UCold" to "oldcustomname")
         val channelTitles = mapOf("UCone" to "One", "UCold" to "Old")
 
-        assertEquals(mapOf("v1" to VideoChannelItem("UCone", "@one", "One"), "v2" to VideoChannelItem("UCtwo", "@Two", null)),
-            VideoCategoryService.combineChannels(channelIds, channelUrls, channelTitles))
+        assertEquals(
+            mapOf("v1" to VideoChannelItem("UCone", "@one", "One"), "v2" to VideoChannelItem("UCtwo", "@Two", null)),
+            VideoCategoryService.combineChannels(channelIds, channelUrls, channelTitles)
+        )
     }
 
     @Test
@@ -54,11 +56,19 @@ class VideoCategoryServiceTest {
      */
     @Test
     fun streamIsFoundByItsLiveContent() {
-        assertTrue(isStreamed("""{"videoDetails": {"videoId": "E7LO-FbOOFE", "isLiveContent": true},
+        assertTrue(
+            isStreamed(
+                """{"videoDetails": {"videoId": "E7LO-FbOOFE", "isLiveContent": true},
             "microformat": {"playerMicroformatRenderer": {"liveBroadcastDetails": {"isLiveNow": false,
-            "startTimestamp": "2026-10-19T00:59:42+00:00", "endTimestamp": "2026-10-19T03:19:32+00:00"}}}}""")!!)
-        assertFalse(isStreamed("""{"videoDetails": {"videoId": "jNQXAC9IVRw", "isLiveContent": false},
-            "microformat": {"playerMicroformatRenderer": {"category": "Film & Animation"}}}""")!!)
+            "startTimestamp": "2026-10-19T00:59:42+00:00", "endTimestamp": "2026-10-19T03:19:32+00:00"}}}}"""
+            )!!
+        )
+        assertFalse(
+            isStreamed(
+                """{"videoDetails": {"videoId": "jNQXAC9IVRw", "isLiveContent": false},
+            "microformat": {"playerMicroformatRenderer": {"category": "Film & Animation"}}}"""
+            )!!
+        )
     }
 
     /**
@@ -66,9 +76,13 @@ class VideoCategoryServiceTest {
      */
     @Test
     fun premiereIsNoStream() {
-        assertFalse(isStreamed("""{"videoDetails": {"videoId": "DPEodkHzH-s", "isLiveContent": false},
+        assertFalse(
+            isStreamed(
+                """{"videoDetails": {"videoId": "DPEodkHzH-s", "isLiveContent": false},
             "microformat": {"playerMicroformatRenderer": {"liveBroadcastDetails": {"isLiveNow": false,
-            "startTimestamp": "2026-10-16T00:00:06+00:00", "endTimestamp": "2026-10-16T00:05:35+00:00"}}}}""")!!)
+            "startTimestamp": "2026-10-16T00:00:06+00:00", "endTimestamp": "2026-10-16T00:05:35+00:00"}}}}"""
+            )!!
+        )
     }
 
     /**
@@ -76,10 +90,18 @@ class VideoCategoryServiceTest {
      */
     @Test
     fun liveAndUpcomingAreUnknown() {
-        assertNull(isStreamed("""{"videoDetails": {"isLiveContent": true, "isLive": true},
-            "microformat": {"playerMicroformatRenderer": {"liveBroadcastDetails": {"isLiveNow": true}}}}"""))
-        assertNull(isStreamed("""{"videoDetails": {"isLiveContent": true, "isUpcoming": true},
-            "microformat": {"playerMicroformatRenderer": {"liveBroadcastDetails": {"isLiveNow": false}}}}"""))
+        assertNull(
+            isStreamed(
+                """{"videoDetails": {"isLiveContent": true, "isLive": true},
+            "microformat": {"playerMicroformatRenderer": {"liveBroadcastDetails": {"isLiveNow": true}}}}"""
+            )
+        )
+        assertNull(
+            isStreamed(
+                """{"videoDetails": {"isLiveContent": true, "isUpcoming": true},
+            "microformat": {"playerMicroformatRenderer": {"liveBroadcastDetails": {"isLiveNow": false}}}}"""
+            )
+        )
     }
 
     /**
@@ -90,9 +112,7 @@ class VideoCategoryServiceTest {
         assertNull(isStreamed("""{"playabilityStatus": {"status": "ERROR"}}"""))
     }
 
-    private fun isStreamed(json: String): Boolean? {
-        return VideoCategoryService.isStreamed(APP_JSON.decodeFromString<VideoCategoryResult>(json))
-    }
+    private fun isStreamed(json: String): Boolean? = VideoCategoryService.isStreamed(APP_JSON.decodeFromString<VideoCategoryResult>(json))
 
     private companion object {
         const val SEP_27_16_00_14_UTC = 1790524814000L

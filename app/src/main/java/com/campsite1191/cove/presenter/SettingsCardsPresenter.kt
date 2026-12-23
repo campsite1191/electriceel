@@ -18,7 +18,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class SettingsCardsPresenter @Inject constructor(
-    @ApplicationContext context: Context,
+    @ApplicationContext context: Context
 ) : BasePresenter<SettingsCardsView>(context) {
     // The sections open on the screen, the last one is shown. Back goes to the one before.
     private val mStack: MutableList<Cards> = ArrayList()
@@ -143,8 +143,7 @@ class SettingsCardsPresenter @Inject constructor(
     /**
      * @return the index of the card in the cards of its section, -1 when there's none at the position
      */
-    private fun getShownCard(position: Int): Int =
-        if (position >= 0 && position < mShownCards.size) mShownCards[position] else -1
+    private fun getShownCard(position: Int): Int = if (position >= 0 && position < mShownCards.size) mShownCards[position] else -1
 
     /**
      * @param selectedCard the index of the card to focus in the cards of the section, -1 for the first one shown
@@ -200,20 +199,18 @@ class SettingsCardsPresenter @Inject constructor(
      * The sections shown and a card of the last one, e.g. "Settings - Player - General - Misc options": where the card's panel
      * is (see AppDialogPresenter.setTitlePath)
      */
-    fun getPath(card: CharSequence?): String =
-        getPath(checkNotNull(context) { "No context" }, mStack, card)
+    fun getPath(card: CharSequence?): String = getPath(checkNotNull(context) { "No context" }, mStack, card)
 
     companion object {
         /**
          * @param card a card of the last section, e.g. About on the Settings screen: "Settings - About"
          */
-                fun getPath(context: Context, sections: List<Cards>, card: CharSequence?): String =
-            if (card != null) getPath(context, sections) + " - " + card else getPath(context, sections)
+        fun getPath(context: Context, sections: List<Cards>, card: CharSequence?): String = if (card != null) getPath(context, sections) + " - " + card else getPath(context, sections)
 
         /**
          * @param sections from the top one, e.g. Player then General: "Settings - Player - General". None: "Settings".
          */
-                fun getPath(context: Context, sections: List<Cards>): String {
+        fun getPath(context: Context, sections: List<Cards>): String {
             val titles: MutableList<String> = ArrayList()
             titles.add(context.getString(R.string.header_settings))
 

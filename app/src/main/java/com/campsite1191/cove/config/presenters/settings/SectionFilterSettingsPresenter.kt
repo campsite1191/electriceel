@@ -42,70 +42,62 @@ class SectionFilterSettingsPresenter @Inject constructor(
     private val mMembersData: MembersData,
     private val mStreamedData: StreamedData,
     private val mTopChannelsData: TopChannelsData,
-    private val mExploreTopicsData: ExploreTopicsData,
+    private val mExploreTopicsData: ExploreTopicsData
 ) : BasePresenter<Void>(context) {
 
-    fun collaborations(context: Context): Panel =
-        Panel(
-            context, mCollaborationsData, R.string.collaborations,
-            R.string.collaborations_show, R.string.collaborations_mark, R.string.collaborations_mark_desc, R.string.collaborations_hide,
-            true, true, FilterExclusionData.FILTER_COLLABORATIONS, true
-        )
+    fun collaborations(context: Context): Panel = Panel(
+        context, mCollaborationsData, R.string.collaborations,
+        R.string.collaborations_show, R.string.collaborations_mark, R.string.collaborations_mark_desc, R.string.collaborations_hide,
+        true, true, FilterExclusionData.FILTER_COLLABORATIONS, true
+    )
 
-    fun watchLater(context: Context): Panel =
-        Panel(
-            context, mWatchLaterData, R.string.watch_later,
-            R.string.watch_later_show, R.string.watch_later_mark, R.string.watch_later_mark_desc, R.string.watch_later_hide,
-            true, true, FilterExclusionData.FILTER_WATCH_LATER, true
-        )
+    fun watchLater(context: Context): Panel = Panel(
+        context, mWatchLaterData, R.string.watch_later,
+        R.string.watch_later_show, R.string.watch_later_mark, R.string.watch_later_mark_desc, R.string.watch_later_hide,
+        true, true, FilterExclusionData.FILTER_WATCH_LATER, true
+    )
 
-    fun shows(context: Context): Panel =
-        Panel(
-            context, mShowsData, R.string.shows,
-            R.string.shows_show, R.string.shows_mark, R.string.shows_mark_desc, R.string.shows_hide,
-            true, true, 0, false
-        )
+    fun shows(context: Context): Panel = Panel(
+        context, mShowsData, R.string.shows,
+        R.string.shows_show, R.string.shows_mark, R.string.shows_mark_desc, R.string.shows_hide,
+        true, true, 0, false
+    )
 
     /**
      * Hidden by default (see MembersData)
      */
-    fun members(context: Context): Panel =
-        Panel(
-            context, mMembersData, R.string.members,
-            R.string.members_show, R.string.members_mark, R.string.members_mark_desc, R.string.members_hide,
-            true, true, 0, false
-        )
+    fun members(context: Context): Panel = Panel(
+        context, mMembersData, R.string.members,
+        R.string.members_show, R.string.members_mark, R.string.members_mark_desc, R.string.members_hide,
+        true, true, 0, false
+    )
 
-    fun streamed(context: Context): Panel =
-        Panel(
-            context, mStreamedData, R.string.streamed,
-            R.string.streamed_show, R.string.streamed_mark, R.string.streamed_mark_desc, R.string.streamed_hide,
-            true, true, FilterExclusionData.FILTER_STREAMED, true
-        )
+    fun streamed(context: Context): Panel = Panel(
+        context, mStreamedData, R.string.streamed,
+        R.string.streamed_show, R.string.streamed_mark, R.string.streamed_mark_desc, R.string.streamed_hide,
+        true, true, FilterExclusionData.FILTER_STREAMED, true
+    )
 
-    fun topChannels(context: Context): Panel =
-        Panel(
-            context, mTopChannelsData, R.string.top_channels,
-            R.string.top_channels_show, R.string.top_channels_mark, R.string.top_channels_mark_desc, R.string.top_channels_hide,
-            true, false, 0, false
-        )
+    fun topChannels(context: Context): Panel = Panel(
+        context, mTopChannelsData, R.string.top_channels,
+        R.string.top_channels_show, R.string.top_channels_mark, R.string.top_channels_mark_desc, R.string.top_channels_hide,
+        true, false, 0, false
+    )
 
     /**
      * Home only (see CategoryFilterData)
      */
-    fun category(context: Context, data: CategoryFilterData): Panel =
-        Panel(
-            context, data, data.getTitleResId(),
-            R.string.categories_show, R.string.categories_mark, data.getMarkDescResId(), R.string.categories_hide,
-            false, false, 0, false
-        )
+    fun category(context: Context, data: CategoryFilterData): Panel = Panel(
+        context, data, data.getTitleResId(),
+        R.string.categories_show, R.string.categories_mark, data.getMarkDescResId(), R.string.categories_hide,
+        false, false, 0, false
+    )
 
-    fun exploreTopics(context: Context): Panel =
-        Panel(
-            context, mExploreTopicsData, R.string.explore_topics,
-            R.string.explore_topics_show, R.string.explore_topics_mark, R.string.explore_topics_mark_desc, R.string.explore_topics_hide,
-            true, false, 0, false
-        )
+    fun exploreTopics(context: Context): Panel = Panel(
+        context, mExploreTopicsData, R.string.explore_topics,
+        R.string.explore_topics_show, R.string.explore_topics_mark, R.string.explore_topics_mark_desc, R.string.explore_topics_hide,
+        true, false, 0, false
+    )
 
     /**
      * A card of one filter, its sections as picked for it, the color of the label, the channels excluded from the hiding and the
@@ -156,8 +148,11 @@ class SectionFilterSettingsPresenter @Inject constructor(
         fun appendRows(presenter: SettingsRows) {
             val hideModes = mutableListOf<OptionItem>()
             val markModes = mutableListOf<OptionItem>()
-            val modeCategories: List<OptionCategory> = if (mHasSections) createSectionCategories(hideModes, markModes)
-                else listOf(createModeCategory(hideModes, markModes))
+            val modeCategories: List<OptionCategory> = if (mHasSections) {
+                createSectionCategories(hideModes, markModes)
+            } else {
+                listOf(createModeCategory(hideModes, markModes))
+            }
 
             appendQuickToggleSwitch(presenter, hideModes)
 
@@ -254,8 +249,7 @@ class SectionFilterSettingsPresenter @Inject constructor(
             return categories
         }
 
-        private fun getModeDescription(mode: Int): String? =
-            if (mode == SectionFilterData.MODE_MARK) context!!.getString(mMarkDescResId) else null
+        private fun getModeDescription(mode: Int): String? = if (mode == SectionFilterData.MODE_MARK) context!!.getString(mMarkDescResId) else null
 
         /**
          * The button on the main screen that turns the hiding off and on, only for a filter that has one.

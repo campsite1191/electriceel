@@ -2,6 +2,7 @@ package com.campsite1191.cove.util
 
 import android.net.Uri
 import androidx.annotation.Nullable
+import androidx.core.view.isNotEmpty
 import androidx.media3.datasource.HttpDataSource
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.NoAnswerException
@@ -26,7 +27,7 @@ class ErrorMessages private constructor() {
          * Null for none. An error of the app's own (not a request's) is its message, as before.
          */
         @Nullable
-                fun describe(@Nullable error: Throwable?): String? {
+        fun describe(@Nullable error: Throwable?): String? {
             if (error == null) {
                 return null
             }
@@ -79,7 +80,7 @@ class ErrorMessages private constructor() {
          * A source gave nothing (see Coroutines#NULL_RESULT), and no request of it failed: e.g. a section with nothing in it. One whose
          * request failed (an HTTP error, a refused connection) says why, and isn't empty.
          */
-                fun isEmptyResult(@Nullable error: Throwable?): Boolean {
+        fun isEmptyResult(@Nullable error: Throwable?): Boolean {
             val message = error?.message
 
             return Coroutines.NULL_RESULT == message || MULTI_NULL_RESULT == message
@@ -88,7 +89,7 @@ class ErrorMessages private constructor() {
         /**
          * A source gave nothing (see Coroutines#NULL_RESULT), with or without why
          */
-                fun isNullResult(@Nullable error: Throwable?): Boolean {
+        fun isNullResult(@Nullable error: Throwable?): Boolean {
             val message = error?.message
 
             return message != null && (message.startsWith(Coroutines.NULL_RESULT) || message.startsWith(MULTI_NULL_RESULT))
@@ -100,7 +101,7 @@ class ErrorMessages private constructor() {
          *
          * @param httpCode the server's answer, -1 or 0 when none came
          */
-                fun describe(@Nullable error: Throwable?, @Nullable url: String?, httpCode: Int): String {
+        fun describe(@Nullable error: Throwable?, @Nullable url: String?, httpCode: Int): String {
             val host = hostOf(url)
             val connection = ConnectionErrors.describe(error)
 
@@ -112,7 +113,13 @@ class ErrorMessages private constructor() {
                 return RetrofitHelper.withHost("HTTP $httpCode", host)
             }
 
-            val described = if (error != null) textOf(error) else if (httpCode > 0) "HTTP $httpCode" else "no answer"
+            val described = if (error != null) {
+                textOf(error)
+            } else if (httpCode > 0) {
+                "HTTP $httpCode"
+            } else {
+                "no answer"
+            }
 
             return RetrofitHelper.withHost(described, host)
         }
@@ -121,15 +128,13 @@ class ErrorMessages private constructor() {
          * A request's network failure with its URL, as OkHttpManager's (see ConnectionErrors#hostOf): what the user is told names the host,
          * e.g. "timed out (electriceel-data.cygnusx-1.org)". Not its query (keys, ids).
          */
-                fun withRequest(error: IOException, url: HttpUrl): IOException {
-            return IOException("$error, request to " + url.newBuilder().query(null).fragment(null).build(), error)
-        }
+        fun withRequest(error: IOException, url: HttpUrl): IOException = IOException("$error, request to " + url.newBuilder().query(null).fragment(null).build(), error)
 
         /**
          * E.g. "www.youtube.com", null for none
          */
         @Nullable
-                fun hostOf(@Nullable url: String?): String? {
+        fun hostOf(@Nullable url: String?): String? {
             if (url == null) {
                 return null
             }

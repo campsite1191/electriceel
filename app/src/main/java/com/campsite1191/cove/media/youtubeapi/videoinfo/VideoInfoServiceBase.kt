@@ -31,7 +31,7 @@ abstract class VideoInfoServiceBase protected constructor() {
     private val mDashInfoApi: DashInfoApi
     private val mFileApi: FileApi
 
-        protected val mAppService: AppService
+    protected val mAppService: AppService
 
     init {
         mAppService = AppService.instance()
@@ -63,14 +63,16 @@ abstract class VideoInfoServiceBase protected constructor() {
         val regularFormats: List<VideoFormat>? = videoInfo.getRegularFormats()
 
         val urlHolders = ArrayList<VideoUrlHolder>()
-        if (adaptiveFormats != null)
+        if (adaptiveFormats != null) {
             for (videoFormat in adaptiveFormats) {
                 urlHolders.add(videoFormat.getUrlHolder())
             }
-        if (regularFormats != null)
+        }
+        if (regularFormats != null) {
             for (videoFormat in regularFormats) {
                 urlHolders.add(videoFormat.getUrlHolder())
             }
+        }
         urlHolders.add(videoInfo.getUrlHolder())
 
         val result = mAppService.bulkSigExtract(videoInfo.getClient(), extractNParams(urlHolders), extractSParams(urlHolders))
@@ -225,9 +227,7 @@ abstract class VideoInfoServiceBase protected constructor() {
             }
         }
 
-        internal fun getData(): MediaServiceData {
-            return MediaServiceData.instance()
-        }
+        internal fun getData(): MediaServiceData = MediaServiceData.instance()
     }
 
     private fun getDashInfoUrl(url: String?): DashInfoUrl? {
@@ -273,8 +273,9 @@ abstract class VideoInfoServiceBase protected constructor() {
         // Do retry. Sometimes the previous try failed? Not after a SABR head that timed out: it made its own second try already (see
         // getDashInfoSabr), and a third doesn't answer either (4ZGGSAYY wzyn3HDnymg: two probes of 5 s each before the start went on
         // without it, left at 22.8 s).
-        if (!probe.isTimedOut
-            && (info == null || info.getSegmentDurationUs() <= 0 || info.getStartTimeMs() <= 0 || info.getStartSegmentNum() < 0)) {
+        if (!probe.isTimedOut &&
+            (info == null || info.getSegmentDurationUs() <= 0 || info.getStartTimeMs() <= 0 || info.getStartSegmentNum() < 0)
+        ) {
             info = getCumulativeDashInfo(videoInfo, DASH_INFO_RETRY, probe)
         }
 
@@ -377,8 +378,15 @@ abstract class VideoInfoServiceBase protected constructor() {
             var ending: String? = null
 
             try {
-                val head = source.fetch(sabrUrl, ustreamerConfig, videoInfo.getPoToken(), client,
-                    toSabrFormat(audio), if (video != null) toSabrFormat(video) else null, timeoutMs)
+                val head = source.fetch(
+                    sabrUrl,
+                    ustreamerConfig,
+                    videoInfo.getPoToken(),
+                    client,
+                    toSabrFormat(audio),
+                    if (video != null) toSabrFormat(video) else null,
+                    timeoutMs
+                )
                 Log.d(TAG, String.format("SABR live %s", head))
                 ending = if (head != null) null else "no head"
 
@@ -399,7 +407,15 @@ abstract class VideoInfoServiceBase protected constructor() {
 
                 return null
             } finally {
-                span.end(if (detail == null) ending else if (ending == null) detail else "$detail, $ending")
+                span.end(
+                    if (detail == null) {
+                        ending
+                    } else if (ending == null) {
+                        detail
+                    } else {
+                        "$detail, $ending"
+                    }
+                )
             }
 
             i++
@@ -408,9 +424,7 @@ abstract class VideoInfoServiceBase protected constructor() {
         return null
     }
 
-    private fun toSabrFormat(format: AdaptiveVideoFormat): SabrLiveHead.Format {
-        return SabrLiveHead.Format(format.getITag(), Helpers.parseLong(format.getLastModified()), format.getXtags(), format.getBitrate())
-    }
+    private fun toSabrFormat(format: AdaptiveVideoFormat): SabrLiveHead.Format = SabrLiveHead.Format(format.getITag(), Helpers.parseLong(format.getLastModified()), format.getXtags(), format.getBitrate())
 
     private fun getSmallestAudio(videoInfo: VideoInfo): AdaptiveVideoFormat? {
         return videoInfo.getAdaptiveFormats()?.firstOrNull { item -> MediaFormatUtils.isAudio(item.getMimeType()) } // smallest format

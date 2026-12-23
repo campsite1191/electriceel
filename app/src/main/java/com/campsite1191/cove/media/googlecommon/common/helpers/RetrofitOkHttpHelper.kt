@@ -27,7 +27,7 @@ internal object RetrofitOkHttpHelper {
     // and every request after that failed in the interceptor (ArrayIndexOutOfBoundsException in ArrayList.remove).
     private val authSkipList: MutableSet<Request> = Collections.newSetFromMap(ConcurrentHashMap<Request, Boolean>())
 
-        val authHeaders = mutableMapOf<String, String>()
+    val authHeaders = mutableMapOf<String, String>()
 
     /**
      * The auth headers of the requests made on this thread, when it has its own: another account's than the selected one
@@ -35,7 +35,7 @@ internal object RetrofitOkHttpHelper {
      */
     private val threadAuthHeaders = ThreadLocal<Map<String, String>>()
 
-        val client: OkHttpClient by lazy { createClient() }
+    val client: OkHttpClient by lazy { createClient() }
 
     @Volatile
     private var cronet: Interceptor? = null
@@ -56,15 +56,15 @@ internal object RetrofitOkHttpHelper {
 
     private val unauthorizedHandlers = CopyOnWriteArrayList<UnauthorizedHandler>()
 
-        fun addUnauthorizedHandler(handler: UnauthorizedHandler) {
+    fun addUnauthorizedHandler(handler: UnauthorizedHandler) {
         unauthorizedHandlers.addIfAbsent(handler)
     }
 
-        fun removeUnauthorizedHandler(handler: UnauthorizedHandler) {
+    fun removeUnauthorizedHandler(handler: UnauthorizedHandler) {
         unauthorizedHandlers.remove(handler)
     }
 
-        fun addAuthSkip(request: Request) {
+    fun addAuthSkip(request: Request) {
         authSkipList.add(request)
     }
 
@@ -72,7 +72,7 @@ internal object RetrofitOkHttpHelper {
      * The requests the callable makes on this thread have these auth headers, whatever the selected account's are.
      * Empty: none, signed out.
      */
-        @Throws(Exception::class)
+    @Throws(Exception::class)
     fun <T> callWithAuthHeaders(headers: Map<String, String>, callable: Callable<T>): T {
         val previous = threadAuthHeaders.get()
         threadAuthHeaders.set(headers)
@@ -87,7 +87,7 @@ internal object RetrofitOkHttpHelper {
     /**
      * The ones of the requests made on this thread: its own (see callWithAuthHeaders), else the selected account's
      */
-        fun getRequestAuthHeaders(): Map<String, String> = threadAuthHeaders.get() ?: authHeaders
+    fun getRequestAuthHeaders(): Map<String, String> = threadAuthHeaders.get() ?: authHeaders
 
     private val apiHeaders = mapOf(
         "User-Agent" to DefaultHeaders.APP_USER_AGENT,
@@ -113,7 +113,7 @@ internal object RetrofitOkHttpHelper {
         "/youtubei/v1/player",
         "/youtubei/v1/reel/",
         "/youtubei/v1/next",
-        "/api/stats/",
+        "/api/stats/"
     )
 
     private val tParamSuffixes = listOf("/browse", "/next", "/reel", "/playlist")
@@ -144,8 +144,9 @@ internal object RetrofitOkHttpHelper {
                 val doSkipAuth = authSkipList.remove(request)
 
                 // Empty Home fix (anonymous user) and improve Recommendations for everyone
-                if (visitorApiSuffixes.any { url.contains(it) })
+                if (visitorApiSuffixes.any { url.contains(it) }) {
                     headers["X-Goog-Visitor-Id"] ?: AppService.instance().getVisitorData()?.let { requestBuilder.header("X-Goog-Visitor-Id", it) }
+                }
 
                 applyHeaders(this.apiHeaders, headers, requestBuilder)
 
@@ -153,8 +154,11 @@ internal object RetrofitOkHttpHelper {
                 val requestAuthHeaders = getRequestAuthHeaders()
 
                 if (requestAuthHeaders.isEmpty() || doSkipAuth) {
-                    applyQueryKeys(mapOf("key" to AppConstants.API_KEY, "prettyPrint" to "false", "t" to tParam),
-                        request, requestBuilder)
+                    applyQueryKeys(
+                        mapOf("key" to AppConstants.API_KEY, "prettyPrint" to "false", "t" to tParam),
+                        request,
+                        requestBuilder
+                    )
                 } else {
                     applyQueryKeys(mapOf("prettyPrint" to "false", "t" to tParam), request, requestBuilder)
                     applyHeaders(requestAuthHeaders, headers, requestBuilder)
@@ -211,8 +215,9 @@ internal object RetrofitOkHttpHelper {
         for (entry in keys) {
             // Don't override existing keys
             originUrl.queryParameter(entry.key) ?: run {
-                if (entry.value == null)
+                if (entry.value == null) {
                     return@run
+                }
 
                 if (newUrlBuilder == null) {
                     newUrlBuilder = originUrl.newBuilder()

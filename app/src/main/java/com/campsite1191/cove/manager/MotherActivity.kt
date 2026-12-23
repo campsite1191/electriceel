@@ -14,6 +14,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import androidx.core.content.res.getDrawableOrThrow
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import com.campsite1191.cove.R
@@ -322,16 +323,12 @@ open class MotherActivity : FragmentActivity() {
      * takes this one's place after the theme changed under the settings panel, rather than a recreation (see
      * restartInPlace). Others are recreated, keeping their saved state.
      */
-    protected open fun isRestartedInPlace(): Boolean {
-        return false
-    }
+    protected open fun isRestartedInPlace(): Boolean = false
 
     /**
      * Override to keep this activity as it is while it's visible behind the settings panel (e.g. the player and its video)
      */
-    protected open fun isThemedBehindPanel(): Boolean {
-        return true
-    }
+    protected open fun isThemedBehindPanel(): Boolean = true
 
     /**
      * The color scheme is no longer the one this activity was created with
@@ -347,9 +344,7 @@ open class MotherActivity : FragmentActivity() {
      * Override to keep the activity in its old colors until it's closed, e.g. when recreating would lose what
      * it shows.
      */
-    protected open fun isRecreatedOnThemeOrLocaleChange(): Boolean {
-        return true
-    }
+    protected open fun isRecreatedOnThemeOrLocaleChange(): Boolean = true
 
     override fun onStop() {
         super.onStop()
@@ -512,29 +507,17 @@ open class MotherActivity : FragmentActivity() {
     //    }
     // }
 
-    protected open fun getViewManager(): ViewManager {
-        return ViewManagerEntryPoint.from(this)
-    }
+    protected open fun getViewManager(): ViewManager = ViewManagerEntryPoint.from(this)
 
-    protected open fun getGeneralData(): GeneralData {
-        return GeneralDataEntryPoint.from(this)
-    }
+    protected open fun getGeneralData(): GeneralData = GeneralDataEntryPoint.from(this)
 
-    protected open fun getPlayerTweaksData(): PlayerTweaksData {
-        return PlayerTweaksDataEntryPoint.from(this)
-    }
+    protected open fun getPlayerTweaksData(): PlayerTweaksData = PlayerTweaksDataEntryPoint.from(this)
 
-    protected open fun getPlayerData(): PlayerData {
-        return PlayerDataEntryPoint.from(this)
-    }
+    protected open fun getPlayerData(): PlayerData = PlayerDataEntryPoint.from(this)
 
-    protected open fun getMainUIData(): MainUIData {
-        return MainUIDataEntryPoint.from(this)
-    }
+    protected open fun getMainUIData(): MainUIData = MainUIDataEntryPoint.from(this)
 
-    protected open fun getMediaServiceData(): MediaServiceData {
-        return MediaServiceData.instance()
-    }
+    protected open fun getMediaServiceData(): MediaServiceData = MediaServiceData.instance()
 
     protected val isBackPressed: Boolean
         get() = mIsBackPressed
@@ -565,17 +548,17 @@ open class MotherActivity : FragmentActivity() {
          * as it comes back (onResume). Not recreated now: a relaunch under the panel shows a blank frame, and Android 11 shows
          * the panel again for a moment when going back from that screen.
          */
-                fun onThemePicked(context: Context) {
+        fun onThemePicked(context: Context) {
             for (activity in ArrayList(sInstances)) {
                 // Started, not resumed: visible behind the panel
-                if (activity.lifecycle.currentState == Lifecycle.State.STARTED && !activity.isFinishing
-                    && activity.isRecreatedOnThemeOrLocaleChange() && activity.isThemedBehindPanel()
-                    && activity.isThemeOrLocaleStale()
+                if (activity.lifecycle.currentState == Lifecycle.State.STARTED && !activity.isFinishing &&
+                    activity.isRecreatedOnThemeOrLocaleChange() && activity.isThemedBehindPanel() &&
+                    activity.isThemeOrLocaleStale()
                 ) {
                     Log.d(TAG, String.format("Theme picked. The new background behind the panel for %s", activity.javaClass.simpleName))
                     activity.showNewThemeBackground()
-                } else if (activity.lifecycle.currentState == Lifecycle.State.RESUMED && !activity.isFinishing
-                    && activity.isThemeOrLocaleStale()
+                } else if (activity.lifecycle.currentState == Lifecycle.State.RESUMED && !activity.isFinishing &&
+                    activity.isThemeOrLocaleStale()
                 ) {
                     // The one it was picked on (e.g. a settings page)
                     activity.onThemePickedHere()
@@ -586,10 +569,10 @@ open class MotherActivity : FragmentActivity() {
         /**
          * An activity of this class is alive in an old skin or color scheme: it's recreated as it comes back
          */
-                fun hasStaleInstance(activityClass: Class<*>): Boolean {
+        fun hasStaleInstance(activityClass: Class<*>): Boolean {
             for (activity in ArrayList(sInstances)) {
-                if (activity.javaClass == activityClass && !activity.isFinishing && activity.isRecreatedOnThemeOrLocaleChange()
-                    && activity.isThemeOrLocaleStale()
+                if (activity.javaClass == activityClass && !activity.isFinishing && activity.isRecreatedOnThemeOrLocaleChange() &&
+                    activity.isThemeOrLocaleStale()
                 ) {
                     return true
                 }
@@ -602,12 +585,10 @@ open class MotherActivity : FragmentActivity() {
          * Use this method only upon exiting from the app.<br/>
          * Big troubles with AFR resolution switch!
          */
-                fun invalidate() {
+        fun invalidate() {
             sCachedDisplayMetrics = null
         }
 
-                fun getCachedDisplayMetrics(): DisplayMetrics? {
-            return sCachedDisplayMetrics
-        }
+        fun getCachedDisplayMetrics(): DisplayMetrics? = sCachedDisplayMetrics
     }
 }

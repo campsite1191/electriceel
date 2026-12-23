@@ -16,7 +16,7 @@ import javax.inject.Singleton
 @Singleton
 class FilterExclusionData @Inject constructor(
     @ApplicationContext context: Context,
-    private val appPrefs: AppPrefs,
+    private val appPrefs: AppPrefs
 ) : ProfileChangeListener {
 
     // Read while the videos are added, maybe off the main thread. Replaced on each change.
@@ -89,9 +89,11 @@ class FilterExclusionData @Inject constructor(
             }
         }
 
-        channels.sortWith(Comparator { channel1, channel2 ->
-            Helpers.compareToIgnoreCase(getTitle(channel1), getTitle(channel2))
-        })
+        channels.sortWith(
+            Comparator { channel1, channel2 ->
+                Helpers.compareToIgnoreCase(getTitle(channel1), getTitle(channel2))
+            }
+        )
 
         val result = ArrayList<Pair<String?, String?>>()
 

@@ -34,7 +34,7 @@ object CensoredWords {
     /**
      * @return the ranges to mute, sorted and not overlapping. Empty when nothing is censored.
      */
-        @Throws(JSONException::class)
+    @Throws(JSONException::class)
     fun findRanges(json3: String): List<Range> {
         val words = ArrayList<Range>()
         val events = JSONObject(json3).optJSONArray("events") ?: return words

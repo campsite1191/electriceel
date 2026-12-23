@@ -19,7 +19,7 @@ open class KeyHelpers {
          * Menu (0x11) of CEC User Control Code. */
         private const val KEYCODE_TV_MEDIA_CONTEXT_MENU = 257
 
-                fun press(activity: Activity, keyCode: Int) {
+        fun press(activity: Activity, keyCode: Int) {
             val newEventDown = newEvent(KeyEvent.ACTION_DOWN, keyCode)
             val newEventUp = newEvent(KeyEvent.ACTION_UP, keyCode)
 
@@ -27,36 +27,31 @@ open class KeyHelpers {
             activity.dispatchKeyEvent(newEventUp)
         }
 
-                fun newEvent(origin: KeyEvent, newKeyCode: Int): KeyEvent {
-            return KeyEvent(
-                origin.downTime,
-                origin.eventTime,
-                origin.action,
-                newKeyCode,
-                origin.repeatCount,
-                origin.metaState,
-                origin.deviceId,
-                origin.scanCode,
-                origin.flags,
-                origin.source
-            )
-        }
+        fun newEvent(origin: KeyEvent, newKeyCode: Int): KeyEvent = KeyEvent(
+            origin.downTime,
+            origin.eventTime,
+            origin.action,
+            newKeyCode,
+            origin.repeatCount,
+            origin.metaState,
+            origin.deviceId,
+            origin.scanCode,
+            origin.flags,
+            origin.source
+        )
 
-                fun newEvent(action: Int, keyCode: Int): KeyEvent {
-            return KeyEvent(action, keyCode)
-        }
+        fun newEvent(action: Int, keyCode: Int): KeyEvent = KeyEvent(action, keyCode)
 
         /** Whether the key will, by default, trigger a click on the focused view.
          */
-                fun isConfirmKey(keyCode: Int): Boolean {
-            return when (keyCode) {
-                KeyEvent.KEYCODE_DPAD_CENTER,
-                KeyEvent.KEYCODE_ENTER,
-                KeyEvent.KEYCODE_SPACE,
-                KeyEvent.KEYCODE_NUMPAD_ENTER,
-                KeyEvent.KEYCODE_BUTTON_A -> true
-                else -> false
-            }
+        fun isConfirmKey(keyCode: Int): Boolean = when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_CENTER,
+            KeyEvent.KEYCODE_ENTER,
+            KeyEvent.KEYCODE_SPACE,
+            KeyEvent.KEYCODE_NUMPAD_ENTER,
+            KeyEvent.KEYCODE_BUTTON_A -> true
+
+            else -> false
         }
 
         /**
@@ -65,7 +60,7 @@ open class KeyHelpers {
          *
          * @hide
          */
-                fun isMediaKey(keyCode: Int): Boolean {
+        fun isMediaKey(keyCode: Int): Boolean {
             when (keyCode) {
                 KeyEvent.KEYCODE_MEDIA_PLAY,
                 KeyEvent.KEYCODE_MEDIA_PAUSE,
@@ -85,55 +80,37 @@ open class KeyHelpers {
         /**
          * Philips ambilight button
          */
-                fun isAmbilightKey(keyCode: Int): Boolean {
-            return keyCode == KEYCODE_SVC_EXIT
-        }
+        fun isAmbilightKey(keyCode: Int): Boolean = keyCode == KEYCODE_SVC_EXIT
 
-                fun isBackKey(keyCode: Int): Boolean {
-            return keyCode == KeyEvent.KEYCODE_BACK ||
-                keyCode == KeyEvent.KEYCODE_ESCAPE
-        }
+        fun isBackKey(keyCode: Int): Boolean = keyCode == KeyEvent.KEYCODE_BACK ||
+            keyCode == KeyEvent.KEYCODE_ESCAPE
 
-                fun isMenuKey(keyCode: Int): Boolean {
-            return keyCode == KeyEvent.KEYCODE_MENU ||
-                keyCode == KEYCODE_TV_CONTENTS_MENU ||
-                keyCode == KEYCODE_TV_MEDIA_CONTEXT_MENU ||
-                keyCode == KeyEvent.KEYCODE_INFO
-        }
+        fun isMenuKey(keyCode: Int): Boolean = keyCode == KeyEvent.KEYCODE_MENU ||
+            keyCode == KEYCODE_TV_CONTENTS_MENU ||
+            keyCode == KEYCODE_TV_MEDIA_CONTEXT_MENU ||
+            keyCode == KeyEvent.KEYCODE_INFO
 
-                fun isStopKey(keyCode: Int): Boolean {
-            return keyCode == KeyEvent.KEYCODE_MEDIA_STOP
-        }
+        fun isStopKey(keyCode: Int): Boolean = keyCode == KeyEvent.KEYCODE_MEDIA_STOP
 
-                fun isTogglePlaybackKey(keyCode: Int): Boolean {
-            return keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
-        }
+        fun isTogglePlaybackKey(keyCode: Int): Boolean = keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
 
-                fun isLeftRightKey(keyCode: Int): Boolean {
-            return keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
-        }
+        fun isLeftRightKey(keyCode: Int): Boolean = keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
 
-                fun isUpDownKey(keyCode: Int): Boolean {
-            return keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN
-        }
+        fun isUpDownKey(keyCode: Int): Boolean = keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN
 
         /**
          * The key that steps to the next frame of the video
          */
-                fun isNextFrameKey(keyCode: Int): Boolean {
-            return keyCode == KeyEvent.KEYCODE_MEDIA_STEP_FORWARD || keyCode == KeyEvent.KEYCODE_PERIOD
-        }
+        fun isNextFrameKey(keyCode: Int): Boolean = keyCode == KeyEvent.KEYCODE_MEDIA_STEP_FORWARD || keyCode == KeyEvent.KEYCODE_PERIOD
 
-                fun isNavigationKey(keyCode: Int): Boolean {
-            return keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ||
-                keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN
-        }
+        fun isNavigationKey(keyCode: Int): Boolean = keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ||
+            keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN
 
         /**
          * G20s fix (Enter mapped to OK): show soft keyboard on textview click<br></br>
          * More info: https://stackoverflow.com/questions/1489852/android-handle-enter-in-an-edittext
          */
-                fun fixEnterKey(vararg editFields: EditText) {
+        fun fixEnterKey(vararg editFields: EditText) {
             if (editFields.isEmpty()) {
                 return
             }
@@ -158,7 +135,7 @@ open class KeyHelpers {
             }
         }
 
-                fun fixShowKeyboard(vararg editFields: EditText) {
+        fun fixShowKeyboard(vararg editFields: EditText) {
             if (editFields.isEmpty()) {
                 return
             }

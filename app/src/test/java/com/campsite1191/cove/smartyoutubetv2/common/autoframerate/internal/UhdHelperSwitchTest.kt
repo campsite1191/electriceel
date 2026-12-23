@@ -62,7 +62,9 @@ class UhdHelperSwitchTest {
             method.invoke(callback, *args.orEmpty())
         }
         window.callback = Proxy.newProxyInstance(
-            Window.Callback::class.java.classLoader, arrayOf(Window.Callback::class.java), handler
+            Window.Callback::class.java.classLoader,
+            arrayOf(Window.Callback::class.java),
+            handler
         ) as Window.Callback
         helper = UhdHelper(activity)
         helper.registerModeChangeListener(object : UhdHelperListener {
@@ -293,7 +295,9 @@ class UhdHelperSwitchTest {
 
     private fun mode(id: Int, width: Int, height: Int, refreshRate: Float): Display.Mode {
         val constructor = Display.Mode::class.java.getDeclaredConstructor(
-            Int::class.javaPrimitiveType!!, Int::class.javaPrimitiveType!!, Int::class.javaPrimitiveType!!,
+            Int::class.javaPrimitiveType!!,
+            Int::class.javaPrimitiveType!!,
+            Int::class.javaPrimitiveType!!,
             Float::class.javaPrimitiveType!!
         )
         constructor.isAccessible = true

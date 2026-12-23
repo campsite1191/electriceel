@@ -38,7 +38,10 @@ class OAuth2ApiTest {
     @Test
     fun testThatUserCanUpdateAccessToken() {
         val wrapper: Call<AccessToken> = service.updateAccessToken(
-            getClientId(), getClientSecret(), OAuth2ApiHelper.GRANT_TYPE_REFRESH, TestHelpers.getDriveRefreshToken()
+            getClientId(),
+            getClientSecret(),
+            OAuth2ApiHelper.GRANT_TYPE_REFRESH,
+            TestHelpers.getDriveRefreshToken()
         )
 
         val token = RetrofitHelper.getWithErrors(wrapper)!!

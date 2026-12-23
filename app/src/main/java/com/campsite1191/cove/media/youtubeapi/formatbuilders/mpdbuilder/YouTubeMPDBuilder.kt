@@ -2,6 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.formatbuilders.mpdbuilder
 
 import android.util.Log
 import android.util.Xml
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
@@ -26,7 +27,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         private val TAG = YouTubeMPDBuilder::class.java.simpleName
         private const val MAX_DURATION_SEC = 48 * 60 * 60
 
-                fun from(formatInfo: MediaItemFormatInfo): MPDBuilder {
+        fun from(formatInfo: MediaItemFormatInfo): MPDBuilder {
             val builder: MPDBuilder = YouTubeMPDBuilder(formatInfo)
 
             if (formatInfo.containsDashFormats()) {
@@ -565,13 +566,9 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         endTag("", "Representation")
     }
 
-    private fun isVideo(item: MediaFormat): Boolean {
-        return item.width > 0 && item.height > 0
-    }
+    private fun isVideo(item: MediaFormat): Boolean = item.width > 0 && item.height > 0
 
-    private fun isAudio(item: MediaFormat): Boolean {
-        return item.mimeType != null && item.mimeType!!.contains("audio")
-    }
+    private fun isAudio(item: MediaFormat): Boolean = item.mimeType != null && item.mimeType!!.contains("audio")
 
     private fun text(url: String?): XmlSerializer {
         try {
@@ -588,9 +585,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
      *
      * [MediaItemFormatInfo.getLengthSeconds]
      */
-    private fun ensureRequiredFieldsAreSet(): Boolean {
-        return ensureLengthIsSet()
-    }
+    private fun ensureRequiredFieldsAreSet(): Boolean = ensureLengthIsSet()
 
     /**
      * MPD file is not valid without duration
@@ -622,14 +617,12 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         return null
     }
 
-    override fun isEmpty(): Boolean {
-        return (mMP4Videos.isEmpty() && mWEBMVideos.isEmpty() &&
-                mMP4Audios.isEmpty() && mWEBMAudios.isEmpty()) || !ensureRequiredFieldsAreSet()
-    }
+    override fun isEmpty(): Boolean = (
+        mMP4Videos.isEmpty() && mWEBMVideos.isEmpty() &&
+            mMP4Audios.isEmpty() && mWEBMAudios.isEmpty()
+        ) || !ensureRequiredFieldsAreSet()
 
-    override fun isDynamic(): Boolean {
-        return isLive()
-    }
+    override fun isDynamic(): Boolean = isLive()
 
     override fun limitVideoCodec(codec: String?) {
         mLimitVideoCodec = codec
@@ -722,13 +715,9 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         return result
     }
 
-    private fun getMP4Audios(language: String?): MutableSet<MediaFormat> {
-        return getFormats(mMP4Audios, language)
-    }
+    private fun getMP4Audios(language: String?): MutableSet<MediaFormat> = getFormats(mMP4Audios, language)
 
-    private fun getWEBMAudios(language: String?): MutableSet<MediaFormat> {
-        return getFormats(mWEBMAudios, language)
-    }
+    private fun getWEBMAudios(language: String?): MutableSet<MediaFormat> = getFormats(mWEBMAudios, language)
 
     private fun getFormats(formatMap: MutableMap<String, MutableSet<MediaFormat>>, language: String?): MutableSet<MediaFormat> {
         val key = language ?: "default"

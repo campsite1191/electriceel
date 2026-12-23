@@ -26,7 +26,7 @@ class FilterExclusionSettingsPresenter @Inject constructor(
     private val mAppDialogPresenter: AppDialogPresenter,
     private val mCollaborationsData: CollaborationsData,
     private val mWatchLaterData: WatchLaterData,
-    private val mStreamedData: StreamedData,
+    private val mStreamedData: StreamedData
 ) : BasePresenter<Void>(context) {
 
     /**
@@ -53,11 +53,14 @@ class FilterExclusionSettingsPresenter @Inject constructor(
 
         val title = context!!.getString(R.string.exclude_channel_from_hiding_title, channelName)
         mAppDialogPresenter.appendCheckedCategory(title, options)
-        mAppDialogPresenter.showDialog(title, Runnable {
-            if (onChanged != null && getExcludedFilters(channelId, channelName) != excludedBefore) {
-                onChanged.run()
+        mAppDialogPresenter.showDialog(
+            title,
+            Runnable {
+                if (onChanged != null && getExcludedFilters(channelId, channelName) != excludedBefore) {
+                    onChanged.run()
+                }
             }
-        })
+        )
     }
 
     private fun getExcludedFilters(channelId: String, channelName: String): Int {

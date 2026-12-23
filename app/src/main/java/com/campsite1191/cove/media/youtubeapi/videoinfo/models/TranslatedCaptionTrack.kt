@@ -17,17 +17,11 @@ class TranslatedCaptionTrack(private val mOriginTrack: CaptionTrack, private val
         return mOriginTrack.getBaseUrl() + "&tlang=" + mLanguage.languageCode
     }
 
-    override fun isTranslatable(): Boolean {
-        return mOriginTrack.isTranslatable()
-    }
+    override fun isTranslatable(): Boolean = mOriginTrack.isTranslatable()
 
-    override fun getLanguageCode(): String? {
-        return mLanguage.languageCode
-    }
+    override fun getLanguageCode(): String? = mLanguage.languageCode
 
-    override fun getVssId(): String? {
-        return mOriginTrack.getVssId()
-    }
+    override fun getVssId(): String? = mOriginTrack.getVssId()
 
     override fun getName(): String {
         // NOTE: tag contain weird chars: (simplified) - chinese (simplified)
@@ -35,17 +29,11 @@ class TranslatedCaptionTrack(private val mOriginTrack: CaptionTrack, private val
         return YouTubeHelper.exoNameFix(mLanguage.languageName) + TRANSLATE_MARKER
     }
 
-    override fun getType(): String? {
-        return mOriginTrack.getType()
-    }
+    override fun getType(): String? = mOriginTrack.getType()
 
-    override fun getMimeType(): String {
-        return mOriginTrack.getMimeType()
-    }
+    override fun getMimeType(): String = mOriginTrack.getMimeType()
 
-    override fun getCodecs(): String {
-        return mOriginTrack.getCodecs()
-    }
+    override fun getCodecs(): String = mOriginTrack.getCodecs()
 
     // Doesn't work!!!!
     private fun countryCodeToFlag(countryCode: String): String {

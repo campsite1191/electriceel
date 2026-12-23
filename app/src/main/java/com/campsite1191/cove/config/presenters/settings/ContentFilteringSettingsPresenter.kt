@@ -22,8 +22,9 @@ class ContentFilteringSettingsPresenter @Inject constructor(
     private val mAiSListSettingsPresenter: AiSListSettingsPresenter,
     private val mSectionFilterSettingsPresenter: SectionFilterSettingsPresenter,
     private val mFilteringSettingsPresenter: FilteringSettingsPresenter,
-    private val mHideContentSettingsPresenter: HideContentSettingsPresenter,
-) : BasePresenter<Void>(context), SettingsCardsPresenter.Cards {
+    private val mHideContentSettingsPresenter: HideContentSettingsPresenter
+) : BasePresenter<Void>(context),
+    SettingsCardsPresenter.Cards {
 
     fun show() {
         SettingsCardsEntryPoint.from(context!!).show(this)

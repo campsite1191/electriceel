@@ -68,9 +68,7 @@ class DeArrowDataTest {
         getPrefs().onAccountChanged(null) // reads the cleared values again
     }
 
-    private fun getPrefs(): AppPrefs =
-        AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): DeArrowData =
-        DeArrowDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private fun getData(): DeArrowData = DeArrowDataEntryPoint.from(RuntimeEnvironment.getApplication())
 }

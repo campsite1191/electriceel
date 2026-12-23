@@ -200,10 +200,13 @@ class ComplexImageView : RelativeLayout {
                     previewContainer.removeView(player)
                 } else {
                     player.setMute(true)
-                    Utils.postDelayed(Runnable {
-                        player.finish()
-                        previewContainer.removeView(player)
-                    }, 500)
+                    Utils.postDelayed(
+                        Runnable {
+                            player.finish()
+                            previewContainer.removeView(player)
+                        },
+                        500
+                    )
                 }
                 previewPlayer = null
             }

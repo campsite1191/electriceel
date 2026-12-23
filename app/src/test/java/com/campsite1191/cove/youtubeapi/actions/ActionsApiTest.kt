@@ -48,7 +48,7 @@ class ActionsApiTest {
 
     private fun testThatLikeIsWorking(videoId: String) {
         val wrapper: Call<ActionResult> =
-                mActionsManager.setLike(ActionsApiHelper.getLikeActionQuery(videoId))
+            mActionsManager.setLike(ActionsApiHelper.getLikeActionQuery(videoId))
 
         val actionResult: ActionResult? = RetrofitHelper.get(wrapper)
         assertNotNull("Like result not null", actionResult)
@@ -56,7 +56,7 @@ class ActionsApiTest {
 
     private fun testThatSubscribeIsWorking(channelId: String) {
         val wrapper: Call<ActionResult> =
-                mActionsManager.subscribe(ActionsApiHelper.getSubscribeActionQuery(channelId, null))
+            mActionsManager.subscribe(ActionsApiHelper.getSubscribeActionQuery(channelId, null))
 
         val actionResult: ActionResult? = RetrofitHelper.get(wrapper)
         assertNotNull("Subscribe result not null", actionResult)

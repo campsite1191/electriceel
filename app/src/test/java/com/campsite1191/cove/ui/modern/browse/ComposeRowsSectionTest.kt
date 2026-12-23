@@ -47,7 +47,7 @@ class ComposeRowsSectionTest {
         // Not attached: the section's state holder and flows are exercised without the Compose window.
         return ComposeRowsSection(
             activity,
-            presenter,
+            presenter
         )
     }
 

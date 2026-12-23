@@ -30,16 +30,15 @@ class Segment {
 
     @Serializable
     internal data class JsonWire(
-            val category: String? = null,
-            val actionType: String? = null,
-            val segment: List<Float?>? = null,
-            val UUID: String? = null
+        val category: String? = null,
+        val actionType: String? = null,
+        val segment: List<Float?>? = null,
+        val UUID: String? = null
     )
 
     internal object JsonSerializer2 : KSerializer<Segment> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): Segment =
-            Segment().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): Segment = Segment().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: Segment) {
             error("Segment is decode-only")
         }

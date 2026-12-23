@@ -13,17 +13,11 @@ open class OkHttpManager private constructor(enableProfiler: Boolean) {
     private val mEnableProfiler: Boolean = enableProfiler
     private var mClient: OkHttpClient? = null
 
-    open fun doRequest(url: String): Response {
-        return doRequest(url, client)
-    }
+    open fun doRequest(url: String): Response = doRequest(url, client)
 
-    open fun doRequest(url: String, headers: Map<String, String>?, postBody: String?, contentType: String?): Response {
-        return if (postBody == null) doGetRequest(url, headers) else doPostRequest(url, headers, postBody, contentType)
-    }
+    open fun doRequest(url: String, headers: Map<String, String>?, postBody: String?, contentType: String?): Response = if (postBody == null) doGetRequest(url, headers) else doPostRequest(url, headers, postBody, contentType)
 
-    open fun doGetRequest(url: String): Response {
-        return doGetRequest(url, client)
-    }
+    open fun doGetRequest(url: String): Response = doGetRequest(url, client)
 
     open fun doGetRequest(url: String, headers: Map<String, String>?): Response {
         if (headers == null) {
@@ -34,13 +28,9 @@ open class OkHttpManager private constructor(enableProfiler: Boolean) {
         return doGetRequest(url, client, headers)
     }
 
-    open fun doPostRequest(url: String, headers: Map<String, String>?, postBody: String?, contentType: String?): Response {
-        return doPostRequest(url, client, headers, postBody, contentType)
-    }
+    open fun doPostRequest(url: String, headers: Map<String, String>?, postBody: String?, contentType: String?): Response = doPostRequest(url, client, headers, postBody, contentType)
 
-    open fun doHeadRequest(url: String): Response {
-        return doHeadRequest(url, client)
-    }
+    open fun doHeadRequest(url: String): Response = doHeadRequest(url, client)
 
     /**
      * NOTE: default method is GET
@@ -107,15 +97,16 @@ open class OkHttpManager private constructor(enableProfiler: Boolean) {
         return doRequest(client, okHttpRequest)
     }
 
-    private fun doRequest(client: OkHttpClient, okHttpRequest: Request): Response {
-        return try {
-            client.newCall(okHttpRequest).execute()
-        } catch (ex: IOException) {
-            Log.e(TAG, ex.message ?: "null") // network error
-            // Its URL names the host what the user is told names (see ConnectionErrors#describeWithHost), not its query (keys, ids)
-            throw IllegalStateException("Interrupted OkHttp request to "
-                    + okHttpRequest.url.newBuilder().query(null).fragment(null).build(), ex)
-        }
+    private fun doRequest(client: OkHttpClient, okHttpRequest: Request): Response = try {
+        client.newCall(okHttpRequest).execute()
+    } catch (ex: IOException) {
+        Log.e(TAG, ex.message ?: "null") // network error
+        // Its URL names the host what the user is told names (see ConnectionErrors#describeWithHost), not its query (keys, ids)
+        throw IllegalStateException(
+            "Interrupted OkHttp request to " +
+                okHttpRequest.url.newBuilder().query(null).fragment(null).build(),
+            ex
+        )
     }
 
     open val client: OkHttpClient
@@ -135,11 +126,11 @@ open class OkHttpManager private constructor(enableProfiler: Boolean) {
         private const val TAG = "OkHttpManager"
         private var sInstance: OkHttpManager? = null
 
-                fun instance(): OkHttpManager {
+        fun instance(): OkHttpManager {
             return instance(true) // profiler is enabled by default
         }
 
-                fun instance(enableProfiler: Boolean): OkHttpManager {
+        fun instance(enableProfiler: Boolean): OkHttpManager {
             var result = sInstance
             if (result == null) {
                 result = OkHttpManager(enableProfiler)
@@ -149,20 +140,14 @@ open class OkHttpManager private constructor(enableProfiler: Boolean) {
             return result
         }
 
-                fun unhold() {
+        fun unhold() {
             sInstance = null
         }
 
-                fun getConnectTimeoutMs(): Long {
-            return OkHttpCommons.CONNECT_TIMEOUT_MS
-        }
+        fun getConnectTimeoutMs(): Long = OkHttpCommons.CONNECT_TIMEOUT_MS
 
-                fun getReadTimeoutMs(): Long {
-            return OkHttpCommons.READ_TIMEOUT_MS
-        }
+        fun getReadTimeoutMs(): Long = OkHttpCommons.READ_TIMEOUT_MS
 
-                fun getWriteTimeoutMs(): Long {
-            return OkHttpCommons.WRITE_TIMEOUT_MS
-        }
+        fun getWriteTimeoutMs(): Long = OkHttpCommons.WRITE_TIMEOUT_MS
     }
 }

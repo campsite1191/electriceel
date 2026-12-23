@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.app.playerdata
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.YouTubeInfoExtractor
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.impl.V8ChallengeProvider
@@ -30,7 +31,7 @@ internal class WebPlayerDataExtractor(override val playerUrl: String) : PlayerDa
         // tv url: https://www.youtube.com/s/player/69b31e11/tv-player-es6-tce.vflset/tv-player-es6-tce.js
         // web url: https://www.youtube.com/s/player/e12fbea4/player_ias_tce.vflset/en_US/base.js
         playerUrl
-            // .replace("-tcl", "") // (403 fix, incompatible nParam, e.g. /tv-player-es6-tcl.vflset/tv-player-es6-tcl.js)
+        // .replace("-tcl", "") // (403 fix, incompatible nParam, e.g. /tv-player-es6-tcl.vflset/tv-player-es6-tcl.js)
     }
 
     init {
@@ -47,13 +48,9 @@ internal class WebPlayerDataExtractor(override val playerUrl: String) : PlayerDa
         }
     }
 
-    override fun extractNSig(nParam: String): String? {
-        return bulkSigExtract(listOf(nParam), null).first?.firstOrNull()
-    }
+    override fun extractNSig(nParam: String): String? = bulkSigExtract(listOf(nParam), null).first?.firstOrNull()
 
-    override fun extractSig(sParams: List<String?>): List<String?>? {
-        return bulkSigExtract(null, sParams).second
-    }
+    override fun extractSig(sParams: List<String?>): List<String?>? = bulkSigExtract(null, sParams).second
 
     override fun bulkSigExtract(nParams: List<String?>?, sParams: List<String?>?): Pair<List<String?>?, List<String?>?> {
         if (listOf(nParams, sParams).all { it == null }) {
@@ -68,16 +65,12 @@ internal class WebPlayerDataExtractor(override val playerUrl: String) : PlayerDa
     /**
      * "cpn":"KjdxegeSaJXRctIl"
      */
-    override fun createClientPlaybackNonce(): String? {
-        return cpnCode?.let { ClientPlaybackNonceExtractor.createClientPlaybackNonce(it) } ?: YouTubeHelper.generateCPNParameter2()
-    }
+    override fun createClientPlaybackNonce(): String? = cpnCode?.let { ClientPlaybackNonceExtractor.createClientPlaybackNonce(it) } ?: YouTubeHelper.generateCPNParameter2()
 
     /**
      * "signatureTimestamp":20522
      */
-    override fun getSignatureTimestamp(): String? {
-        return signatureTimestamp
-    }
+    override fun getSignatureTimestamp(): String? = signatureTimestamp
 
     override fun setSignatureTimestamp(timestamp: String) {
         signatureTimestamp = timestamp
@@ -91,13 +84,9 @@ internal class WebPlayerDataExtractor(override val playerUrl: String) : PlayerDa
         return nFuncCode && sFuncCode && signatureTimestamp != null
     }
 
-    private fun extractNSigReal(nParam: String): String? {
-        return bulkSigExtractReal(listOf(nParam), null).first?.firstOrNull()
-    }
+    private fun extractNSigReal(nParam: String): String? = bulkSigExtractReal(listOf(nParam), null).first?.firstOrNull()
 
-    private fun extractSigReal(sParam: List<String>): List<String?>? {
-        return bulkSigExtractReal(null, sParam).second
-    }
+    private fun extractSigReal(sParam: List<String>): List<String?>? = bulkSigExtractReal(null, sParam).second
 
     private fun bulkSigExtractReal(nParams: List<String?>?, sParams: List<String?>?): Pair<List<String?>?, List<String?>?> {
         if (listOf(nParams, sParams).all { it == null }) {
@@ -121,8 +110,10 @@ internal class WebPlayerDataExtractor(override val playerUrl: String) : PlayerDa
             when (item.response?.type) {
                 JsChallengeType.N ->
                     nProcessed = nParams?.map { item.response.output.results[it] }
+
                 JsChallengeType.SIG ->
                     sProcessed = sParams?.map { item.response.output.results[it] }
+
                 else -> {}
             }
         }
@@ -130,9 +121,7 @@ internal class WebPlayerDataExtractor(override val playerUrl: String) : PlayerDa
         return Pair(nProcessed, sProcessed)
     }
 
-    private fun loadPlayer(): String? {
-        return PlayerDownload.time { YouTubeInfoExtractor.loadPlayerSilent(fixedPlayerUrl) }.also { isMissing = it == null }
-    }
+    private fun loadPlayer(): String? = PlayerDownload.time { YouTubeInfoExtractor.loadPlayerSilent(fixedPlayerUrl) }.also { isMissing = it == null }
 
     private fun fetchAllData() {
         val jsCode = loadPlayer()
@@ -162,8 +151,9 @@ internal class WebPlayerDataExtractor(override val playerUrl: String) : PlayerDa
         cpnCode?.let {
             try {
                 val result = createClientPlaybackNonce()
-                if (result == null)
+                if (result == null) {
                     cpnCode = null
+                }
             } catch (_: V8ScriptExecutionException) {
                 cpnCode = null
             }
@@ -178,19 +168,25 @@ internal class WebPlayerDataExtractor(override val playerUrl: String) : PlayerDa
         try {
             val nParam = "5cNpZqIJ7ixNqU68Y7S"
             val sigParam = "NJAJEij0EwRgIhAI0KExTgjfPk-MPM9MAdzyyPRt=BM8-XO5tm5hlMCSVpAiEAv7eP3CURqZNSPow8BXXAoazVoXgeMP7gH9BdylHCwgw=gwzz"
-            val result = V8ChallengeProvider.bulkSolve(listOf(
+            val result = V8ChallengeProvider.bulkSolve(
+                listOf(
                     JsChallengeRequest(JsChallengeType.N, ChallengeInput(fixedPlayerUrl, listOf(nParam))),
-                    JsChallengeRequest(JsChallengeType.SIG, ChallengeInput(fixedPlayerUrl, listOf(sigParam))),
-                ))
+                    JsChallengeRequest(JsChallengeType.SIG, ChallengeInput(fixedPlayerUrl, listOf(sigParam)))
+                )
+            )
 
             for (item in result) {
                 when (item.response?.type) {
                     JsChallengeType.N ->
-                        if (item.response.output.results[nParam]?.let { it != nParam } ?: false)
+                        if (item.response.output.results[nParam]?.let { it != nParam } ?: false) {
                             nFuncCode = true
+                        }
+
                     JsChallengeType.SIG ->
-                        if (item.response.output.results[sigParam]?.let { it != sigParam } ?: false)
+                        if (item.response.output.results[sigParam]?.let { it != sigParam } ?: false) {
                             sFuncCode = true
+                        }
+
                     else -> {}
                 }
             }

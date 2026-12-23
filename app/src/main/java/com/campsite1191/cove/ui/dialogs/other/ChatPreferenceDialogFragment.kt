@@ -69,7 +69,7 @@ class ChatPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
     }
 
     companion object {
-                fun newInstance(chatReceiver: ChatReceiver?, key: String): ChatPreferenceDialogFragment {
+        fun newInstance(chatReceiver: ChatReceiver?, key: String): ChatPreferenceDialogFragment {
             val args = Bundle(1)
             args.putString(ARG_KEY, key)
 

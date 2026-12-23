@@ -80,7 +80,8 @@ internal object VideoCategoryService {
         "28" to "Science & Technology", "29" to "Nonprofits & Activism", "30" to "Movies", "31" to "Anime/Animation",
         "32" to "Action/Adventure", "33" to "Classics", "34" to "Comedy", "35" to "Documentary", "36" to "Drama", "37" to "Family",
         "38" to "Foreign", "39" to "Horror", "40" to "Sci-Fi/Fantasy", "41" to "Thriller", "42" to "Shorts", "43" to "Shows",
-        "44" to "Trailers")
+        "44" to "Trailers"
+    )
     private val mVideoCategoryApi = RetrofitHelper.create(VideoCategoryApi::class.java)
     private val mYouTubeDataApi = RetrofitHelper.create(YouTubeDataApi::class.java)
     private val mExecutor = Executors.newFixedThreadPool(MAX_PARALLEL_REQUESTS)
@@ -95,7 +96,7 @@ internal object VideoCategoryService {
     /**
      * @return video id -> category. Failed videos are left out.
      */
-        fun getCategories(videoIds: List<String>): Map<String, VideoCategory> {
+    fun getCategories(videoIds: List<String>): Map<String, VideoCategory> {
         val ids = videoIds.distinct()
 
         if (ids.isEmpty()) {
@@ -119,7 +120,7 @@ internal object VideoCategoryService {
      * The Data API only, no player fallback (e.g. for videos whose category is known already)
      * @return video id -> category with topics, empty without a usable key. Failed videos are left out.
      */
-        fun getTopics(videoIds: List<String>): Map<String, VideoCategory> {
+    fun getTopics(videoIds: List<String>): Map<String, VideoCategory> {
         val ids = videoIds.distinct()
         val key = getDataApiKey()
 
@@ -138,7 +139,7 @@ internal object VideoCategoryService {
      * The Data API with the user's own key, the player for the videos it didn't give
      * @return video id -> publish time (ms), [NO_DATE] when the video has none. Failed videos are left out.
      */
-        fun getPublishedDates(videoIds: List<String>): Map<String, Long> {
+    fun getPublishedDates(videoIds: List<String>): Map<String, Long> {
         val ids = videoIds.distinct()
 
         if (ids.isEmpty()) {
@@ -164,7 +165,7 @@ internal object VideoCategoryService {
      * [playerVideoIds] it didn't give: one request per video.
      * @return video id -> details. Failed videos are left out. One the player told nothing of (e.g. deleted) has its details null.
      */
-        fun getVideoCardDetails(videoIds: List<String>, playerVideoIds: Collection<String>): Map<String, VideoCardDetails> {
+    fun getVideoCardDetails(videoIds: List<String>, playerVideoIds: Collection<String>): Map<String, VideoCardDetails> {
         val ids = videoIds.distinct()
 
         if (ids.isEmpty()) {
@@ -190,7 +191,7 @@ internal object VideoCategoryService {
      * @return video id -> the channel that uploaded it, empty without a usable key.
      * The videos whose channel has no handle, or whose lookup failed, are left out.
      */
-        fun getVideoChannels(videoIds: List<String>): Map<String, VideoChannel> {
+    fun getVideoChannels(videoIds: List<String>): Map<String, VideoChannel> {
         val ids = videoIds.distinct()
         val key = getDataApiKey()
 
@@ -228,8 +229,11 @@ internal object VideoCategoryService {
      * @param channelTitles channel id -> its name
      * @return video id -> its channel, the ones with a handle
      */
-        internal fun combineChannels(channelIds: Map<String, String>, channelUrls: Map<String, String?>,
-                                 channelTitles: Map<String, String?>): Map<String, VideoChannel> {
+    internal fun combineChannels(
+        channelIds: Map<String, String>,
+        channelUrls: Map<String, String?>,
+        channelTitles: Map<String, String?>
+    ): Map<String, VideoChannel> {
         val result = mutableMapOf<String, VideoChannel>()
 
         for ((videoId, channelId) in channelIds) {
@@ -244,7 +248,7 @@ internal object VideoCategoryService {
      * The player only: the Data API gives a premiere the same live details as a stream
      * @return video id -> the video is a live stream that ended. The live and upcoming ones are left out, like the failed ones.
      */
-        fun getStreamed(videoIds: List<String>): Map<String, Boolean> {
+    fun getStreamed(videoIds: List<String>): Map<String, Boolean> {
         val ids = videoIds.distinct()
 
         if (ids.isEmpty()) {
@@ -262,7 +266,7 @@ internal object VideoCategoryService {
      * One Data API request (1 quota unit)
      * @return why the key doesn't work, empty when it works
      */
-        fun checkKey(key: String): String {
+    fun checkKey(key: String): String {
         val result = requestTopics(listOf(CHECK_VIDEO_ID), key, DataApiCalls.PURPOSE_KEY_CHECK)
 
         val error = result.error ?: run {
@@ -365,7 +369,10 @@ internal object VideoCategoryService {
 
         val pauseUntilMs = when {
             error.reason in QUOTA_REASONS -> getQuotaResetMs()
-            error.code == 400 || error.code == 401 || error.code == 403 -> System.currentTimeMillis() + KEY_ERROR_PAUSE_MS // e.g. a wrong key
+
+            error.code == 400 || error.code == 401 || error.code == 403 -> System.currentTimeMillis() + KEY_ERROR_PAUSE_MS
+
+            // e.g. a wrong key
             else -> return // e.g. a network error, try again with the next batch
         }
 
@@ -378,9 +385,7 @@ internal object VideoCategoryService {
         return LocalDate.now(zone).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
     }
 
-    private fun requestTopics(videoIds: List<String>, key: String, purpose: String = DataApiCalls.PURPOSE_TOPICS): DataApiResult {
-        return requestDataApi(purpose, mYouTubeDataApi.getVideoTopics(videoIds.joinToString(","), key))
-    }
+    private fun requestTopics(videoIds: List<String>, key: String, purpose: String = DataApiCalls.PURPOSE_TOPICS): DataApiResult = requestDataApi(purpose, mYouTubeDataApi.getVideoTopics(videoIds.joinToString(","), key))
 
     /**
      * Told to the app's diagnostics as it ends (see DataApiCalls)
@@ -424,8 +429,15 @@ internal object VideoCategoryService {
             val connectException = RetrofitHelper.takeConnectException()
             val connectionError = connectException?.let { ConnectionErrors.describe(it) ?: ConnectionErrors.REFUSED }
 
-            return DataApiResult(null, DataApiError(0, null, RetrofitHelper.withHost(connectionError ?: "empty answer", host),
-                connectionError))
+            return DataApiResult(
+                null,
+                DataApiError(
+                    0,
+                    null,
+                    RetrofitHelper.withHost(connectionError ?: "empty answer", host),
+                    connectionError
+                )
+            )
         }
 
         val code = response.code()
@@ -436,8 +448,15 @@ internal object VideoCategoryService {
             val error = runCatching { body?.let { ERROR_JSON.decodeFromString<ErrorResponse>(it) }?.error }.getOrNull()
 
             // The one that answered, after any redirect
-            return DataApiResult(null, DataApiError(code, error?.errors?.firstOrNull()?.reason,
-                RetrofitHelper.withHost(error?.message ?: "HTTP $code", response.raw().request.url.host)), code)
+            return DataApiResult(
+                null,
+                DataApiError(
+                    code,
+                    error?.errors?.firstOrNull()?.reason,
+                    RetrofitHelper.withHost(error?.message ?: "HTTP $code", response.raw().request.url.host)
+                ),
+                code
+            )
         }
 
         return DataApiResult(response.body(), null, code)
@@ -461,9 +480,13 @@ internal object VideoCategoryService {
         val items = if (outcome == DataApiCalls.RESULT_OK) result?.response?.items?.size ?: 0 else -1
 
         // The lookup stopped waiting for it: it cancelled its future, which interrupts the thread (see getDataApiItems)
-        DataApiCalls.tell(DataApiCalls.Call(purpose, url?.newBuilder()?.query(null)?.fragment(null)?.build()?.toString() ?: "", ts,
-            url?.queryParameter("id")?.split(',')?.size ?: 0, (System.nanoTime() - startNs) / 1_000_000, outcome,
-            result?.code ?: -1, items, error?.reason, message, error?.connectionError, Thread.currentThread().isInterrupted))
+        DataApiCalls.tell(
+            DataApiCalls.Call(
+                purpose, url?.newBuilder()?.query(null)?.fragment(null)?.build()?.toString() ?: "", ts,
+                url?.queryParameter("id")?.split(',')?.size ?: 0, (System.nanoTime() - startNs) / 1_000_000, outcome,
+                result?.code ?: -1, items, error?.reason, message, error?.connectionError, Thread.currentThread().isInterrupted
+            )
+        )
     }
 
     /**
@@ -491,9 +514,7 @@ internal object VideoCategoryService {
     /**
      * @return video id -> category (empty when the video has none). Failed videos are left out.
      */
-    private fun getPlayerCategories(videoIds: List<String>): Map<String, VideoCategory> {
-        return getPlayerValues(videoIds, ::getCategory).mapValues { VideoCategoryItem(it.value, null) }
-    }
+    private fun getPlayerCategories(videoIds: List<String>): Map<String, VideoCategory> = getPlayerValues(videoIds, ::getCategory).mapValues { VideoCategoryItem(it.value, null) }
 
     /**
      * One request per video, a few at a time.
@@ -526,16 +547,12 @@ internal object VideoCategoryService {
     /**
      * @return the category, empty when the video has none or null when every request failed
      */
-    private fun getCategory(videoId: String): String? {
-        return getMicroformat(videoId)?.let { it.category ?: "" }
-    }
+    private fun getCategory(videoId: String): String? = getMicroformat(videoId)?.let { it.category ?: "" }
 
     /**
      * @return the publish time (ms), [NO_DATE] when the video has none (e.g. private) or null when every request failed
      */
-    private fun getPublishedDate(videoId: String): Long? {
-        return getMicroformat(videoId)?.let { parseDateMs(it.publishDate ?: it.uploadDate) ?: NO_DATE }
-    }
+    private fun getPublishedDate(videoId: String): Long? = getMicroformat(videoId)?.let { parseDateMs(it.publishDate ?: it.uploadDate) ?: NO_DATE }
 
     /**
      * @return null when every request failed. What the response doesn't tell is null, all of it when it tells nothing (e.g. a
@@ -545,22 +562,23 @@ internal object VideoCategoryService {
         val result = getPlayerResult(videoId) ?: return null
         val microformat = result.microformat?.playerMicroformatRenderer
 
-        return VideoCardDetails(result.videoDetails?.author, result.videoDetails?.viewCount?.toLongOrNull(),
-            parseDateMs(microformat?.publishDate ?: microformat?.uploadDate))
+        return VideoCardDetails(
+            result.videoDetails?.author,
+            result.videoDetails?.viewCount?.toLongOrNull(),
+            parseDateMs(microformat?.publishDate ?: microformat?.uploadDate)
+        )
     }
 
     /**
      * @return whether the video is a live stream that ended, null when it's live or upcoming or every request failed
      */
-    private fun getStreamed(videoId: String): Boolean? {
-        return getPlayerResult(videoId)?.let { isStreamed(it) }
-    }
+    private fun getStreamed(videoId: String): Boolean? = getPlayerResult(videoId)?.let { isStreamed(it) }
 
     /**
      * A live stream that ended. A premiere isn't one, it has the live details too.
      * @return null while it's live or upcoming, or when the response doesn't tell (e.g. a bot check, a removed video): it isn't known yet
      */
-        internal fun isStreamed(result: VideoCategoryResult): Boolean? {
+    internal fun isStreamed(result: VideoCategoryResult): Boolean? {
         val details = result.videoDetails ?: return null
         val isLiveContent = details.isLiveContent ?: return null
         val isLiveNow = result.microformat?.playerMicroformatRenderer?.liveBroadcastDetails?.isLiveNow
@@ -575,9 +593,7 @@ internal object VideoCategoryService {
     /**
      * @return the microformat, empty when the response has none or null when every request failed
      */
-    private fun getMicroformat(videoId: String): PlayerMicroformatRenderer? {
-        return getPlayerResult(videoId)?.let { it.microformat?.playerMicroformatRenderer ?: EMPTY_MICROFORMAT }
-    }
+    private fun getMicroformat(videoId: String): PlayerMicroformatRenderer? = getPlayerResult(videoId)?.let { it.microformat?.playerMicroformatRenderer ?: EMPTY_MICROFORMAT }
 
     /**
      * Retries a failed request [MAX_RETRIES] times.
@@ -603,7 +619,7 @@ internal object VideoCategoryService {
      * @param date e.g. "2026-09-27T09:00:14-07:00" (the player), "2026-09-27T16:00:14Z" (the Data API) or "2026-09-27"
      * @return the time (ms) or null when it can't be read
      */
-        internal fun parseDateMs(date: String?): Long? {
+    internal fun parseDateMs(date: String?): Long? {
         if (date.isNullOrEmpty()) {
             return null
         }
@@ -628,8 +644,13 @@ internal object VideoCategoryService {
             .build()
 
         // A call runs once: a retry needs a new one
-        val wrapper = mVideoCategoryApi.getVideoCategory(query, AppService.instance().getVisitorData(),
-            CLIENT.userAgent, CLIENT.innerTubeName, CLIENT.clientVersion)
+        val wrapper = mVideoCategoryApi.getVideoCategory(
+            query,
+            AppService.instance().getVisitorData(),
+            CLIENT.userAgent,
+            CLIENT.innerTubeName,
+            CLIENT.clientVersion
+        )
 
         // No auth: the lookup shouldn't touch the account
         RetrofitOkHttpHelper.addAuthSkip(wrapper.request())
@@ -654,8 +675,13 @@ internal object VideoCategoryService {
      * @property connectionError it couldn't connect, e.g. "timed out" (see ConnectionErrors)
      * @property isCancelled interrupted before its answer, not timed out
      */
-    private class DataApiError(val code: Int, val reason: String?, val message: String, val connectionError: String? = null,
-                               val isCancelled: Boolean = false)
+    private class DataApiError(
+        val code: Int,
+        val reason: String?,
+        val message: String,
+        val connectionError: String? = null,
+        val isCancelled: Boolean = false
+    )
 
     // The error bodies have more fields than the ones read here (e.g. status, details), and any of these can be missing
     private val ERROR_JSON = Json { ignoreUnknownKeys = true }

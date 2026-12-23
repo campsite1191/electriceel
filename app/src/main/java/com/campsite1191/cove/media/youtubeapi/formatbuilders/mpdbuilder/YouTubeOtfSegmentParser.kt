@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.formatbuilders.mpdbuilder
 
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.util.okhttp.OkHttpManager
 import java.io.BufferedReader
 import java.io.IOException
@@ -18,13 +19,9 @@ class YouTubeOtfSegmentParser(cached: Boolean) {
     private var mCachedSegments: List<OtfSegment>? = null
     private var mAlreadyParsed: Boolean = false
 
-    fun parse(url: String?): List<OtfSegment>? {
-        return parseInt(Callable { parseInt(url) })
-    }
+    fun parse(url: String?): List<OtfSegment>? = parseInt(Callable { parseInt(url) })
 
-    fun parse(stream: Reader?): List<OtfSegment>? {
-        return parseInt(Callable { parseInt(stream) })
-    }
+    fun parse(stream: Reader?): List<OtfSegment>? = parseInt(Callable { parseInt(stream) })
 
     fun parseInt(callable: Callable<List<OtfSegment>?>): List<OtfSegment>? {
         val result: List<OtfSegment>?

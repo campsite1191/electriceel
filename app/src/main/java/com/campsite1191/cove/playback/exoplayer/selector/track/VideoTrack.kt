@@ -44,18 +44,29 @@ class VideoTrack(rendererIndex: Int) : MediaTrack(rendererIndex) {
         return when (type) {
             COMPARE_TYPE_IN_BOUNDS ->
                 inBounds(id1, id2, size1, size2, frameRate1, frameRate2, codecs1, codecs2, bitrate1, bitrate2)
+
             COMPARE_TYPE_IN_BOUNDS_NO_FPS ->
                 inBounds(id1, id2, size1, size2, -1f, -1f, codecs1, codecs2, bitrate1, bitrate2)
+
             COMPARE_TYPE_IN_BOUNDS_PRESET ->
                 inBoundsPreset(id1, id2, size1, size2, frameRate1, frameRate2, codecs1, codecs2)
+
             else ->
                 compare(id1, id2, size1, size2, frameRate1, frameRate2, codecs1, codecs2, bitrate1, bitrate2)
         }
     }
 
     private fun inBounds(
-        id1: String?, id2: String?, size1: Int, size2: Int, frameRate1: Float, frameRate2: Float,
-        codecs1: String?, codecs2: String?, bitrate1: Int, bitrate2: Int
+        id1: String?,
+        id2: String?,
+        size1: Int,
+        size2: Int,
+        frameRate1: Float,
+        frameRate2: Float,
+        codecs1: String?,
+        codecs2: String?,
+        bitrate1: Int,
+        bitrate2: Int
     ): Int {
         // Fix same id between normal videos and shorts
         if (Helpers.equals(id1, id2) && (size1 == size2)) {
@@ -63,16 +74,27 @@ class VideoTrack(rendererIndex: Int) : MediaTrack(rendererIndex) {
         }
 
         if (sizeLessOrEquals(size2, size1) && fpsLessOrEquals(frameRate2, frameRate1)) {
-            return if (TrackSelectorUtil.isHdrFormat(id1, codecs1) == TrackSelectorUtil.isHdrFormat(id2, codecs2)
-                || TrackSelectorUtil.isHdrFormat(id1, codecs1)) 1 else -1
+            return if (TrackSelectorUtil.isHdrFormat(id1, codecs1) == TrackSelectorUtil.isHdrFormat(id2, codecs2) ||
+                TrackSelectorUtil.isHdrFormat(id1, codecs1)
+            ) {
+                1
+            } else {
+                -1
+            }
         }
 
         return -1
     }
 
     private fun inBoundsPreset(
-        id1: String?, id2: String?, size1: Int, size2: Int, frameRate1: Float, frameRate2: Float,
-        codecs1: String?, codecs2: String?
+        id1: String?,
+        id2: String?,
+        size1: Int,
+        size2: Int,
+        frameRate1: Float,
+        frameRate2: Float,
+        codecs1: String?,
+        codecs2: String?
     ): Int {
         // Fix same id between normal videos and shorts
         if (Helpers.equals(id1, id2) && (size1 == size2)) {
@@ -95,8 +117,16 @@ class VideoTrack(rendererIndex: Int) : MediaTrack(rendererIndex) {
     }
 
     private fun compare(
-        id1: String?, id2: String?, size1: Int, size2: Int, frameRate1: Float, frameRate2: Float,
-        codecs1: String?, codecs2: String?, bitrate1: Int, bitrate2: Int
+        id1: String?,
+        id2: String?,
+        size1: Int,
+        size2: Int,
+        frameRate1: Float,
+        frameRate2: Float,
+        codecs1: String?,
+        codecs2: String?,
+        bitrate1: Int,
+        bitrate2: Int
     ): Int {
         if (Helpers.equals(id1, id2)) {
             return 0
@@ -140,9 +170,9 @@ class VideoTrack(rendererIndex: Int) : MediaTrack(rendererIndex) {
         private const val COMPARE_TYPE_IN_BOUNDS_PRESET = 1
         private const val COMPARE_TYPE_NORMAL = 2
 
-                fun sizeEquals(size1: Int, size2: Int): Boolean = sizeEquals(size1, size2, SIZE_EQUITY_THRESHOLD_PERCENT)
+        fun sizeEquals(size1: Int, size2: Int): Boolean = sizeEquals(size1, size2, SIZE_EQUITY_THRESHOLD_PERCENT)
 
-                fun sizeEquals(size1: Int, size2: Int, diffPercents: Int): Boolean {
+        fun sizeEquals(size1: Int, size2: Int, diffPercents: Int): Boolean {
             if (size1 == -1 || size2 == -1) {
                 return false
             }
@@ -200,16 +230,24 @@ class VideoTrack(rendererIndex: Int) : MediaTrack(rendererIndex) {
          * codec group ([AV1/VP9] over HEVC over AVC), bitrate (strictly highest - this also decides AV1 vs VP9),
          * codec efficiency (exact-bitrate ties only). Callers keep the first-seen track on a full tie.
          */
-                fun compareByPolicy(track1: MediaTrack?, track2: MediaTrack?): Int {
+        fun compareByPolicy(track1: MediaTrack?, track2: MediaTrack?): Int {
             val format1 = track1?.format
             val format2 = track2?.format
 
             if (format1 == null || format2 == null) {
-                return if (format1 == format2) 0 else if (format1 == null) -1 else 1
+                return if (format1 == format2) {
+                    0
+                } else if (format1 == null) {
+                    -1
+                } else {
+                    1
+                }
             }
 
-            var result = Integer.compare(Math.max(0, TrackSelectorUtil.getRealHeight(format1)),
-                Math.max(0, TrackSelectorUtil.getRealHeight(format2)))
+            var result = Integer.compare(
+                Math.max(0, TrackSelectorUtil.getRealHeight(format1)),
+                Math.max(0, TrackSelectorUtil.getRealHeight(format2))
+            )
             if (result != 0) {
                 return result
             }
@@ -230,14 +268,18 @@ class VideoTrack(rendererIndex: Int) : MediaTrack(rendererIndex) {
                 return result
             }
 
-            result = java.lang.Boolean.compare(TrackSelectorUtil.isHighBitrateFormat(format1),
-                TrackSelectorUtil.isHighBitrateFormat(format2))
+            result = java.lang.Boolean.compare(
+                TrackSelectorUtil.isHighBitrateFormat(format1),
+                TrackSelectorUtil.isHighBitrateFormat(format2)
+            )
             if (result != 0) {
                 return result
             }
 
-            result = Integer.compare(TrackSelectorUtil.getVideoCodecGroupRank(format1),
-                TrackSelectorUtil.getVideoCodecGroupRank(format2))
+            result = Integer.compare(
+                TrackSelectorUtil.getVideoCodecGroupRank(format1),
+                TrackSelectorUtil.getVideoCodecGroupRank(format2)
+            )
             if (result != 0) {
                 return result
             }
@@ -247,12 +289,13 @@ class VideoTrack(rendererIndex: Int) : MediaTrack(rendererIndex) {
                 return result
             }
 
-            return Integer.compare(TrackSelectorUtil.getVideoCodecEfficiencyRank(format1),
-                TrackSelectorUtil.getVideoCodecEfficiencyRank(format2))
+            return Integer.compare(
+                TrackSelectorUtil.getVideoCodecEfficiencyRank(format1),
+                TrackSelectorUtil.getVideoCodecEfficiencyRank(format2)
+            )
         }
 
         // Unknown (live) and implausibly low frame rates count as 30, as in compare above
-        private fun effectiveFrameRate(format: Format): Float =
-            if (format.frameRate < LOW_FPS_THRESHOLD) 30f else format.frameRate
+        private fun effectiveFrameRate(format: Format): Float = if (format.frameRate < LOW_FPS_THRESHOLD) 30f else format.frameRate
     }
 }

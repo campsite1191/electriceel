@@ -58,19 +58,17 @@ class GroupFiller @Inject constructor(private val mDispatcher: CoroutineDispatch
      * that get the rest after a pause. The groups are filled in parallel and emitted in their order.<br></br>
      * A failed or slow page doesn't hold the groups back: they're shown with the cards they have.
      */
-    fun fill(groups: List<VideoGroup>, minSize: Int, continuation: Continuation): Flow<List<VideoGroup>> {
-        return flow {
-            // The longest the groups are held back: the rest comes after they're shown
-            withContext(mDispatcher) {
-                withTimeoutOrNull(MAX_HOLD_MS) {
-                    coroutineScope {
-                        groups.map { group -> async { fill(group, minSize, continuation) } }.awaitAll()
-                    }
+    fun fill(groups: List<VideoGroup>, minSize: Int, continuation: Continuation): Flow<List<VideoGroup>> = flow {
+        // The longest the groups are held back: the rest comes after they're shown
+        withContext(mDispatcher) {
+            withTimeoutOrNull(MAX_HOLD_MS) {
+                coroutineScope {
+                    groups.map { group -> async { fill(group, minSize, continuation) } }.awaitAll()
                 }
             }
-
-            emit(groups)
         }
+
+        emit(groups)
     }
 
     private suspend fun fill(group: VideoGroup, minSize: Int, continuation: Continuation) {

@@ -9,21 +9,21 @@ class DashInfoBaseTest {
     /**
      * A 24/7 stream of 1 s segments (WlgeUXlOMTc, 2026-11-06): its head, X-Head-Seqnum and X-Head-Time-Millis
      */
-    private val LONG_HEAD_SEGMENT = 20_725_223
-    private val LONG_HEAD_TIME_MS = 20_725_352_000L
+    private val longHeadSegment = 20_725_223
+    private val longHeadTimeMs = 20_725_352_000L
 
     @Test
     fun startSegmentTimeIsTheHeadsLessTheSegmentsAfterIt() {
-        val info: DashInfo = Head(LONG_HEAD_SEGMENT, LONG_HEAD_TIME_MS)
+        val info: DashInfo = Head(longHeadSegment, longHeadTimeMs)
 
-        val expectedUs = LONG_HEAD_TIME_MS * 1_000 - (LONG_HEAD_SEGMENT - info.getStartSegmentNum()).toLong() * info.getSegmentDurationUs()
+        val expectedUs = longHeadTimeMs * 1_000 - (longHeadSegment - info.getStartSegmentNum()).toLong() * info.getSegmentDurationUs()
         assertEquals(expectedUs, info.getStartSegmentTimeUs())
     }
 
     @Test
     fun startSegmentTimeOfALongStreamIsCloseToItsMediaTime() {
-        val info: DashInfo = Head(LONG_HEAD_SEGMENT, LONG_HEAD_TIME_MS)
-        val trueDurationUs = LONG_HEAD_TIME_MS * 1_000.0 / LONG_HEAD_SEGMENT
+        val info: DashInfo = Head(longHeadSegment, longHeadTimeMs)
+        val trueDurationUs = longHeadTimeMs * 1_000.0 / longHeadSegment
         val mediaTimeUs = info.getStartSegmentNum() * trueDurationUs
 
         // A day of segments (24 h cap) past the start: the duration rounded to the microsecond is off by < 1 µs a segment

@@ -39,8 +39,13 @@ class SidebarServiceTest {
     fun newSidebarHasThePickedSections() {
         assertEquals(
             listOf(
-                MediaGroup.TYPE_HOME, MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_SUBSCRIPTIONS,
-                MediaGroup.TYPE_USER_PLAYLISTS, MediaGroup.TYPE_WATCH_LATER, MediaGroup.TYPE_NEWS, MediaGroup.TYPE_SETTINGS
+                MediaGroup.TYPE_HOME,
+                MediaGroup.TYPE_HISTORY,
+                MediaGroup.TYPE_SUBSCRIPTIONS,
+                MediaGroup.TYPE_USER_PLAYLISTS,
+                MediaGroup.TYPE_WATCH_LATER,
+                MediaGroup.TYPE_NEWS,
+                MediaGroup.TYPE_SETTINGS
             ),
             getSectionIds()
         )
@@ -255,13 +260,11 @@ class SidebarServiceTest {
             getService()
         }
 
-        private fun getService(): SidebarService {
-            return mService ?: SidebarService(
-                RuntimeEnvironment.getApplication(),
-                AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()),
-                GeneralDataEntryPoint.from(RuntimeEnvironment.getApplication())
-            ).also { mService = it }
-        }
+        private fun getService(): SidebarService = mService ?: SidebarService(
+            RuntimeEnvironment.getApplication(),
+            AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()),
+            GeneralDataEntryPoint.from(RuntimeEnvironment.getApplication())
+        ).also { mService = it }
 
         /**
          * The next one reads the saved values again. This one isn't told of the profile changes anymore: it would write its sidebar

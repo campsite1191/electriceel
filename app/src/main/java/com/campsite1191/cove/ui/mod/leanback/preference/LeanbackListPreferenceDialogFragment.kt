@@ -29,6 +29,7 @@ import android.view.ViewGroup
 import android.widget.Checkable
 import android.widget.TextView
 import androidx.collection.ArraySet
+import androidx.core.net.toUri
 import androidx.core.view.OneShotPreDrawListener
 import androidx.preference.DialogPreference
 import androidx.preference.ListPreference
@@ -105,12 +106,14 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
                     mEntryValues = preference.entryValues
                     mInitialSelection = preference.value
                 }
+
                 is MultiSelectListPreference -> {
                     mMulti = true
                     mEntries = preference.entries
                     mEntryValues = preference.entryValues
                     mInitialSelections = preference.values
                 }
+
                 else -> throw IllegalArgumentException(
                     "Preference must be a ListPreference or " +
                         "MultiSelectListPreference"
@@ -197,27 +200,31 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
             // None: nothing is linked (see StringListPreference#isLinkified)
             val linkMask = if (mIsMessageLinkified) LinkifyCompat.WEB_URLS or LinkifyCompat.TIME_CODES else 0
 
-            LinkifyCompat.addLinks(messageView, linkMask, object : LinkifyClickHandler {
-                private val context: Context = messageView.context
+            LinkifyCompat.addLinks(
+                messageView,
+                linkMask,
+                object : LinkifyClickHandler {
+                    private val context: Context = messageView.context
 
-                override fun onUrlClick(link: String) {
-                    // Can't handle all intents internally (e.g. channel url)
-                    // Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(link));
-                    // intent.setClass(context, SplashActivity.class);
-                    //
-                    // if (intent.resolveActivity(context.getPackageManager()) != null) {
-                    //    context.startActivity(intent);
-                    // } else {
-                    //    Utils.showMultiChooser(context, Uri.parse(link));
-                    // }
+                    override fun onUrlClick(link: String) {
+                        // Can't handle all intents internally (e.g. channel url)
+                        // Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(link));
+                        // intent.setClass(context, SplashActivity.class);
+                        //
+                        // if (intent.resolveActivity(context.getPackageManager()) != null) {
+                        //    context.startActivity(intent);
+                        // } else {
+                        //    Utils.showMultiChooser(context, Uri.parse(link));
+                        // }
 
-                    Utils.openUrlInternally(context, Uri.parse(link))
+                        Utils.openUrlInternally(context, link.toUri())
+                    }
+
+                    override fun onTimeClick(timeCode: String) {
+                        PlaybackEntryPoint.from(context).setPosition(timeCode)
+                    }
                 }
-
-                override fun onTimeClick(timeCode: String) {
-                    PlaybackEntryPoint.from(context).setPosition(timeCode)
-                }
-            })
+            )
 
             // Modified. Remove other views.
             val parent = list.parent as ViewGroup
@@ -277,9 +284,7 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
     /**
      * MOD: whether a row was given the focus when the list opened (see setFocusedValue)
      */
-    protected fun hasFocusedRow(): Boolean {
-        return findPosition(mFocusedValue) > 0
-    }
+    protected fun hasFocusedRow(): Boolean = findPosition(mFocusedValue) > 0
 
     /**
      * MOD: the row whose value it is, -1 when none is
@@ -314,7 +319,8 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
         private val entries: Array<CharSequence>,
         private val entryValues: Array<CharSequence>,
         protected var mSelectedValue: CharSequence?
-    ) : RecyclerView.Adapter<ViewHolder>(), ViewHolder.OnItemClickListener {
+    ) : RecyclerView.Adapter<ViewHolder>(),
+        ViewHolder.OnItemClickListener {
 
         /**
          * MOD: the spinners of the rows with a state (see RadioListPreference#setBusyState) are shown or hidden in place as their
@@ -349,19 +355,19 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
                     VIEW_TYPE_NOTE -> R.layout.dialog_list_preference_item_radio_note
                     VIEW_TYPE_RADIO_BUSY -> R.layout.dialog_list_preference_item_radio_busy
                     else -> R.layout.leanback_list_preference_item_single
-                }, parent, false
+                },
+                parent,
+                false
             )
             return ViewHolder(view, this)
         }
 
-        override fun getItemViewType(position: Int): Int {
-            return if (isNote(position)) {
-                VIEW_TYPE_NOTE
-            } else if (getBusyState(position) != null) {
-                VIEW_TYPE_RADIO_BUSY
-            } else {
-                VIEW_TYPE_RADIO
-            }
+        override fun getItemViewType(position: Int): Int = if (isNote(position)) {
+            VIEW_TYPE_NOTE
+        } else if (getBusyState(position) != null) {
+            VIEW_TYPE_RADIO_BUSY
+        } else {
+            VIEW_TYPE_RADIO
         }
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
@@ -433,9 +439,7 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
             return preference is RadioListPreference && preference.isNote(entryValues[position].toString())
         }
 
-        override fun getItemCount(): Int {
-            return entries.size
-        }
+        override fun getItemCount(): Int = entries.size
 
         override fun onItemClick(viewHolder: ViewHolder) {
             val index = viewHolder.adapterPosition
@@ -461,7 +465,8 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
         private val entries: Array<CharSequence>,
         private val entryValues: Array<CharSequence>,
         initialSelections: Set<String>
-    ) : RecyclerView.Adapter<ViewHolder>(), ViewHolder.OnItemClickListener {
+    ) : RecyclerView.Adapter<ViewHolder>(),
+        ViewHolder.OnItemClickListener {
 
         protected val mSelections: MutableSet<String> = HashSet(initialSelections)
 
@@ -479,12 +484,18 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
             // MOD: switch, menu, radio, note, separator and label rows (see DependentListPreference)
             val layoutResId = when (viewType) {
                 VIEW_TYPE_NOTE -> R.layout.dialog_list_preference_item_note
+
                 VIEW_TYPE_SEPARATOR -> R.layout.dialog_list_preference_item_separator
+
                 VIEW_TYPE_LABEL -> R.layout.dialog_list_preference_item_label
+
                 VIEW_TYPE_SWITCH -> R.layout.dialog_list_preference_item_switch
+
                 VIEW_TYPE_MENU -> R.layout.dialog_list_preference_item_menu
+
                 // The checkbox row with a radio button
                 VIEW_TYPE_RADIO -> R.layout.leanback_list_preference_item_single
+
                 else -> R.layout.leanback_list_preference_item_multi
             }
             val view = inflater.inflate(layoutResId, parent, false)
@@ -546,9 +557,7 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
                 preference.isDisabled(entryValues[position].toString(), mSelections)
         }
 
-        override fun getItemCount(): Int {
-            return entries.size
-        }
+        override fun getItemCount(): Int = entries.size
 
         override fun onItemClick(viewHolder: ViewHolder) {
             val index = viewHolder.adapterPosition
@@ -599,7 +608,8 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
     }
 
     open class ViewHolder(view: View, private val mListener: OnItemClickListener) :
-        RecyclerView.ViewHolder(view), View.OnClickListener {
+        RecyclerView.ViewHolder(view),
+        View.OnClickListener {
 
         interface OnItemClickListener {
             fun onItemClick(viewHolder: ViewHolder)
@@ -676,7 +686,7 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
 
         const val ARG_KEY = "key"
 
-                fun newInstanceSingle(key: String): LeanbackListPreferenceDialogFragment {
+        fun newInstanceSingle(key: String): LeanbackListPreferenceDialogFragment {
             val args = Bundle(1)
             args.putString(ARG_KEY, key)
 
@@ -686,7 +696,7 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
             return fragment
         }
 
-                fun newInstanceMulti(key: String): LeanbackListPreferenceDialogFragment {
+        fun newInstanceMulti(key: String): LeanbackListPreferenceDialogFragment {
             val args = Bundle(1)
             args.putString(ARG_KEY, key)
 

@@ -66,13 +66,12 @@ class RangeMuter(private val listener: Listener) : PlayerMessage.Target {
         setMuted(messageType == MSG_MUTE)
     }
 
-    private fun send(player: ExoPlayer, type: Int, positionMs: Long): PlayerMessage =
-        player.createMessage(this)
-            .setType(type)
-            .setPosition(positionMs)
-            .setLooper(handler.looper)
-            .setDeleteAfterDelivery(false)
-            .send()
+    private fun send(player: ExoPlayer, type: Int, positionMs: Long): PlayerMessage = player.createMessage(this)
+        .setType(type)
+        .setPosition(positionMs)
+        .setLooper(handler.looper)
+        .setDeleteAfterDelivery(false)
+        .send()
 
     private fun cancelMessages() {
         for (message in messages) {

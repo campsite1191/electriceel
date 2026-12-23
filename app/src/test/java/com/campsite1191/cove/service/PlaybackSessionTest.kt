@@ -224,9 +224,7 @@ class PlaybackSessionTest {
         session.release()
     }
 
-    private fun player(): FakePlayer {
-        return FakePlayer().also { players.add(it) }
-    }
+    private fun player(): FakePlayer = FakePlayer().also { players.add(it) }
 
     private fun connect(session: MediaSession): MediaController {
         val controller = MediaController.Builder(context, session.token).buildAsync().get(5, TimeUnit.SECONDS)
@@ -265,17 +263,13 @@ class PlaybackSessionTest {
             session: MediaSession,
             controller: MediaSession.ControllerInfo,
             command: Int
-        ): Int {
-            return playerCommandResult
-        }
+        ): Int = playerCommandResult
 
         override fun onMediaButtonEvent(
             session: MediaSession,
             controller: MediaSession.ControllerInfo,
             mediaButtonIntent: Intent
-        ): Boolean {
-            return mediaButtonResult
-        }
+        ): Boolean = mediaButtonResult
 
         override fun onCustomCommand(
             session: MediaSession,

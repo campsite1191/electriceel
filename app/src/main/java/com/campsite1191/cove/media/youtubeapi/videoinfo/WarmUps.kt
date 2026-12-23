@@ -15,8 +15,13 @@ class WarmUps private constructor() {
     /**
      * A step of a run, e.g. the player data. Its times are [SystemClock.elapsedRealtime].
      */
-    class Step constructor(val name: String, val startMs: Long, val endMs: Long,
-                                        val result: String?, val detail: String? = null) {
+    class Step constructor(
+        val name: String,
+        val startMs: Long,
+        val endMs: Long,
+        val result: String?,
+        val detail: String? = null
+    ) {
         val isOpen: Boolean
             get() = endMs == WarmUps.OPEN
     }
@@ -28,16 +33,16 @@ class WarmUps private constructor() {
         /**
          * In the order they ran
          */
-                val steps: List<Step> = steps.toList()
+        val steps: List<Step> = steps.toList()
 
         val isOpen: Boolean
             get() = endMs == WarmUps.OPEN
     }
 
     internal class MutableRun(val startMs: Long) {
-                var endMs: Long = WarmUps.OPEN
+        var endMs: Long = WarmUps.OPEN
 
-                val steps: MutableList<Step> = ArrayList()
+        val steps: MutableList<Step> = ArrayList()
     }
 
     /**
@@ -102,7 +107,7 @@ class WarmUps private constructor() {
         /**
          * A warm-up starts: the oldest kept is forgotten past [MAX_RUNS]
          */
-                fun begin(): Recorder {
+        fun begin(): Recorder {
             synchronized(WarmUps::class.java) {
                 val run = MutableRun(WarmUps.sClock.now())
                 sRuns.add(run)
@@ -118,7 +123,7 @@ class WarmUps private constructor() {
         /**
          * The warm-ups of this run kept, the oldest first, the one going on too
          */
-                fun snapshot(): List<Run> {
+        fun snapshot(): List<Run> {
             synchronized(WarmUps::class.java) {
                 val result = ArrayList<Run>()
 
@@ -130,7 +135,7 @@ class WarmUps private constructor() {
             }
         }
 
-                @VisibleForTesting
+        @VisibleForTesting
         fun resetForTesting() {
             synchronized(WarmUps::class.java) {
                 sRuns.clear()

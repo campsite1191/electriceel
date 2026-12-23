@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.videocategory
 
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CacheService
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData

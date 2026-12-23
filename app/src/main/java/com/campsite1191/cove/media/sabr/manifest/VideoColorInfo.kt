@@ -20,17 +20,15 @@ object VideoColorInfo {
         .setChromaBitdepth(10)
         .build()
 
-        fun of(id: String?, codecs: String?, sampleMimeType: String?): ColorInfo =
-        if (isHdr(id, codecs, sampleMimeType)) HDR_BT2020_PQ_10BIT else ColorInfo.SDR_BT709_LIMITED
+    fun of(id: String?, codecs: String?, sampleMimeType: String?): ColorInfo = if (isHdr(id, codecs, sampleMimeType)) HDR_BT2020_PQ_10BIT else ColorInfo.SDR_BT709_LIMITED
 
-        fun isHdr(id: String?, codecs: String?, sampleMimeType: String?): Boolean =
-        isDolbyVision(codecs, sampleMimeType) || isHdrFormat(id, codecs)
+    fun isHdr(id: String?, codecs: String?, sampleMimeType: String?): Boolean = isDolbyVision(codecs, sampleMimeType) || isHdrFormat(id, codecs)
 
     /**
      * Same rule as TrackSelectorUtil#isHdrFormat: an id takes precedence, its HDR ranges being
      * YouTube's webm (330-337) and mp4 (694-701) HDR itags; without one the codec string is read.
      */
-        fun isHdrFormat(id: String?, codecs: String?): Boolean {
+    fun isHdrFormat(id: String?, codecs: String?): Boolean {
         if (id == null) {
             return isHdrCodec(codecs)
         }
@@ -40,17 +38,16 @@ object VideoColorInfo {
         return parsed in 330..337 || parsed in 694..701
     }
 
-        fun isHdrCodec(codecs: String?): Boolean {
+    fun isHdrCodec(codecs: String?): Boolean {
         if (codecs == null) {
             return false
         }
 
-        return codecs == "vp9.2"
-            || Helpers.endsWithAny(codecs, "10.0.110.09.18.09.0", "10.0.110.09.16.09.0", "hdr")
+        return codecs == "vp9.2" ||
+            Helpers.endsWithAny(codecs, "10.0.110.09.18.09.0", "10.0.110.09.16.09.0", "hdr")
     }
 
-        fun isDolbyVision(codecs: String?, sampleMimeType: String?): Boolean =
-        MimeTypes.VIDEO_DOLBY_VISION == sampleMimeType || isDvCodec(codecs)
+    fun isDolbyVision(codecs: String?, sampleMimeType: String?): Boolean = MimeTypes.VIDEO_DOLBY_VISION == sampleMimeType || isDvCodec(codecs)
 
     private fun isDvCodec(codecs: String?): Boolean {
         val codec = codecs?.lowercase() ?: return false

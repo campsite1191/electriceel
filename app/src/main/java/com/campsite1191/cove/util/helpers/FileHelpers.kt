@@ -215,8 +215,6 @@ open class FileHelpers {
             }
         }
 
-        fun getFileUri(context: Context?, filePath: File?): Uri? {
-            return filePath?.let { getFileUri(context, it.absolutePath) }
-        }
+        fun getFileUri(context: Context?, filePath: File?): Uri? = filePath?.let { getFileUri(context, it.absolutePath) }
     }
 }

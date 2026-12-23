@@ -89,8 +89,10 @@ class PlaylistItemInfoTest {
     fun ageReadsLikeYouTubes() {
         val ages = listOf(30 * 1_000L, 5 * MINUTE_MS, 3 * HOUR_MS, 2 * DAY_MS, 15 * DAY_MS, 45 * DAY_MS, 400 * DAY_MS)
 
-        assertEquals(listOf("30 seconds ago", "5 minutes ago", "3 hours ago", "2 days ago", "2 weeks ago", "1 month ago", "1 year ago"),
-            ages.map { PlaylistItemInfo.formatAge(nowMs - it, nowMs) })
+        assertEquals(
+            listOf("30 seconds ago", "5 minutes ago", "3 hours ago", "2 days ago", "2 weeks ago", "1 month ago", "1 year ago"),
+            ages.map { PlaylistItemInfo.formatAge(nowMs - it, nowMs) }
+        )
         assertEquals(listOf("1 view", "260 views", "8.2K views"), listOf(1L, 260L, 8_200L).map { PlaylistItemInfo.formatViews(it) })
     }
 
@@ -100,17 +102,29 @@ class PlaylistItemInfoTest {
      */
     @Test
     fun openingKeepsTheDatesFound() {
-        restore(group(climbing, "Climbing",
-            ItemImpl(videoId = "video1", title = "Pasta", subtitle = "Chef • 260 views • 2 minutes ago"),
-            ItemImpl(videoId = "video2", title = "Bread", subtitle = "Baker • 9 views • 1 minute ago"),
-            ItemImpl(videoId = "video3", title = "Soup", subtitle = "Cook • 5 views • 3 minutes ago", publishedMs = nowMs - 5 * DAY_MS,
-                author = "Cook")))
+        restore(
+            group(
+                climbing,
+                "Climbing",
+                ItemImpl(videoId = "video1", title = "Pasta", subtitle = "Chef • 260 views • 2 minutes ago"),
+                ItemImpl(videoId = "video2", title = "Bread", subtitle = "Baker • 9 views • 1 minute ago"),
+                ItemImpl(
+                    videoId = "video3",
+                    title = "Soup",
+                    subtitle = "Cook • 5 views • 3 minutes ago",
+                    publishedMs = nowMs - 5 * DAY_MS,
+                    author = "Cook"
+                )
+            )
+        )
         found["video1"] = VideoCardDetails("Chef", 1_234_567, nowMs - 10 * DAY_MS)
 
         val row = BrowseServiceWrapper.getCachedGroup(climbing, MediaGroup.TYPE_CHANNEL_UPLOADS)
 
-        assertEquals(listOf("Chef • 1.2M views • 1 week ago", "Baker • 9 views • 1 minute ago", "Cook • 5 days ago"),
-            row?.mediaItems?.map { it!!.secondTitle.toString() })
+        assertEquals(
+            listOf("Chef • 1.2M views • 1 week ago", "Baker • 9 views • 1 minute ago", "Cook • 5 days ago"),
+            row?.mediaItems?.map { it!!.secondTitle.toString() }
+        )
         assertEquals(listOf(listOf("video1", "video2", "video3") to listOf("video1", "video2")), lookups)
 
         restore(*PlaylistGroupServiceImpl.getPlaylistGroups().toTypedArray())
@@ -127,11 +141,21 @@ class PlaylistItemInfoTest {
      */
     @Test
     fun cardsHaveTheirChannel() {
-        restore(group(climbing, "Climbing",
-            ItemImpl(videoId = "video1", title = "Pasta", subtitle = "260 views • 2 minutes ago"),
-            ItemImpl(videoId = "video2", title = "Bread", subtitle = "9 views • 1 minute ago"),
-            ItemImpl(videoId = "video3", title = "Soup", subtitle = "5 views • 3 minutes ago", publishedMs = nowMs - 5 * DAY_MS,
-                author = "Cook")))
+        restore(
+            group(
+                climbing,
+                "Climbing",
+                ItemImpl(videoId = "video1", title = "Pasta", subtitle = "260 views • 2 minutes ago"),
+                ItemImpl(videoId = "video2", title = "Bread", subtitle = "9 views • 1 minute ago"),
+                ItemImpl(
+                    videoId = "video3",
+                    title = "Soup",
+                    subtitle = "5 views • 3 minutes ago",
+                    publishedMs = nowMs - 5 * DAY_MS,
+                    author = "Cook"
+                )
+            )
+        )
         found["video1"] = VideoCardDetails("Chef", 1_234_567, nowMs - 10 * DAY_MS)
 
         val row = BrowseServiceWrapper.getCachedGroup(climbing, MediaGroup.TYPE_CHANNEL_UPLOADS)
@@ -144,10 +168,20 @@ class PlaylistItemInfoTest {
      */
     @Test
     fun searchReadsTheKeptVideosWithoutLookingThemUp() {
-        restore(group(climbing, "Climbing",
-            ItemImpl(videoId = "video1", title = "Pasta", subtitle = "Chef • 260 views • 2 minutes ago"),
-            ItemImpl(videoId = "video2", title = "Soup", subtitle = "Cook • 5 views • 3 minutes ago", publishedMs = nowMs - 5 * DAY_MS,
-                author = "Cook")))
+        restore(
+            group(
+                climbing,
+                "Climbing",
+                ItemImpl(videoId = "video1", title = "Pasta", subtitle = "Chef • 260 views • 2 minutes ago"),
+                ItemImpl(
+                    videoId = "video2",
+                    title = "Soup",
+                    subtitle = "Cook • 5 views • 3 minutes ago",
+                    publishedMs = nowMs - 5 * DAY_MS,
+                    author = "Cook"
+                )
+            )
+        )
         found["video1"] = VideoCardDetails("Chef", 1_234_567, nowMs - 10 * DAY_MS)
 
         val videos = BrowseServiceWrapper.getPlaylistVideos(climbing)
@@ -200,8 +234,7 @@ class PlaylistItemInfoTest {
         assertEquals("Chef", saved.author)
     }
 
-    private fun group(id: String, title: String, vararg items: ItemGroup.Item): ItemGroup =
-        ItemGroupImpl(id, title, null, items.toMutableList(), null, onChange = {})
+    private fun group(id: String, title: String, vararg items: ItemGroup.Item): ItemGroup = ItemGroupImpl(id, title, null, items.toMutableList(), null, onChange = {})
 
     private fun restore(vararg playlists: ItemGroup) {
         PlaylistGroupServiceImpl.onDataSynced(Helpers.mergeData(playlists.toList()))

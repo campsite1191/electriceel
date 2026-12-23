@@ -47,8 +47,7 @@ class CommentsControllerTest {
         assertEquals(activity.getString(R.string.comments_disabled), ShadowToast.getTextOfLatestToast())
     }
 
-    private fun video(videoId: String): Video =
-        Video().apply { this.videoId = videoId }
+    private fun video(videoId: String): Video = Video().apply { this.videoId = videoId }
 
     private fun metadata(commentsKey: String?, liveChatKey: String?): MediaItemMetadata {
         val values = hashMapOf<String, Any?>(
@@ -62,8 +61,8 @@ class CommentsControllerTest {
     /**
      * By method name; the defaults (false, 0, null) for the others
      */
-    private fun <T> stub(type: Class<T>, values: Map<String, Any?>): T =
-        type.cast(Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { _, method, _ ->
+    private fun <T> stub(type: Class<T>, values: Map<String, Any?>): T = type.cast(
+        Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { _, method, _ ->
             if (values.containsKey(method.name)) {
                 return@newProxyInstance values[method.name]
             }
@@ -75,5 +74,6 @@ class CommentsControllerTest {
                 Float::class.javaPrimitiveType -> 0f
                 else -> null
             }
-        })
+        }
+    )
 }

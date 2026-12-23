@@ -1,5 +1,6 @@
 package com.campsite1191.cove.playback.exoplayer.selector
 
+import androidx.core.view.isNotEmpty
 import androidx.media3.common.Format
 import com.campsite1191.cove.util.helpers.Helpers
 
@@ -147,7 +148,6 @@ class TrackInfoFormatter {
             return result.toString()
         }
 
-        private fun extractFps(format: Format): Int =
-            if (format.frameRate == Format.NO_VALUE.toFloat()) 0 else Math.round(format.frameRate)
+        private fun extractFps(format: Format): Int = if (format.frameRate == Format.NO_VALUE.toFloat()) 0 else Math.round(format.frameRate)
     }
 }

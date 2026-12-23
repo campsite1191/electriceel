@@ -45,7 +45,7 @@ abstract class MediaTrack(var rendererIndex: Int) {
         private const val AVC_WEIGHT = 28
         private const val AV1_WEIGHT = 14
 
-                fun from(rendererIndex: Int, groups: TrackGroupArray?, definition: ExoTrackSelection.Definition?): MediaTrack? {
+        fun from(rendererIndex: Int, groups: TrackGroupArray?, definition: ExoTrackSelection.Definition?): MediaTrack? {
             val mediaTrack = forRendererIndex(rendererIndex) ?: return null
             val tracks = definition?.tracks ?: return null
 
@@ -59,7 +59,7 @@ abstract class MediaTrack(var rendererIndex: Int) {
             return mediaTrack
         }
 
-                fun forRendererIndex(rendererIndex: Int): MediaTrack? = when (rendererIndex) {
+        fun forRendererIndex(rendererIndex: Int): MediaTrack? = when (rendererIndex) {
             TrackSelectorManager.RENDERER_INDEX_VIDEO -> VideoTrack(rendererIndex)
             TrackSelectorManager.RENDERER_INDEX_AUDIO -> AudioTrack(rendererIndex)
             TrackSelectorManager.RENDERER_INDEX_SUBTITLE -> SubtitleTrack(rendererIndex)
@@ -74,8 +74,7 @@ abstract class MediaTrack(var rendererIndex: Int) {
             return bitrate1 <= bitrate2 || bitrateAlmostEquals(bitrate1, bitrate2)
         }
 
-        private fun bitrateAlmostEquals(bitrate1: Int, bitrate2: Int): Boolean =
-            bitrate1 == bitrate2 || Math.abs(bitrate2 - bitrate1) < (bitrate2 / 100 * BITRATE_DIFF_PERCENTS)
+        private fun bitrateAlmostEquals(bitrate1: Int, bitrate2: Int): Boolean = bitrate1 == bitrate2 || Math.abs(bitrate2 - bitrate1) < (bitrate2 / 100 * BITRATE_DIFF_PERCENTS)
 
         private fun codecEquals(codecs1: String?, codecs2: String?): Boolean {
             if (codecs1 == null || codecs2 == null) {
@@ -117,7 +116,7 @@ abstract class MediaTrack(var rendererIndex: Int) {
             return format1.bitrate > format2.bitrate
         }
 
-                fun codecEquals(track1: MediaTrack?, track2: MediaTrack?): Boolean {
+        fun codecEquals(track1: MediaTrack?, track2: MediaTrack?): Boolean {
             if (track1 == null || track2 == null) {
                 return false
             }
@@ -125,7 +124,7 @@ abstract class MediaTrack(var rendererIndex: Int) {
             return codecEquals(track1.format, track2.format)
         }
 
-                fun bitrateEquals(track1: MediaTrack?, track2: MediaTrack?): Boolean {
+        fun bitrateEquals(track1: MediaTrack?, track2: MediaTrack?): Boolean {
             if (track1 == null || track2 == null) {
                 return false
             }
@@ -133,7 +132,7 @@ abstract class MediaTrack(var rendererIndex: Int) {
             return bitrateEquals(track1.format, track2.format)
         }
 
-                fun preferByBitrate(track1: MediaTrack?, track2: MediaTrack?): Boolean {
+        fun preferByBitrate(track1: MediaTrack?, track2: MediaTrack?): Boolean {
             if (track1 == null || track2 == null) {
                 return false
             }
@@ -141,7 +140,7 @@ abstract class MediaTrack(var rendererIndex: Int) {
             return preferByBitrate(track1.format, track2.format)
         }
 
-                fun getCodecWeight(track: MediaTrack?): Int {
+        fun getCodecWeight(track: MediaTrack?): Int {
             if (track == null || track.format == null) {
                 return 0
             }
@@ -149,30 +148,41 @@ abstract class MediaTrack(var rendererIndex: Int) {
             return getCodecWeight(track.format!!.codecs)
         }
 
-                fun getCodecWeight(codec: String?): Int =
-            if (isVP9Codec(codec)) VP9_WEIGHT else if (isAVCCodec(codec)) AVC_WEIGHT else if (isAV1Codec(codec)) AV1_WEIGHT else 0
+        fun getCodecWeight(codec: String?): Int = if (isVP9Codec(codec)) {
+            VP9_WEIGHT
+        } else if (isAVCCodec(codec)) {
+            AVC_WEIGHT
+        } else if (isAV1Codec(codec)) {
+            AV1_WEIGHT
+        } else {
+            0
+        }
 
-                fun preferByCodec(prevTrack: MediaTrack, nextTrack: MediaTrack): Boolean =
-            getCodecWeight(prevTrack) - getCodecWeight(nextTrack) > 0
+        fun preferByCodec(prevTrack: MediaTrack, nextTrack: MediaTrack): Boolean = getCodecWeight(prevTrack) - getCodecWeight(nextTrack) > 0
 
         /**
          * Audio variants: original, DRC, voice boost
          */
-                fun preferByVariant(origin: MediaTrack, prevTrack: MediaTrack, nextTrack: MediaTrack): Boolean {
+        fun preferByVariant(origin: MediaTrack, prevTrack: MediaTrack, nextTrack: MediaTrack): Boolean {
             if (origin !is AudioTrack) {
                 return true
             }
 
-            val preferByDrc = preferByFlag(TrackSelectorUtil.isDrc(origin.format),
-                TrackSelectorUtil.isDrc(prevTrack.format), TrackSelectorUtil.isDrc(nextTrack.format))
-            val preferByVb = preferByFlag(TrackSelectorUtil.isVb(origin.format),
-                TrackSelectorUtil.isVb(prevTrack.format), TrackSelectorUtil.isVb(nextTrack.format))
+            val preferByDrc = preferByFlag(
+                TrackSelectorUtil.isDrc(origin.format),
+                TrackSelectorUtil.isDrc(prevTrack.format),
+                TrackSelectorUtil.isDrc(nextTrack.format)
+            )
+            val preferByVb = preferByFlag(
+                TrackSelectorUtil.isVb(origin.format),
+                TrackSelectorUtil.isVb(prevTrack.format),
+                TrackSelectorUtil.isVb(nextTrack.format)
+            )
 
             return preferByDrc && preferByVb
         }
 
-        private fun preferByFlag(isOrigin: Boolean, isPrev: Boolean, isNext: Boolean): Boolean =
-            (isOrigin == isNext) || (isPrev == isNext)
+        private fun preferByFlag(isOrigin: Boolean, isPrev: Boolean, isNext: Boolean): Boolean = (isOrigin == isNext) || (isPrev == isNext)
 
         private fun isVP9Codec(codec: String?): Boolean {
             if (codec == null) {

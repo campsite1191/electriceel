@@ -28,6 +28,7 @@ import androidx.annotation.NonNull
 import androidx.core.content.ContextCompat
 import androidx.core.view.OneShotPreDrawListener
 import androidx.core.view.ViewCompat
+import androidx.core.view.isNotEmpty
 import androidx.core.widget.ImageViewCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -63,7 +64,8 @@ class DialogPageView(
     private val activity: Activity,
     val requestedPath: CharSequence?,
     private val presenter: AppDialogPresenter
-) : FrameLayout(activity), AppDialogView {
+) : FrameLayout(activity),
+    AppDialogView {
     private val pages = ArrayList<Page>()
     private val titleView: TextView
 
@@ -286,9 +288,7 @@ class DialogPageView(
         var busy = false
     }
 
-    /**
-     * @param requestedPath where it was opened from (see DialogActivity.requestPage), for a first dialog shown without one
-     */
+    // @param requestedPath where it was opened from (see DialogActivity.requestPage), for a first dialog shown without one
     init {
         applyPageBackground()
         LayoutInflater.from(activity).inflate(R.layout.dialog_page, this, true)
@@ -324,8 +324,13 @@ class DialogPageView(
 
         // The search bar as on every settings screen: in the start column, as wide as its own while it's in use, over the end one
         SearchColumns(
-            this, listOf(
-                findViewById(R.id.modern_dialog_page_divider), options, preview, text, menuPreview
+            this,
+            listOf(
+                findViewById(R.id.modern_dialog_page_divider),
+                options,
+                preview,
+                text,
+                menuPreview
             )
         )
         // Up from its top: the search bar, as from a first row. Left and Right go nowhere, as from a row.
@@ -450,9 +455,7 @@ class DialogPageView(
         fitOptions()
     }
 
-    private fun titleExtra(): Int {
-        return max(0, titleView.height - titleView.minHeight)
-    }
+    private fun titleExtra(): Int = max(0, titleView.height - titleView.minHeight)
 
     /**
      * The rows in the end column, from its top, as wide as the rows of a settings screen. The color scheme tiles (see
@@ -538,9 +541,7 @@ class DialogPageView(
      *
      * @return taken
      */
-    private fun toSearchBar(event: KeyEvent, adapter: RowAdapter, position: Int): Boolean {
-        return searchBar != null && position == focusable(adapter, 0) && searchBar!!.onGridKey(event, true)
-    }
+    private fun toSearchBar(event: KeyEvent, adapter: RowAdapter, position: Int): Boolean = searchBar != null && position == focusable(adapter, 0) && searchBar!!.onGridKey(event, true)
 
     // AppDialogView
 
@@ -745,9 +746,7 @@ class DialogPageView(
         return dialogs > 1
     }
 
-    override fun isShown(): Boolean {
-        return ViewCompat.isAttachedToWindow(this) && visibility == View.VISIBLE
-    }
+    override fun isShown(): Boolean = ViewCompat.isAttachedToWindow(this) && visibility == View.VISIBLE
 
     override val isPage: Boolean
         get() = true
@@ -797,9 +796,7 @@ class DialogPageView(
 
     // Rendering
 
-    private fun top(): Page? {
-        return if (pages.isEmpty()) null else pages[pages.size - 1]
-    }
+    private fun top(): Page? = if (pages.isEmpty()) null else pages[pages.size - 1]
 
     private fun render() {
         val page = top() ?: return
@@ -928,9 +925,7 @@ class DialogPageView(
         }
     }
 
-    private fun clamp(position: Int, adapter: RowAdapter): Int {
-        return max(0, min(position, adapter.itemCount - 1))
-    }
+    private fun clamp(position: Int, adapter: RowAdapter): Int = max(0, min(position, adapter.itemCount - 1))
 
     private fun findRow(rows: List<Row>, item: OptionItem?): Int {
         if (item == null) {
@@ -1134,6 +1129,7 @@ class DialogPageView(
                         onOptionsChanged(onChanged)
                     }
                 }
+
                 OptionCategory.TYPE_CHECKBOX_LIST -> {
                     if (item.getRadio() != null) {
                         // One of a group in the list: checked, it unchecks the others (see toggle)
@@ -1149,17 +1145,22 @@ class DialogPageView(
                         onOptionsChanged(onChanged)
                     }
                 }
+
                 OptionCategory.TYPE_REORDER_LIST -> {
                     // Picked up with OK, moved with Up and Down, put down with OK
                     val isPicked = item === reorderPicked
-                    row.indicator = if (isPicked) R.drawable.dialog_list_preference_item_reorder_move
-                    else R.drawable.dialog_list_preference_item_reorder_handle
+                    row.indicator = if (isPicked) {
+                        R.drawable.dialog_list_preference_item_reorder_move
+                    } else {
+                        R.drawable.dialog_list_preference_item_reorder_handle
+                    }
                     row.onClick = Runnable {
                         reorderPicked = if (isPicked) null else item
                         onOptionsChanged(onChanged)
                     }
                     row.onMove = if (isPicked) { step: Int -> moveReordered(category, item, step, onChanged) } else null
                 }
+
                 else -> { // strings, buttons
                     row.onClick = Runnable {
                         toggle(item, categoryItems)
@@ -1235,16 +1236,12 @@ class DialogPageView(
     /**
      * Greyed out as in the side panel: not enabled, or its master checked (see DependentListPreference.isDisabled)
      */
-    private fun isDisabled(item: OptionItem): Boolean {
-        return !item.isEnabled() || (item.getDisabledBy() != null && item.getDisabledBy()!!.isSelected())
-    }
+    private fun isDisabled(item: OptionItem): Boolean = !item.isEnabled() || (item.getDisabledBy() != null && item.getDisabledBy()!!.isSelected())
 
     /**
      * The items of a reorder list in their order as moved here
      */
-    private fun reorderItems(category: OptionCategory): List<OptionItem> {
-        return reorderItems.getOrPut(category) { ArrayList(category.options) }
-    }
+    private fun reorderItems(category: OptionCategory): List<OptionItem> = reorderItems.getOrPut(category) { ArrayList(category.options) }
 
     /**
      * The item picked up a row up or down: the list is told of its new order at once, as the side panel's
@@ -1435,6 +1432,7 @@ class DialogPageView(
                 val selected = firstSelected(category)
                 if (selected != -1) items[selected].getTitle() else null
             }
+
             OptionCategory.TYPE_CHECKBOX_LIST -> {
                 // Of the rows with a check only: a list of menus (e.g. Hide content) has no value
                 val titles = ArrayList<CharSequence>()
@@ -1448,10 +1446,18 @@ class DialogPageView(
                         titles.add(item.getTitle()!!)
                     }
                 }
-                if (!hasChecks) null else if (titles.isEmpty()) context.getString(com.campsite1191.cove.R.string.off) else TextUtils.join(", ", titles)
+                if (!hasChecks) {
+                    null
+                } else if (titles.isEmpty()) {
+                    context.getString(com.campsite1191.cove.R.string.off)
+                } else {
+                    TextUtils.join(", ", titles)
+                }
             }
+
             OptionCategory.TYPE_SINGLE_BUTTON -> // Its description under it, as in the side panel
                 items[0].getDescription()
+
             else -> null
         }
     }
@@ -1482,13 +1488,9 @@ class DialogPageView(
             notifyItemRangeChanged(0, rows.size)
         }
 
-        fun getRow(position: Int): Row? {
-            return if (position in rows.indices) rows[position] else null
-        }
+        fun getRow(position: Int): Row? = if (position in rows.indices) rows[position] else null
 
-        override fun getItemViewType(position: Int): Int {
-            return if (rows[position].swatchId != -1) VIEW_TYPE_SWATCH else VIEW_TYPE_ROW
-        }
+        override fun getItemViewType(position: Int): Int = if (rows[position].swatchId != -1) VIEW_TYPE_SWATCH else VIEW_TYPE_ROW
 
         @NonNull
         override fun onCreateViewHolder(@NonNull parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -1508,9 +1510,7 @@ class DialogPageView(
             }
         }
 
-        override fun getItemCount(): Int {
-            return rows.size
-        }
+        override fun getItemCount(): Int = rows.size
     }
 
     private inner class RowHolder(view: View, adapter: RowAdapter) : RecyclerView.ViewHolder(view) {
@@ -1828,8 +1828,8 @@ class DialogPageView(
             }
 
             for (category in page.categories) {
-                if (category.type == old.type && opensPage(category)
-                    && TextUtils.equals(categoryTitle(category).toString(), categoryTitle(old).toString())
+                if (category.type == old.type && opensPage(category) &&
+                    TextUtils.equals(categoryTitle(category).toString(), categoryTitle(old).toString())
                 ) {
                     return category
                 }
@@ -1838,16 +1838,12 @@ class DialogPageView(
             return null
         }
 
-        private fun listPage(list: OptionCategory): Page {
-            return Page(categoryTitle(list), listOf(list), list, true, null)
-        }
+        private fun listPage(list: OptionCategory): Page = Page(categoryTitle(list), listOf(list), list, true, null)
 
         /**
          * A list: shown on a page of its own, from its row
          */
-        private fun opensPage(category: OptionCategory): Boolean {
-            return hasOptionsList(category)
-        }
+        private fun opensPage(category: OptionCategory): Boolean = hasOptionsList(category)
 
         /**
          * Rows that all open something (menus, lists, QR codes), nothing else to choose there: in the start column, as the cards of a
@@ -1871,13 +1867,11 @@ class DialogPageView(
             return hasMenu
         }
 
-        private fun hasOptionsList(category: OptionCategory): Boolean {
-            return category.type == OptionCategory.TYPE_RADIO_LIST ||
-                    category.type == OptionCategory.TYPE_CHECKBOX_LIST ||
-                    category.type == OptionCategory.TYPE_STRING_LIST ||
-                    category.type == OptionCategory.TYPE_REORDER_LIST ||
-                    category.type == OptionCategory.TYPE_LONG_TEXT
-        }
+        private fun hasOptionsList(category: OptionCategory): Boolean = category.type == OptionCategory.TYPE_RADIO_LIST ||
+            category.type == OptionCategory.TYPE_CHECKBOX_LIST ||
+            category.type == OptionCategory.TYPE_STRING_LIST ||
+            category.type == OptionCategory.TYPE_REORDER_LIST ||
+            category.type == OptionCategory.TYPE_LONG_TEXT
 
         private fun categoryTitle(category: OptionCategory): CharSequence? {
             if (category.title != null) {
@@ -1886,9 +1880,7 @@ class DialogPageView(
             return if (category.options != null && category.options!!.isNotEmpty()) category.options!![0].getTitle() else null
         }
 
-        private fun startsWithIgnoreCase(text: String, prefix: String): Boolean {
-            return text.regionMatches(0, prefix, 0, prefix.length, true)
-        }
+        private fun startsWithIgnoreCase(text: String, prefix: String): Boolean = text.regionMatches(0, prefix, 0, prefix.length, true)
 
         private fun setTop(views: List<View>, top: Int) {
             for (view in views) {

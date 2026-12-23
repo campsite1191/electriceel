@@ -4,6 +4,7 @@ import android.os.SystemClock
 import android.text.TextUtils
 import android.util.Log
 import androidx.annotation.VisibleForTesting
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
@@ -178,21 +179,32 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         // Of both rounds: the web poToken that couldn't connect isn't made again for the clients after it
         val webPoTokenFailure = WebPoTokenFailure()
         // A live stream with nothing to play it from is skipped for the next client's, which may have it
-        val result = firstInfoWith(videoId, clickTrackingParams,
-            { info -> !info.isUnplayable() && !info.hasNoLiveMedia() }, answers, webPoTokenFailure)
+        val result = firstInfoWith(
+            videoId,
+            clickTrackingParams,
+            { info -> !info.isUnplayable() && !info.hasNoLiveMedia() },
+            answers,
+            webPoTokenFailure
+        )
 
         // A members' video the account can't watch, or one the TV clients said is gone or refused for the viewer's age: no other client
         // plays it (see isMembersOnlyAnswer, isGoneOnTvClients, isAgeGatedOnTvClients)
-        if (result != null || hasMembersOnlyAnswer(answers) || isGoneOnTvClients(getVideoInfoTypes(), answers)
-            || isAgeGatedOnTvClients(getVideoInfoTypes(), answers)) {
+        if (result != null || hasMembersOnlyAnswer(answers) || isGoneOnTvClients(getVideoInfoTypes(), answers) ||
+            isAgeGatedOnTvClients(getVideoInfoTypes(), answers)
+        ) {
             return result
         }
 
         // No client has it: its answer still is one, the player tries again later (see VideoLoaderController#processFormatInfo). Of the
         // answers given already: a client is asked again only when it gave none. A video no client plays (e.g. members-only) was asked
         // of every client a second time, which took as long again.
-        return firstInfoWith(videoId, clickTrackingParams,
-            { info -> info.getRegularFormats() != null || (!info.isUnplayable() && info.hasNoLiveMedia()) }, answers, webPoTokenFailure)
+        return firstInfoWith(
+            videoId,
+            clickTrackingParams,
+            { info -> info.getRegularFormats() != null || (!info.isUnplayable() && info.hasNoLiveMedia()) },
+            answers,
+            webPoTokenFailure
+        )
     }
 
     /**
@@ -211,35 +223,29 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         val clients = HashSet<AppClient>()
     }
 
-    /**
-     * The answer of a client that sent the account (see AppClient#isAuthSupported), or would have, says only the channel's members
-     * watch the video: the account isn't one, or there's none. The other clients don't send it, so none plays it. Asking all of them
-     * took ten requests, twenty with the second pass.
-     */
+    // The answer of a client that sent the account (see AppClient#isAuthSupported), or would have, says only the channel's members
+    // watch the video: the account isn't one, or there's none. The other clients don't send it, so none plays it. Asking all of them
+    // took ten requests, twenty with the second pass.
 
-    /**
-     * The TV clients of the order (TV, TV_SAMSUNG, VISIONOS, TV_DOWNGRADED) were all asked, and each said the video is gone (status
-     * ERROR, e.g. removed, or an ID of no video): no other client plays it. In the 1,432 starts of the submissions analyzed to
-     * 2026-11-23, no client played a video after one of them had said so. Not WEB_EMBED's ERROR: it says that of a video that can't be
-     * embedded, which WEB_SAFARI and IOS played (97MSK8B6, H8ZP1GPV). Asking the others too took 7-9 s, WEB's poToken 4.9-5.7 s of it
-     * (4Z0TV6X2 #1, #2). None of them in the order: the others are asked as before.<br></br>
-     * One that doesn't send the account (VISIONOS, see AppClient#isAuthSupported) asking for a sign-in, not for the viewer's age,
-     * doesn't say otherwise: a private video is refused so to a client with no account. YYPVQBK7 #1: TV, TV_SAMSUNG and TV_DOWNGRADED
-     * said "This video is private", VISIONOS "Please sign in", and the fetch asked all 11 clients for 4.7 s, 3.4 s of it WEB's poToken.
-     * At least one of them said it's gone.
-     *
-     * @param answers of the clients asked, null for one whose request got none
-     */
+    // The TV clients of the order (TV, TV_SAMSUNG, VISIONOS, TV_DOWNGRADED) were all asked, and each said the video is gone (status
+    // ERROR, e.g. removed, or an ID of no video): no other client plays it. In the 1,432 starts of the submissions analyzed to
+    // 2026-11-23, no client played a video after one of them had said so. Not WEB_EMBED's ERROR: it says that of a video that can't be
+    // embedded, which WEB_SAFARI and IOS played (97MSK8B6, H8ZP1GPV). Asking the others too took 7-9 s, WEB's poToken 4.9-5.7 s of it
+    // (4Z0TV6X2 #1, #2). None of them in the order: the others are asked as before.<br></br>
+    // One that doesn't send the account (VISIONOS, see AppClient#isAuthSupported) asking for a sign-in, not for the viewer's age,
+    // doesn't say otherwise: a private video is refused so to a client with no account. YYPVQBK7 #1: TV, TV_SAMSUNG and TV_DOWNGRADED
+    // said "This video is private", VISIONOS "Please sign in", and the fetch asked all 11 clients for 4.7 s, 3.4 s of it WEB's poToken.
+    // At least one of them said it's gone.
+    //
+    // @param answers of the clients asked, null for one whose request got none
 
-    /**
-     * The TV clients of the order (see isGoneOnTvClients) were all asked, and each refused the video for the viewer's age (see
-     * VideoInfo#isAgeGated): the account isn't old enough to watch it, or isn't verified, and the clients after them refuse it the same
-     * way, those that send it (WEB) and those that don't (they ask for a sign-in). 38SJBX4C #2: TV, TV_SAMSUNG and TV_DOWNGRADED said
-     * "Sign in to your primary account to confirm your age", and the fetch asked all 11 clients, each refusing it for the age, in 4.0 s,
-     * WEB's poToken 2.8 s of it. None of them in the order: the others are asked as before.
-     *
-     * @param answers of the clients asked, null for one whose request got none
-     */
+    // The TV clients of the order (see isGoneOnTvClients) were all asked, and each refused the video for the viewer's age (see
+    // VideoInfo#isAgeGated): the account isn't old enough to watch it, or isn't verified, and the clients after them refuse it the same
+    // way, those that send it (WEB) and those that don't (they ask for a sign-in). 38SJBX4C #2: TV, TV_SAMSUNG and TV_DOWNGRADED said
+    // "Sign in to your primary account to confirm your age", and the fetch asked all 11 clients, each refusing it for the age, in 4.0 s,
+    // WEB's poToken 2.8 s of it. None of them in the order: the others are asked as before.
+    //
+    // @param answers of the clients asked, null for one whose request got none
 
     /**
      * Its request takes the web poToken (see VideoInfoApiHelper, PoTokenGate#getPoToken): INITIAL's doesn't (see getVideoInfo)
@@ -249,26 +255,27 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         fun test(info: VideoInfo): Boolean
     }
 
-    /**
-     * The nonce its request went with is kept with a client's answer: each client asked has its own (see firstInfoWith), and the
-     * playback's is the one of the answer played (see usePlaybackNonceOf).
-     *
-     * @param answer null for none
-     */
+    // The nonce its request went with is kept with a client's answer: each client asked has its own (see firstInfoWith), and the
+    // playback's is the one of the answer played (see usePlaybackNonceOf).
+    //
+    // @param answer null for none
 
-    /**
-     * An answer got before the last request is the one played (see firstPlayable's second round): the playback's nonce is its
-     * request's again. The history goes with the nonce of the player request (see TrackingService#updateWatchTime): with another
-     * client's, the video's wouldn't.
-     */
+    // An answer got before the last request is the one played (see firstPlayable's second round): the playback's nonce is its
+    // request's again. The history goes with the nonce of the player request (see TrackingService#updateWatchTime): with another
+    // client's, the video's wouldn't.
 
     /**
      * @param answers of the clients asked before (see firstPlayable): one given is tested, not asked for again. Those asked now are
      *                added.
      * @param webPoTokenFailure of the fetch's rounds (see WebPoTokenFailure)
      */
-    private fun firstInfoWith(videoId: String, clickTrackingParams: String?, infoTester: InfoTester,
-                              answers: MutableMap<AppClient, VideoInfo?>, webPoTokenFailure: WebPoTokenFailure): VideoInfo? {
+    private fun firstInfoWith(
+        videoId: String,
+        clickTrackingParams: String?,
+        infoTester: InfoTester,
+        answers: MutableMap<AppClient, VideoInfo?>,
+        webPoTokenFailure: WebPoTokenFailure
+    ): VideoInfo? {
         val types = getVideoInfoTypes()
         // val beginType = getDefaultClient()
         val beginType = getFirstClient(videoId, types)
@@ -366,15 +373,13 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         return null
     }
 
-    /**
-     * A client's attempt failed on its connection after another client answered this fetch: YouTube is reached, the failure is the
-     * client's own (e.g. its poToken's request to another host), and the next client is asked. N888ND4C #25-#36: TV, TV_SAMSUNG,
-     * VISIONOS and TV_DOWNGRADED said the video is blocked in the country, WEB's poToken failed TLS to www.google.com, and the clients
-     * after it (GEO among them) were never asked: the app waited for a network that was there, and reloaded every 2-30 s. With no answer
-     * yet, the network may be down: the fetch fails with it, as before, not asking every client in turn.
-     *
-     * @param answers of the clients asked, null for one whose request got none
-     */
+    // A client's attempt failed on its connection after another client answered this fetch: YouTube is reached, the failure is the
+    // client's own (e.g. its poToken's request to another host), and the next client is asked. N888ND4C #25-#36: TV, TV_SAMSUNG,
+    // VISIONOS and TV_DOWNGRADED said the video is blocked in the country, WEB's poToken failed TLS to www.google.com, and the clients
+    // after it (GEO among them) were never asked: the app waited for a network that was there, and reloaded every 2-30 s. With no answer
+    // yet, the network may be down: the fetch fails with it, as before, not asking every client in turn.
+    //
+    // @param answers of the clients asked, null for one whose request got none
 
     /**
      * The order's clients from the one asked first round to the one before it, those at the attestation wall (see onAttestationWall)
@@ -444,10 +449,8 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         }
     }
 
-    /**
-     * A sign-in asked for, not for the viewer's age (see VideoInfo#isAgeGated): a bot check when another client plays the video, a
-     * private video when none does
-     */
+    // A sign-in asked for, not for the viewer's age (see VideoInfo#isAgeGated): a bot check when another client plays the video, a
+    // private video when none does
 
     /**
      * Asked for a sign-in of a video another client played, lately (see noteBotChecks)
@@ -543,13 +546,22 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
                 return Attempt.exception(client.name, connectException)
             }
 
-            return if (code != null && code != 0 && code != 200) Attempt.http(client.name, code, mLastErrorAnswer.get())
-            else Attempt.nullResponse(client.name)
+            return if (code != null && code != 0 && code != 200) {
+                Attempt.http(client.name, code, mLastErrorAnswer.get())
+            } else {
+                Attempt.nullResponse(client.name)
+            }
         }
 
         if (result.isUnplayable()) {
-            return Attempt.unplayable(client.name, result.getPlayabilityStatusName(), result.getPlayabilityStatus(), result.isMembersOnly(),
-                result.getUnplayableCause(), result.isAgeGated())
+            return Attempt.unplayable(
+                client.name,
+                result.getPlayabilityStatusName(),
+                result.getPlayabilityStatus(),
+                result.isMembersOnly(),
+                result.getUnplayableCause(),
+                result.isAgeGated()
+            )
         }
 
         if (result.hasNoLiveMedia()) {
@@ -574,16 +586,12 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
     /**
      * The client tried first by the next video info request (see firstInfoWith)
      */
-    fun getNextClient(): AppClient {
-        return getFirstClient(null, getVideoInfoTypes())
-    }
+    fun getNextClient(): AppClient = getFirstClient(null, getVideoInfoTypes())
 
     /**
      * The client tried first by the video's info request: the one picked for it (see pickClient), else the next one
      */
-    fun getNextClient(videoId: String?): AppClient {
-        return getFirstClient(videoId, getVideoInfoTypes())
-    }
+    fun getNextClient(videoId: String?): AppClient = getFirstClient(videoId, getVideoInfoTypes())
 
     /**
      * The video's formats are asked of the client first, then of the order's others after it, as usual (see firstInfoWith). For that
@@ -604,9 +612,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
     /**
      * For a video, any (see pickClient)
      */
-    fun hasPickedClient(): Boolean {
-        return mPickedClient != null
-    }
+    fun hasPickedClient(): Boolean = mPickedClient != null
 
     /**
      * The client picked for the video (see pickClient), null for none
@@ -638,14 +644,12 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         return loginSkip ?: types[0]
     }
 
-    /**
-     * The answer of the order's first client refused a video that a client after it played (see noteAnswers): LOGIN_REQUIRED, or ERROR
-     * ("Video unavailable"). An ERROR may be the video's own (e.g. removed), and then no client plays it: it's never counted. DuneHD's
-     * WEB_EMBED, first in the user's own order, answered "Видео недоступно" ("Video unavailable") 8 times of 8, each video played by WEB
-     * after it, about 19 s in all, one request 8.0 s (R71TW3F4, 65FDWR9C, KK7V463C).
-     *
-     * @param answer of the order's first client, null when it wasn't asked or gave none
-     */
+    // The answer of the order's first client refused a video that a client after it played (see noteAnswers): LOGIN_REQUIRED, or ERROR
+    // ("Video unavailable"). An ERROR may be the video's own (e.g. removed), and then no client plays it: it's never counted. DuneHD's
+    // WEB_EMBED, first in the user's own order, answered "Видео недоступно" ("Video unavailable") 8 times of 8, each video played by WEB
+    // after it, about 19 s in all, one request 8.0 s (R71TW3F4, 65FDWR9C, KK7V463C).
+    //
+    // @param answer of the order's first client, null when it wasn't asked or gave none
 
     /**
      * A video's formats were accepted from a client (see firstInfoWith): whether the order's first one refused it (see
@@ -669,8 +673,16 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             }
 
             if (++mLoginRefusals >= LOGIN_REFUSALS_TO_SKIP) {
-                Log.d(TAG, String.format("%s refused %s videos running (LOGIN_REQUIRED or ERROR): %s is asked first for %s min", first,
-                    mLoginRefusals, accepted, LOGIN_SKIP_MS / 60_000))
+                Log.d(
+                    TAG,
+                    String.format(
+                        "%s refused %s videos running (LOGIN_REQUIRED or ERROR): %s is asked first for %s min",
+                        first,
+                        mLoginRefusals,
+                        accepted,
+                        LOGIN_SKIP_MS / 60_000
+                    )
+                )
                 mLoginSkipClient = accepted
                 mLoginSkipUntilMs = SystemClock.elapsedRealtime() + LOGIN_SKIP_MS
             }
@@ -729,15 +741,17 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
                 return mTranslationLanguagesCheck
             }
 
-            check = FutureTask<Void>(Callable {
-                if (fork != null) {
-                    fork.run { FetchStages.time("subtitles", AppClient.WEB_DUMMY.name) { fetchTranslationLanguages(videoId) } }
-                } else {
-                    fetchTranslationLanguages(videoId)
-                }
+            check = FutureTask<Void>(
+                Callable {
+                    if (fork != null) {
+                        fork.run { FetchStages.time("subtitles", AppClient.WEB_DUMMY.name) { fetchTranslationLanguages(videoId) } }
+                    } else {
+                        fetchTranslationLanguages(videoId)
+                    }
 
-                null
-            })
+                    null
+                }
+            )
             mTranslationLanguagesCheck = check
         }
 
@@ -774,8 +788,10 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             ?: throw IllegalStateException(Coroutines.NULL_RESULT + ": " + RetrofitHelper.takeNoAnswerReason())
 
         if (info.isUnplayable()) {
-            throw IllegalStateException(Coroutines.NULL_RESULT + ": " + SUBTITLES_CLIENT + " " + info.getPlayabilityStatusName() + " "
-                    + info.getPlayabilityStatus())
+            throw IllegalStateException(
+                Coroutines.NULL_RESULT + ": " + SUBTITLES_CLIENT + " " + info.getPlayabilityStatusName() + " " +
+                    info.getPlayabilityStatus()
+            )
         }
 
         if (!info.hasSubtitles()) {
@@ -829,11 +845,9 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         }
     }
 
-    /**
-     * Waits no longer than that: the check goes on without the caller, and keeps the languages for the next fetch
-     *
-     * @return false when it hadn't ended by then
-     */
+    // Waits no longer than that: the check goes on without the caller, and keeps the languages for the next fetch
+    //
+    // @return false when it hadn't ended by then
 
     /**
      * The client switched to (tried first next), else the one the last formats came from, else the first of the order
@@ -865,17 +879,13 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         clearLoginSkip()
     }
 
-    fun isRestrictedVideosAllowed(): Boolean {
-        return mIsRestrictedVideosAllowed
-    }
+    fun isRestrictedVideosAllowed(): Boolean = mIsRestrictedVideosAllowed
 
     fun setRestrictedVideosAllowed(allow: Boolean) {
         mIsRestrictedVideosAllowed = allow
     }
 
-    /**
-     * The names of the clients in their default order
-     */
+    // The names of the clients in their default order
 
     /**
      * The clients in the order they're tried, see MediaServiceData#getClientOrder
@@ -913,21 +923,29 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         return result
     }
 
-    private fun getVideoInfo(client: AppClient, videoInfoQuery: InnertubeRequest): VideoInfo? {
-        return getVideoInfo(client, videoInfoQuery, client.isAuthSupported && mUseAuth)
-    }
+    private fun getVideoInfo(client: AppClient, videoInfoQuery: InnertubeRequest): VideoInfo? = getVideoInfo(client, videoInfoQuery, client.isAuthSupported && mUseAuth)
 
     private fun getVideoInfo(client: AppClient, videoInfoQuery: InnertubeRequest, auth: Boolean): VideoInfo? {
         val visitorData = getVisitorData(client)
 
         if (client.isReelClient) {
-            val wrapper = mVideoInfoApi.getVideoInfoReel(videoInfoQuery, visitorData,
-                client.userAgent, client.innerTubeName, client.clientVersion)
+            val wrapper = mVideoInfoApi.getVideoInfoReel(
+                videoInfoQuery,
+                visitorData,
+                client.userAgent,
+                client.innerTubeName,
+                client.clientVersion
+            )
             return FetchStages.time("request", null) { getVideoInfoReel(wrapper, auth) }
         }
 
-        val wrapper = mVideoInfoApi.getVideoInfo(videoInfoQuery, visitorData,
-            client.userAgent, client.innerTubeName, client.clientVersion)
+        val wrapper = mVideoInfoApi.getVideoInfo(
+            videoInfoQuery,
+            visitorData,
+            client.userAgent,
+            client.innerTubeName,
+            client.clientVersion
+        )
         return FetchStages.time("request", null) { getVideoInfo(wrapper, auth) }
     }
 
@@ -975,11 +993,9 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         return response?.body()
     }
 
-    /**
-     * How the server answered with an error: how long it took from the request sent, its media type and the start of its text (an HTML
-     * page's without markup). EFKG1JZ4: TV's /player answered 403 after 9.5 s, and whether it was Google's "Sorry... automated queries"
-     * page, as the /next ones held as long were (PEXG2QKG), couldn't be told.
-     */
+    // How the server answered with an error: how long it took from the request sent, its media type and the start of its text (an HTML
+    // page's without markup). EFKG1JZ4: TV's /player answered 403 after 9.5 s, and whether it was Google's "Sorry... automated queries"
+    // page, as the /next ones held as long were (PEXG2QKG), couldn't be told.
 
     /**
      * An answer's text, its markup and its spaces taken out, its first MAX_ERROR_TEXT_CHARS: null for none
@@ -991,8 +1007,13 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
     }
 
     private fun getVideoInfoHls(client: AppClient, videoInfoQuery: InnertubeRequest): VideoInfoHls? {
-        val wrapper = mVideoInfoApi.getVideoInfoHls(videoInfoQuery, mAppService.getVisitorData(),
-            client.userAgent, client.innerTubeName, client.clientVersion)
+        val wrapper = mVideoInfoApi.getVideoInfoHls(
+            videoInfoQuery,
+            mAppService.getVisitorData(),
+            client.userAgent,
+            client.innerTubeName,
+            client.clientVersion
+        )
 
         return RetrofitHelper.get(wrapper, client.isAuthSupported && mUseAuth)
     }
@@ -1015,7 +1036,13 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             Log.d(TAG, "Enable high bitrate formats...")
             mUseAuth = false
             // What it's for: the high bitrate formats, the seek previews the response lacks, or both
-            val reason = if (isFormatsFix && isStoryboardFix) "formats, storyboard" else if (isFormatsFix) "formats" else "storyboard"
+            val reason = if (isFormatsFix && isStoryboardFix) {
+                "formats, storyboard"
+            } else if (isFormatsFix) {
+                "formats"
+            } else {
+                "storyboard"
+            }
             val videoInfoHls = FetchStages.time("HLS fix", reason) { getVideoInfoIOSHls(videoId!!, clickTrackingParams) }
             if (videoInfoHls != null && isFormatsFix) {
                 result.setHlsManifestUrl(videoInfoHls.getHlsManifestUrl())
@@ -1052,8 +1079,11 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             try {
                 isDone = awaitCheck(check, TRANSLATION_LANGUAGES_WAIT_MS)
             } finally {
-                val detail = if (isDone) AppClient.WEB_DUMMY.name
-                else AppClient.WEB_DUMMY.name + ", " + NOT_WAITED_FOR + " past " + TRANSLATION_LANGUAGES_WAIT_MS + " ms"
+                val detail = if (isDone) {
+                    AppClient.WEB_DUMMY.name
+                } else {
+                    AppClient.WEB_DUMMY.name + ", " + NOT_WAITED_FOR + " past " + TRANSLATION_LANGUAGES_WAIT_MS + " ms"
+                }
                 span.end(if (warmUp != null) "$detail, $warmUp" else detail)
             }
         }
@@ -1073,8 +1103,15 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
      * applyFixesIfNeeded): one request, with no client switched.
      */
     private fun applyLiveStartFix(result: VideoInfo, videoId: String, clickTrackingParams: String?) {
-        if (!isLiveStartFixNeeded(result.isLive(), result.isUnplayable(), result.getStartTimeMs(), result.getHlsManifestUrl() != null,
-                result.getDashManifestUrl() != null, !result.getAdaptiveFormats().isNullOrEmpty())) {
+        if (!isLiveStartFixNeeded(
+                result.isLive(),
+                result.isUnplayable(),
+                result.getStartTimeMs(),
+                result.getHlsManifestUrl() != null,
+                result.getDashManifestUrl() != null,
+                !result.getAdaptiveFormats().isNullOrEmpty()
+            )
+        ) {
             return
         }
 
@@ -1196,21 +1233,13 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         return null
     }
 
-    private fun shouldObtainExtendedFormats(result: VideoInfo): Boolean {
-        return VideoInfoServiceBase.getData().isFormatEnabled(MediaServiceData.FORMATS_EXTENDED_HLS) && result.isExtendedHlsFormatsBroken()
-    }
+    private fun shouldObtainExtendedFormats(result: VideoInfo): Boolean = VideoInfoServiceBase.getData().isFormatEnabled(MediaServiceData.FORMATS_EXTENDED_HLS) && result.isExtendedHlsFormatsBroken()
 
-    private fun shouldUnlockMoreSubtitles(videoInfo: VideoInfo?): Boolean {
-        return videoInfo != null && videoInfo.hasSubtitles() && VideoInfoServiceBase.getData().isMoreSubtitlesUnlocked()
-    }
+    private fun shouldUnlockMoreSubtitles(videoInfo: VideoInfo?): Boolean = videoInfo != null && videoInfo.hasSubtitles() && VideoInfoServiceBase.getData().isMoreSubtitlesUnlocked()
 
-    private fun needMoreSubtitles(videoInfo: VideoInfo?): Boolean {
-        return videoInfo != null && videoInfo.hasSubtitles() && (videoInfo.getTranslationLanguages() == null || videoInfo.getTranslationLanguages()!!.size < 100)
-    }
+    private fun needMoreSubtitles(videoInfo: VideoInfo?): Boolean = videoInfo != null && videoInfo.hasSubtitles() && (videoInfo.getTranslationLanguages() == null || videoInfo.getTranslationLanguages()!!.size < 100)
 
-    private fun isAuthSupported(client: AppClient?): Boolean {
-        return client != null && client.isAuthSupported
-    }
+    private fun isAuthSupported(client: AppClient?): Boolean = client != null && client.isAuthSupported
 
     companion object {
         private val TAG = VideoInfoService::class.java.simpleName
@@ -1289,7 +1318,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
          *
          * @return false when it hadn't ended by then
          */
-                private fun awaitCheck(check: FutureTask<Void>?, timeoutMs: Long): Boolean {
+        private fun awaitCheck(check: FutureTask<Void>?, timeoutMs: Long): Boolean {
             if (check == null) {
                 return true
             }
@@ -1328,11 +1357,9 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         private val HTML_TAGS = Regex("(?s)<[^>]*>")
         private val SPACES = Regex("\\s+")
 
-        private fun isMembersOnlyAnswer(info: VideoInfo?): Boolean {
-            return info != null && info.isUnplayable() && info.isMembersOnly() && info.isAuth()
-        }
+        private fun isMembersOnlyAnswer(info: VideoInfo?): Boolean = info != null && info.isUnplayable() && info.isMembersOnly() && info.isAuth()
 
-                fun isGoneOnTvClients(types: Array<AppClient>, answers: Map<AppClient, VideoInfo?>): Boolean {
+        fun isGoneOnTvClients(types: Array<AppClient>, answers: Map<AppClient, VideoInfo?>): Boolean {
             var gone = 0
 
             for (type in types) {
@@ -1352,7 +1379,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             return gone > 0
         }
 
-                fun isAgeGatedOnTvClients(types: Array<AppClient>, answers: Map<AppClient, VideoInfo?>): Boolean {
+        fun isAgeGatedOnTvClients(types: Array<AppClient>, answers: Map<AppClient, VideoInfo?>): Boolean {
             var isAsked = false
 
             for (type in types) {
@@ -1372,14 +1399,10 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             return isAsked
         }
 
-        private fun isTvClient(client: AppClient): Boolean {
-            return client == AppClient.TV || client == AppClient.TV_SAMSUNG || client == AppClient.VISIONOS
-                    || client == AppClient.TV_DOWNGRADED
-        }
+        private fun isTvClient(client: AppClient): Boolean = client == AppClient.TV || client == AppClient.TV_SAMSUNG || client == AppClient.VISIONOS ||
+            client == AppClient.TV_DOWNGRADED
 
-        private fun isWebPoTokenClient(client: AppClient): Boolean {
-            return client.isWebPotRequired && client != AppClient.INITIAL
-        }
+        private fun isWebPoTokenClient(client: AppClient): Boolean = client.isWebPotRequired && client != AppClient.INITIAL
 
         private fun hasMembersOnlyAnswer(answers: Map<AppClient, VideoInfo?>): Boolean {
             for (answer in answers.values) {
@@ -1392,19 +1415,19 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         }
 
         @VisibleForTesting
-                fun keepPlaybackNonce(answer: VideoInfo?) {
+        fun keepPlaybackNonce(answer: VideoInfo?) {
             if (answer != null) {
                 answer.setPlaybackNonce(AppService.instance().peekClientPlaybackNonce())
             }
         }
 
         @VisibleForTesting
-                fun usePlaybackNonceOf(answer: VideoInfo) {
+        fun usePlaybackNonceOf(answer: VideoInfo) {
             AppService.instance().setClientPlaybackNonce(answer.getPlaybackNonce())
         }
 
         @VisibleForTesting
-                fun isOwnConnectionFailure(error: RuntimeException, answers: Map<AppClient, VideoInfo?>): Boolean {
+        fun isOwnConnectionFailure(error: RuntimeException, answers: Map<AppClient, VideoInfo?>): Boolean {
             if (!ConnectionErrors.isConnectionError(error)) {
                 return false
             }
@@ -1418,12 +1441,10 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             return false
         }
 
-        private fun isBotCheck(answer: VideoInfo?): Boolean {
-            return answer != null && answer.isLoginRequired() && !answer.isAgeGated()
-        }
+        private fun isBotCheck(answer: VideoInfo?): Boolean = answer != null && answer.isLoginRequired() && !answer.isAgeGated()
 
         @VisibleForTesting
-                fun readWalls(value: String?): MutableMap<AppClient, Long> {
+        fun readWalls(value: String?): MutableMap<AppClient, Long> {
             val result = HashMap<AppClient, Long>()
 
             if (value == null || value.isEmpty()) {
@@ -1452,7 +1473,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         }
 
         @VisibleForTesting
-                fun writeWalls(walls: Map<AppClient, Long>): String {
+        fun writeWalls(walls: Map<AppClient, Long>): String {
             val result = StringBuilder()
             val now = System.currentTimeMillis()
 
@@ -1472,11 +1493,9 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         }
 
         @VisibleForTesting
-                fun isRefusal(answer: VideoInfo?): Boolean {
-            return answer != null && (answer.isLoginRequired() || answer.isVisibilityRestricted())
-        }
+        fun isRefusal(answer: VideoInfo?): Boolean = answer != null && (answer.isLoginRequired() || answer.isVisibilityRestricted())
 
-                fun getDefaultClientOrder(): List<String> {
+        fun getDefaultClientOrder(): List<String> {
             val result = ArrayList<String>()
 
             for (client in VIDEO_INFO_TYPE_LIST) {
@@ -1529,12 +1548,16 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             return if (text.length > MAX_ERROR_TEXT_CHARS) text.substring(0, MAX_ERROR_TEXT_CHARS) + "…" else text
         }
 
-                fun isLiveStartFixNeeded(isLive: Boolean, isUnplayable: Boolean, startTimeMs: Long, hasHls: Boolean, hasDash: Boolean,
-                                         hasAdaptiveFormats: Boolean): Boolean {
-            return isLive && !isUnplayable && startTimeMs <= 0 && !hasHls && !hasDash && hasAdaptiveFormats
-        }
+        fun isLiveStartFixNeeded(
+            isLive: Boolean,
+            isUnplayable: Boolean,
+            startTimeMs: Long,
+            hasHls: Boolean,
+            hasDash: Boolean,
+            hasAdaptiveFormats: Boolean
+        ): Boolean = isLive && !isUnplayable && startTimeMs <= 0 && !hasHls && !hasDash && hasAdaptiveFormats
 
-                fun instance(): VideoInfoService {
+        fun instance(): VideoInfoService {
             if (sInstance == null) {
                 sInstance = VideoInfoService()
             }

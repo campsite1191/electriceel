@@ -57,7 +57,7 @@ object CronetManager {
      * E.g. the app's diagnostics, which time the player's requests (see Connections in the app). The engine tells each request once
      * it's made with a listener of its own (see makeEngine), which goes to this one, so it can be set any time: null for none.
      */
-        fun setRequestFinishedListener(listener: RequestFinishedListener?) {
+    fun setRequestFinishedListener(listener: RequestFinishedListener?) {
         requestFinishedListener = listener
     }
 
@@ -66,7 +66,7 @@ object CronetManager {
      * thread while it opened (6EZTNXBF: 833 ms of a start's media source, 16-38 ms for the others). Once a run. A call for the engine
      * meanwhile waits for it, no longer than it took to make it itself.
      */
-        fun warmUp(context: Context) {
+    fun warmUp(context: Context) {
         synchronized(lock) {
             if (engine != null || isWarmUpStarted) {
                 return
@@ -90,7 +90,7 @@ object CronetManager {
         }
     }
 
-        fun getEngine(context: Context): CronetEngine? {
+    fun getEngine(context: Context): CronetEngine? {
         engine?.let { return it }
 
         return synchronized(lock) { makeEngine(context) }
@@ -99,7 +99,7 @@ object CronetManager {
     /**
      * The engine when it's made already, null when it isn't: not made for the asking, as getEngine does (see CronetHostWarmUp)
      */
-        fun peekEngine(): CronetEngine? = engine
+    fun peekEngine(): CronetEngine? = engine
 
     /**
      * Under the lock
@@ -157,9 +157,9 @@ object CronetManager {
             .enableQuic(true)
             .enableHttp2(true)
             .enableBrotli(true)
-            // .setStoragePath(cacheDir.absolutePath) // cache dir
-            // .enableHttpCache(CronetEngine.Builder.HTTP_CACHE_DISK_NO_HTTP, 2 * 1024 * 1024) // cache size
-            // .addQuicHint("youtube.com", 80, 80)
+        // .setStoragePath(cacheDir.absolutePath) // cache dir
+        // .enableHttpCache(CronetEngine.Builder.HTTP_CACHE_DISK_NO_HTTP, 2 * 1024 * 1024) // cache size
+        // .addQuicHint("youtube.com", 80, 80)
 
         // Do these tweaks have negative side effects? (StaleDNS is on, see newDnsOptions)
         // if (builder is ExperimentalCronetEngine.Builder) {
@@ -208,30 +208,26 @@ object CronetManager {
      * @param persist the cache is kept on disk: the engine has a storage path
      */
     @OptIn(DnsOptions.Experimental::class)
-    private fun newDnsOptions(persist: Boolean): DnsOptions {
-        return DnsOptions.builder()
-            .enableStaleDns(true)
-            .setStaleDnsOptions(
-                DnsOptions.StaleDnsOptions.builder()
-                    .setFreshLookupTimeoutMillis(STALE_DNS_FRESH_LOOKUP_MS)
-                    .setMaxExpiredDelayMillis(STALE_DNS_MAX_EXPIRED_MS)
-                    .build()
-            )
-            .persistHostCache(persist)
-            .build()
-    }
+    private fun newDnsOptions(persist: Boolean): DnsOptions = DnsOptions.builder()
+        .enableStaleDns(true)
+        .setStaleDnsOptions(
+            DnsOptions.StaleDnsOptions.builder()
+                .setFreshLookupTimeoutMillis(STALE_DNS_FRESH_LOOKUP_MS)
+                .setMaxExpiredDelayMillis(STALE_DNS_MAX_EXPIRED_MS)
+                .build()
+        )
+        .persistHostCache(persist)
+        .build()
 
     /**
      * Of Cronet's own data (see newBuilder), null when it can't be made: the cache isn't kept then
      */
-    private fun getStorageDir(context: Context): File? {
-        return try {
-            // Cronet takes only an existing dir (IllegalArgumentException)
-            File(context.noBackupFilesDir, STORAGE_DIR).also { it.mkdirs() }.takeIf { it.isDirectory }
-        } catch (e: SecurityException) {
-            Log.e(TAG, "Can't make Cronet's storage dir: " + e.message)
-            null
-        }
+    private fun getStorageDir(context: Context): File? = try {
+        // Cronet takes only an existing dir (IllegalArgumentException)
+        File(context.noBackupFilesDir, STORAGE_DIR).also { it.mkdirs() }.takeIf { it.isDirectory }
+    } catch (e: SecurityException) {
+        Log.e(TAG, "Can't make Cronet's storage dir: " + e.message)
+        null
     }
 
     /**

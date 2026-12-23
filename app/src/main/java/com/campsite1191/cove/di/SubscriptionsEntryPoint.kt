@@ -19,10 +19,10 @@ interface SubscriptionsEntryPoint {
     fun subscriptionsManager(): SubscriptionsManager
 
     companion object {
-                fun from(context: Context?): SubscriptionsManager =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, SubscriptionsEntryPoint::class.java
-            )
-                .subscriptionsManager()
+        fun from(context: Context?): SubscriptionsManager = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            SubscriptionsEntryPoint::class.java
+        )
+            .subscriptionsManager()
     }
 }

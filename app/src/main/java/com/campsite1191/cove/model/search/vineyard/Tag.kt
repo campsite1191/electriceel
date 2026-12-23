@@ -4,12 +4,14 @@ import android.os.Parcel
 import android.os.Parcelable
 import androidx.annotation.NonNull
 
-class Tag : Comparable<Tag>, Parcelable {
-        var tagId: Long = 0
+class Tag :
+    Comparable<Tag>,
+    Parcelable {
+    var tagId: Long = 0
 
-        var tag: String? = null
+    var tag: String? = null
 
-        var postCount: Long = 0
+    var postCount: Long = 0
 
     constructor()
 
@@ -23,7 +25,7 @@ class Tag : Comparable<Tag>, Parcelable {
         postCount = inParcel.readLong()
     }
 
-    override fun compareTo(@NonNull another: Tag): Int = (postCount - another.postCount).toInt()
+    override fun compareTo(another: Tag): Int = (postCount - another.postCount).toInt()
 
     override fun describeContents(): Int = 0
 
@@ -59,7 +61,7 @@ class Tag : Comparable<Tag>, Parcelable {
             override fun newArray(size: Int): Array<Tag?> = arrayOfNulls(size)
         }
 
-                fun from(tags: List<String>?): List<Tag>? {
+        fun from(tags: List<String>?): List<Tag>? {
             if (tags.isNullOrEmpty()) {
                 return null
             }

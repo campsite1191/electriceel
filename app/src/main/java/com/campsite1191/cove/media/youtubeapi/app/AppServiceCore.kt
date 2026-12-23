@@ -37,13 +37,9 @@ internal open class AppServiceCore {
         return result
     }
 
-    open fun getPlayerDataExtractor(playerUrl: String?): PlayerDataExtractor? {
-        return getPlayerDataExtractor(null, playerUrl)
-    }
+    open fun getPlayerDataExtractor(playerUrl: String?): PlayerDataExtractor? = getPlayerDataExtractor(null, playerUrl)
 
-    open fun getPlayerDataExtractor(client: AppClient?): PlayerDataExtractor {
-        return getPlayerDataExtractor(client, getPlayerUrl())
-    }
+    open fun getPlayerDataExtractor(client: AppClient?): PlayerDataExtractor = getPlayerDataExtractor(client, getPlayerUrl())
 
     open fun getPlayerDataExtractor(client: AppClient?, playerUrl: String?): PlayerDataExtractor {
         // Only the TCL flavored player (e.g. resolved from tv_config) has a different n-function shape.
@@ -56,9 +52,7 @@ internal open class AppServiceCore {
         return RetrofitHelper.get(wrapper)
     }
 
-    protected open fun isTcl(client: AppClient?): Boolean {
-        return client != null && client.isTVClient && client != AppClient.TV_DOWNGRADED
-    }
+    protected open fun isTcl(client: AppClient?): Boolean = client != null && client.isTVClient && client != AppClient.TV_DOWNGRADED
 
     protected open fun getClientData(clientUrl: String?): ClientData? {
         if (clientUrl == null) {
@@ -152,17 +146,11 @@ internal open class AppServiceCore {
         return appInfoData?.getClientUrl()
     }
 
-    private fun getAppInfoData(): AppInfo? {
-        return getAppInfo(DefaultHeaders.APP_USER_AGENT)
-    }
+    private fun getAppInfoData(): AppInfo? = getAppInfo(DefaultHeaders.APP_USER_AGENT)
 
-    private fun getClientData(): ClientData? {
-        return getClientData(getClientUrl())
-    }
+    private fun getClientData(): ClientData? = getClientData(getClientUrl())
 
-    fun getPlayerDataExtractor(): PlayerDataExtractor? {
-        return getPlayerDataExtractor(getPlayerUrl())
-    }
+    fun getPlayerDataExtractor(): PlayerDataExtractor? = getPlayerDataExtractor(getPlayerUrl())
 
     open fun refreshCacheIfNeeded() {
         getAppInfoData()
@@ -170,9 +158,7 @@ internal open class AppServiceCore {
         getPlayerDataExtractor()
     }
 
-    protected fun getData(): MediaServiceData {
-        return MediaServiceData.instance()
-    }
+    protected fun getData(): MediaServiceData = MediaServiceData.instance()
 
     companion object {
         private fun getLegacyClientUrl(clientUrl: String?): String? {

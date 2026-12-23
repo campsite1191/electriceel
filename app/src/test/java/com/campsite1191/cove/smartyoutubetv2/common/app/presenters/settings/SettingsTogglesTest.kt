@@ -46,7 +46,7 @@ class SettingsTogglesTest {
         val hideCards = setOf(
             app.getString(R.string.hide_unwanted_content),
             app.getString(R.string.content_filtering_filtering),
-            app.getString(R.string.aislist_provider),
+            app.getString(R.string.aislist_provider)
         )
         // Picked from what can be in Home: checkboxes too
         val checkboxLists = setOf(app.getString(R.string.home_rows))
@@ -69,7 +69,7 @@ class SettingsTogglesTest {
         val lists = listOf(
             AutoFrameRateController.createAutoFrameRateCategory(app, PlayerDataEntryPoint.from(app)),
             AppDialogUtil.createAudioDelayCategory(app),
-            AppDialogUtil.createSpeedMiscCategory(app),
+            AppDialogUtil.createSpeedMiscCategory(app)
         )
 
         for (list in lists) {
@@ -84,7 +84,7 @@ class SettingsTogglesTest {
     private class Walk(
         private val quickToggle: String,
         private val hideCards: Set<String>,
-        private val checkboxLists: Set<String>,
+        private val checkboxLists: Set<String>
     ) {
         val wrong: MutableList<String> = ArrayList()
         var switches = 0
@@ -138,9 +138,7 @@ class SettingsTogglesTest {
         }
 
         companion object {
-            private fun isCheckable(item: OptionItem): Boolean {
-                return !item.isNote() && !item.isSeparator() && !item.isLabel() && !item.isMenu() && item.getRadio() == null
-            }
+            private fun isCheckable(item: OptionItem): Boolean = !item.isNote() && !item.isSeparator() && !item.isLabel() && !item.isMenu() && item.getRadio() == null
         }
     }
 }

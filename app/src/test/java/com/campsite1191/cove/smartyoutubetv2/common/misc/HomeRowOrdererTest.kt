@@ -47,7 +47,9 @@ class HomeRowOrdererTest {
                     row("AI and more")
                 )
             ),
-            "Recently uploaded", "Recommended", "AI and more"
+            "Recently uploaded",
+            "Recommended",
+            "AI and more"
         )
     }
 
@@ -67,7 +69,9 @@ class HomeRowOrdererTest {
         )
         assertTitles(
             orderer.addYouTubeRows(listOf(row("Watch later", MediaGroup.ROW_KIND_WATCH_LATER), row("New to you"))),
-            "Watch later", "AI and more", "New to you"
+            "Watch later",
+            "AI and more",
+            "New to you"
         )
     }
 
@@ -106,7 +110,8 @@ class HomeRowOrdererTest {
                     row("Podcasts", MediaGroup.ROW_KIND_SHOWS)
                 )
             ),
-            "AI and more", "Podcasts"
+            "AI and more",
+            "Podcasts"
         )
         assertTitles(orderer.completeYouTube(), "Recommended shows")
     }
@@ -140,7 +145,8 @@ class HomeRowOrdererTest {
                     row("Recommended shows", MediaGroup.ROW_KIND_SHOWS)
                 )
             ),
-            "Recommended", "Recommended shows"
+            "Recommended",
+            "Recommended shows"
         )
         assertTitles(orderer.completeYouTube())
     }
@@ -188,7 +194,9 @@ class HomeRowOrdererTest {
         val subscriptions = TestSubject<MediaGroup>()
         val observer = TestFlowObserver(
             HomeRowOrderer().order(
-                NONE_HIDDEN, listOf(SUBSCRIPTIONS, Row.youTube(), CHANNEL), youTube
+                NONE_HIDDEN,
+                listOf(SUBSCRIPTIONS, Row.youTube(), CHANNEL),
+                youTube
             ) { row -> if (row == SUBSCRIPTIONS) subscriptions else TestFlows.just(row("Channel")) }
         )
 
@@ -215,7 +223,8 @@ class HomeRowOrdererTest {
         val missing = Row.channel("UCmissing", "Missing")
         val observer = TestFlowObserver(
             HomeRowOrderer().order(
-                NONE_HIDDEN, listOf(SUBSCRIPTIONS, CHANNEL, empty, missing, Row.youTube()),
+                NONE_HIDDEN,
+                listOf(SUBSCRIPTIONS, CHANNEL, empty, missing, Row.youTube()),
                 TestFlows.just(listOf(row("Recommended")))
             ) { row ->
                 when {
@@ -245,7 +254,9 @@ class HomeRowOrdererTest {
         val subscriptions = TestSubject<MediaGroup>()
         val observer = TestFlowObserver(
             HomeRowOrderer().order(
-                NONE_HIDDEN, listOf(Row.youTube(), SUBSCRIPTIONS), youTube
+                NONE_HIDDEN,
+                listOf(Row.youTube(), SUBSCRIPTIONS),
+                youTube
             ) { subscriptions }
         )
 

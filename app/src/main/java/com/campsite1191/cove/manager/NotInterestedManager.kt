@@ -115,9 +115,8 @@ class NotInterestedManager @Inject constructor(@ApplicationContext private val m
     /**
      * Not a playlist: its video id is the first video's
      */
-    private fun isVideoCard(video: Video?): Boolean =
-        video != null && video.videoId != null && video.itemType != MediaItem.TYPE_PLAYLIST
-                && video.itemType != MediaItem.TYPE_CHANNEL
+    private fun isVideoCard(video: Video?): Boolean = video != null && video.videoId != null && video.itemType != MediaItem.TYPE_PLAYLIST &&
+        video.itemType != MediaItem.TYPE_CHANNEL
 
     /**
      * Forgets the ones marked with another account

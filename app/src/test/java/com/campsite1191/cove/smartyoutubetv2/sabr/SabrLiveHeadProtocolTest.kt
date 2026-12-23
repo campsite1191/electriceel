@@ -33,7 +33,10 @@ class SabrLiveHeadProtocolTest {
     fun theRequestAsksForTheAudioAndNamesTheVideo() {
         val request = VideoPlaybackAbrRequest.ADAPTER.decode(
             SabrLiveHeadProtocol.createRequestBody(
-                USTREAMER_CONFIG, PO_TOKEN, clientInfo(), SabrLiveHead.Format(140, -1, null, 144_000),
+                USTREAMER_CONFIG,
+                PO_TOKEN,
+                clientInfo(),
+                SabrLiveHead.Format(140, -1, null, 144_000),
                 SabrLiveHead.Format(278, -1, null, 95_000)
             )
         )
@@ -57,7 +60,10 @@ class SabrLiveHeadProtocolTest {
     fun anUnknownLastModifiedIsntSent() {
         val request = VideoPlaybackAbrRequest.ADAPTER.decode(
             SabrLiveHeadProtocol.createRequestBody(
-                USTREAMER_CONFIG, null, clientInfo(), SabrLiveHead.Format(140, -1, null, 144_000),
+                USTREAMER_CONFIG,
+                null,
+                clientInfo(),
+                SabrLiveHead.Format(140, -1, null, 144_000),
                 SabrLiveHead.Format(278, 1_766_955_883_819_090L, "CgcKAnZiEgEw", 95_000)
             )
         )
@@ -86,7 +92,8 @@ class SabrLiveHeadProtocolTest {
         response.write(byteArrayOf(0xF0.toByte(), 7, 0, 0, 0))
         response.write(ByteArray(7))
         part(
-            response, UMPPartId.LIVE_METADATA,
+            response,
+            UMPPartId.LIVE_METADATA,
             LiveMetadata(
                 head_sequence_number = HEAD_SEQUENCE,
                 head_sequence_time_ms = HEAD_TIME_MS,
@@ -109,7 +116,8 @@ class SabrLiveHeadProtocolTest {
     fun aRedirectIsFollowed() {
         val response = ByteArrayOutputStream()
         part(
-            response, UMPPartId.SABR_REDIRECT,
+            response,
+            UMPPartId.SABR_REDIRECT,
             SabrRedirect(
                 redirect_url = "https://rr2---sn-other.googlevideo.com/videoplayback"
             ).encode()

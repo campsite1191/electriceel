@@ -58,8 +58,7 @@ abstract class DataSaverBase(
 
     protected fun getBoolean(index: Int): Boolean = getBoolean(index, false)
 
-    protected fun getBoolean(index: Int, defaultValue: Boolean): Boolean =
-        getValue(index, defaultValue, Helpers::parseBoolean)
+    protected fun getBoolean(index: Int, defaultValue: Boolean): Boolean = getValue(index, defaultValue, Helpers::parseBoolean)
 
     protected fun setBoolean(index: Int, value: Boolean) {
         setValue(index, value)
@@ -73,8 +72,7 @@ abstract class DataSaverBase(
         setValue(index, value)
     }
 
-    protected fun getString(index: Int, defaultValue: String?): String? =
-        getValue(index, defaultValue, Helpers::parseStr)
+    protected fun getString(index: Int, defaultValue: String?): String? = getValue(index, defaultValue, Helpers::parseStr)
 
     protected fun setString(index: Int, value: String?) {
         setValue(index, value)

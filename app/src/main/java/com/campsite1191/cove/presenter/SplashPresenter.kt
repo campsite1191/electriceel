@@ -56,7 +56,7 @@ class SplashPresenter @Inject constructor(
     // Lazy: created in runOnceTasks, after the global preferences are initialized, as before (see initVideoStateService)
     private val mVideoStateService: Lazy<VideoStateService>,
     // Lazy: made when a player's display mode is released, as before
-    private val mAutoFrameRateHelper: Lazy<AutoFrameRateHelper>,
+    private val mAutoFrameRateHelper: Lazy<AutoFrameRateHelper>
 ) : BasePresenter<SplashView>(context) {
     private var mRunPerInstance = false
 
@@ -77,7 +77,6 @@ class SplashPresenter @Inject constructor(
     /**
      * Whether the app's screen was visible as the intent that waits came, null when none waits (see enablePlayerOnlyModeIfNeeded)
      */
-    @Nullable
     private var mWasTopViewVisible: Boolean? = null
 
     private fun interface IntentProcessor {

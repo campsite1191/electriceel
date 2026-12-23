@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
@@ -38,99 +39,72 @@ class VideoDetails {
      */
     private var mIsLiveDvrEnabled: Boolean? = null
 
-    fun getLengthSeconds(): String? {
-        return mLengthSeconds
-    }
+    fun getLengthSeconds(): String? = mLengthSeconds
 
-    fun getTitle(): String? {
-        return mTitle
-    }
+    fun getTitle(): String? = mTitle
 
-    fun getChannelId(): String? {
-        return mChannelId
-    }
+    fun getChannelId(): String? = mChannelId
 
-    fun getVideoId(): String? {
-        return mVideoId
-    }
+    fun getVideoId(): String? = mVideoId
 
-    fun getShortDescription(): String? {
-        return mShortDescription
-    }
+    fun getShortDescription(): String? = mShortDescription
 
-    fun getViewCount(): String? {
-        return mViewCount
-    }
+    fun getViewCount(): String? = mViewCount
 
-    fun getAuthor(): String? {
-        return mAuthor
-    }
+    fun getAuthor(): String? = mAuthor
 
     /**
      * Live content != live translation
      */
-    fun isLiveContent(): Boolean {
-        return mIsLiveContent
-    }
+    fun isLiveContent(): Boolean = mIsLiveContent
 
     /**
      * Live translation
      */
-    fun isLive(): Boolean {
-        return mIsLive
-    }
+    fun isLive(): Boolean = mIsLive
 
     /**
      * Personal videos
      */
-    fun isOwnerViewing(): Boolean {
-        return mIsOwnerViewing
-    }
+    fun isOwnerViewing(): Boolean = mIsOwnerViewing
 
-    fun getThumbnails(): List<Thumbnail>? {
-        return mThumbnails
-    }
+    fun getThumbnails(): List<Thumbnail>? = mThumbnails
 
-    fun isLowLatencyLiveStream(): Boolean {
-        return mIsLowLatencyLiveStream
-    }
+    fun isLowLatencyLiveStream(): Boolean = mIsLowLatencyLiveStream
 
     /**
      * A live stream with its DVR turned off (YouTube's "Station" is one): YouTube plays it at one position only, behind its head, and
      * answers a request for any other time with that one, so it can't be rewound (see MediaItemFormatInfo#isLiveDvrDisabled). Only
      * when the answer says so: one that doesn't say is taken for a stream that can be.
      */
-    fun isLiveDvrDisabled(): Boolean {
-        return mIsLive && mIsLiveDvrEnabled == false
-    }
+    fun isLiveDvrDisabled(): Boolean = mIsLive && mIsLiveDvrEnabled == false
 
     @Serializable
     internal data class JsonWire(
-            val lengthSeconds: String? = null,
-            val title: String? = null,
-            val channelId: String? = null,
-            val videoId: String? = null,
-            val shortDescription: String? = null,
-            val viewCount: String? = null,
-            val author: String? = null,
-            val isLive: Boolean? = null,
-            val isLiveContent: Boolean? = null,
-            val isOwnerViewing: Boolean? = null,
-            val thumbnail: JsonWireThumbnail? = null,
-            val isLowLatencyLiveStream: Boolean? = null,
-            val isLiveDvrEnabled: Boolean? = null
+        val lengthSeconds: String? = null,
+        val title: String? = null,
+        val channelId: String? = null,
+        val videoId: String? = null,
+        val shortDescription: String? = null,
+        val viewCount: String? = null,
+        val author: String? = null,
+        val isLive: Boolean? = null,
+        val isLiveContent: Boolean? = null,
+        val isOwnerViewing: Boolean? = null,
+        val thumbnail: JsonWireThumbnail? = null,
+        val isLowLatencyLiveStream: Boolean? = null,
+        val isLiveDvrEnabled: Boolean? = null
     ) {
 
         @Serializable
         internal data class JsonWireThumbnail(
-                val thumbnails: List<Thumbnail?>? = null
+            val thumbnails: List<Thumbnail?>? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<VideoDetails> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): VideoDetails =
-            VideoDetails().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): VideoDetails = VideoDetails().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: VideoDetails) {
             error("VideoDetails is decode-only")
         }

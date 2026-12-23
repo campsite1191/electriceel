@@ -3,6 +3,7 @@ package com.campsite1191.cove.presenter
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.ui.widgets.complexcardview.ComplexImageCardView
 
 /**

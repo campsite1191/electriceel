@@ -33,16 +33,12 @@ object GridFragmentHelper {
     /**
      * Max number of cards that could fit horizontally
      */
-        fun getMaxColsNum(context: Context, cardWidthResId: Int): Int {
-        return getMaxColsNum(context, cardWidthResId, 1.0f)
-    }
+    fun getMaxColsNum(context: Context, cardWidthResId: Int): Int = getMaxColsNum(context, cardWidthResId, 1.0f)
 
     /**
      * Max number of cards that could fit horizontally
      */
-        fun getMaxColsNum(context: Context, cardWidthResId: Int, cardScale: Float): Int {
-        return getMaxColsNumFloat(context, cardWidthResId, cardScale).toInt()
-    }
+    fun getMaxColsNum(context: Context, cardWidthResId: Int, cardScale: Float): Int = getMaxColsNumFloat(context, cardWidthResId, cardScale).toInt()
 
     private fun getMaxColsNumFloat(context: Context, cardWidthResId: Int, cardScale: Float): Float {
         val cached = maxColsNum[cardWidthResId]
@@ -86,12 +82,14 @@ object GridFragmentHelper {
         return (displayWidthPx - displayWidthPx * 0.1f * uiScale) / (cardWidthPx + cardSpacingPx)
     }
 
-        fun getCardDimensPx(context: Context, cardWidthResId: Int, cardHeightResId: Int, cardScale: Float): Pair<Int, Int> {
-        return getCardDimensPx(context, cardWidthResId, cardHeightResId, cardScale, false)
-    }
+    fun getCardDimensPx(context: Context, cardWidthResId: Int, cardHeightResId: Int, cardScale: Float): Pair<Int, Int> = getCardDimensPx(context, cardWidthResId, cardHeightResId, cardScale, false)
 
-        fun getCardDimensPx(
-        context: Context, cardWidthResId: Int, cardHeightResId: Int, cardScale: Float, isSingleColumn: Boolean
+    fun getCardDimensPx(
+        context: Context,
+        cardWidthResId: Int,
+        cardHeightResId: Int,
+        cardScale: Float,
+        isSingleColumn: Boolean
     ): Pair<Int, Int> {
         var cardDimensPx = cardDimensPx[cardWidthResId]
         if (cardDimensPx != null) {
@@ -110,7 +108,11 @@ object GridFragmentHelper {
      * Trying to not leave empty space (useful in grids).
      */
     private fun getCardDimensPxInt(
-        context: Context, cardWidthResId: Int, cardHeightResId: Int, cardScale: Float, isSingleColumn: Boolean
+        context: Context,
+        cardWidthResId: Int,
+        cardHeightResId: Int,
+        cardScale: Float,
+        isSingleColumn: Boolean
     ): Pair<Int, Int> {
         val res = context.getResources()
 
@@ -136,7 +138,7 @@ object GridFragmentHelper {
         fun freeze(freeze: Boolean)
     }
 
-        fun findRelatedAdapter(
+    fun findRelatedAdapter(
         mediaGroupAdapters: Map<Int, VideoGroupObjectAdapter>?,
         group: VideoGroup?,
         freezer: RowFreezer
@@ -215,15 +217,17 @@ object GridFragmentHelper {
      * Down on a card with no card below it goes to the last card of the next row, when that row is shorter
      * (e.g. from the 3rd to 5th card of a row of five onto a row of two). The grid ignores it otherwise.
      */
-        fun enableDownToShorterRow(grid: RecyclerView?, numColumns: Int) {
+    fun enableDownToShorterRow(grid: RecyclerView?, numColumns: Int) {
         enableDownToShorterRow(grid, numColumns, null)
     }
 
     /**
      * @param otherKeys the keys this doesn't take go to it (the grid has one listener), null for none
      */
-        fun enableDownToShorterRow(
-        grid: RecyclerView?, numColumns: Int, @Nullable otherKeys: OnKeyInterceptListener?
+    fun enableDownToShorterRow(
+        grid: RecyclerView?,
+        numColumns: Int,
+        otherKeys: OnKeyInterceptListener?
     ) {
         if (grid == null) {
             return

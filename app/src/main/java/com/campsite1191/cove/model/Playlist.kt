@@ -135,16 +135,12 @@ class Playlist internal constructor(private val maxSize: Int) {
     /**
      * The video after the current one, or null at the end of the queue. The position doesn't move.
      */
-    fun getNext(): Video? {
-        return if (currentIndex >= 0 && currentIndex + 1 < videos.size) videos[currentIndex + 1] else null
-    }
+    fun getNext(): Video? = if (currentIndex >= 0 && currentIndex + 1 < videos.size) videos[currentIndex + 1] else null
 
     /**
      * The video before the current one, or null at the start of the queue. The position doesn't move.
      */
-    fun getPrevious(): Video? {
-        return if (currentIndex - 1 >= 0) videos[currentIndex - 1] else null
-    }
+    fun getPrevious(): Video? = if (currentIndex - 1 >= 0) videos[currentIndex - 1] else null
 
     /**
      * Moves the position to the video, adding it at the end when it isn't queued yet.
@@ -164,31 +160,21 @@ class Playlist internal constructor(private val maxSize: Int) {
         }
     }
 
-    fun getCurrent(): Video? {
-        return if (currentIndex in videos.indices) videos[currentIndex] else null
-    }
+    fun getCurrent(): Video? = if (currentIndex in videos.indices) videos[currentIndex] else null
 
     /**
      * The queued videos, in order, as a snapshot.
      */
-    fun getAll(): List<Video> {
-        return videos.toList()
-    }
+    fun getAll(): List<Video> = videos.toList()
 
-    fun getAllReversed(): List<Video> {
-        return videos.asReversed().toList()
-    }
+    fun getAllReversed(): List<Video> = videos.asReversed().toList()
 
     /**
      * The videos a sync changed since the session started (see [sync]), as a snapshot.
      */
-    fun getChangedItems(): List<Video> {
-        return changedItems.toList()
-    }
+    fun getChangedItems(): List<Video> = changedItems.toList()
 
-    fun hasNext(): Boolean {
-        return getNext() != null
-    }
+    fun hasNext(): Boolean = getNext() != null
 
     /**
      * The videos after the current one, or an empty list when it's the last one or there is no position.
@@ -296,8 +282,6 @@ class Playlist internal constructor(private val maxSize: Int) {
 
         private val singleton by lazy { Playlist(maxSizeFor(Runtime.getRuntime().maxMemory())) }
 
-                fun instance(): Playlist {
-            return singleton
-        }
+        fun instance(): Playlist = singleton
     }
 }

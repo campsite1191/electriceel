@@ -18,9 +18,9 @@ import kotlinx.coroutines.Job
 @Singleton
 class DeArrowProcessor @Inject constructor(
     private val mDeArrowData: DeArrowData,
-    private val mItemService: MediaItemService,
+    private val mItemService: MediaItemService
 ) : OnDataChange {
-    private val TAG = DeArrowProcessor::class.java.simpleName
+    private val tag = DeArrowProcessor::class.java.simpleName
     private var mIsReplaceTitlesEnabled = false
     private var mIsReplaceThumbnailsEnabled = false
 
@@ -70,7 +70,7 @@ class DeArrowProcessor @Inject constructor(
                 }
                 onItemReady.onItemReady(video)
             }, { _ ->
-                Log.d(TAG, "DeArrow cannot process the video")
+                Log.d(tag, "DeArrow cannot process the video")
             })
     }
 

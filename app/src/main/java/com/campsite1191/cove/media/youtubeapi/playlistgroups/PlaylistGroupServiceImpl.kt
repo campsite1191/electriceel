@@ -44,9 +44,10 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
      * the list changed under a reader that went through it (see ChannelGroupServiceImpl.getChannelGroups). A block on the object, not
      * the Synchronized annotation: a JvmStatic function of an object is a static method, and the annotation would lock the class.
      */
-        fun addPlaylistGroup(group: ItemGroup?) {
-        if (group == null)
+    fun addPlaylistGroup(group: ItemGroup?) {
+        if (group == null) {
             return
+        }
 
         synchronized(PlaylistGroupServiceImpl) {
             // Move to the top
@@ -58,7 +59,7 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
         persistData()
     }
 
-        fun removePlaylistGroup(group: ItemGroup) {
+    fun removePlaylistGroup(group: ItemGroup) {
         synchronized(PlaylistGroupServiceImpl) {
             mPlaylists.remove(group)
         }
@@ -66,9 +67,10 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
         persistData()
     }
 
-        fun removePlaylistGroup(id: String?) {
-        if (id == null)
+    fun removePlaylistGroup(id: String?) {
+        if (id == null) {
             return
+        }
 
         val result = synchronized(PlaylistGroupServiceImpl) { mPlaylists.removeAll { ItemGroupImpl.hasId(it, id) } }
         if (result) {
@@ -79,26 +81,29 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
     /**
      * The id stays: what refers to the playlist keeps finding it
      */
-        fun renamePlaylistGroup(itemGroup: ItemGroup, title: String) {
+    fun renamePlaylistGroup(itemGroup: ItemGroup, title: String) {
         addPlaylistGroup(ItemGroupImpl(itemGroup.id, title, itemGroup.iconUrl, itemGroup.items.toMutableList(), aliases = ItemGroupImpl.aliasesOf(itemGroup)))
     }
 
-        fun createPlaylistGroup(title: String, iconUrl: String?, items: List<Item>): ItemGroup {
+    fun createPlaylistGroup(title: String, iconUrl: String?, items: List<Item>): ItemGroup {
         // From the title, not random: the same group made on two devices of one account has one id
-        return ItemGroupImpl(id = ItemGroupImpl.playlistGroupId(title, ::findPlaylistGroup), title = title, iconUrl = iconUrl,
-            itemList = items.toMutableList())
+        return ItemGroupImpl(
+            id = ItemGroupImpl.playlistGroupId(title, ::findPlaylistGroup),
+            title = title,
+            iconUrl = iconUrl,
+            itemList = items.toMutableList()
+        )
     }
 
     /**
      * A copy (see addPlaylistGroup)
      */
-        fun getPlaylistGroups(): List<ItemGroup> {
-        return synchronized(PlaylistGroupServiceImpl) { ArrayList(mPlaylists) }
-    }
+    fun getPlaylistGroups(): List<ItemGroup> = synchronized(PlaylistGroupServiceImpl) { ArrayList(mPlaylists) }
 
-        fun findPlaylistGroup(id: String?): ItemGroup? {
-        if (id == null)
+    fun findPlaylistGroup(id: String?): ItemGroup? {
+        if (id == null) {
             return null
+        }
 
         // Else by an id the playlist had before its id came from its title: a reference made before, here or on another device
         return synchronized(PlaylistGroupServiceImpl) {
@@ -120,8 +125,10 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
     private fun restoreData(data: String?) {
         val split = Helpers.splitData(data)
         val (groups, separated) = separated(Helpers.parseList(split, 0, ItemGroupImpl::fromString))
-        val (playlists, changed) = ItemGroupImpl.normalized(groups,
-            { !RANDOM_ID.matches(it.id.orEmpty()) }) { title, groupOf -> ItemGroupImpl.playlistGroupId(title, groupOf) }
+        val (playlists, changed) = ItemGroupImpl.normalized(
+            groups,
+            { !RANDOM_ID.matches(it.id.orEmpty()) }
+        ) { title, groupOf -> ItemGroupImpl.playlistGroupId(title, groupOf) }
 
         mPlaylists = playlists
         mPlaylists.forEach {
@@ -151,8 +158,13 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
                 group
             } else {
                 changed = true
-                ItemGroupImpl(ItemGroupImpl.playlistCopyId(id), group.title, group.iconUrl, group.items.toMutableList(),
-                    aliases = ItemGroupImpl.aliasesOf(group))
+                ItemGroupImpl(
+                    ItemGroupImpl.playlistCopyId(id),
+                    group.title,
+                    group.iconUrl,
+                    group.items.toMutableList(),
+                    aliases = ItemGroupImpl.aliasesOf(group)
+                )
             }
         }
 

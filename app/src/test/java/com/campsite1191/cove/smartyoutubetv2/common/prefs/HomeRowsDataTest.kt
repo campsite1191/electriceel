@@ -28,8 +28,10 @@ class HomeRowsDataTest {
         getPrefs().onAccountChanged(null) // the anonymous account
         TestAccounts.clearSaved(getPrefs(), HomeRowsData.HOME_ROWS_DATA)
         // YouTube's rows only, as the tests of the order and the added rows expect. The fresh install defaults are in their test.
-        getPrefs().setProfileData(HomeRowsData.HOME_ROWS_DATA,
-                Helpers.mergeData(Helpers.mergeList(listOf(Row.youTube()))))
+        getPrefs().setProfileData(
+            HomeRowsData.HOME_ROWS_DATA,
+            Helpers.mergeData(Helpers.mergeList(listOf(Row.youTube())))
+        )
         getData().onProfileChanged()
     }
 
@@ -80,8 +82,10 @@ class HomeRowsDataTest {
         data.setSubscriptionsAdded(true)
         data.addChannel("UCsecond", "Second")
 
-        assertEquals(listOf(Row.channel("UCfirst", null), Row.subscriptions(), Row.channel("UCsecond", null), Row.youTube()),
-                data.getRows())
+        assertEquals(
+            listOf(Row.channel("UCfirst", null), Row.subscriptions(), Row.channel("UCsecond", null), Row.youTube()),
+            data.getRows()
+        )
         assertTrue(data.isChannelAdded("UCfirst"))
         assertTrue(data.isSubscriptionsAdded())
         assertFalse(data.isDefault)
@@ -336,10 +340,22 @@ class HomeRowsDataTest {
      */
     @Test
     fun unreadableRowsAreLeftOut() {
-        getPrefs().setProfileData(HomeRowsData.HOME_ROWS_DATA, Helpers.mergeData(Helpers.mergeList(listOf(
-                Row.subscriptions().toString(), Helpers.mergeObj(9, 0, null, null), Helpers.mergeObj(3, 0, null, "No id"),
-                Helpers.mergeObj(4, 0, null, "No group id", null), Helpers.mergeObj(4, 0, null, "Saved before groups"), "broken",
-                Row.subscriptions().toString()))))
+        getPrefs().setProfileData(
+            HomeRowsData.HOME_ROWS_DATA,
+            Helpers.mergeData(
+                Helpers.mergeList(
+                    listOf(
+                        Row.subscriptions().toString(),
+                        Helpers.mergeObj(9, 0, null, null),
+                        Helpers.mergeObj(3, 0, null, "No id"),
+                        Helpers.mergeObj(4, 0, null, "No group id", null),
+                        Helpers.mergeObj(4, 0, null, "Saved before groups"),
+                        "broken",
+                        Row.subscriptions().toString()
+                    )
+                )
+            )
+        )
         getData().onProfileChanged()
 
         assertEquals(listOf(Row.subscriptions(), Row.youTube()), getData().getRows())
@@ -375,8 +391,12 @@ class HomeRowsDataTest {
         ids["t-1111111111111111"] = "t-1111111111111111"
         data.normalizeChannelGroupIds { id -> ids[id] ?: id }
 
-        val expected = listOf(Row.channelGroup("t-2222222222222222", null), Row.channelGroup("t-1111111111111111", null),
-                Row.channelGroup("Mn34Op56Qr78", null), Row.youTube())
+        val expected = listOf(
+            Row.channelGroup("t-2222222222222222", null),
+            Row.channelGroup("t-1111111111111111", null),
+            Row.channelGroup("Mn34Op56Qr78", null),
+            Row.youTube()
+        )
         assertEquals(expected, data.getRows())
         assertEquals("Music", data.getRows()[0].title)
 
@@ -387,10 +407,11 @@ class HomeRowsDataTest {
 
     companion object {
         private val DEFAULT_ORDER = listOf(
-                Row.kind(MediaGroup.ROW_KIND_RECOMMENDED), Row.kind(MediaGroup.ROW_KIND_RECENTLY_UPLOADED),
-                Row.kind(MediaGroup.ROW_KIND_CONTINUE_WATCHING), Row.kind(MediaGroup.ROW_KIND_WATCH_LATER), Row.kind(MediaGroup.ROW_KIND_SHOWS),
-                Row.kind(MediaGroup.ROW_KIND_TOP_CHANNELS), Row.kind(MediaGroup.ROW_KIND_SEARCH_TOPICS), Row.kind(MediaGroup.ROW_KIND_SHORTS),
-                Row.youTube())
+            Row.kind(MediaGroup.ROW_KIND_RECOMMENDED), Row.kind(MediaGroup.ROW_KIND_RECENTLY_UPLOADED),
+            Row.kind(MediaGroup.ROW_KIND_CONTINUE_WATCHING), Row.kind(MediaGroup.ROW_KIND_WATCH_LATER), Row.kind(MediaGroup.ROW_KIND_SHOWS),
+            Row.kind(MediaGroup.ROW_KIND_TOP_CHANNELS), Row.kind(MediaGroup.ROW_KIND_SEARCH_TOPICS), Row.kind(MediaGroup.ROW_KIND_SHORTS),
+            Row.youTube()
+        )
 
         private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 

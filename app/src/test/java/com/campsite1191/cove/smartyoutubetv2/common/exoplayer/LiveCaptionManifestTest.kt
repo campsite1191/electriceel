@@ -129,45 +129,42 @@ class LiveCaptionManifestTest {
         return result
     }
 
-    private fun liveInfo(subtitles: List<MediaSubtitle>?, vararg formats: MediaFormat): MediaItemFormatInfo =
-        proxy(
-            MediaItemFormatInfo::class.java,
-            map(
-                "getVideoId", "1YXN4bsps9Y",
-                "getLengthSeconds", "0",
-                "isLive", true,
-                "getAdaptiveFormats", formats.toList(),
-                "getSubtitles", subtitles,
-                "getSegmentDurationUs", 5_000_000,
-                "getStartSegmentNum", START_SEGMENT_NUM
-            )
+    private fun liveInfo(subtitles: List<MediaSubtitle>?, vararg formats: MediaFormat): MediaItemFormatInfo = proxy(
+        MediaItemFormatInfo::class.java,
+        map(
+            "getVideoId", "1YXN4bsps9Y",
+            "getLengthSeconds", "0",
+            "isLive", true,
+            "getAdaptiveFormats", formats.toList(),
+            "getSubtitles", subtitles,
+            "getSegmentDurationUs", 5_000_000,
+            "getStartSegmentNum", START_SEGMENT_NUM
         )
+    )
 
-    private fun audio(): MediaFormat =
-        proxy(
-            MediaFormat::class.java,
-            map(
-                "getITag", "140",
-                "getMimeType", "audio/mp4; codecs=\"mp4a.40.2\"",
-                "getUrl", LIVE_URL + "140",
-                "getBitrate", "144000",
-                "getTargetDurationSec", 5
-            )
+    private fun audio(): MediaFormat = proxy(
+        MediaFormat::class.java,
+        map(
+            "getITag", "140",
+            "getMimeType", "audio/mp4; codecs=\"mp4a.40.2\"",
+            "getUrl", LIVE_URL + "140",
+            "getBitrate", "144000",
+            "getTargetDurationSec", 5
         )
+    )
 
-    private fun caption(itag: String, name: String?, vssId: String?, language: String?): MediaFormat =
-        proxy(
-            MediaFormat::class.java,
-            map(
-                "getITag", itag,
-                "getMimeType", "text/mp4; codecs=\"unknown\"",
-                "getUrl", LIVE_URL + itag,
-                "getCaptionName", name,
-                "getCaptionVssId", vssId,
-                "getLanguage", language,
-                "getTargetDurationSec", 5
-            )
+    private fun caption(itag: String, name: String?, vssId: String?, language: String?): MediaFormat = proxy(
+        MediaFormat::class.java,
+        map(
+            "getITag", itag,
+            "getMimeType", "text/mp4; codecs=\"unknown\"",
+            "getUrl", LIVE_URL + itag,
+            "getCaptionName", name,
+            "getCaptionVssId", vssId,
+            "getLanguage", language,
+            "getTargetDurationSec", 5
         )
+    )
 
     private fun map(vararg keysAndValues: Any?): Map<String, Any?> {
         val result = HashMap<String, Any?>()
@@ -185,29 +182,27 @@ class LiveCaptionManifestTest {
      * Answers the named getters, every other call gets the type's default
      */
     @Suppress("UNCHECKED_CAST")
-    private fun <T> proxy(type: Class<T>, values: Map<String, Any?>): T =
-        Proxy.newProxyInstance(type.classLoader, arrayOf<Class<*>>(type)) { self, method, args ->
-            if (values.containsKey(method.name)) {
-                values[method.name]
-            } else if ("hashCode" == method.name) {
-                System.identityHashCode(self)
-            } else if ("equals" == method.name) {
-                self === args!![0]
-            } else if ("toString" == method.name) {
-                type.simpleName + values
-            } else {
-                defaultReturn(method)
-            }
-        } as T
-
-    private fun defaultReturn(method: Method): Any? =
-        when (method.returnType) {
-            Boolean::class.javaPrimitiveType -> false
-            Int::class.javaPrimitiveType -> 0
-            Long::class.javaPrimitiveType -> 0L
-            Float::class.javaPrimitiveType -> 0f
-            else -> null
+    private fun <T> proxy(type: Class<T>, values: Map<String, Any?>): T = Proxy.newProxyInstance(type.classLoader, arrayOf<Class<*>>(type)) { self, method, args ->
+        if (values.containsKey(method.name)) {
+            values[method.name]
+        } else if ("hashCode" == method.name) {
+            System.identityHashCode(self)
+        } else if ("equals" == method.name) {
+            self === args!![0]
+        } else if ("toString" == method.name) {
+            type.simpleName + values
+        } else {
+            defaultReturn(method)
         }
+    } as T
+
+    private fun defaultReturn(method: Method): Any? = when (method.returnType) {
+        Boolean::class.javaPrimitiveType -> false
+        Int::class.javaPrimitiveType -> 0
+        Long::class.javaPrimitiveType -> 0L
+        Float::class.javaPrimitiveType -> 0f
+        else -> null
+    }
 
     private companion object {
         private const val LIVE_URL =

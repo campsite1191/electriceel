@@ -45,7 +45,9 @@ import kotlin.math.min
  * Search page: voice button and query field on top (typed with the system keyboard), suggestions, results below.
  */
 @AndroidEntryPoint
-class SearchFragment : Fragment(), SearchView {
+class SearchFragment :
+    Fragment(),
+    SearchView {
     @Inject lateinit var presenter: SearchPresenter
 
     @Inject lateinit var searchData: SearchData
@@ -122,31 +124,34 @@ class SearchFragment : Fragment(), SearchView {
         filters = root.findViewById(R.id.modern_search_filters)
         filters.background = ColorScheme.toggleBackground(requireContext())
         filters.setOnClickListener { presenter.onSearchSettingsClicked() }
-        voice = VoiceSearch(requireContext(), object : VoiceSearch.Callback {
-            override fun onListening(listening: Boolean) {
-                voiceMic.setListening(listening)
-                field.setHint(if (listening) com.campsite1191.cove.R.string.search_speak_now else com.campsite1191.cove.R.string.settings_search)
-            }
+        voice = VoiceSearch(
+            requireContext(),
+            object : VoiceSearch.Callback {
+                override fun onListening(listening: Boolean) {
+                    voiceMic.setListening(listening)
+                    field.setHint(if (listening) com.campsite1191.cove.R.string.search_speak_now else com.campsite1191.cove.R.string.settings_search)
+                }
 
-            override fun onPartialResult(text: String) {
-                field.setText(text)
-            }
+                override fun onPartialResult(text: String) {
+                    field.setText(text)
+                }
 
-            override fun onResult(text: String) {
-                startSearch(text)
-            }
+                override fun onResult(text: String) {
+                    startSearch(text)
+                }
 
-            override fun onUnavailable() {
-                // Also when the screen opens for voice: the keyboard waits for the window's focus, dropped before (see focusField)
-                field.requestFocus()
+                override fun onUnavailable() {
+                    // Also when the screen opens for voice: the keyboard waits for the window's focus, dropped before (see focusField)
+                    field.requestFocus()
 
-                if (field.hasWindowFocus()) {
-                    requestKeyboard()
-                } else {
-                    showKeyboardPending = true
+                    if (field.hasWindowFocus()) {
+                        requestKeyboard()
+                    } else {
+                        showKeyboardPending = true
+                    }
                 }
             }
-        })
+        )
         setupSystemInput()
 
         return root

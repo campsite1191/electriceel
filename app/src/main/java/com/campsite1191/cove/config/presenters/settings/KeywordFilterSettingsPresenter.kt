@@ -49,7 +49,7 @@ class KeywordFilterSettingsPresenter @Inject constructor(
     private val mAppDialogPresenter: AppDialogPresenter,
     private val mKeywordWordsPresenter: KeywordWordsPresenter,
     // Lazy: Browse uses the video menu, which uses this presenter (see VideoMenuPresenter.appendHideKeywordsButton)
-    private val mBrowsePresenter: Lazy<BrowsePresenter>,
+    private val mBrowsePresenter: Lazy<BrowsePresenter>
 ) : BasePresenter<Void>(context) {
 
     /**
@@ -271,7 +271,8 @@ class KeywordFilterSettingsPresenter @Inject constructor(
 
         // The whole screen: a feed has too many words for the settings panel
         mKeywordWordsPresenter.also { it.context = context }.show(
-            context!!.getString(R.string.keyword_filter_feed_words_title, feed.getTitle()), words,
+            context!!.getString(R.string.keyword_filter_feed_words_title, feed.getTitle()),
+            words,
             Runnable { showOverMenu(Runnable { showFeeds() }) } // Back to the feeds
         )
     }
@@ -398,9 +399,11 @@ class KeywordFilterSettingsPresenter @Inject constructor(
 
         val heard = keywords.toMutableList()
         mData.addKeyword(heard[0])
-        showOverMenu(Runnable {
-            showWords(context!!.getString(R.string.keyword_filter_voice_title), heard, null)
-        })
+        showOverMenu(
+            Runnable {
+                showWords(context!!.getString(R.string.keyword_filter_voice_title), heard, null)
+            }
+        )
     }
 
     companion object {
@@ -419,12 +422,11 @@ class KeywordFilterSettingsPresenter @Inject constructor(
         /**
          * One keyword by its words. A list by its count: the ones that were there already hide the videos too.
          */
-        private fun getHidingMessage(context: Context, keywords: List<String>): String =
-            if (keywords.size == 1) {
-                context.getString(R.string.keyword_filter_hiding, keywords[0])
-            } else {
-                context.resources.getQuantityString(R.plurals.keyword_filter_hiding_count, keywords.size, keywords.size)
-            }
+        private fun getHidingMessage(context: Context, keywords: List<String>): String = if (keywords.size == 1) {
+            context.getString(R.string.keyword_filter_hiding, keywords[0])
+        } else {
+            context.resources.getQuantityString(R.plurals.keyword_filter_hiding_count, keywords.size, keywords.size)
+        }
 
         private fun addFeedTitles(groups: List<MediaGroup?>?, feedTitles: FeedTitles) {
             if (groups == null) {

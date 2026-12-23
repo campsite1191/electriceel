@@ -29,10 +29,19 @@ class SponsorBlockApiTest {
 
     @Test
     fun testThatSegmentByCategoryResultNotEmpty() {
-        checkSegments(SponsorBlockService.instance().getSegmentList(VIDEO_ID, hashSetOf(
-                SponsorSegment.CATEGORY_SPONSOR, SponsorSegment.CATEGORY_INTRO, SponsorSegment.CATEGORY_OUTRO,
-                SponsorSegment.CATEGORY_INTERACTION, SponsorSegment.CATEGORY_SELF_PROMO, SponsorSegment.CATEGORY_MUSIC_OFF_TOPIC
-        )))
+        checkSegments(
+            SponsorBlockService.instance().getSegmentList(
+                VIDEO_ID,
+                hashSetOf(
+                    SponsorSegment.CATEGORY_SPONSOR,
+                    SponsorSegment.CATEGORY_INTRO,
+                    SponsorSegment.CATEGORY_OUTRO,
+                    SponsorSegment.CATEGORY_INTERACTION,
+                    SponsorSegment.CATEGORY_SELF_PROMO,
+                    SponsorSegment.CATEGORY_MUSIC_OFF_TOPIC
+                )
+            )
+        )
     }
 
     private fun checkSegments(segmentList: SegmentList?) {

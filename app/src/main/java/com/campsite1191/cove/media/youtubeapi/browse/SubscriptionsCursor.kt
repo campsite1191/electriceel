@@ -46,7 +46,10 @@ internal object SubscriptionsCursor {
             lastRead.map {
                 when (it.number) {
                     TIME_FIELD -> bytesField(TIME_FIELD, encode(listOf(Field(SECONDS_FIELD, WIRE_VARINT, seconds, null))))
-                    VIDEO_FIELD -> bytesField(VIDEO_FIELD, ByteArray(0)) // any of that time
+
+                    VIDEO_FIELD -> bytesField(VIDEO_FIELD, ByteArray(0))
+
+                    // any of that time
                     else -> it
                 }
             }

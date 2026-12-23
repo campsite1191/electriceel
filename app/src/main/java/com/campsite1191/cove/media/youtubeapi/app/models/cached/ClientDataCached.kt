@@ -6,11 +6,9 @@ import com.campsite1191.cove.util.helpers.Helpers
 class ClientDataCached private constructor(
     private val mClientUrl: String?,
     private val mClientId: String?,
-    private val mClientSecret: String?,
+    private val mClientSecret: String?
 ) : ClientData() {
-    override fun toString(): String {
-        return Helpers.merge(DELIM, mClientUrl, mClientId, mClientSecret)
-    }
+    override fun toString(): String = Helpers.merge(DELIM, mClientUrl, mClientId, mClientSecret)
 
     override fun getClientId(): String? = mClientId
 
@@ -18,14 +16,12 @@ class ClientDataCached private constructor(
 
     fun getClientUrl(): String? = mClientUrl
 
-    fun validate(): Boolean {
-        return mClientId != null && mClientSecret != null
-    }
+    fun validate(): Boolean = mClientId != null && mClientSecret != null
 
     companion object {
         private const val DELIM = "%cdc%"
 
-                fun fromString(spec: String?): ClientDataCached? {
+        fun fromString(spec: String?): ClientDataCached? {
             if (spec == null) {
                 return null
             }
@@ -35,7 +31,7 @@ class ClientDataCached private constructor(
             return ClientDataCached(Helpers.parseStr(split, 0), Helpers.parseStr(split, 1), Helpers.parseStr(split, 2))
         }
 
-                fun from(clientUrl: String?, clientData: ClientData?): ClientDataCached? {
+        fun from(clientUrl: String?, clientData: ClientData?): ClientDataCached? {
             if (clientData == null) {
                 return null
             }

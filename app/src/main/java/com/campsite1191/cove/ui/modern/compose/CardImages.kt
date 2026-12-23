@@ -14,14 +14,12 @@ object CardImages {
     /**
      * The urls the card images are tried from, and the ones that aren't there, of all the cards (of every skin)
      */
-        fun getImageUrls(): CardImageUrls {
-        return imageUrls
-    }
+    fun getImageUrls(): CardImageUrls = imageUrls
 
     /**
      * The url isn't there (404): the next one is tried right away from now on (see CardImageUrls)
      */
-        fun isNotFound(@Nullable e: Throwable?): Boolean {
+    fun isNotFound(e: Throwable?): Boolean {
         var cause: Throwable? = e
         val seen = HashSet<Throwable>()
 

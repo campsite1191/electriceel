@@ -11,10 +11,9 @@ import javax.inject.Singleton
  * The language of the second subtitles, shown under the first (see SecondSubtitlesController). Off by default.<br></br>
  * Each account has its own value.
  */
+// Saved right away: a save still pending when the account changes is dropped
 @Singleton
-class SecondSubtitlesData @Inject constructor(@ApplicationContext context: Context) :
-    // Saved right away: a save still pending when the account changes is dropped
-    DataSaverBase(context, true, true) {
+class SecondSubtitlesData @Inject constructor(@ApplicationContext context: Context) : DataSaverBase(context, true, true) {
     /**
      * YouTube's code of the language, e.g. "de" or "zh-Hans", null when off
      */

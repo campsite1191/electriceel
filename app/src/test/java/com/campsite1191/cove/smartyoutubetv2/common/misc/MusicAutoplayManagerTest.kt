@@ -115,17 +115,13 @@ class MusicAutoplayManagerTest {
         private const val VLOG_ID = "autoplayVlog"
         private const val UNKNOWN_ID = "autoplayUnknown"
 
-        private fun getMode(videoId: String): Int {
-            return getManager().getPlaybackMode(createVideo(videoId))
-        }
+        private fun getMode(videoId: String): Int = getManager().getPlaybackMode(createVideo(videoId))
 
         private fun setMode(videoId: String, mode: Int) {
             getManager().setPlaybackMode(createVideo(videoId), mode)
         }
 
-        private fun getManager(): MusicAutoplayManager {
-            return MusicAutoplayManagerEntryPoint.from(getContext())
-        }
+        private fun getManager(): MusicAutoplayManager = MusicAutoplayManagerEntryPoint.from(getContext())
 
         private fun createVideo(videoId: String): Video {
             val video = Video()
@@ -133,12 +129,8 @@ class MusicAutoplayManagerTest {
             return video
         }
 
-        private fun getData(): MusicAutoplayData {
-            return MusicAutoplayDataEntryPoint.from(getContext())
-        }
+        private fun getData(): MusicAutoplayData = MusicAutoplayDataEntryPoint.from(getContext())
 
-        private fun getContext(): Context {
-            return RuntimeEnvironment.getApplication()
-        }
+        private fun getContext(): Context = RuntimeEnvironment.getApplication()
     }
 }

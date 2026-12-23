@@ -139,8 +139,7 @@ internal object NotificationFeed : MediaServicePrefs.ProfileChangeListener {
         MediaServicePrefs.setProfileData(NOTIFICATION_FEED, APP_JSON.encodeToString(feed))
     }
 
-    private fun createGroup(items: List<ItemWrapper?>): MediaGroup =
-        ItemsMediaGroup(items, MediaGroupOptions.create(MediaGroup.TYPE_NOTIFICATIONS))
+    private fun createGroup(items: List<ItemWrapper?>): MediaGroup = ItemsMediaGroup(items, MediaGroupOptions.create(MediaGroup.TYPE_NOTIFICATIONS))
 
     override fun onProfileChanged() {
         mProfileVersion++

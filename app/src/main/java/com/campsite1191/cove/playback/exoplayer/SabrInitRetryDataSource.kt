@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.VisibleForTesting
+import androidx.core.net.toUri
 import androidx.media3.common.C
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
@@ -55,7 +56,8 @@ private val SABR_INIT_EXECUTOR = Executors.newCachedThreadPool { runnable ->
 class SabrInitRetryDataSource private constructor(
     private val factory: DataSource.Factory,
     private val firstTryLimitMs: Long
-) : DataSource, SabrNextHost.Receiver {
+) : DataSource,
+    SabrNextHost.Receiver {
     private val listeners = ArrayList<TransferListener>()
 
     /**
@@ -101,7 +103,7 @@ class SabrInitRetryDataSource private constructor(
         val finished = LinkedBlockingQueue<Attempt>()
         val cut = Cut()
         // Its answer is its first bytes, not its headers (see the class's)
-        val first = Attempt.start(primary, dataSpec, finished, cut, /* peeks= */ true)
+        val first = Attempt.start(primary, dataSpec, finished, cut, true)
 
         // Fitted to the path: twice its answers' time when that's longer (see AdaptiveReadTimeout#getInitRetryMs)
         val firstTryMs = AdaptiveReadTimeout.getInitRetryMs(firstTryLimitMs)
@@ -135,7 +137,7 @@ class SabrInitRetryDataSource private constructor(
         // No headers, or an init's body held: on the stream's next host, else on another connection to the same one (see the class's)
         val isOpened = first.isOpened()
         val nextUrl = getNextHostUrl(dataSpec)
-        val secondSpec = if (nextUrl != null) dataSpec.withUri(Uri.parse(nextUrl)) else dataSpec
+        val secondSpec = if (nextUrl != null) dataSpec.withUri(nextUrl.toUri()) else dataSpec
         Log.d(
             TAG,
             String.format(
@@ -214,8 +216,7 @@ class SabrInitRetryDataSource private constructor(
 
     override fun getUri(): Uri? = opened?.getUri()
 
-    override fun getResponseHeaders(): Map<String, List<String>> =
-        opened?.getResponseHeaders() ?: primary.getResponseHeaders()
+    override fun getResponseHeaders(): Map<String, List<String>> = opened?.getResponseHeaders() ?: primary.getResponseHeaders()
 
     override fun close() {
         val opened = opened
@@ -492,14 +493,12 @@ class SabrInitRetryDataSource private constructor(
         @Volatile
         private var cutsOffUntilMs = 0L
 
-                fun wrap(factory: DataSource.Factory): DataSource.Factory =
-            DataSource.Factory { SabrInitRetryDataSource(factory, FIRST_TRY_MS) }
+        fun wrap(factory: DataSource.Factory): DataSource.Factory = DataSource.Factory { SabrInitRetryDataSource(factory, FIRST_TRY_MS) }
 
-                @VisibleForTesting
-        fun create(factory: DataSource.Factory, firstTryMs: Long): DataSource =
-            SabrInitRetryDataSource(factory, firstTryMs)
+        @VisibleForTesting
+        fun create(factory: DataSource.Factory, firstTryMs: Long): DataSource = SabrInitRetryDataSource(factory, firstTryMs)
 
-                @VisibleForTesting
+        @VisibleForTesting
         fun resetCutsOff() {
             cutsOffUntilMs = 0
         }
@@ -515,7 +514,6 @@ class SabrInitRetryDataSource private constructor(
          * A track's first media request after a seek: a POST flagged as such (see DefaultSabrChunkSource#newMediaChunk)
          */
         @SuppressLint("WrongConstant")
-        private fun isAfterSeekRequest(dataSpec: DataSpec): Boolean =
-            dataSpec.isFlagSet(SabrChunkSource.FLAG_AFTER_SEEK) && dataSpec.httpMethod == DataSpec.HTTP_METHOD_POST
+        private fun isAfterSeekRequest(dataSpec: DataSpec): Boolean = dataSpec.isFlagSet(SabrChunkSource.FLAG_AFTER_SEEK) && dataSpec.httpMethod == DataSpec.HTTP_METHOD_POST
     }
 }

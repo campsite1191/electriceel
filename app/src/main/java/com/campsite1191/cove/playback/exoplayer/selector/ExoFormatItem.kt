@@ -123,6 +123,7 @@ class ExoFormatItem : FormatItem {
                         Helpers.equals(codecsValue, obj.codecsValue) &&
                         Helpers.contains(SubtitleTrack.trim(languageValue), SubtitleTrack.trim(obj.languageValue))
                 }
+
                 FormatItem.TYPE_SUBTITLE -> {
                     // "Original language" is no track's name: only itself (a track's name may be in it, e.g. a language code)
                     if (SubtitleTrack.isOriginalChoice(languageValue) || SubtitleTrack.isOriginalChoice(obj.languageValue)) {
@@ -148,7 +149,7 @@ class ExoFormatItem : FormatItem {
         const val FORMAT_MP4A = 2
         const val FPS_30 = 0
 
-                fun from(mediaTracks: Set<MediaTrack>?): List<FormatItem>? {
+        fun from(mediaTracks: Set<MediaTrack>?): List<FormatItem>? {
             if (mediaTracks == null) {
                 return null
             }
@@ -162,7 +163,7 @@ class ExoFormatItem : FormatItem {
             return formats
         }
 
-                fun from(track: MediaTrack?, isPreset: Boolean): ExoFormatItem? {
+        fun from(track: MediaTrack?, isPreset: Boolean): ExoFormatItem? {
             if (track == null) {
                 return null
             }
@@ -171,7 +172,7 @@ class ExoFormatItem : FormatItem {
             return from(track)
         }
 
-                fun from(track: MediaTrack?): ExoFormatItem? {
+        fun from(track: MediaTrack?): ExoFormatItem? {
             if (track == null) {
                 return null
             }
@@ -186,7 +187,7 @@ class ExoFormatItem : FormatItem {
             return videoFormatItem
         }
 
-                fun from(format: Format?): ExoFormatItem {
+        fun from(format: Format?): ExoFormatItem {
             val formatItem = ExoFormatItem()
 
             if (format != null) {
@@ -214,7 +215,7 @@ class ExoFormatItem : FormatItem {
             return formatItem
         }
 
-                fun from(
+        fun from(
             type: Int,
             rendererIndex: Int,
             id: String?,
@@ -250,6 +251,7 @@ class ExoFormatItem : FormatItem {
                     .setHeight(height)
                     .setFrameRate(frameRate)
                     .build()
+
                 FormatItem.TYPE_AUDIO -> {
                     var format = Format.Builder()
                         .setId(id)
@@ -266,6 +268,7 @@ class ExoFormatItem : FormatItem {
                     }
                     mediaTrack.format = format
                 }
+
                 FormatItem.TYPE_SUBTITLE -> mediaTrack.format = Format.Builder()
                     .setId(id)
                     .setLanguage(language)
@@ -275,7 +278,7 @@ class ExoFormatItem : FormatItem {
             return from(mediaTrack)
         }
 
-                fun from(spec: String?): ExoFormatItem? {
+        fun from(spec: String?): ExoFormatItem? {
             if (spec == null) {
                 return null
             }
@@ -320,7 +323,7 @@ class ExoFormatItem : FormatItem {
         /**
          * "2560,1440,30,vp9"
          */
-                fun fromVideoSpec(spec: String?, isPreset: Boolean): ExoFormatItem? {
+        fun fromVideoSpec(spec: String?, isPreset: Boolean): ExoFormatItem? {
             if (spec == null) {
                 return null
             }
@@ -342,7 +345,7 @@ class ExoFormatItem : FormatItem {
             )
         }
 
-                fun fromVideoParams(resolution: Int, format: Int, frameRate: Int): FormatItem {
+        fun fromVideoParams(resolution: Int, format: Int, frameRate: Int): FormatItem {
             val formatItem = ExoFormatItem()
             val mediaTrack = checkNotNull(MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO))
             formatItem.trackValue = mediaTrack
@@ -358,14 +361,17 @@ class ExoFormatItem : FormatItem {
                     width = 1920
                     height = 1080
                 }
+
                 RESOLUTION_HD -> {
                     width = 1280
                     height = 720
                 }
+
                 RESOLUTION_SD -> {
                     width = 640
                     height = 360
                 }
+
                 RESOLUTION_LD -> {
                     width = 426
                     height = 240
@@ -391,7 +397,7 @@ class ExoFormatItem : FormatItem {
             return formatItem
         }
 
-                fun fromAudioData(format: Int): ExoFormatItem {
+        fun fromAudioData(format: Int): ExoFormatItem {
             val formatItem = ExoFormatItem()
             val mediaTrack = checkNotNull(MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_AUDIO))
             formatItem.trackValue = mediaTrack
@@ -416,7 +422,7 @@ class ExoFormatItem : FormatItem {
          * Codec and language (lower case) delimited by comma
          * @param spec codec, language
          */
-                fun fromAudioSpecs(spec: String?): ExoFormatItem? {
+        fun fromAudioSpecs(spec: String?): ExoFormatItem? {
             if (spec == null) {
                 return null
             }
@@ -436,7 +442,7 @@ class ExoFormatItem : FormatItem {
             )
         }
 
-                fun fromSubtitleParams(langCode: String?): FormatItem {
+        fun fromSubtitleParams(langCode: String?): FormatItem {
             val language = langCode?.split("_")?.get(0)
 
             val formatItem = ExoFormatItem()
@@ -457,7 +463,7 @@ class ExoFormatItem : FormatItem {
          *
          * @param original SubtitleTrack#ORIGINAL or SubtitleTrack#ORIGINAL_AUTO
          */
-                fun originalSubtitles(original: String): FormatItem {
+        fun originalSubtitles(original: String): FormatItem {
             val formatItem = ExoFormatItem()
             val mediaTrack = checkNotNull(MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_SUBTITLE))
             formatItem.trackValue = mediaTrack

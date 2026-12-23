@@ -39,7 +39,7 @@ class YouTubeMediaSubtitle : MediaSubtitle {
     override val isAutoDub: Boolean get() = mIsAutoDub
 
     companion object {
-                fun from(track: CaptionTrack): MediaSubtitle {
+        fun from(track: CaptionTrack): MediaSubtitle {
             val subtitle = YouTubeMediaSubtitle()
 
             subtitle.mBaseUrl = track.getBaseUrl()

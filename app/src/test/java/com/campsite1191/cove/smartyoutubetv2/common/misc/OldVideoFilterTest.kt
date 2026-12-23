@@ -191,8 +191,7 @@ class OldVideoFilterTest {
         private const val OLD_INFO = "Some Channel • 1.2M views • 2 years ago"
         private const val NEW_INFO = "Some Channel • 5K views • 3 weeks ago"
 
-        private fun createGroup(type: Int): VideoGroup =
-            VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0))
+        private fun createGroup(type: Int): VideoGroup = VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0))
 
         private fun createCard(): Video {
             val card = createVideo(null, null)

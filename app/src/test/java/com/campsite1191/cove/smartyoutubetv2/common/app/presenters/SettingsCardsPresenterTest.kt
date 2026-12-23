@@ -91,7 +91,9 @@ class SettingsCardsPresenterTest {
         }
     }
 
-    class FakeView : Activity(), SettingsCardsView {
+    class FakeView :
+        Activity(),
+        SettingsCardsView {
         private var mItems: List<SettingsItem> = ArrayList()
         private var mSelectedPosition = 0
 

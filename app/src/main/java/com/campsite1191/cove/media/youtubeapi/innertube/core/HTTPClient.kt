@@ -72,6 +72,7 @@ internal class HTTPClient(val session: Session) {
                     CLIENTS.ANDROID.USER_AGENT?.let { requestHeaders["User-Agent"] = it }
                     requestHeaders["X-GOOG-API-FORMAT-VERSION"] = "2"
                 }
+
                 CLIENTS.IOS.NAME -> {
                     CLIENTS.IOS.USER_AGENT?.let { requestHeaders["User-Agent"] = it }
                 }
@@ -112,8 +113,9 @@ internal class HTTPClient(val session: Session) {
         //    }
         // }
 
-        if (requestBody == null)
+        if (requestBody == null) {
             return null
+        }
 
         val playerResultWrapper = requestApi.retrievePlayer(requestUrl.toString(), requestHeaders, requestBody)
 

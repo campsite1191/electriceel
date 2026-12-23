@@ -34,11 +34,9 @@ internal abstract class JsChallengeProvider {
      */
     protected abstract fun realBulkSolve(requests: List<JsChallengeRequest>): Sequence<JsChallengeProviderResponse>
 
-    protected fun getPlayer(playerUrl: String): String {
-        return try {
-            ie.loadPlayer(playerUrl)
-        } catch (e: Exception) {
-            throw JsChallengeProviderError("Failed to load player for JS challenge: $playerUrl", e)
-        }
+    protected fun getPlayer(playerUrl: String): String = try {
+        ie.loadPlayer(playerUrl)
+    } catch (e: Exception) {
+        throw JsChallengeProviderError("Failed to load player for JS challenge: $playerUrl", e)
     }
 }

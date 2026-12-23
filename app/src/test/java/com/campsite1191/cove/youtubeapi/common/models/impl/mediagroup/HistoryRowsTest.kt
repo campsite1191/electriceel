@@ -89,11 +89,19 @@ class HistoryRowsTest {
     private fun history(part: FeedPart): ShelfSectionMediaGroup {
         val lockups = APP_JSON.parseToJsonElement(TestHelpers.readResource(LOCKUPS)).jsonArray
         val items = JsonArray(listOf(lockups[VIDEO], lockups[LANDSCAPE_SHORT], lockups[PORTRAIT_SHORT]))
-        val shelf = JsonObject(mapOf("shelfRenderer" to JsonObject(mapOf(
-            "content" to JsonObject(mapOf(
-                "horizontalListRenderer" to JsonObject(mapOf("items" to items))
-            ))
-        ))))
+        val shelf = JsonObject(
+            mapOf(
+                "shelfRenderer" to JsonObject(
+                    mapOf(
+                        "content" to JsonObject(
+                            mapOf(
+                                "horizontalListRenderer" to JsonObject(mapOf("items" to items))
+                            )
+                        )
+                    )
+                )
+            )
+        )
 
         return ShelfSectionMediaGroup(APP_JSON.decodeFromJsonElement<Shelf>(shelf), MediaGroupOptions.create(MediaGroup.TYPE_HISTORY, part))
     }

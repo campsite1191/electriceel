@@ -18,10 +18,10 @@ interface WatchLaterDataEntryPoint {
     fun watchLaterData(): WatchLaterData
 
     companion object {
-                fun from(context: Context?): WatchLaterData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, WatchLaterDataEntryPoint::class.java
-            )
-                .watchLaterData()
+        fun from(context: Context?): WatchLaterData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            WatchLaterDataEntryPoint::class.java
+        )
+            .watchLaterData()
     }
 }

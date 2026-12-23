@@ -13,9 +13,14 @@ import com.campsite1191.cove.media.youtubeapi.innertube.utils.getName
  * @param originalAuto in the language the video was made in, for the auto-generated subtitles (see getOriginalCaptionTracks)
  * @param autoDub the transcript of an auto-dubbed audio track (see getDubTranscripts)
  */
-internal data class MediaSubtitleImpl(private val captionTrack: CaptionTrack, private val poToken: String?, private val client: AppClient,
-                                      private val original: Boolean = false, private val originalAuto: Boolean = false,
-                                      private val autoDub: Boolean = false) : MediaSubtitle {
+internal data class MediaSubtitleImpl(
+    private val captionTrack: CaptionTrack,
+    private val poToken: String?,
+    private val client: AppClient,
+    private val original: Boolean = false,
+    private val originalAuto: Boolean = false,
+    private val autoDub: Boolean = false
+) : MediaSubtitle {
     private val _baseUrl by lazy { captionTrack.getBaseUrl()?.let { if (poToken != null) "$it&pot=$poToken&c=${client.name}" else it } }
     private val _isTranslatable by lazy { captionTrack.isTranslatable ?: false }
     private val _languageCode by lazy { captionTrack.languageCode }

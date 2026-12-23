@@ -265,8 +265,7 @@ class MembershipManagerTest {
 
     private fun getData(): MembersData = MembersDataEntryPoint.from(mContext)
 
-    private fun createGroup(vararg videos: Video): MediaGroup =
-        HiddenVideoResolverTest.createGroup(MediaGroup.TYPE_HOME, null, *videos)
+    private fun createGroup(vararg videos: Video): MediaGroup = HiddenVideoResolverTest.createGroup(MediaGroup.TYPE_HOME, null, *videos)
 
     private fun createMembersVideo(videoId: String): Video {
         val video = createVideo(videoId)

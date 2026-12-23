@@ -18,9 +18,7 @@ internal class SabrTimeline(
     private val manifest: SabrManifest,
     private val windowTag: Any?
 ) : Timeline() {
-    override fun getPeriodCount(): Int {
-        return manifest.getPeriodCount()
-    }
+    override fun getPeriodCount(): Int = manifest.getPeriodCount()
 
     override fun getPeriod(
         periodIndex: Int,
@@ -31,14 +29,15 @@ internal class SabrTimeline(
         val id: Any? = if (setIdentifiers) manifest.getPeriod(periodIndex).id else null
         val uid: Any? = if (setIdentifiers) firstPeriodId + periodIndex else null
         return period.set(
-            id, uid, 0, manifest.getPeriodDurationUs(periodIndex),
+            id,
+            uid,
+            0,
+            manifest.getPeriodDurationUs(periodIndex),
             Util.msToUs(manifest.getPeriod(periodIndex).startMs - manifest.getPeriod(0).startMs) - offsetInFirstPeriodUs
         )
     }
 
-    override fun getWindowCount(): Int {
-        return 1
-    }
+    override fun getWindowCount(): Int = 1
 
     override fun getWindow(
         windowIndex: Int,
@@ -50,8 +49,8 @@ internal class SabrTimeline(
             defaultPositionProjectionUs
         )
         val isDynamic = manifest.dynamic &&
-                manifest.minUpdatePeriodMs != C.TIME_UNSET &&
-                manifest.durationMs == C.TIME_UNSET
+            manifest.minUpdatePeriodMs != C.TIME_UNSET &&
+            manifest.durationMs == C.TIME_UNSET
         val mediaItem = MediaItem.Builder().setTag(windowTag).build()
         val uid: Any = windowTag ?: manifest
         return window.set(
@@ -175,7 +174,7 @@ internal class PeriodSeekInfo private constructor(
                     if (segmentCount != SabrSegmentIndex.INDEX_UNBOUNDED) {
                         val lastSegmentNum = firstSegmentNum + segmentCount - 1
                         val adaptationSetAvailableEndTimeUs = index.getTimeUs(lastSegmentNum) +
-                                index.getDurationUs(lastSegmentNum, durationUs)
+                            index.getDurationUs(lastSegmentNum, durationUs)
                         availableEndTimeUs = Math.min(availableEndTimeUs, adaptationSetAvailableEndTimeUs)
                     }
                 }

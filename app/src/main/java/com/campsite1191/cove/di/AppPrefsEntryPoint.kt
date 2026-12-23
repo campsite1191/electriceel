@@ -19,10 +19,10 @@ interface AppPrefsEntryPoint {
     fun appPrefs(): AppPrefs
 
     companion object {
-                fun from(context: Context?): AppPrefs =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, AppPrefsEntryPoint::class.java
-            )
-                .appPrefs()
+        fun from(context: Context?): AppPrefs = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            AppPrefsEntryPoint::class.java
+        )
+            .appPrefs()
     }
 }

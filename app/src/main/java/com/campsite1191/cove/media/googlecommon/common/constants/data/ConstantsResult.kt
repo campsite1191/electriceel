@@ -6,5 +6,5 @@ import kotlinx.serialization.Serializable
 internal data class ConstantsResult(
     val clientId: String? = null,
     val clientSecret: String? = null,
-    val youtubeDataApiKey: String? = null,
+    val youtubeDataApiKey: String? = null
 )

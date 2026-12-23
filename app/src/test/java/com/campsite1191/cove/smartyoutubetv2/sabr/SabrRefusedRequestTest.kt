@@ -80,10 +80,12 @@ class SabrRefusedRequestTest {
         assertNull(SabrRefusedRequest.of(serverError))
     }
 
-    private fun refusal(code: Int): InvalidResponseCodeException {
-        return InvalidResponseCodeException(
-            code, null, null, emptyMap(),
-            DataSpec(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback")), ByteArray(0)
-        )
-    }
+    private fun refusal(code: Int): InvalidResponseCodeException = InvalidResponseCodeException(
+        code,
+        null,
+        null,
+        emptyMap(),
+        DataSpec(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback")),
+        ByteArray(0)
+    )
 }

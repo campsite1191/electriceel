@@ -38,7 +38,7 @@ class MembershipManager @Inject constructor(
     @ApplicationContext private val mContext: Context,
     // Lazy: the app preferences reach the media service manager, which needs this manager's consumer, HiddenVideoResolver,
     // and the members' data reads the app preferences
-    private val mMembersData: Lazy<MembersData>,
+    private val mMembersData: Lazy<MembersData>
 ) {
     private var mLoader: Loader = Loader {
         YouTubeServiceManager.instance().getContentService().getMembershipChannelIdsObserve()
@@ -68,17 +68,13 @@ class MembershipManager @Inject constructor(
         fun getAccount(): String?
     }
 
-    private fun getData(): MembersData {
-        return mMembersData.get()
-    }
+    private fun getData(): MembersData = mMembersData.get()
 
     /**
      * The cards of the groups wait for the read (see [resolve]): one only the channel's members watch is among them, and the
      * setting hides them
      */
-    fun isNeededFor(mediaGroups: List<MediaGroup?>): Boolean {
-        return hasMembersVideo(mediaGroups) && getData().getMode() == SectionFilterData.MODE_HIDE
-    }
+    fun isNeededFor(mediaGroups: List<MediaGroup?>): Boolean = hasMembersVideo(mediaGroups) && getData().getMode() == SectionFilterData.MODE_HIDE
 
     private fun hasMembersVideo(mediaGroups: List<MediaGroup?>): Boolean {
         for (mediaGroup in mediaGroups) {
@@ -131,27 +127,25 @@ class MembershipManager @Inject constructor(
     /**
      * One read per account at a time, shared by the groups that wait for it. It ends even when nobody waits for it anymore (cache).
      */
-    private fun read(account: String): Flow<Boolean> {
-        return mRunningReads.computeIfAbsent(account) {
-            mReadStartTimes[account] = System.currentTimeMillis()
+    private fun read(account: String): Flow<Boolean> = mRunningReads.computeIfAbsent(account) {
+        mReadStartTimes[account] = System.currentTimeMillis()
 
-            mLoader.getChannelIds()
-                .map { channelIds ->
-                    apply(account, channelIds)
-                    true
-                }
-                .catch { error ->
-                    Log.e(TAG, String.format("Can't read the memberships: %s", error.message))
-                    mFailedAccount = account
-                    mFailedTimeMs = System.currentTimeMillis()
-                    emit(true)
-                }
-                .onCompletion {
-                    mRunningReads.remove(account)
-                    mReadStartTimes.remove(account)
-                }
-                .cacheIn(mScope)
-        }
+        mLoader.getChannelIds()
+            .map { channelIds ->
+                apply(account, channelIds)
+                true
+            }
+            .catch { error ->
+                Log.e(TAG, String.format("Can't read the memberships: %s", error.message))
+                mFailedAccount = account
+                mFailedTimeMs = System.currentTimeMillis()
+                emit(true)
+            }
+            .onCompletion {
+                mRunningReads.remove(account)
+                mReadStartTimes.remove(account)
+            }
+            .cacheIn(mScope)
     }
 
     private fun apply(account: String, channelIds: List<String>) {

@@ -1,5 +1,6 @@
 package com.campsite1191.cove.playback.exoplayer.other
 
+import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
@@ -40,7 +41,7 @@ object SecondSubtitles {
      * @throws IOException its request failed, naming the server, e.g. "HTTP 429 (www.youtube.com)"
      * @throws SubtitleDecoderException the file isn't one
      */
-        @Throws(IOException::class, SubtitleDecoderException::class)
+    @Throws(IOException::class, SubtitleDecoderException::class)
     fun load(url: String, mimeType: String, visitorCookie: String?): Subtitle {
         val builder = Request.Builder()
             .url(url)
@@ -86,7 +87,7 @@ object SecondSubtitles {
      * colors and italics it defines are applied as they were by ExoPlayer 2's parser (see StyledCaptions). Other files are
      * returned as they are.
      */
-        fun normalizeWebVttStyleBlock(data: ByteArray): ByteArray {
+    fun normalizeWebVttStyleBlock(data: ByteArray): ByteArray {
         val text = String(data, StandardCharsets.UTF_8)
         val lines = text.split("\n")
 
@@ -119,7 +120,7 @@ object SecondSubtitles {
     /**
      * A whole subtitle file, as the player's text renderer decodes it (see SubtitleDecoderFactory#DEFAULT)
      */
-        @Throws(SubtitleDecoderException::class)
+    @Throws(SubtitleDecoderException::class)
     fun decode(data: ByteArray, mimeType: String): Subtitle {
         val format = Format.Builder().setSampleMimeType(mimeType).build()
         val decoder: SubtitleDecoder
@@ -181,7 +182,7 @@ object SecondSubtitles {
     /**
      * A copy of a second track's cue, registered to its original (see #split).
      */
-        fun secondCopy(cue: Cue): Cue {
+    fun secondCopy(cue: Cue): Cue {
         val copy = Cue.Builder().setText(castNullable(cue.text)).build()
         secondOriginals[copy] = cue
         return copy
@@ -190,7 +191,7 @@ object SecondSubtitles {
     /**
      * The cues of the first track, and those of the second each in a SecondCue: the second's as they were (see SecondCue#cue)
      */
-        fun split(cues: List<Cue>, first: MutableList<Cue>, second: MutableList<Cue>) {
+    fun split(cues: List<Cue>, first: MutableList<Cue>, second: MutableList<Cue>) {
         for (cue in cues) {
             val original = secondOriginals[cue]
 
@@ -216,7 +217,7 @@ object SecondSubtitles {
         private val eventTimesUs: LongArray = mergeEventTimes(first, second)
 
         override fun getNextEventTimeIndex(timeUs: Long): Int {
-            val index = Util.binarySearchCeil(eventTimesUs, timeUs, /* inclusive= */ false, /* stayInBounds= */ false)
+            val index = Util.binarySearchCeil(eventTimesUs, timeUs, false, false)
             return if (index < eventTimesUs.size) index else C.INDEX_UNSET
         }
 

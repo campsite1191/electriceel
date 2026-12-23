@@ -160,7 +160,7 @@ fun ComposeView.setBrowseShellContent(
     controller: ShellController,
     state: ShellState,
     host: ShellHost,
-    clockUpdater: CornerClocksUpdater,
+    clockUpdater: CornerClocksUpdater
 ) {
     setContent {
         val context = LocalContext.current
@@ -170,7 +170,7 @@ fun ComposeView.setBrowseShellContent(
                 controller = controller,
                 state = state,
                 host = host,
-                clock = { TitleClocks(clockUpdater, Color(ColorScheme.textPrimary(context))) },
+                clock = { TitleClocks(clockUpdater, Color(ColorScheme.textPrimary(context))) }
             )
         }
     }
@@ -187,7 +187,7 @@ fun BrowseShell(
     state: ShellState,
     host: ShellHost,
     clock: @Composable () -> Unit = {},
-    content: (@Composable BoxScope.() -> Unit)? = null,
+    content: (@Composable BoxScope.() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current.density
@@ -204,7 +204,7 @@ fun BrowseShell(
     val expandFraction by animateFloatAsState(
         targetValue = if (focusedRailKey != null) 1f else 0f,
         animationSpec = tween(Theme.ANIM_FAST_MS, easing = LinearEasing),
-        label = "railExpand",
+        label = "railExpand"
     )
 
     LaunchedEffect(focusedRailKey) {
@@ -260,6 +260,7 @@ fun BrowseShell(
                                 controller.focusSelected(state.selectedId)
                                 true
                             }
+
                             Key.DirectionUp -> {
                                 if (state.searchGroupVisible &&
                                     (state.kindToggleVisible || state.quickToggleVisible || state.backgroundVideoTitle != null)
@@ -268,10 +269,11 @@ fun BrowseShell(
                                 }
                                 true
                             }
+
                             else -> false
                         }
                     }
-                    .focusable(),
+                    .focusable()
             ) {
                 content()
             }
@@ -288,7 +290,7 @@ fun BrowseShell(
             inactive = inactive,
             focusedPill = focusedPill,
             onFocusedPill = onFocusedPill,
-            surface10 = surface10,
+            surface10 = surface10
         )
 
         Rail(
@@ -302,7 +304,7 @@ fun BrowseShell(
             focusedPill = focusedPill,
             onFocusedPill = onFocusedPill,
             focusedKey = focusedRailKey,
-            onFocusedKey = { focusedRailKey = it },
+            onFocusedKey = { focusedRailKey = it }
         )
     }
 }
@@ -319,7 +321,7 @@ private fun TopBar(
     inactive: Color,
     focusedPill: Color,
     onFocusedPill: Color,
-    surface10: Color,
+    surface10: Color
 ) {
     val firstRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) {
@@ -342,7 +344,7 @@ private fun TopBar(
                 .heightIn(min = Tokens.Control.height)
                 .alpha(if (state.searchGroupVisible) 1f else 0f),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Tokens.Control.gap),
+            horizontalArrangement = Arrangement.spacedBy(Tokens.Control.gap)
         ) {
             if (kindVisible) {
                 TopBarCircle(
@@ -356,7 +358,7 @@ private fun TopBar(
                     surface10 = surface10,
                     onClick = host::onKindToggleClicked,
                     onDown = host::onFocusContent,
-                    requester = firstRequester.takeIf { kindFirst },
+                    requester = firstRequester.takeIf { kindFirst }
                 )
             }
 
@@ -372,7 +374,7 @@ private fun TopBar(
                     surface10 = surface10,
                     onClick = host::onQuickToggleClicked,
                     onDown = host::onFocusContent,
-                    requester = firstRequester.takeIf { quickFirst },
+                    requester = firstRequester.takeIf { quickFirst }
                 )
             }
 
@@ -387,7 +389,7 @@ private fun TopBar(
                     surface10 = surface10,
                     onClick = host::onBackgroundVideoClicked,
                     onDown = host::onFocusContent,
-                    requester = firstRequester.takeIf { backgroundFirst },
+                    requester = firstRequester.takeIf { backgroundFirst }
                 )
             }
         }
@@ -397,7 +399,7 @@ private fun TopBar(
                 .align(Alignment.TopEnd)
                 .padding(end = Tokens.TopBar.end),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Tokens.TopBar.itemGap),
+            horizontalArrangement = Arrangement.spacedBy(Tokens.TopBar.itemGap)
         ) {
             if (state.showClock) {
                 clock()
@@ -408,7 +410,7 @@ private fun TopBar(
                     painter = painterResource(state.logoResId),
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.height(Tokens.TopBar.logoHeight),
+                    modifier = Modifier.height(Tokens.TopBar.logoHeight)
                 )
             }
         }
@@ -427,7 +429,7 @@ private fun TopBarCircle(
     surface10: Color,
     onClick: () -> Unit,
     onDown: () -> Unit,
-    requester: FocusRequester? = null,
+    requester: FocusRequester? = null
 ) {
     var focused by remember { mutableStateOf(false) }
 
@@ -442,7 +444,7 @@ private fun TopBarCircle(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 enabled = enabled,
-                onClick = onClick,
+                onClick = onClick
             )
             .onKeyEvent { event ->
                 if (!enabled || event.type != KeyEventType.KeyDown) {
@@ -454,16 +456,17 @@ private fun TopBarCircle(
                         onDown()
                         true
                     }
+
                     else -> false
                 }
             },
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) {
         Image(
             painter = painterResource(iconRes),
             contentDescription = description,
             colorFilter = ColorFilter.tint(if (focused) onFocusedPill else inactive),
-            modifier = Modifier.size(Tokens.Icon.inline),
+            modifier = Modifier.size(Tokens.Icon.inline)
         )
     }
 }
@@ -479,7 +482,7 @@ private fun BackgroundVideoPill(
     surface10: Color,
     onClick: () -> Unit,
     onDown: () -> Unit,
-    requester: FocusRequester? = null,
+    requester: FocusRequester? = null
 ) {
     var focused by remember { mutableStateOf(false) }
 
@@ -495,7 +498,7 @@ private fun BackgroundVideoPill(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 enabled = enabled,
-                onClick = onClick,
+                onClick = onClick
             )
             .onKeyEvent { event ->
                 if (!enabled || event.type != KeyEventType.KeyDown) {
@@ -507,25 +510,26 @@ private fun BackgroundVideoPill(
                         onDown()
                         true
                     }
+
                     else -> false
                 }
             }
             .padding(horizontal = Tokens.Control.padding, vertical = Tokens.Control.textInset),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Tokens.Control.iconGap),
+        horizontalArrangement = Arrangement.spacedBy(Tokens.Control.iconGap)
     ) {
         Image(
             painter = painterResource(R.drawable.ic_picture_in_picture),
             contentDescription = null,
             colorFilter = ColorFilter.tint(if (focused) onFocusedPill else secondary),
-            modifier = Modifier.size(Tokens.Icon.inline),
+            modifier = Modifier.size(Tokens.Icon.inline)
         )
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
             color = if (focused) onFocusedPill else secondary,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -542,7 +546,7 @@ private fun Rail(
     focusedPill: Color,
     onFocusedPill: Color,
     focusedKey: String?,
-    onFocusedKey: (String?) -> Unit,
+    onFocusedKey: (String?) -> Unit
 ) {
     val density = LocalDensity.current.density
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -553,14 +557,14 @@ private fun Rail(
     Box(
         modifier = Modifier
             .fillMaxHeight()
-            .width(Tokens.Rail.width),
+            .width(Tokens.Rail.width)
     ) {
         // The rail background: transparent collapsed, the brand color expanded
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer { alpha = expandFraction }
-                .background(Color(ColorScheme.brand(context))),
+                .background(Color(ColorScheme.brand(context)))
         )
 
         // Account item: avatar 36dp at rail top, name beside it
@@ -594,7 +598,7 @@ private fun Rail(
                 modifier = Modifier
                     .padding(start = Tokens.Rail.itemStart, top = Tokens.Rail.avatarTop)
                     .width(Tokens.Rail.avatarWidth)
-                    .heightIn(min = Tokens.Rail.itemHeight),
+                    .heightIn(min = Tokens.Rail.itemHeight)
             )
         }
 
@@ -605,9 +609,9 @@ private fun Rail(
                 .padding(
                     start = Tokens.Rail.itemStart,
                     end = Tokens.Rail.itemStart,
-                    top = listTop,
+                    top = listTop
                 )
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
         ) {
             if (searchVisible) {
                 val key = "search"
@@ -641,7 +645,7 @@ private fun Rail(
                     onLeaveRail = host::onFocusContent,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = Tokens.Rail.itemHeight),
+                        .heightIn(min = Tokens.Rail.itemHeight)
                 )
             }
 
@@ -689,7 +693,7 @@ private fun Rail(
                     requester = requester,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = Tokens.Rail.itemHeight),
+                        .heightIn(min = Tokens.Rail.itemHeight)
                 )
             }
         }
@@ -719,9 +723,15 @@ private fun RailItem(
     endKey: Key,
     onLeaveRail: () -> Unit,
     modifier: Modifier = Modifier,
-    requester: FocusRequester? = null,
+    requester: FocusRequester? = null
 ) {
-    val tint = if (pill) onFocusedPill else if (expanded || filled) primary else inactive
+    val tint = if (pill) {
+        onFocusedPill
+    } else if (expanded || filled) {
+        primary
+    } else {
+        inactive
+    }
 
     Box(
         modifier = modifier
@@ -732,7 +742,7 @@ private fun RailItem(
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClick = onClick,
+                onClick = onClick
             )
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) {
@@ -741,15 +751,19 @@ private fun RailItem(
 
                 when (event.key) {
                     startKey -> true
+
                     endKey -> {
                         onLeaveRail()
                         true
                     }
+
                     Key.DirectionUp -> first
+
                     Key.DirectionDown -> last
+
                     else -> false
                 }
-            },
+            }
     ) {
         Image(
             painter = painterResource(iconRes),
@@ -758,7 +772,7 @@ private fun RailItem(
             modifier = Modifier
                 .align(Alignment.CenterStart)
                 .padding(start = iconStart)
-                .size(iconSize),
+                .size(iconSize)
         )
 
         Text(
@@ -770,7 +784,7 @@ private fun RailItem(
             modifier = Modifier
                 .align(Alignment.CenterStart)
                 .padding(start = Tokens.Rail.labelStart, end = Tokens.Rail.labelEnd)
-                .alpha(expandFraction),
+                .alpha(expandFraction)
         )
     }
 }

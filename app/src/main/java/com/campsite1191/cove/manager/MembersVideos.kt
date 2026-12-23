@@ -16,39 +16,31 @@ class MembersVideos private constructor() {
         private const val MAX_VIDEOS = 500
 
         private val sVideoIds: MutableSet<String> = Collections.newSetFromMap(object : LinkedHashMap<String, Boolean>() {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>?): Boolean {
-                return size > MAX_VIDEOS
-            }
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>?): Boolean = size > MAX_VIDEOS
         })
 
-                @Synchronized
+        @Synchronized
         fun add(videoId: String?) {
             if (videoId != null) {
                 sVideoIds.add(videoId)
             }
         }
 
-                @Synchronized
-        fun contains(videoId: String?): Boolean {
-            return videoId != null && sVideoIds.contains(videoId)
-        }
+        @Synchronized
+        fun contains(videoId: String?): Boolean = videoId != null && sVideoIds.contains(videoId)
 
         /**
          * Only the channel's members watch it: its card or its metadata said so, or it's been found out
          */
-                fun isMembers(video: Video?): Boolean {
-            return video != null && (video.membersLabel != null || contains(video.videoId))
-        }
+        fun isMembers(video: Video?): Boolean = video != null && (video.membersLabel != null || contains(video.videoId))
 
         /**
          * Not to be played: the Members setting hides them (see MembersData.isHidingEverywhere)
          */
-                fun isHidden(context: Context?, video: Video?): Boolean {
-            return context != null && isMembers(video) && MembersDataEntryPoint.from(context).isHidingEverywhere()
-        }
+        fun isHidden(context: Context?, video: Video?): Boolean = context != null && isMembers(video) && MembersDataEntryPoint.from(context).isHidingEverywhere()
 
         @VisibleForTesting
-                @Synchronized
+        @Synchronized
         fun resetForTesting() {
             sVideoIds.clear()
         }

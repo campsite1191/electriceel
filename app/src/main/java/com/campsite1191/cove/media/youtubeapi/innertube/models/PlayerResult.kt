@@ -236,5 +236,6 @@ internal data class VideoDetails(
     val isOwnerViewing: Boolean? = null,
     val thumbnail: ThumbnailItem? = null,
     val isLowLatencyLiveStream: Boolean? = null,
-    val isLiveDvrEnabled: Boolean? = null // of a live stream. Null when the answer doesn't say.
+    // Of a live stream. Null when the answer doesn't say.
+    val isLiveDvrEnabled: Boolean? = null
 )

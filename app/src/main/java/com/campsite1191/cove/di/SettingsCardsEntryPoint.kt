@@ -18,8 +18,7 @@ interface SettingsCardsEntryPoint {
     fun settingsCardsPresenter(): SettingsCardsPresenter
 
     companion object {
-                fun from(context: Context): SettingsCardsPresenter =
-            EntryPointAccessors.fromApplication(context.applicationContext, SettingsCardsEntryPoint::class.java)
-                .settingsCardsPresenter()
+        fun from(context: Context): SettingsCardsPresenter = EntryPointAccessors.fromApplication(context.applicationContext, SettingsCardsEntryPoint::class.java)
+            .settingsCardsPresenter()
     }
 }

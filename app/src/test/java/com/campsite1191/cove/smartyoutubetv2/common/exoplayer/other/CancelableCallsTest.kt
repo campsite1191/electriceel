@@ -96,19 +96,23 @@ class CancelableCallsTest {
     private class FakeCall(private val calls: FakeCalls) : InvocationHandler {
         val canceled = CountDownLatch(1)
 
-        override fun invoke(proxy: Any, method: Method, args: Array<out Any?>?): Any? =
-            when (method.name) {
-                "cancel" -> {
-                    calls.canceled.incrementAndGet()
-                    canceled.countDown()
-                    null
-                }
-                "isCanceled" -> canceled.count == 0L
-                "request" -> REQUEST
-                "hashCode" -> System.identityHashCode(proxy)
-                "equals" -> proxy === args?.get(0)
-                else -> null
+        override fun invoke(proxy: Any, method: Method, args: Array<out Any?>?): Any? = when (method.name) {
+            "cancel" -> {
+                calls.canceled.incrementAndGet()
+                canceled.countDown()
+                null
             }
+
+            "isCanceled" -> canceled.count == 0L
+
+            "request" -> REQUEST
+
+            "hashCode" -> System.identityHashCode(proxy)
+
+            "equals" -> proxy === args?.get(0)
+
+            else -> null
+        }
     }
 
     private class NoCallback : Loader.Callback<BlockedLoad> {

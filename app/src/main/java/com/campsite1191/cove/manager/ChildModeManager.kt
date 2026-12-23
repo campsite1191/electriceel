@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.onCompletion
 class ChildModeManager @Inject constructor(
     @ApplicationContext private val mContext: Context,
     private val mMediaServiceManager: MediaServiceManager,
-    private val mGeneralData: GeneralData,
+    private val mGeneralData: GeneralData
 ) {
     private var mLoader: Loader = Loader {
         YouTubeServiceManager.instance().getContentService().getSubscribedChannelIdsObserve()
@@ -104,9 +104,8 @@ class ChildModeManager @Inject constructor(
             )
     }
 
-    private fun isChecked(channelId: String?): Boolean =
-        channelId != null && (channelId.startsWith(CHANNEL_ID_PREFIX) || channelId.startsWith(HANDLE_PREFIX))
-                && mGeneralData.isChildModeEnabled
+    private fun isChecked(channelId: String?): Boolean = channelId != null && (channelId.startsWith(CHANNEL_ID_PREFIX) || channelId.startsWith(HANDLE_PREFIX)) &&
+        mGeneralData.isChildModeEnabled
 
     private fun contains(channelId: String?): Boolean {
         val snapshot = getSnapshot(mAccountSource.getAccount())
@@ -126,20 +125,19 @@ class ChildModeManager @Inject constructor(
     /**
      * Completes with whether they were read. When they weren't, the ones known before stay.
      */
-    private fun load(account: String?): Flow<Boolean> =
-        mLoader.getChannelIds()
-            .map { channelIds ->
-                // Another account was picked while it loaded
-                if (Helpers.equals(account, mAccountSource.getAccount())) {
-                    mSnapshot = Snapshot(account, HashSet(channelIds).toSet(), System.currentTimeMillis())
-                }
+    private fun load(account: String?): Flow<Boolean> = mLoader.getChannelIds()
+        .map { channelIds ->
+            // Another account was picked while it loaded
+            if (Helpers.equals(account, mAccountSource.getAccount())) {
+                mSnapshot = Snapshot(account, HashSet(channelIds).toSet(), System.currentTimeMillis())
+            }
 
-                true
-            }
-            .catch { error ->
-                Log.e(TAG, String.format("Can't read the subscriptions: %s", error.message))
-                emit(false)
-            }
+            true
+        }
+        .catch { error ->
+            Log.e(TAG, String.format("Can't read the subscriptions: %s", error.message))
+            emit(false)
+        }
 
     /**
      * Reads with the given ones from now on and forgets the subscriptions

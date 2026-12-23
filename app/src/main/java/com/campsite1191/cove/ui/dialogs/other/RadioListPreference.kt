@@ -24,17 +24,13 @@ class RadioListPreference(context: Context) : ListPreference(context) {
      * (the modern skin's lists) with a % in it, such as the volume's "100%", threw while its row was bound
      * and the rows after it never showed.
      */
-    override fun getSummary(): CharSequence? {
-        return summaryText
-    }
+    override fun getSummary(): CharSequence? = summaryText
 
     fun setDisabled(entryValue: String) {
         disabled.add(entryValue)
     }
 
-    fun isDisabled(entryValue: String): Boolean {
-        return disabled.contains(entryValue)
-    }
+    fun isDisabled(entryValue: String): Boolean = disabled.contains(entryValue)
 
     /**
      * Only a line of text: it has no radio button and can't be focused or chosen (e.g. why the HDR formats are missing)
@@ -43,9 +39,7 @@ class RadioListPreference(context: Context) : ListPreference(context) {
         notes.add(entryValue)
     }
 
-    fun isNote(entryValue: String): Boolean {
-        return notes.contains(entryValue)
-    }
+    fun isNote(entryValue: String): Boolean = notes.contains(entryValue)
 
     /**
      * A spinner at the end of the entry's row while the state is busy, e.g. "Subtitles disabled" while subtitles are looked for
@@ -58,7 +52,5 @@ class RadioListPreference(context: Context) : ListPreference(context) {
     /**
      * Null for an entry without a spinner
      */
-    fun getBusyState(entryValue: String): BusyState? {
-        return busyStates[entryValue]
-    }
+    fun getBusyState(entryValue: String): BusyState? = busyStates[entryValue]
 }

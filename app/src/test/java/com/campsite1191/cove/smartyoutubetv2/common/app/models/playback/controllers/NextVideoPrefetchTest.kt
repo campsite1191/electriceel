@@ -371,7 +371,9 @@ class NextVideoPrefetchTest {
 
     private fun setCategory(videoId: String, category: String) {
         val method: Method = VideoCategoryManager::class.java.getDeclaredMethod(
-            "setCategoryForTesting", String::class.java, String::class.java
+            "setCategoryForTesting",
+            String::class.java,
+            String::class.java
         )
         method.isAccessible = true
         method.invoke(VideoCategoryEntryPoint.from(getContext()), videoId, category)
@@ -388,7 +390,7 @@ class NextVideoPrefetchTest {
         private val video: Video,
         var next: Video?,
         var positionMs: Long,
-        private val speed: Float,
+        private val speed: Float
     ) : VideoLoaderController() {
         val fetched: MutableList<String> = ArrayList()
         private var positionTimeMs = SystemClock.uptimeMillis()
@@ -401,9 +403,13 @@ class NextVideoPrefetchTest {
         ) { _, method, _ ->
             when (method.name) {
                 "isPlaying" -> isPlaying
+
                 "getDurationMs" -> DURATION_MS
+
                 "getPositionMs" -> positionNow()
+
                 "getSpeed" -> speed
+
                 else -> when (method.returnType) {
                     Boolean::class.javaPrimitiveType -> false
                     Long::class.javaPrimitiveType -> 0L

@@ -71,7 +71,8 @@ class SabrMatroskaAdapterLiveTest {
         val formatId = FormatId(itag = ITAG)
         val out = ByteArrayOutputStream()
         part(
-            out, UMPPartId.FORMAT_INITIALIZATION_METADATA,
+            out,
+            UMPPartId.FORMAT_INITIALIZATION_METADATA,
             FormatInitializationMetadata(
                 format_id = formatId,
                 mime_type = "video/webm; codecs=\"vp9\""
@@ -84,7 +85,8 @@ class SabrMatroskaAdapterLiveTest {
 
     private fun segment(out: ByteArrayOutputStream, formatId: FormatId, headerId: Int, sequence: Int, startMs: Long, data: ByteArray) {
         part(
-            out, UMPPartId.MEDIA_HEADER,
+            out,
+            UMPPartId.MEDIA_HEADER,
             MediaHeader(
                 header_id = headerId,
                 itag = ITAG,
@@ -119,7 +121,8 @@ class SabrMatroskaAdapterLiveTest {
         )
         val tracks = element(0x1654AE6B, trackEntry)
         val simpleBlock = concat(
-            byteArrayOf((0x80 or TRACK_NUMBER).toByte(), 0, 0, 0x80.toByte()), frame
+            byteArrayOf((0x80 or TRACK_NUMBER).toByte(), 0, 0, 0x80.toByte()),
+            frame
         ) // track, timecode 0, keyframe
         val cluster = element(
             0x1F43B675,
@@ -136,7 +139,15 @@ class SabrMatroskaAdapterLiveTest {
      */
     private fun element(id: Int, content: ByteArray): ByteArray {
         val out = ByteArrayOutputStream()
-        val idLength = if (id > 0xFFFFFF) 4 else if (id > 0xFFFF) 3 else if (id > 0xFF) 2 else 1
+        val idLength = if (id > 0xFFFFFF) {
+            4
+        } else if (id > 0xFFFF) {
+            3
+        } else if (id > 0xFF) {
+            2
+        } else {
+            1
+        }
 
         for (i in idLength - 1 downTo 0) {
             out.write(id shr (8 * i))

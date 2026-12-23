@@ -12,20 +12,16 @@ class RegExpConverterFactory private constructor() : Converter.Factory() {
         type: Type,
         annotations: Array<out Annotation>?,
         retrofit: Retrofit?
-    ): Converter<ResponseBody, *> {
-        return RegExpResponseBodyConverter(RegExpTypeAdapter<Any>(type))
-    }
+    ): Converter<ResponseBody, *> = RegExpResponseBodyConverter(RegExpTypeAdapter<Any>(type))
 
     override fun requestBodyConverter(
         type: Type,
         parameterAnnotations: Array<out Annotation>?,
         methodAnnotations: Array<out Annotation>?,
         retrofit: Retrofit?
-    ): Converter<*, RequestBody> {
-        return RegExpRequestBodyConverter(RegExpTypeAdapter<Any>(type))
-    }
+    ): Converter<*, RequestBody> = RegExpRequestBodyConverter(RegExpTypeAdapter<Any>(type))
 
     companion object {
-                fun create(): RegExpConverterFactory = RegExpConverterFactory()
+        fun create(): RegExpConverterFactory = RegExpConverterFactory()
     }
 }

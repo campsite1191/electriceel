@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.channelfeed
 
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
@@ -121,11 +122,9 @@ internal object ChannelFeedService {
      * The stations marked as such (see MediaItem.CONTENT_FLAG_STATION): the playlists come as they are, not as a group that leaves
      * them out (see MediaGroupOptions.removeStations), so the feed hides them while they're hidden (see getFeed)
      */
-    private fun toItems(items: List<ItemWrapper?>, channelId: String): List<MediaItem> {
-        return items.mapNotNull { wrapper ->
-            wrapper?.let { ChannelFeedMediaItem(it, channelId).apply { if (it.isStation()) setContentFlags(MediaItem.CONTENT_FLAG_STATION) } }
-        }.filter { it.videoId != null && !YouTubeHelper.isShort(it, isLegacyUI) }
-    }
+    private fun toItems(items: List<ItemWrapper?>, channelId: String): List<MediaItem> = items.mapNotNull { wrapper ->
+        wrapper?.let { ChannelFeedMediaItem(it, channelId).apply { if (it.isStation()) setContentFlags(MediaItem.CONTENT_FLAG_STATION) } }
+    }.filter { it.videoId != null && !YouTubeHelper.isShort(it, isLegacyUI) }
 
     // The channel's pages are read with the legacy UI's client while it's on, whose tiles mark no short (see YouTubeHelper.isShort)
     private val isLegacyUI: Boolean
@@ -202,9 +201,7 @@ internal object ChannelFeedService {
      * so a date over twice as old can't be right.
      * @param ageMs the latest publish time the age tells
      */
-    private fun getTimeMs(dateMs: Long?, ageMs: Long?, nowMs: Long): Long? {
-        return if (dateMs != null && (ageMs == null || nowMs - dateMs <= 2 * (nowMs - ageMs))) dateMs else ageMs
-    }
+    private fun getTimeMs(dateMs: Long?, ageMs: Long?, nowMs: Long): Long? = if (dateMs != null && (ageMs == null || nowMs - dateMs <= 2 * (nowMs - ageMs))) dateMs else ageMs
 
     /**
      * The known publish times and the newer of the rest looked up, at most [MAX_DATE_LOOKUPS]: each channel's newest first,

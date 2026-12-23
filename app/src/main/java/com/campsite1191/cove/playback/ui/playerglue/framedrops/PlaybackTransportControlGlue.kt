@@ -299,9 +299,7 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
         // storyboard preview is the Compose transport's now, so there is none.
         override fun getPlaybackSeekDataProvider(): PlaybackSeekDataProvider? = null
 
-        override fun isSeekEnabled(): Boolean {
-            return mSeekEnabled
-        }
+        override fun isSeekEnabled(): Boolean = mSeekEnabled
 
         override fun onSeekStarted() {
             mIsSeek = true
@@ -357,16 +355,12 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
     /**
      * @return True if seek is enabled, false otherwise.
      */
-    fun isSeekEnabled(): Boolean {
-        return mSeekEnabled
-    }
+    fun isSeekEnabled(): Boolean = mSeekEnabled
 
     /**
      * MOD: Check seek state to prevent UI auto hide
      */
-    fun isSeeking(): Boolean {
-        return mPlaybackSeekUiClient.mIsSeek
-    }
+    fun isSeeking(): Boolean = mPlaybackSeekUiClient.mIsSeek
 
     private companion object {
         private const val TAG = "PlaybackTransportGlue"

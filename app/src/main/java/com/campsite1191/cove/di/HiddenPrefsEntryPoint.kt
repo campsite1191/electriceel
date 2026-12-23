@@ -18,10 +18,10 @@ interface HiddenPrefsEntryPoint {
     fun hiddenPrefs(): HiddenPrefs
 
     companion object {
-                fun from(context: Context?): HiddenPrefs =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, HiddenPrefsEntryPoint::class.java
-            )
-                .hiddenPrefs()
+        fun from(context: Context?): HiddenPrefs = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            HiddenPrefsEntryPoint::class.java
+        )
+            .hiddenPrefs()
     }
 }

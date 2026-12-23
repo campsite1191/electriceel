@@ -27,7 +27,11 @@ import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getColorOrThrow
+import androidx.core.content.res.getDrawableOrThrow
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.DrawableCompat
+import androidx.core.graphics.withTranslation
 import androidx.leanback.app.RowsSupportFragment
 import androidx.leanback.media.PlayerAdapter
 import androidx.leanback.widget.ArrayObjectAdapter
@@ -121,7 +125,9 @@ import javax.inject.Inject
  * [VideoPlayerGlue].
  */
 @AndroidEntryPoint
-open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
+open class PlaybackFragment :
+    SeekModePlaybackFragment(),
+    PlaybackView {
     private companion object {
         private val TAG = PlaybackFragment::class.java.simpleName
         private const val SELECTED_VIDEO_ID = "SelectedVideoId"
@@ -158,7 +164,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
                 return ink
             }
 
-            val bitmap = Bitmap.createBitmap(META_ICON_MEASURE_SIZE, META_ICON_MEASURE_SIZE, Bitmap.Config.ALPHA_8)
+            val bitmap = createBitmap(META_ICON_MEASURE_SIZE, META_ICON_MEASURE_SIZE, Bitmap.Config.ALPHA_8)
             val canvas = Canvas(bitmap)
             val oldBounds = Rect(drawable.bounds)
 
@@ -190,7 +196,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
                 left / META_ICON_MEASURE_SIZE.toFloat(),
                 top / META_ICON_MEASURE_SIZE.toFloat(),
                 right / META_ICON_MEASURE_SIZE.toFloat(),
-                bottom / META_ICON_MEASURE_SIZE.toFloat(),
+                bottom / META_ICON_MEASURE_SIZE.toFloat()
             )
             META_ICON_INK.put(resId, ink)
 
@@ -201,7 +207,6 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     /**
      * Shown in place of the video's title (see #holdTitle), null for none
      */
-    @Nullable
     private var heldTitle: String? = null
 
     private var playerGlue: VideoPlayerGlue? = null
@@ -266,7 +271,6 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     private var isEngineBlocked = false
 
     // The callback the media session service forwards to (see #createMediaSession), kept to be cleared with the player
-    @Nullable
     private var mediaSessionCallback: MediaSession.Callback? = null
 
     /**
@@ -292,11 +296,11 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         selectedVideoId = savedInstanceState?.getString(SELECTED_VIDEO_ID, null)
         videoGroupAdapters = HashMap()
         backgroundManager = getLeanbackActivity()!!.getBackgroundManager()
-        backgroundManager.setBackgroundColor(ContextCompat.getColor(context!!, R.color.player_background))
-        playerInitializer = PlayerFactory(context!!)
+        backgroundManager.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.player_background))
+        playerInitializer = PlayerFactory(requireContext())
 
         playbackPresenter.view = this
-        exoPlayerController = ExoPlayerController(context!!, playbackPresenter)
+        exoPlayerController = ExoPlayerController(requireContext(), playbackPresenter)
 
         // Fix open previous video
         if (playbackPresenter.getVideo() != null) {
@@ -307,7 +311,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         setupEventListeners()
     }
 
-    override fun onActivityCreated(@Nullable savedInstanceState: Bundle?) {
+    override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
 
         playbackPresenter.onViewInitialized()
@@ -339,7 +343,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         return root
     }
 
-    override fun onSaveInstanceState(@NonNull outState: Bundle) {
+    override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
 
         // Store position in case activity is crashed
@@ -355,13 +359,9 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         }
     }
 
-    protected open fun getControlsBackgroundResId(): Int {
-        return R.drawable.player_background_controls
-    }
+    protected open fun getControlsBackgroundResId(): Int = R.drawable.player_background_controls
 
-    protected open fun getSuggestionsBackgroundResId(): Int {
-        return R.drawable.player_background_suggestions
-    }
+    protected open fun getSuggestionsBackgroundResId(): Int = R.drawable.player_background_suggestions
 
     // NOTE: depending of SDK version Start/Stop may be called with delay (SDK_INT > 23) or not called at all (PIP/Dialogs)!
 
@@ -708,11 +708,11 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
     private fun createPlayer() {
         // Use default or pass your bandwidthMeter here: bandwidthMeter = new DefaultBandwidthMeter.Builder(getContext()).build()
-        val trackSelector: DefaultTrackSelector = RestoreTrackSelector(context!!)
+        val trackSelector: DefaultTrackSelector = RestoreTrackSelector(requireContext())
         exoPlayerController.setTrackSelector(trackSelector)
 
-        val renderersFactory = TvRenderersFactory(context!!)
-        val newPlayer = playerInitializer.createPlayer(context!!, renderersFactory, trackSelector)
+        val renderersFactory = TvRenderersFactory(requireContext())
+        val newPlayer = playerInitializer.createPlayer(requireContext(), renderersFactory, trackSelector)
         player = newPlayer
         // The video is decoded onto the SurfaceView (or TextureView) of the playback layout: Media3 follows its
         // holder's lifecycle itself (surface made, changed, destroyed)
@@ -783,7 +783,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         // PlaybackBaseControlGlue): the adapter has no control dispatcher to tell them by.
 
         val playerActionListener: OnActionClickedListener = PlayerActionListener()
-        playerGlue = onCreatePlayerGlue(context!!, playerAdapter, playerActionListener) // NOTE: possible context memory leak
+        playerGlue = onCreatePlayerGlue(requireContext(), playerAdapter, playerActionListener) // NOTE: possible context memory leak
         playerGlue!!.setSeekRefuser { positionMs -> refuseRewind(positionMs) }
         playerGlue!!.setHost(SurfacePlaybackFragmentGlueHost(this))
         playerGlue!!.setSeekEnabled(true)
@@ -795,9 +795,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         exoPlayerController.setPlayerView(playerGlue)
     }
 
-    protected open fun onCreatePlayerGlue(context: Context, playerAdapter: PlayerAdapter, actionListener: OnActionClickedListener): VideoPlayerGlue {
-        return VideoPlayerGlue(context, playerAdapter, actionListener)
-    }
+    protected open fun onCreatePlayerGlue(context: Context, playerAdapter: PlayerAdapter, actionListener: OnActionClickedListener): VideoPlayerGlue = VideoPlayerGlue(context, playerAdapter, actionListener)
 
     private fun createSubtitleManager() {
         val view = getView() ?: return
@@ -831,7 +829,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         }
 
         if (cornerClocksUpdater == null) {
-            cornerClocksUpdater = CornerClocksUpdater(context!!)
+            cornerClocksUpdater = CornerClocksUpdater(requireContext())
             clocks.setCornerClocksContent(cornerClocksUpdater!!)
         }
 
@@ -840,14 +838,10 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     }
 
     /** A skin can keep the corner clock on whatever the setting says (see ModernPlaybackFragment). */
-    protected open fun isCornerClockEnabled(): Boolean {
-        return getPlayerData().isGlobalClockEnabled()
-    }
+    protected open fun isCornerClockEnabled(): Boolean = getPlayerData().isGlobalClockEnabled()
 
     /** A skin can keep the ending time on whatever the setting says (see ModernPlaybackFragment). */
-    protected open fun isCornerEndingTimeEnabled(): Boolean {
-        return getPlayerData().isGlobalEndingTimeEnabled()
-    }
+    protected open fun isCornerEndingTimeEnabled(): Boolean = getPlayerData().isGlobalEndingTimeEnabled()
 
     private fun initializeGlobalEndingTime() {
         val cornerClocksUpdater = cornerClocksUpdater ?: return
@@ -909,15 +903,21 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
         if (fade) {
             val durationMs = resources.getInteger(
-                if (shown) androidx.leanback.R.integer.lb_playback_controls_fade_in_ms
-                else androidx.leanback.R.integer.lb_playback_controls_fade_out_ms
+                if (shown) {
+                    androidx.leanback.R.integer.lb_playback_controls_fade_in_ms
+                } else {
+                    androidx.leanback.R.integer.lb_playback_controls_fade_out_ms
+                }
             )
             corner.animate().alpha(alpha).setDuration(durationMs.toLong())
                 .setInterpolator(
                     AnimationUtils.loadInterpolator(
                         context,
-                        if (shown) com.google.android.material.R.interpolator.m3_sys_motion_easing_emphasized_decelerate
-                        else com.google.android.material.R.interpolator.m3_sys_motion_easing_emphasized_accelerate
+                        if (shown) {
+                            com.google.android.material.R.interpolator.m3_sys_motion_easing_emphasized_decelerate
+                        } else {
+                            com.google.android.material.R.interpolator.m3_sys_motion_easing_emphasized_accelerate
+                        }
                     )
                 )
                 .start()
@@ -948,7 +948,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
         // The session lives in the service (see PlaybackMediaSessionService): system controls connect there even while
         // this fragment is stopped. Started here, while in the foreground.
-        val appContext = context!!.applicationContext
+        val appContext = requireContext().applicationContext
         appContext.startService(Intent(appContext, PlaybackMediaSessionService::class.java))
 
         val callback = object : MediaSession.Callback {
@@ -990,8 +990,10 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
             // The custom layout's Next/Previous buttons (see PlaybackMediaSessionService): the app's queue, as the
             // seek-to-next/previous commands above are taken.
             override fun onCustomCommand(
-                session: MediaSession, controller: MediaSession.ControllerInfo,
-                command: SessionCommand, args: Bundle
+                session: MediaSession,
+                controller: MediaSession.ControllerInfo,
+                command: SessionCommand,
+                args: Bundle
             ): ListenableFuture<SessionResult> {
                 if (PlaybackMediaSessionService.COMMAND_NEXT == command) {
                     playbackPresenter.onNextClicked()
@@ -1077,7 +1079,8 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
          */
         val presenterSelector = ClassPresenterSelector()
         presenterSelector.addClassPresenter(
-            playerGlue!!.getControlsRow().javaClass, playerGlue!!.getPlaybackRowPresenter()
+            playerGlue!!.getControlsRow().javaClass,
+            playerGlue!!.getPlaybackRowPresenter()
         )
         presenterSelector.addClassPresenter(ListRow::class.java, rowPresenter)
 
@@ -1144,13 +1147,9 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         chaptersPresenter = onCreateChaptersPresenter(imageHold)
     }
 
-    protected open fun getRowFocusZoomFactor(): Int {
-        return ViewUtil.FOCUS_ZOOM_FACTOR
-    }
+    protected open fun getRowFocusZoomFactor(): Int = ViewUtil.FOCUS_ZOOM_FACTOR
 
-    protected open fun isRowFocusDimmerEnabled(): Boolean {
-        return ViewUtil.FOCUS_DIMMER_ENABLED
-    }
+    protected open fun isRowFocusDimmerEnabled(): Boolean = ViewUtil.FOCUS_DIMMER_ENABLED
 
     /**
      * Called once the suggestions row presenter is created, before any row is bound.
@@ -1184,9 +1183,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     /**
      * Presenter of the chapters row. Null to use the card presenter.
      */
-    protected open fun onCreateChaptersPresenter(imageHold: CardHold): Presenter? {
-        return null
-    }
+    protected open fun onCreateChaptersPresenter(imageHold: CardHold): Presenter? = null
 
     private fun setupEventListeners() {
         setOnItemViewClickedListener(ItemViewClickedListener())
@@ -1281,9 +1278,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
             showOverlay(false)
         }
 
-        override fun onKeyDown(keyCode: Int): Boolean {
-            return playbackPresenter.onKeyDown(keyCode)
-        }
+        override fun onKeyDown(keyCode: Int): Boolean = playbackPresenter.onKeyDown(keyCode)
 
         override fun onSeekUiChanged() {
             playbackPresenter.onSeekUiChanged()
@@ -1321,7 +1316,10 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         val context = getContext()
         if (context != null && video.isLive) {
             result = TextUtils.concat(
-                result, " ", Video.TERTIARY_TEXT_DELIM, " ",
+                result,
+                " ",
+                Video.TERTIARY_TEXT_DELIM,
+                " ",
                 Utils.color(
                     context.getString(com.campsite1191.cove.R.string.badge_live),
                     ContextCompat.getColor(context, com.campsite1191.cove.R.color.red)
@@ -1342,7 +1340,12 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         val commentCount = video.commentCount
         if (context != null && commentCount != null) {
             result = TextUtils.concat(
-                result, " ", Video.TERTIARY_TEXT_DELIM, " ", metaIcon(R.drawable.ic_chat), " ",
+                result,
+                " ",
+                Video.TERTIARY_TEXT_DELIM,
+                " ",
+                metaIcon(R.drawable.ic_chat),
+                " ",
                 commentCount.replace(" ", Helpers.NON_BREAKING_SPACE)
             )
         }
@@ -1351,7 +1354,12 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         val subscriberCount = video.subscriberCount
         if (context != null && subscriberCount != null && !video.hasCollaborators()) {
             result = TextUtils.concat(
-                result, " ", Video.TERTIARY_TEXT_DELIM, " ", metaIcon(R.drawable.ic_group), " ",
+                result,
+                " ",
+                Video.TERTIARY_TEXT_DELIM,
+                " ",
+                metaIcon(R.drawable.ic_group),
+                " ",
                 subscriberCount.replace(Regex("(?i)[\\s\\u00A0]+subscribers?$"), "").replace(" ", Helpers.NON_BREAKING_SPACE)
             )
         }
@@ -1414,14 +1422,16 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
      * its ink on the cap-height band above the baseline, so it sits next to the text like a character.
      */
     private fun metaIcon(resId: Int): CharSequence {
-        var drawable = ContextCompat.getDrawable(context!!, resId) ?: return ""
+        var drawable = ContextCompat.getDrawable(requireContext(), resId) ?: return ""
 
         drawable = drawable.mutate()
-        DrawableCompat.setTint(drawable, ContextCompat.getColor(context!!, R.color.player_meta_text))
+        DrawableCompat.setTint(drawable, ContextCompat.getColor(requireContext(), R.color.player_meta_text))
 
         val result = SpannableString(" ")
         result.setSpan(
-            MetaIconSpan(resId, drawable, measureMetaIconInk(resId, drawable)), 0, result.length,
+            MetaIconSpan(resId, drawable, measureMetaIconInk(resId, drawable)),
+            0,
+            result.length,
             Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         )
 
@@ -1449,7 +1459,8 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         iconResId: Int,
         private val drawable: Drawable,
         inkBounds: FloatArray
-    ) : ReplacementSpan(), MetaIcon {
+    ) : ReplacementSpan(),
+        MetaIcon {
         override val iconResId: Int = iconResId
         override val inkLeft: Float = inkBounds[0]
         override val inkTop: Float = inkBounds[1]
@@ -1469,22 +1480,26 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         }
 
         override fun draw(
-            canvas: Canvas, text: CharSequence?, start: Int, end: Int, x: Float,
-            top: Int, y: Int, bottom: Int, paint: Paint
+            canvas: Canvas,
+            text: CharSequence?,
+            start: Int,
+            end: Int,
+            x: Float,
+            top: Int,
+            y: Int,
+            bottom: Int,
+            paint: Paint
         ) {
-            canvas.save()
-            canvas.translate(x + padding - inkLeft * size, y - inkBottom * size)
-            drawable.draw(canvas)
-            canvas.restore()
+            canvas.withTranslation(x + padding - inkLeft * size, y - inkBottom * size) {
+                drawable.draw(this)
+            }
         }
     }
 
     /**
      * The card's line when it tells the age: the player's has the day alone (e.g. "Published on Oct 7, 2026")
      */
-    private fun getShortInfo(video: Video): CharSequence? {
-        return if (CompactInfo.hasAge(video.secondTitle)) video.secondTitle else video.getSecondTitleFull()
-    }
+    private fun getShortInfo(video: Video): CharSequence? = if (CompactInfo.hasAge(video.secondTitle)) video.secondTitle else video.getSecondTitleFull()
 
     private fun createNextTitle(video: Video?): CharSequence? {
         var result: CharSequence? = null
@@ -1509,7 +1524,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         updateMediaSessionMetadata()
     }
 
-    override fun holdTitle(@Nullable title: String?) {
+    override fun holdTitle(title: String?) {
         heldTitle = title
         val video = getVideo()
 
@@ -1524,9 +1539,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         }
     }
 
-    private fun getVideoTitle(video: Video): String {
-        return video.getTitleFull() ?: "..."
-    }
+    private fun getVideoTitle(video: Video): String = video.getTitleFull() ?: "..."
 
     override fun showProgressBar(show: Boolean) {
         if (getProgressBarManager() == null) {
@@ -1549,7 +1562,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         playerGlue?.setSeekBarSegments(segments)
     }
 
-    override fun setEndScreen(@Nullable items: List<EndScreenItem>?) {
+    override fun setEndScreen(items: List<EndScreenItem>?) {
         val endScreen = endScreen ?: return
 
         hasEndScreen = !items.isNullOrEmpty()
@@ -1557,7 +1570,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         updateCards(isControlsOverlayVisible())
     }
 
-    override fun setInfoCard(@Nullable item: InfoCardItem?) {
+    override fun setInfoCard(item: InfoCardItem?) {
         val infoCard = infoCard ?: return
 
         infoCard.setItem(item)
@@ -1589,15 +1602,13 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         exoPlayerController.openSabr(formatInfo)
     }
 
-    override fun refreshSabr(formatInfo: MediaItemFormatInfo): Boolean {
-        return ::exoPlayerController.isInitialized && exoPlayerController.refreshSabr(formatInfo)
-    }
+    override fun refreshSabr(formatInfo: MediaItemFormatInfo): Boolean = ::exoPlayerController.isInitialized && exoPlayerController.refreshSabr(formatInfo)
 
     override fun openDash(formatInfo: MediaItemFormatInfo) {
         exoPlayerController.openDash(formatInfo)
     }
 
-    override fun setVideoFrameRateHint(@Nullable hint: VideoFrameRateHint?) {
+    override fun setVideoFrameRateHint(hint: VideoFrameRateHint?) {
         if (::exoPlayerController.isInitialized) {
             exoPlayerController.setVideoFrameRateHint(hint)
         }
@@ -1627,9 +1638,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         exoPlayerController.openMerged(dashManifest, hlsPlaylistUrl)
     }
 
-    override fun getPositionMs(): Long {
-        return exoPlayerController.getPositionMs()
-    }
+    override fun getPositionMs(): Long = exoPlayerController.getPositionMs()
 
     override fun setPositionMs(positionMs: Long) {
         exoPlayerController.setPositionMs(positionMs)
@@ -1639,13 +1648,9 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         exoPlayerController.setResumePositionMs(positionMs)
     }
 
-    override fun isRewindRefused(positionMs: Long): Boolean {
-        return ::exoPlayerController.isInitialized && exoPlayerController.isRewindRefused(positionMs)
-    }
+    override fun isRewindRefused(positionMs: Long): Boolean = ::exoPlayerController.isInitialized && exoPlayerController.isRewindRefused(positionMs)
 
-    override fun getBufferedPositionMs(): Long {
-        return exoPlayerController.getBufferedPositionMs()
-    }
+    override fun getBufferedPositionMs(): Long = exoPlayerController.getBufferedPositionMs()
 
     override fun getDurationMs(): Long {
         var durationMs = exoPlayerController.getDurationMs()
@@ -1663,37 +1668,23 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         exoPlayerController.setPlayWhenReady(play)
     }
 
-    override fun getPlayWhenReady(): Boolean {
-        return exoPlayerController.getPlayWhenReady()
-    }
+    override fun getPlayWhenReady(): Boolean = exoPlayerController.getPlayWhenReady()
 
     override fun nextFrame() {
         exoPlayerController.nextFrame()
     }
 
-    override fun isPlaying(): Boolean {
-        return exoPlayerController.isPlaying()
-    }
+    override fun isPlaying(): Boolean = exoPlayerController.isPlaying()
 
-    override fun isLoading(): Boolean {
-        return exoPlayerController.isLoading()
-    }
+    override fun isLoading(): Boolean = exoPlayerController.isLoading()
 
-    override fun getVideoFormats(): List<FormatItem> {
-        return exoPlayerController.getVideoFormats()
-    }
+    override fun getVideoFormats(): List<FormatItem> = exoPlayerController.getVideoFormats()
 
-    override fun hasHiddenHdrFormats(): Boolean {
-        return exoPlayerController.hasHiddenHdrFormats()
-    }
+    override fun hasHiddenHdrFormats(): Boolean = exoPlayerController.hasHiddenHdrFormats()
 
-    override fun getAudioFormats(): List<FormatItem> {
-        return exoPlayerController.getAudioFormats()
-    }
+    override fun getAudioFormats(): List<FormatItem> = exoPlayerController.getAudioFormats()
 
-    override fun getSubtitleFormats(): List<FormatItem> {
-        return exoPlayerController.getSubtitleFormats()
-    }
+    override fun getSubtitleFormats(): List<FormatItem> = exoPlayerController.getSubtitleFormats()
 
     override fun setFormat(formatItem: FormatItem) {
         // No video track (audio only): its last frame doesn't stay on the screen
@@ -1714,37 +1705,23 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         exoPlayerController.selectAudioByPolicy()
     }
 
-    override fun getVideoFormat(): FormatItem? {
-        return exoPlayerController.getVideoFormat()
-    }
+    override fun getVideoFormat(): FormatItem? = exoPlayerController.getVideoFormat()
 
-    override fun getAudioFormat(): FormatItem? {
-        return exoPlayerController.getAudioFormat()
-    }
+    override fun getAudioFormat(): FormatItem? = exoPlayerController.getAudioFormat()
 
-    override fun getSubtitleFormat(): FormatItem? {
-        return exoPlayerController.getSubtitleFormat()
-    }
+    override fun getSubtitleFormat(): FormatItem? = exoPlayerController.getSubtitleFormat()
 
-    override fun isEngineInitialized(): Boolean {
-        return player != null
-    }
+    override fun isEngineInitialized(): Boolean = player != null
 
     override fun blockEngine(block: Boolean) {
         isEngineBlocked = block
     }
 
-    override fun isEngineBlocked(): Boolean {
-        return isEngineBlocked
-    }
+    override fun isEngineBlocked(): Boolean = isEngineBlocked
 
-    override fun containsMedia(): Boolean {
-        return exoPlayerController.containsMedia()
-    }
+    override fun containsMedia(): Boolean = exoPlayerController.containsMedia()
 
-    override fun getSpeed(): Float {
-        return exoPlayerController.getSpeed()
-    }
+    override fun getSpeed(): Float = exoPlayerController.getSpeed()
 
     override fun setSpeed(speed: Float) {
         exoPlayerController.setSpeed(speed)
@@ -1752,17 +1729,13 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         setButtonState(com.campsite1191.cove.R.id.action_video_speed, if (speed != 1.0f) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
     }
 
-    override fun getPitch(): Float {
-        return exoPlayerController.getPitch()
-    }
+    override fun getPitch(): Float = exoPlayerController.getPitch()
 
     override fun setPitch(pitch: Float) {
         exoPlayerController.setPitch(pitch)
     }
 
-    override fun getVolume(): Float {
-        return exoPlayerController.getVolume()
-    }
+    override fun getVolume(): Float = exoPlayerController.getVolume()
 
     override fun setVolume(volume: Float) {
         exoPlayerController.setVolume(volume)
@@ -1772,13 +1745,11 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         exoPlayerController.setMuteRanges(ranges)
     }
 
-    override fun setSecondSubtitles(@Nullable subtitle: Subtitle?) {
+    override fun setSecondSubtitles(subtitle: Subtitle?) {
         exoPlayerController.setSecondSubtitles(subtitle)
     }
 
-    override fun getResizeMode(): Int {
-        return getResize()
-    }
+    override fun getResizeMode(): Int = getResize()
 
     override fun setResizeMode(mode: Int) {
         setResize(mode)
@@ -1847,21 +1818,13 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         }
     }
 
-    override fun isOverlayShown(): Boolean {
-        return isControlsOverlayVisible()
-    }
+    override fun isOverlayShown(): Boolean = isControlsOverlayVisible()
 
-    override fun isSuggestionsShown(): Boolean {
-        return isControlsOverlayVisible() && getPlayerRowIndex() != 0
-    }
+    override fun isSuggestionsShown(): Boolean = isControlsOverlayVisible() && getPlayerRowIndex() != 0
 
-    override fun isControlsShown(): Boolean {
-        return isControlsOverlayVisible() && getPlayerRowIndex() == 0
-    }
+    override fun isControlsShown(): Boolean = isControlsOverlayVisible() && getPlayerRowIndex() == 0
 
-    override fun isSeekUiShown(): Boolean {
-        return isControlsShown() && playerGlue != null && playerGlue!!.isSeekUiShown()
-    }
+    override fun isSeekUiShown(): Boolean = isControlsShown() && playerGlue != null && playerGlue!!.isSeekUiShown()
 
     override fun showControlsOverlay(runAnimation: Boolean) {
         super.showControlsOverlay(isUIAnimationsEnabled)
@@ -2004,9 +1967,13 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
             val videoGroupId = group.id // Create unique int from category.
 
             val presenter: Presenter =
-                if (group.isShorts()) shortsPresenter
-                else if (group.isChapters() && chaptersPresenter != null) chaptersPresenter!!
-                else cardPresenter
+                if (group.isShorts()) {
+                    shortsPresenter
+                } else if (group.isChapters() && chaptersPresenter != null) {
+                    chaptersPresenter!!
+                } else {
+                    cardPresenter
+                }
             val videoGroupAdapter = VideoGroupObjectAdapter(group)
 
             videoGroupAdapters[videoGroupId] = videoGroupAdapter
@@ -2209,9 +2176,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
     /* End PlayerController */
 
-    private fun getLeanbackActivity(): LeanbackActivity? {
-        return getActivity() as LeanbackActivity?
-    }
+    private fun getLeanbackActivity(): LeanbackActivity? = getActivity() as LeanbackActivity?
 
     /**
      * Simply recreates exoplayer objects (silently) if prev track (current from this perspective) isn't empty<br></br>
@@ -2231,13 +2196,9 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         infoCard?.exit()
     }
 
-    override fun isEmbed(): Boolean {
-        return false
-    }
+    override fun isEmbed(): Boolean = false
 
-    override fun isEmbedMuted(): Boolean {
-        return false
-    }
+    override fun isEmbedMuted(): Boolean = false
 
     /**
      * PIP mode fix
@@ -2276,15 +2237,9 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         return showUiInPip || hideUiSeeking
     }
 
-    private fun getMainUIData(): MainUIData {
-        return MainUIDataEntryPoint.from(context)
-    }
+    private fun getMainUIData(): MainUIData = MainUIDataEntryPoint.from(context)
 
-    private fun getPlayerData(): PlayerData {
-        return mPlayerData
-    }
+    private fun getPlayerData(): PlayerData = mPlayerData
 
-    private fun getPlayerTweaksData(): PlayerTweaksData {
-        return mPlayerTweaksData
-    }
+    private fun getPlayerTweaksData(): PlayerTweaksData = mPlayerTweaksData
 }

@@ -249,10 +249,12 @@ class QuickTogglePresenterTest {
         private fun disableAll() {
             val context = getContext()
 
-            for (data in arrayOf<SectionFilterData>(
-                    WatchLaterDataEntryPoint.from(context), StreamedDataEntryPoint.from(context),
-                    CollaborationsDataEntryPoint.from(context)
-                )
+            for (
+            data in arrayOf<SectionFilterData>(
+                WatchLaterDataEntryPoint.from(context),
+                StreamedDataEntryPoint.from(context),
+                CollaborationsDataEntryPoint.from(context)
+            )
             ) {
                 data.setMode(SectionFilterData.MODE_MARK)
                 data.setQuickToggleEnabled(false)

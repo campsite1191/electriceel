@@ -282,18 +282,26 @@ class SubtitlesLookupControllerTest {
         ) { proxy, method, args ->
             when (method.name) {
                 "getSubtitles" -> getSubtitles()
+
                 "setSubtitles" -> {
                     @Suppress("UNCHECKED_CAST")
                     val set = args?.get(0) as List<MediaSubtitle>?
                     setSubtitles = set
                     null
                 }
+
                 "isLive" -> isLive
+
                 "isUnplayable" -> isUnplayable
+
                 "containsSabrFormats" -> isSabr
+
                 "containsDashFormats" -> isDash
+
                 "equals" -> proxy === args?.get(0)
+
                 "hashCode" -> System.identityHashCode(proxy)
+
                 else -> defaultValueOf(method.returnType)
             }
         } as MediaItemFormatInfo

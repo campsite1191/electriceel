@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo
 
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.locale.LocaleManager
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CacheService
@@ -22,7 +23,7 @@ internal object TranslationLanguagesCache {
     private const val KEY = "languages"
     private val json = Json { ignoreUnknownKeys = true }
 
-        fun load(): List<TranslationLanguage>? {
+    fun load(): List<TranslationLanguage>? {
         if (!GlobalPreferencesEntryPoint.isInitialized()) {
             return null
         }
@@ -43,7 +44,7 @@ internal object TranslationLanguagesCache {
         }
     }
 
-        fun store(languages: List<TranslationLanguage>) {
+    fun store(languages: List<TranslationLanguage>) {
         if (!GlobalPreferencesEntryPoint.isInitialized()) {
             return
         }

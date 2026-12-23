@@ -19,8 +19,9 @@ import javax.inject.Singleton
 class PlayerGeneralSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mPlayerSettingsPresenter: PlayerSettingsPresenter,
-    private val mSettingsCardsPresenter: SettingsCardsPresenter,
-) : BasePresenter<Void>(context), SettingsCardsPresenter.Cards {
+    private val mSettingsCardsPresenter: SettingsCardsPresenter
+) : BasePresenter<Void>(context),
+    SettingsCardsPresenter.Cards {
 
     fun show() {
         mSettingsCardsPresenter.show(this)

@@ -3,6 +3,7 @@ package com.campsite1191.cove.playback.exoplayer.other
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.VisibleForTesting
+import androidx.core.content.edit
 
 /**
  * The last lowering for the line's speed (see ErrorFixerController#applyLineCap): the limit it set, when, how long it holds, and the
@@ -25,24 +26,24 @@ object LineCaps {
      * @param keepMs how long it holds from now
      * @param network the transport it was measured on (see DeviceCapabilities#getNetworkTransport)
      */
-        @Synchronized
+    @Synchronized
     fun remember(context: Context?, limit: String?, keepMs: Long, network: String?) {
         if (context == null || limit == null || keepMs <= 0) {
             return
         }
 
-        getPrefs(context).edit()
-            .putString(KEY_LIMIT, limit)
-            .putLong(KEY_TIME, clock.now())
-            .putLong(KEY_KEEP_MS, keepMs)
-            .putString(KEY_NETWORK, network)
-            .apply()
+        getPrefs(context).edit {
+            putString(KEY_LIMIT, limit)
+                .putLong(KEY_TIME, clock.now())
+                .putLong(KEY_KEEP_MS, keepMs)
+                .putString(KEY_NETWORK, network)
+        }
     }
 
     /**
      * The one kept, while it holds, measured on the network given: null for none
      */
-        @Synchronized
+    @Synchronized
     fun get(context: Context?, network: String?): Cap? {
         if (context == null) {
             return null
@@ -61,23 +62,21 @@ object LineCaps {
         return Cap(limit, leftMs, keepMs)
     }
 
-        @Synchronized
+    @Synchronized
     fun forget(context: Context?) {
         if (context != null) {
-            getPrefs(context).edit().clear().apply()
+            getPrefs(context).edit { clear() }
         }
     }
 
-    private fun isSame(network: String?, kept: String?): Boolean =
-        if (network != null) network == kept else kept == null
+    private fun isSame(network: String?, kept: String?): Boolean = if (network != null) network == kept else kept == null
 
-    private fun getPrefs(context: Context): SharedPreferences =
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun getPrefs(context: Context): SharedPreferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-        @VisibleForTesting
+    @VisibleForTesting
     @Synchronized
     fun resetForTesting(context: Context) {
-        getPrefs(context).edit().clear().commit()
+        getPrefs(context).edit(commit = true) { clear() }
     }
 
     /**

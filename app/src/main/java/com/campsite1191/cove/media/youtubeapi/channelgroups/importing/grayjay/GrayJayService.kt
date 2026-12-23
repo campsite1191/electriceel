@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.channelgroups.importing.grayjay
 
 import android.net.Uri
+import androidx.core.net.toUri
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
@@ -41,9 +42,7 @@ internal object GrayJayService : GroupImportService {
         return parseGroups(grayJayContent)
     }
 
-    override fun importGroups(file: File): List<ItemGroup>? {
-        return parseGroups(file.readText())
-    }
+    override fun importGroups(file: File): List<ItemGroup>? = parseGroups(file.readText())
 
     private fun parseGroups(grayJayContent: String): List<ItemGroup>? {
         // replace:
@@ -68,7 +67,7 @@ internal object GrayJayService : GroupImportService {
             val items: MutableList<Item> = mutableListOf()
 
             // channel url: https://www.youtube.com/channel/UCbWcXB0PoqOsAvAdfzWMf0w
-            group.urls?.forEach { items.add(ItemImpl(channelId = YouTubeHelper.extractChannelId(Uri.parse(it)))) }
+            group.urls?.forEach { items.add(ItemImpl(channelId = YouTubeHelper.extractChannelId(it.toUri()))) }
 
             result.add(ItemGroupImpl(group.id, group.name, group.image?.url, items))
         }

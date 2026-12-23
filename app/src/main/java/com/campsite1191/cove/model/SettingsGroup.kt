@@ -14,7 +14,7 @@ class SettingsGroup {
     fun getTitle(): String? = mCategory!!.getTitle()
 
     companion object {
-                fun from(items: List<SettingsItem>?, category: BrowseSection?): SettingsGroup {
+        fun from(items: List<SettingsItem>?, category: BrowseSection?): SettingsGroup {
             val settingsGroup = SettingsGroup()
             settingsGroup.mItems = items
             settingsGroup.mCategory = category

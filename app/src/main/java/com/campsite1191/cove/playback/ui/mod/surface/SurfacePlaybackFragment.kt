@@ -44,7 +44,9 @@ open class SurfacePlaybackFragment : PlaybackSupportFragment() {
     private var hdrPlayback = false
 
     override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
     ): View {
         val root = super.onCreateView(inflater, container, savedInstanceState) as ViewGroup?
             ?: throw IllegalStateException("Can't create root of SurfacePlaybackFragment")
@@ -79,9 +81,7 @@ open class SurfacePlaybackFragment : PlaybackSupportFragment() {
      * Whether the surface is a Compose PlayerSurface (see VideoSurface), hosted by the skin:
      * the fragment no longer creates or swaps the SurfaceView/TextureView itself then.
      */
-    protected open fun isComposeSurface(): Boolean {
-        return false
-    }
+    protected open fun isComposeSurface(): Boolean = false
 
     /**
      * Adds the Compose surface to the surface root (see SurfacePlaybackFragment#isComposeSurface).
@@ -98,23 +98,17 @@ open class SurfacePlaybackFragment : PlaybackSupportFragment() {
     /**
      * HDR/Dolby Vision playback: the direct SurfaceView path is in use (see #setHdrPlayback).
      */
-    protected open fun isHdrPlayback(): Boolean {
-        return hdrPlayback
-    }
+    protected open fun isHdrPlayback(): Boolean = hdrPlayback
 
     /**
      * The aspect ratio frame the surface (and its rotation, zoom and flip) lives in.
      */
-    protected open fun getSurfaceRootView(): View? {
-        return videoSurfaceRoot
-    }
+    protected open fun getSurfaceRootView(): View? = videoSurfaceRoot
 
     /**
      * Returns the surface view.
      */
-    open fun getSurfaceView(): View? {
-        return videoSurfaceWrapper?.getSurfaceView()
-    }
+    open fun getSurfaceView(): View? = videoSurfaceWrapper?.getSurfaceView()
 
     /**
      * Hidden with no video track (audio only, see PlayerData#setVideoOff): a surface keeps its last frame on the screen otherwise, a
@@ -153,8 +147,8 @@ open class SurfacePlaybackFragment : PlaybackSupportFragment() {
 
     private fun switchToSurfaceView() {
         val surfaceRoot = videoSurfaceRoot
-        if (!hdrPlayback || surfaceRoot == null || view == null
-            || videoSurfaceWrapper !is TextureViewWrapper
+        if (!hdrPlayback || surfaceRoot == null || view == null ||
+            videoSurfaceWrapper !is TextureViewWrapper
         ) {
             return
         }
@@ -171,9 +165,7 @@ open class SurfacePlaybackFragment : PlaybackSupportFragment() {
     }
 
     /** Returns the [ResizeMode]. */
-    protected open fun getResize(): @ResizeMode Int {
-        return videoSurfaceRoot!!.resizeMode
-    }
+    protected open fun getResize(): @ResizeMode Int = videoSurfaceRoot!!.resizeMode
 
     /**
      * Sets the [ResizeMode].
@@ -334,9 +326,7 @@ open class SurfacePlaybackFragment : PlaybackSupportFragment() {
         return parent.width / 100 * calculateZoom()
     }
 
-    private fun scaleSubsPadding(): Int {
-        return subtitlesPadding / 100 * calculateZoom()
-    }
+    private fun scaleSubsPadding(): Int = subtitlesPadding / 100 * calculateZoom()
 
     private fun calculateZoom(): Int {
         val parent = leanbackSubtitles!!.parent as View
@@ -344,7 +334,5 @@ open class SurfacePlaybackFragment : PlaybackSupportFragment() {
         return zoomPercents * widthRatio / 100
     }
 
-    private fun calculateAspectRatio(): Float {
-        return (if (aspectRatio == 0f) videoAspectRatio else aspectRatio) * pixelRatio
-    }
+    private fun calculateAspectRatio(): Float = (if (aspectRatio == 0f) videoAspectRatio else aspectRatio) * pixelRatio
 }

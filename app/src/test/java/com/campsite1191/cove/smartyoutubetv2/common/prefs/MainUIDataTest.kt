@@ -24,8 +24,12 @@ import org.robolectric.shadows.ShadowLooper
 private const val DATA_KEY = "main_ui_data2"
 private val FIRST_ACCOUNT: Account = TestAccounts.FIRST
 private val SECOND_ACCOUNT: Account = TestAccounts.SECOND
-private val CARD_MENUS = intArrayOf(MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY,
-        MainUIData.MENU_PLAYLISTS)
+private val CARD_MENUS = intArrayOf(
+    MainUIData.MENU_VIDEOS,
+    MainUIData.MENU_SUBSCRIPTIONS,
+    MainUIData.MENU_HISTORY,
+    MainUIData.MENU_PLAYLISTS
+)
 
 /**
  * The profile was used before (e.g. by a version before this one): it isn't new (each test starts with a new one)
@@ -65,8 +69,11 @@ private fun clearSaved() {
 }
 
 private fun assertAboveTheSidebarOne(data: MainUIData, menu: Int) {
-    assertEquals("menu $menu", data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PIN_TO_SIDEBAR) - 1,
-            data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP))
+    assertEquals(
+        "menu $menu",
+        data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PIN_TO_SIDEBAR) - 1,
+        data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP)
+    )
 }
 
 /**
@@ -74,8 +81,11 @@ private fun assertAboveTheSidebarOne(data: MainUIData, menu: Int) {
  */
 private fun assertBelowItsNeighbour(data: MainUIData, menu: Int) {
     val neighbour = if (menu == MainUIData.MENU_PLAYLISTS) MainUIData.MENU_ITEM_RENAME_PLAYLIST else MainUIData.MENU_ITEM_ADD_TO_PLAYLIST
-    assertEquals("menu $menu", data.getMenuItemIndex(menu, neighbour) + 1,
-            data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST))
+    assertEquals(
+        "menu $menu",
+        data.getMenuItemIndex(menu, neighbour) + 1,
+        data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST)
+    )
 }
 
 /**
@@ -88,8 +98,11 @@ private fun putBelowHomeScreen(order: MutableList<Long>) {
 
 private fun assertMenus(menuItem: Long, vararg menus: Int) {
     for (menu in 0 until MainUIData.MENU_COUNT) {
-        assertEquals("menu $menu item $menuItem", contains(menus, menu),
-                getData().getMenuItemsOrdered(menu).contains(menuItem))
+        assertEquals(
+            "menu $menu item $menuItem",
+            contains(menus, menu),
+            getData().getMenuItemsOrdered(menu).contains(menuItem)
+        )
     }
 }
 
@@ -106,9 +119,7 @@ private fun oldMenuSettings(menuItems: Long, menuItemsOrdered: List<Long>): Stri
 /**
  * Saved like MainUIData does, the values after the color scheme left out: the defaults
  */
-private fun sharedSettings(scheme: ColorScheme): String {
-    return Helpers.mergeData(null, 1.0f, 1.0f, scheme.id)
-}
+private fun sharedSettings(scheme: ColorScheme): String = Helpers.mergeData(null, 1.0f, 1.0f, scheme.id)
 
 private fun setColorScheme(data: MainUIData, id: Int) {
     for (scheme in data.getColorSchemes()) {
@@ -443,8 +454,10 @@ class MainUIDataTest {
     fun likeComesAfterWatchLater() {
         val data = getData()
 
-        assertEquals(data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_ADD_TO_WATCH_LATER) + 1,
-                data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_LIKE))
+        assertEquals(
+            data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_ADD_TO_WATCH_LATER) + 1,
+            data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_LIKE)
+        )
     }
 
     @Test
@@ -475,8 +488,11 @@ class MainUIDataTest {
         val data = getData()
 
         for (menu in CARD_MENUS) {
-            assertEquals("menu $menu", data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_FROM_START) + 1,
-                    data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO))
+            assertEquals(
+                "menu $menu",
+                data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_FROM_START) + 1,
+                data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO)
+            )
         }
     }
 
@@ -498,8 +514,11 @@ class MainUIDataTest {
 
         for (menu in CARD_MENUS) {
             assertFalse("menu $menu", data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO))
-            assertEquals("menu $menu", data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_FROM_START) + 1,
-                    data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO))
+            assertEquals(
+                "menu $menu",
+                data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_FROM_START) + 1,
+                data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO)
+            )
         }
     }
 
@@ -531,8 +550,10 @@ class MainUIDataTest {
     fun excludeChannelFromHidingComesAfterHideKeywords() {
         val data = getData()
 
-        assertEquals(data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_HIDE_KEYWORDS) + 1,
-                data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING))
+        assertEquals(
+            data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_HIDE_KEYWORDS) + 1,
+            data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING)
+        )
     }
 
     @Test
@@ -620,8 +641,10 @@ class MainUIDataTest {
     fun mergePlaylistComesAfterCopyToYouTube() {
         val data = getData()
 
-        assertEquals(data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE) + 1,
-                data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST))
+        assertEquals(
+            data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE) + 1,
+            data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST)
+        )
     }
 
     /**
@@ -637,8 +660,10 @@ class MainUIDataTest {
         val data = getData()
 
         assertTrue(data.isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST))
-        assertEquals(data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE) + 1,
-                data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST))
+        assertEquals(
+            data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE) + 1,
+            data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST)
+        )
     }
 
     @Test
@@ -658,15 +683,23 @@ class MainUIDataTest {
     fun searchPlaylistIsInTheCardMenusAfterOpenPlaylist() {
         val data = getData()
 
-        assertMenus(MainUIData.MENU_ITEM_SEARCH_PLAYLIST, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY,
-                MainUIData.MENU_PLAYLISTS)
+        assertMenus(
+            MainUIData.MENU_ITEM_SEARCH_PLAYLIST,
+            MainUIData.MENU_VIDEOS,
+            MainUIData.MENU_SUBSCRIPTIONS,
+            MainUIData.MENU_HISTORY,
+            MainUIData.MENU_PLAYLISTS
+        )
 
         assertFalse(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST))
 
         for (menu in intArrayOf(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS)) {
             assertTrue("menu $menu", data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST))
-            assertEquals("menu $menu", data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_OPEN_PLAYLIST) + 1,
-                    data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST))
+            assertEquals(
+                "menu $menu",
+                data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_OPEN_PLAYLIST) + 1,
+                data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST)
+            )
         }
     }
 
@@ -688,8 +721,11 @@ class MainUIDataTest {
 
         for (menu in intArrayOf(MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS)) {
             assertTrue("menu $menu", data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST))
-            assertEquals("menu $menu", data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_OPEN_PLAYLIST) + 1,
-                    data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST))
+            assertEquals(
+                "menu $menu",
+                data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_OPEN_PLAYLIST) + 1,
+                data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST)
+            )
         }
     }
 
@@ -712,8 +748,10 @@ class MainUIDataTest {
 
         assertMenus(MainUIData.MENU_ITEM_SEARCH_HISTORY, MainUIData.MENU_HISTORY)
         assertTrue(data.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY))
-        assertEquals(data.getMenuItemIndex(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
-                data.getMenuItemIndex(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY))
+        assertEquals(
+            data.getMenuItemIndex(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
+            data.getMenuItemIndex(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY)
+        )
     }
 
     /**
@@ -733,8 +771,10 @@ class MainUIDataTest {
         val data = getData()
 
         assertTrue(data.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY))
-        assertEquals(data.getMenuItemIndex(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
-                data.getMenuItemIndex(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY))
+        assertEquals(
+            data.getMenuItemIndex(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
+            data.getMenuItemIndex(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY)
+        )
     }
 
     @Test
@@ -756,8 +796,10 @@ class MainUIDataTest {
 
         assertMenus(MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS, MainUIData.MENU_SUBSCRIPTIONS)
         assertFalse(data.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS))
-        assertEquals(data.getMenuItemIndex(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
-                data.getMenuItemIndex(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS))
+        assertEquals(
+            data.getMenuItemIndex(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
+            data.getMenuItemIndex(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS)
+        )
     }
 
     /**
@@ -777,8 +819,10 @@ class MainUIDataTest {
         val data = getData()
 
         assertTrue(data.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS))
-        assertEquals(data.getMenuItemIndex(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
-                data.getMenuItemIndex(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS))
+        assertEquals(
+            data.getMenuItemIndex(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
+            data.getMenuItemIndex(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS)
+        )
     }
 
     @Test
@@ -800,8 +844,10 @@ class MainUIDataTest {
 
         assertMenus(MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS, MainUIData.MENU_VIDEOS)
         assertFalse(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS))
-        assertEquals(data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
-                data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS))
+        assertEquals(
+            data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
+            data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS)
+        )
     }
 
     /**
@@ -821,8 +867,10 @@ class MainUIDataTest {
         val data = getData()
 
         assertTrue(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS))
-        assertEquals(data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
-                data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS))
+        assertEquals(
+            data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
+            data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS)
+        )
     }
 
     @Test
@@ -892,8 +940,10 @@ class MainUIDataTest {
         val data = getData()
 
         assertTrue(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP))
-        assertEquals(data.getMenuItemsOrdered(MainUIData.MENU_VIDEOS).size - 1,
-                data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP))
+        assertEquals(
+            data.getMenuItemsOrdered(MainUIData.MENU_VIDEOS).size - 1,
+            data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP)
+        )
         assertFalse(data.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP))
         assertEquals(0, data.getMenuItemIndex(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP))
         assertTrue(data.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP))
@@ -918,8 +968,10 @@ class MainUIDataTest {
         data = getData()
 
         assertFalse(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP))
-        assertEquals(data.getMenuItemsOrdered(MainUIData.MENU_VIDEOS).size - 1,
-                data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP))
+        assertEquals(
+            data.getMenuItemsOrdered(MainUIData.MENU_VIDEOS).size - 1,
+            data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP)
+        )
     }
 
     /**
@@ -1011,8 +1063,10 @@ class MainUIDataTest {
 
         data = getData()
 
-        assertEquals(data.getMenuItemsOrdered(MainUIData.MENU_PLAYLISTS).size - 1,
-                data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST))
+        assertEquals(
+            data.getMenuItemsOrdered(MainUIData.MENU_PLAYLISTS).size - 1,
+            data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST)
+        )
     }
 
     /**
@@ -1131,10 +1185,21 @@ class MainUIDataTest {
         assertMenus(MainUIData.MENU_ITEM_RENAME_PLAYLIST, MainUIData.MENU_PLAYLISTS)
         assertMenus(MainUIData.MENU_ITEM_CREATE_PLAYLIST, MainUIData.MENU_PLAYLISTS, MainUIData.MENU_SIDEBAR)
         assertMenus(MainUIData.MENU_ITEM_MOVE_SECTION_UP, MainUIData.MENU_SIDEBAR)
-        assertMenus(MainUIData.MENU_ITEM_PIN_TO_SIDEBAR, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS,
-                MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS, MainUIData.MENU_SIDEBAR)
-        assertMenus(MainUIData.MENU_ITEM_OPEN_DESCRIPTION, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS,
-                MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS)
+        assertMenus(
+            MainUIData.MENU_ITEM_PIN_TO_SIDEBAR,
+            MainUIData.MENU_VIDEOS,
+            MainUIData.MENU_SUBSCRIPTIONS,
+            MainUIData.MENU_HISTORY,
+            MainUIData.MENU_PLAYLISTS,
+            MainUIData.MENU_SIDEBAR
+        )
+        assertMenus(
+            MainUIData.MENU_ITEM_OPEN_DESCRIPTION,
+            MainUIData.MENU_VIDEOS,
+            MainUIData.MENU_SUBSCRIPTIONS,
+            MainUIData.MENU_HISTORY,
+            MainUIData.MENU_PLAYLISTS
+        )
     }
 
     /**
@@ -1158,8 +1223,11 @@ class MainUIDataTest {
         for (menu in intArrayOf(MainUIData.MENU_VIDEOS, MainUIData.MENU_HISTORY)) {
             assertTrue("menu $menu", data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_HIDE))
             // Where it is by default: right above Mark as watched
-            assertEquals("menu $menu", data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_MARK_AS_WATCHED) - 1,
-                    data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_HIDE))
+            assertEquals(
+                "menu $menu",
+                data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_MARK_AS_WATCHED) - 1,
+                data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_HIDE)
+            )
         }
 
         assertFalse(data.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_HIDE))
@@ -1191,8 +1259,13 @@ class MainUIDataTest {
             if (provider.getMenuType() == ContextMenuProvider.MENU_TYPE_SECTION) {
                 assertMenus(provider.id, MainUIData.MENU_SIDEBAR)
             } else {
-                assertMenus(provider.id, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY,
-                        MainUIData.MENU_PLAYLISTS)
+                assertMenus(
+                    provider.id,
+                    MainUIData.MENU_VIDEOS,
+                    MainUIData.MENU_SUBSCRIPTIONS,
+                    MainUIData.MENU_HISTORY,
+                    MainUIData.MENU_PLAYLISTS
+                )
             }
         }
     }
@@ -1213,11 +1286,15 @@ class MainUIDataTest {
     fun sidebarMenuStartsInItsOldOrder() {
         val order = getData().getMenuItemsOrdered(MainUIData.MENU_SIDEBAR)
 
-        assertEquals(listOf(MainUIData.MENU_ITEM_PIN_TO_SIDEBAR,
+        assertEquals(
+            listOf(
+                MainUIData.MENU_ITEM_PIN_TO_SIDEBAR,
                 MainUIData.MENU_ITEM_ADD_TO_HOME_ROWS, MainUIData.MENU_ITEM_SELECT_ACCOUNT, MainUIData.MENU_ITEM_MOVE_SECTION_UP,
                 MainUIData.MENU_ITEM_MOVE_SECTION_DOWN, MainUIData.MENU_ITEM_RENAME_SECTION, MainUIData.MENU_ITEM_CREATE_PLAYLIST,
-                MainUIData.MENU_ITEM_CREATE_LOCAL_PLAYLIST, MainUIData.MENU_ITEM_TOGGLE_HISTORY, MainUIData.MENU_ITEM_CLEAR_HISTORY),
-                order.subList(0, 10))
+                MainUIData.MENU_ITEM_CREATE_LOCAL_PLAYLIST, MainUIData.MENU_ITEM_TOGGLE_HISTORY, MainUIData.MENU_ITEM_CLEAR_HISTORY
+            ),
+            order.subList(0, 10)
+        )
     }
 
     /**
@@ -1274,8 +1351,11 @@ class MainUIDataTest {
         // None but its own, the ones past the int bits too
         for (menu in 0 until MainUIData.MENU_COUNT) {
             for (menuItem in data.getMenuItemsOrdered(menu)) {
-                assertEquals("menu $menu item $menuItem", menuItem == MainUIData.MENU_ITEM_PLAY_NEXT,
-                        data.isMenuItemEnabled(menu, menuItem))
+                assertEquals(
+                    "menu $menu item $menuItem",
+                    menuItem == MainUIData.MENU_ITEM_PLAY_NEXT,
+                    data.isMenuItemEnabled(menu, menuItem)
+                )
             }
         }
 

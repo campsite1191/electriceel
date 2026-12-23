@@ -39,9 +39,7 @@ class SabrMatroskaAdapter : Extractor {
     }
 
     @Throws(IOException::class)
-    override fun sniff(input: ExtractorInput): Boolean {
-        return delegate.sniff(input)
-    }
+    override fun sniff(input: ExtractorInput): Boolean = delegate.sniff(input)
 
     @Throws(IOException::class)
     override fun read(input: ExtractorInput, seekPosition: PositionHolder): Int {

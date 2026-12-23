@@ -28,8 +28,11 @@ internal class InnertubeContext(
         val screenWidthPoints = 2560
         val visitorData = options.visitorData ?: deviceInfo.visitorData
         var clientName = options.clientName
-        var clientVersion = if (options.clientName == "WEB") deviceInfo.clientVersion
-            else CLIENTS.ALl[options.clientName]?.VERSION ?: deviceInfo.clientVersion
+        var clientVersion = if (options.clientName == "WEB") {
+            deviceInfo.clientVersion
+        } else {
+            CLIENTS.ALl[options.clientName]?.VERSION ?: deviceInfo.clientVersion
+        }
         var osName = deviceInfo.osName
         var osVersion = deviceInfo.osVersion
         var androidSdkVersion: Int? = null

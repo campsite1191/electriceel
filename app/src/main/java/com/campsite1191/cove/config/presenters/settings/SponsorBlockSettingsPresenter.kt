@@ -3,6 +3,7 @@ package com.campsite1191.cove.config.presenters.settings
 import android.content.Context
 import android.text.TextUtils
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getColorOrThrow
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.SponsorBlockData
 import com.campsite1191.cove.di.AppDialogEntryPoint
@@ -23,7 +24,7 @@ import javax.inject.Singleton
 @Singleton
 class SponsorBlockSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mSponsorBlockData: SponsorBlockData,
+    private val mSponsorBlockData: SponsorBlockData
 ) : BasePresenter<Void>(context) {
 
     fun show(onFinish: Runnable?) {

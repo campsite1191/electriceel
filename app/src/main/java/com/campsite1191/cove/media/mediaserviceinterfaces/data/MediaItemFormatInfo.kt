@@ -147,7 +147,7 @@ interface MediaItemFormatInfo : FormatInfoProvision {
         /**
          * See [getMediaDurationMs]
          */
-                fun getMediaDurationMs(formats: List<MediaFormat?>?, lengthSeconds: String?): Long {
+        fun getMediaDurationMs(formats: List<MediaFormat?>?, lengthSeconds: String?): Long {
             val lengthMs: Long = lengthSeconds?.toLongOrNull()?.let { if (it > 0) it * 1_000 else -1 } ?: -1
             var durationMs = -1L
 

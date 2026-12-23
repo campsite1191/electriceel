@@ -18,7 +18,7 @@ class TransportPill(
     val label: CharSequence?,
     val contentDescription: CharSequence?,
     val icon: Drawable?,
-    val group: Int,
+    val group: Int
 ) {
     val actionId: Int
         get() = action.id
@@ -29,7 +29,7 @@ internal class DrawablePainter(private val drawable: Drawable) : Painter() {
     override val intrinsicSize: Size
         get() = Size(
             drawable.intrinsicWidth.coerceAtLeast(1).toFloat(),
-            drawable.intrinsicHeight.coerceAtLeast(1).toFloat(),
+            drawable.intrinsicHeight.coerceAtLeast(1).toFloat()
         )
 
     override fun DrawScope.onDraw() {
@@ -39,5 +39,4 @@ internal class DrawablePainter(private val drawable: Drawable) : Painter() {
 }
 
 @Composable
-internal fun rememberDrawablePainter(drawable: Drawable?): Painter? =
-    remember(drawable) { drawable?.let { DrawablePainter(it) } }
+internal fun rememberDrawablePainter(drawable: Drawable?): Painter? = remember(drawable) { drawable?.let { DrawablePainter(it) } }

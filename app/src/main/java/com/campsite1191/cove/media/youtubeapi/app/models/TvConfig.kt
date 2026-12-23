@@ -30,13 +30,9 @@ class TvConfig {
     @RegExp("\"challengeParams\":\\{\"R\":\"(.*?[^\\\\])\",\"T\"")
     private var mChallengeRaw: String? = null
 
-    fun getJsUrl(): String? {
-        return ServiceHelper.tidyUrl(mJsUrl)
-    }
+    fun getJsUrl(): String? = ServiceHelper.tidyUrl(mJsUrl)
 
-    fun getChallengeRequestKey(): String? {
-        return mChallengeRequestKey
-    }
+    fun getChallengeRequestKey(): String? = mChallengeRequestKey
 
     /**
      * @return unescaped challenge JSON or null
@@ -55,8 +51,6 @@ class TvConfig {
          * Whether the player url is the TCL one (different n-function code shape
          * than the regular web/TV player).
          */
-                fun isTclPlayerUrl(playerUrl: String?): Boolean {
-            return playerUrl != null && playerUrl.contains("-tcl.js")
-        }
+        fun isTclPlayerUrl(playerUrl: String?): Boolean = playerUrl != null && playerUrl.contains("-tcl.js")
     }
 }

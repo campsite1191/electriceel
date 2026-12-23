@@ -21,7 +21,7 @@ class DeArrowSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mMainUIData: MainUIData,
     private val mDeArrowData: DeArrowData,
-    private val mAppDialogPresenter: AppDialogPresenter,
+    private val mAppDialogPresenter: AppDialogPresenter
 ) : BasePresenter<Void>(context) {
 
     fun show(onFinish: Runnable?) {

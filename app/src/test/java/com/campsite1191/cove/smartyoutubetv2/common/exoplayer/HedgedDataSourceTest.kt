@@ -171,7 +171,9 @@ class HedgedDataSourceTest {
 
     private fun willFailAfter(delayMs: Long): FakeSource {
         val source = FakeSource(
-            delayMs, 0, InvalidResponseCodeException(403, null, null, emptyMap(), INIT, byteArrayOf()),
+            delayMs,
+            0,
+            InvalidResponseCodeException(403, null, null, emptyMap(), INIT, byteArrayOf()),
             null
         )
         planned.add(source)

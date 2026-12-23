@@ -18,10 +18,10 @@ interface CollaborationManagerEntryPoint {
     fun collaborationManager(): CollaborationManager
 
     companion object {
-                fun from(context: Context?): CollaborationManager =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, CollaborationManagerEntryPoint::class.java
-            )
-                .collaborationManager()
+        fun from(context: Context?): CollaborationManager = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            CollaborationManagerEntryPoint::class.java
+        )
+            .collaborationManager()
     }
 }

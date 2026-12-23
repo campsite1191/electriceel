@@ -19,7 +19,7 @@ class YouTubeSponsorSegment : SponsorSegment {
     override val action: String? get() = mAction
 
     companion object {
-                fun from(segmentList: SegmentList?): List<SponsorSegment>? {
+        fun from(segmentList: SegmentList?): List<SponsorSegment>? {
             if (segmentList == null || segmentList.getSegments() == null) {
                 return null
             }

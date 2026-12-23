@@ -2,6 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.impl
 
 import android.os.SystemClock
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.loadScript
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.withLock
@@ -88,7 +89,7 @@ internal object V8ChallengeProvider : JsRuntimeChalBaseJCP() {
      * The player's solvers are made from the loaded one for each solve, as each solve's own runtime made them (see jsc, main), and its
      * requests answered as jsc answers them
      */
-    private const val solveFunctionScript = """
+    private const val SOLVE_FUNCTION_SCRIPT = """
         var webSolveLoaded = function (requests) {
             var solvers = { n: null, sig: null };
             webSolverFactory(solvers);
@@ -117,15 +118,17 @@ internal object V8ChallengeProvider : JsRuntimeChalBaseJCP() {
 
     override fun iterScriptSources(): Sequence<Pair<ScriptSource, (ScriptType) -> Script?>> = sequence {
         for ((source, func) in super.iterScriptSources()) {
-            if (source == ScriptSource.WEB || source == ScriptSource.BUILTIN)
+            if (source == ScriptSource.WEB || source == ScriptSource.BUILTIN) {
                 yield(Pair(ScriptSource.BUILTIN, ::v8NpmSource))
+            }
             yield(Pair(source, func))
         }
     }
 
     private fun v8NpmSource(scriptType: ScriptType): Script? {
-        if (scriptType != ScriptType.LIB)
+        if (scriptType != ScriptType.LIB) {
             return null
+        }
         // V8-specific lib scripts that uses Deno NPM imports
         val code = loadScript(v8NpmLibFilename, "Failed to read v8 challenge solver lib script")
         return Script(scriptType, ScriptVariant.V8_NPM, ScriptSource.BUILTIN, scriptVersion, code)
@@ -140,8 +143,9 @@ internal object V8ChallengeProvider : JsRuntimeChalBaseJCP() {
                 // Left in any state: made again by the next solve
                 disposeRuntime()
 
-                if (e is V8ScriptExecutionException && e.message?.contains("Invalid or unexpected token") == true)
+                if (e is V8ScriptExecutionException && e.message?.contains("Invalid or unexpected token") == true) {
                     ie.cache.clear(cacheSection) // cached data broken?
+                }
 
                 throw e as? JsChallengeProviderError ?: JsChallengeProviderError("V8 runtime error: ${e.message}", e)
             } finally {
@@ -200,7 +204,11 @@ internal object V8ChallengeProvider : JsRuntimeChalBaseJCP() {
         var preprocessed: String? = null
 
         try {
-            parseOutput(runV8With(SOURCE_GLOBAL, source, """
+            parseOutput(
+                runV8With(
+                    SOURCE_GLOBAL,
+                    source,
+                    """
                 var $PREPROCESSED_GLOBAL;
                 (function () {
                     var output = jsc({ type: "player", player: $SOURCE_GLOBAL, requests: [], output_preprocessed: true });
@@ -208,7 +216,9 @@ internal object V8ChallengeProvider : JsRuntimeChalBaseJCP() {
                     delete output.preprocessed_player;
                     return JSON.stringify(output);
                 })();
-            """))
+            """
+                )
+            )
             preprocessed = takeGlobalString(PREPROCESSED_GLOBAL)
         } finally {
             span.end(if (preprocessed != null) "${preprocessed.length / 1024} KB" else FAILED)
@@ -222,8 +232,7 @@ internal object V8ChallengeProvider : JsRuntimeChalBaseJCP() {
      * solvePlayer), the stand-in or the new one. VS72V6KR #1-#3: TV's first SABR request answered 403 in 60 ms after a decipher that
      * preprocessed two players, and nothing told which one solved its n. Null when the URL doesn't tell.
      */
-    private fun describePlayer(playerUrl: String): String? =
-        playerUrl.substringAfter("/player/", "").substringBefore('/').takeIf { it.isNotEmpty() }?.let { "player $it" }
+    private fun describePlayer(playerUrl: String): String? = playerUrl.substringAfter("/player/", "").substringBefore('/').takeIf { it.isNotEmpty() }?.let { "player $it" }
 
     /**
      * The player's solvers made from its preprocessed one, in a fetch's stages: from the cache, or just preprocessed
@@ -242,12 +251,15 @@ internal object V8ChallengeProvider : JsRuntimeChalBaseJCP() {
     }
 
     /**
-     * Compiled once, run by each solve (see solveFunctionScript)
+     * Compiled once, run by each solve (see SOLVE_FUNCTION_SCRIPT)
      */
     private fun loadSolvers(preprocessed: String): Boolean {
         try {
-            runV8With(PREPROCESSED_GLOBAL, preprocessed,
-                "var webSolverFactory = new Function('_result', $PREPROCESSED_GLOBAL);\n$solveFunctionScript")
+            runV8With(
+                PREPROCESSED_GLOBAL,
+                preprocessed,
+                "var webSolverFactory = new Function('_result', $PREPROCESSED_GLOBAL);\n$SOLVE_FUNCTION_SCRIPT"
+            )
         } catch (e: Exception) {
             Log.e(tag, "Cannot load the web player's solvers: ${e.message}")
             return false
@@ -256,9 +268,7 @@ internal object V8ChallengeProvider : JsRuntimeChalBaseJCP() {
         return true
     }
 
-    private fun solveLoaded(requests: List<JsChallengeRequest>): SolverOutput {
-        return parseOutput(runV8("JSON.stringify(webSolveLoaded(${Json.encodeToString(toJsonRequests(requests))}));"))
-    }
+    private fun solveLoaded(requests: List<JsChallengeRequest>): SolverOutput = parseOutput(runV8("JSON.stringify(webSolveLoaded(${Json.encodeToString(toJsonRequests(requests))}));"))
 
     private fun runV8(stdin: String): String {
         val runtime = v8Runtime ?: throw JsChallengeProviderError("V8 runtime not initialized yet")
@@ -298,8 +308,9 @@ internal object V8ChallengeProvider : JsRuntimeChalBaseJCP() {
     }
 
     private fun initRuntime() {
-        if (v8Runtime != null)
+        if (v8Runtime != null) {
             return
+        }
 
         FetchStages.time(STAGE_V8_START, null) {
             // Read before the runtime is made: it's never left locked to this thread (see withLock)

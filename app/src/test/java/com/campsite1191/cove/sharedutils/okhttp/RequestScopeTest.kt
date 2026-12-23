@@ -12,9 +12,7 @@ import org.junit.Test
 class RequestScopeTest {
     private val mClient = OkHttpClient()
 
-    private fun newCall(): Call {
-        return mClient.newCall(Request.Builder().url("http://127.0.0.1/").build())
-    }
+    private fun newCall(): Call = mClient.newCall(Request.Builder().url("http://127.0.0.1/").build())
 
     @Test
     fun cancelCancelsTheCallsAdded() {

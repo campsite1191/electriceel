@@ -14,11 +14,8 @@ import com.campsite1191.cove.util.ViewUtil
 class StringListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment() {
     private var isTransparent = false
 
-    override fun onCreateAdapter(): RecyclerView.Adapter<LeanbackListPreferenceDialogFragment.ViewHolder> {
-        return AdapterMultiStrings(mEntries, mEntryValues, mInitialSelections)
-    }
+    override fun onCreateAdapter(): RecyclerView.Adapter<LeanbackListPreferenceDialogFragment.ViewHolder> = AdapterMultiStrings(mEntries, mEntryValues, mInitialSelections)
 
-    @Nullable
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         val view = super.onCreateView(inflater, container, savedInstanceState)
 
@@ -38,7 +35,6 @@ class StringListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment(
         entryValues: Array<CharSequence>,
         initialSelections: Set<String>
     ) : AdapterMulti(entries, entryValues, initialSelections) {
-        @NonNull
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): LeanbackListPreferenceDialogFragment.ViewHolder {
             val inflater = LayoutInflater.from(parent.context)
             val view = inflater.inflate(R.layout.dialog_list_preference_item_multi, parent, false)
@@ -52,7 +48,7 @@ class StringListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment(
     }
 
     companion object {
-                fun newInstanceStringList(key: String?): StringListPreferenceDialogFragment {
+        fun newInstanceStringList(key: String?): StringListPreferenceDialogFragment {
             val args = Bundle(1)
             args.putString(ARG_KEY, key)
 

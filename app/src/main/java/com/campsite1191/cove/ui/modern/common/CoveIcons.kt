@@ -49,7 +49,7 @@ object CoveIcons {
         settingsIcons[CommonR.drawable.settings_about] = R.drawable.ic_info
     }
 
-        @DrawableRes
+    @DrawableRes
     fun forSection(mediaGroupType: Int, selected: Boolean): Int {
         val icons = sectionIcons[mediaGroupType]
             ?: return if (selected) R.drawable.ic_push_pin_filled else R.drawable.ic_push_pin
@@ -59,30 +59,28 @@ object CoveIcons {
     /**
      * The icon of a tab of a channel's page (one of MediaItem.CHANNEL_TAB_*), as YouTube draws it.
      */
-        @DrawableRes
-    fun forChannelTab(channelTab: Int): Int {
-        return when (channelTab) {
-            MediaItem.CHANNEL_TAB_VIDEOS -> R.drawable.ic_smart_display
-            MediaItem.CHANNEL_TAB_SHORTS -> R.drawable.ic_shorts
-            MediaItem.CHANNEL_TAB_LIVE -> R.drawable.ic_sensors
-            MediaItem.CHANNEL_TAB_PODCASTS -> R.drawable.ic_podcasts
-            MediaItem.CHANNEL_TAB_PLAYLISTS -> R.drawable.ic_playlist_play
-            MediaItem.CHANNEL_TAB_RELEASES -> R.drawable.ic_album
-            MediaItem.CHANNEL_TAB_COURSES -> R.drawable.ic_school
-            else -> R.drawable.ic_video_library
-        }
+    @DrawableRes
+    fun forChannelTab(channelTab: Int): Int = when (channelTab) {
+        MediaItem.CHANNEL_TAB_VIDEOS -> R.drawable.ic_smart_display
+        MediaItem.CHANNEL_TAB_SHORTS -> R.drawable.ic_shorts
+        MediaItem.CHANNEL_TAB_LIVE -> R.drawable.ic_sensors
+        MediaItem.CHANNEL_TAB_PODCASTS -> R.drawable.ic_podcasts
+        MediaItem.CHANNEL_TAB_PLAYLISTS -> R.drawable.ic_playlist_play
+        MediaItem.CHANNEL_TAB_RELEASES -> R.drawable.ic_album
+        MediaItem.CHANNEL_TAB_COURSES -> R.drawable.ic_school
+        else -> R.drawable.ic_video_library
     }
 
     /**
      * Modern counterpart of a settings category icon, 0 when there is none.
      */
-        @DrawableRes
+    @DrawableRes
     fun forSettings(@DrawableRes legacyIcon: Int): Int = settingsIcons[legacyIcon] ?: 0
 
     private fun put(
         mediaGroupType: Int,
         @DrawableRes outlined: Int,
-        @DrawableRes filled: Int,
+        @DrawableRes filled: Int
     ) {
         sectionIcons[mediaGroupType] = intArrayOf(outlined, filled)
     }

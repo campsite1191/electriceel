@@ -51,8 +51,10 @@ class SearchFilterHelperTest {
         assertEquals("EgPIAQE%3D", SearchFilterHelper.toParams(SearchOptions.FEATURE_HDR))
         assertEquals("EgRAAXAB", SearchFilterHelper.toParams(SearchOptions.FEATURE_LIVE or SearchOptions.FEATURE_4K))
         assertEquals("EgVwAcgBAQ%3D%3D", SearchFilterHelper.toParams(SearchOptions.FEATURE_4K or SearchOptions.FEATURE_HDR))
-        assertEquals("EgdAAXAByAEB",
-            SearchFilterHelper.toParams(SearchOptions.FEATURE_LIVE or SearchOptions.FEATURE_4K or SearchOptions.FEATURE_HDR))
+        assertEquals(
+            "EgdAAXAByAEB",
+            SearchFilterHelper.toParams(SearchOptions.FEATURE_LIVE or SearchOptions.FEATURE_4K or SearchOptions.FEATURE_HDR)
+        )
         // Live and HDR: the table had no entry and sent live alone
         assertEquals("EgVAAcgBAQ%3D%3D", SearchFilterHelper.toParams(SearchOptions.FEATURE_LIVE or SearchOptions.FEATURE_HDR))
     }
@@ -73,8 +75,13 @@ class SearchFilterHelperTest {
         assertEquals("CAMSBAgDEAE%3D", SearchFilterHelper.toParams(SearchOptions.UPLOAD_DATE_THIS_WEEK or SearchOptions.SORT_BY_VIEW_COUNT))
         // A picked type is kept
         assertEquals("EgQIAxAC", SearchFilterHelper.toParams(SearchOptions.UPLOAD_DATE_THIS_WEEK or SearchOptions.TYPE_CHANNEL))
-        assertEquals("CAMSDQgCEAEYA0ABcAHIAQE%3D", SearchFilterHelper.toParams(SearchOptions.SORT_BY_VIEW_COUNT
-            or SearchOptions.UPLOAD_DATE_TODAY or SearchOptions.DURATION_BETWEEN_4_20
-            or SearchOptions.FEATURE_LIVE or SearchOptions.FEATURE_4K or SearchOptions.FEATURE_HDR))
+        assertEquals(
+            "CAMSDQgCEAEYA0ABcAHIAQE%3D",
+            SearchFilterHelper.toParams(
+                SearchOptions.SORT_BY_VIEW_COUNT
+                    or SearchOptions.UPLOAD_DATE_TODAY or SearchOptions.DURATION_BETWEEN_4_20
+                    or SearchOptions.FEATURE_LIVE or SearchOptions.FEATURE_4K or SearchOptions.FEATURE_HDR
+            )
+        )
     }
 }

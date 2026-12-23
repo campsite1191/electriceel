@@ -18,10 +18,10 @@ interface CensoredWordsDataEntryPoint {
     fun censoredWordsData(): CensoredWordsData
 
     companion object {
-                fun from(context: Context?): CensoredWordsData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, CensoredWordsDataEntryPoint::class.java
-            )
-                .censoredWordsData()
+        fun from(context: Context?): CensoredWordsData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            CensoredWordsDataEntryPoint::class.java
+        )
+            .censoredWordsData()
     }
 }

@@ -68,9 +68,7 @@ internal class SabrSessionCoordinator(
      * Of the session the requests are made with now: a request answered with an ask for a new one tells which it was made with (see
      * requestSessionRefresh)
      */
-    fun getSessionId(): Int {
-        return sessionId
-    }
+    fun getSessionId(): Int = sessionId
 
     /**
      * The server asked for the player response again (see ReloadPlayerResponse): it sends no media with this session. A new one is
@@ -194,7 +192,7 @@ internal class SabrSessionCoordinator(
 
             // Made with the session before (one came meanwhile), no refresher, or one asked for already
             if (requestSessionId != sessionId || sessionRefresher == null || isLive() || isSessionRefreshPending() ||
-                sessionRenewalStartMs != -1L && nowMs - sessionRenewalStartMs < SabrManifest.SESSION_REFRESH_TIMEOUT_MS
+                (sessionRenewalStartMs != -1L && nowMs - sessionRenewalStartMs < SabrManifest.SESSION_REFRESH_TIMEOUT_MS)
             ) {
                 return false
             }
@@ -274,30 +272,26 @@ internal class SabrSessionCoordinator(
     /**
      * How long ago the session in use was swapped in (see refreshSession), -1 for the stream's first one
      */
-    fun getSessionAgeMs(): Long {
-        return if (sessionStartMs == -1L) -1 else SystemClock.elapsedRealtime() - sessionStartMs
-    }
+    fun getSessionAgeMs(): Long = if (sessionStartMs == -1L) -1 else SystemClock.elapsedRealtime() - sessionStartMs
 
     /**
      * How the session in use came: first, server-asked (with a token or not), or refetched (see describeRequest)
      */
-    fun getSessionOrigin(): String {
-        return sessionOrigin
-    }
+    fun getSessionOrigin(): String = sessionOrigin
 
     /**
      * A session was swapped in by refreshSession, which applied its fields to the streams.
      */
     fun onSessionSwappedIn() {
         synchronized(lock) {
-                sessionId++
-                sessionStartMs = SystemClock.elapsedRealtime()
-                // Asked for by the server, it's set after this (see onSessionRefreshed)
-                sessionOrigin = SabrManifest.SESSION_REFETCHED
-                // The requests waiting for a new session (see requestSessionRefresh) go on with this one: the one asked for is dropped when it
-                // comes (see onSessionRefreshed)
-                sessionRefreshStartMs = -1
-                isSessionRefreshFailed = false
+            sessionId++
+            sessionStartMs = SystemClock.elapsedRealtime()
+            // Asked for by the server, it's set after this (see onSessionRefreshed)
+            sessionOrigin = SabrManifest.SESSION_REFETCHED
+            // The requests waiting for a new session (see requestSessionRefresh) go on with this one: the one asked for is dropped when it
+            // comes (see onSessionRefreshed)
+            sessionRefreshStartMs = -1
+            isSessionRefreshFailed = false
         }
     }
 

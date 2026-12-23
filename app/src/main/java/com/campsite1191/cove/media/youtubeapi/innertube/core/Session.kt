@@ -53,8 +53,9 @@ internal class Session private constructor(
 
         fun create(options: SessionOptions? = null): Session? {
             cached?.let {
-                if (it.first == options?.playerId)
+                if (it.first == options?.playerId) {
                     return it.second
+                }
             }
 
             val (apiKey, apiVersion, appClient, configData, context, userAgent, accountIndex) = getSessionData(options) ?: return null

@@ -45,7 +45,8 @@ class KidsSectionMediaGroupTest {
 
     private fun section(index: Int) = KidsSectionMediaGroup(
         APP_JSON.decodeFromString<BrowseResultKids>(TestHelpers.readResource(KIDS_HOME)).getSections()!![index]!!,
-        MediaGroupOptions.create(MediaGroup.TYPE_KIDS_HOME))
+        MediaGroupOptions.create(MediaGroup.TYPE_KIDS_HOME)
+    )
 
     private companion object {
         // Trimmed to the shape of the 2026-12-13 answers: Recommended (its params kgQCCAE%3D) and Music (kgQCCAM%3D), two videos and one

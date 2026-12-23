@@ -6,9 +6,9 @@ import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 
 class SearchApiHelper {
     companion object {
-                fun getSearchQuery(searchText: String?): InnertubeRequest = getSearchQuery(searchText, -1)
+        fun getSearchQuery(searchText: String?): InnertubeRequest = getSearchQuery(searchText, -1)
 
-                fun getSearchQuery(searchText: String?, options: Int): InnertubeRequest {
+        fun getSearchQuery(searchText: String?, options: Int): InnertubeRequest {
             val params = SearchFilterHelper.toParams(options)
             return innertubeRequest(AppClient.TV) {
                 query = searchText
@@ -21,7 +21,7 @@ class SearchApiHelper {
          * @param nextPageKey SearchResult#getNextPageKey()
          * @return data param
          */
-                fun getContinuationQuery(nextPageKey: String?): InnertubeRequest = innertubeRequest(AppClient.TV) {
+        fun getContinuationQuery(nextPageKey: String?): InnertubeRequest = innertubeRequest(AppClient.TV) {
             continuation = nextPageKey
         }
     }

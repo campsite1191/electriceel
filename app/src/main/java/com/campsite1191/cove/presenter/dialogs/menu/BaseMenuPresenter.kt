@@ -978,7 +978,6 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
          * Watch later and Liked videos: YouTube's own, they can't be deleted or renamed (see PlaylistService.removePlaylist and
          * PlaylistServiceWrapper.renameCachedPlaylist)
          */
-        private fun isBuiltInPlaylist(video: Video): Boolean =
-            Helpers.equalsAny(video.findPlaylistId(), WatchLaterManager.WATCH_LATER_PLAYLIST_ID, LIKED_PLAYLIST_ID)
+        private fun isBuiltInPlaylist(video: Video): Boolean = Helpers.equalsAny(video.findPlaylistId(), WatchLaterManager.WATCH_LATER_PLAYLIST_ID, LIKED_PLAYLIST_ID)
     }
 }

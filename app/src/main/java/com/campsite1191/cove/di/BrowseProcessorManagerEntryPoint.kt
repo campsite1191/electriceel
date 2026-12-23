@@ -18,10 +18,10 @@ interface BrowseProcessorManagerEntryPoint {
     fun browseProcessorManager(): BrowseProcessorManager
 
     companion object {
-                fun from(context: Context?): BrowseProcessorManager =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, BrowseProcessorManagerEntryPoint::class.java
-            )
-                .browseProcessorManager()
+        fun from(context: Context?): BrowseProcessorManager = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            BrowseProcessorManagerEntryPoint::class.java
+        )
+            .browseProcessorManager()
     }
 }

@@ -105,9 +105,7 @@ class DecoderErrorFallbackTest {
         assertNull(trackFormat.id)
     }
 
-    private fun video(mimeType: String, codecs: String, width: Int, height: Int): Format =
-        Format.Builder().setId("id").setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(Format.NO_VALUE).setMaxInputSize(Format.NO_VALUE).setWidth(width).setHeight(height).setFrameRate(60f).build()
+    private fun video(mimeType: String, codecs: String, width: Int, height: Int): Format = Format.Builder().setId("id").setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(Format.NO_VALUE).setMaxInputSize(Format.NO_VALUE).setWidth(width).setHeight(height).setFrameRate(60f).build()
 
-    private fun audio(mimeType: String, codecs: String): Format =
-        Format.Builder().setId("id").setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(Format.NO_VALUE).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage("en").build()
+    private fun audio(mimeType: String, codecs: String): Format = Format.Builder().setId("id").setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(Format.NO_VALUE).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage("en").build()
 }

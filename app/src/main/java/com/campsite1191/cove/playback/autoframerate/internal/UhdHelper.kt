@@ -16,6 +16,7 @@ import android.view.Window
 import android.view.WindowManager
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode
 import java.lang.ref.WeakReference
 import java.util.Locale
@@ -92,17 +93,20 @@ open class UhdHelper(appContext: Context) {
                         Log.w(TAG, "Callback received but not expected mode. Mode= $mode expected= $requestedModeId")
                     }
                 }
+
                 MODE_CHANGE_TIMEOUT_MSG -> {
                     Log.i(TAG, "Time out without mode change")
                     maybeDoACallback(null)
                     doPostModeSetCleanup()
                 }
+
                 SEND_CALLBACK_WITH_SUPPLIED_RESULT -> {
                     maybeDoACallback(msg.obj as Mode?)
                     if (msg.arg1 == 1) {
                         doPostModeSetCleanup()
                     }
                 }
+
                 INTERSTITIAL_FADED_BROADCAST_MSG -> {
                     if (!isInterstitialFadeReceived) {
                         Log.i(TAG, "Broadcast for text fade received, Initializing the mode change.")
@@ -110,6 +114,7 @@ open class UhdHelper(appContext: Context) {
                         initModeChange(requestedModeId)
                     }
                 }
+
                 INTERSTITIAL_TIMEOUT_MSG -> {
                     if (!isInterstitialFadeReceived) {
                         Log.w(TAG, "Didn't received any broadcast for interstitial text fade till time out, starting the mode change.")
@@ -208,8 +213,7 @@ open class UhdHelper(appContext: Context) {
         return null
     }
 
-    private fun toMode(mode: Display.Mode): Mode =
-        internalDisplay.getModeInstance(mode.modeId, mode.physicalWidth, mode.physicalHeight, mode.refreshRate)
+    private fun toMode(mode: Display.Mode): Mode = internalDisplay.getModeInstance(mode.modeId, mode.physicalWidth, mode.physicalHeight, mode.refreshRate)
 
     /**
      * Returns all the supported modes.
@@ -364,7 +368,10 @@ open class UhdHelper(appContext: Context) {
         // FIX: exported: the broadcast is Amazon's system app's, another app's. Not exported, Android 13+ dropped it, and each UHD switch
         // waited out the overlay's 2 s (see INTERSTITIAL_TIMEOUT_MSG).
         ContextCompat.registerReceiver(
-            context, overlayStateChangeReceiver, IntentFilter(MODESWITCH_OVERLAY_STATE_CHANGED), ContextCompat.RECEIVER_EXPORTED
+            context,
+            overlayStateChangeReceiver,
+            IntentFilter(MODESWITCH_OVERLAY_STATE_CHANGED),
+            ContextCompat.RECEIVER_EXPORTED
         )
         displayListener = object : DisplayManager.DisplayListener {
             override fun onDisplayAdded(displayId: Int) {}
@@ -396,7 +403,8 @@ open class UhdHelper(appContext: Context) {
             isInterstitialFadeReceived = false
             showOptimizingOverlay()
             workHandler.sendMessageDelayed(
-                workHandler.obtainMessage(INTERSTITIAL_TIMEOUT_MSG), SHOW_INTERSTITIAL_TIMEOUT_DELAY_MS.toLong()
+                workHandler.obtainMessage(INTERSTITIAL_TIMEOUT_MSG),
+                SHOW_INTERSTITIAL_TIMEOUT_DELAY_MS.toLong()
             )
         } else {
             initModeChange(modeId)
@@ -407,18 +415,16 @@ open class UhdHelper(appContext: Context) {
      * How long the switch asked for waits before the window asks for its mode, in ms: Amazon's overlay shown first (see
      * showInterstitial), 0 for none
      */
-    fun getSwitchStartDelayMs(): Long =
-        if (isSetModeInProgress.get() && showInterstitial && !isInterstitialFadeReceived) {
-            SHOW_INTERSTITIAL_TIMEOUT_DELAY_MS.toLong()
-        } else {
-            0
-        }
+    fun getSwitchStartDelayMs(): Long = if (isSetModeInProgress.get() && showInterstitial && !isInterstitialFadeReceived) {
+        SHOW_INTERSTITIAL_TIMEOUT_DELAY_MS.toLong()
+    } else {
+        0
+    }
 
     /**
      * Whether the window is being switched to the mode: asked for, and the display hasn't reported it yet
      */
-    open fun isSwitchPending(window: Window?, modeId: Int): Boolean =
-        // FIX: on Fire TV the window asks for the mode only once Amazon's overlay is shown (see INTERSTITIAL_TIMEOUT_MSG): asked for again
+    open fun isSwitchPending(window: Window?, modeId: Int): Boolean = // FIX: on Fire TV the window asks for the mode only once Amazon's overlay is shown (see INTERSTITIAL_TIMEOUT_MSG): asked for again
         // meanwhile, the switch was started over, overlay and all
         isSetModeInProgress.get() && window != null && window === targetWindow.get() &&
             workHandler.requestedModeId == modeId &&
@@ -518,7 +524,8 @@ open class UhdHelper(appContext: Context) {
         // We assume that the mode change is not instantaneous and will send the onDisplayChanged callback.
         // Start the clock on the mode change timeout
         workHandler.sendMessageDelayed(
-            workHandler.obtainMessage(MODE_CHANGE_TIMEOUT_MSG), SET_MODE_TIMEOUT_DELAY_MS.toLong()
+            workHandler.obtainMessage(MODE_CHANGE_TIMEOUT_MSG),
+            SET_MODE_TIMEOUT_DELAY_MS.toLong()
         )
     }
 
@@ -626,7 +633,7 @@ open class UhdHelper(appContext: Context) {
         /**
          * The window is shown full screen: Android switches the display for it. Not after its activity stopped, nor in PIP.
          */
-                fun isWindowShown(window: Window?): Boolean {
+        fun isWindowShown(window: Window?): Boolean {
             if (window == null) {
                 return false
             }
@@ -636,12 +643,12 @@ open class UhdHelper(appContext: Context) {
             return decorView != null && decorView.isShown
         }
 
-                fun isSameRate(rate: Float, other: Float): Boolean = abs(rate - other) < RATE_TOLERANCE
+        fun isSameRate(rate: Float, other: Float): Boolean = abs(rate - other) < RATE_TOLERANCE
 
         /**
          * The refresh rate is one listed (in thousandths of Hz), as the display's modes have them: 47.952 Hz and 48 Hz apart
          */
-                fun isListedRate(refreshRate: Float, ratesMilli: List<Int>?): Boolean {
+        fun isListedRate(refreshRate: Float, ratesMilli: List<Int>?): Boolean {
             if (ratesMilli == null) {
                 return false
             }
@@ -659,7 +666,7 @@ open class UhdHelper(appContext: Context) {
          * The window asks for the mode instead of another it was asking for. Doesn't make the window ask for a mode it wasn't asking
          * for one (0): the display stays the system's to choose.
          */
-                fun updatePreferredDisplayModeId(window: Window?, modeId: Int) {
+        fun updatePreferredDisplayModeId(window: Window?, modeId: Int) {
             if (window == null || modeId == 0) {
                 return
             }
@@ -680,7 +687,7 @@ open class UhdHelper(appContext: Context) {
          * The window asks for the mode the display is in, whether or not it was asking for one: for a mode the video plays in that the
          * system made for it (see DisplaySyncHelper#syncDisplayMode), as for one asked for
          */
-                fun pinPreferredDisplayModeId(window: Window?, modeId: Int) {
+        fun pinPreferredDisplayModeId(window: Window?, modeId: Int) {
             if (window == null || modeId == 0) {
                 return
             }
@@ -703,7 +710,7 @@ open class UhdHelper(appContext: Context) {
          *
          * @return true if the window asked for one
          */
-                fun clearPreferredDisplayModeId(window: Window?): Boolean {
+        fun clearPreferredDisplayModeId(window: Window?): Boolean {
             if (window == null) {
                 return false
             }
@@ -727,7 +734,7 @@ open class UhdHelper(appContext: Context) {
          *
          * @return true if the window was given other params: they're taken with its next layout
          */
-                fun setWindowMode(window: Window?, modeId: Int): Boolean {
+        fun setWindowMode(window: Window?, modeId: Int): Boolean {
             if (window == null) {
                 return false
             }
@@ -748,7 +755,7 @@ open class UhdHelper(appContext: Context) {
          * The id the display lists the mode under now, by its size and rate: ids may be given again when the display's modes change
          * (e.g. the HDMI link made again). The same id first. 0 if the display doesn't list it.
          */
-                fun findListedModeId(context: Context?, mode: Mode?): Int {
+        fun findListedModeId(context: Context?, mode: Mode?): Int {
             if (context == null || mode == null) {
                 return 0
             }
@@ -793,7 +800,7 @@ open class UhdHelper(appContext: Context) {
          *
          * Before Android 14, nothing: the window's refresh rate is left as it was.
          */
-                fun syncPreferredRefreshRate(window: Window?) {
+        fun syncPreferredRefreshRate(window: Window?) {
             if (window == null || Build.VERSION.SDK_INT < 34) {
                 return
             }
@@ -810,7 +817,7 @@ open class UhdHelper(appContext: Context) {
          * size Android gives a refresh rate asked for on its own (see syncPreferredRefreshRate). The UI may be drawn at another size, e.g.
          * 1080p on a display in 4K.
          */
-                fun setDefaultModeSize(mode: Mode?) {
+        fun setDefaultModeSize(mode: Mode?) {
             if (mode != null) {
                 defaultModeWidth = mode.physicalWidth
                 defaultModeHeight = mode.physicalHeight
@@ -822,7 +829,7 @@ open class UhdHelper(appContext: Context) {
          * AutoFrameRateHelper#resetInstance)
          */
         @VisibleForTesting
-                fun resetDefaultModeSize() {
+        fun resetDefaultModeSize() {
             defaultModeWidth = 0
             defaultModeHeight = 0
         }
@@ -908,14 +915,13 @@ open class UhdHelper(appContext: Context) {
         /**
          * The same size and refresh rate, whatever the id the display gives it
          */
-                fun isSameMode(mode: Mode?, other: Mode?): Boolean =
-            mode != null && other != null && mode.physicalWidth == other.physicalWidth &&
-                mode.physicalHeight == other.physicalHeight && isSameRate(mode.refreshRate, other.refreshRate)
+        fun isSameMode(mode: Mode?, other: Mode?): Boolean = mode != null && other != null && mode.physicalWidth == other.physicalWidth &&
+            mode.physicalHeight == other.physicalHeight && isSameRate(mode.refreshRate, other.refreshRate)
 
         /**
          * For the debug overlay, short: e.g. "3840x2160@59.94", "1920x1080@24"
          */
-                fun toShortResolution(mode: Mode?): String? {
+        fun toShortResolution(mode: Mode?): String? {
             if (mode == null) {
                 return null
             }
@@ -926,7 +932,7 @@ open class UhdHelper(appContext: Context) {
         /**
          * A rate without trailing zeros, to the thousandth: e.g. "24", "59.94", "23.976"
          */
-                fun formatRate(rate: Float): String {
+        fun formatRate(rate: Float): String {
             val result = String.format(Locale.US, "%.3f", rate)
             val point = result.indexOf('.')
 
@@ -943,7 +949,7 @@ open class UhdHelper(appContext: Context) {
             return result.substring(0, if (end == point + 1) point else end)
         }
 
-                fun toResolution(mode: Mode?): String? {
+        fun toResolution(mode: Mode?): String? {
             if (mode == null) {
                 return null
             }
@@ -951,7 +957,7 @@ open class UhdHelper(appContext: Context) {
             return String.format("%sx%s@%s", mode.physicalWidth, mode.physicalHeight, mode.refreshRate)
         }
 
-                fun getCurrentMode(context: Context): Mode? {
+        fun getCurrentMode(context: Context): Mode? {
             val display = getCurrentDisplay(context) ?: return null
             val mode = display.mode
 

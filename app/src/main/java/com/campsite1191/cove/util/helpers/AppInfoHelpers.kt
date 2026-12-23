@@ -18,24 +18,16 @@ open class AppInfoHelpers {
         private val TAG = AppInfoHelpers::class.java.simpleName
         private var sRealSdkVersion = -1
 
-                fun getAppVersion(context: Context): String {
-            return formatAppVersion(getAppVersionName(context), getActivityLabel(context))
-        }
+        fun getAppVersion(context: Context): String = formatAppVersion(getAppVersionName(context), getActivityLabel(context))
 
-                fun getAppVersionRobust(context: Context, launchActivityName: String?): String {
-            return formatAppVersion(getAppVersionName(context), getActivityLabelRobust(context, launchActivityName))
-        }
+        fun getAppVersionRobust(context: Context, launchActivityName: String?): String = formatAppVersion(getAppVersionName(context), getActivityLabelRobust(context, launchActivityName))
 
-                private fun formatAppVersion(version: String?, label: String?): String {
-            return String.format("%s (%s)", version, label)
-        }
+        private fun formatAppVersion(version: String?, label: String?): String = String.format("%s (%s)", version, label)
 
-                fun getActivityLabelRobust(context: Context, launchActivityName: String?): String? {
-            return getActivityLabel(context, launchActivityName)
-        }
+        fun getActivityLabelRobust(context: Context, launchActivityName: String?): String? = getActivityLabel(context, launchActivityName)
 
         @Suppress("DEPRECATION")
-                fun getAppVersionCode(context: Context): Int {
+        fun getAppVersionCode(context: Context): Int {
             val packageInfo = getPackageInfo(context)
             if (packageInfo != null) {
                 return packageInfo.versionCode
@@ -46,7 +38,7 @@ open class AppInfoHelpers {
             return -1
         }
 
-                fun getAppVersionName(context: Context): String? {
+        fun getAppVersionName(context: Context): String? {
             val packageInfo = getPackageInfo(context)
             if (packageInfo != null) {
                 return packageInfo.versionName
@@ -55,7 +47,7 @@ open class AppInfoHelpers {
             return null
         }
 
-                fun getAppLabel(context: Context): String? {
+        fun getAppLabel(context: Context): String? {
             val packageInfo = getPackageInfo(context)
 
             if (packageInfo != null) {
@@ -65,7 +57,7 @@ open class AppInfoHelpers {
             return null
         }
 
-                private fun getPackageInfo(context: Context): PackageInfo? {
+        private fun getPackageInfo(context: Context): PackageInfo? {
             try {
                 return context
                     .packageManager
@@ -78,11 +70,9 @@ open class AppInfoHelpers {
             return null
         }
 
-                fun getActivityLabel(context: Context): String? {
-            return getActivityLabel(context, null as String?)
-        }
+        fun getActivityLabel(context: Context): String? = getActivityLabel(context, null as String?)
 
-                fun getActivityLabel(context: Context, cls: String?): String? {
+        fun getActivityLabel(context: Context, cls: String?): String? {
             if (cls != null) {
                 return getActivityLabel(context, ComponentName(context, cls))
             } else if (context is Activity) {
@@ -93,7 +83,7 @@ open class AppInfoHelpers {
             return null
         }
 
-                private fun getActivityLabel(context: Context, name: ComponentName?): String? {
+        private fun getActivityLabel(context: Context, name: ComponentName?): String? {
             val pm = context.packageManager
 
             var info: ActivityInfo? = null
@@ -126,7 +116,7 @@ open class AppInfoHelpers {
             return label
         }
 
-                fun getActivityInfo(ctx: Context, componentName: ComponentName?): ActivityInfo? {
+        fun getActivityInfo(ctx: Context, componentName: ComponentName?): ActivityInfo? {
             var ai: ActivityInfo? = null
             try {
                 ai = ctx.packageManager.getActivityInfo(componentName!!, PackageManager.GET_META_DATA)
@@ -136,7 +126,7 @@ open class AppInfoHelpers {
             return ai
         }
 
-                fun getProviderInfo(ctx: Context, componentName: ComponentName?): ProviderInfo? {
+        fun getProviderInfo(ctx: Context, componentName: ComponentName?): ProviderInfo? {
             var ai: ProviderInfo? = null
             try {
                 ai = ctx.packageManager.getProviderInfo(componentName!!, PackageManager.GET_META_DATA)
@@ -146,7 +136,7 @@ open class AppInfoHelpers {
             return ai
         }
 
-                fun getActivityList(context: Context): Array<ActivityInfo>? {
+        fun getActivityList(context: Context): Array<ActivityInfo>? {
             val pm = context.packageManager
 
             var list: Array<ActivityInfo>? = null
@@ -161,7 +151,7 @@ open class AppInfoHelpers {
             return list
         }
 
-                fun isActivityExists(context: Context, actName: String): Boolean {
+        fun isActivityExists(context: Context, actName: String): Boolean {
             val list = getActivityList(context)
 
             if (list != null) {
@@ -175,7 +165,7 @@ open class AppInfoHelpers {
             return false
         }
 
-                fun getMainActivityName(context: Context): String? {
+        fun getMainActivityName(context: Context): String? {
             val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
 
             if (intent != null) {
@@ -188,11 +178,9 @@ open class AppInfoHelpers {
             return null
         }
 
-                private fun getTargetSdkVersion(context: Context): Int {
-            return context.applicationInfo.targetSdkVersion
-        }
+        private fun getTargetSdkVersion(context: Context): Int = context.applicationInfo.targetSdkVersion
 
-                fun getRealSdkVersion(context: Context): Int {
+        fun getRealSdkVersion(context: Context): Int {
             if (sRealSdkVersion == -1) {
                 sRealSdkVersion = Math.min(getTargetSdkVersion(context), VERSION.SDK_INT)
             }

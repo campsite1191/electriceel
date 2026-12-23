@@ -19,30 +19,29 @@ class FeedbackReason {
 
     @Serializable
     internal data class JsonWire(
-            val dismissalReasonTextRenderer: JsonWireDismissalReasonTextRenderer? = null
+        val dismissalReasonTextRenderer: JsonWireDismissalReasonTextRenderer? = null
     ) {
 
         @Serializable
         internal data class JsonWireFeedbackEndpoint(
-                val feedbackToken: String? = null
+            val feedbackToken: String? = null
         )
 
         @Serializable
         internal data class JsonWireFeedback(
-                val feedbackEndpoint: JsonWireFeedbackEndpoint? = null
+            val feedbackEndpoint: JsonWireFeedbackEndpoint? = null
         )
 
         @Serializable
         internal data class JsonWireDismissalReasonTextRenderer(
-                val text: TextItem? = null,
-                val feedback: JsonWireFeedback? = null
+            val text: TextItem? = null,
+            val feedback: JsonWireFeedback? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<FeedbackReason> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): FeedbackReason =
-            FeedbackReason().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): FeedbackReason = FeedbackReason().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: FeedbackReason) {
             error("FeedbackReason is decode-only")
         }

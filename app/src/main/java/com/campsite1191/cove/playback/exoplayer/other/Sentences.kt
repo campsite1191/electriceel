@@ -1,6 +1,7 @@
 package com.campsite1191.cove.playback.exoplayer.other
 
 import android.text.Spanned
+import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.text.Cue
 import androidx.media3.common.util.Util
@@ -93,7 +94,7 @@ object Sentences {
         val sentenceCount: Int get() = cues.size
 
         override fun getNextEventTimeIndex(timeUs: Long): Int {
-            val index = Util.binarySearchCeil(eventTimesUs, timeUs, /* inclusive= */ false, /* stayInBounds= */ false)
+            val index = Util.binarySearchCeil(eventTimesUs, timeUs, false, false)
             return if (index < eventTimesUs.size) index else C.INDEX_UNSET
         }
 
@@ -102,7 +103,7 @@ object Sentences {
         override fun getEventTime(index: Int): Long = eventTimesUs[index]
 
         override fun getCues(timeUs: Long): List<Cue> {
-            val index = Util.binarySearchFloor(startsUs, timeUs, /* inclusive= */ true, /* stayInBounds= */ false)
+            val index = Util.binarySearchFloor(startsUs, timeUs, true, false)
 
             if (index < 0 || timeUs >= endsUs[index]) {
                 return emptyList()
@@ -146,7 +147,7 @@ object Sentences {
         }
     }
 
-        fun isSentenceCue(cue: Cue): Boolean = sentenceCues.contains(cue)
+    fun isSentenceCue(cue: Cue): Boolean = sentenceCues.contains(cue)
 
     private fun sentenceCue(text: CharSequence): Cue {
         val cue = Cue.Builder().setText(text).build()
@@ -157,7 +158,7 @@ object Sentences {
     /**
      * @return null when the subtitle has no text
      */
-        fun build(subtitle: Subtitle): Timeline? {
+    fun build(subtitle: Subtitle): Timeline? {
         val pieces = toPieces(readShown(subtitle))
         return if (pieces.isEmpty()) null else Builder(pieces).build()
     }
@@ -313,7 +314,7 @@ object Sentences {
      * one, overlapping cues show the earlier one with the later), or past the part of it that was new. The text's length when
      * nothing in it is new (the earlier of overlapping cues has ended).
      */
-        fun newTextStart(text: String, previous: String, previousNew: String): Int {
+    fun newTextStart(text: String, previous: String, previousNew: String): Int {
         if (startsWithWords(text, previous)) {
             return min(text.length, previous.length + 1)
         }
@@ -329,13 +330,11 @@ object Sentences {
         return 0
     }
 
-    private fun startsWithWords(text: String, prefix: String): Boolean =
-        prefix.isNotEmpty() && text.startsWith(prefix) &&
-            (text.length == prefix.length || text[prefix.length] == ' ')
+    private fun startsWithWords(text: String, prefix: String): Boolean = prefix.isNotEmpty() && text.startsWith(prefix) &&
+        (text.length == prefix.length || text[prefix.length] == ' ')
 
-    private fun endsWithWords(text: String, suffix: String): Boolean =
-        suffix.isNotEmpty() && text.endsWith(suffix) &&
-            (text.length == suffix.length || text[text.length - suffix.length - 1] == ' ')
+    private fun endsWithWords(text: String, suffix: String): Boolean = suffix.isNotEmpty() && text.endsWith(suffix) &&
+        (text.length == suffix.length || text[text.length - suffix.length - 1] == ' ')
 
     private fun toPiece(shown: Shown, start: Int): Piece {
         val wordStarts = IntArray(shown.wordStarts.size)
@@ -356,8 +355,11 @@ object Sentences {
         }
 
         return Piece(
-            shown.text.substring(start), wordStarts.copyOf(count), wordTimesUs.copyOf(count),
-            shown.startUs, shown.endUs
+            shown.text.substring(start),
+            wordStarts.copyOf(count),
+            wordTimesUs.copyOf(count),
+            shown.startUs,
+            shown.endUs
         )
     }
 
@@ -598,7 +600,13 @@ object Sentences {
                 }
             }
 
-            val at = if (pauseAt != -1) pauseAt else if (clauseAt != -1) clauseAt else anyAt
+            val at = if (pauseAt != -1) {
+                pauseAt
+            } else if (clauseAt != -1) {
+                clauseAt
+            } else {
+                anyAt
+            }
 
             if (at == -1) {
                 // One long word, or text without spaces
@@ -628,7 +636,7 @@ object Sentences {
          * The piece the position is in: on the space between two, the next one
          */
         private fun pieceAt(position: Int): Int {
-            var index = Util.binarySearchFloor(offsets, position, /* inclusive= */ true, /* stayInBounds= */ true)
+            var index = Util.binarySearchFloor(offsets, position, true, true)
 
             if (index + 1 < pieces.size && position >= offsets[index] + pieces[index].text.length) {
                 index++
@@ -646,7 +654,7 @@ object Sentences {
             val inPiece = max(0, position - offsets[index])
 
             if (piece.hasWordTimes()) {
-                val word = Util.binarySearchFloor(piece.wordStarts, inPiece, /* inclusive= */ true, /* stayInBounds= */ false)
+                val word = Util.binarySearchFloor(piece.wordStarts, inPiece, true, false)
                 return if (word >= 0) piece.wordTimesUs[word] else piece.startUs
             }
 
@@ -662,7 +670,7 @@ object Sentences {
             val inPiece = max(0, position - offsets[index])
 
             if (piece.hasWordTimes()) {
-                val word = Util.binarySearchFloor(piece.wordStarts, inPiece, /* inclusive= */ true, /* stayInBounds= */ false)
+                val word = Util.binarySearchFloor(piece.wordStarts, inPiece, true, false)
                 val wordStartUs = if (word >= 0) piece.wordTimesUs[word] else piece.startUs
                 val nextWordStartUs = if (word + 1 < piece.wordStarts.size) piece.wordTimesUs[word + 1] else piece.endUs
                 return max(wordStartUs, min(nextWordStartUs, wordStartUs + MAX_WORD_US))

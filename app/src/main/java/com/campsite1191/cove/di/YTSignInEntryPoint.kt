@@ -19,13 +19,13 @@ interface YTSignInEntryPoint {
     fun ytSignInPresenter(): YTSignInPresenter
 
     companion object {
-                fun from(context: Context?): YTSignInPresenter =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, YTSignInEntryPoint::class.java
-            )
-                .ytSignInPresenter()
-                // The legacy instance(context) accessor also kept the caller's context: the presenter localizes with it while
-                // no view is set (its view's activity wins once there is one, see BasePresenter).
-                .also { it.context = context }
+        fun from(context: Context?): YTSignInPresenter = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            YTSignInEntryPoint::class.java
+        )
+            .ytSignInPresenter()
+            // The legacy instance(context) accessor also kept the caller's context: the presenter localizes with it while
+            // no view is set (its view's activity wins once there is one, see BasePresenter).
+            .also { it.context = context }
     }
 }

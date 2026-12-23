@@ -48,23 +48,29 @@ class FrameRateHintSendTest {
         assertEquals(2, mHints.get())
     }
 
-    private fun listener(): PlayerEventListener =
-        Proxy.newProxyInstance(
-            PlayerEventListener::class.java.classLoader,
-            arrayOf<Class<*>>(PlayerEventListener::class.java)
-        ) { _, method, _ ->
-            when (method.returnType) {
-                Boolean::class.javaPrimitiveType -> false
-                Int::class.javaPrimitiveType -> 0
-                Long::class.javaPrimitiveType -> 0L
-                Float::class.javaPrimitiveType -> 0f
-                else -> null
-            }
-        } as PlayerEventListener
+    private fun listener(): PlayerEventListener = Proxy.newProxyInstance(
+        PlayerEventListener::class.java.classLoader,
+        arrayOf<Class<*>>(PlayerEventListener::class.java)
+    ) { _, method, _ ->
+        when (method.returnType) {
+            Boolean::class.javaPrimitiveType -> false
+            Int::class.javaPrimitiveType -> 0
+            Long::class.javaPrimitiveType -> 0L
+            Float::class.javaPrimitiveType -> 0f
+            else -> null
+        }
+    } as PlayerEventListener
 
-    private inner class CountingRenderer : DebugInfoMediaCodecVideoRenderer(
-        RuntimeEnvironment.getApplication(), MediaCodecSelector.DEFAULT, 0L, false, null, null, 0
-    ) {
+    private inner class CountingRenderer :
+        DebugInfoMediaCodecVideoRenderer(
+            RuntimeEnvironment.getApplication(),
+            MediaCodecSelector.DEFAULT,
+            0L,
+            false,
+            null,
+            null,
+            0
+        ) {
         override fun setSurfaceFrameRateHint(hint: VideoFrameRateHint?, failed: Boolean) {
             super.setSurfaceFrameRateHint(hint, failed)
             mHints.incrementAndGet()

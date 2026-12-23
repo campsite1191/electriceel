@@ -38,17 +38,11 @@ internal class DelayedOpenDataSource(
     }
 
     @Throws(IOException::class)
-    override fun read(buffer: ByteArray, offset: Int, readLength: Int): Int {
-        return upstream.read(buffer, offset, readLength)
-    }
+    override fun read(buffer: ByteArray, offset: Int, readLength: Int): Int = upstream.read(buffer, offset, readLength)
 
-    override fun getUri(): Uri? {
-        return upstream.getUri()
-    }
+    override fun getUri(): Uri? = upstream.getUri()
 
-    override fun getResponseHeaders(): MutableMap<String, MutableList<String>> {
-        return upstream.getResponseHeaders()
-    }
+    override fun getResponseHeaders(): MutableMap<String, MutableList<String>> = upstream.getResponseHeaders()
 
     @Throws(IOException::class)
     override fun close() {

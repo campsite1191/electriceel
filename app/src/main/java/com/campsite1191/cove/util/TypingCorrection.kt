@@ -24,7 +24,7 @@ class TypingCorrection private constructor() {
         /**
          * Turns the keyboard's corrections off in a search field, unless the search setting keeps them
          */
-                fun applySearchSetting(field: EditText) {
+        fun applySearchSetting(field: EditText) {
             if (SearchDataEntryPoint.from(field.context).isTypingCorrectionDisabled) {
                 turnOff(field)
             }
@@ -33,7 +33,7 @@ class TypingCorrection private constructor() {
         /**
          * Before the field has the keyboard: the keyboard reads the type when it opens. Only what the keyboard is told changes.
          */
-                fun turnOff(field: EditText) {
+        fun turnOff(field: EditText) {
             field.setRawInputType(OFF_INPUT_TYPE)
         }
     }

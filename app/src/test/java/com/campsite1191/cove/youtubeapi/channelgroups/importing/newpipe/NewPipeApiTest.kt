@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.channelgroups.importing.newpipe
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.grayjay.gen.GrayJayGroup
 import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.newpipe.gen.NewPipeSubscriptionsGroup

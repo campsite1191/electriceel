@@ -18,10 +18,10 @@ interface PlayerTweaksDataEntryPoint {
     fun playerTweaksData(): PlayerTweaksData
 
     companion object {
-                fun from(context: Context?): PlayerTweaksData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, PlayerTweaksDataEntryPoint::class.java
-            )
-                .playerTweaksData()
+        fun from(context: Context?): PlayerTweaksData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            PlayerTweaksDataEntryPoint::class.java
+        )
+            .playerTweaksData()
     }
 }

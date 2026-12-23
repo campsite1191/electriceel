@@ -790,7 +790,7 @@ class DisplaySyncHelperModeListTest {
             get() {
                 val current = current
                 return { target ->
-                    target != null && (allSeamless || current != null && target.modeId == current.modeId)
+                    target != null && (allSeamless || (current != null && target.modeId == current.modeId))
                 }
             }
 

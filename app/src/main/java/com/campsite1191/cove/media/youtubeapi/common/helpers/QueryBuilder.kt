@@ -55,26 +55,32 @@ internal class QueryBuilder(private val client: AppClient) {
 
     fun build(): InnertubeRequest {
         // TODO: need more robust type detection
-        if (browseId != null || continuationId != null || params != null)
+        if (browseId != null || continuationId != null || params != null) {
             type = PostDataType.Browse
+        }
 
-        if (acceptLanguage == null)
+        if (acceptLanguage == null) {
             acceptLanguage = localeManager.getLanguage()
+        }
 
-        if (acceptRegion == null)
+        if (acceptRegion == null) {
             acceptRegion = localeManager.getCountry()
+        }
 
-        if (utcOffsetMinutes == null)
+        if (utcOffsetMinutes == null) {
             utcOffsetMinutes = localeManager.getUtcOffsetMinutes()
+        }
 
         if (playerDataCheck() || browseDataCheck()) {
-            if (visitorData == null)
+            if (visitorData == null) {
                 visitorData = appService.getVisitorData()
+            }
         }
 
         if (playerDataCheck()) {
-            if (cpn == null)
+            if (cpn == null) {
                 cpn = appService.getClientPlaybackNonce(client) // get it somewhere else?
+            }
 
             // Newer TV -tcl player variants use 8 digits timestamp, usually with 001 suffix, and dedicated nParam/nSig generation.
             // E.g. web: 20522 vs tv: 20522001
@@ -84,8 +90,9 @@ internal class QueryBuilder(private val client: AppClient) {
             //        if (client.isTVClient && it.length == 5) it + "001" else it
             //    }) // get it somewhere else?
             // NOTE: downgraded UAs use the same timestamp format for WEB and TV
-            if (signatureTimestamp == null || signatureTimestamp == -1)
+            if (signatureTimestamp == null || signatureTimestamp == -1) {
                 signatureTimestamp = Helpers.parseInt(appService.getSignatureTimestamp(client)) // get it somewhere else?
+            }
         }
 
         val builder = InnertubeRequestBuilder(
@@ -139,32 +146,30 @@ internal class QueryBuilder(private val client: AppClient) {
      * Only effective with the `web`, `web_safari`, `web_music` and `mweb` player clients. Either `true` or `false`
      * use_ad_playback_context extractor-arg: https://github.com/yt-dlp/yt-dlp/commit/f7acf3c1f42cc474927ecc452205d7877af36731
      */
-    private fun createPlaybackContext(): InnertubePlaybackContext? {
-        return signatureTimestamp?.let {
-            // web_embedded player requests may need encryptedHostFlags in its contentPlaybackContext.
-            // This can be detected with the embeds_enable_encrypted_host_flags_enforcement experiment flag,
-            // but there is no harm in including encryptedHostFlags with all web_embedded player requests.
-            val encryptedHostFlags = if (client.isEmbedded) YtCfgService.getCachedEncryptedHostFlags(videoId) else null
-            // Token from SABR ReloadPlayerResponse (reload_playback_params).
-            // Without it the SABR server keeps answering with ReloadPlayerResponse and no media.
-            val reloadPlaybackContext = reloadPlaybackToken?.let {
-                InnertubeReloadPlaybackContext(InnertubeReloadPlaybackParams(it))
-            }
-            InnertubePlaybackContext(
-                contentPlaybackContext = InnertubeContentPlaybackContext(
-                    html5Preference = "HTML5_PREF_WANTS",
-                    lactMilliseconds = 60000,
-                    isInlinePlaybackNoAd = true,
-                    signatureTimestamp = it,
-                    encryptedHostFlags = encryptedHostFlags
-                ),
-                devicePlaybackCapabilities = InnertubeDevicePlaybackCapabilities(
-                    supportsVp9Encoding = true,
-                    supportXhr = !client.isTVClient
-                ),
-                reloadPlaybackContext = reloadPlaybackContext
-            )
+    private fun createPlaybackContext(): InnertubePlaybackContext? = signatureTimestamp?.let {
+        // web_embedded player requests may need encryptedHostFlags in its contentPlaybackContext.
+        // This can be detected with the embeds_enable_encrypted_host_flags_enforcement experiment flag,
+        // but there is no harm in including encryptedHostFlags with all web_embedded player requests.
+        val encryptedHostFlags = if (client.isEmbedded) YtCfgService.getCachedEncryptedHostFlags(videoId) else null
+        // Token from SABR ReloadPlayerResponse (reload_playback_params).
+        // Without it the SABR server keeps answering with ReloadPlayerResponse and no media.
+        val reloadPlaybackContext = reloadPlaybackToken?.let {
+            InnertubeReloadPlaybackContext(InnertubeReloadPlaybackParams(it))
         }
+        InnertubePlaybackContext(
+            contentPlaybackContext = InnertubeContentPlaybackContext(
+                html5Preference = "HTML5_PREF_WANTS",
+                lactMilliseconds = 60000,
+                isInlinePlaybackNoAd = true,
+                signatureTimestamp = it,
+                encryptedHostFlags = encryptedHostFlags
+            ),
+            devicePlaybackCapabilities = InnertubeDevicePlaybackCapabilities(
+                supportsVp9Encoding = true,
+                supportXhr = !client.isTVClient
+            ),
+            reloadPlaybackContext = reloadPlaybackContext
+        )
     }
 
     private fun playerDataCheck() = videoId != null && type == PostDataType.Player

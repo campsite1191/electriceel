@@ -8,7 +8,7 @@ class TvQuickActions private constructor() {
     companion object {
         private const val PACKAGE = "dev.vodik7.tvquickactions"
 
-                fun sendStopAFR(context: Context?) {
+        fun sendStopAFR(context: Context?) {
             if (context == null) {
                 return
             }
@@ -19,7 +19,7 @@ class TvQuickActions private constructor() {
             context.sendBroadcast(intent)
         }
 
-                fun sendStartAFR(context: Context?, videoFormat: FormatItem?) {
+        fun sendStartAFR(context: Context?, videoFormat: FormatItem?) {
             if (videoFormat != null) {
                 val intent = Intent()
                 intent.setPackage(PACKAGE)

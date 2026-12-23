@@ -36,11 +36,13 @@ class RetrofitOkHttpHelperUnauthorizedTest {
         RetrofitOkHttpHelper.authHeaders["Authorization"] = "Bearer old"
         RetrofitOkHttpHelper.addUnauthorizedHandler(handler)
         // In place of the network: 401 for any header but the accepted one
-        client = RetrofitOkHttpHelper.client.newBuilder().addInterceptor(Interceptor { chain ->
-            val header = chain.request().header("Authorization")
-            sent.add(header)
-            response(chain.request(), if (header == accepted) 200 else 401)
-        }).build()
+        client = RetrofitOkHttpHelper.client.newBuilder().addInterceptor(
+            Interceptor { chain ->
+                val header = chain.request().header("Authorization")
+                sent.add(header)
+                response(chain.request(), if (header == accepted) 200 else 401)
+            }
+        ).build()
     }
 
     @After
@@ -106,12 +108,8 @@ class RetrofitOkHttpHelperUnauthorizedTest {
         assertEquals(listOf("Bearer old"), sent)
     }
 
-    private fun request(body: RequestBody = "{}".toRequestBody("application/json".toMediaType())): Request {
-        return Request.Builder().url("https://www.youtube.com/youtubei/v1/guide").post(body).build()
-    }
+    private fun request(body: RequestBody = "{}".toRequestBody("application/json".toMediaType())): Request = Request.Builder().url("https://www.youtube.com/youtubei/v1/guide").post(body).build()
 
-    private fun response(request: Request, code: Int): Response {
-        return Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(code).message("")
-            .body("{}".toResponseBody("application/json".toMediaType())).build()
-    }
+    private fun response(request: Request, code: Int): Response = Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(code).message("")
+        .body("{}".toResponseBody("application/json".toMediaType())).build()
 }

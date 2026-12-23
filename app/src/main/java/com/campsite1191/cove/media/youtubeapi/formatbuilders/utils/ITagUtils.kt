@@ -60,7 +60,7 @@ class ITagUtils {
 
         private val sITagsContainer = listOf(sOrderedITagsAVC, sOrderedITagsWEBM)
 
-                fun compare(leftITag: String?, rightITag: String?): Int {
+        fun compare(leftITag: String?, rightITag: String?): Int {
             for (iTags in sITagsContainer) {
                 val left = iTags.indexOf(leftITag)
                 val right = iTags.indexOf(rightITag)
@@ -73,12 +73,12 @@ class ITagUtils {
             return 99
         }
 
-                fun belongsToType(type: String?, iTag: String?): Boolean {
+        fun belongsToType(type: String?, iTag: String?): Boolean {
             val realType = getRealType(iTag)
             return type == realType
         }
 
-                fun belongsToType(type: String?, iTag: Int): Boolean {
+        fun belongsToType(type: String?, iTag: Int): Boolean {
             val realType = getRealType(iTag.toString())
             return type == realType
         }
@@ -90,16 +90,14 @@ class ITagUtils {
             return WEBM
         }
 
-                fun getAudioRateByTag(iTag: String?): String {
-            return when (iTag) {
-                AUDIO_128K_AAC -> "44100"
-                AUDIO_48K_AAC -> "22050"
-                AUDIO_156K_WEBM -> "48000"
-                AUDIO_133K_WEBM -> "44100"
-                AUDIO_89K_WEBM -> "48000"
-                AUDIO_68K_WEBM -> "48000"
-                else -> "44100"
-            }
+        fun getAudioRateByTag(iTag: String?): String = when (iTag) {
+            AUDIO_128K_AAC -> "44100"
+            AUDIO_48K_AAC -> "22050"
+            AUDIO_156K_WEBM -> "48000"
+            AUDIO_133K_WEBM -> "44100"
+            AUDIO_89K_WEBM -> "48000"
+            AUDIO_68K_WEBM -> "48000"
+            else -> "44100"
         }
     }
 }

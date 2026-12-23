@@ -25,8 +25,10 @@ class YouTubeMPDBuilderDurationTest {
     }
 
     private fun getDurationParam(mediaDurationMs: Long, lengthSeconds: String): String {
-        val info = Proxy.newProxyInstance(MediaItemFormatInfo::class.java.classLoader,
-                arrayOf(MediaItemFormatInfo::class.java)) { _, method, _ ->
+        val info = Proxy.newProxyInstance(
+            MediaItemFormatInfo::class.java.classLoader,
+            arrayOf(MediaItemFormatInfo::class.java)
+        ) { _, method, _ ->
             when (method.name) {
                 "getMediaDurationMs" -> mediaDurationMs
                 "getLengthSeconds" -> lengthSeconds

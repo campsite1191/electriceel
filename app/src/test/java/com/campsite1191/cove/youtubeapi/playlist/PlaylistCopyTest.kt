@@ -100,15 +100,29 @@ class PlaylistCopyTest {
      */
     @Test
     fun oldCopiesArePlaylistsOfThisDevice() {
-        restore(group(BIG, "Big", "video1"), group(WATCH_LATER, "Watch later", "video1"), group(SAVED, "Saved", badge = "35 videos"),
-            group(OLD_MUSIC, "Music", "video2"), group(MUSIC, "Music", "video3"), group(music, "Music", "video4"))
+        restore(
+            group(BIG, "Big", "video1"),
+            group(WATCH_LATER, "Watch later", "video1"),
+            group(SAVED, "Saved", badge = "35 videos"),
+            group(OLD_MUSIC, "Music", "video2"),
+            group(MUSIC, "Music", "video3"),
+            group(music, "Music", "video4")
+        )
 
-        val ids = listOf(ItemGroupImpl.playlistCopyId(BIG), ItemGroupImpl.playlistCopyId(WATCH_LATER), ItemGroupImpl.playlistCopyId(SAVED),
-            ItemGroupImpl.playlistCopyId(OLD_MUSIC), ItemGroupImpl.playlistCopyId(MUSIC), music)
+        val ids = listOf(
+            ItemGroupImpl.playlistCopyId(BIG),
+            ItemGroupImpl.playlistCopyId(WATCH_LATER),
+            ItemGroupImpl.playlistCopyId(SAVED),
+            ItemGroupImpl.playlistCopyId(OLD_MUSIC),
+            ItemGroupImpl.playlistCopyId(MUSIC),
+            music
+        )
         assertEquals(ids, PlaylistGroupServiceImpl.getPlaylistGroups().map { it.id })
         assertEquals(listOf("Big", "Watch later", "Saved", "Music", "Music", "Music"), PlaylistGroupServiceImpl.getPlaylistGroups().map { it.title })
-        assertEquals(listOf(listOf("video1"), listOf("video1"), emptyList(), listOf("video2"), listOf("video3"), listOf("video4")),
-            ids.map { videoIds(it) })
+        assertEquals(
+            listOf(listOf("video1"), listOf("video1"), emptyList(), listOf("video2"), listOf("video3"), listOf("video4")),
+            ids.map { videoIds(it) }
+        )
         assertNull(PlaylistGroupServiceImpl.findPlaylistGroup(ItemGroupImpl.playlistCopyId(SAVED))?.badge)
         assertTrue(ids.all { PlaylistServiceWrapper.isCachedPlaylist(it) })
         assertTrue(listOf(BIG, WATCH_LATER, SAVED, MUSIC).none { PlaylistGroupServiceImpl.findPlaylistGroup(it) != null })
@@ -171,8 +185,10 @@ class PlaylistCopyTest {
         val result = BrowseServiceWrapper.getCachedPlaylists(youTubes)?.mediaItems.orEmpty()
 
         assertEquals(listOf("Watch later", "Big", "Big", "Music", "Music", "Watch later"), result.map { it!!.title })
-        assertEquals(listOf("VLWL", "VL$BIG", ItemGroupImpl.playlistCopyId(BIG), "VL$MUSIC", music, ItemGroupImpl.playlistCopyId(WATCH_LATER)),
-            result.map { it!!.channelId })
+        assertEquals(
+            listOf("VLWL", "VL$BIG", ItemGroupImpl.playlistCopyId(BIG), "VL$MUSIC", music, ItemGroupImpl.playlistCopyId(WATCH_LATER)),
+            result.map { it!!.channelId }
+        )
         assertEquals(listOf(false, false, true, false, true, true), result.map { PlaylistServiceWrapper.isKeptOnDevice(it!!) })
     }
 
@@ -229,7 +245,10 @@ class PlaylistCopyTest {
 
     private fun add(playlistId: String, videoId: String) {
         // The card the video was added from: its title, without asking YouTube
-        PlaylistGroupServiceImpl.cachedItem = YouTubeMediaItem().apply { setVideoId(videoId); setTitle(videoId) }
+        PlaylistGroupServiceImpl.cachedItem = YouTubeMediaItem().apply {
+            setVideoId(videoId)
+            setTitle(videoId)
+        }
         PlaylistServiceWrapper.instance().addToCachedPlaylist(playlistId, videoId)
     }
 
@@ -244,16 +263,20 @@ class PlaylistCopyTest {
         override val currentIndex: Int get() = -1
     }
 
-    private fun group(id: String, title: String, vararg videoIds: String, badge: String? = null): ItemGroup =
-        ItemGroupImpl(id, title, null, videoIds.map { ItemImpl(videoId = it, title = it) }.toMutableList<ItemGroup.Item>(), badge,
-            onChange = {})
+    private fun group(id: String, title: String, vararg videoIds: String, badge: String? = null): ItemGroup = ItemGroupImpl(
+        id,
+        title,
+        null,
+        videoIds.map { ItemImpl(videoId = it, title = it) }.toMutableList<ItemGroup.Item>(),
+        badge,
+        onChange = {}
+    )
 
     private fun restore(vararg playlists: ItemGroup) {
         PlaylistGroupServiceImpl.onDataSynced(Helpers.mergeData(playlists.toList()))
     }
 
-    private fun videoIds(playlistId: String): List<String?>? =
-        PlaylistGroupServiceImpl.findPlaylistGroup(playlistId)?.items?.map { it.videoId }
+    private fun videoIds(playlistId: String): List<String?>? = PlaylistGroupServiceImpl.findPlaylistGroup(playlistId)?.items?.map { it.videoId }
 
     private fun playlistInfo(playlistId: String, size: Int, currentIndex: Int): PlaylistInfo = object : PlaylistInfo {
         override val title: String? get() = playlistId
@@ -264,7 +287,14 @@ class PlaylistCopyTest {
     }
 
     private fun row(playlistId: String?, vararg videoIds: String): MediaGroup = YouTubeMediaGroup(MediaGroup.TYPE_SUGGESTIONS).apply {
-        setMediaItems(videoIds.map { videoId -> YouTubeMediaItem().apply { setVideoId(videoId); setPlaylistId(playlistId) } })
+        setMediaItems(
+            videoIds.map { videoId ->
+                YouTubeMediaItem().apply {
+                    setVideoId(videoId)
+                    setPlaylistId(playlistId)
+                }
+            }
+        )
     }
 
     private fun metadata(playlistInfo: PlaylistInfo?, vararg rows: MediaGroup): MediaItemMetadata = YouTubeMediaItemMetadata().apply {

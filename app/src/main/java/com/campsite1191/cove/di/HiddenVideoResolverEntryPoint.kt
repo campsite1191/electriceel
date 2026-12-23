@@ -18,10 +18,10 @@ interface HiddenVideoResolverEntryPoint {
     fun hiddenVideoResolver(): HiddenVideoResolver
 
     companion object {
-                fun from(context: Context?): HiddenVideoResolver =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, HiddenVideoResolverEntryPoint::class.java
-            )
-                .hiddenVideoResolver()
+        fun from(context: Context?): HiddenVideoResolver = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            HiddenVideoResolverEntryPoint::class.java
+        )
+            .hiddenVideoResolver()
     }
 }

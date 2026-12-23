@@ -55,11 +55,14 @@ class RetrofitOkHttpHelperTest {
     fun onlyOnTheCallsThread() {
         var onOtherThread: Map<String, String>? = null
 
-        RetrofitOkHttpHelper.callWithAuthHeaders(other, Callable {
-            val thread = Thread { onOtherThread = RetrofitOkHttpHelper.getRequestAuthHeaders() }
-            thread.start()
-            thread.join()
-        })
+        RetrofitOkHttpHelper.callWithAuthHeaders(
+            other,
+            Callable {
+                val thread = Thread { onOtherThread = RetrofitOkHttpHelper.getRequestAuthHeaders() }
+                thread.start()
+                thread.join()
+            }
+        )
 
         assertEquals(selected, onOtherThread)
     }
@@ -77,10 +80,13 @@ class RetrofitOkHttpHelperTest {
 
     @Test
     fun nestedCallRestoresTheOuterOne() {
-        val afterNested = RetrofitOkHttpHelper.callWithAuthHeaders(other, Callable {
-            RetrofitOkHttpHelper.callWithAuthHeaders(emptyMap(), Callable { })
-            RetrofitOkHttpHelper.getRequestAuthHeaders()
-        })
+        val afterNested = RetrofitOkHttpHelper.callWithAuthHeaders(
+            other,
+            Callable {
+                RetrofitOkHttpHelper.callWithAuthHeaders(emptyMap(), Callable { })
+                RetrofitOkHttpHelper.getRequestAuthHeaders()
+            }
+        )
 
         assertEquals(other, afterNested)
     }

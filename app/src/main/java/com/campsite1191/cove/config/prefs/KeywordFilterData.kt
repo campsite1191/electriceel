@@ -1,6 +1,7 @@
 package com.campsite1191.cove.config.prefs
 
 import android.content.Context
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.manager.KeywordFilter
 import com.campsite1191.cove.util.helpers.Helpers
@@ -17,7 +18,7 @@ import javax.inject.Singleton
 @Singleton
 class KeywordFilterData @Inject constructor(
     @ApplicationContext context: Context,
-    private val appPrefs: AppPrefs,
+    private val appPrefs: AppPrefs
 ) : ProfileChangeListener {
     private val keywords = TreeSet<String>()
 

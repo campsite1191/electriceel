@@ -15,10 +15,10 @@ data class PlaybackState(
     val positionMs: Long = 0,
     val bufferedPositionMs: Long = 0,
     val durationMs: Long = C.TIME_UNSET,
-    val speed: Float = 1f,
+    val speed: Float = 1f
 ) {
     companion object {
-                fun of(player: Player): PlaybackState {
+        fun of(player: Player): PlaybackState {
             val playbackState = player.playbackState
 
             return PlaybackState(
@@ -30,7 +30,7 @@ data class PlaybackState(
                 positionMs = player.currentPosition,
                 bufferedPositionMs = player.bufferedPosition,
                 durationMs = player.duration,
-                speed = player.playbackParameters.speed,
+                speed = player.playbackParameters.speed
             )
         }
     }

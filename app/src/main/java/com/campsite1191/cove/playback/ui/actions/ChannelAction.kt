@@ -3,6 +3,7 @@ package com.campsite1191.cove.playback.ui.actions
 import android.content.Context
 import android.graphics.drawable.Drawable
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getDrawableOrThrow
 
 /**
  * An action for displaying a channel icon.

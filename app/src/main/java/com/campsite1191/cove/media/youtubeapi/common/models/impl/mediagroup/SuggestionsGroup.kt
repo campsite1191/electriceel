@@ -4,6 +4,15 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.WrapperMediaItem
 import com.campsite1191.cove.media.youtubeapi.next.gen.*
+import com.campsite1191.cove.media.youtubeapi.next.gen.ShelfRenderer
+import com.campsite1191.cove.media.youtubeapi.next.gen.WatchNextResultContinuation
+import com.campsite1191.cove.media.youtubeapi.next.gen.getContinuationToken
+import com.campsite1191.cove.media.youtubeapi.next.gen.getItemWrappers
+import com.campsite1191.cove.media.youtubeapi.next.gen.getItems
+import com.campsite1191.cove.media.youtubeapi.next.gen.getTitle
+import com.campsite1191.cove.media.youtubeapi.next.gen.isChannelRow
+import com.campsite1191.cove.media.youtubeapi.next.gen.isEmpty
+import com.campsite1191.cove.media.youtubeapi.next.gen.isSearchTopicRow
 import java.util.*
 
 internal data class SuggestionsGroup(val shelf: ShelfRenderer) : MediaGroup {
@@ -12,16 +21,20 @@ internal data class SuggestionsGroup(val shelf: ShelfRenderer) : MediaGroup {
         this.shelves = shelves
     }
     private var _titleItem: String? = null
-                    get() = field ?: titleItem
+        get() = field ?: titleItem
     private var _mediaItemList: List<MediaItem?>? = null
-                    get() = field ?: mediaItemList
+        get() = field ?: mediaItemList
     private var _nextPageKeyVal: String? = null
-                    get() = if (field == "") null else field ?: nextPageKeyVal
-                    set(value) { field = value ?: "" }
+        get() = if (field == "") null else field ?: nextPageKeyVal
+        set(value) {
+            field = value ?: ""
+        }
 
     private val titleItem by lazy { shelf.getTitle() }
-    private val mediaItemList by lazy { (shelves?.flatMap { it.getItemWrappers() ?: emptyList() } ?: shelf.getItemWrappers())
-        ?.mapIndexed { index, it -> it?.let { WrapperMediaItem(it).apply { setPlaylistIndex(index) } } } }
+    private val mediaItemList by lazy {
+        (shelves?.flatMap { it.getItemWrappers() ?: emptyList() } ?: shelf.getItemWrappers())
+            ?.mapIndexed { index, it -> it?.let { WrapperMediaItem(it).apply { setPlaylistIndex(index) } } }
+    }
     private val nextPageKeyVal by lazy { shelf.getContinuationToken() }
 
     override val type: Int get() {
@@ -68,9 +81,7 @@ internal data class SuggestionsGroup(val shelf: ShelfRenderer) : MediaGroup {
         return null
     }
 
-    override fun isEmpty(): Boolean {
-        return mediaItems.isNullOrEmpty()
-    }
+    override fun isEmpty(): Boolean = mediaItems.isNullOrEmpty()
 
     override val topic: Int get() {
         return MediaGroup.TOPIC_NONE

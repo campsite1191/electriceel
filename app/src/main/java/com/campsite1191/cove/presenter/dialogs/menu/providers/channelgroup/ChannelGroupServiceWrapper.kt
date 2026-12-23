@@ -23,7 +23,7 @@ class ChannelGroupServiceWrapper @Inject constructor(
     @ApplicationContext context: Context,
     private val prefs: AppPrefs,
     private val service: ChannelGroupService,
-    private val homeRowsData: HomeRowsData,
+    private val homeRowsData: HomeRowsData
 ) : ProfileChangeListener {
     private val context: Context = context
 
@@ -148,19 +148,16 @@ class ChannelGroupServiceWrapper @Inject constructor(
 
     fun findChannelGroupByTitle(title: String): ItemGroup? = service.findChannelGroupByTitle(title)
 
-    fun createChannelGroup(title: String, iconUrl: String?, channels: List<Item>): ItemGroup =
-        service.createChannelGroup(title, iconUrl, channels)
+    fun createChannelGroup(title: String, iconUrl: String?, channels: List<Item>): ItemGroup = service.createChannelGroup(title, iconUrl, channels)
 
-    fun createChannel(title: String?, iconUrl: String?, channelId: String): Item =
-        service.createChannel(channelId, title, iconUrl)
+    fun createChannel(title: String?, iconUrl: String?, channelId: String): Item = service.createChannel(channelId, title, iconUrl)
 
     fun renameChannelGroup(channelGroup: ItemGroup, title: String) {
         service.renameChannelGroup(channelGroup, title)
         onGroupsChanged()
     }
 
-    fun importGroupsObserve(uri: Uri): Flow<List<ItemGroup>> =
-        service.importGroupsObserve(uri).onEach { onGroupsChanged() }
+    fun importGroupsObserve(uri: Uri): Flow<List<ItemGroup>> = service.importGroupsObserve(uri).onEach { onGroupsChanged() }
 
     fun isEmpty(): Boolean = service.isEmpty()
 

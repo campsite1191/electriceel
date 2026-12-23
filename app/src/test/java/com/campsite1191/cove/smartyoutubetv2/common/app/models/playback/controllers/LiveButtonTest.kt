@@ -129,11 +129,9 @@ class LiveButtonTest {
         isLive = true
     }
 
-    private fun getStateService(): VideoStateService =
-        VideoStateServiceEntryPoint.from(RuntimeEnvironment.getApplication())
+    private fun getStateService(): VideoStateService = VideoStateServiceEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getTweaksData(): PlayerTweaksData =
-        PlayerTweaksDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private fun getTweaksData(): PlayerTweaksData = PlayerTweaksDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
     private class TestStateController : VideoStateController() {
         val player = RecordingPlayer()
@@ -177,8 +175,11 @@ class LiveButtonTest {
                     seeks++
                     null
                 }
+
                 "getPositionMs" -> positionMs
+
                 "getDurationMs" -> DURATION_MS
+
                 else -> when (method.returnType) {
                     Boolean::class.javaPrimitiveType -> false
                     Int::class.javaPrimitiveType -> 0

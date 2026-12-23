@@ -133,12 +133,8 @@ class SearchDataTest {
             getPrefs().onAccountChanged(null) // reads the cleared values again
         }
 
-        private fun getPrefs(): AppPrefs {
-            return AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
-        }
+        private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-        private fun getData(): SearchData {
-            return SearchDataEntryPoint.from(RuntimeEnvironment.getApplication())
-        }
+        private fun getData(): SearchData = SearchDataEntryPoint.from(RuntimeEnvironment.getApplication())
     }
 }

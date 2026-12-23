@@ -44,7 +44,7 @@ class AiSListReportPresenter @Inject constructor(
     private val browsePresenter: Provider<BrowsePresenter>,
     private val serviceManager: MediaServiceManager,
     private val blockedChannelData: BlockedChannelData,
-    private val filterData: AiSListFilterData,
+    private val filterData: AiSListFilterData
 ) : BasePresenter<Void>(context) {
     private var action: Job? = null
 
@@ -150,7 +150,9 @@ class AiSListReportPresenter @Inject constructor(
 
         Coroutines.disposeActions(action)
         action = itemService.reportAiSListChannelObserve(
-            handle, String.format(VIDEO_URL, video.videoId), username
+            handle,
+            String.format(VIDEO_URL, video.videoId),
+            username
         )
             .subscribe(
                 { report -> onReport(handle, blockedChannel, report, onBlocked) },

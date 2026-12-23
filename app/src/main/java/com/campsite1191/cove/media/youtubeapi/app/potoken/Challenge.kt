@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.potoken
 
 import android.util.Base64
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -10,22 +11,26 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 
 internal class Challenge {
-    data class Result(val messageId: String?,
-                      val interpreterJavascript: InterpreterJavascript?,
-                      val interpreterHash: String?,
-                      val program: String?,
-                      val globalName: String?,
-                      val clientExperimentsStateBlob: String?) {
+    data class Result(
+        val messageId: String?,
+        val interpreterJavascript: InterpreterJavascript?,
+        val interpreterHash: String?,
+        val program: String?,
+        val globalName: String?,
+        val clientExperimentsStateBlob: String?
+    ) {
         data class InterpreterJavascript(val privateDoNotAccessOrElseSafeScriptWrappedValue: String?)
     }
-    data class Data(val messageId: String?,
-                    val wrappedScript: List<String?>?,
-                    val unknown1: String?,
-                    val interpreterHash: String?,
-                    val program: String?,
-                    val globalName: String?,
-                    val unknown2: String?,
-                    val clientExperimentsStateBlob: String?)
+    data class Data(
+        val messageId: String?,
+        val wrappedScript: List<String?>?,
+        val unknown1: String?,
+        val interpreterHash: String?,
+        val program: String?,
+        val globalName: String?,
+        val unknown2: String?,
+        val clientExperimentsStateBlob: String?
+    )
 
     fun create(bgConfig: BotGuardConfig, interpreterHash: String? = null): Result? {
         val requestKey = bgConfig.requestKey
@@ -52,7 +57,7 @@ internal class Challenge {
                 jsonElements.getOrNull(4).asStringOrNull(),
                 jsonElements.getOrNull(5).asStringOrNull(),
                 null,
-                jsonElements.getOrNull(7).asStringOrNull(),
+                jsonElements.getOrNull(7).asStringOrNull()
             )
         } else if (rawData.getOrNull(0)?.isNotEmpty() == true) {
             TODO("Not yet implemented")
@@ -80,8 +85,9 @@ internal class Challenge {
     private fun descramble(scrambledChallenge: String): String? {
         val buffer = Base64.decode(scrambledChallenge, Base64.DEFAULT)
 
-        if (buffer.isEmpty())
+        if (buffer.isEmpty()) {
             return null
+        }
 
         return buffer.map { (it + 97).toByte() }.toByteArray().toString(Charsets.UTF_8)
     }

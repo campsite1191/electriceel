@@ -18,10 +18,14 @@ class CardImageUrlsTest {
     fun theMainThumbnailIsTheLastResort() {
         val urls = CardImageUrls()
 
-        assertEquals(listOf(VARIANT_URL, MAXRES_URL, HQ720_URL, SD_URL, MAIN_THUMB_URL),
-            urls.get(VARIANT_URL, VARIANT_URL, "fHY0sjAejcA"))
-        assertEquals(listOf(DEARROW_URL, VARIANT_URL, MAXRES_URL, HQ720_URL, SD_URL, MAIN_THUMB_URL),
-            urls.get(DEARROW_URL, VARIANT_URL, "fHY0sjAejcA"))
+        assertEquals(
+            listOf(VARIANT_URL, MAXRES_URL, HQ720_URL, SD_URL, MAIN_THUMB_URL),
+            urls.get(VARIANT_URL, VARIANT_URL, "fHY0sjAejcA")
+        )
+        assertEquals(
+            listOf(DEARROW_URL, VARIANT_URL, MAXRES_URL, HQ720_URL, SD_URL, MAIN_THUMB_URL),
+            urls.get(DEARROW_URL, VARIANT_URL, "fHY0sjAejcA")
+        )
     }
 
     /**
@@ -31,8 +35,10 @@ class CardImageUrlsTest {
     fun eachUrlIsTriedOnce() {
         val urls = CardImageUrls()
 
-        assertEquals(listOf(MAIN_THUMB_URL, MAXRES_URL, HQ720_URL, SD_URL),
-            urls.get(MAIN_THUMB_URL, MAIN_THUMB_URL, "fHY0sjAejcA"))
+        assertEquals(
+            listOf(MAIN_THUMB_URL, MAXRES_URL, HQ720_URL, SD_URL),
+            urls.get(MAIN_THUMB_URL, MAIN_THUMB_URL, "fHY0sjAejcA")
+        )
     }
 
     /**
@@ -52,10 +58,14 @@ class CardImageUrlsTest {
 
         urls.setMissing(VARIANT_URL)
 
-        assertEquals(listOf(MAXRES_URL, HQ720_URL, SD_URL, MAIN_THUMB_URL),
-            urls.get(VARIANT_URL, VARIANT_URL, "fHY0sjAejcA"))
-        assertEquals(listOf(DEARROW_URL, MAXRES_URL, HQ720_URL, SD_URL, MAIN_THUMB_URL),
-            urls.get(DEARROW_URL, VARIANT_URL, "fHY0sjAejcA"))
+        assertEquals(
+            listOf(MAXRES_URL, HQ720_URL, SD_URL, MAIN_THUMB_URL),
+            urls.get(VARIANT_URL, VARIANT_URL, "fHY0sjAejcA")
+        )
+        assertEquals(
+            listOf(DEARROW_URL, MAXRES_URL, HQ720_URL, SD_URL, MAIN_THUMB_URL),
+            urls.get(DEARROW_URL, VARIANT_URL, "fHY0sjAejcA")
+        )
     }
 
     /**
@@ -68,8 +78,10 @@ class CardImageUrlsTest {
         urls.setMissing(VARIANT_URL)
         urls.setMissing(MAIN_THUMB_URL)
 
-        assertEquals(listOf(MAXRES_URL, HQ720_URL, SD_URL, MAIN_THUMB_URL),
-            urls.get(VARIANT_URL, VARIANT_URL, "fHY0sjAejcA"))
+        assertEquals(
+            listOf(MAXRES_URL, HQ720_URL, SD_URL, MAIN_THUMB_URL),
+            urls.get(VARIANT_URL, VARIANT_URL, "fHY0sjAejcA")
+        )
     }
 
     /**

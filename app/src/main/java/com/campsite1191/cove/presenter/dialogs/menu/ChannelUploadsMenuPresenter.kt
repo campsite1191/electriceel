@@ -30,7 +30,7 @@ class ChannelUploadsMenuPresenter @Inject constructor(
     private val itemManager: MediaItemService,
     private val dialogPresenter: AppDialogPresenter,
     private val serviceManager: MediaServiceManager,
-    private val collaboratorsPresenter: CollaboratorsPresenter,
+    private val collaboratorsPresenter: CollaboratorsPresenter
 ) : BaseMenuPresenter(context) {
     private var unsubscribeAction: Job? = null
     private var video: Video? = null
@@ -93,20 +93,24 @@ class ChannelUploadsMenuPresenter @Inject constructor(
             UiOptionItem.from(requireContext().getString(R.string.unsubscribe_from_channel)) {
                 // The card has the channel's name alone, its uploads have the collaborations it's in: their channels are picked from,
                 // as in the player's Collaborators panel (see CollaboratorsPresenter)
-                ChannelUploadsResolver.resolveChannels(context, video, object : ChannelUploadsResolver.Callback {
-                    override fun onChannelId(channelId: String?) {
-                        unsubscribe(video, channelId)
-                    }
+                ChannelUploadsResolver.resolveChannels(
+                    context,
+                    video,
+                    object : ChannelUploadsResolver.Callback {
+                        override fun onChannelId(channelId: String?) {
+                            unsubscribe(video, channelId)
+                        }
 
-                    override fun onCollaborators(collaborators: List<Video>) {
-                        collaboratorsPresenter.also { it.context = requireContext() }.pickChannel(
-                            collaborators,
-                            requireContext().getString(R.string.unsubscribe_from_channel)
-                        ) { channel ->
-                            unsubscribe(ChannelUploadsResolver.findCard(video, channel), channel.channelId)
+                        override fun onCollaborators(collaborators: List<Video>) {
+                            collaboratorsPresenter.also { it.context = requireContext() }.pickChannel(
+                                collaborators,
+                                requireContext().getString(R.string.unsubscribe_from_channel)
+                            ) { channel ->
+                                unsubscribe(ChannelUploadsResolver.findCard(video, channel), channel.channelId)
+                            }
                         }
                     }
-                })
+                )
             }
         )
     }

@@ -21,7 +21,7 @@ internal class RecentRatings internal constructor(private val mClock: Clock) {
         /**
          * YouTube didn't get it: never put back
          */
-        internal var isFailed: Boolean = false,
+        internal var isFailed: Boolean = false
     )
 
     private val mRatings: MutableMap<String, Rating> = HashMap()
@@ -105,8 +105,6 @@ internal class RecentRatings internal constructor(private val mClock: Clock) {
          */
         const val MAX_AGE_MS = 10 * 60 * 1_000L
 
-        private fun isExpired(rating: Rating, nowMs: Long): Boolean {
-            return nowMs - rating.timeMs > MAX_AGE_MS
-        }
+        private fun isExpired(rating: Rating, nowMs: Long): Boolean = nowMs - rating.timeMs > MAX_AGE_MS
     }
 }

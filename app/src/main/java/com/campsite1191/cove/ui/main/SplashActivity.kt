@@ -12,7 +12,9 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class SplashActivity : MotherActivity(), SplashView {
+class SplashActivity :
+    MotherActivity(),
+    SplashView {
     override var newIntent: Intent? = null
 
     @Inject lateinit var presenter: SplashPresenter

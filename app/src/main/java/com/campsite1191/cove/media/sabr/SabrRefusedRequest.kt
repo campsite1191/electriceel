@@ -30,7 +30,7 @@ class SabrRefusedRequest private constructor(
         /**
          * A load of the track failed: kept when its server refused it
          */
-                internal fun onLoadError(error: Throwable?, request: String?, sessionAgeMs: Long) {
+        internal fun onLoadError(error: Throwable?, request: String?, sessionAgeMs: Long) {
             val refusal = findRefusal(error)
 
             if (refusal != null) {
@@ -47,7 +47,7 @@ class SabrRefusedRequest private constructor(
         /**
          * Of the refusal the error is, or came from: null when it's none, or none of the last ones kept
          */
-                fun of(error: Throwable?): SabrRefusedRequest? {
+        fun of(error: Throwable?): SabrRefusedRequest? {
             val kept: List<SabrRefusedRequest>
 
             synchronized(sKept) {
@@ -93,7 +93,7 @@ class SabrRefusedRequest private constructor(
         /**
          * For the tests: none kept
          */
-                fun resetForTesting() {
+        fun resetForTesting() {
             synchronized(sKept) {
                 sKept.clear()
             }

@@ -259,9 +259,7 @@ class ChannelFeedServiceTest {
         }
 
         // The channel's page in the WEB client (see BrowseService.getChannelAsGrid)
-        override fun getBrowseResult(browseQuery: InnertubeRequest): Call<BrowseResult?> {
-            return if (isOffline) FailedCall() else NotFoundCall()
-        }
+        override fun getBrowseResult(browseQuery: InnertubeRequest): Call<BrowseResult?> = if (isOffline) FailedCall() else NotFoundCall()
     }
 
     private class NotFoundCall<T> : TestCall<T>() {

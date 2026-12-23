@@ -94,8 +94,11 @@ class VideoCategoryManagerTest {
     fun eachToggleMatchesItsOwnTopic() {
         val manager = getManager()
         val contents = intArrayOf(
-            MediaServiceData.CONTENT_MUSIC_HOME, MediaServiceData.CONTENT_GAMING_HOME, MediaServiceData.CONTENT_SPORTS_HOME,
-            MediaServiceData.CONTENT_NEWS_HOME, MediaServiceData.CONTENT_TECH_HOME
+            MediaServiceData.CONTENT_MUSIC_HOME,
+            MediaServiceData.CONTENT_GAMING_HOME,
+            MediaServiceData.CONTENT_SPORTS_HOME,
+            MediaServiceData.CONTENT_NEWS_HOME,
+            MediaServiceData.CONTENT_TECH_HOME
         )
         val topics = arrayOf("Music", "Video_game_culture", "Sport", "Politics", "Technology")
 
@@ -128,8 +131,12 @@ class VideoCategoryManagerTest {
         setHidden(MediaServiceData.CONTENT_MUSIC_HOME, true)
         val manager = getManager()
         val row = TestMediaGroup(
-            MediaGroup.TYPE_HOME, MediaGroup.TOPIC_NONE,
-            PLAYER_VLOG_ID, MUSIC_MIX_ID, MUSIC_ID, UNKNOWN_ID
+            MediaGroup.TYPE_HOME,
+            MediaGroup.TOPIC_NONE,
+            PLAYER_VLOG_ID,
+            MUSIC_MIX_ID,
+            MUSIC_ID,
+            UNKNOWN_ID
         )
 
         // Without a key nothing is looked up
@@ -278,8 +285,11 @@ class VideoCategoryManagerTest {
         setHidden(MediaServiceData.CONTENT_GAMING_HOME, true)
 
         for (type in intArrayOf(
-            MediaGroup.TYPE_MUSIC, MediaGroup.TYPE_GAMING, MediaGroup.TYPE_SEARCH,
-            MediaGroup.TYPE_SUBSCRIPTIONS, MediaGroup.TYPE_HISTORY
+            MediaGroup.TYPE_MUSIC,
+            MediaGroup.TYPE_GAMING,
+            MediaGroup.TYPE_SEARCH,
+            MediaGroup.TYPE_SUBSCRIPTIONS,
+            MediaGroup.TYPE_HISTORY
         )) {
             val group = createGroup(type)
             addVideos(group)
@@ -471,8 +481,11 @@ class VideoCategoryManagerTest {
         setMarked(MediaServiceData.CONTENT_GAMING_HOME, true)
 
         for (type in intArrayOf(
-            MediaGroup.TYPE_MUSIC, MediaGroup.TYPE_GAMING, MediaGroup.TYPE_SEARCH,
-            MediaGroup.TYPE_SUBSCRIPTIONS, MediaGroup.TYPE_HISTORY
+            MediaGroup.TYPE_MUSIC,
+            MediaGroup.TYPE_GAMING,
+            MediaGroup.TYPE_SEARCH,
+            MediaGroup.TYPE_SUBSCRIPTIONS,
+            MediaGroup.TYPE_HISTORY
         )) {
             val group = createGroup(type)
             addVideos(group)
@@ -605,8 +618,12 @@ class VideoCategoryManagerTest {
         manager.setCategoryForTesting(playerGamingId, "Gaming")
         manager.setCategoryForTesting(playerVlogId, "People & Blogs")
         val row = TestMediaGroup(
-            MediaGroup.TYPE_GAMING, MediaGroup.TOPIC_GAMING,
-            playerGamingId, playerVlogId, AI_ID, UNKNOWN_ID
+            MediaGroup.TYPE_GAMING,
+            MediaGroup.TOPIC_GAMING,
+            playerGamingId,
+            playerVlogId,
+            AI_ID,
+            UNKNOWN_ID
         )
 
         // The Gaming category keeps the video without topics, People & Blogs doesn't tell. A gaming shelf is looked up too.
@@ -636,10 +653,15 @@ class VideoCategoryManagerTest {
     private fun setMode(content: Int, mode: Int) {
         val index = when (content) {
             MediaServiceData.CONTENT_MUSIC_HOME -> MUSIC
+
             MediaServiceData.CONTENT_GAMING_HOME -> GAMING
+
             MediaServiceData.CONTENT_SPORTS_HOME -> SPORTS
+
             MediaServiceData.CONTENT_NEWS_HOME -> NEWS
+
             MediaServiceData.CONTENT_TECH_HOME -> TECH
+
             else -> {
                 MediaServiceData.instance().setContentHidden(content, mode == SectionFilterData.MODE_HIDE)
                 return
@@ -649,8 +671,7 @@ class VideoCategoryManagerTest {
         CategoryFilterDataEntryPoint.from(RuntimeEnvironment.getApplication())[index].setMode(mode)
     }
 
-    private fun createGroup(type: Int): VideoGroup =
-        VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0))
+    private fun createGroup(type: Int): VideoGroup = VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0))
 
     private fun addVideos(group: VideoGroup) {
         group.add(createVideo(MUSIC_ID))

@@ -9,6 +9,9 @@ import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.drawable.toBitmap
+import androidx.core.graphics.drawable.toDrawable
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.transformations
@@ -35,7 +38,7 @@ object ChannelAvatars {
      * @param urls the channels' avatars, the first two are used
      * @param sizePx the group's width and height
      */
-        fun loadGroup(context: Context, urls: List<String>, sizePx: Int, callback: Callback) {
+    fun loadGroup(context: Context, urls: List<String>, sizePx: Int, callback: Callback) {
         val avatarSize = Math.round(sizePx * AVATAR_FRACTION)
         val avatars = arrayOfNulls<Bitmap>(2)
         val pending = intArrayOf(2)
@@ -76,13 +79,13 @@ object ChannelAvatars {
             return null
         }
 
-        val group = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val group = createBitmap(sizePx, sizePx)
         val canvas = Canvas(group)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
         if (avatars[0] == null || avatars[1] == null) {
             canvas.drawBitmap((avatars[0] ?: avatars[1])!!, null, Rect(0, 0, sizePx, sizePx), paint)
-            return BitmapDrawable(context.resources, group)
+            return group.toDrawable(context.resources)
         }
 
         canvas.drawBitmap(avatars[0]!!, null, Rect(0, 0, avatarSize, avatarSize), paint)
@@ -95,6 +98,6 @@ object ChannelAvatars {
 
         canvas.drawBitmap(avatars[1]!!, null, Rect(sizePx - avatarSize, sizePx - avatarSize, sizePx, sizePx), paint)
 
-        return BitmapDrawable(context.resources, group)
+        return group.toDrawable(context.resources)
     }
 }

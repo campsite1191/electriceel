@@ -111,8 +111,7 @@ class AutoFrameRateHelperTest {
         ShadowDisplayManager.setSupportedModes(Display.DEFAULT_DISPLAY, mode(0, 1920, 1080, refreshRate))
     }
 
-    private fun format(frameRate: Int): ExoFormatItem? =
-        ExoFormatItem.fromVideoSpec("1920,1080,$frameRate,avc1", false)
+    private fun format(frameRate: Int): ExoFormatItem? = ExoFormatItem.fromVideoSpec("1920,1080,$frameRate,avc1", false)
 
     private fun mode(id: Int, width: Int, height: Int, refreshRate: Float): Display.Mode {
         val constructor: Constructor<Display.Mode> = Display.Mode::class.java.getDeclaredConstructor(

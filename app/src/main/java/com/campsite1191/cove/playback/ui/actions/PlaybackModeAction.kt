@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getDrawableOrThrow
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
 
 /**

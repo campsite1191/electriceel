@@ -18,10 +18,10 @@ interface PlayerDataEntryPoint {
     fun playerData(): PlayerData
 
     companion object {
-                fun from(context: Context?): PlayerData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, PlayerDataEntryPoint::class.java
-            )
-                .playerData()
+        fun from(context: Context?): PlayerData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            PlayerDataEntryPoint::class.java
+        )
+            .playerData()
     }
 }

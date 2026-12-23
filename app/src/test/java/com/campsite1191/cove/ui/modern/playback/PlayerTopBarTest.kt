@@ -13,6 +13,9 @@ import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getColorOrThrow
+import androidx.core.content.res.getDrawableOrThrow
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.DrawableCompat
 import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.ui.PlaybackFragment
@@ -41,8 +44,9 @@ import org.robolectric.annotation.GraphicsMode
 class PlayerTopBarTest {
     private class IconSpan(
         private val resId: Int,
-        private val bounds: FloatArray,
-    ) : ReplacementSpan(), PlaybackFragment.MetaIcon {
+        private val bounds: FloatArray
+    ) : ReplacementSpan(),
+        PlaybackFragment.MetaIcon {
         override val iconResId get() = resId
         override val inkLeft get() = bounds[0]
         override val inkTop get() = bounds[1]

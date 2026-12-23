@@ -14,22 +14,24 @@ internal object PoTokenService {
     private val appService = AppService.instance()
 
     @Serializable
-    data class Data(val integrityToken: String?,
-                    val estimatedTtlSecs: Int?,
-                    val mintRefreshThreshold: Int?,
-                    val webSafeFallbackToken: String?)
+    data class Data(
+        val integrityToken: String?,
+        val estimatedTtlSecs: Int?,
+        val mintRefreshThreshold: Int?,
+        val webSafeFallbackToken: String?
+    )
 
     @Serializable
     data class BotGuardResult(val integrityTokenData: Data?, val postProcessFunction: String?)
 
-        fun getChallenge(): Challenge.Result? {
+    fun getChallenge(): Challenge.Result? {
         val challenge = Challenge()
 
         val result = challenge.create(getConfig())
         return result
     }
 
-        fun generateIntegrityToken(requestKey: String, botguardResponse: String): BotGuardResult? {
+    fun generateIntegrityToken(requestKey: String, botguardResponse: String): BotGuardResult? {
         val wrapper = getConfig().api.generateIntegrityToken(listOf(requestKey, botguardResponse))
 
         val response = RetrofitHelper.get(wrapper) ?: return null
@@ -40,7 +42,8 @@ internal object PoTokenService {
         val websafeFallbackToken = response.getOrNull(3)
 
         return BotGuardResult(
-            Data(asString(integrityToken), asInt(estimatedTtlSecs), asInt(mintRefreshThreshold), asString(websafeFallbackToken)), null
+            Data(asString(integrityToken), asInt(estimatedTtlSecs), asInt(mintRefreshThreshold), asString(websafeFallbackToken)),
+            null
         )
     }
 
@@ -50,7 +53,7 @@ internal object PoTokenService {
 
     private fun asString(strElem: JsonElement?) = (strElem as? JsonPrimitive)?.contentOrNull
 
-        fun generateColdStartToken(identifier: String, clientState: Int? = null): String {
+    fun generateColdStartToken(identifier: String, clientState: Int? = null): String {
         val encodedIdentifier = identifier.toByteArray(Charset.forName("UTF-8"))
 
         if (encodedIdentifier.size > 118) {

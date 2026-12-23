@@ -34,15 +34,14 @@ class Thumbnail {
 
     @Serializable
     internal data class JsonWire(
-            val url: String? = null,
-            val width: Int? = null,
-            val height: Int? = null
+        val url: String? = null,
+        val width: Int? = null,
+        val height: Int? = null
     )
 
     internal object JsonSerializer2 : KSerializer<Thumbnail> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): Thumbnail =
-            Thumbnail().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): Thumbnail = Thumbnail().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: Thumbnail) {
             error("Thumbnail is decode-only")
         }

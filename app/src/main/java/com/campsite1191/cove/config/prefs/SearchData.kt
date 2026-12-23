@@ -13,7 +13,7 @@ import javax.inject.Singleton
 @Singleton
 class SearchData @Inject constructor(
     @ApplicationContext appContext: Context,
-    private val appPrefs: AppPrefs,
+    private val appPrefs: AppPrefs
 ) : ProfileChangeListener {
     private var isRestoring = false
 

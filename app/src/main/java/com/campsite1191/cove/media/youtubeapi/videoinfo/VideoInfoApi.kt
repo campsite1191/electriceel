@@ -15,16 +15,31 @@ import retrofit2.http.POST
 interface VideoInfoApi {
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/player")
-    fun getVideoInfo(@Body videoQuery: InnertubeRequest, @Header("X-Goog-Visitor-Id") visitorId: String?, @Header("User-Agent") userAgent: String?,
-                     @Header("X-Youtube-Client-Name") clientName: String?, @Header("X-Youtube-Client-Version") clientVersion: String?): Call<VideoInfo>
+    fun getVideoInfo(
+        @Body videoQuery: InnertubeRequest,
+        @Header("X-Goog-Visitor-Id") visitorId: String?,
+        @Header("User-Agent") userAgent: String?,
+        @Header("X-Youtube-Client-Name") clientName: String?,
+        @Header("X-Youtube-Client-Version") clientVersion: String?
+    ): Call<VideoInfo>
 
     @Headers("Content-Type: application/json")
     @POST("https://youtubei.googleapis.com/youtubei/v1/reel/reel_item_watch")
-    fun getVideoInfoReel(@Body videoQuery: InnertubeRequest, @Header("X-Goog-Visitor-Id") visitorId: String?, @Header("User-Agent") userAgent: String?,
-                         @Header("X-Youtube-Client-Name") clientName: String?, @Header("X-Youtube-Client-Version") clientVersion: String?): Call<VideoInfoReel>
+    fun getVideoInfoReel(
+        @Body videoQuery: InnertubeRequest,
+        @Header("X-Goog-Visitor-Id") visitorId: String?,
+        @Header("User-Agent") userAgent: String?,
+        @Header("X-Youtube-Client-Name") clientName: String?,
+        @Header("X-Youtube-Client-Version") clientVersion: String?
+    ): Call<VideoInfoReel>
 
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/player")
-    fun getVideoInfoHls(@Body videoQuery: InnertubeRequest, @Header("X-Goog-Visitor-Id") visitorId: String?, @Header("User-Agent") userAgent: String?,
-                        @Header("X-Youtube-Client-Name") clientName: String?, @Header("X-Youtube-Client-Version") clientVersion: String?): Call<VideoInfoHls>
+    fun getVideoInfoHls(
+        @Body videoQuery: InnertubeRequest,
+        @Header("X-Goog-Visitor-Id") visitorId: String?,
+        @Header("User-Agent") userAgent: String?,
+        @Header("X-Youtube-Client-Name") clientName: String?,
+        @Header("X-Youtube-Client-Version") clientVersion: String?
+    ): Call<VideoInfoHls>
 }

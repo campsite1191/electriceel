@@ -18,10 +18,10 @@ interface EndScreenDataEntryPoint {
     fun endScreenData(): EndScreenData
 
     companion object {
-                fun from(context: Context?): EndScreenData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, EndScreenDataEntryPoint::class.java
-            )
-                .endScreenData()
+        fun from(context: Context?): EndScreenData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            EndScreenDataEntryPoint::class.java
+        )
+            .endScreenData()
     }
 }

@@ -34,16 +34,12 @@ open class SegmentBase(
      * @param representation The [Representation] for which initialization data is required.
      * @return A [RangedUri] defining the location of the initialization data, or null.
      */
-    open fun getInitialization(representation: Representation): RangedUri? {
-        return initialization
-    }
+    open fun getInitialization(representation: Representation): RangedUri? = initialization
 
     /**
      * Returns the presentation time offset, in microseconds.
      */
-    open fun getPresentationTimeOffsetUs(): Long {
-        return Util.scaleLargeTimestamp(presentationTimeOffset, C.MICROS_PER_SECOND, timescale)
-    }
+    open fun getPresentationTimeOffsetUs(): Long = Util.scaleLargeTimestamp(presentationTimeOffset, C.MICROS_PER_SECOND, timescale)
 
     /**
      * A [SegmentBase] that defines a single segment.
@@ -57,9 +53,7 @@ open class SegmentBase(
     ) : SegmentBase(initialization, timescale, presentationTimeOffset) {
         constructor() : this(null, 1, 0, 0, 0)
 
-        fun getIndex(): RangedUri? {
-            return if (indexLength <= 0) null else RangedUri(null, indexStart, indexLength)
-        }
+        fun getIndex(): RangedUri? = if (indexLength <= 0) null else RangedUri(null, indexStart, indexLength)
     }
 
     /**
@@ -87,9 +81,13 @@ open class SegmentBase(
                 val durationUs = (duration * C.MICROS_PER_SECOND) / timescale
                 val segmentNum = startNumber + timeUs / durationUs
                 // Ensure we stay within bounds.
-                return if (segmentNum < firstSegmentNum) firstSegmentNum
-                else if (segmentCount == SabrSegmentIndex.INDEX_UNBOUNDED.toLong()) segmentNum
-                else Math.min(segmentNum, firstSegmentNum + segmentCount - 1)
+                return if (segmentNum < firstSegmentNum) {
+                    firstSegmentNum
+                } else if (segmentCount == SabrSegmentIndex.INDEX_UNBOUNDED.toLong()) {
+                    segmentNum
+                } else {
+                    Math.min(segmentNum, firstSegmentNum + segmentCount - 1)
+                }
             } else {
                 // The index cannot be unbounded. Identify the segment using binary search.
                 var lowIndex = firstSegmentNum
@@ -136,7 +134,7 @@ open class SegmentBase(
             if (segmentTimeline != null) {
                 unscaledSegmentTime =
                     segmentTimeline[(sequenceNumber - startNumber).toInt()].startTime -
-                            presentationTimeOffset
+                    presentationTimeOffset
             } else {
                 unscaledSegmentTime = (sequenceNumber - startNumber) * duration
             }
@@ -153,9 +151,7 @@ open class SegmentBase(
         abstract fun getSegmentUrl(representation: Representation, index: Long): RangedUri
 
         /** @see SabrSegmentIndex.getFirstSegmentNum */
-        open fun getFirstSegmentNum(): Long {
-            return startNumber
-        }
+        open fun getFirstSegmentNum(): Long = startNumber
 
         /**
          * @see SabrSegmentIndex.getSegmentCount
@@ -165,9 +161,7 @@ open class SegmentBase(
         /**
          * @see SabrSegmentIndex.isExplicit
          */
-        open fun isExplicit(): Boolean {
-            return segmentTimeline != null
-        }
+        open fun isExplicit(): Boolean = segmentTimeline != null
     }
 
     /**
@@ -182,19 +176,18 @@ open class SegmentBase(
         segmentTimeline: List<SegmentTimelineElement>?,
         internal val mediaSegments: List<RangedUri>
     ) : MultiSegmentBase(
-        initialization, timescale, presentationTimeOffset, startNumber, duration, segmentTimeline
+        initialization,
+        timescale,
+        presentationTimeOffset,
+        startNumber,
+        duration,
+        segmentTimeline
     ) {
-        override fun getSegmentUrl(representation: Representation, sequenceNumber: Long): RangedUri {
-            return mediaSegments[(sequenceNumber - startNumber).toInt()]
-        }
+        override fun getSegmentUrl(representation: Representation, sequenceNumber: Long): RangedUri = mediaSegments[(sequenceNumber - startNumber).toInt()]
 
-        override fun getSegmentCount(periodDurationUs: Long): Int {
-            return mediaSegments.size
-        }
+        override fun getSegmentCount(periodDurationUs: Long): Int = mediaSegments.size
 
-        override fun isExplicit(): Boolean {
-            return true
-        }
+        override fun isExplicit(): Boolean = true
     }
 
     /**
@@ -218,16 +211,16 @@ open class SegmentBase(
         duration,
         segmentTimeline
     ) {
-        override fun getInitialization(representation: Representation): RangedUri? {
-            return if (initializationTemplate != null) {
-                val urlString = initializationTemplate.buildUri(
-                    representation.format.id, 0,
-                    representation.format.bitrate, 0
-                )
-                RangedUri(urlString, 0, C.LENGTH_UNSET.toLong())
-            } else {
-                super.getInitialization(representation)
-            }
+        override fun getInitialization(representation: Representation): RangedUri? = if (initializationTemplate != null) {
+            val urlString = initializationTemplate.buildUri(
+                representation.format.id,
+                0,
+                representation.format.bitrate,
+                0
+            )
+            RangedUri(urlString, 0, C.LENGTH_UNSET.toLong())
+        } else {
+            super.getInitialization(representation)
         }
 
         override fun getSegmentUrl(representation: Representation, sequenceNumber: Long): RangedUri {
@@ -240,23 +233,23 @@ open class SegmentBase(
             }
 
             val uriString = mediaTemplate.buildUri(
-                representation.format.id, sequenceNumber,
-                representation.format.bitrate, time
+                representation.format.id,
+                sequenceNumber,
+                representation.format.bitrate,
+                time
             )
             return RangedUri(uriString, 0, C.LENGTH_UNSET.toLong())
         }
 
-        override fun getSegmentCount(periodDurationUs: Long): Int {
-            return if (segmentTimeline != null) {
-                segmentTimeline.size
-            } else if (endNumber != C.INDEX_UNSET.toLong()) {
-                (endNumber - startNumber + 1).toInt()
-            } else if (periodDurationUs != C.TIME_UNSET) {
-                val durationUs = (duration * C.MICROS_PER_SECOND) / timescale
-                Util.ceilDivide(periodDurationUs, durationUs).toInt()
-            } else {
-                SabrSegmentIndex.INDEX_UNBOUNDED
-            }
+        override fun getSegmentCount(periodDurationUs: Long): Int = if (segmentTimeline != null) {
+            segmentTimeline.size
+        } else if (endNumber != C.INDEX_UNSET.toLong()) {
+            (endNumber - startNumber + 1).toInt()
+        } else if (periodDurationUs != C.TIME_UNSET) {
+            val durationUs = (duration * C.MICROS_PER_SECOND) / timescale
+            Util.ceilDivide(periodDurationUs, durationUs).toInt()
+        } else {
+            SabrSegmentIndex.INDEX_UNBOUNDED
         }
     }
 

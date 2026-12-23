@@ -17,9 +17,6 @@ class DashInfoApiTest : BaseVideoInfoApiTest() {
     private lateinit var mDashService: DashInfoApi
     private lateinit var mFileService: FileApi
 
-    // Make response smaller
-    private val SMALL_RANGE = "&range=0-200"
-
     @Before
     fun setUp() {
         // Fix temp video url ban

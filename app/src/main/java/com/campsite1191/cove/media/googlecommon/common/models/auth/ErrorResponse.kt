@@ -18,14 +18,13 @@ open class ErrorResponse {
 
     @Serializable
     internal data class JsonWire(
-            val error: String? = null,
-            val error_description: String? = null
+        val error: String? = null,
+        val error_description: String? = null
     )
 
     internal object JsonSerializer2 : KSerializer<ErrorResponse> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): ErrorResponse =
-            ErrorResponse().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): ErrorResponse = ErrorResponse().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: ErrorResponse) {
             error("ErrorResponse is decode-only")
         }

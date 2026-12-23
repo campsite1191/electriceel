@@ -144,8 +144,7 @@ class VideoGroupDuplicatesTest {
         assertEquals(listOf("a"), getVideoIds(reloaded))
     }
 
-    private fun createRow(position: Int, vararg videos: Video): VideoGroup =
-        VideoGroup.from(TestMediaGroup(*videos), HOME, position, filter)
+    private fun createRow(position: Int, vararg videos: Video): VideoGroup = VideoGroup.from(TestMediaGroup(*videos), HOME, position, filter)
 
     private fun clearKeywords() {
         for (keyword in keywordData.getKeywords()) {

@@ -14,7 +14,7 @@ import kotlinx.coroutines.Job
 @Singleton
 class GoogleSignInPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val signInService: GoogleSignInService,
+    private val signInService: GoogleSignInService
 ) : SignInPresenter(context) {
     private var signInAction: Job? = null
     private var callback: Runnable? = null

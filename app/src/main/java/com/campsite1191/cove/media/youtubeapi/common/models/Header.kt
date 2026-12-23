@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.common.models
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.models.items.TextItem
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 import com.campsite1191.cove.util.helpers.Helpers
@@ -47,66 +48,65 @@ class Header {
 
     @Serializable
     internal data class JsonWire(
-            val thumbnail: JsonWireThumbnail? = null,
-            val thumbnailOverlays: List<JsonWireThumbnailOverlaysItem?>? = null,
-            val onFocusThumbnail: JsonWireOnFocusThumbnail? = null,
-            val movingThumbnail: JsonWireMovingThumbnail? = null,
-            val title: TextItem? = null
+        val thumbnail: JsonWireThumbnail? = null,
+        val thumbnailOverlays: List<JsonWireThumbnailOverlaysItem?>? = null,
+        val onFocusThumbnail: JsonWireOnFocusThumbnail? = null,
+        val movingThumbnail: JsonWireMovingThumbnail? = null,
+        val title: TextItem? = null
     ) {
 
         @Serializable
         internal data class JsonWireThumbnail(
-                val thumbnails: List<Thumbnail?>? = null
+            val thumbnails: List<Thumbnail?>? = null
         )
 
         @Serializable
         internal data class JsonWireIcon(
-                val iconType: String? = null
+            val iconType: String? = null
         )
 
         @Serializable
         internal data class JsonWireThumbnailOverlayTimeStatusRenderer(
-                val text: TextItem? = null,
-                val style: String? = null,
-                val icon: JsonWireIcon? = null
+            val text: TextItem? = null,
+            val style: String? = null,
+            val icon: JsonWireIcon? = null
         )
 
         @Serializable
         internal data class JsonWireThumbnailOverlayResumePlaybackRenderer(
-                val percentDurationWatched: Int? = null
+            val percentDurationWatched: Int? = null
         )
 
         @Serializable
         internal data class JsonWireThumbnailOverlaysItem(
-                val thumbnailOverlayTimeStatusRenderer: JsonWireThumbnailOverlayTimeStatusRenderer? = null,
-                val thumbnailOverlayResumePlaybackRenderer: JsonWireThumbnailOverlayResumePlaybackRenderer? = null
+            val thumbnailOverlayTimeStatusRenderer: JsonWireThumbnailOverlayTimeStatusRenderer? = null,
+            val thumbnailOverlayResumePlaybackRenderer: JsonWireThumbnailOverlayResumePlaybackRenderer? = null
         )
 
         @Serializable
         internal data class JsonWireThumbnailsItem(
-                val url: String? = null
+            val url: String? = null
         )
 
         @Serializable
         internal data class JsonWireOnFocusThumbnail(
-                val thumbnails: List<JsonWireThumbnailsItem?>? = null
+            val thumbnails: List<JsonWireThumbnailsItem?>? = null
         )
 
         @Serializable
         internal data class JsonWireThumbnailsItem2(
-                val url: String? = null
+            val url: String? = null
         )
 
         @Serializable
         internal data class JsonWireMovingThumbnail(
-                val thumbnails: List<JsonWireThumbnailsItem2?>? = null
+            val thumbnails: List<JsonWireThumbnailsItem2?>? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<Header> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): Header =
-            Header().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): Header = Header().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: Header) {
             error("Header is decode-only")
         }

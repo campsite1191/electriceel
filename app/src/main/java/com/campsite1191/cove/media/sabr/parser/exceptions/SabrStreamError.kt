@@ -9,9 +9,7 @@ open class SabrStreamError : RuntimeException {
 
     constructor(msg: String) : super(msg)
 
-    fun getHost(): String? {
-        return host
-    }
+    fun getHost(): String? = host
 
     fun setHost(host: String?) {
         this.host = host

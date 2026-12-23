@@ -25,9 +25,7 @@ internal class SabrCdnSelector(initialUrl: String?) {
     }
 
     @Synchronized
-    fun getCurrentUrl(): String? {
-        return if (candidateUrls.isEmpty()) null else candidateUrls[selectedIndex]
-    }
+    fun getCurrentUrl(): String? = if (candidateUrls.isEmpty()) null else candidateUrls[selectedIndex]
 
     /**
      * Advances after a failure on the current network. If another track already
@@ -66,8 +64,9 @@ internal class SabrCdnSelector(initialUrl: String?) {
         }
 
         // Keep the last candidate as a fallback even if it failed too.
-        while (selectedIndex + 1 < candidateUrls.size
-                && GoogleVideoHosts.isNetworkFailed(candidateUrls[selectedIndex])) {
+        while (selectedIndex + 1 < candidateUrls.size &&
+            GoogleVideoHosts.isNetworkFailed(candidateUrls[selectedIndex])
+        ) {
             selectedIndex++
         }
     }

@@ -5,6 +5,15 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.youtubeapi.browse.ShortsProbe
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.*
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getPercentWatched
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getVideoId
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.isEmpty
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.isLive
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.isMix
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.isShorts
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.isStation
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.isUpcoming
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.WrapperMediaItem
 import com.campsite1191.cove.media.youtubeapi.playlist.PlaylistOrder
 import com.campsite1191.cove.media.youtubeapi.service.internal.ContentFilter
@@ -14,9 +23,11 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
         get() = field ?: titleItem
     private var _mediaItemList: List<MediaItem?>? = null
         get() = field ?: mediaItemList
-    private var _nextPageKeyVal: String? = null
+    private var nextPageKeyVal: String? = null
         get() = if (field == "") null else field ?: nextPageKeyItem
-        set(value) { field = value ?: "" }
+        set(value) {
+            field = value ?: ""
+        }
 
     // The videos the filters left out, counted while the items are made
     private var filteredCount = 0
@@ -29,22 +40,32 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
 
     // The rows of a channel's page: the art of the channel and whether the account is subscribed to it (see BrowseService.getBrowseRowsTV)
     private var _channelBannerUrl: String? = null
-    private var _channelSubscribed: Boolean? = null
+    private var channelSubscribed: Boolean? = null
 
     // The videos YouTube serves as shorts though their tiles don't say so (see probeShorts)
     private var probedShortIds: Set<String> = emptySet()
 
     private val titleItem by lazy { getTitleInt() }
     protected open val mediaItemList: List<MediaItem?>? by lazy {
-        val items = getItemWrappersInt()?.mapIndexedNotNull { index, wrapper -> wrapper
-            ?.let { if (it.isEmpty()) { countFiltered(it.getVideoId()); null } else it }
-            ?.let { createMediaItem(it).apply {
-                setPlaylistIndex(index)
-                // A short as everything tells one, with the guess for the tiles of its client (see YouTubeHelper.isShort): the card
-                // and the player read the mark (see Video.from), which can't tell the legacy UI's tiles
-                if (videoId in probedShortIds || YouTubeHelper.isShort(this, options.enableLegacyUI)) setShorts(true)
-                setContentFlags(findContentFlags(it, this))
-            } }
+        val items = getItemWrappersInt()?.mapIndexedNotNull { index, wrapper ->
+            wrapper
+                ?.let {
+                    if (it.isEmpty()) {
+                        countFiltered(it.getVideoId())
+                        null
+                    } else {
+                        it
+                    }
+                }
+                ?.let {
+                    createMediaItem(it).apply {
+                        setPlaylistIndex(index)
+                        // A short as everything tells one, with the guess for the tiles of its client (see YouTubeHelper.isShort): the card
+                        // and the player read the mark (see Video.from), which can't tell the legacy UI's tiles
+                        if (videoId in probedShortIds || YouTubeHelper.isShort(this, options.enableLegacyUI)) setShorts(true)
+                        setContentFlags(findContentFlags(it, this))
+                    }
+                }
         } ?: return@lazy null
 
         val hiddenFlags = ContentFilter.getHiddenFlags(options)
@@ -138,11 +159,11 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
     }
 
     override val nextPageKey: String? get() {
-        return _nextPageKeyVal
+        return nextPageKeyVal
     }
 
     fun setNextPageKey(key: String?) {
-        _nextPageKeyVal = key
+        nextPageKeyVal = key
     }
 
     override val channelUrl: String? get() {
@@ -158,16 +179,14 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
     }
 
     override val isChannelSubscribed: Boolean? get() {
-        return _channelSubscribed
+        return channelSubscribed
     }
 
     fun setChannelSubscribed(subscribed: Boolean?) {
-        _channelSubscribed = subscribed
+        channelSubscribed = subscribed
     }
 
-    override fun isEmpty(): Boolean {
-        return _mediaItemList.isNullOrEmpty()
-    }
+    override fun isEmpty(): Boolean = _mediaItemList.isNullOrEmpty()
 
     override val topic: Int get() {
         return getTopicInt()
@@ -216,8 +235,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
     /**
      * The items the filters kept, as they came (e.g. to be kept between the runs, see HistoryShortsCache)
      */
-    internal fun getKeptItemWrappers(): List<ItemWrapper> =
-        mediaItems?.mapNotNull { (it as? WrapperMediaItem)?.itemWrapper } ?: emptyList()
+    internal fun getKeptItemWrappers(): List<ItemWrapper> = mediaItems?.mapNotNull { (it as? WrapperMediaItem)?.itemWrapper } ?: emptyList()
 
     /**
      * What the filters look at in the item (see MediaItem.getContentFlags). A short as everything tells one (see YouTubeHelper.isShort),
@@ -226,8 +244,9 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
     private fun findContentFlags(wrapper: ItemWrapper, item: WrapperMediaItem): Int {
         var flags = 0
 
-        if (YouTubeHelper.isShort(item, options.enableLegacyUI))
+        if (YouTubeHelper.isShort(item, options.enableLegacyUI)) {
             flags = flags or MediaItem.CONTENT_FLAG_SHORTS
+        }
         if (wrapper.isLive()) flags = flags or MediaItem.CONTENT_FLAG_LIVE
         if (wrapper.isUpcoming()) flags = flags or MediaItem.CONTENT_FLAG_UPCOMING
         if ((wrapper.getPercentWatched() ?: 0) > 80 && !wrapper.isLive()) flags = flags or MediaItem.CONTENT_FLAG_WATCHED

@@ -9,6 +9,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.di.AppDialogEntryPoint
@@ -31,7 +32,9 @@ import com.campsite1191.cove.util.TvQuickActions
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.helpers.Helpers
 
-open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListener {
+open class AutoFrameRateController :
+    BasePlayerController(),
+    AutoFrameRateListener {
     private var mAutoFrameRateHelper: AutoFrameRateHelper? = null
     private val mModeSyncManager: ModeSyncManager
     private val mApplyAfr = Runnable { applyAfr() }
@@ -172,8 +175,8 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
         // The display left in the last video's mode (see keepOrClearMode) is not the original: the one before stays. FIX: with the AFR
         // on only: with it off the display was read, and the boot resolution written, at each player start. Saved once it's turned
         // on, before its first switch (see applyAfr).
-        if (getPlayerData().isAfrEnabled
-            && (!mModeSyncManager.isKeepingMode() || getAutoFrameRateHelper().getOriginalMode() == null)
+        if (getPlayerData().isAfrEnabled &&
+            (!mModeSyncManager.isKeepingMode() || getAutoFrameRateHelper().getOriginalMode() == null)
         ) {
             getAutoFrameRateHelper().saveOriginalState(getActivity())
         }
@@ -382,8 +385,7 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
      * The system switched the display to the video's mode for the surface's frame rate before the AFR was applied (see
      * mSystemSwitchMode)
      */
-    private fun isSystemSwitchMade(): Boolean =
-        mSystemSwitchMode != null && mSwitchedMode == null && UhdHelper.isSameMode(getCurrentMode(), mSystemSwitchMode)
+    private fun isSystemSwitchMade(): Boolean = mSystemSwitchMode != null && mSwitchedMode == null && UhdHelper.isSameMode(getCurrentMode(), mSystemSwitchMode)
 
     /**
      * Told and let go as a switch reported (see onModeEnd), Android's own being seamless: the user's pause from it, and "Automatic" a
@@ -940,8 +942,7 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
      * @return null for nothing
      */
     @Nullable
-    private fun getFrameRateHint(@Nullable targetMode: Mode?): VideoFrameRateHint? =
-        if (isFrameRateTold()) toFrameRateHint(getAutoFrameRateHelper().getRefreshRate(targetMode)) else null
+    private fun getFrameRateHint(@Nullable targetMode: Mode?): VideoFrameRateHint? = if (isFrameRateTold()) toFrameRateHint(getAutoFrameRateHelper().getRefreshRate(targetMode)) else null
 
     /**
      * A video plays with its frames (see skipAfr). FIX: not in PIP (see onPlayerHidden): the PIP window's surface switched the display
@@ -956,15 +957,13 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
     open fun isFrameRateHintSent(): Boolean = mIsFrameRateHintSent
 
     @Nullable
-    private fun toFrameRateHint(refreshRate: Float): VideoFrameRateHint? =
-        if (refreshRate > 0) VideoFrameRateHint.ofRate(refreshRate, VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS) else null
+    private fun toFrameRateHint(refreshRate: Float): VideoFrameRateHint? = if (refreshRate > 0) VideoFrameRateHint.ofRate(refreshRate, VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS) else null
 
     /**
      * The app switches the display mode for the video itself (see applyAfr). With the AFR off, no more than a preference read.
      */
     @VisibleForTesting
-    open fun isAppAfrActive(): Boolean =
-        getPlayer() != null && getPlayerData().isAfrEnabled && !skipAfr() && getAutoFrameRateHelper().isSupportedAsRead()
+    open fun isAppAfrActive(): Boolean = getPlayer() != null && getPlayerData().isAfrEnabled && !skipAfr() && getAutoFrameRateHelper().isSupportedAsRead()
 
     /**
      * The app's other screens stay in the mode switched to after the player, if the user chose so (see ModeSyncManager#keepMode).
@@ -974,10 +973,11 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
         val playerData = getPlayerData()
         val originalMode = getAutoFrameRateHelper().getOriginalMode()
 
-        if (mode != null && playerData.isAfrEnabled && playerData.isAfrKeepModeEnabled
-            && originalMode != null && !UhdHelper.isSameMode(mode, originalMode)
-            && ModeSyncManager.isKeptRate(
-                mode.refreshRate, playerData.afrKeepModeMinRate,
+        if (mode != null && playerData.isAfrEnabled && playerData.isAfrKeepModeEnabled &&
+            originalMode != null && !UhdHelper.isSameMode(mode, originalMode) &&
+            ModeSyncManager.isKeptRate(
+                mode.refreshRate,
+                playerData.afrKeepModeMinRate,
                 playerData.afrSkipRefreshRates
             )
         ) {
@@ -1278,8 +1278,7 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
     @VisibleForTesting
     open fun getSwitchStartDelayMs(): Long = getAutoFrameRateHelper().getSwitchStartDelayMs()
 
-    private fun getPrefs(): SharedPreferences =
-        getContext()!!.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun getPrefs(): SharedPreferences = getContext()!!.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /**
      * With a pause chosen by the user, blocks the playback from the start when the display mode will switch for the video: not for each
@@ -1336,8 +1335,13 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
         val context = getContext()
         if (getAutoFrameRateHelper().isSupportedAsRead() && context != null) {
             val afrCategory = createAutoFrameRateCategory(
-                context, PlayerDataEntryPoint.from(context),
-                {}, { onResolutionSwitchClick() }, { onFpsCorrectionClick() }, { onDoubleRefreshRateClick() }, { onSkip24RateClick() }
+                context,
+                PlayerDataEntryPoint.from(context),
+                {},
+                { onResolutionSwitchClick() },
+                { onFpsCorrectionClick() },
+                { onDoubleRefreshRateClick() },
+                { onSkip24RateClick() }
             )
 
             val afrPauseCategory = createAutoFrameRatePauseCategory(context, PlayerDataEntryPoint.from(context))
@@ -1349,28 +1353,36 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
             // Create nested dialogs
 
             val options = ArrayList<OptionItem>()
-            options.add(UiOptionItem.from(afrCategory.title) {
-                val dialogPresenter = AppDialogEntryPoint.from(context)
-                dialogPresenter.appendCategory(afrCategory)
-                dialogPresenter.showDialog(afrCategory.title)
-            })
-            options.add(UiOptionItem.from(afrPauseCategory.title) {
-                val dialogPresenter = AppDialogEntryPoint.from(context)
-                dialogPresenter.appendCategory(afrPauseCategory)
-                dialogPresenter.showDialog(afrPauseCategory.title)
-            })
-            for (category in arrayOf(keepModeCategory, skipFrameRatesCategory, skipRefreshRatesCategory)) {
-                options.add(UiOptionItem.from(category.title) {
+            options.add(
+                UiOptionItem.from(afrCategory.title) {
                     val dialogPresenter = AppDialogEntryPoint.from(context)
-                    dialogPresenter.appendCategory(category)
-                    dialogPresenter.showDialog(category.title)
-                })
+                    dialogPresenter.appendCategory(afrCategory)
+                    dialogPresenter.showDialog(afrCategory.title)
+                }
+            )
+            options.add(
+                UiOptionItem.from(afrPauseCategory.title) {
+                    val dialogPresenter = AppDialogEntryPoint.from(context)
+                    dialogPresenter.appendCategory(afrPauseCategory)
+                    dialogPresenter.showDialog(afrPauseCategory.title)
+                }
+            )
+            for (category in arrayOf(keepModeCategory, skipFrameRatesCategory, skipRefreshRatesCategory)) {
+                options.add(
+                    UiOptionItem.from(category.title) {
+                        val dialogPresenter = AppDialogEntryPoint.from(context)
+                        dialogPresenter.appendCategory(category)
+                        dialogPresenter.showDialog(category.title)
+                    }
+                )
             }
-            options.add(UiOptionItem.from(modesCategory.title) {
-                val dialogPresenter = AppDialogEntryPoint.from(context)
-                dialogPresenter.appendCategory(modesCategory)
-                dialogPresenter.showDialog(modesCategory.title)
-            })
+            options.add(
+                UiOptionItem.from(modesCategory.title) {
+                    val dialogPresenter = AppDialogEntryPoint.from(context)
+                    dialogPresenter.appendCategory(modesCategory)
+                    dialogPresenter.showDialog(modesCategory.title)
+                }
+            )
 
             hqDialogController.addCategory(
                 OptionCategory.from(
@@ -1396,8 +1408,8 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
 
         // NOTE: Avoid detecting shorts by Video.isShorts. Because this is working only in certain places (e.g. Shorts section).
         // Audio only: no frames to match the display to, and no mode switch to hold the playback for (see maybeHoldPlayback)
-        return isEmbedPlayer() || player.getDurationMs() <= SHORTS_DURATION_MIN_MS || isSkipShortsPrefs()
-                || getPlayerData().isVideoOff || mRateSkipped != null
+        return isEmbedPlayer() || player.getDurationMs() <= SHORTS_DURATION_MIN_MS || isSkipShortsPrefs() ||
+            getPlayerData().isVideoOff || mRateSkipped != null
     }
 
     /**
@@ -1432,9 +1444,9 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
     private fun isRefreshRateSkipChecked(): Boolean {
         val playerData = getPlayerData()
 
-        return getPlayer() != null && playerData.isAfrEnabled && !isEmbedPlayer()
-                && getPlayer()!!.getVideoFormat() != null && playerData.afrSkipRefreshRates.isNotEmpty()
-                && getAutoFrameRateHelper().isSupportedAsRead()
+        return getPlayer() != null && playerData.isAfrEnabled && !isEmbedPlayer() &&
+            getPlayer()!!.getVideoFormat() != null && playerData.afrSkipRefreshRates.isNotEmpty() &&
+            getAutoFrameRateHelper().isSupportedAsRead()
     }
 
     /**
@@ -1456,8 +1468,11 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
         val unskippedMode = getAutoFrameRateHelper().getUnskippedTargetMode(getPlayer()!!.getVideoFormat())
         val refreshRate = getAutoFrameRateHelper().getRefreshRate(unskippedMode)
 
-        return if (isListedRefreshRate(refreshRate, getPlayerData().afrSkipRefreshRates))
-            UhdHelper.formatRate(refreshRate) + " Hz" else null
+        return if (isListedRefreshRate(refreshRate, getPlayerData().afrSkipRefreshRates)) {
+            UhdHelper.formatRate(refreshRate) + " Hz"
+        } else {
+            null
+        }
     }
 
     /**
@@ -1472,7 +1487,7 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
         val video = player.getVideo()
 
         return getPlayerData().isSkipShortsEnabled &&
-                (video?.isShorts == true || player.getDurationMs() <= SHORTS_DURATION_MAX_MS)
+            (video?.isShorts == true || player.getDurationMs() <= SHORTS_DURATION_MAX_MS)
     }
 
     companion object {
@@ -1480,272 +1495,283 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
         private const val MODE_SWITCH_TIMED_OUT = "timed out"
         private const val MODE_SWITCH_BY_SYSTEM = "by system"
 
-    /**
-     * The video's frame rate is one listed (in thousandths of fps), or its NTSC twin (e.g. 47.952 fps for 48): YouTube tells 24 fps
-     * for 23.976
-     */
-    @VisibleForTesting
+        /**
+         * The video's frame rate is one listed (in thousandths of fps), or its NTSC twin (e.g. 47.952 fps for 48): YouTube tells 24 fps
+         * for 23.976
+         */
+        @VisibleForTesting
         fun isListedFrameRate(frameRate: Float, ratesMilli: List<Int>): Boolean {
-        for (rateMilli in ratesMilli) {
-            val rate = rateMilli / 1000f
+            for (rateMilli in ratesMilli) {
+                val rate = rateMilli / 1000f
 
-            if (UhdHelper.isSameRate(frameRate, rate) || UhdHelper.isSameRate(frameRate, rate * 1000f / 1001f)) {
-                return true
+                if (UhdHelper.isSameRate(frameRate, rate) || UhdHelper.isSameRate(frameRate, rate * 1000f / 1001f)) {
+                    return true
+                }
             }
+
+            return false
         }
 
-        return false
-    }
+        /**
+         * The refresh rate is one listed (in thousandths of Hz), as the display's modes have them: 47.952 Hz and 48 Hz apart
+         */
+        @VisibleForTesting
+        fun isListedRefreshRate(refreshRate: Float, ratesMilli: List<Int>): Boolean = UhdHelper.isListedRate(refreshRate, ratesMilli)
 
-    /**
-     * The refresh rate is one listed (in thousandths of Hz), as the display's modes have them: 47.952 Hz and 48 Hz apart
-     */
-    @VisibleForTesting
-        fun isListedRefreshRate(refreshRate: Float, ratesMilli: List<Int>): Boolean =
-        UhdHelper.isListedRate(refreshRate, ratesMilli)
-
-        fun createAutoFrameRateCategory(context: Context, playerData: PlayerData): OptionCategory =
-        createAutoFrameRateCategory(context, playerData, {}, {}, {}, {}, {})
+        fun createAutoFrameRateCategory(context: Context, playerData: PlayerData): OptionCategory = createAutoFrameRateCategory(context, playerData, {}, {}, {}, {}, {})
 
         fun createAutoFrameRateCategory(
-        context: Context, playerData: PlayerData,
-        onAfrCallback: Runnable, onResolutionCallback: Runnable, onFpsCorrectionCallback: Runnable,
-        onDoubleRefreshRateCallback: Runnable, onSkip24RateCallback: Runnable
-    ): OptionCategory {
-        val afrEnable = context.getString(R.string.auto_frame_rate)
-        val afrEnableDesc = context.getString(R.string.auto_frame_rate_desc)
-        val fpsCorrection = context.getString(R.string.frame_rate_correction, "24->23.97, 30->29.97, 60->59.94")
-        val resolutionSwitch = context.getString(R.string.resolution_switch)
-        val doubleRefreshRate = context.getString(R.string.double_refresh_rate)
-        val skip24Rate = context.getString(R.string.skip_24_rate)
-        val skipShorts = context.getString(R.string.skip_shorts)
-        val options = ArrayList<OptionItem>()
+            context: Context,
+            playerData: PlayerData,
+            onAfrCallback: Runnable,
+            onResolutionCallback: Runnable,
+            onFpsCorrectionCallback: Runnable,
+            onDoubleRefreshRateCallback: Runnable,
+            onSkip24RateCallback: Runnable
+        ): OptionCategory {
+            val afrEnable = context.getString(R.string.auto_frame_rate)
+            val afrEnableDesc = context.getString(R.string.auto_frame_rate_desc)
+            val fpsCorrection = context.getString(R.string.frame_rate_correction, "24->23.97, 30->29.97, 60->59.94")
+            val resolutionSwitch = context.getString(R.string.resolution_switch)
+            val doubleRefreshRate = context.getString(R.string.double_refresh_rate)
+            val skip24Rate = context.getString(R.string.skip_24_rate)
+            val skipShorts = context.getString(R.string.skip_shorts)
+            val options = ArrayList<OptionItem>()
 
-        val afrEnableOption = UiOptionItem.from(afrEnable, afrEnableDesc, { optionItem ->
-            playerData.setAfrEnabled(optionItem.isSelected())
-            if (!optionItem.isSelected()) {
-                ModeSyncManager.instance().clearKeptMode()
-            }
-            onAfrCallback.run()
-        }, playerData.isAfrEnabled)
-        val afrResSwitchOption = UiOptionItem.from(resolutionSwitch, { optionItem ->
-            playerData.setAfrResSwitchEnabled(optionItem.isSelected())
-            onResolutionCallback.run()
-        }, playerData.isAfrResSwitchEnabled)
-        val afrFpsCorrectionOption = UiOptionItem.from(fpsCorrection, { optionItem ->
-            playerData.setAfrFpsCorrectionEnabled(optionItem.isSelected())
-            onFpsCorrectionCallback.run()
-        }, playerData.isAfrFpsCorrectionEnabled)
-        val doubleRefreshRateOption = UiOptionItem.from(doubleRefreshRate, { optionItem ->
-            playerData.setDoubleRefreshRateEnabled(optionItem.isSelected())
-            onDoubleRefreshRateCallback.run()
-        }, playerData.isDoubleRefreshRateEnabled)
-        val skip24RateOption = UiOptionItem.from(skip24Rate, { optionItem ->
-            playerData.setSkip24RateEnabled(optionItem.isSelected())
-            onSkip24RateCallback.run()
-        }, playerData.isSkip24RateEnabled)
-        val skipShortsOption = UiOptionItem.from(skipShorts, { optionItem ->
-            playerData.setSkipShortsEnabled(optionItem.isSelected())
-        }, playerData.isSkipShortsEnabled)
+            val afrEnableOption = UiOptionItem.from(afrEnable, afrEnableDesc, { optionItem ->
+                playerData.setAfrEnabled(optionItem.isSelected())
+                if (!optionItem.isSelected()) {
+                    ModeSyncManager.instance().clearKeptMode()
+                }
+                onAfrCallback.run()
+            }, playerData.isAfrEnabled)
+            val afrResSwitchOption = UiOptionItem.from(resolutionSwitch, { optionItem ->
+                playerData.setAfrResSwitchEnabled(optionItem.isSelected())
+                onResolutionCallback.run()
+            }, playerData.isAfrResSwitchEnabled)
+            val afrFpsCorrectionOption = UiOptionItem.from(fpsCorrection, { optionItem ->
+                playerData.setAfrFpsCorrectionEnabled(optionItem.isSelected())
+                onFpsCorrectionCallback.run()
+            }, playerData.isAfrFpsCorrectionEnabled)
+            val doubleRefreshRateOption = UiOptionItem.from(doubleRefreshRate, { optionItem ->
+                playerData.setDoubleRefreshRateEnabled(optionItem.isSelected())
+                onDoubleRefreshRateCallback.run()
+            }, playerData.isDoubleRefreshRateEnabled)
+            val skip24RateOption = UiOptionItem.from(skip24Rate, { optionItem ->
+                playerData.setSkip24RateEnabled(optionItem.isSelected())
+                onSkip24RateCallback.run()
+            }, playerData.isSkip24RateEnabled)
+            val skipShortsOption = UiOptionItem.from(skipShorts, { optionItem ->
+                playerData.setSkipShortsEnabled(optionItem.isSelected())
+            }, playerData.isSkipShortsEnabled)
 
-        afrResSwitchOption.setRequired(afrEnableOption)
-        afrFpsCorrectionOption.setRequired(afrEnableOption)
-        doubleRefreshRateOption.setRequired(afrEnableOption)
-        skip24RateOption.setRequired(afrEnableOption)
-        skipShortsOption.setRequired(afrEnableOption)
+            afrResSwitchOption.setRequired(afrEnableOption)
+            afrFpsCorrectionOption.setRequired(afrEnableOption)
+            doubleRefreshRateOption.setRequired(afrEnableOption)
+            skip24RateOption.setRequired(afrEnableOption)
+            skipShortsOption.setRequired(afrEnableOption)
 
-        options.add(afrEnableOption)
-        options.add(afrResSwitchOption)
-        options.add(afrFpsCorrectionOption)
-        options.add(doubleRefreshRateOption)
-        options.add(skip24RateOption)
-        options.add(skipShortsOption)
+            options.add(afrEnableOption)
+            options.add(afrResSwitchOption)
+            options.add(afrFpsCorrectionOption)
+            options.add(doubleRefreshRateOption)
+            options.add(skip24RateOption)
+            options.add(skipShortsOption)
 
-        return OptionCategory.toggleList(AUTO_FRAME_RATE_ID, afrEnable, options)
-    }
+            return OptionCategory.toggleList(AUTO_FRAME_RATE_ID, afrEnable, options)
+        }
 
         fun createAutoFrameRatePauseCategory(context: Context, playerData: PlayerData): OptionCategory {
-        val title = context.getString(R.string.auto_frame_rate_pause)
+            val title = context.getString(R.string.auto_frame_rate_pause)
 
-        val options = ArrayList<OptionItem>()
+            val options = ArrayList<OptionItem>()
 
-        for (pauseMs in Helpers.range(0, 15_000, 250)) {
-            @SuppressLint("StringFormatMatches")
-            val optionTitle =
-                if (pauseMs == 0) context.getString(R.string.option_never) else context.getString(R.string.auto_frame_rate_sec, pauseMs / 1_000f)
+            for (pauseMs in Helpers.range(0, 15_000, 250)) {
+                @SuppressLint("StringFormatMatches")
+                val optionTitle =
+                    if (pauseMs == 0) context.getString(R.string.option_never) else context.getString(R.string.auto_frame_rate_sec, pauseMs / 1_000f)
+                options.add(
+                    UiOptionItem.from(optionTitle, { _ ->
+                        playerData.setAfrPauseMs(pauseMs)
+                        playerData.setAfrEnabled(true)
+                    }, pauseMs == playerData.afrPauseMs)
+                )
+
+                if (pauseMs == 0) {
+                    // Under "Never": waits for the display to report the switch, then a moment for the TV (see AUTO_PAUSE_MARGIN_MS)
+                    options.add(
+                        UiOptionItem.from(context.getString(R.string.auto_frame_rate_pause_auto), { _ ->
+                            playerData.setAfrPauseMs(PlayerData.AFR_PAUSE_AUTO)
+                            playerData.setAfrEnabled(true)
+                        }, playerData.afrPauseMs == PlayerData.AFR_PAUSE_AUTO)
+                    )
+                }
+            }
+
+            return OptionCategory.from(AUTO_FRAME_RATE_VIDEO_PAUSE_ID, OptionCategory.TYPE_RADIO_LIST, title, options)
+        }
+
+        /**
+         * "Keep the refresh rate after leaving the player": off, or the lowest refresh rate kept (see PlayerData#getAfrKeepModeMinRate),
+         * e.g. 50 Hz and above keeps the 50 Hz of a 25 fps video, and lets the display go back to its own after a 24 Hz one
+         */
+        fun createAutoFrameRateKeepModeCategory(context: Context, playerData: PlayerData): OptionCategory {
+            val title = context.getString(R.string.auto_frame_rate_keep_mode)
+            val options = ArrayList<OptionItem>()
+            // FIX: with the AFR off nothing is kept: "Disabled" is the one chosen, not the keep mode left on (chosen, it turns the AFR on)
+            val isKeeping = playerData.isAfrKeepModeEnabled && playerData.isAfrEnabled
+
             options.add(
-                UiOptionItem.from(optionTitle, { _ ->
-                    playerData.setAfrPauseMs(pauseMs)
-                    playerData.setAfrEnabled(true)
-                }, pauseMs == playerData.afrPauseMs)
+                UiOptionItem.from(context.getString(R.string.option_disabled), { _ ->
+                    playerData.setAfrKeepModeEnabled(false)
+                    ModeSyncManager.instance().clearKeptMode()
+                }, !isKeeping)
             )
 
-            if (pauseMs == 0) {
-                // Under "Never": waits for the display to report the switch, then a moment for the TV (see AUTO_PAUSE_MARGIN_MS)
+            options.add(
+                UiOptionItem.from(
+                    context.getString(R.string.auto_frame_rate_keep_mode_any),
+                    context.getString(R.string.auto_frame_rate_keep_mode_desc),
+                    { setKeepMode(playerData, 0) },
+                    isKeeping && playerData.afrKeepModeMinRate <= 0
+                )
+            )
+
+            for (minRate in KEEP_MODE_MIN_RATES) {
                 options.add(
-                    UiOptionItem.from(context.getString(R.string.auto_frame_rate_pause_auto), { _ ->
-                        playerData.setAfrPauseMs(PlayerData.AFR_PAUSE_AUTO)
-                        playerData.setAfrEnabled(true)
-                    }, playerData.afrPauseMs == PlayerData.AFR_PAUSE_AUTO)
+                    UiOptionItem.from(
+                        context.getString(R.string.auto_frame_rate_keep_mode_min, minRate),
+                        { setKeepMode(playerData, minRate) },
+                        isKeeping && playerData.afrKeepModeMinRate == minRate
+                    )
                 )
             }
+
+            return OptionCategory.from(AUTO_FRAME_RATE_KEEP_MODE_ID, OptionCategory.TYPE_RADIO_LIST, title, options)
         }
 
-        return OptionCategory.from(AUTO_FRAME_RATE_VIDEO_PAUSE_ID, OptionCategory.TYPE_RADIO_LIST, title, options)
-    }
+        /**
+         * The keep mode on with the lowest rate kept, the AFR on as with a pause chosen. A mode kept below it is let go now.
+         */
+        private fun setKeepMode(playerData: PlayerData, minRate: Int) {
+            playerData.setAfrKeepModeMinRate(minRate)
+            playerData.setAfrKeepModeEnabled(true)
+            playerData.setAfrEnabled(true)
 
-    /**
-     * "Keep the refresh rate after leaving the player": off, or the lowest refresh rate kept (see PlayerData#getAfrKeepModeMinRate),
-     * e.g. 50 Hz and above keeps the 50 Hz of a 25 fps video, and lets the display go back to its own after a 24 Hz one
-     */
-        fun createAutoFrameRateKeepModeCategory(context: Context, playerData: PlayerData): OptionCategory {
-        val title = context.getString(R.string.auto_frame_rate_keep_mode)
-        val options = ArrayList<OptionItem>()
-        // FIX: with the AFR off nothing is kept: "Disabled" is the one chosen, not the keep mode left on (chosen, it turns the AFR on)
-        val isKeeping = playerData.isAfrKeepModeEnabled && playerData.isAfrEnabled
-
-        options.add(
-            UiOptionItem.from(context.getString(R.string.option_disabled), { _ ->
-                playerData.setAfrKeepModeEnabled(false)
-                ModeSyncManager.instance().clearKeptMode()
-            }, !isKeeping)
-        )
-
-        options.add(
-            UiOptionItem.from(
-                context.getString(R.string.auto_frame_rate_keep_mode_any),
-                context.getString(R.string.auto_frame_rate_keep_mode_desc),
-                { setKeepMode(playerData, 0) }, isKeeping && playerData.afrKeepModeMinRate <= 0
-            )
-        )
-
-        for (minRate in KEEP_MODE_MIN_RATES) {
-            options.add(
-                UiOptionItem.from(
-                    context.getString(R.string.auto_frame_rate_keep_mode_min, minRate),
-                    { setKeepMode(playerData, minRate) }, isKeeping && playerData.afrKeepModeMinRate == minRate
-                )
-            )
+            ModeSyncManager.instance().clearKeptModeIfNotKept(minRate, playerData.afrSkipRefreshRates)
         }
 
-        return OptionCategory.from(AUTO_FRAME_RATE_KEEP_MODE_ID, OptionCategory.TYPE_RADIO_LIST, title, options)
-    }
-
-    /**
-     * The keep mode on with the lowest rate kept, the AFR on as with a pause chosen. A mode kept below it is let go now.
-     */
-    private fun setKeepMode(playerData: PlayerData, minRate: Int) {
-        playerData.setAfrKeepModeMinRate(minRate)
-        playerData.setAfrKeepModeEnabled(true)
-        playerData.setAfrEnabled(true)
-
-        ModeSyncManager.instance().clearKeptModeIfNotKept(minRate, playerData.afrSkipRefreshRates)
-    }
-
-    /**
-     * The video frame rates the AFR is skipped for (see PlayerData#getAfrSkipFrameRates): several may be chosen
-     */
+        /**
+         * The video frame rates the AFR is skipped for (see PlayerData#getAfrSkipFrameRates): several may be chosen
+         */
         fun createAutoFrameRateSkipFrameRatesCategory(context: Context, playerData: PlayerData): OptionCategory {
-        val title = context.getString(R.string.auto_frame_rate_skip_frame_rates)
-        val options = ArrayList<OptionItem>()
+            val title = context.getString(R.string.auto_frame_rate_skip_frame_rates)
+            val options = ArrayList<OptionItem>()
 
-        for (rateMilli in SKIP_FRAME_RATES) {
-            val rate = rateMilli / 1000f
-            // e.g. "24 / 23.976 fps": its NTSC twin is skipped too (see isListedFrameRate)
-            val rateTitle = if (rateMilli % 6_000 == 0 && rateMilli >= 24_000)
-                UhdHelper.formatRate(rate) + " / " + UhdHelper.formatRate(rate * 1000f / 1001f) + " fps"
-            else UhdHelper.formatRate(rate) + " fps"
-            options.add(
-                UiOptionItem.from(
-                    rateTitle,
-                    { optionItem -> playerData.setAfrSkipFrameRate(rateMilli, optionItem.isSelected()) },
-                    playerData.afrSkipFrameRates.contains(rateMilli)
+            for (rateMilli in SKIP_FRAME_RATES) {
+                val rate = rateMilli / 1000f
+                // e.g. "24 / 23.976 fps": its NTSC twin is skipped too (see isListedFrameRate)
+                val rateTitle = if (rateMilli % 6_000 == 0 && rateMilli >= 24_000) {
+                    UhdHelper.formatRate(rate) + " / " + UhdHelper.formatRate(rate * 1000f / 1001f) + " fps"
+                } else {
+                    UhdHelper.formatRate(rate) + " fps"
+                }
+                options.add(
+                    UiOptionItem.from(
+                        rateTitle,
+                        { optionItem -> playerData.setAfrSkipFrameRate(rateMilli, optionItem.isSelected()) },
+                        playerData.afrSkipFrameRates.contains(rateMilli)
+                    )
                 )
-            )
+            }
+
+            return OptionCategory.toggleList(AUTO_FRAME_RATE_SKIP_FRAME_RATES_ID, title, options)
         }
 
-        return OptionCategory.toggleList(AUTO_FRAME_RATE_SKIP_FRAME_RATES_ID, title, options)
-    }
-
-    /**
-     * The display refresh rates the AFR doesn't switch to (see PlayerData#getAfrSkipRefreshRates): those of the display's modes, several
-     * may be chosen. FIX: a mode kept after the player at a rate chosen is let go now: the app's screens stayed in it till a video
-     * played.
-     */
+        /**
+         * The display refresh rates the AFR doesn't switch to (see PlayerData#getAfrSkipRefreshRates): those of the display's modes, several
+         * may be chosen. FIX: a mode kept after the player at a rate chosen is let go now: the app's screens stayed in it till a video
+         * played.
+         */
         fun createAutoFrameRateSkipRefreshRatesCategory(context: Context, playerData: PlayerData): OptionCategory {
-        val title = context.getString(R.string.auto_frame_rate_skip_refresh_rates)
-        val rates = getModeRates(UhdHelper(context).supportedModes)
+            val title = context.getString(R.string.auto_frame_rate_skip_refresh_rates)
+            val rates = getModeRates(UhdHelper(context).supportedModes)
 
-        if (rates.isEmpty()) {
-            return OptionCategory.from(
-                AUTO_FRAME_RATE_SKIP_REFRESH_RATES_ID, OptionCategory.TYPE_LONG_TEXT, title,
-                UiOptionItem.from(context.getString(R.string.auto_frame_rate_skip_refresh_rates_none))
-            )
-        }
-
-        val options = ArrayList<OptionItem>()
-
-        for (rateMilli in rates) {
-            options.add(
-                UiOptionItem.from(
-                    UhdHelper.formatRate(rateMilli / 1000f) + " Hz",
-                    { optionItem ->
-                        playerData.setAfrSkipRefreshRate(rateMilli, optionItem.isSelected())
-                        ModeSyncManager.instance().clearKeptModeIfNotKept(
-                            playerData.afrKeepModeMinRate,
-                            playerData.afrSkipRefreshRates
-                        )
-                    },
-                    playerData.afrSkipRefreshRates.contains(rateMilli)
+            if (rates.isEmpty()) {
+                return OptionCategory.from(
+                    AUTO_FRAME_RATE_SKIP_REFRESH_RATES_ID,
+                    OptionCategory.TYPE_LONG_TEXT,
+                    title,
+                    UiOptionItem.from(context.getString(R.string.auto_frame_rate_skip_refresh_rates_none))
                 )
-            )
+            }
+
+            val options = ArrayList<OptionItem>()
+
+            for (rateMilli in rates) {
+                options.add(
+                    UiOptionItem.from(
+                        UhdHelper.formatRate(rateMilli / 1000f) + " Hz",
+                        { optionItem ->
+                            playerData.setAfrSkipRefreshRate(rateMilli, optionItem.isSelected())
+                            ModeSyncManager.instance().clearKeptModeIfNotKept(
+                                playerData.afrKeepModeMinRate,
+                                playerData.afrSkipRefreshRates
+                            )
+                        },
+                        playerData.afrSkipRefreshRates.contains(rateMilli)
+                    )
+                )
+            }
+
+            return OptionCategory.toggleList(AUTO_FRAME_RATE_SKIP_REFRESH_RATES_ID, title, options)
         }
 
-        return OptionCategory.toggleList(AUTO_FRAME_RATE_SKIP_REFRESH_RATES_ID, title, options)
-    }
-
-    /**
-     * The refresh rates of the modes, each once, lowest first, in thousandths of Hz (e.g. 47952)
-     */
-    @VisibleForTesting
+        /**
+         * The refresh rates of the modes, each once, lowest first, in thousandths of Hz (e.g. 47952)
+         */
+        @VisibleForTesting
         fun getModeRates(@Nullable modes: Array<Mode>?): List<Int> {
-        val result = ArrayList<Int>()
+            val result = ArrayList<Int>()
 
-        if (modes == null) {
+            if (modes == null) {
+                return result
+            }
+
+            for (mode in modes) {
+                val rateMilli = Math.round(mode.refreshRate * 1000)
+
+                if (rateMilli > 0 && !result.contains(rateMilli)) {
+                    result.add(rateMilli)
+                }
+            }
+
+            result.sort()
+
             return result
         }
 
-        for (mode in modes) {
-            val rateMilli = Math.round(mode.refreshRate * 1000)
-
-            if (rateMilli > 0 && !result.contains(rateMilli)) {
-                result.add(rateMilli)
-            }
-        }
-
-        result.sort()
-
-        return result
-    }
-
         fun createAutoFrameRateModesCategory(context: Context): OptionCategory {
-        val title = context.getString(R.string.auto_frame_rate_modes)
+            val title = context.getString(R.string.auto_frame_rate_modes)
 
-        val uhdHelper = UhdHelper(context)
+            val uhdHelper = UhdHelper(context)
 
-        val supportedModes = uhdHelper.supportedModes
-        supportedModes.sort()
+            val supportedModes = uhdHelper.supportedModes
+            supportedModes.sort()
 
-        val result = StringBuilder()
+            val result = StringBuilder()
 
-        for (mode in supportedModes) {
-            result.append(String.format("%sx%s@%s\n", mode.physicalWidth, mode.physicalHeight, mode.refreshRate))
+            for (mode in supportedModes) {
+                result.append(String.format("%sx%s@%s\n", mode.physicalWidth, mode.physicalHeight, mode.refreshRate))
+            }
+
+            return OptionCategory.from(
+                AUTO_FRAME_RATE_MODES_ID,
+                OptionCategory.TYPE_LONG_TEXT,
+                title,
+                UiOptionItem.from(result.toString())
+            )
         }
-
-        return OptionCategory.from(
-            AUTO_FRAME_RATE_MODES_ID, OptionCategory.TYPE_LONG_TEXT, title, UiOptionItem.from(result.toString())
-        )
-    }
 
         private val TAG = AutoFrameRateController::class.java.simpleName
         private const val AUTO_FRAME_RATE_DELAY_MS = 500L

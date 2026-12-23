@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.next
 
 import android.os.SystemClock
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.NextExchanges
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
@@ -38,9 +39,7 @@ internal object NextRefusalProbes {
      * The answer is the "Sorry" page: HTTP 403 with an HTML page, not YouTube's JSON error. Its text isn't read: it may be in the
      * user's language.
      */
-    fun isRefusedAsAutomated(response: Response<*>?): Boolean {
-        return response != null && response.code() == 403 && response.errorBody()?.contentType()?.subtype == "html"
-    }
+    fun isRefusedAsAutomated(response: Response<*>?): Boolean = response != null && response.code() == 403 && response.errorBody()?.contentType()?.subtype == "html"
 
     /**
      * When the answer is a refusal as automated queries, and none was probed in the last 5 minutes, asks its request again three ways
@@ -79,16 +78,18 @@ internal object NextRefusalProbes {
     }
 
     private fun <T> probe(purpose: String, videoId: String?, authHeaders: Map<String, String>, request: () -> Call<T>) {
-        runner(Runnable {
-            try {
-                RetrofitOkHttpHelper.callWithAuthHeaders(authHeaders) {
-                    NextExchanges.purpose(purpose, videoId) { RetrofitHelper.get(request()) }
+        runner(
+            Runnable {
+                try {
+                    RetrofitOkHttpHelper.callWithAuthHeaders(authHeaders) {
+                        NextExchanges.purpose(purpose, videoId) { RetrofitHelper.get(request()) }
+                    }
+                } finally {
+                    // Its failure is no one's to take: left on the pooled thread, it would be the reason of a load there that got nothing
+                    // without a request (see RetrofitHelper#takeNoAnswerReason), e.g. a section failing with this "HTTP 403"
+                    RetrofitHelper.takeNoAnswerReason()
                 }
-            } finally {
-                // Its failure is no one's to take: left on the pooled thread, it would be the reason of a load there that got nothing
-                // without a request (see RetrofitHelper#takeNoAnswerReason), e.g. a section failing with this "HTTP 403"
-                RetrofitHelper.takeNoAnswerReason()
             }
-        })
+        )
     }
 }

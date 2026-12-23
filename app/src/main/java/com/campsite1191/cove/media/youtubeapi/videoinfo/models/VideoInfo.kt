@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.googlecommon.common.models.items.TextItem
@@ -126,45 +127,29 @@ class VideoInfo {
     private var mPlaybackNonce: String? = null
     private var mUrlHolder: VideoUrlHolder? = null
 
-    fun getAdaptiveFormats(): List<AdaptiveVideoFormat>? {
-        return mAdaptiveFormats
-    }
+    fun getAdaptiveFormats(): List<AdaptiveVideoFormat>? = mAdaptiveFormats
 
-    fun getRegularFormats(): List<RegularVideoFormat>? {
-        return mRegularFormats
-    }
+    fun getRegularFormats(): List<RegularVideoFormat>? = mRegularFormats
 
-    fun getRestrictedFormats(): List<AdaptiveVideoFormat>? {
-        return mRestrictedFormats
-    }
+    fun getRestrictedFormats(): List<AdaptiveVideoFormat>? = mRestrictedFormats
 
-    fun getHlsManifestUrl(): String? {
-        return mHlsManifestUrl
-    }
+    fun getHlsManifestUrl(): String? = mHlsManifestUrl
 
-    fun getVideoStatsWatchTimeUrl(): String? {
-        return mVideoStatsWatchTimeUrl
-    }
+    fun getVideoStatsWatchTimeUrl(): String? = mVideoStatsWatchTimeUrl
 
-    fun getCaptionTracks(): List<CaptionTrack>? {
-        return mergeCaptionTracks()
-    }
+    fun getCaptionTracks(): List<CaptionTrack>? = mergeCaptionTracks()
 
     fun setCaptionTracks(tracks: MutableList<CaptionTrack>?) {
         mMergedCaptionTracks = tracks
     }
 
-    fun getTranslationLanguages(): List<TranslationLanguage>? {
-        return mTranslationLanguages
-    }
+    fun getTranslationLanguages(): List<TranslationLanguage>? = mTranslationLanguages
 
     fun setTranslationLanguages(translationLanguages: List<TranslationLanguage>?) {
         mTranslationLanguages = translationLanguages
     }
 
-    fun getDashManifestUrl(): String? {
-        return mDashManifestUrl
-    }
+    fun getDashManifestUrl(): String? = mDashManifestUrl
 
     fun setDashManifestUrl(dashManifestUrl: String?) {
         mDashManifestUrl = dashManifestUrl
@@ -178,9 +163,7 @@ class VideoInfo {
         mStoryboardSpec = storyboardSpec
     }
 
-    fun getVideoDetails(): VideoDetails? {
-        return mVideoDetails
-    }
+    fun getVideoDetails(): VideoDetails? = mVideoDetails
 
     fun getEventId(): String? {
         parseTrackingParams()
@@ -200,21 +183,13 @@ class VideoInfo {
         return mOfParam
     }
 
-    fun getPlaybackUrl(): String? {
-        return mPlaybackUrl
-    }
+    fun getPlaybackUrl(): String? = mPlaybackUrl
 
-    fun getWatchTimeUrl(): String? {
-        return mWatchTimeUrl
-    }
+    fun getWatchTimeUrl(): String? = mWatchTimeUrl
 
-    fun isRent(): Boolean {
-        return isUnplayable() && getTrailerVideoId() != null
-    }
+    fun isRent(): Boolean = isUnplayable() && getTrailerVideoId() != null
 
-    fun isUnplayable(): Boolean {
-        return isUnknownRestricted() || isVisibilityRestricted() || isAgeRestricted() || isPostLiveSabrOnly()
-    }
+    fun isUnplayable(): Boolean = isUnknownRestricted() || isVisibilityRestricted() || isAgeRestricted() || isPostLiveSabrOnly()
 
     /**
      * Why it's unplayable when its status doesn't say (OK): the check that judged it so. Null when the status says it, or it's
@@ -247,67 +222,54 @@ class VideoInfo {
     /**
      * Video cannot be embedded
      */
-    fun isEmbedRestricted(): Boolean {
-        return !mIsPlayableInEmbed
-    }
+    fun isEmbedRestricted(): Boolean = !mIsPlayableInEmbed
 
     /**
      * Reason of unavailability unknown or we received a temporal ban
      */
-    fun isUnknownRestricted(): Boolean {
-        return ServiceHelper.atLeastOneEquals(mPlayabilityStatus, STATUS_UNPLAYABLE)
-    }
+    fun isUnknownRestricted(): Boolean = ServiceHelper.atLeastOneEquals(mPlayabilityStatus, STATUS_UNPLAYABLE)
 
     /**
      * Only the channel's members watch it, and the account isn't one (or the client didn't send it): no client plays it then
      */
-    fun isMembersOnly(): Boolean {
-        return OFFER_MEMBERS == mOfferId
-    }
+    fun isMembersOnly(): Boolean = OFFER_MEMBERS == mOfferId
 
     /**
      * Refused for the viewer's age (the account's, or none signed in): it won't play for them in a while either. Unlike
      * #isAgeRestricted, not a bot check (see #mAgeGateReason). AGE_VERIFICATION_REQUIRED too: the account's age isn't verified, which
      * no client changes (RFH1606Q #75, see #isAgeRestricted).
      */
-    fun isAgeGated(): Boolean {
-        return mAgeGateReason > 0 || STATUS_AGE_VERIFICATION_REQUIRED == mPlayabilityStatus
-    }
+    fun isAgeGated(): Boolean = mAgeGateReason > 0 || STATUS_AGE_VERIFICATION_REQUIRED == mPlayabilityStatus
 
     /**
      * Removed or hidden by the user
      */
-    fun isVisibilityRestricted(): Boolean {
-        return ServiceHelper.atLeastOneEquals(mPlayabilityStatus, STATUS_ERROR)
-    }
+    fun isVisibilityRestricted(): Boolean = ServiceHelper.atLeastOneEquals(mPlayabilityStatus, STATUS_ERROR)
 
     /**
      * The client refused it unless signed in: the video's age, or the session itself (e.g. "Sign in to confirm you're not a bot")
      */
-    fun isLoginRequired(): Boolean {
-        return STATUS_LOGIN_REQUIRED == mPlayabilityStatus
-    }
+    fun isLoginRequired(): Boolean = STATUS_LOGIN_REQUIRED == mPlayabilityStatus
 
     /**
      * Age restricted video. AGE_VERIFICATION_REQUIRED was taken for a playable answer with no formats: the fetch asked no other client,
      * and the app reloaded the video every 30 s (RFH1606Q #75 P7xnBdx70GU).
      */
-    fun isAgeRestricted(): Boolean {
-        return ServiceHelper.atLeastOneEquals(mPlayabilityStatus, STATUS_LOGIN_REQUIRED, STATUS_AGE_CHECK_REQUIRED,
-            STATUS_AGE_VERIFICATION_REQUIRED, STATUS_CONTENT_CHECK_REQUIRED)
-    }
+    fun isAgeRestricted(): Boolean = ServiceHelper.atLeastOneEquals(
+        mPlayabilityStatus,
+        STATUS_LOGIN_REQUIRED,
+        STATUS_AGE_CHECK_REQUIRED,
+        STATUS_AGE_VERIFICATION_REQUIRED,
+        STATUS_CONTENT_CHECK_REQUIRED
+    )
 
-    fun isExtendedHlsFormatsBroken(): Boolean {
-        return !isLive() && getHlsManifestUrl() == null && isAdaptiveFullHD()
-    }
+    fun isExtendedHlsFormatsBroken(): Boolean = !isLive() && getHlsManifestUrl() == null && isAdaptiveFullHD()
 
     /**
      * Its adaptive formats have no URL of their own: they're streamed by SABR (see YouTubeMediaFormat#from), never as DASH, which the
      * app plays when the first one has one (see YouTubeMediaItemFormatInfo#containsDashFormats)
      */
-    fun isSabrFormats(): Boolean {
-        return mAdaptiveFormats != null && mAdaptiveFormats!!.isNotEmpty() && mAdaptiveFormats!![0].isBroken()
-    }
+    fun isSabrFormats(): Boolean = mAdaptiveFormats != null && mAdaptiveFormats!!.isNotEmpty() && mAdaptiveFormats!![0].isBroken()
 
     // public fun hasExtendedHlsFormats(): Boolean {
     //    if (!isLive() && getHlsManifestUrl() != null && isAdaptiveFullHD()) {
@@ -361,99 +323,57 @@ class VideoInfo {
         return result
     }
 
-    fun isStoryboardBroken(): Boolean {
-        return !isLive() && getStoryboardSpec() == null && (containsAdaptiveVideoInfo() || containsRegularVideoInfo())
-    }
+    fun isStoryboardBroken(): Boolean = !isLive() && getStoryboardSpec() == null && (containsAdaptiveVideoInfo() || containsRegularVideoInfo())
 
-    fun isLive(): Boolean {
-        return getVideoDetails() != null && getVideoDetails()!!.isLive()
-    }
+    fun isLive(): Boolean = getVideoDetails() != null && getVideoDetails()!!.isLive()
 
-    fun isLiveContent(): Boolean {
-        return getVideoDetails() != null && getVideoDetails()!!.isLiveContent()
-    }
+    fun isLiveContent(): Boolean = getVideoDetails() != null && getVideoDetails()!!.isLiveContent()
 
     /**
      * A live stream with nothing the player plays it from: no HLS or DASH manifest and no formats, whatever its playability says
      */
-    fun hasNoLiveMedia(): Boolean {
-        return isLive() && getHlsManifestUrl() == null && getDashManifestUrl() == null && getRegularFormats().isNullOrEmpty()
-                && getAdaptiveFormats().isNullOrEmpty()
-    }
+    fun hasNoLiveMedia(): Boolean = isLive() && getHlsManifestUrl() == null && getDashManifestUrl() == null && getRegularFormats().isNullOrEmpty() &&
+        getAdaptiveFormats().isNullOrEmpty()
 
-    fun hasSubtitles(): Boolean {
-        return mCaptionTracks != null
-    }
+    fun hasSubtitles(): Boolean = mCaptionTracks != null
 
-    fun getPlayabilityStatus(): String? {
-        return Helpers.toString(ServiceHelper.createInfo(mPlayabilityReason, mPlayabilityDescription))
-    }
+    fun getPlayabilityStatus(): String? = Helpers.toString(ServiceHelper.createInfo(mPlayabilityReason, mPlayabilityDescription))
 
     /**
      * E.g. OK, LOGIN_REQUIRED or UNPLAYABLE. Why, as the user is shown it, is [getPlayabilityStatus].
      */
-    fun getPlayabilityStatusName(): String? {
-        return mPlayabilityStatus
-    }
+    fun getPlayabilityStatusName(): String? = mPlayabilityStatus
 
-    fun getStoryboardSpec(): String? {
-        return mStoryboardSpec
-    }
+    fun getStoryboardSpec(): String? = mStoryboardSpec
 
-    fun getTrailerVideoId(): String? {
-        return mTrailerVideoId
-    }
+    fun getTrailerVideoId(): String? = mTrailerVideoId
 
-    fun getStartTimestamp(): String? {
-        return mStartTimestamp
-    }
+    fun getStartTimestamp(): String? = mStartTimestamp
 
-    fun getUploadDate(): String? {
-        return mUploadDate
-    }
+    fun getUploadDate(): String? = mUploadDate
 
-    fun getStartTimeMs(): Long {
-        return mStartTimeMs
-    }
+    fun getStartTimeMs(): Long = mStartTimeMs
 
-    fun getStartSegmentNum(): Int {
-        return mStartSegmentNum
-    }
+    fun getStartSegmentNum(): Int = mStartSegmentNum
 
-    fun getSegmentDurationUs(): Int {
-        return mSegmentDurationUs
-    }
+    fun getSegmentDurationUs(): Int = mSegmentDurationUs
 
     /**
      * See DashInfo#getStartSegmentTimeUs
      */
-    fun getStartSegmentTimeUs(): Long {
-        return mStartSegmentTimeUs
-    }
+    fun getStartSegmentTimeUs(): Long = mStartSegmentTimeUs
 
-    fun getLoudnessDb(): Float {
-        return mLoudnessDb
-    }
+    fun getLoudnessDb(): Float = mLoudnessDb
 
-    fun isStreamSeekable(): Boolean {
-        return mIsStreamSeekable
-    }
+    fun isStreamSeekable(): Boolean = mIsStreamSeekable
 
-    fun isHfr(): Boolean {
-        return mDashManifestUrl != null && mDashManifestUrl!!.contains("/hfr/all")
-    }
+    fun isHfr(): Boolean = mDashManifestUrl != null && mDashManifestUrl!!.contains("/hfr/all")
 
-    fun getPaidContentText(): String? {
-        return if (mPaidContentText != null) Helpers.toString(mPaidContentText!!.getText()) else null
-    }
+    fun getPaidContentText(): String? = if (mPaidContentText != null) Helpers.toString(mPaidContentText!!.getText()) else null
 
-    fun getServerAbrStreamingUrl(): String? {
-        return getUrlHolder().getUrl()
-    }
+    fun getServerAbrStreamingUrl(): String? = getUrlHolder().getUrl()
 
-    fun getVideoPlaybackUstreamerConfig(): String? {
-        return mVideoPlaybackUstreamerConfig
-    }
+    fun getVideoPlaybackUstreamerConfig(): String? = mVideoPlaybackUstreamerConfig
 
     /**
      * The cards over the end of the video. A web client and the TV one send them whenever the video has them (TV without the links,
@@ -475,9 +395,7 @@ class VideoInfo {
     /**
      * Sends the end screen whenever the video has one: seen of TV (7.x) on the emulator, 2026-11-13
      */
-    private fun isEndScreenClient(client: AppClient?): Boolean {
-        return client != null && (client.isWebClient || client == AppClient.TV || client == AppClient.TV_LEGACY)
-    }
+    private fun isEndScreenClient(client: AppClient?): Boolean = client != null && (client.isWebClient || client == AppClient.TV || client == AppClient.TV_LEGACY)
 
     /**
      * Sync live data. Not from one whose segment duration is 0 or less: it tells no start, and its start segment's number divided by
@@ -500,9 +418,7 @@ class VideoInfo {
         mIsAuth = auth
     }
 
-    fun isAuth(): Boolean {
-        return mIsAuth
-    }
+    fun isAuth(): Boolean = mIsAuth
 
     private fun parseTrackingParams() {
         val parseDone = mEventId != null || mVisitorMonitoringData != null
@@ -684,37 +600,27 @@ class VideoInfo {
         return result
     }
 
-    private fun isAdaptiveFullHD(): Boolean {
-        return getAdaptiveFormats() != null && getAdaptiveFormats()!!.isNotEmpty() && "1080p" == getAdaptiveFormats()!![0].getQualityLabel()
-    }
+    private fun isAdaptiveFullHD(): Boolean = getAdaptiveFormats() != null && getAdaptiveFormats()!!.isNotEmpty() && "1080p" == getAdaptiveFormats()!![0].getQualityLabel()
 
-    fun getPoToken(): String? {
-        return mPoToken
-    }
+    fun getPoToken(): String? = mPoToken
 
     fun setPoToken(poToken: String?) {
         mPoToken = poToken
     }
 
-    fun getVisitorCookie(): String? {
-        return mVisitorCookie
-    }
+    fun getVisitorCookie(): String? = mVisitorCookie
 
     fun setVisitorCookie(cookie: String?) {
         mVisitorCookie = cookie
     }
 
-    fun getClient(): AppClient? {
-        return mClient
-    }
+    fun getClient(): AppClient? = mClient
 
     fun setClient(client: AppClient?) {
         mClient = client
     }
 
-    fun getPlaybackNonce(): String? {
-        return mPlaybackNonce
-    }
+    fun getPlaybackNonce(): String? = mPlaybackNonce
 
     fun setPlaybackNonce(nonce: String?) {
         mPlaybackNonce = nonce
@@ -730,169 +636,168 @@ class VideoInfo {
 
     @Serializable
     internal data class JsonWire(
-            val streamingData: JsonWireStreamingData? = null,
-            val captions: JsonWireCaptions? = null,
-            val playbackTracking: JsonWirePlaybackTracking? = null,
-            val videoDetails: VideoDetails? = null,
-            val playabilityStatus: JsonWirePlayabilityStatus? = null,
-            val storyboards: JsonWireStoryboards? = null,
-            val microformat: JsonWireMicroformat? = null,
-            val playerConfig: JsonWirePlayerConfig? = null,
-            val paidContentOverlay: JsonWirePaidContentOverlay? = null,
-            val endscreen: JsonWireEndscreen? = null
+        val streamingData: JsonWireStreamingData? = null,
+        val captions: JsonWireCaptions? = null,
+        val playbackTracking: JsonWirePlaybackTracking? = null,
+        val videoDetails: VideoDetails? = null,
+        val playabilityStatus: JsonWirePlayabilityStatus? = null,
+        val storyboards: JsonWireStoryboards? = null,
+        val microformat: JsonWireMicroformat? = null,
+        val playerConfig: JsonWirePlayerConfig? = null,
+        val paidContentOverlay: JsonWirePaidContentOverlay? = null,
+        val endscreen: JsonWireEndscreen? = null
     ) {
 
         @Serializable
         internal data class JsonWireStreamingData(
-                val formats: List<RegularVideoFormat?>? = null,
-                val adaptiveFormats: List<AdaptiveVideoFormat?>? = null,
-                val hlsManifestUrl: String? = null,
-                val dashManifestUrl: String? = null,
-                val serverAbrStreamingUrl: String? = null
+            val formats: List<RegularVideoFormat?>? = null,
+            val adaptiveFormats: List<AdaptiveVideoFormat?>? = null,
+            val hlsManifestUrl: String? = null,
+            val dashManifestUrl: String? = null,
+            val serverAbrStreamingUrl: String? = null
         )
 
         @Serializable
         internal data class JsonWirePlayerCaptionsTracklistRenderer(
-                val captionTracks: List<CaptionTrack?>? = null,
-                val translationLanguages: List<TranslationLanguage?>? = null
+            val captionTracks: List<CaptionTrack?>? = null,
+            val translationLanguages: List<TranslationLanguage?>? = null
         )
 
         @Serializable
         internal data class JsonWireCaptions(
-                val playerCaptionsTracklistRenderer: JsonWirePlayerCaptionsTracklistRenderer? = null
+            val playerCaptionsTracklistRenderer: JsonWirePlayerCaptionsTracklistRenderer? = null
         )
 
         @Serializable
         internal data class JsonWireVideostatsWatchtimeUrl(
-                val baseUrl: String? = null
+            val baseUrl: String? = null
         )
 
         @Serializable
         internal data class JsonWireVideostatsPlaybackUrl(
-                val baseUrl: String? = null
+            val baseUrl: String? = null
         )
 
         @Serializable
         internal data class JsonWirePlaybackTracking(
-                val videostatsWatchtimeUrl: JsonWireVideostatsWatchtimeUrl? = null,
-                val videostatsPlaybackUrl: JsonWireVideostatsPlaybackUrl? = null
+            val videostatsWatchtimeUrl: JsonWireVideostatsWatchtimeUrl? = null,
+            val videostatsPlaybackUrl: JsonWireVideostatsPlaybackUrl? = null
         )
 
         @Serializable
         internal data class JsonWirePlayerErrorMessageRenderer(
-                val subreason: TextItem? = null
+            val subreason: TextItem? = null
         )
 
         @Serializable
         internal data class JsonWirePlayerLegacyDesktopYpcTrailerRenderer(
-                val trailerVideoId: String? = null
+            val trailerVideoId: String? = null
         )
 
         @Serializable
         internal data class JsonWirePlayerLegacyDesktopYpcOfferRenderer(
-                val offerId: String? = null
+            val offerId: String? = null
         )
 
         @Serializable
         internal data class JsonWireErrorScreen(
-                val playerErrorMessageRenderer: JsonWirePlayerErrorMessageRenderer? = null,
-                val playerLegacyDesktopYpcTrailerRenderer: JsonWirePlayerLegacyDesktopYpcTrailerRenderer? = null,
-                val playerLegacyDesktopYpcOfferRenderer: JsonWirePlayerLegacyDesktopYpcOfferRenderer? = null
+            val playerErrorMessageRenderer: JsonWirePlayerErrorMessageRenderer? = null,
+            val playerLegacyDesktopYpcTrailerRenderer: JsonWirePlayerLegacyDesktopYpcTrailerRenderer? = null,
+            val playerLegacyDesktopYpcOfferRenderer: JsonWirePlayerLegacyDesktopYpcOfferRenderer? = null
         )
 
         @Serializable
         internal data class JsonWirePlayabilityStatus(
-                val status: String? = null,
-                val reason: String? = null,
-                val playableInEmbed: Boolean? = null,
-                val errorScreen: JsonWireErrorScreen? = null,
-                val desktopLegacyAgeGateReason: Int? = null
+            val status: String? = null,
+            val reason: String? = null,
+            val playableInEmbed: Boolean? = null,
+            val errorScreen: JsonWireErrorScreen? = null,
+            val desktopLegacyAgeGateReason: Int? = null
         )
 
         @Serializable
         internal data class JsonWirePlayerStoryboardSpecRenderer(
-                val spec: String? = null
+            val spec: String? = null
         )
 
         @Serializable
         internal data class JsonWirePlayerLiveStoryboardSpecRenderer(
-                val spec: String? = null
+            val spec: String? = null
         )
 
         @Serializable
         internal data class JsonWireStoryboards(
-                val playerStoryboardSpecRenderer: JsonWirePlayerStoryboardSpecRenderer? = null,
-                val playerLiveStoryboardSpecRenderer: JsonWirePlayerLiveStoryboardSpecRenderer? = null
+            val playerStoryboardSpecRenderer: JsonWirePlayerStoryboardSpecRenderer? = null,
+            val playerLiveStoryboardSpecRenderer: JsonWirePlayerLiveStoryboardSpecRenderer? = null
         )
 
         @Serializable
         internal data class JsonWireLiveBroadcastDetails(
-                val startTimestamp: String? = null
+            val startTimestamp: String? = null
         )
 
         @Serializable
         internal data class JsonWirePlayerMicroformatRenderer(
-                val liveBroadcastDetails: JsonWireLiveBroadcastDetails? = null,
-                val uploadDate: String? = null
+            val liveBroadcastDetails: JsonWireLiveBroadcastDetails? = null,
+            val uploadDate: String? = null
         )
 
         @Serializable
         internal data class JsonWireMicroformat(
-                val playerMicroformatRenderer: JsonWirePlayerMicroformatRenderer? = null
+            val playerMicroformatRenderer: JsonWirePlayerMicroformatRenderer? = null
         )
 
         @Serializable
         internal data class JsonWireAudioConfig(
-                val loudnessDb: Float? = null
+            val loudnessDb: Float? = null
         )
 
         @Serializable
         internal data class JsonWireMediaUstreamerRequestConfig(
-                val videoPlaybackUstreamerConfig: String? = null
+            val videoPlaybackUstreamerConfig: String? = null
         )
 
         @Serializable
         internal data class JsonWireMediaCommonConfig(
-                val mediaUstreamerRequestConfig: JsonWireMediaUstreamerRequestConfig? = null
+            val mediaUstreamerRequestConfig: JsonWireMediaUstreamerRequestConfig? = null
         )
 
         @Serializable
         internal data class JsonWirePlayerConfig(
-                val audioConfig: JsonWireAudioConfig? = null,
-                val mediaCommonConfig: JsonWireMediaCommonConfig? = null
+            val audioConfig: JsonWireAudioConfig? = null,
+            val mediaCommonConfig: JsonWireMediaCommonConfig? = null
         )
 
         @Serializable
         internal data class JsonWirePaidContentOverlayRenderer(
-                val text: TextItem? = null
+            val text: TextItem? = null
         )
 
         @Serializable
         internal data class JsonWirePaidContentOverlay(
-                val paidContentOverlayRenderer: JsonWirePaidContentOverlayRenderer? = null
+            val paidContentOverlayRenderer: JsonWirePaidContentOverlayRenderer? = null
         )
 
         @Serializable
         internal data class JsonWireElementsItem(
-                val endscreenElementRenderer: EndScreenElement? = null
+            val endscreenElementRenderer: EndScreenElement? = null
         )
 
         @Serializable
         internal data class JsonWireEndscreenRenderer(
-                val elements: List<JsonWireElementsItem?>? = null,
-                val startMs: String? = null
+            val elements: List<JsonWireElementsItem?>? = null,
+            val startMs: String? = null
         )
 
         @Serializable
         internal data class JsonWireEndscreen(
-                val endscreenRenderer: JsonWireEndscreenRenderer? = null
+            val endscreenRenderer: JsonWireEndscreenRenderer? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<VideoInfo> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): VideoInfo =
-            VideoInfo().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): VideoInfo = VideoInfo().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: VideoInfo) {
             error("VideoInfo is decode-only")
         }

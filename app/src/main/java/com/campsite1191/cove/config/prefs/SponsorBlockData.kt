@@ -1,6 +1,7 @@
 package com.campsite1191.cove.config.prefs
 
 import android.content.Context
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.SponsorSegment
@@ -18,7 +19,7 @@ import javax.inject.Singleton
 class SponsorBlockData @Inject constructor(
     @ApplicationContext context: Context,
     private val appPrefs: AppPrefs,
-    private val globalPreferences: GlobalPreferences,
+    private val globalPreferences: GlobalPreferences
 ) : ProfileChangeListener {
     private val colorCategories: MutableSet<String> = LinkedHashSet()
     private val actions: MutableSet<SegmentAction> = LinkedHashSet()
@@ -222,7 +223,8 @@ class SponsorBlockData @Inject constructor(
         val savedActions = Helpers.mergeArray(*actions.toTypedArray())
 
         appPrefs.setProfileData(
-            SPONSOR_BLOCK_DATA, Helpers.mergeData(
+            SPONSOR_BLOCK_DATA,
+            Helpers.mergeData(
                 null, null, null, null,
                 null, null, savedActions, savedColorCategories, isDontSkipSegmentAgainEnabled,
                 null, isPaidContentNotificationEnabled, ignoredDurationMs
@@ -261,6 +263,7 @@ class SponsorBlockData @Inject constructor(
             SponsorSegment.CATEGORY_POI_HIGHLIGHT -> ACTION_SHOW_DIALOG
 
             SponsorSegment.CATEGORY_FILLER -> ACTION_DO_NOTHING
+
             else -> ACTION_SKIP_WITH_TOAST
         }
     }

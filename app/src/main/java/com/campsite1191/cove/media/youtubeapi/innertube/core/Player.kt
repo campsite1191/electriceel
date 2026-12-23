@@ -31,7 +31,7 @@ import java.io.InterruptedIOException
 internal class Player private constructor(
     val playerUrl: String?
 ) {
-    private val TAG = Player::class.simpleName
+    private val tag = Player::class.simpleName
 
     private val appService by lazy { AppService.instance() }
     private val dashInfoApi by lazy { RetrofitHelper.create(DashInfoApi::class.java) }
@@ -47,7 +47,7 @@ internal class Player private constructor(
         decipherFormats(formatInfo)
 
         if (formatInfo.isLive) {
-            Log.d(TAG, "Enable seeking support on live streams...")
+            Log.d(tag, "Enable seeking support on live streams...")
             formatInfo.sync(getDashInfo(formatInfo))
         }
 
@@ -62,11 +62,15 @@ internal class Player private constructor(
         val regularFormats: List<MediaFormatImpl>? = formatInfo.urlFormats
 
         val urlHolders: MutableList<VideoUrlHolder> = mutableListOf()
-        if (adaptiveFormats != null) for (videoFormat in adaptiveFormats) {
-            urlHolders.add(videoFormat.urlHolder)
+        if (adaptiveFormats != null) {
+            for (videoFormat in adaptiveFormats) {
+                urlHolders.add(videoFormat.urlHolder)
+            }
         }
-        if (regularFormats != null) for (videoFormat in regularFormats) {
-            urlHolders.add(videoFormat.urlHolder)
+        if (regularFormats != null) {
+            for (videoFormat in regularFormats) {
+                urlHolders.add(videoFormat.urlHolder)
+            }
         }
         urlHolders.add(formatInfo.sabrUrlHolder)
 
@@ -160,8 +164,9 @@ internal class Player private constructor(
         var info = getCumulativeDashInfo(formatInfo, probe)
 
         // Do retry. Sometimes the previous try failed? Not after a SABR head that timed out (see VideoInfoServiceBase#getDashInfo).
-        if (!probe.isTimedOut
-            && (info == null || info.getSegmentDurationUs() <= 0 || info.getStartTimeMs() <= 0 || info.getStartSegmentNum() < 0)) {
+        if (!probe.isTimedOut &&
+            (info == null || info.getSegmentDurationUs() <= 0 || info.getStartTimeMs() <= 0 || info.getStartSegmentNum() < 0)
+        ) {
             info = getCumulativeDashInfo(formatInfo, probe)
         }
 
@@ -209,14 +214,21 @@ internal class Player private constructor(
         // A first try that times out is made again at once, with longer (see VideoInfoServiceBase#getDashInfoSabr)
         for (timeoutMs in SABR_HEAD_TRY_TIMEOUTS_MS) {
             try {
-                return source.fetch(sabrUrl, ustreamerConfig, formatInfo.poToken, clientInfo, toSabrFormat(audio),
-                    video?.let { toSabrFormat(it) }, timeoutMs)?.let { DashInfoSabr(it) }
+                return source.fetch(
+                    sabrUrl,
+                    ustreamerConfig,
+                    formatInfo.poToken,
+                    clientInfo,
+                    toSabrFormat(audio),
+                    video?.let { toSabrFormat(it) },
+                    timeoutMs
+                )?.let { DashInfoSabr(it) }
             } catch (e: InterruptedIOException) {
-                Log.e(TAG, "SABR live head timed out after $timeoutMs ms: ${e.message}")
+                Log.e(tag, "SABR live head timed out after $timeoutMs ms: ${e.message}")
                 // Once one has timed out, the fetch's own second try isn't made (see getDashInfo)
                 probe.isTimedOut = true
             } catch (e: Exception) {
-                Log.e(TAG, "SABR live head: ${e.message}")
+                Log.e(tag, "SABR live head: ${e.message}")
                 return null
             }
 
@@ -228,16 +240,18 @@ internal class Player private constructor(
         return null
     }
 
-    private fun toSabrFormat(format: MediaFormatImpl) = SabrLiveHead.Format(Helpers.parseInt(format.iTag),
-        Helpers.parseLong(format.lmt), format.xtags, Helpers.parseInt(format.bitrate))
+    private fun toSabrFormat(format: MediaFormatImpl) = SabrLiveHead.Format(
+        Helpers.parseInt(format.iTag),
+        Helpers.parseLong(format.lmt),
+        format.xtags,
+        Helpers.parseInt(format.bitrate)
+    )
 
-    private fun fallbackDashInfo(format: MediaFormatImpl): DashInfo? {
-        return try {
-            getDashInfoUrl(format.url)
-        } catch (_: Exception) {
-            // Empty results received. Url isn't available or something like that
-            getDashInfoContent(format.url)
-        }
+    private fun fallbackDashInfo(format: MediaFormatImpl): DashInfo? = try {
+        getDashInfoUrl(format.url)
+    } catch (_: Exception) {
+        // Empty results received. Url isn't available or something like that
+        getDashInfoContent(format.url)
     }
 
     private fun getSmallestAudio(formatInfo: MediaItemFormatInfoImpl): MediaFormatImpl? {
@@ -303,8 +317,6 @@ internal class Player private constructor(
             return RetrofitHelper.get(fileApi.getContent(mapOf("User-Agent" to getRandomUserAgent(DeviceCategory.DESKTOP)), playerUrl))
         }
 
-        fun getPlayerUrl(playerId: String): String {
-            return "${URLS.YT_BASE}/s/player/$playerId/player_ias.vflset/en_US/base.js"
-        }
+        fun getPlayerUrl(playerId: String): String = "${URLS.YT_BASE}/s/player/$playerId/player_ias.vflset/en_US/base.js"
     }
 }

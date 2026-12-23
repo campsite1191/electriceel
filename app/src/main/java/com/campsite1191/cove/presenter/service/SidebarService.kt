@@ -1,6 +1,7 @@
 package com.campsite1191.cove.presenter.service
 
 import android.content.Context
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
@@ -16,7 +17,7 @@ import javax.inject.Singleton
 class SidebarService @Inject constructor(
     @ApplicationContext appContext: Context,
     private val prefs: AppPrefs,
-    private val generalData: GeneralData,
+    private val generalData: GeneralData
 ) : ProfileChangeListener {
     private val context: Context = appContext.applicationContext
     private var pinnedItems: MutableList<Video?> = mutableListOf()
@@ -184,14 +185,15 @@ class SidebarService @Inject constructor(
      */
     fun sortSectionsByDefault() {
         // Stable: the pinned items keep their order
-        pinnedItems.sortWith(Comparator { o1: Video?, o2: Video? ->
-            getDefaultOrder(o1).compareTo(getDefaultOrder(o2))
-        })
+        pinnedItems.sortWith(
+            Comparator { o1: Video?, o2: Video? ->
+                getDefaultOrder(o1).compareTo(getDefaultOrder(o2))
+            }
+        )
         persistState()
     }
 
-    private fun getDefaultOrder(item: Video?): Int =
-        if (item == null || item.sectionId == -1) Int.MAX_VALUE else getDefaultSectionIndex(item.sectionId)
+    private fun getDefaultOrder(item: Video?): Int = if (item == null || item.sectionId == -1) Int.MAX_VALUE else getDefaultSectionIndex(item.sectionId)
 
     private fun canShiftSection(sectionId: Int, shift: Int): Boolean {
         val index = findPinnedItemIndex(sectionId)
@@ -281,8 +283,13 @@ class SidebarService @Inject constructor(
         // A new sidebar, in this order: Home, History, Subscriptions, Playlists, Watch later, News, Settings. The other sections
         // are turned on in the settings.
         for (sectionId in intArrayOf(
-            MediaGroup.TYPE_HOME, MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_SUBSCRIPTIONS, MediaGroup.TYPE_USER_PLAYLISTS,
-            MediaGroup.TYPE_WATCH_LATER, MediaGroup.TYPE_NEWS, MediaGroup.TYPE_SETTINGS
+            MediaGroup.TYPE_HOME,
+            MediaGroup.TYPE_HISTORY,
+            MediaGroup.TYPE_SUBSCRIPTIONS,
+            MediaGroup.TYPE_USER_PLAYLISTS,
+            MediaGroup.TYPE_WATCH_LATER,
+            MediaGroup.TYPE_NEWS,
+            MediaGroup.TYPE_SETTINGS
         )) {
             val item = Video()
             item.sectionId = sectionId
@@ -304,8 +311,10 @@ class SidebarService @Inject constructor(
                 when {
                     // Fix id collision between pinned and default sections
                     item.ensureId() < RESERVED_ID && item.ensureId() >= -1 && item.sectionId == -1 -> true
+
                     // A section that isn't there anymore (e.g. Trending)
                     item.sectionId != -1 && !defaultSections.containsValue(item.sectionId) -> true
+
                     else -> !item.hasPlaylist() && item.channelId == null && item.sectionId == -1 &&
                         item.channelGroupId == null && !item.hasReloadPageKey()
                 }

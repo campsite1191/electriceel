@@ -1,6 +1,7 @@
 package com.campsite1191.cove.config.presenters.settings
 
 import android.content.Context
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
@@ -39,7 +40,7 @@ class GeneralSettingsPresenter @Inject constructor(
     private val mPlayerTweaksData: PlayerTweaksData,
     private val mMainUIData: MainUIData,
     private val mNetworkData: NetworkData,
-    private val mSearchData: SearchData,
+    private val mSearchData: SearchData
 ) : BasePresenter<Void>(context) {
     private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
     private var mRestartApp = false
@@ -450,12 +451,18 @@ class GeneralSettingsPresenter @Inject constructor(
                     {
                         val config = mNetworkData.getProxyConfig()
                         updateProxyConfig(
-                            if (typeIndex < 0) config.copy(isEnabled = false)
-                            else config.copy(isEnabled = true, type = ProxyType.values()[typeIndex])
+                            if (typeIndex < 0) {
+                                config.copy(isEnabled = false)
+                            } else {
+                                config.copy(isEnabled = true, type = ProxyType.values()[typeIndex])
+                            }
                         )
                     },
-                    if (typeIndex < 0) !proxyConfig.isEnabled
-                    else proxyConfig.isEnabled && proxyConfig.type.ordinal == typeIndex
+                    if (typeIndex < 0) {
+                        !proxyConfig.isEnabled
+                    } else {
+                        proxyConfig.isEnabled && proxyConfig.type.ordinal == typeIndex
+                    }
                 )
             )
         }
@@ -618,8 +625,11 @@ class GeneralSettingsPresenter @Inject constructor(
             { reason ->
                 MessageHelpers.showLongMessage(
                     context,
-                    if (reason!!.isEmpty()) context.getString(R.string.data_api_key_works)
-                    else context.getString(R.string.data_api_key_fails, reason)
+                    if (reason!!.isEmpty()) {
+                        context.getString(R.string.data_api_key_works)
+                    } else {
+                        context.getString(R.string.data_api_key_fails, reason)
+                    }
                 )
             },
             { error -> MessageHelpers.showLongMessage(context, context.getString(R.string.data_api_key_fails, error!!.message)) }

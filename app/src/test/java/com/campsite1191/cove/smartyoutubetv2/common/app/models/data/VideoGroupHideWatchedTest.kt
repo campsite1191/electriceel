@@ -98,8 +98,13 @@ class VideoGroupHideWatchedTest {
     fun subscriptionsRowOfHomeGoesBySubscriptions() {
         mediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true)
 
-        val subscriptionsRow = VideoGroup.from(TestMediaGroup(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()), HOME, 0,
-                null, Row.subscriptions())
+        val subscriptionsRow = VideoGroup.from(
+            TestMediaGroup(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()),
+            HOME,
+            0,
+            null,
+            Row.subscriptions()
+        )
 
         assertEquals(0, subscriptionsRow.getSize())
     }
@@ -109,8 +114,15 @@ class VideoGroupHideWatchedTest {
         mediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
         mediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true)
 
-        val sections = intArrayOf(MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_WATCH_LATER, MediaGroup.TYPE_USER_PLAYLISTS, MediaGroup.TYPE_GAMING,
-                MediaGroup.TYPE_CHANNEL, MediaGroup.TYPE_SEARCH, MediaGroup.TYPE_SUGGESTIONS)
+        val sections = intArrayOf(
+            MediaGroup.TYPE_HISTORY,
+            MediaGroup.TYPE_WATCH_LATER,
+            MediaGroup.TYPE_USER_PLAYLISTS,
+            MediaGroup.TYPE_GAMING,
+            MediaGroup.TYPE_CHANNEL,
+            MediaGroup.TYPE_SEARCH,
+            MediaGroup.TYPE_SUGGESTIONS
+        )
 
         for (sectionId in sections) {
             assertEquals("section $sectionId", 1, createSection(sectionId, createWatchedInApp()).getSize())

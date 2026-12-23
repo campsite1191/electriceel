@@ -109,12 +109,22 @@ class EdgeFade(private val length: Int) : RecyclerView.ItemDecoration() {
         shaderTop = edgeTop
         shaderBottom = edgeBottom
         top = LinearGradient(
-            0f, edgeTop.toFloat(), 0f, (edgeTop + length).toFloat(),
-            Color.BLACK, Color.TRANSPARENT, Shader.TileMode.CLAMP,
+            0f,
+            edgeTop.toFloat(),
+            0f,
+            (edgeTop + length).toFloat(),
+            Color.BLACK,
+            Color.TRANSPARENT,
+            Shader.TileMode.CLAMP
         )
         bottom = LinearGradient(
-            0f, (edgeBottom - length).toFloat(), 0f, edgeBottom.toFloat(),
-            Color.TRANSPARENT, Color.BLACK, Shader.TileMode.CLAMP,
+            0f,
+            (edgeBottom - length).toFloat(),
+            0f,
+            edgeBottom.toFloat(),
+            Color.TRANSPARENT,
+            Color.BLACK,
+            Shader.TileMode.CLAMP
         )
     }
 
@@ -122,7 +132,7 @@ class EdgeFade(private val length: Int) : RecyclerView.ItemDecoration() {
         /**
          * Adds the fade to every list inside the view (once per list).
          */
-                fun attachAll(view: View, length: Int) {
+        fun attachAll(view: View, length: Int) {
             when (view) {
                 is RecyclerView -> {
                     if (view.getTag(R.id.edge_fade) == null) {
@@ -131,6 +141,7 @@ class EdgeFade(private val length: Int) : RecyclerView.ItemDecoration() {
                         view.addItemDecoration(EdgeFade(length))
                     }
                 }
+
                 is ViewGroup -> {
                     for (i in 0 until view.childCount) {
                         attachAll(view.getChildAt(i), length)

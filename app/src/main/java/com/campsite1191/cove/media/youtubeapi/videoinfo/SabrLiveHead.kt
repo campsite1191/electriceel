@@ -20,8 +20,15 @@ class SabrLiveHead(val headSequenceNumber: Int, val headTimeMs: Long, val wallTi
          * @throws IOException saying what failed, e.g. "HTTP 403", for the fetch's stages (see VideoInfoServiceBase#getDashInfoSabr)
          */
         @Throws(IOException::class)
-        fun fetch(serverAbrStreamingUrl: String?, videoPlaybackUstreamerConfig: String?, poToken: String?,
-                  clientInfo: MediaItemFormatInfo.ClientInfo, audio: Format, video: Format?, timeoutMs: Long): SabrLiveHead?
+        fun fetch(
+            serverAbrStreamingUrl: String?,
+            videoPlaybackUstreamerConfig: String?,
+            poToken: String?,
+            clientInfo: MediaItemFormatInfo.ClientInfo,
+            audio: Format,
+            video: Format?,
+            timeoutMs: Long
+        ): SabrLiveHead?
     }
 
     /**
@@ -33,16 +40,12 @@ class SabrLiveHead(val headSequenceNumber: Int, val headTimeMs: Long, val wallTi
         @Volatile
         private var sSource: Source? = null
 
-                fun setSource(source: Source?) {
+        fun setSource(source: Source?) {
             sSource = source
         }
 
-                fun getSource(): Source? {
-            return sSource
-        }
+        fun getSource(): Source? = sSource
     }
 
-    override fun toString(): String {
-        return "head $headSequenceNumber at $headTimeMs ms"
-    }
+    override fun toString(): String = "head $headSequenceNumber at $headTimeMs ms"
 }

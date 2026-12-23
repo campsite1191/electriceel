@@ -8,7 +8,7 @@ import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.helpers.Helpers
 
-class CategoryEmptyError(private val mContext: Context, @Nullable private val mError: Throwable?) : ErrorFragmentData {
+class CategoryEmptyError(private val mContext: Context, private val mError: Throwable?) : ErrorFragmentData {
     val error: Throwable?
         get() = mError
 
@@ -31,8 +31,11 @@ class CategoryEmptyError(private val mContext: Context, @Nullable private val mE
                 val reason = ErrorMessages.describe(mError)
                 val firstLineEnd = result.indexOf('\n')
 
-                return if (firstLineEnd >= 0) result.substring(0, firstLineEnd) + " " + reason + result.substring(firstLineEnd)
-                       else result + " " + reason
+                return if (firstLineEnd >= 0) {
+                    result.substring(0, firstLineEnd) + " " + reason + result.substring(firstLineEnd)
+                } else {
+                    result + " " + reason
+                }
             }
 
             if (mError != null) {

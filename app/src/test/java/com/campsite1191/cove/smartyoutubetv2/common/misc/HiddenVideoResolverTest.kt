@@ -416,7 +416,9 @@ class HiddenVideoResolverTest {
         AiSListEntryPoint.from(mContext).setHandleLookupForTesting { videoId -> if ("ai" == videoId) aiLookup else lookupHandle(videoId) }
         mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_SUGGESTIONS, true)
         val suggestions = TestMediaGroup(
-            MediaGroup.TYPE_SUGGESTIONS, createVideo("ai", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL)
+            MediaGroup.TYPE_SUGGESTIONS,
+            createVideo("ai", AI_CHANNEL),
+            createVideo("human", HUMAN_CHANNEL)
         )
         val shown = ArrayList<List<MediaGroup>>()
 
@@ -462,7 +464,8 @@ class HiddenVideoResolverTest {
             mHiddenVideoResolver.resolveGroup(
                 TestFlows.just(
                     createRow(
-                        createVideo("ai", AI_CHANNEL), createVideo("collab", COLLABORATION),
+                        createVideo("ai", AI_CHANNEL),
+                        createVideo("collab", COLLABORATION),
                         createVideo("later", HUMAN_CHANNEL)
                     )
                 ),
@@ -571,8 +574,10 @@ class HiddenVideoResolverTest {
             mHiddenVideoResolver.resolveGroup(
                 TestFlows.just(
                     createGroup(
-                        MediaGroup.TYPE_CHANNEL_UPLOADS, "UCsidemen",
-                        createVideo("collab", COLLABORATION), createVideo("solo", "Sidemen")
+                        MediaGroup.TYPE_CHANNEL_UPLOADS,
+                        "UCsidemen",
+                        createVideo("collab", COLLABORATION),
+                        createVideo("solo", "Sidemen")
                     )
                 ),
                 null
@@ -627,8 +632,10 @@ class HiddenVideoResolverTest {
             mHiddenVideoResolver.resolveGroup(
                 TestFlows.just(
                     createGroup(
-                        MediaGroup.TYPE_CHANNEL_UPLOADS, "VLPLxxxx",
-                        createVideo("collab", COLLABORATION), createVideo("later", HUMAN_CHANNEL)
+                        MediaGroup.TYPE_CHANNEL_UPLOADS,
+                        "VLPLxxxx",
+                        createVideo("collab", COLLABORATION),
+                        createVideo("later", HUMAN_CHANNEL)
                     )
                 ),
                 null
@@ -658,8 +665,11 @@ class HiddenVideoResolverTest {
             mHiddenVideoResolver.resolveGroup(
                 TestFlows.just(
                     createGroup(
-                        MediaGroup.TYPE_SUGGESTIONS, null,
-                        createVideo("collab", COLLABORATION), createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL)
+                        MediaGroup.TYPE_SUGGESTIONS,
+                        null,
+                        createVideo("collab", COLLABORATION),
+                        createVideo("later", HUMAN_CHANNEL),
+                        createVideo("fresh", HUMAN_CHANNEL)
                     )
                 ),
                 null
@@ -728,8 +738,10 @@ class HiddenVideoResolverTest {
             mHiddenVideoResolver.resolveGroup(
                 TestFlows.just(
                     createGroup(
-                        MediaGroup.TYPE_SUGGESTIONS, null,
-                        createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL)
+                        MediaGroup.TYPE_SUGGESTIONS,
+                        null,
+                        createVideo("later", HUMAN_CHANNEL),
+                        createVideo("fresh", HUMAN_CHANNEL)
                     )
                 ),
                 null
@@ -760,8 +772,10 @@ class HiddenVideoResolverTest {
             mHiddenVideoResolver.resolveGroup(
                 TestFlows.just(
                     createGroup(
-                        MediaGroup.TYPE_SEARCH, null,
-                        createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL)
+                        MediaGroup.TYPE_SEARCH,
+                        null,
+                        createVideo("later", HUMAN_CHANNEL),
+                        createVideo("fresh", HUMAN_CHANNEL)
                     )
                 ),
                 null
@@ -814,8 +828,10 @@ class HiddenVideoResolverTest {
                 mHiddenVideoResolver.resolveGroup(
                     TestFlows.just(
                         createGroup(
-                            MediaGroup.TYPE_SEARCH, null,
-                            createVideo("aicollab", AI_COLLABORATION), createVideo("human", HUMAN_CHANNEL)
+                            MediaGroup.TYPE_SEARCH,
+                            null,
+                            createVideo("aicollab", AI_COLLABORATION),
+                            createVideo("human", HUMAN_CHANNEL)
                         )
                     ),
                     null
@@ -1149,8 +1165,7 @@ class HiddenVideoResolverTest {
         /**
          * A search row or a channel page: no sidebar section
          */
-                fun createGroup(type: Int, channelId: String?, vararg videos: Video): MediaGroup =
-            TestMediaGroup(type, channelId, *videos)
+        fun createGroup(type: Int, channelId: String?, vararg videos: Video): MediaGroup = TestMediaGroup(type, channelId, *videos)
 
         private const val COLLABORATION = "Sidemen and Jesser"
         private const val DUO = "Dan and Phil" // one channel

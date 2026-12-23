@@ -32,7 +32,9 @@ import javax.inject.Inject
  * the Settings page under the title (see SettingsSearchBar): Up from the first card.
  */
 @AndroidEntryPoint
-class SettingsCardsFragment : Fragment(), SettingsCardsView {
+class SettingsCardsFragment :
+    Fragment(),
+    SettingsCardsView {
     @Inject lateinit var presenter: SettingsCardsPresenter
 
     @Inject lateinit var appDialogPresenter: AppDialogPresenter
@@ -157,9 +159,7 @@ class SettingsCardsFragment : Fragment(), SettingsCardsView {
     /**
      * @return went back to the section before, the screen stays
      */
-    fun goBack(): Boolean {
-        return presenter.goBack()
-    }
+    fun goBack(): Boolean = presenter.goBack()
 
     private fun createRow(item: SettingsItem): View {
         val row = LayoutInflater.from(context).inflate(R.layout.settings_row, list, false)
@@ -186,9 +186,7 @@ class SettingsCardsFragment : Fragment(), SettingsCardsView {
      *
      * @return true, for the long press: it was used
      */
-    private fun openWithTitles(open: Runnable, card: CharSequence): Boolean {
-        return openWithTitles(open, false, card)
-    }
+    private fun openWithTitles(open: Runnable, card: CharSequence): Boolean = openWithTitles(open, false, card)
 
     /**
      * @param isRebuildable the card's action only builds its panel: it's run again, unseen, to show settings changed under it

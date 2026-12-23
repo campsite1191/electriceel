@@ -29,16 +29,16 @@ class NetworkReturn private constructor() {
         /**
          * Before Android 8 not always followed by the capabilities
          */
-        override fun onAvailable(@NonNull network: Network) {
+        override fun onAvailable(network: Network) {
             sHandler.post { NetworkReturn.onAvailable(this, network) }
         }
 
-        override fun onCapabilitiesChanged(@NonNull network: Network, @NonNull capabilities: NetworkCapabilities) {
+        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
             val isValidated = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
             sHandler.post { NetworkReturn.onChanged(this, network, isValidated) }
         }
 
-        override fun onLost(@NonNull network: Network) {
+        override fun onLost(network: Network) {
             sHandler.post { NetworkReturn.onLost(this, network) }
         }
     }
@@ -56,7 +56,7 @@ class NetworkReturn private constructor() {
         /**
          * Told on every return till removed
          */
-                fun addListener(context: Context, listener: Listener) {
+        fun addListener(context: Context, listener: Listener) {
             if (sListeners.contains(listener)) {
                 return
             }
@@ -68,7 +68,7 @@ class NetworkReturn private constructor() {
             }
         }
 
-                fun removeListener(listener: Listener) {
+        fun removeListener(listener: Listener) {
             sListeners.remove(listener)
 
             if (sListeners.isEmpty()) {

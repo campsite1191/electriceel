@@ -19,50 +19,60 @@ class AudioTrackPolicyTest {
     fun channelTierBeatsBitrate() {
         assertAbove(
             audio("251", MimeTypes.AUDIO_OPUS, "opus", 128_000, 8),
-            audio("328", "audio/eac3", "ec-3", 384_000, 6))
+            audio("328", "audio/eac3", "ec-3", 384_000, 6)
+        )
         assertAbove(
             audio("328", "audio/eac3", "ec-3", 384_000, 6),
-            audio("251", MimeTypes.AUDIO_OPUS, "opus", 300_000, 2))
+            audio("251", MimeTypes.AUDIO_OPUS, "opus", 300_000, 2)
+        )
     }
 
     @Test
     fun atmosJocBeatsChannelBeds() {
         assertAbove(
             audio("383", MimeTypes.AUDIO_E_AC3_JOC, "ec-3", 128_000, 6),
-            audio("251", MimeTypes.AUDIO_OPUS, "opus", 256_000, 8))
+            audio("251", MimeTypes.AUDIO_OPUS, "opus", 256_000, 8)
+        )
     }
 
     @Test
     fun bitrateWithinChannelTier() {
         assertAbove(
             audio("328", "audio/eac3", "ec-3", 384_000, 6),
-            audio("251", MimeTypes.AUDIO_OPUS, "opus", 256_000, 6))
+            audio("251", MimeTypes.AUDIO_OPUS, "opus", 256_000, 6)
+        )
         assertAbove(
             audio("251", MimeTypes.AUDIO_OPUS, "opus", 360_000, 6),
-            audio("328", "audio/eac3", "ec-3", 128_000, 6))
+            audio("328", "audio/eac3", "ec-3", 128_000, 6)
+        )
         assertAbove(
             audio("251", MimeTypes.AUDIO_OPUS, "opus", 160_000, 2),
-            audio("140", MimeTypes.AUDIO_AAC, "mp4a.40.2", 128_000, 2))
+            audio("140", MimeTypes.AUDIO_AAC, "mp4a.40.2", 128_000, 2)
+        )
     }
 
     @Test
     fun exactBitrateTie_codecRankDecides() {
         assertAbove(
             audio("328", "audio/eac3", "ec-3", 192_000, 6),
-            audio("380", "audio/ac3", "ac-3", 192_000, 6))
+            audio("380", "audio/ac3", "ac-3", 192_000, 6)
+        )
         assertAbove(
             audio("380", "audio/ac3", "ac-3", 160_000, 2),
-            audio("251", MimeTypes.AUDIO_OPUS, "opus", 160_000, 2))
+            audio("251", MimeTypes.AUDIO_OPUS, "opus", 160_000, 2)
+        )
         assertAbove(
             audio("251", MimeTypes.AUDIO_OPUS, "opus", 128_000, 2),
-            audio("140", MimeTypes.AUDIO_AAC, "mp4a.40.2", 128_000, 2))
+            audio("140", MimeTypes.AUDIO_AAC, "mp4a.40.2", 128_000, 2)
+        )
     }
 
     @Test
     fun unknownChannelsCountAsStereo() {
         assertAbove(
             audio("328", "audio/eac3", "ec-3", 128_000, 6),
-            audio("251", MimeTypes.AUDIO_OPUS, "opus", 500_000, Format.NO_VALUE))
+            audio("251", MimeTypes.AUDIO_OPUS, "opus", 500_000, Format.NO_VALUE)
+        )
     }
 
     private fun assertAbove(above: Format, below: Format) {
@@ -77,6 +87,5 @@ class AudioTrackPolicyTest {
         return track
     }
 
-    private fun audio(id: String, mimeType: String, codecs: String, bitrate: Int, channels: Int): Format =
-        Format.Builder().setId(id).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(bitrate).setMaxInputSize(Format.NO_VALUE).setChannelCount(channels).setSampleRate(48_000).setSelectionFlags(0).setLanguage(null).build()
+    private fun audio(id: String, mimeType: String, codecs: String, bitrate: Int, channels: Int): Format = Format.Builder().setId(id).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(bitrate).setMaxInputSize(Format.NO_VALUE).setChannelCount(channels).setSampleRate(48_000).setSelectionFlags(0).setLanguage(null).build()
 }

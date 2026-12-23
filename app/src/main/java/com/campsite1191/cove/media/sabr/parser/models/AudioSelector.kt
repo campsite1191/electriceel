@@ -7,12 +7,10 @@ open class AudioSelector : FormatSelector {
     constructor(displayName: String, discardMedia: Boolean) : super(displayName, discardMedia)
 
     constructor(displayName: String, discardMedia: Boolean, vararg formatIds: FormatId?) :
-            super(displayName, discardMedia, *formatIds)
+        super(displayName, discardMedia, *formatIds)
 
     constructor(displayName: String, discardMedia: Boolean, vararg selectedFormats: Format?) :
-            super(displayName, discardMedia, *selectedFormats)
+        super(displayName, discardMedia, *selectedFormats)
 
-    override fun getMimePrefix(): String {
-        return "audio"
-    }
+    override fun getMimePrefix(): String = "audio"
 }

@@ -1,17 +1,18 @@
 package com.campsite1191.cove.media.sabr.parser.models
 
+import androidx.core.view.isNotEmpty
 import androidx.media3.common.Format
 import com.campsite1191.cove.media.sabr.protos.misc.FormatId
 import com.campsite1191.cove.util.helpers.Helpers
 
 open class FormatSelector {
-        val displayName: String
+    val displayName: String
 
-        val formatIds: MutableList<FormatId> = ArrayList()
+    val formatIds: MutableList<FormatId> = ArrayList()
 
-        val formats: MutableList<Format> = ArrayList()
+    val formats: MutableList<Format> = ArrayList()
 
-        val discardMedia: Boolean
+    val discardMedia: Boolean
 
     constructor(displayName: String, discardMedia: Boolean) {
         this.displayName = displayName
@@ -39,27 +40,17 @@ open class FormatSelector {
         }
     }
 
-    open fun getMimePrefix(): String? {
-        return null
-    }
+    open fun getMimePrefix(): String? = null
 
-    open fun match(formatId: FormatId, mimeType: String?): Boolean {
-        return formatIds.contains(formatId)
-                || (formatIds.isEmpty() && getMimePrefix() != null && mimeType != null && mimeType.lowercase(java.util.Locale.getDefault()).startsWith(getMimePrefix()!!))
-                || formatIds.firstOrNull { fmt -> fmt.itag != null && formatId.itag != null && fmt.itag == formatId.itag } != null
-    }
+    open fun match(formatId: FormatId, mimeType: String?): Boolean = formatIds.contains(formatId) ||
+        (formatIds.isEmpty() && getMimePrefix() != null && mimeType != null && mimeType.lowercase(java.util.Locale.getDefault()).startsWith(getMimePrefix()!!)) ||
+        formatIds.firstOrNull { fmt -> fmt.itag != null && formatId.itag != null && fmt.itag == formatId.itag } != null
 
-    open fun isDiscardMedia(): Boolean {
-        return discardMedia
-    }
+    open fun isDiscardMedia(): Boolean = discardMedia
 
-    open fun getSelectedFormat(): Format? {
-        return if (!formats.isEmpty()) formats.get(0) else null
-    }
+    open fun getSelectedFormat(): Format? = if (!formats.isEmpty()) formats.get(0) else null
 
-    open fun getSelectedFormatId(): FormatId? {
-        return if (!formatIds.isEmpty()) formatIds.get(0) else null
-    }
+    open fun getSelectedFormatId(): FormatId? = if (!formatIds.isEmpty()) formatIds.get(0) else null
 
     companion object {
         private fun createFormatId(format: Format): FormatId {

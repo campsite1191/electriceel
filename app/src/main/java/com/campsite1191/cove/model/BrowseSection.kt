@@ -22,16 +22,16 @@ class BrowseSection(
     constructor(id: Int, title: String?, type: Int, iconUrl: String?) : this(id, title, type, iconUrl, false)
 
     constructor(id: Int, title: String?, type: Int, iconUrl: String?, isAuthOnly: Boolean) :
-            this(id, title, type, -1, iconUrl, isAuthOnly, null)
+        this(id, title, type, -1, iconUrl, isAuthOnly, null)
 
     constructor(id: Int, title: String?, type: Int, iconUrl: String?, isAuthOnly: Boolean, data: Any?) :
-            this(id, title, type, -1, iconUrl, isAuthOnly, data)
+        this(id, title, type, -1, iconUrl, isAuthOnly, data)
 
     constructor(id: Int, title: String?, type: Int, resId: Int, isAuthOnly: Boolean) :
-            this(id, title, type, resId, null, isAuthOnly, null)
+        this(id, title, type, resId, null, isAuthOnly, null)
 
     constructor(id: Int, title: String?, type: Int, resId: Int, isAuthOnly: Boolean, data: Any?) :
-            this(id, title, type, resId, null, isAuthOnly, data)
+        this(id, title, type, resId, null, isAuthOnly, data)
 
     fun getTitle(): String? = mTitle
 
@@ -66,7 +66,6 @@ class BrowseSection(
         mMessage = message
     }
 
-    @Nullable
     fun getMessage(): String? = mMessage
 
     /**

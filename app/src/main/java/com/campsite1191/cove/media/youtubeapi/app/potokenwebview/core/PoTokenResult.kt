@@ -22,5 +22,5 @@ class PoTokenResult(
      * It may be required on some clients such as HTML5 ones and may also differ from the player
      * request `poToken`.
      */
-    val streamingDataPoToken: String?,
+    val streamingDataPoToken: String?
 )

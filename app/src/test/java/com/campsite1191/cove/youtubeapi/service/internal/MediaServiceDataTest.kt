@@ -41,7 +41,7 @@ class MediaServiceDataTest {
     @Test
     fun testThatTheDefaultStaysAsItIs() {
         val hidden = MediaServiceData.CONTENT_SHORTS_SUBSCRIPTIONS or MediaServiceData.CONTENT_SHORTS_HISTORY or
-                MediaServiceData.CONTENT_SHORTS_NEWS or MediaServiceData.CONTENT_UPCOMING_HOME
+            MediaServiceData.CONTENT_SHORTS_NEWS or MediaServiceData.CONTENT_UPCOMING_HOME
 
         assertEquals(hidden, MediaServiceData.migrateShortsSections(hidden))
     }
@@ -56,14 +56,18 @@ class MediaServiceDataTest {
      */
     @Test
     fun testThatTheWatchedQuickToggleOffShowsOnlyTheWatchedVideos() {
-        assertEquals(MediaServiceData.CONTENT_SHORTS_HOME or MediaServiceData.CONTENT_MIXES,
-                MediaServiceData.getHiddenContent(WATCHED_AND_SHORTS, false, true))
+        assertEquals(
+            MediaServiceData.CONTENT_SHORTS_HOME or MediaServiceData.CONTENT_MIXES,
+            MediaServiceData.getHiddenContent(WATCHED_AND_SHORTS, false, true)
+        )
     }
 
     @Test
     fun testThatTheShortsQuickToggleOffLeavesTheWatchedVideosHidden() {
-        assertEquals(MediaServiceData.CONTENT_WATCHED_ALL or MediaServiceData.CONTENT_MIXES,
-                MediaServiceData.getHiddenContent(WATCHED_AND_SHORTS, true, false))
+        assertEquals(
+            MediaServiceData.CONTENT_WATCHED_ALL or MediaServiceData.CONTENT_MIXES,
+            MediaServiceData.getHiddenContent(WATCHED_AND_SHORTS, true, false)
+        )
     }
 
     @Test
@@ -91,17 +95,19 @@ class MediaServiceDataTest {
 
     @Test
     fun testThatTheOnesNotClientsAndTheOnesThereTwiceAreLeftOut() {
-        assertEquals(listOf("IOS", "TV", "VISIONOS", "WEB"),
-                MediaServiceData.orderClients(listOf("IOS", "ANDROID", "IOS", "TV"), DEFAULT_CLIENTS))
+        assertEquals(
+            listOf("IOS", "TV", "VISIONOS", "WEB"),
+            MediaServiceData.orderClients(listOf("IOS", "ANDROID", "IOS", "TV"), DEFAULT_CLIENTS)
+        )
     }
 
     private companion object {
         private val SHORTS_ALL_OLD = MediaServiceData.CONTENT_SHORTS_HOME or MediaServiceData.CONTENT_SHORTS_SEARCH or
-                MediaServiceData.CONTENT_SHORTS_SUBSCRIPTIONS or MediaServiceData.CONTENT_SHORTS_HISTORY or MediaServiceData.CONTENT_SHORTS_TRENDING_OLD or
-                MediaServiceData.CONTENT_SHORTS_CHANNEL or MediaServiceData.CONTENT_SHORTS_NEWS
+            MediaServiceData.CONTENT_SHORTS_SUBSCRIPTIONS or MediaServiceData.CONTENT_SHORTS_HISTORY or MediaServiceData.CONTENT_SHORTS_TRENDING_OLD or
+            MediaServiceData.CONTENT_SHORTS_CHANNEL or MediaServiceData.CONTENT_SHORTS_NEWS
 
         private val WATCHED_AND_SHORTS = MediaServiceData.CONTENT_WATCHED_HOME or MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS or
-                MediaServiceData.CONTENT_SHORTS_HOME or MediaServiceData.CONTENT_MIXES
+            MediaServiceData.CONTENT_SHORTS_HOME or MediaServiceData.CONTENT_MIXES
 
         private val DEFAULT_CLIENTS = listOf("TV", "VISIONOS", "WEB", "IOS")
     }

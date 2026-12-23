@@ -9,6 +9,7 @@ import android.view.ViewTreeObserver
 import android.view.animation.LinearInterpolator
 import android.widget.Scroller
 import android.widget.TextView
+import androidx.core.content.withStyledAttributes
 import com.campsite1191.cove.R
 
 @SuppressLint("AppCompatCustomView")
@@ -103,9 +104,7 @@ class SpeedMarquee : TextView {
         isPaused = false
     }
 
-    private fun calculateScrollingLen(): Int {
-        return textLength + width
-    }
+    private fun calculateScrollingLen(): Int = textLength + width
 
     private val textLength: Int
         get() {
@@ -133,7 +132,5 @@ class SpeedMarquee : TextView {
         startScrollAfterUpdate(textScroller.currX)
     }
 
-    fun getSpeed(): Float {
-        return scrollSpeed
-    }
+    fun getSpeed(): Float = scrollSpeed
 }

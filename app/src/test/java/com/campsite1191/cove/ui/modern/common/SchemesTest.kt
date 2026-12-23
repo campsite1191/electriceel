@@ -165,9 +165,7 @@ class SchemesTest {
         assertEquals(name, expected.resourceId, actual.resourceId)
     }
 
-    private fun resolveResId(theme: Resources.Theme, attr: Int): Int {
-        return resolve(theme, attr).resourceId
-    }
+    private fun resolveResId(theme: Resources.Theme, attr: Int): Int = resolve(theme, attr).resourceId
 
     private fun resolve(theme: Resources.Theme, attr: Int): TypedValue {
         val value = TypedValue()

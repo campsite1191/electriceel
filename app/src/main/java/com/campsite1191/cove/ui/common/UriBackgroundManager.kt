@@ -8,6 +8,12 @@ import android.util.DisplayMetrics
 import android.util.Log
 import android.view.View
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getColorOrThrow
+import androidx.core.content.res.getDrawableOrThrow
+import androidx.core.graphics.drawable.toBitmap
+import androidx.core.graphics.scale
+import androidx.core.net.toUri
+import androidx.core.view.isVisible
 import coil3.imageLoader
 import coil3.request.CachePolicy
 import coil3.request.Disposable
@@ -54,7 +60,7 @@ class UriBackgroundManager(private val activity: Activity) {
 
     fun startBackgroundTimer(bgImageUrl: String?) {
         if (bgImageUrl != null) {
-            startBackgroundTimer(Uri.parse(bgImageUrl))
+            startBackgroundTimer(bgImageUrl.toUri())
         }
     }
 
@@ -111,9 +117,7 @@ class UriBackgroundManager(private val activity: Activity) {
         }
     }
 
-    fun getBackgroundManager(): BackgroundManager? {
-        return backgroundManager
-    }
+    fun getBackgroundManager(): BackgroundManager? = backgroundManager
 
     fun showBackground(uri: String?) {
         // Destroyed (see #onDestroy): nothing to show it on, and the activity's loader would throw
@@ -189,7 +193,7 @@ class UriBackgroundManager(private val activity: Activity) {
         // The surface shown (a video's): covered in the color, not hidden. A hidden surface is destroyed, and the player's decoder with
         // it, which a stop keeps for the next video (see ExoPlayerController#resetPlayerState): every next video made its video decoder
         // anew. One hidden already (no video track, a background image) stays so.
-        if (videoView != null && videoView.visibility == View.VISIBLE && !setSurfaceCovered(true, color)) {
+        if (videoView != null && videoView.isVisible && !setSurfaceCovered(true, color)) {
             videoView.visibility = View.INVISIBLE
         }
 

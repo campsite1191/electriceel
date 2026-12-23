@@ -17,8 +17,10 @@ import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.map
 
-class UnlocalizedTitleProcessor(context: Context, onItemReady: BrowseProcessor.OnItemReady) : OnDataChange, BrowseProcessor {
-    private val TAG = UnlocalizedTitleProcessor::class.java.simpleName
+class UnlocalizedTitleProcessor(context: Context, onItemReady: BrowseProcessor.OnItemReady) :
+    OnDataChange,
+    BrowseProcessor {
+    private val tag = UnlocalizedTitleProcessor::class.java.simpleName
     private val mOnItemReady: BrowseProcessor.OnItemReady = onItemReady
     private val mItemService: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
     private val mMainUIData: MainUIData = MainUIDataEntryPoint.from(context)
@@ -66,7 +68,7 @@ class UnlocalizedTitleProcessor(context: Context, onItemReady: BrowseProcessor.O
                     mOnItemReady.onItemReady(video)
                 }
             }, { _ ->
-                Log.d(TAG, "Unlocalized title: Cannot process the video")
+                Log.d(tag, "Unlocalized title: Cannot process the video")
             })
     }
 

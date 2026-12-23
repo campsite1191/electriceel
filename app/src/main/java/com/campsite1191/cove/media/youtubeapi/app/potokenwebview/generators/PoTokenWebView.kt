@@ -16,13 +16,13 @@ import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.core.PoTokenExc
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.core.PoTokenGenerator
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.core.RendererGoneException
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.core.buildExceptionForJsError
+import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.POT_LIB_PREFIX
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.checkNotInBackground
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.destroyBotGuard
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.hasUsbServiceBug
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.onRendererGone
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.parseChallengeData
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.parseIntegrityTokenData
-import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.potLibPrefix
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.runOnMainThread
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.stringToU8
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.u8ToBase64
@@ -116,7 +116,7 @@ internal class PoTokenWebView private constructor(
     private fun loadHtmlAndObtainBotguard(context: Context) {
         Log.d(TAG, "loadHtmlAndObtainBotguard() called")
 
-        val html = context.assets.open("${potLibPrefix}po_token.html").bufferedReader()
+        val html = context.assets.open("${POT_LIB_PREFIX}po_token.html").bufferedReader()
             .use { it.readText() }
 
         webView.loadDataWithBaseURL(
@@ -128,7 +128,7 @@ internal class PoTokenWebView private constructor(
             ),
             "text/html",
             "utf-8",
-            null,
+            null
         )
     }
 
@@ -146,7 +146,7 @@ internal class PoTokenWebView private constructor(
 
         val responseBody = makeBotguardServiceRequest(
             "https://www.youtube.com/api/jnn/v1/Create",
-            "[ \"$REQUEST_KEY\" ]",
+            "[ \"$REQUEST_KEY\" ]"
         ) ?: return
 
         val parsedChallengeData = parseChallengeData(responseBody)
@@ -194,7 +194,7 @@ internal class PoTokenWebView private constructor(
 
         val responseBody = makeBotguardServiceRequest(
             "https://www.youtube.com/api/jnn/v1/GenerateIT",
-            "[ \"$REQUEST_KEY\", \"$botguardResponse\" ]",
+            "[ \"$REQUEST_KEY\", \"$botguardResponse\" ]"
         ) ?: return
 
         Log.d(TAG, "GenerateIT response: $responseBody")
@@ -315,11 +315,9 @@ internal class PoTokenWebView private constructor(
      * [identifier]. The emitter is supposed to be used immediately after to either signal a success
      * or an error.
      */
-    private fun popPoTokenEmitter(identifier: String): ((String) -> Unit)? {
-        return synchronized(poTokenEmitters) {
-            poTokenEmitters.indexOfFirst { it.first == identifier }.takeIf { it >= 0 }?.let {
-                poTokenEmitters.removeAt(it).second
-            }
+    private fun popPoTokenEmitter(identifier: String): ((String) -> Unit)? = synchronized(poTokenEmitters) {
+        poTokenEmitters.indexOfFirst { it.first == identifier }.takeIf { it >= 0 }?.let {
+            poTokenEmitters.removeAt(it).second
         }
     }
 
@@ -327,12 +325,10 @@ internal class PoTokenWebView private constructor(
      * Clears [poTokenEmitters] and returns its previous contents. The emitters are supposed to be
      * used immediately after to either signal a success or an error.
      */
-    private fun popAllPoTokenEmitters(): List<Pair<String, (String) -> Unit>> {
-        return synchronized(poTokenEmitters) {
-            val result = poTokenEmitters.toList()
-            poTokenEmitters.clear()
-            result
-        }
+    private fun popAllPoTokenEmitters(): List<Pair<String, (String) -> Unit>> = synchronized(poTokenEmitters) {
+        val result = poTokenEmitters.toList()
+        poTokenEmitters.clear()
+        result
     }
     //endregion
 
@@ -358,7 +354,7 @@ internal class PoTokenWebView private constructor(
                 "Accept" to "application/json",
                 "Content-Type" to "application/json+protobuf",
                 "x-goog-api-key" to GOOGLE_API_KEY,
-                "x-user-agent" to "grpc-web-javascript/0.1",
+                "x-user-agent" to "grpc-web-javascript/0.1"
             ),
             data,
             null
@@ -392,8 +388,13 @@ internal class PoTokenWebView private constructor(
             if (initError == null) {
                 // A request that couldn't connect is the network's, not the WebView's: the variant isn't switched for it, and the
                 // fix of the video knows it. Anything else is told as before, with what failed as its cause.
-                onInitializationErrorCloseAndCancel(if (ConnectionErrors.isConnectionError(e)) e
-                    else BadWebViewException("${e::class.simpleName}: ${e.message}", e))
+                onInitializationErrorCloseAndCancel(
+                    if (ConnectionErrors.isConnectionError(e)) {
+                        e
+                    } else {
+                        BadWebViewException("${e::class.simpleName}: ${e.message}", e)
+                    }
+                )
             }
         }
     }

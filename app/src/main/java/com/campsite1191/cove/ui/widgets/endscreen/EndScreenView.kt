@@ -22,6 +22,9 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
+import androidx.core.graphics.drawable.toDrawable
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import coil3.dispose
 import coil3.load
 import coil3.size.Scale
@@ -36,7 +39,7 @@ import com.campsite1191.cove.playback.models.ui.EndScreenPlacement
  * A channel is round, with its name under it. The others show their title over the bottom of the image, and a badge (the length of a
  * video, the size of a playlist, the site of a link) in the top corner.
  */
-class EndScreenView(@NonNull context: Context, @Nullable attrs: AttributeSet?) : FrameLayout(context, attrs) {
+class EndScreenView(context: Context, attrs: AttributeSet?) : FrameLayout(context, attrs) {
     private val cards = HashMap<EndScreenItem, Card>()
     private val cardItems = ArrayList<EndScreenItem>()
     private val frame = Rect()
@@ -49,13 +52,10 @@ class EndScreenView(@NonNull context: Context, @Nullable attrs: AttributeSet?) :
     // Laid out again after the frame, not inside its layout
     private val frameChanged = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> post { requestLayout() } }
 
-    @Nullable
     private var frameView: View? = null
 
-    @Nullable
     private var cardListener: Listener? = null
 
-    @Nullable
     private var focusBefore: View? = null
 
     fun interface Listener {
@@ -65,7 +65,7 @@ class EndScreenView(@NonNull context: Context, @Nullable attrs: AttributeSet?) :
     /**
      * The views of a card: the card itself and, for a channel, its name under it
      */
-    private class Card(val view: View, @Nullable val label: View?)
+    private class Card(val view: View, val label: View?)
 
     init {
         descendantFocusability = FOCUS_BLOCK_DESCENDANTS
@@ -75,7 +75,7 @@ class EndScreenView(@NonNull context: Context, @Nullable attrs: AttributeSet?) :
     /**
      * The view the video is drawn in: the cards are placed on it
      */
-    fun setFrameView(@Nullable frameView: View?) {
+    fun setFrameView(frameView: View?) {
         this.frameView?.removeOnLayoutChangeListener(frameChanged)
 
         this.frameView = frameView
@@ -85,14 +85,14 @@ class EndScreenView(@NonNull context: Context, @Nullable attrs: AttributeSet?) :
         requestLayout()
     }
 
-    fun setListener(@Nullable listener: Listener?) {
+    fun setListener(listener: Listener?) {
         cardListener = listener
     }
 
     /**
      * The cards to show now. The ones already shown stay as they are (their images aren't loaded again). Null or empty: none.
      */
-    fun setItems(@Nullable items: List<EndScreenItem>?) {
+    fun setItems(items: List<EndScreenItem>?) {
         val newItems = items ?: ArrayList()
         val focus = findFocus()
         val focusedItem = focus?.tag as? EndScreenItem
@@ -130,16 +130,12 @@ class EndScreenView(@NonNull context: Context, @Nullable attrs: AttributeSet?) :
         requestLayout()
     }
 
-    fun hasCards(): Boolean {
-        return cardItems.isNotEmpty() && visibility == VISIBLE
-    }
+    fun hasCards(): Boolean = cardItems.isNotEmpty() && isVisible
 
     /**
      * The cards have the focus (see [.enter])
      */
-    fun isActive(): Boolean {
-        return descendantFocusability != FOCUS_BLOCK_DESCENDANTS
-    }
+    fun isActive(): Boolean = descendantFocusability != FOCUS_BLOCK_DESCENDANTS
 
     /**
      * The focus moves to the first card: the one at the top left
@@ -222,23 +218,23 @@ class EndScreenView(@NonNull context: Context, @Nullable attrs: AttributeSet?) :
                 }
                 return true
             }
+
             KeyEvent.KEYCODE_BACK,
             KeyEvent.KEYCODE_ESCAPE -> {
                 exit()
                 return true
             }
+
             else -> return false
         }
     }
 
-    private fun toFocusDirection(keyCode: Int): Int {
-        return when (keyCode) {
-            KeyEvent.KEYCODE_DPAD_UP -> FOCUS_UP
-            KeyEvent.KEYCODE_DPAD_DOWN -> FOCUS_DOWN
-            KeyEvent.KEYCODE_DPAD_LEFT -> FOCUS_LEFT
-            KeyEvent.KEYCODE_DPAD_RIGHT -> FOCUS_RIGHT
-            else -> 0
-        }
+    private fun toFocusDirection(keyCode: Int): Int = when (keyCode) {
+        KeyEvent.KEYCODE_DPAD_UP -> FOCUS_UP
+        KeyEvent.KEYCODE_DPAD_DOWN -> FOCUS_DOWN
+        KeyEvent.KEYCODE_DPAD_LEFT -> FOCUS_LEFT
+        KeyEvent.KEYCODE_DPAD_RIGHT -> FOCUS_RIGHT
+        else -> 0
     }
 
     @Nullable
@@ -313,9 +309,7 @@ class EndScreenView(@NonNull context: Context, @Nullable attrs: AttributeSet?) :
         }
     }
 
-    private fun placeOnFrame(item: EndScreenItem): IntArray {
-        return EndScreenPlacement.place(item, frame.left, frame.top, frame.width(), frame.height())
-    }
+    private fun placeOnFrame(item: EndScreenItem): IntArray = EndScreenPlacement.place(item, frame.left, frame.top, frame.width(), frame.height())
 
     private fun addCard(item: EndScreenItem): Card {
         val context = context
@@ -325,7 +319,7 @@ class EndScreenView(@NonNull context: Context, @Nullable attrs: AttributeSet?) :
         view.tag = item
         view.isFocusable = true
         view.contentDescription = item.title
-        view.background = ColorDrawable(PLACEHOLDER_COLOR)
+        view.background = PLACEHOLDER_COLOR.toDrawable()
         view.foreground = createFocusRing(isRound)
         view.outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(v: View, outline: Outline) {
@@ -436,7 +430,7 @@ class EndScreenView(@NonNull context: Context, @Nullable attrs: AttributeSet?) :
 
         val result = StateListDrawable()
         result.addState(intArrayOf(android.R.attr.state_focused), ring)
-        result.addState(intArrayOf(), ColorDrawable(Color.TRANSPARENT))
+        result.addState(intArrayOf(), Color.TRANSPARENT.toDrawable())
         return result
     }
 

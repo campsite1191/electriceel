@@ -26,15 +26,23 @@ class OverflowPolicyTest {
     fun setUp() {
         mOverflow = Executors.newSingleThreadExecutor()
         // One thread, one queue slot: the third task is the overflow's
-        mExecutor = RemoveOnCancelThreadPoolExecutor(1, 1, 60L, TimeUnit.SECONDS,
-            LinkedBlockingQueue<Runnable>(1), OverflowPolicy(mOverflow))
+        mExecutor = RemoveOnCancelThreadPoolExecutor(
+            1,
+            1,
+            60L,
+            TimeUnit.SECONDS,
+            LinkedBlockingQueue<Runnable>(1),
+            OverflowPolicy(mOverflow)
+        )
 
         val started = CountDownLatch(1)
-        mExecutor.submit(Callable {
-            started.countDown()
-            mRelease.await()
-            null
-        })
+        mExecutor.submit(
+            Callable {
+                started.countDown()
+                mRelease.await()
+                null
+            }
+        )
         assertTrue(started.await(5, TimeUnit.SECONDS))
         mExecutor.submit(Runnable {})
     }
@@ -51,10 +59,12 @@ class OverflowPolicyTest {
         val ranOn = AtomicReference<Thread>()
         val ran = CountDownLatch(1)
 
-        mExecutor.submit(Runnable {
-            ranOn.set(Thread.currentThread())
-            ran.countDown()
-        })
+        mExecutor.submit(
+            Runnable {
+                ranOn.set(Thread.currentThread())
+                ran.countDown()
+            }
+        )
 
         assertTrue(ran.await(5, TimeUnit.SECONDS))
         assertNotNull(ranOn.get())
@@ -74,10 +84,12 @@ class OverflowPolicyTest {
     @Test
     fun cancelledOverflowTaskDoesNotRun() {
         val holdOverflow = CountDownLatch(1)
-        mOverflow.submit(Callable {
-            holdOverflow.await()
-            null
-        })
+        mOverflow.submit(
+            Callable {
+                holdOverflow.await()
+                null
+            }
+        )
         val ran = AtomicReference<Boolean>(false)
 
         mExecutor.submit(Runnable { ran.set(true) }).cancel(false)
@@ -90,8 +102,14 @@ class OverflowPolicyTest {
 
     @Test(expected = RejectedExecutionException::class)
     fun shutDownPoolStillRejects() {
-        val executor = RemoveOnCancelThreadPoolExecutor(1, 1, 60L, TimeUnit.SECONDS,
-            LinkedBlockingQueue<Runnable>(1), OverflowPolicy(mOverflow))
+        val executor = RemoveOnCancelThreadPoolExecutor(
+            1,
+            1,
+            60L,
+            TimeUnit.SECONDS,
+            LinkedBlockingQueue<Runnable>(1),
+            OverflowPolicy(mOverflow)
+        )
         executor.shutdown()
 
         executor.submit(Runnable {})

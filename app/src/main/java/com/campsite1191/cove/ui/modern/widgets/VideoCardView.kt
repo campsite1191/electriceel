@@ -22,6 +22,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.Nullable
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getColorOrThrow
+import androidx.core.graphics.withClip
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.MainUIData
@@ -202,8 +204,11 @@ class VideoCardView(
         // As the classic channel cards: the "AI" marker before the name of a listed channel
         titleView.text = if (cardKind == KIND_CHANNEL && video.aiMarkList != -1) {
             CardText.addMark(
-                context, video.displayTitle(), com.campsite1191.cove.R.string.aislist_mark,
-                AiSListFilterDataEntryPoint.from(context).getMarkColor(video.aiMarkList), false
+                context,
+                video.displayTitle(),
+                com.campsite1191.cove.R.string.aislist_mark,
+                AiSListFilterDataEntryPoint.from(context).getMarkColor(video.aiMarkList),
+                false
             )
         } else {
             video.displayTitle()
@@ -220,8 +225,11 @@ class VideoCardView(
         applyTextState(true)
 
         // The badges of the classic cards: new content, live, else the duration. No "SHORTS" one: a short is known by its shape
-        duration.text = if (video.isShorts && !video.hasNewContent && !video.isLive) video.badge
-        else CardText.getBadgeText(context, video)
+        duration.text = if (video.isShorts && !video.hasNewContent && !video.isLive) {
+            video.badge
+        } else {
+            CardText.getBadgeText(context, video)
+        }
 
         if (CardText.isBadgeHighlighted(video)) {
             durationBox.background = ColorScheme.liveBackground(context)
@@ -314,9 +322,7 @@ class VideoCardView(
     val video: Video?
         get() = videoItem
 
-    private fun titleLines(): Int {
-        return if (cardKind == KIND_CHANNEL || !multilineTitle) 1 else 2
-    }
+    private fun titleLines(): Int = if (cardKind == KIND_CHANNEL || !multilineTitle) 1 else 2
 
     /**
      * A one line title scrolls while the card has the focus (card text auto scroll setting).
@@ -346,7 +352,7 @@ class VideoCardView(
     val thumbHeight: Int
         get() = thumbFrame.layoutParams.height
 
-    override fun onFocusChanged(gainFocus: Boolean, direction: Int, @Nullable previouslyFocusedRect: Rect?) {
+    override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
         super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
 
         applyTextState(false)
@@ -511,8 +517,12 @@ class VideoCardView(
         }
 
         val halfStroke = ringPaint.strokeWidth / 2
-        rect.set(left - ringInset + halfStroke, top - ringInset + halfStroke,
-            right + ringInset - halfStroke, bottom + ringInset - halfStroke)
+        rect.set(
+            left - ringInset + halfStroke,
+            top - ringInset + halfStroke,
+            right + ringInset - halfStroke,
+            bottom + ringInset - halfStroke
+        )
         ringPaint.alpha = (ringAlpha * 255).roundToInt()
         ringHaloPaint.alpha = (ringAlpha * 255).roundToInt()
         val radius = if (cardKind == KIND_CHANNEL) rect.width() / 2 else ringRadius - halfStroke
@@ -532,10 +542,9 @@ class VideoCardView(
         stackPath.reset()
         rect.set(left + inset, stackTop, right - inset, stackTop + radius * 2)
         stackPath.addRoundRect(rect, floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f), Path.Direction.CW)
-        canvas.save()
-        canvas.clipRect(left + inset, stackTop, right - inset, stackBottom)
-        canvas.drawPath(stackPath, stackPaint)
-        canvas.restore()
+        canvas.withClip(left + inset, stackTop, right - inset, stackBottom) {
+            drawPath(stackPath, stackPaint)
+        }
     }
 
     private fun animateRing(target: Float) {
@@ -587,7 +596,7 @@ class VideoCardView(
         private const val PREVIEW_START_DELAY_MS = 2_000L
         private const val PREVIEW_STOP_DELAY_MS = 500L
 
-                fun kindOf(video: Video): Int {
+        fun kindOf(video: Video): Int {
             // A channel too, which opens a tab of its page: no avatar of its own
             if (video.channelTab != MediaItem.CHANNEL_TAB_NONE) {
                 return KIND_TAB
@@ -595,7 +604,7 @@ class VideoCardView(
 
             // Channels section with the old look: the channels are items of the uploads group.
             // Blocked channels section: also a channel blocked by its name alone, without the id (the same round tile as the others).
-            if (video.isChannel() || !video.hasVideo() && (video.belongsToChannelUploads() || video.belongsToBlockedChannels())) {
+            if (video.isChannel() || (!video.hasVideo() && (video.belongsToChannelUploads() || video.belongsToBlockedChannels()))) {
                 return KIND_CHANNEL
             }
 
@@ -612,7 +621,7 @@ class VideoCardView(
             view.setLineSpacing((lineHeightPx - fontHeight).toFloat(), 1f)
         }
 
-        private fun withMarks(@Nullable marks: CharSequence?, @Nullable line: CharSequence?): CharSequence? {
+        private fun withMarks(marks: CharSequence?, line: CharSequence?): CharSequence? {
             if (TextUtils.isEmpty(marks)) {
                 return line
             }

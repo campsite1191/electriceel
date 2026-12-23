@@ -25,13 +25,14 @@ import kotlinx.coroutines.Job
  * mode pauses there).<br/>
  * None in Child mode: like the suggestions, the cards lead to other videos and channels. None on live streams and shorts.
  */
-class EndScreenController : BasePlayerController(), OnDataChange {
+class EndScreenController :
+    BasePlayerController(),
+    OnDataChange {
     private var mData: EndScreenData? = null
     private var mVideoId: String? = null
     private var mIsSupported = false
 
     // Of mVideoId, null while not known
-    @Nullable
     private var mItems: List<EndScreenItem>? = null
     private var mIsFetchStarted = false
     private var mShown: List<EndScreenItem> = emptyList()
@@ -231,7 +232,7 @@ class EndScreenController : BasePlayerController(), OnDataChange {
         /**
          * The cards on the screen at the position: started and not over. One that lasts to the end of the video isn't over after it.
          */
-                fun findShown(items: List<EndScreenItem>, positionMs: Long, durationMs: Long): List<EndScreenItem> {
+        fun findShown(items: List<EndScreenItem>, positionMs: Long, durationMs: Long): List<EndScreenItem> {
             val result = ArrayList<EndScreenItem>()
 
             for (item in items) {
@@ -250,7 +251,7 @@ class EndScreenController : BasePlayerController(), OnDataChange {
         /**
          * The cards that can be shown and opened: a known kind, with where they go, a place on the frame and a time
          */
-                fun filterCards(@Nullable items: List<EndScreenItem>?): List<EndScreenItem> {
+        fun filterCards(items: List<EndScreenItem>?): List<EndScreenItem> {
             val result = ArrayList<EndScreenItem>()
 
             if (items == null) {
@@ -279,8 +280,7 @@ class EndScreenController : BasePlayerController(), OnDataChange {
         /**
          * The card as a suggestion would be: a video (in its playlist), a playlist page or a channel
          */
-        @Nullable
-                fun toVideo(item: EndScreenItem): Video? {
+        fun toVideo(item: EndScreenItem): Video? {
             val video = Video()
             video.title = item.title
             video.cardImageUrl = item.imageUrl
@@ -290,7 +290,9 @@ class EndScreenController : BasePlayerController(), OnDataChange {
                     video.videoId = item.videoId
                     video.playlistId = item.playlistId
                 }
+
                 EndScreenItem.TYPE_CHANNEL -> video.channelId = item.channelId
+
                 else -> return null
             }
 

@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
  */
 class Media3PlayerAdapter constructor(
     val player: Player,
-    private val tickMs: Long = 100,
+    private val tickMs: Long = 100
 ) : PlayerAdapter() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var ticker: Job? = null
@@ -107,8 +107,7 @@ class Media3PlayerAdapter constructor(
 
     override fun getBufferedPosition(): Long = player.bufferedPosition
 
-    override fun isPrepared(): Boolean =
-        player.playbackState == Player.STATE_READY || player.playbackState == Player.STATE_ENDED
+    override fun isPrepared(): Boolean = player.playbackState == Player.STATE_READY || player.playbackState == Player.STATE_ENDED
 
     override fun setProgressUpdatingEnabled(enable: Boolean) {
         progressUpdatingEnabled = enable

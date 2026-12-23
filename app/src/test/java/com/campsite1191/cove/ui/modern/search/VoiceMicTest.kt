@@ -116,8 +116,6 @@ class VoiceMicTest {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
         }
 
-        private fun colorOf(drawable: Drawable): Int {
-            return (drawable as GradientDrawable).color!!.defaultColor
-        }
+        private fun colorOf(drawable: Drawable): Int = (drawable as GradientDrawable).color!!.defaultColor
     }
 }

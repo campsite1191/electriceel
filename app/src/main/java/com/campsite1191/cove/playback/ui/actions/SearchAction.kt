@@ -2,6 +2,7 @@ package com.campsite1191.cove.playback.ui.actions
 
 import android.content.Context
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getDrawableOrThrow
 
 class SearchAction(context: Context) : PlaybackAction(com.campsite1191.cove.R.id.action_search) {
     init {

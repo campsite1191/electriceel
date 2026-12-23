@@ -29,21 +29,20 @@ class PlaylistInfoItem {
 
     @Serializable
     internal data class JsonWire(
-            val playlistId: String? = null,
-            val title: JsonWireTitle? = null,
-            val containsSelectedVideos: String? = null
+        val playlistId: String? = null,
+        val title: JsonWireTitle? = null,
+        val containsSelectedVideos: String? = null
     ) {
 
         @Serializable
         internal data class JsonWireTitle(
-                val simpleText: String? = null
+            val simpleText: String? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<PlaylistInfoItem> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): PlaylistInfoItem =
-            PlaylistInfoItem().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): PlaylistInfoItem = PlaylistInfoItem().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: PlaylistInfoItem) {
             error("PlaylistInfoItem is decode-only")
         }

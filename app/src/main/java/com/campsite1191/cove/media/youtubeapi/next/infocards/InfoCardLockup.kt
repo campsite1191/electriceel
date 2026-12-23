@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.next.infocards
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.models.items.TextItem
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
@@ -108,78 +109,77 @@ class InfoCardLockup {
 
     @Serializable
     internal data class JsonWire(
-            val title: TextItem? = null,
-            val shortBylineText: TextItem? = null,
-            val subscriberCountText: TextItem? = null,
-            val subtitle: TextItem? = null,
-            val lengthText: TextItem? = null,
-            val thumbnail: JsonWireThumbnail? = null,
-            val thumbnailDetails: JsonWireThumbnailDetails? = null,
-            val navigationEndpoint: JsonWireNavigationEndpoint? = null,
-            val endpoint: JsonWireEndpoint? = null
+        val title: TextItem? = null,
+        val shortBylineText: TextItem? = null,
+        val subscriberCountText: TextItem? = null,
+        val subtitle: TextItem? = null,
+        val lengthText: TextItem? = null,
+        val thumbnail: JsonWireThumbnail? = null,
+        val thumbnailDetails: JsonWireThumbnailDetails? = null,
+        val navigationEndpoint: JsonWireNavigationEndpoint? = null,
+        val endpoint: JsonWireEndpoint? = null
     ) {
 
         @Serializable
         internal data class JsonWireThumbnail(
-                val thumbnails: List<Thumbnail?>? = null
+            val thumbnails: List<Thumbnail?>? = null
         )
 
         @Serializable
         internal data class JsonWireThumbnailDetails(
-                val thumbnails: List<Thumbnail?>? = null
+            val thumbnails: List<Thumbnail?>? = null
         )
 
         @Serializable
         internal data class JsonWireWatchEndpoint(
-                val videoId: String? = null,
-                val playlistId: String? = null
+            val videoId: String? = null,
+            val playlistId: String? = null
         )
 
         @Serializable
         internal data class JsonWireBrowseEndpoint(
-                val browseId: String? = null
+            val browseId: String? = null
         )
 
         @Serializable
         internal data class JsonWireUrlEndpoint(
-                val url: String? = null
+            val url: String? = null
         )
 
         @Serializable
         internal data class JsonWireNavigationEndpoint(
-                val watchEndpoint: JsonWireWatchEndpoint? = null,
-                val browseEndpoint: JsonWireBrowseEndpoint? = null,
-                val urlEndpoint: JsonWireUrlEndpoint? = null
+            val watchEndpoint: JsonWireWatchEndpoint? = null,
+            val browseEndpoint: JsonWireBrowseEndpoint? = null,
+            val urlEndpoint: JsonWireUrlEndpoint? = null
         )
 
         @Serializable
         internal data class JsonWireWatchEndpoint2(
-                val videoId: String? = null,
-                val playlistId: String? = null
+            val videoId: String? = null,
+            val playlistId: String? = null
         )
 
         @Serializable
         internal data class JsonWireBrowseEndpoint2(
-                val browseId: String? = null
+            val browseId: String? = null
         )
 
         @Serializable
         internal data class JsonWireUrlEndpoint2(
-                val url: String? = null
+            val url: String? = null
         )
 
         @Serializable
         internal data class JsonWireEndpoint(
-                val watchEndpoint: JsonWireWatchEndpoint2? = null,
-                val browseEndpoint: JsonWireBrowseEndpoint2? = null,
-                val urlEndpoint: JsonWireUrlEndpoint2? = null
+            val watchEndpoint: JsonWireWatchEndpoint2? = null,
+            val browseEndpoint: JsonWireBrowseEndpoint2? = null,
+            val urlEndpoint: JsonWireUrlEndpoint2? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<InfoCardLockup> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): InfoCardLockup =
-            InfoCardLockup().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): InfoCardLockup = InfoCardLockup().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: InfoCardLockup) {
             error("InfoCardLockup is decode-only")
         }

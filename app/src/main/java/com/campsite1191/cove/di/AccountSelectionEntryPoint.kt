@@ -18,13 +18,13 @@ interface AccountSelectionEntryPoint {
     fun accountSelectionPresenter(): AccountSelectionPresenter
 
     companion object {
-                fun from(context: Context?): AccountSelectionPresenter =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, AccountSelectionEntryPoint::class.java
-            )
-                .accountSelectionPresenter()
-                // The legacy instance(context) accessor also kept the caller's context: the presenter localizes with it while
-                // no view is set (its view's activity wins once there is one, see BasePresenter).
-                .also { it.context = context }
+        fun from(context: Context?): AccountSelectionPresenter = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            AccountSelectionEntryPoint::class.java
+        )
+            .accountSelectionPresenter()
+            // The legacy instance(context) accessor also kept the caller's context: the presenter localizes with it while
+            // no view is set (its view's activity wins once there is one, see BasePresenter).
+            .also { it.context = context }
     }
 }

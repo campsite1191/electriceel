@@ -56,8 +56,10 @@ class PlaylistOrderTest {
             item("Watch later", BrowseApiHelper.WATCH_LATER_CHANNEL_ID)
         )
 
-        assertEquals(listOf(BrowseApiHelper.WATCH_LATER_CHANNEL_ID, "p-0123456789abcdef", "VLPLzoo"),
-            PlaylistOrder.sort(playlists).map { it.channelId })
+        assertEquals(
+            listOf(BrowseApiHelper.WATCH_LATER_CHANNEL_ID, "p-0123456789abcdef", "VLPLzoo"),
+            PlaylistOrder.sort(playlists).map { it.channelId }
+        )
     }
 
     /**
@@ -78,8 +80,10 @@ class PlaylistOrderTest {
      */
     @Test
     fun byEditKeepsYouTubesOrder() {
-        assertEquals(listOf("Watch later", "Music", "Health", "Games", "Comedy"),
-            sortByEdit(emptyMap(), "Watch later", "Music", "Health", "Games", "Comedy"))
+        assertEquals(
+            listOf("Watch later", "Music", "Health", "Games", "Comedy"),
+            sortByEdit(emptyMap(), "Watch later", "Music", "Health", "Games", "Comedy")
+        )
     }
 
     /**
@@ -87,8 +91,10 @@ class PlaylistOrderTest {
      */
     @Test
     fun byEditAddedInTheAppFirstLatestFirst() {
-        assertEquals(listOf("Watch later", "Games", "Comedy", "Music", "Health"),
-            sortByEdit(mapOf("Comedy" to 1L, "Games" to 2L), "Watch later", "Music", "Health", "Games", "Comedy"))
+        assertEquals(
+            listOf("Watch later", "Games", "Comedy", "Music", "Health"),
+            sortByEdit(mapOf("Comedy" to 1L, "Games" to 2L), "Watch later", "Music", "Health", "Games", "Comedy")
+        )
     }
 
     /**
@@ -96,8 +102,10 @@ class PlaylistOrderTest {
      */
     @Test
     fun byEditWatchLaterThenLikedFirst() {
-        assertEquals(listOf("Watch later", "Liked videos", "Music", "Arc"),
-            sortByEdit(mapOf("Music" to 3L, "Watch later" to 1L), "Arc", "Liked videos", "Music", "Watch later"))
+        assertEquals(
+            listOf("Watch later", "Liked videos", "Music", "Arc"),
+            sortByEdit(mapOf("Music" to 3L, "Watch later" to 1L), "Arc", "Liked videos", "Music", "Watch later")
+        )
     }
 
     @Test
@@ -119,8 +127,10 @@ class PlaylistOrderTest {
             item("Comedy", "VLPLcomedy")
         )
 
-        assertEquals(listOf("Watch later", "Liked videos", "Comedy", "Music", "Games"),
-            PlaylistOrder.sortByEdit(playlists, mapOf("PLcomedy" to 1L), emptySet()).map { it.title })
+        assertEquals(
+            listOf("Watch later", "Liked videos", "Comedy", "Music", "Games"),
+            PlaylistOrder.sortByEdit(playlists, mapOf("PLcomedy" to 1L), emptySet()).map { it.title }
+        )
     }
 
     /**
@@ -134,21 +144,15 @@ class PlaylistOrderTest {
         assertEquals(listOf("Climbing", "Music"), PlaylistOrder.sortByEdit(playlists, mapOf(keptHere to 1L), setOf(keptHere)).map { it.title })
     }
 
-    private fun sort(vararg titles: String?): List<String?> {
-        return PlaylistOrder.sort(titles.toList(), { it }, { it == "Watch later" }, { it == "Liked videos" })
-    }
+    private fun sort(vararg titles: String?): List<String?> = PlaylistOrder.sort(titles.toList(), { it }, { it == "Watch later" }, { it == "Liked videos" })
 
     /**
      * By the title as the id
      */
-    private fun sortByEdit(lastAdded: Map<String, Long>, vararg titles: String?): List<String?> {
-        return PlaylistOrder.sortByEdit(titles.toList(), { it }, lastAdded, { it == "Watch later" }, { it == "Liked videos" })
-    }
+    private fun sortByEdit(lastAdded: Map<String, Long>, vararg titles: String?): List<String?> = PlaylistOrder.sortByEdit(titles.toList(), { it }, lastAdded, { it == "Watch later" }, { it == "Liked videos" })
 
-    private fun item(title: String, channelId: String): YouTubeMediaItem {
-        return YouTubeMediaItem().apply {
-            setTitle(title)
-            setChannelId(channelId)
-        }
+    private fun item(title: String, channelId: String): YouTubeMediaItem = YouTubeMediaItem().apply {
+        setTitle(title)
+        setChannelId(channelId)
     }
 }

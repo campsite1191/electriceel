@@ -18,14 +18,11 @@ class LeanbackVideoGroupAdapter : ObjectAdapter {
     private val observer = object : VideoGroupObjectAdapter.Observer {
         override fun onChanged() = notifyChanged()
 
-        override fun onItemRangeChanged(positionStart: Int, itemCount: Int) =
-            notifyItemRangeChanged(positionStart, itemCount)
+        override fun onItemRangeChanged(positionStart: Int, itemCount: Int) = notifyItemRangeChanged(positionStart, itemCount)
 
-        override fun onItemRangeInserted(positionStart: Int, itemCount: Int) =
-            notifyItemRangeInserted(positionStart, itemCount)
+        override fun onItemRangeInserted(positionStart: Int, itemCount: Int) = notifyItemRangeInserted(positionStart, itemCount)
 
-        override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) =
-            notifyItemRangeRemoved(positionStart, itemCount)
+        override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) = notifyItemRangeRemoved(positionStart, itemCount)
     }
 
     constructor(delegate: VideoGroupObjectAdapter, presenter: Presenter) : super(presenter) {

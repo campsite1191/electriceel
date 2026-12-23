@@ -18,15 +18,23 @@ class RemoveOnCancelThreadPoolExecutorTest {
     @Before
     fun setUp() {
         // One thread, one queue slot, rejects when both are taken
-        mExecutor = RemoveOnCancelThreadPoolExecutor(1, 1, 60L, TimeUnit.SECONDS,
-            LinkedBlockingQueue<Runnable>(1), ThreadPoolExecutor.AbortPolicy())
+        mExecutor = RemoveOnCancelThreadPoolExecutor(
+            1,
+            1,
+            60L,
+            TimeUnit.SECONDS,
+            LinkedBlockingQueue<Runnable>(1),
+            ThreadPoolExecutor.AbortPolicy()
+        )
 
         val started = CountDownLatch(1)
-        mExecutor.submit(Callable {
-            started.countDown()
-            mRelease.await()
-            null
-        })
+        mExecutor.submit(
+            Callable {
+                started.countDown()
+                mRelease.await()
+                null
+            }
+        )
         assertTrue(started.await(5, TimeUnit.SECONDS))
     }
 

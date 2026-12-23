@@ -48,8 +48,10 @@ class HelpersRepairTest {
     @Test
     fun parseIntListAndParseLongListUseDefaultsForBadItems() {
         assertEquals(listOf(1, -1, 3), Helpers.parseIntList(arrayOf("1%AR%bad%AR%3"), 0))
-        assertEquals(listOf(1L, -1L, 3L),
-            Helpers.parseLongList(arrayOf("1%AR%99999999999999999999%AR%3"), 0))
+        assertEquals(
+            listOf(1L, -1L, 3L),
+            Helpers.parseLongList(arrayOf("1%AR%99999999999999999999%AR%3"), 0)
+        )
     }
 
     @Test
@@ -100,7 +102,9 @@ class HelpersRepairTest {
         assertNull(AppInfoHelpers.getActivityLabel(context, null as String?))
         assertEquals("No Label", AppInfoHelpers.getActivityLabel(context, "com.example.MissingActivity"))
         assertNull(AppInfoHelpers.getActivityInfo(context, ComponentName(context, "com.example.MissingActivity")))
-        assertEquals(context.applicationInfo.loadLabel(context.packageManager).toString(),
-            AppInfoHelpers.getAppLabel(context))
+        assertEquals(
+            context.applicationInfo.loadLabel(context.packageManager).toString(),
+            AppInfoHelpers.getAppLabel(context)
+        )
     }
 }

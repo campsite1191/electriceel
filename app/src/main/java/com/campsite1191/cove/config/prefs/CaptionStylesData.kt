@@ -13,10 +13,9 @@ import javax.inject.Singleton
  * or while the captions shown have them.<br></br>
  * Each account has its own value.
  */
+// Saved right away: a save still pending when the account changes is dropped
 @Singleton
-class CaptionStylesData @Inject constructor(@ApplicationContext context: Context) :
-    // Saved right away: a save still pending when the account changes is dropped
-    DataSaverBase(context, true, true) {
+class CaptionStylesData @Inject constructor(@ApplicationContext context: Context) : DataSaverBase(context, true, true) {
     private val context: Context = context.applicationContext
 
     /**

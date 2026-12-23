@@ -71,14 +71,13 @@ class LiveCaptionChunkTest {
         assertEquals(MimeTypes.APPLICATION_TX3G, extract(null).trackFormat.sampleMimeType)
     }
 
-    private fun textManifestFormat(sampleMimeType: String): Format =
-        Format.Builder()
-            .setId(".en.eEY6OEpapPo")
-            .setContainerMimeType(MimeTypes.APPLICATION_MP4)
-            .setSampleMimeType(sampleMimeType)
-            .setRoleFlags(C.ROLE_FLAG_SUBTITLE)
-            .setLanguage("English")
-            .build()
+    private fun textManifestFormat(sampleMimeType: String): Format = Format.Builder()
+        .setId(".en.eEY6OEpapPo")
+        .setContainerMimeType(MimeTypes.APPLICATION_MP4)
+        .setSampleMimeType(sampleMimeType)
+        .setRoleFlags(C.ROLE_FLAG_SUBTITLE)
+        .setLanguage("English")
+        .build()
 
     private fun extract(manifestFormat: Format?): Output {
         val segment = captionSegment()
@@ -193,8 +192,7 @@ class LiveCaptionChunkTest {
         return concat(ints(8 + body.size), ascii(type), body)
     }
 
-    private fun fullBox(type: String, version: Int, flags: Int, vararg payload: ByteArray): ByteArray =
-        box(type, concat(ints((version shl 24) or flags), concat(*payload)))
+    private fun fullBox(type: String, version: Int, flags: Int, vararg payload: ByteArray): ByteArray = box(type, concat(ints((version shl 24) or flags), concat(*payload)))
 
     private fun matrix(): ByteArray = ints(0x00010000, 0, 0, 0, 0x00010000, 0, 0, 0, 0x40000000)
 

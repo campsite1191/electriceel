@@ -18,10 +18,10 @@ interface MembersDataEntryPoint {
     fun membersData(): MembersData
 
     companion object {
-                fun from(context: Context?): MembersData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, MembersDataEntryPoint::class.java
-            )
-                .membersData()
+        fun from(context: Context?): MembersData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            MembersDataEntryPoint::class.java
+        )
+            .membersData()
     }
 }

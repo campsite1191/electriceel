@@ -6,6 +6,7 @@ import android.net.Uri
 import android.util.AttributeSet
 import android.widget.VideoView
 import androidx.annotation.RequiresApi
+import androidx.core.net.toUri
 
 class LoopingVideoView : VideoView {
     private var mediaPlayer: MediaPlayer? = null
@@ -18,7 +19,7 @@ class LoopingVideoView : VideoView {
 
     @RequiresApi(21)
     constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int, defStyleRes: Int) :
-            super(context, attrs, defStyleAttr, defStyleRes)
+        super(context, attrs, defStyleAttr, defStyleRes)
 
     fun setupMediaPlayer(url: String, onVideoReadyListener: OnVideoReadyListener) {
         setOnPreparedListener { mp ->
@@ -30,7 +31,7 @@ class LoopingVideoView : VideoView {
             mp.setVolume(0f, 0f)
             mp.start()
         }
-        setVideoURI(Uri.parse(url))
+        setVideoURI(url.toUri())
     }
 
     fun stopMediaPlayer() {

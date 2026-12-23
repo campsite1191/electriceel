@@ -111,7 +111,8 @@ class DisplaySyncHelperTest {
         assertSame(
             MODE_47_952,
             helper.findCloserMode(
-                listOf(MODE_60, MODE_47_952, MODE_23_976), 24_000f / 1_001f,
+                listOf(MODE_60, MODE_47_952, MODE_23_976),
+                24_000f / 1_001f,
                 { mode -> mode == MODE_23_976 }
             )
         )

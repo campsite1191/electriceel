@@ -18,11 +18,10 @@ interface SectionFilterSettingsPresenterEntryPoint {
     fun sectionFilterSettingsPresenter(): SectionFilterSettingsPresenter
 
     companion object {
-                fun from(context: Context?): SectionFilterSettingsPresenter =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext,
-                SectionFilterSettingsPresenterEntryPoint::class.java
-            )
-                .sectionFilterSettingsPresenter()
+        fun from(context: Context?): SectionFilterSettingsPresenter = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            SectionFilterSettingsPresenterEntryPoint::class.java
+        )
+            .sectionFilterSettingsPresenter()
     }
 }

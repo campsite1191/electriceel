@@ -28,8 +28,7 @@ object AppModule {
      */
     @Provides
     @Singleton
-    fun provideCategoryFilterData(@ApplicationContext context: Context): Array<CategoryFilterData> =
-        Array(CategoryFilterData.KEYS.size) { CategoryFilterData(context, it) }
+    fun provideCategoryFilterData(@ApplicationContext context: Context): Array<CategoryFilterData> = Array(CategoryFilterData.KEYS.size) { CategoryFilterData(context, it) }
 
     @Provides
     @Singleton

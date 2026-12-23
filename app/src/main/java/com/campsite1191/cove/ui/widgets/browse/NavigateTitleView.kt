@@ -10,6 +10,9 @@ import android.widget.TextView
 import androidx.annotation.NonNull
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getColorOrThrow
+import androidx.core.content.res.getDrawableOrThrow
+import androidx.core.view.isVisible
 import androidx.leanback.widget.SearchOrbView
 import androidx.leanback.widget.SearchOrbView.Colors
 import androidx.leanback.widget.TitleView
@@ -60,7 +63,10 @@ import com.campsite1191.cove.view.PlaybackView
  * https://stackoverflow.com/questions/38169378/use-multiple-orb-buttons-or-other-buttons-in-the-leanbacks-title-view<br></br>
  * https://stackoverflow.com/questions/40802470/add-button-to-browsefragment
  */
-class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
+class NavigateTitleView :
+    TitleView,
+    OnDataChange,
+    AccountChangeListener {
     private lateinit var accountView: LongClickSearchOrbView
 
     // The Videos/Shorts toggle of Watch later, History and My videos (see setKindToggle)
@@ -116,7 +122,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
         //  Return the found View in the layout if it's focusable
         val next = nextFoundFocusableViewInLayout
         return if (next != null && next != focused && next.isFocusable) {
-            if (next.visibility == View.VISIBLE) {
+            if (next.isVisible) {
                 next
             } else {
                 focusSearch(next, direction)
@@ -295,7 +301,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
         updateQuickToggleIcon()
     }
 
-    override fun onVisibilityChanged(@NonNull changedView: View, visibility: Int) {
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
         super.onVisibilityChanged(changedView, visibility)
 
         if (visibility == View.VISIBLE) { // scroll grid up, scroll grid down
@@ -394,8 +400,11 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
             )
         )
         kindToggle.contentDescription = context.getString(
-            if (isShortsShown) com.campsite1191.cove.R.string.header_shorts
-            else com.campsite1191.cove.R.string.context_menu_videos
+            if (isShortsShown) {
+                com.campsite1191.cove.R.string.header_shorts
+            } else {
+                com.campsite1191.cove.R.string.context_menu_videos
+            }
         )
     }
 
@@ -439,8 +448,11 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
         quickToggleView.setOrbIcon(ContextCompat.getDrawable(context, R.drawable.browse_title_quick_toggles))
         TooltipCompatHandler.setTooltipText(
             quickToggleView,
-            if (toggle == -1) context.getString(com.campsite1191.cove.R.string.quick_toggles)
-            else presenter.getState(toggle)
+            if (toggle == -1) {
+                context.getString(com.campsite1191.cove.R.string.quick_toggles)
+            } else {
+                presenter.getState(toggle)
+            }
         )
     }
 
@@ -510,6 +522,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
                                     view.setOrbColors(Colors(orbColors.color, orbColors.brightColor, Color.TRANSPARENT))
                                     view.setOrbIcon(resource)
                                 }
+
                                 is LongClickSearchOrbView -> {
                                     val orbColors = view.getOrbColors()
                                     view.setOrbColors(

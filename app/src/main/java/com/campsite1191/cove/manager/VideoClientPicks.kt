@@ -3,6 +3,7 @@ package com.campsite1191.cove.manager
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.VisibleForTesting
+import androidx.core.content.edit
 
 /**
  * The client a video was moved to after the one it came from refused it (e.g. TV's SABR answering sabr.no_video_selected, see
@@ -38,54 +39,54 @@ class VideoClientPicks private constructor() {
          * @param client e.g. TV_SAMSUNG, one of the order's (see MediaServiceData#getClientOrder)
          */
         @Synchronized
-                fun remember(context: Context?, videoId: String?, client: String?) {
+        fun remember(context: Context?, videoId: String?, client: String?) {
             if (context == null || videoId == null || client == null) {
                 return
             }
 
             val prefs = getPrefs(context)
-            val editor = prefs.edit().putString(videoId, client + SEPARATOR + sClock.now())
-            val all = prefs.all
+            prefs.edit {
+                putString(videoId, client + SEPARATOR + sClock.now())
+                val all = prefs.all
 
-            // The oldest one out (the one being put isn't counted twice)
-            if (all.size >= MAX_VIDEOS && !all.containsKey(videoId)) {
-                var oldest: String? = null
-                var oldestTime = Long.MAX_VALUE
+                // The oldest one out (the one being put isn't counted twice)
+                if (all.size >= MAX_VIDEOS && !all.containsKey(videoId)) {
+                    var oldest: String? = null
+                    var oldestTime = Long.MAX_VALUE
 
-                for ((key, value) in all) {
-                    val time = parseTime(value)
+                    for ((key, value) in all) {
+                        val time = parseTime(value)
 
-                    if (time < oldestTime) {
-                        oldestTime = time
-                        oldest = key
+                        if (time < oldestTime) {
+                            oldestTime = time
+                            oldest = key
+                        }
+                    }
+
+                    if (oldest != null) {
+                        remove(oldest)
                     }
                 }
-
-                if (oldest != null) {
-                    editor.remove(oldest)
-                }
             }
-
-            editor.apply()
         }
 
         /**
          * It failed the video (see VideoLoaderController): the order's clients again
          */
         @Synchronized
-                fun forget(context: Context?, videoId: String?) {
+        fun forget(context: Context?, videoId: String?) {
             if (context == null || videoId == null) {
                 return
             }
 
-            getPrefs(context).edit().remove(videoId).apply()
+            getPrefs(context).edit { remove(videoId) }
         }
 
         /**
          * The client the video was moved to, null for none or one a week old
          */
         @Synchronized
-                fun get(context: Context?, videoId: String?): String? {
+        fun get(context: Context?, videoId: String?): String? {
             if (context == null || videoId == null) {
                 return null
             }
@@ -100,7 +101,7 @@ class VideoClientPicks private constructor() {
             val separator = value.lastIndexOf(SEPARATOR)
 
             if (separator <= 0 || sClock.now() - parseTime(value) > KEEP_MS) {
-                prefs.edit().remove(videoId).apply()
+                prefs.edit { remove(videoId) }
                 return null
             }
 
@@ -121,13 +122,12 @@ class VideoClientPicks private constructor() {
             }
         }
 
-        private fun getPrefs(context: Context): SharedPreferences =
-            context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        private fun getPrefs(context: Context): SharedPreferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
         @VisibleForTesting
         @Synchronized
-                fun resetForTesting(context: Context, clock: Clock?) {
-            getPrefs(context).edit().clear().commit()
+        fun resetForTesting(context: Context, clock: Clock?) {
+            getPrefs(context).edit(commit = true) { clear() }
             sClock = clock ?: Clock { System.currentTimeMillis() }
         }
     }

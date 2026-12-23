@@ -2,6 +2,7 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.config.prefs.BlockedChannelData
 import com.campsite1191.cove.di.AiSListEntryPoint
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
@@ -44,7 +45,7 @@ class BlockedChannelManager @Inject constructor(
     @ApplicationContext context: Context,
     // Lazy: the resolver is created when a channel is blocked, as before
     private val mBlockedChannelResolver: Lazy<BlockedChannelResolver>,
-    private val blockedChannelData: BlockedChannelData,
+    private val blockedChannelData: BlockedChannelData
 ) {
     private val mContext: Context = context
 
@@ -58,9 +59,7 @@ class BlockedChannelManager @Inject constructor(
     // recently seen video goes first.
     private val mChannelIdsByVideoId: LinkedHashMap<String, List<String>> =
         object : LinkedHashMap<String, List<String>>(16, 0.75f, true) {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<String>>?): Boolean {
-                return size > MAX_VIDEOS
-            }
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<String>>?): Boolean = size > MAX_VIDEOS
         }
     private val mRunningLookups = ConcurrentHashMap<String, Flow<Map<String, String>>>() // see lookUp
     private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -68,9 +67,7 @@ class BlockedChannelManager @Inject constructor(
     /**
      * The cards without a channel id are looked up: a channel is blocked with its id
      */
-    fun isEnabled(): Boolean {
-        return getData().hasChannelIds()
-    }
+    fun isEnabled(): Boolean = getData().hasChannelIds()
 
     /**
      * Holds until the cards that would be hidden are known by their video (see HiddenVideoResolver), once the channel ids
@@ -153,8 +150,11 @@ class BlockedChannelManager @Inject constructor(
         val videoId = video.videoId
 
         if (videoId != null) {
-            Coroutines.execute(lookUp(videoId), { getData().setChannelId(channelName, getChannelId(video)) },
-                { error -> Log.e(TAG, String.format("Can't block %s by its id: %s", channelName, ErrorMessages.describe(error))) })
+            Coroutines.execute(
+                lookUp(videoId),
+                { getData().setChannelId(channelName, getChannelId(video)) },
+                { error -> Log.e(TAG, String.format("Can't block %s by its id: %s", channelName, ErrorMessages.describe(error))) }
+            )
         }
     }
 
@@ -162,14 +162,12 @@ class BlockedChannelManager @Inject constructor(
      * The uploader of the video, as the cards without the id are looked up (shared with them)
      * @return its channel id, empty when it isn't found (the video is gone, or the lookup failed)
      */
-    fun lookUpChannelId(videoId: String): Flow<String> {
-        return lookUp(videoId).map { handles ->
-            // The uploader's first
-            val channelIds = handles.values.iterator()
-            val channelId = if (channelIds.hasNext()) channelIds.next() else null
+    fun lookUpChannelId(videoId: String): Flow<String> = lookUp(videoId).map { handles ->
+        // The uploader's first
+        val channelIds = handles.values.iterator()
+        val channelId = if (channelIds.hasNext()) channelIds.next() else null
 
-            if (channelId != null && BlockedChannelData.isChannelId(channelId)) channelId else ""
-        }
+        if (channelId != null && BlockedChannelData.isChannelId(channelId)) channelId else ""
     }
 
     /**
@@ -264,16 +262,12 @@ class BlockedChannelManager @Inject constructor(
     /**
      * The id found for the card's channel name (see AiSListManager.resolveHandles), maybe another channel's of the same name
      */
-    private fun getNameChannelId(video: Video): String? {
-        return AiSListEntryPoint.from(mContext).getCachedChannelId(AiSListManager.getLookupKey(video))
-    }
+    private fun getNameChannelId(video: Video): String? = AiSListEntryPoint.from(mContext).getCachedChannelId(AiSListManager.getLookupKey(video))
 
     /**
      * The ids found for the card's channel name: one per channel of a collaboration (see AiSListManager.resolveHandles)
      */
-    private fun getNameChannelIds(video: Video): List<String> {
-        return AiSListEntryPoint.from(mContext).getCachedChannelIds(AiSListManager.getLookupKey(video))
-    }
+    private fun getNameChannelIds(video: Video): List<String> = AiSListEntryPoint.from(mContext).getCachedChannelIds(AiSListManager.getLookupKey(video))
 
     private fun isFound(videoId: String): Boolean {
         synchronized(mChannelIdsByVideoId) {
@@ -284,27 +278,23 @@ class BlockedChannelManager @Inject constructor(
     /**
      * One lookup per video at a time, shared by the groups and the block that need it
      */
-    private fun lookUp(videoId: String): Flow<Map<String, String>> {
-        return mRunningLookups.computeIfAbsent(videoId) {
-            mLookup.getChannelHandles(videoId)
-                .catch { error ->
-                    Log.e(TAG, String.format("Can't find the channel of %s: %s", videoId, error.message))
-                    emit(NO_HANDLES)
+    private fun lookUp(videoId: String): Flow<Map<String, String>> = mRunningLookups.computeIfAbsent(videoId) {
+        mLookup.getChannelHandles(videoId)
+            .catch { error ->
+                Log.e(TAG, String.format("Can't find the channel of %s: %s", videoId, error.message))
+                emit(NO_HANDLES)
+            }
+            .onEach { handles ->
+                // The uploader first. Not found either: not looked up again for the rows (see resolve).
+                synchronized(mChannelIdsByVideoId) {
+                    mChannelIdsByVideoId[videoId] = ArrayList(handles.values)
                 }
-                .onEach { handles ->
-                    // The uploader first. Not found either: not looked up again for the rows (see resolve).
-                    synchronized(mChannelIdsByVideoId) {
-                        mChannelIdsByVideoId[videoId] = ArrayList(handles.values)
-                    }
-                }
-                .onCompletion { mRunningLookups.remove(videoId) }
-                .cacheIn(mScope)
-        }
+            }
+            .onCompletion { mRunningLookups.remove(videoId) }
+            .cacheIn(mScope)
     }
 
-    private fun getData(): BlockedChannelData {
-        return blockedChannelData
-    }
+    private fun getData(): BlockedChannelData = blockedChannelData
 
     /**
      * Looks up with the given one from now on and forgets the videos
@@ -327,7 +317,7 @@ class BlockedChannelManager @Inject constructor(
         /**
          * A video card without its channel's id. Not a playlist (its video id is the first video's), a show, a channel or a chapter.
          */
-                fun isCandidate(video: Video?): Boolean {
+        fun isCandidate(video: Video?): Boolean {
             if (video == null) {
                 return false
             }
@@ -339,7 +329,7 @@ class BlockedChannelManager @Inject constructor(
          * A video card that might be a collaboration's ("X and Y"), with its uploader's id or without (search has it, Home doesn't):
          * its other channels are found by its video too
          */
-                fun isCollaborationCandidate(video: Video?): Boolean {
+        fun isCollaborationCandidate(video: Video?): Boolean {
             if (video == null) {
                 return false
             }

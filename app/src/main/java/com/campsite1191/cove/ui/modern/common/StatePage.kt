@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.model.errors.CategoryEmptyError
@@ -24,7 +25,7 @@ object StatePage {
     /**
      * @param retry loads the page again, null to hide "Try again"
      */
-        fun create(context: Context, parent: ViewGroup, data: ErrorFragmentData, retry: Runnable?): View {
+    fun create(context: Context, parent: ViewGroup, data: ErrorFragmentData, retry: Runnable?): View {
         if (data is UpdateFoundData) {
             return createUpdate(context, parent, data)
         }
@@ -58,7 +59,7 @@ object StatePage {
                     described
                 } else {
                     "${error.javaClass.simpleName}: ${error.message}"
-                },
+                }
             )
             addAction(actions, retry?.let { context.getString(CommonR.string.try_again) }, retry)
             addAction(actions, data.actionText, Runnable { data.onAction() })
@@ -108,14 +109,12 @@ object StatePage {
     /**
      * @return true if the page has an action and it took the focus
      */
-        fun focus(page: View): Boolean {
+    fun focus(page: View): Boolean {
         val actions = page.findViewById<ViewGroup>(R.id.modern_state_actions)
-        return actions.childCount > 0 && actions.getChildAt(0).requestFocus()
+        return actions.isNotEmpty() && actions.getChildAt(0).requestFocus()
     }
 
-    private fun isEmpty(error: Throwable?): Boolean {
-        return error == null || ErrorMessages.isEmptyResult(error)
-    }
+    private fun isEmpty(error: Throwable?): Boolean = error == null || ErrorMessages.isEmptyResult(error)
 
     private fun addAction(actions: ViewGroup, label: String?, action: Runnable?): View? {
         if (TextUtils.isEmpty(label) || action == null) {
@@ -135,7 +134,5 @@ object StatePage {
         }
     }
 
-    private fun trimEnd(title: String): String {
-        return if (title.endsWith(".")) title.substring(0, title.length - 1) else title
-    }
+    private fun trimEnd(title: String): String = if (title.endsWith(".")) title.substring(0, title.length - 1) else title
 }

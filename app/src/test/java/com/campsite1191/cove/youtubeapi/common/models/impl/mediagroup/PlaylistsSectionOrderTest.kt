@@ -51,11 +51,19 @@ class PlaylistsSectionOrderTest {
      */
     private fun section(options: MediaGroupOptions): ShelfSectionMediaGroup {
         val lockups = APP_JSON.parseToJsonElement(TestHelpers.readResource(LOCKUPS)).jsonArray
-        val shelf = JsonObject(mapOf("shelfRenderer" to JsonObject(mapOf(
-            "content" to JsonObject(mapOf(
-                "horizontalListRenderer" to JsonObject(mapOf("items" to lockups))
-            ))
-        ))))
+        val shelf = JsonObject(
+            mapOf(
+                "shelfRenderer" to JsonObject(
+                    mapOf(
+                        "content" to JsonObject(
+                            mapOf(
+                                "horizontalListRenderer" to JsonObject(mapOf("items" to lockups))
+                            )
+                        )
+                    )
+                )
+            )
+        )
 
         return ShelfSectionMediaGroup(APP_JSON.decodeFromJsonElement<Shelf>(shelf), options)
     }

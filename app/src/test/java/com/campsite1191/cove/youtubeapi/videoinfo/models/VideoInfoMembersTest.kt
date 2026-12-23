@@ -29,8 +29,12 @@ class VideoInfoMembersTest {
 
     @Test
     fun anotherOfferIsNot() {
-        assertFalse(read("{\"playabilityStatus\": {\"status\": \"UNPLAYABLE\", \"errorScreen\": {\"playerLegacyDesktopYpcOfferRenderer\": " +
-            "{\"offerId\": \"rental\"}}}}").isMembersOnly())
+        assertFalse(
+            read(
+                "{\"playabilityStatus\": {\"status\": \"UNPLAYABLE\", \"errorScreen\": {\"playerLegacyDesktopYpcOfferRenderer\": " +
+                    "{\"offerId\": \"rental\"}}}}"
+            ).isMembersOnly()
+        )
         assertFalse(read("{\"playabilityStatus\": {\"status\": \"UNPLAYABLE\", \"reason\": \"Video unavailable\"}}").isMembersOnly())
         assertFalse(read("{\"playabilityStatus\": {\"status\": \"OK\"}}").isMembersOnly())
     }

@@ -8,6 +8,7 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
 import android.text.style.UnderlineSpan
+import androidx.core.view.isNotEmpty
 import androidx.media3.common.text.Cue
 import androidx.media3.extractor.text.Subtitle
 
@@ -29,23 +30,23 @@ object StyledCaptions {
     /**
      * A new text track is about to be decoded
      */
-        fun onTrackChanged() {
+    fun onTrackChanged() {
         trackStyled = false
     }
 
     /**
      * A whole subtitle file was decoded (see SentenceSubtitles): it's decoded again after each seek
      */
-        fun onFileDecoded(subtitle: Subtitle) {
+    fun onFileDecoded(subtitle: Subtitle) {
         trackStyled = isStyled(subtitle)
     }
 
     /**
      * Whether the text track decoded last has them. Read with the subtitles shown or not.
      */
-        fun isTrackStyled(): Boolean = trackStyled
+    fun isTrackStyled(): Boolean = trackStyled
 
-        fun isStyled(subtitle: Subtitle): Boolean {
+    fun isStyled(subtitle: Subtitle): Boolean {
         for (i in 0 until subtitle.eventTimeCount) {
             for (cue in subtitle.getCues(subtitle.getEventTime(i))) {
                 if (isStyled(cue)) {
@@ -61,14 +62,14 @@ object StyledCaptions {
      * Only WebVTT's: YouTube's TTML gives every cue its own default, white on black. One without text (e.g. an mp4 cue box without
      * its payload) has nothing to show.
      */
-        fun isStyled(cue: Cue): Boolean {
+    fun isStyled(cue: Cue): Boolean {
         // Media3's WebVTT cues are plain Cues: a TTML cue carries no author styles, so plain text
         // with a style or a top place is a WebVTT cue's all the same.
         val text = cue.text
         return text != null && (isAtTop(cue) || hasStyle(text))
     }
 
-        fun containsStyled(cues: List<Cue>): Boolean {
+    fun containsStyled(cues: List<Cue>): Boolean {
         for (cue in cues) {
             if (isStyled(cue)) {
                 return true
@@ -82,7 +83,7 @@ object StyledCaptions {
      * The cues as their author placed them: those at the top together at the top, the others together at the bottom, each in the
      * middle. The cues of a time show at once, so they're put together not to be drawn over each other.
      */
-        fun place(cues: List<Cue>): List<Cue> {
+    fun place(cues: List<Cue>): List<Cue> {
         var top: SpannableStringBuilder? = null
         var topCue: Cue? = null
         var bottom: SpannableStringBuilder? = null
@@ -141,7 +142,7 @@ object StyledCaptions {
      *
      * @param bottomPosition the subtitle position setting, a fraction of the screen's height
      */
-        fun areApart(placed: List<Cue>, bottomPosition: Float): Boolean {
+    fun areApart(placed: List<Cue>, bottomPosition: Float): Boolean {
         if (placed.size < 2) {
             return true
         }
@@ -163,7 +164,7 @@ object StyledCaptions {
      * would be drawn over each other there, e.g. all in the middle at the bottom (see SubtitleManager.Lane#align), as
      * WebvttSubtitle#getCues puts those of a WebVTT file without a place together. A cue without text has nothing to show.
      */
-        fun together(cues: List<Cue>): List<Cue> {
+    fun together(cues: List<Cue>): List<Cue> {
         var text: SpannableStringBuilder? = null
         var first: Cue? = null
         val shown = HashSet<String>()
@@ -194,7 +195,7 @@ object StyledCaptions {
      * The cues placed (see #place) with others under those at the bottom: a second track's (see SecondSubtitles), in the middle at
      * the bottom. Put together with those at the bottom, not to be drawn over them.
      */
-        fun withUnder(placed: List<Cue>, under: List<Cue>): List<Cue> {
+    fun withUnder(placed: List<Cue>, under: List<Cue>): List<Cue> {
         if (under.isEmpty()) {
             return placed
         }
@@ -218,7 +219,7 @@ object StyledCaptions {
      * The cues as they were shown before they had their styles, when they aren't: a cue with styles keeps its lines now (see
      * WebvttCueParser), which were joined, and SubtitleManager.Lane#align takes a line break for one of automatic captions
      */
-        fun withJoinedLines(cues: List<Cue>): List<Cue> {
+    fun withJoinedLines(cues: List<Cue>): List<Cue> {
         var result: MutableList<Cue>? = null
 
         for (i in cues.indices) {

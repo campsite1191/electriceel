@@ -16,7 +16,7 @@ object SabrInitParts {
     internal const val MAX_REQUESTS = 16
     private val sParts = LinkedHashMap<String, String>()
 
-        @Synchronized
+    @Synchronized
     internal fun put(requestUrl: String?, parts: String?) {
         if (requestUrl == null || parts == null || parts.isEmpty()) {
             return
@@ -35,12 +35,10 @@ object SabrInitParts {
      * The request's response's parts, e.g. "35:120 42:60 20:28(248/init) 21x1:1520 22:1", null for not known (not a SABR init request).
      * Taken: asked again, null.
      */
-        @Synchronized
-    fun take(requestUrl: String?): String? {
-        return if (requestUrl != null) sParts.remove(requestUrl) else null
-    }
+    @Synchronized
+    fun take(requestUrl: String?): String? = if (requestUrl != null) sParts.remove(requestUrl) else null
 
-        @Synchronized
+    @Synchronized
     @VisibleForTesting
     fun clearForTesting() {
         sParts.clear()

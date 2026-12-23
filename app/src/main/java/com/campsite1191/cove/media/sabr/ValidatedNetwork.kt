@@ -9,14 +9,14 @@ object ValidatedNetwork {
     @Volatile
     private var sSupplier: (() -> Boolean)? = null
 
-        fun setSupplier(supplier: (() -> Boolean)?) {
+    fun setSupplier(supplier: (() -> Boolean)?) {
         sSupplier = supplier
     }
 
     /**
      * True when the app didn't say (e.g. in tests): today's behaviour
      */
-        fun isAvailable(): Boolean {
+    fun isAvailable(): Boolean {
         val supplier = sSupplier
 
         return supplier == null || supplier()

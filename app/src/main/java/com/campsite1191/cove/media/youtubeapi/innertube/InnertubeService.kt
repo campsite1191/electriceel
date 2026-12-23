@@ -9,7 +9,7 @@ import com.campsite1191.cove.media.youtubeapi.innertube.impl.MediaItemFormatInfo
 import com.campsite1191.cove.media.youtubeapi.innertube.initialresponse.InitialResponseService
 
 internal object InnertubeService {
-        fun createFormatInfo(videoId: String): MediaItemFormatInfo? = createFormatInfoV1(videoId)
+    fun createFormatInfo(videoId: String): MediaItemFormatInfo? = createFormatInfoV1(videoId)
 
     /**
      * LuanRT variation

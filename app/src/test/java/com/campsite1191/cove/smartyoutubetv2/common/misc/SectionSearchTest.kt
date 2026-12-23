@@ -39,7 +39,8 @@ class SectionSearchTest {
         val history = SectionSearch()
         history.addPage(
             page(
-                "next", item("v1", "Testing Illegal Blue Lasers", "styropyro", false),
+                "next",
+                item("v1", "Testing Illegal Blue Lasers", "styropyro", false),
                 item("v2", "Many pro mechanics don't know this.", "High Performance Academy", false),
                 item("s1", "Blue V7", "Nathan Grennan", true)
             )
@@ -80,7 +81,8 @@ class SectionSearchTest {
         val history = SectionSearch()
         history.addPage(
             page(
-                null, item("v1", "Café de Paris", "Baker", false),
+                null,
+                item("v1", "Café de Paris", "Baker", false),
                 item("v2", "Minecraft cooking", "Chef Anna", false)
             )
         )
@@ -109,7 +111,9 @@ class SectionSearchTest {
         byThumbnail.cardImageUrl = "https://i.ytimg.com/vi/s2/oardefault.jpg?sqp=-oaymwEmCIAFEOAD8quKqQMa8AEB-AHOBYAC"
         history.addPage(
             page(
-                null, item("v1", "Minecraft survival", "Builder", false), item("s1", "Minecraft houses", "Builder", true),
+                null,
+                item("v1", "Minecraft survival", "Builder", false),
+                item("s1", "Minecraft houses", "Builder", true),
                 SimpleMediaItem.from(byThumbnail)
             )
         )
@@ -132,7 +136,9 @@ class SectionSearchTest {
         byThumbnail.cardImageUrl = "https://i.ytimg.com/vi/s2/oardefault.jpg?sqp=-oaymwEmCIAFEOAD8quKqQMa8AEB-AHOBYAC"
         subscriptions.addPage(
             page(
-                null, item("v1", "Minecraft survival", "Builder", false), item("s1", "Minecraft houses", "Builder", true),
+                null,
+                item("v1", "Minecraft survival", "Builder", false),
+                item("s1", "Minecraft houses", "Builder", true),
                 SimpleMediaItem.from(byThumbnail)
             )
         )
@@ -192,6 +198,5 @@ class SectionSearchTest {
         this.author = author
     }
 
-    private fun find(history: SectionSearch, query: String, from: Int = 0): List<String?> =
-        history.find(PlaylistSearch.getQueryWords(query), from).map { it.videoId }
+    private fun find(history: SectionSearch, query: String, from: Int = 0): List<String?> = history.find(PlaylistSearch.getQueryWords(query), from).map { it.videoId }
 }

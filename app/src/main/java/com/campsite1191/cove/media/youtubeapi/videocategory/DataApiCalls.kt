@@ -104,7 +104,7 @@ object DataApiCalls {
     /**
      * Null for none
      */
-        fun setListener(listener: Listener?) {
+    fun setListener(listener: Listener?) {
         this.listener = listener
     }
 

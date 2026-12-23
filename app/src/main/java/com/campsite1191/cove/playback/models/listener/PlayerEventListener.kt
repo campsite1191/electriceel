@@ -4,7 +4,11 @@ import com.campsite1191.cove.manager.TickleManager.TickleListener
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.model.Video
 
-interface PlayerEventListener : PlayerUiEventListener, PlayerEngineEventListener, ViewEventListener, TickleListener {
+interface PlayerEventListener :
+    PlayerUiEventListener,
+    PlayerEngineEventListener,
+    ViewEventListener,
+    TickleListener {
     fun onNewVideo(item: Video?)
     fun onMetadata(metadata: MediaItemMetadata?)
 

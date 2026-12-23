@@ -59,16 +59,18 @@ class NextRefusalProbesTest {
         NextRefusalProbes.runner = { it.run() }
 
         // In place of the network, after the app's interceptors: refused unless the client's headers are sent
-        val client = RetrofitOkHttpHelper.client.newBuilder().addInterceptor(Interceptor { chain ->
-            val request = chain.request()
-            asked.add(request)
+        val client = RetrofitOkHttpHelper.client.newBuilder().addInterceptor(
+            Interceptor { chain ->
+                val request = chain.request()
+                asked.add(request)
 
-            if (request.header("X-Youtube-Client-Name") != null) {
-                answer(request, 200, "application/json", "{}")
-            } else {
-                answer(request, 403, "text/html; charset=UTF-8", SORRY)
+                if (request.header("X-Youtube-Client-Name") != null) {
+                    answer(request, 200, "application/json", "{}")
+                } else {
+                    answer(request, 403, "text/html; charset=UTF-8", SORRY)
+                }
             }
-        }).build()
+        ).build()
 
         api = Retrofit.Builder().baseUrl("https://www.youtube.com").client(client).addConverterFactory(JsonConverterFactory.create())
             .build().create(WatchNextApi::class.java)
@@ -89,8 +91,14 @@ class NextRefusalProbesTest {
 
         probe(refused())
 
-        assertEquals(listOf(NextExchanges.PURPOSE_PROBE_SAME, NextExchanges.PURPOSE_PROBE_CLIENT_HEADERS,
-            NextExchanges.PURPOSE_PROBE_SIGNED_OUT), told.map { it.purpose })
+        assertEquals(
+            listOf(
+                NextExchanges.PURPOSE_PROBE_SAME,
+                NextExchanges.PURPOSE_PROBE_CLIENT_HEADERS,
+                NextExchanges.PURPOSE_PROBE_SIGNED_OUT
+            ),
+            told.map { it.purpose }
+        )
         assertTrue(told.all { it.videoId == VIDEO_ID })
         assertEquals(3, asked.size)
         assertTrue(asked.all { bodyOf(it) == query && it.header("X-Goog-Visitor-Id") == VISITOR })
@@ -170,16 +178,18 @@ class NextRefusalProbesTest {
     }
 
     private fun probe(response: retrofit2.Response<*>?) {
-        NextRefusalProbes.probeIfRefused(response, VIDEO_ID, { api.getWatchNextResult(request, VISITOR) },
-            { api.getWatchNextResult(request, VISITOR, AppClient.TV.innerTubeName, AppClient.TV.clientVersion) })
+        NextRefusalProbes.probeIfRefused(
+            response,
+            VIDEO_ID,
+            { api.getWatchNextResult(request, VISITOR) },
+            { api.getWatchNextResult(request, VISITOR, AppClient.TV.innerTubeName, AppClient.TV.clientVersion) }
+        )
     }
 
     private fun bodyOf(request: Request): String = Buffer().also { request.body?.writeTo(it) }.readUtf8()
 
-    private fun answer(request: Request, code: Int, contentType: String, body: String): Response {
-        return Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(code).message("")
-            .header("Content-Type", contentType).body(body.toResponseBody(contentType.toMediaType())).build()
-    }
+    private fun answer(request: Request, code: Int, contentType: String, body: String): Response = Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(code).message("")
+        .header("Content-Type", contentType).body(body.toResponseBody(contentType.toMediaType())).build()
 
     private companion object {
         const val VIDEO_ID = "DY1kYCNcw7Q"

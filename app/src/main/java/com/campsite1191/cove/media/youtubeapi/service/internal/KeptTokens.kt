@@ -25,7 +25,10 @@ internal object KeptTokens {
      */
     @Serializable
     private data class KeptAuthHeader(
-        val header: String? = null, val account: String? = null, val createdMs: Long = 0, val expiresMs: Long = 0
+        val header: String? = null,
+        val account: String? = null,
+        val createdMs: Long = 0,
+        val expiresMs: Long = 0
     )
 
     /**
@@ -34,13 +37,17 @@ internal object KeptTokens {
      */
     @Serializable
     data class TvPoToken(
-        val poToken: String, val visitorData: String, val livingRoomId: String, val expirationMs: Long, val userAgent: String? = null
+        val poToken: String,
+        val visitorData: String,
+        val livingRoomId: String,
+        val expirationMs: Long,
+        val userAgent: String? = null
     )
 
     /**
      * The header made for the account, while it's fresh (see YouTubeSignInService#updateAuthHeaders)
      */
-        fun loadAuthHeader(refreshToken: String?): AuthHeader? {
+    fun loadAuthHeader(refreshToken: String?): AuthHeader? {
         refreshToken ?: return null
         val kept = load<KeptAuthHeader>(getData()?.keptAuthHeader) ?: return null
         val header = kept.header ?: return null
@@ -48,7 +55,7 @@ internal object KeptTokens {
         return if (kept.account == hash(refreshToken)) AuthHeader(header, kept.createdMs, kept.expiresMs).takeIf { it.isFresh() } else null
     }
 
-        fun storeAuthHeader(refreshToken: String?, authHeader: AuthHeader?) {
+    fun storeAuthHeader(refreshToken: String?, authHeader: AuthHeader?) {
         if (refreshToken == null || authHeader == null) {
             return
         }
@@ -59,7 +66,7 @@ internal object KeptTokens {
     /**
      * E.g. a request with it got 401: the next run doesn't take it. Only when it's the one kept.
      */
-        fun clearAuthHeader(header: String) {
+    fun clearAuthHeader(header: String) {
         val data = getData() ?: return
 
         if (load<KeptAuthHeader>(data.keptAuthHeader)?.header == header) {
@@ -74,9 +81,8 @@ internal object KeptTokens {
      *
      * @param userAgent the one BotGuard runs as now
      */
-    fun loadTvPoToken(userAgent: String): TvPoToken? =
-        load<TvPoToken>(getData()?.keptTvPoToken)
-            ?.takeIf { System.currentTimeMillis() < it.expirationMs && it.userAgent == userAgent }
+    fun loadTvPoToken(userAgent: String): TvPoToken? = load<TvPoToken>(getData()?.keptTvPoToken)
+        ?.takeIf { System.currentTimeMillis() < it.expirationMs && it.userAgent == userAgent }
 
     fun storeTvPoToken(poToken: TvPoToken) {
         getData()?.keptTvPoToken = toJson(poToken)
@@ -97,7 +103,7 @@ internal object KeptTokens {
      * Of visitor data (url-encoded base64 of a protobuf): its first field, the visitor's id. The data of the same visitor changes with
      * each page (its other fields have the time), the id doesn't. Null when it's not visitor data.
      */
-        fun visitorIdOf(visitorData: String?): String? {
+    fun visitorIdOf(visitorData: String?): String? {
         visitorData ?: return null
 
         val base64 = visitorData.replace("%3D", "=").replace("%2B", "+").replace("%2F", "/").replace('-', '+').replace('_', '/')
@@ -117,20 +123,16 @@ internal object KeptTokens {
         return if (length in 1..(bytes.size - 2)) String(bytes, 2, length, Charsets.US_ASCII) else null
     }
 
-    private inline fun <reified T> load(value: String?): T? {
-        return try {
-            value?.let { json.decodeFromString<T>(it) }
-        } catch (e: Exception) {
-            Log.e(TAG, String.format("Can't read a kept token: %s", e.message))
-            null
-        }
+    private inline fun <reified T> load(value: String?): T? = try {
+        value?.let { json.decodeFromString<T>(it) }
+    } catch (e: Exception) {
+        Log.e(TAG, String.format("Can't read a kept token: %s", e.message))
+        null
     }
 
     private inline fun <reified T> toJson(value: T): String = json.encodeToString(value)
 
     private fun getData(): MediaServiceData? = if (GlobalPreferencesEntryPoint.isInitialized()) MediaServiceData.instance() else null
 
-    private fun hash(text: String): String {
-        return MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
-    }
+    private fun hash(text: String): String = MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
 }

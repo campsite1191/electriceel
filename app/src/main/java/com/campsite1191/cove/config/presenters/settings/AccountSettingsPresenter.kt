@@ -33,7 +33,7 @@ class AccountSettingsPresenter @Inject constructor(
     private val appDialogPresenter: AppDialogPresenter,
     private val accountsData: AccountsData,
     private val signInService: SignInService,
-    private val appPrefs: AppPrefs,
+    private val appPrefs: AppPrefs
 ) : BasePresenter<Void>(context) {
 
     fun show() {
@@ -64,8 +64,11 @@ class AccountSettingsPresenter @Inject constructor(
         val accountIndex = if (accounts != null) accounts.indexOf(account) else -1
         val accountIcon: CharSequence? = if (accountIndex != -1) Utils.icon(icons!![accountIndex]) else null
         settingsPresenter.showDialog(
-            if (account != null) TextUtils.concat(accountIcon, " ", account.name)
-            else context!!.getString(R.string.settings_accounts),
+            if (account != null) {
+                TextUtils.concat(accountIcon, " ", account.name)
+            } else {
+                context!!.getString(R.string.settings_accounts)
+            },
             null
         )
     }
@@ -138,7 +141,9 @@ class AccountSettingsPresenter @Inject constructor(
                     TextUtils.concat(icon, " ", getFullName(account))
                 ) {
                     AppDialogUtil.showConfirmationDialog(
-                        context!!, context!!.getString(R.string.dialog_remove_account), Runnable {
+                        context!!,
+                        context!!.getString(R.string.dialog_remove_account),
+                        Runnable {
                             removeAccount(account)
                             settingsPresenter.closeDialog()
                             MessageHelpers.showMessage(context, R.string.msg_done)
@@ -241,12 +246,10 @@ class AccountSettingsPresenter @Inject constructor(
         settingsPresenter.appendStringsCategory(context!!.getString(R.string.copy_settings_from_account), optionItems)
     }
 
-    private fun getFullName(account: Account): String? {
-        return if (account.email != null) {
-            String.format("%s (%s)", account.name, account.email)
-        } else {
-            account.name
-        }
+    private fun getFullName(account: Account): String? = if (account.email != null) {
+        String.format("%s (%s)", account.name, account.email)
+    } else {
+        account.name
     }
 
     private fun getSimpleName(account: Account): String? = account.name ?: account.email

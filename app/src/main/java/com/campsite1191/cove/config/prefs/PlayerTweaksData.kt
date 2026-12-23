@@ -15,7 +15,7 @@ import javax.inject.Singleton
 @Singleton
 class PlayerTweaksData @Inject constructor(
     @ApplicationContext context: Context,
-    private val prefs: AppPrefs,
+    private val prefs: AppPrefs
 ) : ProfileChangeListener {
     private var isAmlogicFixEnabled = false
     private var isAmazonFrameDropFixEnabled = false
@@ -710,7 +710,8 @@ class PlayerTweaksData @Inject constructor(
         // Video links was on by default before the second field was stored: settings that never saved it keep it on. A profile with
         // no settings yet gets the default of the player buttons.
         playerButtons2 = Helpers.parseInt(
-            Helpers.splitData(prefs.getProfileData(PLAYER_BUTTONS2_DATA)), 0,
+            Helpers.splitData(prefs.getProfileData(PLAYER_BUTTONS2_DATA)),
+            0,
             (if (TextUtils.isEmpty(data)) PLAYER_BUTTON_DEFAULT else PLAYER_BUTTON_VIDEO_LINKS).ushr(32).toInt()
         )
         // Before anything is saved (addNewDefaultButtons): saving saves it too
@@ -737,7 +738,8 @@ class PlayerTweaksData @Inject constructor(
 
     private fun persistDataInt() {
         prefs.setProfileData(
-            VIDEO_PLAYER_TWEAKS_DATA, Helpers.mergeData(
+            VIDEO_PLAYER_TWEAKS_DATA,
+            Helpers.mergeData(
                 isAmlogicFixEnabled, isAmazonFrameDropFixEnabled, isSnapToVsyncDisabled,
                 isProfileLevelCheckSkipped, isSWDecoderForced, mIsTextureViewEnabled,
                 null, isSetOutputSurfaceWorkaroundEnabled, isAudioSyncFixEnabled, isKeepFinishedActivityEnabled, isHlsStreamsForced,

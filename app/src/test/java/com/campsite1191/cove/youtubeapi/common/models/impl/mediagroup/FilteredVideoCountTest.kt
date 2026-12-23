@@ -56,7 +56,8 @@ class FilteredVideoCountTest {
      */
     private fun homeRow() = ShelfSectionMediaGroup(
         APP_JSON.decodeFromString<WatchNextResultContinuation>(TestHelpers.readResource(HOME_CONTINUATION)).getShelves()!![0]!!,
-        MediaGroupOptions.create(MediaGroup.TYPE_HOME))
+        MediaGroupOptions.create(MediaGroup.TYPE_HOME)
+    )
 
     private companion object {
         const val HOME_CONTINUATION = "browse/tv/2025.07.30_home_continuation.json"

@@ -27,26 +27,25 @@ class ActionResult {
 
     @Serializable
     internal data class JsonWire(
-            val responseContext: JsonWireResponseContext? = null,
-            val playlistId: String? = null
+        val responseContext: JsonWireResponseContext? = null,
+        val playlistId: String? = null
     ) {
 
         @Serializable
         internal data class JsonWireServiceTrackingParamsItem(
-                val service: String? = null
+            val service: String? = null
         )
 
         @Serializable
         internal data class JsonWireResponseContext(
-                val serviceTrackingParams: List<JsonWireServiceTrackingParamsItem?>? = null,
-                val visitorData: String? = null
+            val serviceTrackingParams: List<JsonWireServiceTrackingParamsItem?>? = null,
+            val visitorData: String? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<ActionResult> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): ActionResult =
-            ActionResult().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): ActionResult = ActionResult().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: ActionResult) {
             error("ActionResult is decode-only")
         }

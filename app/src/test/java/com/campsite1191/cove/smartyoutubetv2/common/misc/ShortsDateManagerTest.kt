@@ -310,8 +310,7 @@ class ShortsDateManagerTest {
         return shown
     }
 
-    private fun getInfo(row: MediaGroup, sectionType: Int): String =
-        VideoGroup.from(row, createSection(sectionType)).get(0)!!.secondTitle!!.toString()
+    private fun getInfo(row: MediaGroup, sectionType: Int): String = VideoGroup.from(row, createSection(sectionType)).get(0)!!.secondTitle!!.toString()
 
     private fun getDateText(ageMs: Long): String {
         val now = System.currentTimeMillis()
@@ -348,8 +347,7 @@ class ShortsDateManagerTest {
         }
     }
 
-    private fun createSection(type: Int): BrowseSection =
-        BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0)
+    private fun createSection(type: Int): BrowseSection = BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0)
 
     private fun createRow(vararg items: MediaItem): MediaGroup = TestMediaGroup(items.toList())
 
@@ -361,8 +359,7 @@ class ShortsDateManagerTest {
     /**
      * As a playlist gives it: the views and the date in the lines
      */
-    private fun createShortWithDate(videoId: String): MediaItem =
-        createItem(videoId, "Some Channel • 5K views • 3 weeks ago", true, false)
+    private fun createShortWithDate(videoId: String): MediaItem = createItem(videoId, "Some Channel • 5K views • 3 weeks ago", true, false)
 
     private fun createVideo(videoId: String): MediaItem {
         val video = Video()
@@ -391,8 +388,11 @@ class ShortsDateManagerTest {
         ) { proxy, method, args ->
             when (method.name) {
                 "equals" -> proxy === args!![0]
+
                 "hashCode" -> System.identityHashCode(proxy)
+
                 "toString" -> "Short $videoId"
+
                 else -> if (values.containsKey(method.name)) {
                     values[method.name]
                 } else {

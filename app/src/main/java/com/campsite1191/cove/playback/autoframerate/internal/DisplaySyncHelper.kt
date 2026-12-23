@@ -7,6 +7,7 @@ import android.text.TextUtils
 import android.util.Log
 import android.view.Window
 import androidx.annotation.VisibleForTesting
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.di.AppPrefsEntryPoint
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode
 import java.util.TreeSet
@@ -233,8 +234,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
      * The key of getRateMapping for the frame rate: the one of the same rate, e.g. 2397 for 23.976 or 23.97 (the frame rate correction),
      * otherwise its hundredths, 23.xx being 23.976
      */
-    private fun getRateMapping(): HashMap<Int, IntArray> =
-        if (isDoubleRefreshRateEnabled) getDoubleRateMapping() else getSingleRateMapping()
+    private fun getRateMapping(): HashMap<Int, IntArray> = if (isDoubleRefreshRateEnabled) getDoubleRateMapping() else getSingleRateMapping()
 
     private fun getSingleRateMapping(): HashMap<Int, IntArray> {
         val relatedRates = HashMap<Int, IntArray>()
@@ -324,7 +324,8 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
                     TAG,
                     String.format(
                         "Mode change failure. Current mode id is %s. Expected mode id is %s",
-                        currentMode.modeId, requestedMode.modeId
+                        currentMode.modeId,
+                        requestedMode.modeId
                     )
                 )
 
@@ -373,8 +374,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
         listener?.onModeEnd(reported)
     }
 
-    fun syncDisplayMode(window: Window?, videoWidth: Int, videoFramerate: Float): Boolean =
-        syncDisplayMode(window, videoWidth, videoFramerate, false)
+    fun syncDisplayMode(window: Window?, videoWidth: Int, videoFramerate: Float): Boolean = syncDisplayMode(window, videoWidth, videoFramerate, false)
 
     /**
      * Tries to find best suited display params for the video
@@ -526,14 +526,12 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
     /**
      * E.g. "no mode for 24 fps (50, 60 Hz; failed: 3840x2160@24)": the rates the display has, and the modes skipped
      */
-    private fun describeNoMode(videoFramerate: Float, candidates: List<Mode>): String =
-        "no mode for " + UhdHelper.formatRate(videoFramerate) + " fps (" + describeRates(candidates) + describeSkipped() + ")"
+    private fun describeNoMode(videoFramerate: Float, candidates: List<Mode>): String = "no mode for " + UhdHelper.formatRate(videoFramerate) + " fps (" + describeRates(candidates) + describeSkipped() + ")"
 
     /**
      * The mode syncDisplayMode would ask for the video, null if none
      */
-    fun getTargetMode(videoWidth: Int, videoFramerate: Float): Mode? =
-        getTargetMode(videoWidth, videoFramerate, true)
+    fun getTargetMode(videoWidth: Int, videoFramerate: Float): Mode? = getTargetMode(videoWidth, videoFramerate, true)
 
     /**
      * @param withoutSkippedRates false for the mode it would ask for if the user skipped no refresh rate (see setSkippedRefreshRates)
@@ -555,8 +553,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
      */
     fun getCurrentMode(): Mode? = getUhdHelper()?.getCurrentMode()
 
-    private fun findMode(modes: Array<Mode>, currentMode: Mode?, videoWidth: Int, videoFramerate: Float): Mode? =
-        findMode(modes, currentMode, videoWidth, videoFramerate, true, true)
+    private fun findMode(modes: Array<Mode>, currentMode: Mode?, videoWidth: Int, videoFramerate: Float): Mode? = findMode(modes, currentMode, videoWidth, videoFramerate, true, true)
 
     /**
      * @param withoutFailed without the modes the display didn't switch to (see removeSkipped)
@@ -608,8 +605,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
     /**
      * The modes the video's is picked from: of the video's size or bigger with the resolution switch, else of the display's
      */
-    private fun getCandidateModes(modes: Array<Mode>, currentMode: Mode?, videoWidth: Int): List<Mode> =
-        getCandidateModes(modes, currentMode, videoWidth, true, true)
+    private fun getCandidateModes(modes: Array<Mode>, currentMode: Mode?, videoWidth: Int): List<Mode> = getCandidateModes(modes, currentMode, videoWidth, true, true)
 
     private fun getCandidateModes(
         modes: Array<Mode>,
@@ -726,8 +722,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
     /**
      * The user skips 24 fps: the display plays it at the original mode's rate (see getSkip24RefreshRate)
      */
-    private fun isSkip24(videoFramerate: Float, currentMode: Mode?): Boolean =
-        // Rate boundaries slightly increased to perfect compare between two floats
+    private fun isSkip24(videoFramerate: Float, currentMode: Mode?): Boolean = // Rate boundaries slightly increased to perfect compare between two floats
         isSkip24RateEnabled && videoFramerate >= 23.96 && videoFramerate <= 24.98 && currentMode != null
 
     fun resetMode(window: Window?) {
@@ -1028,7 +1023,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
          * The refresh rate in Hz of a getRateMapping one: the NTSC ones are 1000/1001 of the whole one, e.g. 2397 is 24000/1001
          */
         @VisibleForTesting
-                fun toRefreshRate(rate: Int): Float = when (rate) {
+        fun toRefreshRate(rate: Int): Float = when (rate) {
             2397 -> UhdHelper.NTSC_24
             2497 -> UhdHelper.NTSC_25
             2997 -> UhdHelper.NTSC_30
@@ -1057,14 +1052,13 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
         /**
          * How many times a refresh rate shows each frame of a frame rate: 2 for 47.952 Hz and 23.976 fps, 1 for 23.976 Hz
          */
-        private fun getRepeats(refreshRate: Float, frameRate: Float): Int =
-            if (frameRate > 0) Math.round(refreshRate / frameRate) else 0
+        private fun getRepeats(refreshRate: Float, frameRate: Float): Int = if (frameRate > 0) Math.round(refreshRate / frameRate) else 0
 
         /**
          * How unevenly a refresh rate shows the frames of a frame rate: 0 when it's a multiple of it (e.g. 48 Hz for 24 fps), 0.001 for
          * 24 Hz and 23.976 fps (a frame dropped each 42 s), 0.17 for 60 Hz and 24 fps (3:2 pulldown)
          */
-                fun getCadenceError(refreshRate: Float, frameRate: Float): Float {
+        fun getCadenceError(refreshRate: Float, frameRate: Float): Float {
             if (frameRate <= 0) {
                 return Float.MAX_VALUE
             }
@@ -1083,7 +1077,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
          * Utility method to check if device is Amazon Fire TV device
          * @return `true` true if device is Amazon Fire TV device.
          */
-                fun isAmazonFireTVDevice(): Boolean {
+        fun isAmazonFireTVDevice(): Boolean {
             val deviceName = Build.MODEL
             val manufacturerName = Build.MANUFACTURER
             return deviceName.startsWith("AFT") && "Amazon".equals(manufacturerName, ignoreCase = true)
@@ -1093,13 +1087,13 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
          * Check whether device supports mode change. Also shows toast if no
          * @return mode change supported
          */
-                fun supportsDisplayModeChange(): Boolean = true
+        fun supportsDisplayModeChange(): Boolean = true
 
         /**
          * The refresh rates of the modes, e.g. "23.976, 60.000 Hz"
          */
         @VisibleForTesting
-                fun describeRates(modes: List<Mode>): String {
+        fun describeRates(modes: List<Mode>): String {
             val rates = TreeSet<Float>()
 
             for (mode in modes) {
@@ -1136,8 +1130,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
         /**
          * A mode by its size and rate, not its id: ids may be given again when the display's modes change
          */
-        private fun toKey(mode: Mode): String =
-            // to the thousandth: 24 and 23.976 apart, 24 and 23.999998 the same
+        private fun toKey(mode: Mode): String = // to the thousandth: 24 and 23.976 apart, 24 and 23.999998 the same
             UhdHelper.toShortResolution(mode) ?: ""
 
         /**

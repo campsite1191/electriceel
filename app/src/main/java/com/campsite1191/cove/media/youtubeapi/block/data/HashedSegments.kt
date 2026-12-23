@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.block.data
 
+import androidx.core.view.isNotEmpty
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -21,14 +22,13 @@ class HashedSegments {
 
     @Serializable
     internal data class JsonWire(
-            val videoID: String? = null,
-            val segments: List<Segment?>? = null
+        val videoID: String? = null,
+        val segments: List<Segment?>? = null
     )
 
     internal object JsonSerializer2 : KSerializer<HashedSegments> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): HashedSegments =
-            HashedSegments().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): HashedSegments = HashedSegments().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: HashedSegments) {
             error("HashedSegments is decode-only")
         }

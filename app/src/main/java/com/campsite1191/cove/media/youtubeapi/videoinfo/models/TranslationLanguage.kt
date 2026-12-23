@@ -33,14 +33,13 @@ class TranslationLanguage {
 
     @Serializable
     internal data class JsonWire(
-            val languageCode: String? = null,
-            val languageName: TextItem? = null
+        val languageCode: String? = null,
+        val languageName: TextItem? = null
     )
 
     internal object JsonSerializer2 : KSerializer<TranslationLanguage> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): TranslationLanguage =
-            TranslationLanguage().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): TranslationLanguage = TranslationLanguage().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: TranslationLanguage) {
             error("TranslationLanguage is decode-only")
         }

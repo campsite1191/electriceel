@@ -22,6 +22,7 @@ import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.core.PoTokenExc
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.core.PoTokenGenerator
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.core.RendererGoneException
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.core.buildExceptionForJsError
+import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.POT_LIB_PREFIX
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.checkNotInBackground
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.destroyBotGuard
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.downloadInterpreter
@@ -30,7 +31,6 @@ import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.onRenderer
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.parseDescrambledChallengeData
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.parseIntegrityTokenData
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.parseLooseJSON
-import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.potLibPrefix
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.runOnMainThread
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.stringToU8
 import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.u8ToBase64
@@ -169,7 +169,7 @@ internal class TvPoTokenWebView4 private constructor(
     private fun loadHtmlAndObtainBotguard(context: Context) {
         Log.d(TAG, "loadHtmlAndObtainBotguard() called")
 
-        val html = context.assets.open("${potLibPrefix}po_token2.html").bufferedReader()
+        val html = context.assets.open("${POT_LIB_PREFIX}po_token2.html").bufferedReader()
             .use { it.readText() }
 
         webView.loadDataWithBaseURL(
@@ -181,7 +181,7 @@ internal class TvPoTokenWebView4 private constructor(
             ),
             "text/html",
             "utf-8",
-            null,
+            null
         )
     }
 
@@ -245,7 +245,7 @@ internal class TvPoTokenWebView4 private constructor(
             mapOf(
                 "accept" to "*/*",
                 "accept-language" to "en-US,en;q=0.7",
-                "user-agent" to USER_AGENT,
+                "user-agent" to USER_AGENT
             )
         ) ?: return null
 
@@ -277,9 +277,10 @@ internal class TvPoTokenWebView4 private constructor(
 
         val rawChallengeData = attData["R"]
 
-        if (rawChallengeData == null || !rawChallengeData.contains("bgChallenge")
-            || !rawChallengeData.contains("program")
-            || !rawChallengeData.contains("interpreterUrl")) {
+        if (rawChallengeData == null || !rawChallengeData.contains("bgChallenge") ||
+            !rawChallengeData.contains("program") ||
+            !rawChallengeData.contains("interpreterUrl")
+        ) {
             Log.w(TAG, "homepage-challenge: ytAtN payload missing bgChallenge")
             return null
         }
@@ -321,8 +322,7 @@ internal class TvPoTokenWebView4 private constructor(
      * The challenge, with its interpreter's script downloaded as a BotGuard request of its own (see botGuardRequest): on a network
      * that reaches youtube.com, its host may be the one that fails (www.google.com, EV8S1ENN, N888ND4C)
      */
-    private fun parseChallengeData(rawChallengeData: String): String =
-        parseDescrambledChallengeData(rawChallengeData) { url -> botGuardRequest(STEP_INTERPRETER, url) { downloadInterpreter(url) } }
+    private fun parseChallengeData(rawChallengeData: String): String = parseDescrambledChallengeData(rawChallengeData) { url -> botGuardRequest(STEP_INTERPRETER, url) { downloadInterpreter(url) } }
 
     /**
      * Called during initialization by the JavaScript snippets from either
@@ -360,7 +360,7 @@ internal class TvPoTokenWebView4 private constructor(
         val responseBody = makeBotguardServiceRequest(
             STEP_GENERATE_IT,
             "https://www.youtube.com/api/jnn/v1/GenerateIT",
-            "[ \"${key}\", \"$botguardResponse\" ]",
+            "[ \"${key}\", \"$botguardResponse\" ]"
         ) ?: return
 
         Log.d(TAG, "GenerateIT response: $responseBody")
@@ -490,11 +490,9 @@ internal class TvPoTokenWebView4 private constructor(
      * [identifier]. The emitter is supposed to be used immediately after to either signal a success
      * or an error.
      */
-    private fun popPoTokenEmitter(identifier: String): ((String) -> Unit)? {
-        return synchronized(poTokenEmitters) {
-            poTokenEmitters.indexOfFirst { it.first == identifier }.takeIf { it >= 0 }?.let {
-                poTokenEmitters.removeAt(it).second
-            }
+    private fun popPoTokenEmitter(identifier: String): ((String) -> Unit)? = synchronized(poTokenEmitters) {
+        poTokenEmitters.indexOfFirst { it.first == identifier }.takeIf { it >= 0 }?.let {
+            poTokenEmitters.removeAt(it).second
         }
     }
 
@@ -502,12 +500,10 @@ internal class TvPoTokenWebView4 private constructor(
      * Clears [poTokenEmitters] and returns its previous contents. The emitters are supposed to be
      * used immediately after to either signal a success or an error.
      */
-    private fun popAllPoTokenEmitters(): List<Pair<String, (String) -> Unit>> {
-        return synchronized(poTokenEmitters) {
-            val result = poTokenEmitters.toList()
-            poTokenEmitters.clear()
-            result
-        }
+    private fun popAllPoTokenEmitters(): List<Pair<String, (String) -> Unit>> = synchronized(poTokenEmitters) {
+        val result = poTokenEmitters.toList()
+        poTokenEmitters.clear()
+        result
     }
     //endregion
 
@@ -537,7 +533,7 @@ internal class TvPoTokenWebView4 private constructor(
                 "Accept" to "application/json",
                 "Content-Type" to "application/json+protobuf",
                 "x-goog-api-key" to GOOGLE_API_KEY,
-                "x-user-agent" to "grpc-web-javascript/0.1",
+                "x-user-agent" to "grpc-web-javascript/0.1"
             ) + headers,
             data,
             null
@@ -547,8 +543,12 @@ internal class TvPoTokenWebView4 private constructor(
 
         if (httpCode != 200) {
             // Told with the request it answered, e.g. "http_429, GenerateIT www.youtube.com" (see describePoTokenFailure)
-            onInitializationErrorCloseAndCancel(BotGuardRequestException(describeRequest(step, url),
-                PoTokenException("Invalid response code: $httpCode")))
+            onInitializationErrorCloseAndCancel(
+                BotGuardRequestException(
+                    describeRequest(step, url),
+                    PoTokenException("Invalid response code: $httpCode")
+                )
+            )
         }
 
         if (response.body == null) {
@@ -600,8 +600,13 @@ internal class TvPoTokenWebView4 private constructor(
                 // A request that couldn't connect is the network's, not the WebView's: the variant isn't switched for it, and the
                 // fix of the video knows it. Anything else is told as before, with what failed as its cause. A BotGuard request's
                 // names it (see botGuardRequest).
-                onInitializationErrorCloseAndCancel(if (ConnectionErrors.isConnectionError(e)) e
-                    else BadWebViewException("${e::class.simpleName}: ${e.message}", e))
+                onInitializationErrorCloseAndCancel(
+                    if (ConnectionErrors.isConnectionError(e)) {
+                        e
+                    } else {
+                        BadWebViewException("${e::class.simpleName}: ${e.message}", e)
+                    }
+                )
             }
         }
     }
@@ -676,7 +681,10 @@ internal class TvPoTokenWebView4 private constructor(
          * @param attClient used only when [presetChallenge] is null: fetch the challenge (program) from /att/get for this client
          */
         fun newPoTokenGenerator(
-            context: Context, requestKey: () -> String, presetChallenge: String?, attClient: AppClient? = null
+            context: Context,
+            requestKey: () -> String,
+            presetChallenge: String?,
+            attClient: AppClient? = null
         ): PoTokenGenerator {
             // Not a broken WebView: made again with the app in front
             checkNotInBackground()

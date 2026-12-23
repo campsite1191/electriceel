@@ -16,6 +16,5 @@ class WatchLaterData @Inject constructor(@ApplicationContext context: Context) :
     /**
      * Not its own section, where every video is in Watch later
      */
-    override fun isFilteredSection(sectionId: Int): Boolean =
-        sectionId != MediaGroup.TYPE_WATCH_LATER && super.isFilteredSection(sectionId)
+    override fun isFilteredSection(sectionId: Int): Boolean = sectionId != MediaGroup.TYPE_WATCH_LATER && super.isFilteredSection(sectionId)
 }

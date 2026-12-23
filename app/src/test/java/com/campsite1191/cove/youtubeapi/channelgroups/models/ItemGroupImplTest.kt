@@ -26,7 +26,5 @@ class ItemGroupImplTest {
         assertFalse(createGroup().contains(null))
     }
 
-    private fun createGroup(vararg items: ItemImpl): ItemGroupImpl {
-        return ItemGroupImpl(id = "group", title = "Group", itemList = items.toMutableList(), onChange = {})
-    }
+    private fun createGroup(vararg items: ItemImpl): ItemGroupImpl = ItemGroupImpl(id = "group", title = "Group", itemList = items.toMutableList(), onChange = {})
 }

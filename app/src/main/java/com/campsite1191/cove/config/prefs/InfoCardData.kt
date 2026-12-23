@@ -10,10 +10,9 @@ import javax.inject.Singleton
  * Shows the cards a creator puts partway through a video (see InfoCardController). On by default.<br></br>
  * Each account has its own value.
  */
+// Saved right away: a save still pending when the account changes is dropped
 @Singleton
-class InfoCardData @Inject constructor(@ApplicationContext context: Context) :
-    // Saved right away: a save still pending when the account changes is dropped
-    DataSaverBase(context, true, true) {
+class InfoCardData @Inject constructor(@ApplicationContext context: Context) : DataSaverBase(context, true, true) {
     var isShowEnabled: Boolean
         get() = getBoolean(SHOW_INDEX, true)
         set(enable) = setBoolean(SHOW_INDEX, enable)

@@ -34,11 +34,18 @@ internal data class CommentGroupImpl(val commentsResult: CommentsResult) : Comme
 
         return when {
             wrappers?.any { it?.commentThreadRenderer?.comment?.commentRenderer != null || it?.commentRenderer != null } == true -> null
+
             commentsResult.continuationContents == null ->
-                if (commentsResult.onResponseReceivedEndpoints != null) "no continuationContents, onResponseReceivedEndpoints instead"
-                else "no continuationContents"
+                if (commentsResult.onResponseReceivedEndpoints != null) {
+                    "no continuationContents, onResponseReceivedEndpoints instead"
+                } else {
+                    "no continuationContents"
+                }
+
             itemSectionContinuation == null -> "no itemSectionContinuation"
+
             wrappers == null -> "no contents"
+
             else -> "${wrappers.size} items, none a comment"
         }
     }

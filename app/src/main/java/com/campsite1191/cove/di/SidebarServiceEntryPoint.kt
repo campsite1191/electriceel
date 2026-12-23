@@ -18,10 +18,10 @@ interface SidebarServiceEntryPoint {
     fun sidebarService(): SidebarService
 
     companion object {
-                fun from(context: Context?): SidebarService =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, SidebarServiceEntryPoint::class.java
-            )
-                .sidebarService()
+        fun from(context: Context?): SidebarService = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            SidebarServiceEntryPoint::class.java
+        )
+            .sidebarService()
     }
 }

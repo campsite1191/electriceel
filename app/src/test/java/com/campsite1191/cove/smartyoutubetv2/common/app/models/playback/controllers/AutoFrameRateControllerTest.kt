@@ -2,6 +2,7 @@ package com.campsite1191.cove.playback.models.controllers
 
 import android.app.Activity
 import android.content.Intent
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.di.AutoFrameRateHelperEntryPoint
@@ -870,8 +871,10 @@ class AutoFrameRateControllerTest {
     @Test
     fun theKeepOptionIsASubMenuOfMinimumRates() {
         val anyTitle = RuntimeEnvironment.getApplication().getString(R.string.auto_frame_rate_keep_mode_any)
-        val list = AutoFrameRateController.createAutoFrameRateKeepModeCategory(RuntimeEnvironment.getApplication(),
-                getPlayerData())
+        val list = AutoFrameRateController.createAutoFrameRateKeepModeCategory(
+            RuntimeEnvironment.getApplication(),
+            getPlayerData()
+        )
 
         assertTrue(hasOption(list, anyTitle))
         assertTrue(hasOption(list, "50 Hz and above"))
@@ -1191,8 +1194,10 @@ class AutoFrameRateControllerTest {
     @Test
     fun aKeptModeAtARefreshRateChosenToSkipIsLetGo() {
         keepModeSetUp(true)
-        val category = AutoFrameRateController.createAutoFrameRateSkipRefreshRatesCategory(RuntimeEnvironment.getApplication(),
-                getPlayerData())
+        val category = AutoFrameRateController.createAutoFrameRateSkipRefreshRatesCategory(
+            RuntimeEnvironment.getApplication(),
+            getPlayerData()
+        )
         val rateMilli = Math.round(UhdHelper(RuntimeEnvironment.getApplication()).supportedModes[0].refreshRate * 1000)
         ModeSyncManager.instance().keepMode(Mode(9, 3840, 2160, rateMilli / 1000f))
 
@@ -1210,8 +1215,10 @@ class AutoFrameRateControllerTest {
         keepModeSetUp(true)
         getPlayerData().setAfrEnabled(false)
 
-        val list = AutoFrameRateController.createAutoFrameRateKeepModeCategory(RuntimeEnvironment.getApplication(),
-                getPlayerData())
+        val list = AutoFrameRateController.createAutoFrameRateKeepModeCategory(
+            RuntimeEnvironment.getApplication(),
+            getPlayerData()
+        )
 
         assertTrue(list.options!![0].isSelected())
         assertFalse(list.options!![1].isSelected())
@@ -1868,8 +1875,7 @@ class AutoFrameRateControllerTest {
             return (blockField.get(stateField.get(controller)) as Set<*>).isNotEmpty()
         }
 
-        private fun getPlayerData(): PlayerData =
-            PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
+        private fun getPlayerData(): PlayerData = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
         /**
          * The display the app's AFR switches, with modes of these refresh rates at its size, in the first one
@@ -2020,10 +2026,15 @@ class AutoFrameRateControllerTest {
         val handler = java.lang.reflect.InvocationHandler { _, method, args ->
             when (method.name) {
                 "setPlayWhenReady" -> playWhenReady.add(args!![0] as Boolean)
+
                 "showOverlay" -> showOverlay.add(args!![0] as Boolean)
+
                 "getVideoFormat" -> videoFormat
+
                 "getVideo" -> video
+
                 "getDurationMs" -> if (video != null) 600_000L else 0L
+
                 else -> when (method.returnType) {
                     Boolean::class.javaPrimitiveType -> false
                     Int::class.javaPrimitiveType -> 0
@@ -2034,7 +2045,10 @@ class AutoFrameRateControllerTest {
                 }
             }
         }
-        return Proxy.newProxyInstance(PlaybackView::class.java.classLoader, arrayOf<Class<*>>(PlaybackView::class.java),
-                handler) as PlaybackView
+        return Proxy.newProxyInstance(
+            PlaybackView::class.java.classLoader,
+            arrayOf<Class<*>>(PlaybackView::class.java),
+            handler
+        ) as PlaybackView
     }
 }

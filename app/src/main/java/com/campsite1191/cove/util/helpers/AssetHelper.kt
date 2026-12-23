@@ -1,6 +1,7 @@
 package com.campsite1191.cove.util.helpers
 
 import android.content.Context
+import androidx.core.view.isNotEmpty
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.io.InputStream
@@ -12,9 +13,7 @@ open class AssetHelper {
         /**
          * Merge string assets. Silently add new line after each asset.
          */
-        fun getAssetMerged(ctx: Context, paths: List<String>?): InputStream? {
-            return getAssetMerged(ctx, paths, true)
-        }
+        fun getAssetMerged(ctx: Context, paths: List<String>?): InputStream? = getAssetMerged(ctx, paths, true)
 
         private fun getAssetMerged(ctx: Context, paths: List<String>?, newLine: Boolean): InputStream? {
             if (paths == null) {
@@ -41,7 +40,7 @@ open class AssetHelper {
             }
         }
 
-                fun getAsset(ctx: Context, fileName: String): InputStream? {
+        fun getAsset(ctx: Context, fileName: String): InputStream? {
             var input: InputStream? = null
             try {
                 input = ctx.assets.open(fileName)
@@ -51,33 +50,27 @@ open class AssetHelper {
             return input
         }
 
-                fun getAssetCSSFilesMerged(ctx: Context, dir: String): InputStream? {
+        fun getAssetCSSFilesMerged(ctx: Context, dir: String): InputStream? {
             val assetFiles = getAssetCSSFiles(ctx, dir)
             val assetMerged = getAssetMerged(ctx, assetFiles)
 
             return assetMerged
         }
 
-                fun getAssetJSFilesMerged(ctx: Context, dir: String): InputStream? {
+        fun getAssetJSFilesMerged(ctx: Context, dir: String): InputStream? {
             val assetFiles = getAssetJSFiles(ctx, dir)
             val assetMerged = getAssetMerged(ctx, assetFiles)
 
             return assetMerged
         }
 
-                private fun getAssetJSFiles(ctx: Context, dir: String): List<String> {
-            return getAssetFiles(ctx, dir, ".js")
-        }
+        private fun getAssetJSFiles(ctx: Context, dir: String): List<String> = getAssetFiles(ctx, dir, ".js")
 
-                private fun getAssetCSSFiles(ctx: Context, dir: String): List<String> {
-            return getAssetFiles(ctx, dir, ".css")
-        }
+        private fun getAssetCSSFiles(ctx: Context, dir: String): List<String> = getAssetFiles(ctx, dir, ".css")
 
-                fun getAssetFiles(ctx: Context, dir: String): List<String> {
-            return getAssetFiles(ctx, dir, null)
-        }
+        fun getAssetFiles(ctx: Context, dir: String): List<String> = getAssetFiles(ctx, dir, null)
 
-                private fun getAssetFiles(ctx: Context, dir: String, endsWith: String?): List<String> {
+        private fun getAssetFiles(ctx: Context, dir: String, endsWith: String?): List<String> {
             var list: Array<String>? = null
             val result = ArrayList<String>()
             try {
@@ -103,7 +96,7 @@ open class AssetHelper {
             return result
         }
 
-                fun getAssetDirs(ctx: Context, root: String): List<String> {
+        fun getAssetDirs(ctx: Context, root: String): List<String> {
             var list: Array<String>? = null
             val result = ArrayList<String>()
             try {

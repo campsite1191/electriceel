@@ -23,7 +23,9 @@ import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServicePrefs
 import com.campsite1191.cove.util.helpers.Helpers
 
-class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaServicePrefs.ProfileChangeListener {
+class PlaylistServiceWrapper private constructor() :
+    PlaylistService(),
+    MediaServicePrefs.ProfileChangeListener {
     private val mRecentEdits: RecentPlaylistEdits = RecentPlaylistEdits()
 
     init {
@@ -38,9 +40,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
     /**
      * @return the video was added to the playlist (true) or removed from it (false) in the app, null when it wasn't
      */
-    fun getRecentEdit(playlistId: String?, videoId: String?): Boolean? {
-        return mRecentEdits.get(playlistId, videoId)
-    }
+    fun getRecentEdit(playlistId: String?, videoId: String?): Boolean? = mRecentEdits.get(playlistId, videoId)
 
     /**
      * The playlists a video was added to in the app, each with its latest add, a later one greater: YouTube tells about it only a
@@ -253,8 +253,11 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
 
         // The ones kept on this device after YouTube's (see getCachedPlaylistInfo), unless a video was added to them in the app
         return PlaylistOrder.sortByEdit(
-            playlistInfos, PlaylistInfo::playlistId, mRecentEdits.getLastAdded(),
-            { isWatchLater(it) }, { isLiked(it) }
+            playlistInfos,
+            PlaylistInfo::playlistId,
+            mRecentEdits.getLastAdded(),
+            { isWatchLater(it) },
+            { isLiked(it) }
         )
     }
 
@@ -386,7 +389,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
         private const val LOCAL_PLAYLIST_ID_MAX_LENGTH = 12 // ItemGroupImpl GROUP_ID_LENGTH
         private var sInstance: PlaylistServiceWrapper? = null
 
-                fun instance(): PlaylistServiceWrapper {
+        fun instance(): PlaylistServiceWrapper {
             if (sInstance == null) {
                 sInstance = PlaylistServiceWrapper()
             }
@@ -402,7 +405,8 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
                 PlaylistGroupServiceImpl.addPlaylistGroup(playlist)
             } else if (cachedVideo != null && Helpers.equals(cachedVideo.videoId, videoId)) {
                 val playlist = PlaylistGroupServiceImpl.createPlaylistGroup(
-                    playlistName ?: "", cachedVideo.cardImageUrl,
+                    playlistName ?: "",
+                    cachedVideo.cardImageUrl,
                     listOf(PlaylistItemInfo.withPublishDate(ItemImpl.fromMediaItem(cachedVideo)))
                 )
                 PlaylistGroupServiceImpl.addPlaylistGroup(playlist)
@@ -414,20 +418,23 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
                 val channelId = ytMetadata?.channelId
                 val author = ytMetadata?.author
                 val playlist = PlaylistGroupServiceImpl.createPlaylistGroup(
-                    playlistName ?: "", null,
-                    listOf(PlaylistItemInfo.withPublishDate(
+                    playlistName ?: "",
+                    null,
+                    listOf(
+                        PlaylistItemInfo.withPublishDate(
                             ItemImpl(channelId, title, null, videoId, subtitle, badgeText, -1, -1, author)
-                        ))
+                        )
+                    )
                 )
                 PlaylistGroupServiceImpl.addPlaylistGroup(playlist)
             }
         }
 
-                fun isCachedPlaylist(playlistId: String?): Boolean {
+        fun isCachedPlaylist(playlistId: String?): Boolean {
             // Watch later and Liked videos are YouTube's, though their ids are short
             return playlistId != null && (playlistId.length <= LOCAL_PLAYLIST_ID_MAX_LENGTH || ItemGroupImpl.isPlaylistTitleId(playlistId)) &&
-                    !Helpers.equalsAny(playlistId, BrowseApiHelper.LIKED_PLAYLIST, BrowseApiHelper.WATCH_LATER_PLAYLIST) &&
-                    PlaylistGroupServiceImpl.findPlaylistGroup(playlistId) != null
+                !Helpers.equalsAny(playlistId, BrowseApiHelper.LIKED_PLAYLIST, BrowseApiHelper.WATCH_LATER_PLAYLIST) &&
+                PlaylistGroupServiceImpl.findPlaylistGroup(playlistId) != null
         }
 
         /**
@@ -437,8 +444,9 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
          *
          * @param recentEdits by video id, added (true) or removed (false) in the app
          */
-                fun getVideosToMerge(
-            items: List<ItemGroup.Item>, youTubeVideos: List<MediaItem?>,
+        fun getVideosToMerge(
+            items: List<ItemGroup.Item>,
+            youTubeVideos: List<MediaItem?>,
             recentEdits: Map<String, Boolean>
         ): List<String> {
             val skipped: MutableSet<String> = HashSet()
@@ -473,7 +481,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
          * YouTube dates each video with the time it's added: added in the playlist's order, its oldest had the latest date, and a
          * playlist that shows the newest first (e.g. Watch later) put the merged ones on top, the oldest of them first.
          */
-                fun getMergeOrder(videoIds: List<String>): List<String> {
+        fun getMergeOrder(videoIds: List<String>): List<String> {
             val result: MutableList<String> = ArrayList(videoIds)
             result.reverse()
             return result
@@ -496,23 +504,17 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
          * An entry of the Playlists section that is a playlist kept on this device, its videos read from here: the section gives it its
          * id as the channel id (see BrowseServiceWrapper). Else one on YouTube, opened as a channel ("VL" + the playlist id).
          */
-                fun isKeptOnDevice(playlist: MediaItem): Boolean {
-            return PlaylistGroupServiceImpl.findPlaylistGroup(playlist.channelId) != null
-        }
+        fun isKeptOnDevice(playlist: MediaItem): Boolean = PlaylistGroupServiceImpl.findPlaylistGroup(playlist.channelId) != null
 
         /**
          * A playlist of the add dialog kept on this device, not one of YouTube's (see getCachedPlaylistInfo)
          */
-                fun isKeptOnDevice(playlist: PlaylistInfo): Boolean {
-            return playlist is YouTubePlaylistInfo && playlist.isKeptOnDevice()
-        }
+        fun isKeptOnDevice(playlist: PlaylistInfo): Boolean = playlist is YouTubePlaylistInfo && playlist.isKeptOnDevice()
 
         /**
          * The videos of a playlist kept on this device, read from here: a row of the Playlists section (see BrowseServiceWrapper)
          */
-                fun isKeptOnDevice(playlist: MediaGroup): Boolean {
-            return playlist is YouTubeMediaGroup && playlist.isKeptOnDevice
-        }
+        fun isKeptOnDevice(playlist: MediaGroup): Boolean = playlist is YouTubeMediaGroup && playlist.isKeptOnDevice
 
         private fun getPlaylistItems(playlist: MediaItem): List<ItemGroup.Item> {
             // Kept on this device (see isKeptOnDevice)
@@ -574,10 +576,19 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
 
                 if (withMetadata == null) { // Google api quota exceeded
                     val ytMetadata = getWatchNextService().getMetadata(item.videoId!!)
-                    withMetadata = if (ytMetadata == null) item else ItemImpl(
-                        ytMetadata.channelId, ytMetadata.title, null,
-                        item.videoId, ytMetadata.secondTitle, ytMetadata.badgeText, -1
-                    )
+                    withMetadata = if (ytMetadata == null) {
+                        item
+                    } else {
+                        ItemImpl(
+                            ytMetadata.channelId,
+                            ytMetadata.title,
+                            null,
+                            item.videoId,
+                            ytMetadata.secondTitle,
+                            ytMetadata.badgeText,
+                            -1
+                        )
+                    }
                 }
 
                 result.add(withMetadata)
@@ -586,21 +597,15 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
             return result
         }
 
-        private fun isWatchLater(playlistInfo: PlaylistInfo): Boolean {
-            return BrowseApiHelper.WATCH_LATER_PLAYLIST == playlistInfo.playlistId
-        }
+        private fun isWatchLater(playlistInfo: PlaylistInfo): Boolean = BrowseApiHelper.WATCH_LATER_PLAYLIST == playlistInfo.playlistId
 
-        private fun isLiked(playlistInfo: PlaylistInfo): Boolean {
-            return BrowseApiHelper.LIKED_PLAYLIST == playlistInfo.playlistId
-        }
+        private fun isLiked(playlistInfo: PlaylistInfo): Boolean = BrowseApiHelper.LIKED_PLAYLIST == playlistInfo.playlistId
 
         /**
          * The playlists of the add dialog (see getPlaylistsInfo) by title, so that they don't move around, Watch later and Liked videos
          * still on top
          */
-                fun sortByTitle(playlistInfos: List<PlaylistInfo>): List<PlaylistInfo> {
-            return PlaylistOrder.sort(playlistInfos, { it.title }, { isWatchLater(it) }, { isLiked(it) })
-        }
+        fun sortByTitle(playlistInfos: List<PlaylistInfo>): List<PlaylistInfo> = PlaylistOrder.sort(playlistInfos, { it.title }, { isWatchLater(it) }, { isLiked(it) })
 
         private fun renameCachedPlaylist(playlistId: String?, newName: String?) {
             if (Helpers.equalsAny(playlistId, BrowseApiHelper.LIKED_PLAYLIST, BrowseApiHelper.WATCH_LATER_PLAYLIST)) {
@@ -614,8 +619,6 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
             }
         }
 
-        private fun getWatchNextService(): WatchNextService {
-            return WatchNextServiceWrapper
-        }
+        private fun getWatchNextService(): WatchNextService = WatchNextServiceWrapper
     }
 }

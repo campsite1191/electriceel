@@ -63,11 +63,9 @@ class GeneralDataChangelogTest {
         getData().onProfileChanged()
     }
 
-    private fun getPrefs(): AppPrefs =
-        AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    private fun getData(): GeneralData =
-        GeneralDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private fun getData(): GeneralData = GeneralDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
     private companion object {
         val CHANGES: List<String> = listOf("Fixed one thing", "Added another")

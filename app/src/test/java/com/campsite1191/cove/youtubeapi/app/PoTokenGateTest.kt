@@ -66,8 +66,10 @@ class PoTokenGateTest {
         PoTokenGate.onMakeFailed(backoff("mTvBackoff"), interpreterTlsFailure())
 
         assertNull(fetchPoToken())
-        assertEquals("TV, ${PoTokenGate.MADE_NONE_YET}, none: ${PoTokenGate.CAUSE_BACKED_OFF}, TLS failed (www.google.com)",
-            poTokenStage().detail)
+        assertEquals(
+            "TV, ${PoTokenGate.MADE_NONE_YET}, none: ${PoTokenGate.CAUSE_BACKED_OFF}, TLS failed (www.google.com)",
+            poTokenStage().detail
+        )
         assertFalse(PoTokenGate.isPoTokenToMake(AppClient.TV, VIDEO_ID))
         assertFalse(PoTokenGate.isPoTokenToWaitFor(AppClient.TV))
         // Told to the app once
@@ -116,7 +118,8 @@ class PoTokenGateTest {
 
     private fun interpreterTlsFailure() = IllegalStateException(
         "Interrupted OkHttp request to https://www.google.com/js/th/Q7CpzE9Q6U_GxQJJIXImOSZigJcC3wnpAZVIVfECCbU.js",
-        SSLHandshakeException("Connection closed by peer"))
+        SSLHandshakeException("Connection closed by peer")
+    )
 
     private fun backoff(name: String) = gateField(name).get(null) as PoTokenBackoff
 
@@ -236,7 +239,10 @@ class PoTokenGateTest {
     fun aTrustedTvPoTokenIsMadeOnce() {
         var mints = 0
 
-        val pot = TvPoTokenProvider.mintTrusted({ mints++; "a".repeat(120) }, { it }, { throw AssertionError("discarded $it") })
+        val pot = TvPoTokenProvider.mintTrusted({
+            mints++
+            "a".repeat(120)
+        }, { it }, { throw AssertionError("discarded $it") })
 
         assertEquals("a".repeat(120), pot)
         assertEquals(1, mints)
@@ -492,8 +498,10 @@ class PoTokenGateTest {
             assertFalse(PoTokenGate.isPoTokenToWaitFor(AppClient.TV))
             assertFalse(PoTokenGate.isPoTokenToMake(AppClient.TV, VIDEO_ID))
             assertNull(fetchPoToken())
-            assertEquals("TV, ${PoTokenGate.TAKEN_NONE}: ${PoTokenGate.CAUSE_CANT_CONNECT} (TLS failed, interpreter www.google.com)",
-                poTokenStage().detail)
+            assertEquals(
+                "TV, ${PoTokenGate.TAKEN_NONE}: ${PoTokenGate.CAUSE_CANT_CONNECT} (TLS failed, interpreter www.google.com)",
+                poTokenStage().detail
+            )
         }
     }
 
@@ -635,8 +643,10 @@ class PoTokenGateTest {
         /**
          * The interpreter's script couldn't be got: EV8S1ENN's, likely, a CN path that reaches youtube.com but not www.google.com
          */
-        val BOTGUARD_UNREACHABLE = BotGuardRequestException("interpreter www.google.com",
-            SSLHandshakeException("Trust anchor for certification path not found."))
+        val BOTGUARD_UNREACHABLE = BotGuardRequestException(
+            "interpreter www.google.com",
+            SSLHandshakeException("Trust anchor for certification path not found.")
+        )
 
         /**
          * Cronet's ERR_INTERNET_DISCONNECTED: the device had no network (e.g. a TV that woke before its Wi-Fi did)
@@ -660,6 +670,5 @@ class PoTokenGateTest {
 
     private fun providerField(name: String) = TvPoTokenProvider::class.java.getDeclaredField(name).apply { isAccessible = true }
 
-    private fun tvPotRejectedField() =
-        PoTokenGate::class.java.getDeclaredField("mTvPotRejected").apply { isAccessible = true }
+    private fun tvPotRejectedField() = PoTokenGate::class.java.getDeclaredField("mTvPotRejected").apply { isAccessible = true }
 }

@@ -72,8 +72,13 @@ class VideoGroupChannelGroupsTest {
     fun channelsAreHiddenOnlyFromThePickedSections() {
         data.setHidden(MediaGroup.TYPE_HOME, true)
 
-        val home = createRow(HOME, null,
-                createVideo("UCclimbing", "World Climbing"), createVideo("UCifsc", "IFSC"), createVideo("UCcooking", "Cooking"))
+        val home = createRow(
+            HOME,
+            null,
+            createVideo("UCclimbing", "World Climbing"),
+            createVideo("UCifsc", "IFSC"),
+            createVideo("UCcooking", "Cooking")
+        )
         val gaming = createRow(GAMING, null, createVideo("UCclimbing", "World Climbing"))
         val subscriptions = createRow(SUBSCRIPTIONS, null, createVideo("UCclimbing", "World Climbing"))
 
@@ -199,8 +204,13 @@ class VideoGroupChannelGroupsTest {
         createGroup("Cooking", "UCcooking", "Cooking")
         data.setHidden(MediaGroup.TYPE_HOME, true)
 
-        val home = createRow(HOME, null,
-                createVideo("UCclimbing", "World Climbing"), createVideo("UCcooking", "Cooking"), createVideo("UCbaking", "Baking"))
+        val home = createRow(
+            HOME,
+            null,
+            createVideo("UCclimbing", "World Climbing"),
+            createVideo("UCcooking", "Cooking"),
+            createVideo("UCbaking", "Baking")
+        )
 
         assertEquals(listOf("Baking"), getAuthors(home))
     }
@@ -276,8 +286,14 @@ class VideoGroupChannelGroupsTest {
 
         setSubscriptions("UCfw", "Forgotten Weapons", "UCjc", "Jackson Crawford")
 
-        val home = createRow(HOME, null, createVideo(null, "Forgotten Weapons"), createVideo("UCfw", "Forgotten Weapons"),
-                createVideo(null, "Jackson Crawford"), createVideo(null, "Forgotten Weapons and Ian McCollum"))
+        val home = createRow(
+            HOME,
+            null,
+            createVideo(null, "Forgotten Weapons"),
+            createVideo("UCfw", "Forgotten Weapons"),
+            createVideo(null, "Jackson Crawford"),
+            createVideo(null, "Forgotten Weapons and Ian McCollum")
+        )
 
         assertEquals(listOf("Jackson Crawford"), getAuthors(home))
     }
@@ -290,9 +306,16 @@ class VideoGroupChannelGroupsTest {
         setSubscriptions("UCfexl", "Fexl", "UCsteve", "Steve Mould")
         data.setSubscribedHidden(MediaGroup.TYPE_HOME, true)
 
-        val recommended = createRow(HOME, null, MediaGroup.ROW_KIND_RECOMMENDED, createVideo(null, "Fexl"),
-                createVideo("UCsteve", "Steve"), createVideo(null, "Fexl and Fexl Doc"), createVideo("UCcooking", "Cooking"),
-                createVideo(null, "Cooking and Baking"))
+        val recommended = createRow(
+            HOME,
+            null,
+            MediaGroup.ROW_KIND_RECOMMENDED,
+            createVideo(null, "Fexl"),
+            createVideo("UCsteve", "Steve"),
+            createVideo(null, "Fexl and Fexl Doc"),
+            createVideo("UCcooking", "Cooking"),
+            createVideo(null, "Cooking and Baking")
+        )
         val topic = createRow(HOME, null, MediaGroup.ROW_KIND_NONE, createVideo(null, "Fexl"), createVideo(null, "Cooking"))
 
         assertEquals(listOf("Cooking", "Cooking and Baking"), getAuthors(recommended))
@@ -370,11 +393,9 @@ class VideoGroupChannelGroupsTest {
             SubscriptionsManagerTesting.setChannels(RuntimeEnvironment.getApplication(), namesById)
         }
 
-        private fun createRow(section: BrowseSection, addedHomeRow: Row?, vararg videos: Video): VideoGroup =
-            VideoGroup.from(TestMediaGroup(*videos), section, 0, null, addedHomeRow)
+        private fun createRow(section: BrowseSection, addedHomeRow: Row?, vararg videos: Video): VideoGroup = VideoGroup.from(TestMediaGroup(*videos), section, 0, null, addedHomeRow)
 
-        private fun createRow(section: BrowseSection, addedHomeRow: Row?, rowKind: Int, vararg videos: Video): VideoGroup =
-            VideoGroup.from(TestMediaGroup(rowKind, *videos), section, 0, null, addedHomeRow)
+        private fun createRow(section: BrowseSection, addedHomeRow: Row?, rowKind: Int, vararg videos: Video): VideoGroup = VideoGroup.from(TestMediaGroup(rowKind, *videos), section, 0, null, addedHomeRow)
 
         private fun createGrid(section: BrowseSection, vararg videos: Video): VideoGroup {
             val group = VideoGroup.from(section)
@@ -386,8 +407,7 @@ class VideoGroupChannelGroupsTest {
             return group
         }
 
-        private fun createSection(id: Int): BrowseSection =
-            BrowseSection(id, "Section", BrowseSection.TYPE_ROW, 0)
+        private fun createSection(id: Int): BrowseSection = BrowseSection(id, "Section", BrowseSection.TYPE_ROW, 0)
 
         private fun getAuthors(group: VideoGroup): List<String?> {
             val result = ArrayList<String?>()

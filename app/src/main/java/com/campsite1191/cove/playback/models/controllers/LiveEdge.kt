@@ -19,21 +19,20 @@ object LiveEdge {
      * How far behind the end of the window a live stream is played
      * @param isBufferDisabled "Disable buffer on streams" (PlayerTweaksData)
      */
-        fun getBufferMs(isBufferDisabled: Boolean): Long = if (isBufferDisabled) SHORT_LIVE_BUFFER_MS else LIVE_BUFFER_MS
+    fun getBufferMs(isBufferDisabled: Boolean): Long = if (isBufferDisabled) SHORT_LIVE_BUFFER_MS else LIVE_BUFFER_MS
 
     /**
      * How far behind the end of the window a live stream counts as behind the live position
      * @param isBufferDisabled "Disable buffer on streams" (PlayerTweaksData)
      */
-        fun getThresholdMs(isBufferDisabled: Boolean): Long = getBufferMs(isBufferDisabled) + BEHIND_MARGIN_MS
+    fun getThresholdMs(isBufferDisabled: Boolean): Long = getBufferMs(isBufferDisabled) + BEHIND_MARGIN_MS
 
     /**
      * The position is behind the live one (only meaningful on a live stream)
      * @param durationMs the end of the stream's window
      * @param isBufferDisabled "Disable buffer on streams" (PlayerTweaksData)
      */
-        fun isBehind(durationMs: Long, positionMs: Long, isBufferDisabled: Boolean): Boolean =
-        durationMs - positionMs > getThresholdMs(isBufferDisabled)
+    fun isBehind(durationMs: Long, positionMs: Long, isBufferDisabled: Boolean): Boolean = durationMs - positionMs > getThresholdMs(isBufferDisabled)
 
     /**
      * A seek back on a live stream its server plays at one position only (DVR off, a "Station" too: see
@@ -45,6 +44,5 @@ object LiveEdge {
      * @param positionMs where to
      * @param currentPositionMs where the playback is
      */
-        fun isRewindRefused(isPinnedToLiveEdge: Boolean, positionMs: Long, currentPositionMs: Long): Boolean =
-        isPinnedToLiveEdge && positionMs <= currentPositionMs
+    fun isRewindRefused(isPinnedToLiveEdge: Boolean, positionMs: Long, currentPositionMs: Long): Boolean = isPinnedToLiveEdge && positionMs <= currentPositionMs
 }

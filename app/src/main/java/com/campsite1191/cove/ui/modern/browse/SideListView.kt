@@ -54,10 +54,12 @@ import com.campsite1191.cove.ui.modern.compose.CoveTheme
 abstract class SideListView(
     context: Context,
     private val title: String,
-    presenter: VideoGroupPresenter,
-) : FrameLayout(context), Section, Section.LoadingHost {
+    presenter: VideoGroupPresenter
+) : FrameLayout(context),
+    Section,
+    Section.LoadingHost {
     // Kept a field: the Java subclasses of this class read it
-        protected val mGrid: GridView
+    protected val mGrid: GridView
     private val column: FrameLayout
     private val spinner: ProgressBar
     private val gridShift: Int
@@ -170,9 +172,7 @@ abstract class SideListView(
      * The start key from the first grid column goes to the list, not to the rail.
      * @return true if the focus moved
      */
-    fun onStartEdge(): Boolean {
-        return mGrid.hasFocus() && isColumnShown() && focusColumn()
-    }
+    fun onStartEdge(): Boolean = mGrid.hasFocus() && isColumnShown() && focusColumn()
 
     protected abstract fun focusColumn(): Boolean
 
@@ -233,12 +233,12 @@ abstract class SideListView(
         val columnAlpha by animateFloatAsState(
             targetValue = if (collapsed || !columnReady) 0f else 1f,
             animationSpec = tween(durationMillis = if (collapsed) Theme.ANIM_SCROLL_MS else Theme.ANIM_FAST_MS),
-            label = "columnAlpha",
+            label = "columnAlpha"
         )
         val shift by animateFloatAsState(
             targetValue = if (collapsed) 1f else 0f,
             animationSpec = tween(durationMillis = Theme.ANIM_SCROLL_MS),
-            label = "columnShift",
+            label = "columnShift"
         )
         // The shifts are toward the start: to the right in a right-to-left language
         val columnTranslation = (if (rtl) -columnShift else columnShift) * shift
@@ -249,13 +249,13 @@ abstract class SideListView(
                 text = title.sentenceCase() ?: "",
                 style = MaterialTheme.typography.titleLarge.copy(
                     fontSize = with(density) { resources.getDimension(R.dimen.subs_title_size).toSp() },
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.Bold
                 ),
                 color = Color(ColorScheme.textPrimary(context)),
                 maxLines = 1,
                 modifier = Modifier
                     .offset(y = contentOffset + dimen(R.dimen.subs_title_top))
-                    .padding(start = dimen(R.dimen.subs_title_left)),
+                    .padding(start = dimen(R.dimen.subs_title_left))
             )
 
             Box(
@@ -267,7 +267,7 @@ abstract class SideListView(
                     .graphicsLayer {
                         translationX = columnTranslation
                         alpha = columnAlpha
-                    },
+                    }
             ) {
                 AndroidView(factory = { column }, modifier = Modifier.fillMaxSize())
             }
@@ -282,7 +282,7 @@ abstract class SideListView(
                         translationX = columnTranslation
                         alpha = columnAlpha
                     }
-                    .background(Color(ColorScheme.surface10(context))),
+                    .background(Color(ColorScheme.surface10(context)))
             )
 
             Box(
@@ -290,7 +290,7 @@ abstract class SideListView(
                     .offset(y = gridTop)
                     .width(with(density) { gridWidth.toDp() })
                     .fillMaxHeight()
-                    .graphicsLayer { translationX = gridTranslation },
+                    .graphicsLayer { translationX = gridTranslation }
             ) {
                 AndroidView(factory = { mGrid }, modifier = Modifier.fillMaxSize())
             }
@@ -304,7 +304,7 @@ abstract class SideListView(
                             .offset(y = gridTop)
                             .padding(start = dimen(R.dimen.subs_grid_left))
                             .width(with(density) { columnsWidth.toDp() })
-                            .fillMaxHeight(),
+                            .fillMaxHeight()
                     )
                 }
             }
@@ -316,10 +316,10 @@ abstract class SideListView(
                     .padding(
                         start = with(density) {
                             (gridLeft + (columnsWidth - resources.getDimensionPixelSize(R.dimen.spinner_size)) / 2).toDp()
-                        },
+                        }
                     )
                     .size(with(density) { resources.getDimensionPixelSize(R.dimen.spinner_size).toDp() })
-                    .graphicsLayer { translationX = gridTranslation },
+                    .graphicsLayer { translationX = gridTranslation }
             )
         }
     }

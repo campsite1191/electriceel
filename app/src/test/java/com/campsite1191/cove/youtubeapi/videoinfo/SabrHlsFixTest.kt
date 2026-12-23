@@ -69,8 +69,11 @@ class SabrHlsFixTest {
         val info = VideoInfo()
         set(info, "mVideoDetails", VideoDetails())
         set(info, "mAdaptiveFormats", listOf(format))
-        set(info, "mStoryboardSpec",
-            "https://i.ytimg.com/sb/$VIDEO_ID/storyboard3_L\$L/\$N.jpg|48#27#100#10#10#0#default#rs\$test")
+        set(
+            info,
+            "mStoryboardSpec",
+            "https://i.ytimg.com/sb/$VIDEO_ID/storyboard3_L\$L/\$N.jpg|48#27#100#10#10#0#default#rs\$test"
+        )
 
         return info
     }

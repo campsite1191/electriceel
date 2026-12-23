@@ -11,15 +11,13 @@ import javax.inject.Singleton
  * Shows each video once in the rows of the chosen sections (see DuplicateFilter). None by default.<br></br>
  * Each account has its own values.
  */
+// Saved right away: a save still pending when the account changes is dropped
 @Singleton
-class DuplicatesData @Inject constructor(@ApplicationContext context: Context) :
-    // Saved right away: a save still pending when the account changes is dropped
-    DataSaverBase(context, true, true) {
+class DuplicatesData @Inject constructor(@ApplicationContext context: Context) : DataSaverBase(context, true, true) {
     /**
      * The videos of the section are shown once now
      */
-    fun isSectionEnabled(sectionId: Int): Boolean =
-        isSupportedSection(sectionId) && (getInt(SECTIONS_INDEX, DEFAULT_SECTIONS) and (1 shl sectionId)) != 0
+    fun isSectionEnabled(sectionId: Int): Boolean = isSupportedSection(sectionId) && (getInt(SECTIONS_INDEX, DEFAULT_SECTIONS) and (1 shl sectionId)) != 0
 
     fun setSectionEnabled(sectionId: Int, enable: Boolean) {
         if (!isSupportedSection(sectionId)) {
@@ -39,7 +37,7 @@ class DuplicatesData @Inject constructor(@ApplicationContext context: Context) :
          * The sections of rows from the feeds. Not Playlists or My videos: the lists the user made may share their videos.
          * Pinned items use hash ids, they're never filtered.
          */
-                fun isSupportedSection(sectionId: Int): Boolean = when (sectionId) {
+        fun isSupportedSection(sectionId: Int): Boolean = when (sectionId) {
             MediaGroup.TYPE_HOME,
             MediaGroup.TYPE_KIDS_HOME,
             MediaGroup.TYPE_SPORTS,
@@ -47,6 +45,7 @@ class DuplicatesData @Inject constructor(@ApplicationContext context: Context) :
             MediaGroup.TYPE_GAMING,
             MediaGroup.TYPE_NEWS,
             MediaGroup.TYPE_MUSIC -> true
+
             else -> false
         }
     }

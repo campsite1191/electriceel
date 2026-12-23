@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
+import androidx.core.view.isNotEmpty
 import androidx.test.platform.app.InstrumentationRegistry
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
@@ -79,11 +80,19 @@ class ShortsLockupFilterTest {
     private fun homeRow(): List<MediaItem> {
         val lockups = APP_JSON.parseToJsonElement(TestHelpers.readResource(LOCKUPS)).jsonArray
         val items = JsonArray(listOf(lockups[VIDEO], lockups[LANDSCAPE_SHORT], lockups[PORTRAIT_SHORT]))
-        val shelf = JsonObject(mapOf("shelfRenderer" to JsonObject(mapOf(
-            "content" to JsonObject(mapOf(
-                "horizontalListRenderer" to JsonObject(mapOf("items" to items))
-            ))
-        ))))
+        val shelf = JsonObject(
+            mapOf(
+                "shelfRenderer" to JsonObject(
+                    mapOf(
+                        "content" to JsonObject(
+                            mapOf(
+                                "horizontalListRenderer" to JsonObject(mapOf("items" to items))
+                            )
+                        )
+                    )
+                )
+            )
+        )
 
         return ShelfSectionMediaGroup(APP_JSON.decodeFromJsonElement<Shelf>(shelf), MediaGroupOptions.create(MediaGroup.TYPE_HOME))
             .mediaItems!!.filterNotNull()

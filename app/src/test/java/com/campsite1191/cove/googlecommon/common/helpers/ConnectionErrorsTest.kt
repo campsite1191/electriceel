@@ -23,8 +23,10 @@ class ConnectionErrorsTest {
         assertEquals(ConnectionErrors.REFUSED, ConnectionErrors.describe(ConnectException("ECONNREFUSED")))
         assertEquals(ConnectionErrors.UNREACHABLE, ConnectionErrors.describe(ConnectException("ENETUNREACH (Network is unreachable)")))
         assertEquals(ConnectionErrors.UNREACHABLE, ConnectionErrors.describe(NoRouteToHostException()))
-        assertEquals(ConnectionErrors.TLS_FAILED,
-            ConnectionErrors.describe(SSLHandshakeException("Trust anchor for certification path not found.")))
+        assertEquals(
+            ConnectionErrors.TLS_FAILED,
+            ConnectionErrors.describe(SSLHandshakeException("Trust anchor for certification path not found."))
+        )
         assertEquals(ConnectionErrors.BROKEN, ConnectionErrors.describe(SocketException("Connection reset")))
     }
 
@@ -52,8 +54,14 @@ class ConnectionErrorsTest {
      */
     @Test
     fun aWrappedOneIsToldByItsCause() {
-        assertTrue(ConnectionErrors.isConnectionError(IllegalStateException("Interrupted OkHttp request",
-            IOException(ConnectException("ECONNREFUSED")))))
+        assertTrue(
+            ConnectionErrors.isConnectionError(
+                IllegalStateException(
+                    "Interrupted OkHttp request",
+                    IOException(ConnectException("ECONNREFUSED"))
+                )
+            )
+        )
     }
 
     /**
@@ -64,7 +72,8 @@ class ConnectionErrorsTest {
     fun theHostOfTheFailedRequestIsTold() {
         val interpreter = IllegalStateException(
             "Interrupted OkHttp request to https://www.google.com/js/th/Q7CpzE9Q6U_GxQJJIXImOSZigJcC3wnpAZVIVfECCbU.js",
-            SSLHandshakeException("Connection closed by peer"))
+            SSLHandshakeException("Connection closed by peer")
+        )
 
         assertEquals("www.google.com", ConnectionErrors.hostOf(interpreter))
         assertEquals("www.google.com", ConnectionErrors.hostOf(RuntimeException(interpreter)))
@@ -82,8 +91,10 @@ class ConnectionErrorsTest {
      */
     @Test
     fun aCronetFailureIsToldByItsErrorCode() {
-        assertEquals(ConnectionErrors.DISCONNECTED,
-            ConnectionErrors.describe(IOException(cronet(NetworkException.ERROR_INTERNET_DISCONNECTED))))
+        assertEquals(
+            ConnectionErrors.DISCONNECTED,
+            ConnectionErrors.describe(IOException(cronet(NetworkException.ERROR_INTERNET_DISCONNECTED)))
+        )
         assertEquals(ConnectionErrors.NO_ADDRESS, ConnectionErrors.describe(cronet(NetworkException.ERROR_HOSTNAME_NOT_RESOLVED)))
         assertEquals(ConnectionErrors.TIMED_OUT, ConnectionErrors.describe(cronet(NetworkException.ERROR_TIMED_OUT)))
         assertEquals(ConnectionErrors.TIMED_OUT, ConnectionErrors.describe(cronet(NetworkException.ERROR_CONNECTION_TIMED_OUT)))
@@ -126,14 +137,12 @@ class ConnectionErrorsTest {
         /**
          * As Cronet's request reports it (see CronetUrlRequest#onError)
          */
-        private fun cronet(errorCode: Int): NetworkException {
-            return object : NetworkException("Exception in CronetUrlRequest: ErrorCode=$errorCode", null) {
-                override fun getErrorCode(): Int = errorCode
+        private fun cronet(errorCode: Int): NetworkException = object : NetworkException("Exception in CronetUrlRequest: ErrorCode=$errorCode", null) {
+            override fun getErrorCode(): Int = errorCode
 
-                override fun getCronetInternalErrorCode(): Int = 0
+            override fun getCronetInternalErrorCode(): Int = 0
 
-                override fun immediatelyRetryable(): Boolean = false
-            }
+            override fun immediatelyRetryable(): Boolean = false
         }
     }
 }

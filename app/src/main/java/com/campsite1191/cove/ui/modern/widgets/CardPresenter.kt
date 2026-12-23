@@ -42,7 +42,8 @@ import java.util.WeakHashMap
 class CardPresenter constructor(
     private val widthResId: Int = 0,
     private val thumbHeightResId: Int = 0
-) : Presenter(), LongClickable {
+) : Presenter(),
+    LongClickable {
     private val longClicks = LongClickHelper()
     private var hold: CardHold? = null
     private val states = WeakHashMap<View, CardState>()
@@ -102,13 +103,21 @@ class CardPresenter constructor(
         setCardSize(
             host,
             state,
-            if (kind == LegacyCard.KIND_CHANNEL) Tiles.size(host.context, R.dimen.channel_tile_size)
-            else if (kind == LegacyCard.KIND_TAB) Tiles.size(host.context, R.dimen.tab_tile_width)
-            else baseWidth(host.context),
-            if (kind == LegacyCard.KIND_CHANNEL) Tiles.size(host.context, R.dimen.channel_tile_size)
-            else if (kind == LegacyCard.KIND_TAB) Tiles.size(host.context, R.dimen.tab_tile_height)
-            else baseHeight(host.context),
-            if (kind == LegacyCard.KIND_TAB) 0 else textArea(host.context),
+            if (kind == LegacyCard.KIND_CHANNEL) {
+                Tiles.size(host.context, R.dimen.channel_tile_size)
+            } else if (kind == LegacyCard.KIND_TAB) {
+                Tiles.size(host.context, R.dimen.tab_tile_width)
+            } else {
+                baseWidth(host.context)
+            },
+            if (kind == LegacyCard.KIND_CHANNEL) {
+                Tiles.size(host.context, R.dimen.channel_tile_size)
+            } else if (kind == LegacyCard.KIND_TAB) {
+                Tiles.size(host.context, R.dimen.tab_tile_height)
+            } else {
+                baseHeight(host.context)
+            },
+            if (kind == LegacyCard.KIND_TAB) 0 else textArea(host.context)
         )
 
         state.compose?.let { longClicks.bindLongClicks(it, item) }
@@ -169,7 +178,7 @@ class CardPresenter constructor(
                         onClick = { host.performClick() },
                         onLongClick = { view.performLongClick() },
                         onFocusChanged = {},
-                        onImageReady = { onImageReady(host) },
+                        onImageReady = { onImageReady(host) }
                     )
                 }
             }
@@ -202,19 +211,19 @@ class CardPresenter constructor(
         state.imageReady = false
     }
 
-    private fun baseWidth(context: Context): Int {
-        return if (widthResId != 0) context.resources.getDimensionPixelSize(widthResId)
-        else context.resources.getDimensionPixelSize(R.dimen.tile_width_row)
+    private fun baseWidth(context: Context): Int = if (widthResId != 0) {
+        context.resources.getDimensionPixelSize(widthResId)
+    } else {
+        context.resources.getDimensionPixelSize(R.dimen.tile_width_row)
     }
 
-    private fun baseHeight(context: Context): Int {
-        return if (thumbHeightResId != 0) context.resources.getDimensionPixelSize(thumbHeightResId)
-        else context.resources.getDimensionPixelSize(R.dimen.tile_thumb_height_row)
+    private fun baseHeight(context: Context): Int = if (thumbHeightResId != 0) {
+        context.resources.getDimensionPixelSize(thumbHeightResId)
+    } else {
+        context.resources.getDimensionPixelSize(R.dimen.tile_thumb_height_row)
     }
 
-    private fun textArea(context: Context): Int {
-        return context.resources.getDimensionPixelSize(R.dimen.tile_text_area)
-    }
+    private fun textArea(context: Context): Int = context.resources.getDimensionPixelSize(R.dimen.tile_text_area)
 
     private fun setCardSize(host: FrameLayout, state: CardState, width: Int, height: Int, textArea: Int) {
         state.cardWidth = width

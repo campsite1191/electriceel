@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.browse
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
@@ -39,8 +40,11 @@ internal object BrowseServiceWrapper : BrowseService() {
 
         // Signed out, all of them are kept on the device. Signed in, the ones seen in the player (see WatchNextService.getMetadata).
         // Only the selected account's (see getSubscriptions).
-        return if (YouTubeSignInService.instance().isSelectedAccountCall)
-            ChannelGroupServiceImpl.getSubscribedChannelIds()?.toList() ?: emptyList() else null
+        return if (YouTubeSignInService.instance().isSelectedAccountCall) {
+            ChannelGroupServiceImpl.getSubscribedChannelIds()?.toList() ?: emptyList()
+        } else {
+            null
+        }
     }
 
     override fun getSubscribedChannels(): MediaGroup? {
@@ -74,21 +78,31 @@ internal object BrowseServiceWrapper : BrowseService() {
         if (subscribedChannels == null || subscribedChannels.isEmpty()) {
             val channelGroup = ChannelGroupServiceImpl.getSubscribedChannelGroup()
 
-            return if (channelGroup.isEmpty()) null else channelGroup.let {
-                val items = if (byName) Collator.getInstance().let { collator ->
-                    it.items?.sortedWith(Comparator<ItemGroup.Item> { first, second -> collator.compare(first.title ?: "", second.title ?: "") })
-                } else it.items
-
-                YouTubeMediaGroup(MediaGroup.TYPE_CHANNEL_UPLOADS).apply {
-                    setMediaItems(items?.map {
-                        YouTubeMediaItem().apply {
-                            setTitle(it.title)
-                            setSecondTitle(it.subtitle)
-                            setChannelId(it.channelId)
-                            setCardImageUrl(it.iconUrl)
-                            setBadgeText(it.badge)
+            return if (channelGroup.isEmpty()) {
+                null
+            } else {
+                channelGroup.let {
+                    val items = if (byName) {
+                        Collator.getInstance().let { collator ->
+                            it.items?.sortedWith(Comparator<ItemGroup.Item> { first, second -> collator.compare(first.title ?: "", second.title ?: "") })
                         }
-                    })
+                    } else {
+                        it.items
+                    }
+
+                    YouTubeMediaGroup(MediaGroup.TYPE_CHANNEL_UPLOADS).apply {
+                        setMediaItems(
+                            items?.map {
+                                YouTubeMediaItem().apply {
+                                    setTitle(it.title)
+                                    setSecondTitle(it.subtitle)
+                                    setChannelId(it.channelId)
+                                    setCardImageUrl(it.iconUrl)
+                                    setBadgeText(it.badge)
+                                }
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -99,13 +113,9 @@ internal object BrowseServiceWrapper : BrowseService() {
         return subscribedChannels
     }
 
-    override fun getMyPlaylists(): MediaGroup? {
-        return getCachedPlaylists(super.getMyPlaylists())
-    }
+    override fun getMyPlaylists(): MediaGroup? = getCachedPlaylists(super.getMyPlaylists())
 
-    override fun getMyPlaylistsByLastEdited(): MediaGroup? {
-        return getCachedPlaylists(super.getMyPlaylistsByLastEdited(), byTitle = false)
-    }
+    override fun getMyPlaylistsByLastEdited(): MediaGroup? = getCachedPlaylists(super.getMyPlaylistsByLastEdited(), byTitle = false)
 
     /**
      * YouTube's playlists and the ones kept on this device, separate playlists also when one of each has one title. Watch later and
@@ -118,14 +128,16 @@ internal object BrowseServiceWrapper : BrowseService() {
             val result: MutableList<MediaItem> = myPlaylists?.mediaItems?.filterNotNull()?.toMutableList() ?: mutableListOf()
 
             playlistGroups.forEach { group ->
-                result.add(YouTubeMediaItem().apply {
-                    setTitle(group.title)
-                    setCardImageUrl(group.items?.firstOrNull()?.iconUrl ?: group.iconUrl)
-                    setPlaylistId(group.id)
-                    setChannelId(group.id)
-                    // reloadPageKey = group.getId()
-                    setBadgeText(group.badge ?: "${group.items.size} videos")
-                })
+                result.add(
+                    YouTubeMediaItem().apply {
+                        setTitle(group.title)
+                        setCardImageUrl(group.items?.firstOrNull()?.iconUrl ?: group.iconUrl)
+                        setPlaylistId(group.id)
+                        setChannelId(group.id)
+                        // reloadPageKey = group.getId()
+                        setBadgeText(group.badge ?: "${group.items.size} videos")
+                    }
+                )
             }
 
             return YouTubeMediaGroup(myPlaylists?.type ?: MediaGroup.TYPE_USER_PLAYLISTS).apply {
@@ -141,13 +153,9 @@ internal object BrowseServiceWrapper : BrowseService() {
         return myPlaylists
     }
 
-    private fun sortByEdit(playlists: List<MediaItem>, playlistGroups: List<ItemGroup>): List<MediaItem> {
-        return PlaylistOrder.sortByEdit(playlists, PlaylistServiceWrapper.instance().lastAdded, playlistGroups.mapTo(HashSet()) { it.id })
-    }
+    private fun sortByEdit(playlists: List<MediaItem>, playlistGroups: List<ItemGroup>): List<MediaItem> = PlaylistOrder.sortByEdit(playlists, PlaylistServiceWrapper.instance().lastAdded, playlistGroups.mapTo(HashSet()) { it.id })
 
-    override fun getGroup(reloadPageKey: String, type: Int, title: String?): MediaGroup? {
-        return super.getGroup(reloadPageKey, type, title) ?: getCachedGroup(reloadPageKey, type)
-    }
+    override fun getGroup(reloadPageKey: String, type: Int, title: String?): MediaGroup? = super.getGroup(reloadPageKey, type, title) ?: getCachedGroup(reloadPageKey, type)
 
     override fun getChannel(channelId: String?, params: String?): Pair<List<MediaGroup?>?, String?>? {
         val channel = super.getChannel(channelId, params) ?: getCachedGroup(channelId, MediaGroup.TYPE_CHANNEL_UPLOADS)?.let { Pair(listOf(it), null) }
@@ -162,9 +170,7 @@ internal object BrowseServiceWrapper : BrowseService() {
         return channel
     }
 
-    override fun getChannelAsGrid(channelId: String?): MediaGroup? {
-        return super.getChannelAsGrid(channelId) ?: getCachedGroup(channelId, MediaGroup.TYPE_CHANNEL_UPLOADS)
-    }
+    override fun getChannelAsGrid(channelId: String?): MediaGroup? = super.getChannelAsGrid(channelId) ?: getCachedGroup(channelId, MediaGroup.TYPE_CHANNEL_UPLOADS)
 
     /**
      * One kept on this device as its cards show it, without looking its videos up again: opening it did (see getCachedGroup).
@@ -196,23 +202,25 @@ internal object BrowseServiceWrapper : BrowseService() {
             return YouTubeMediaGroup(type).apply {
                 setTitle(group.title)
                 isKeptOnDevice = true
-                setMediaItems(group.items?.map {
-                    val itemDetails = it.videoId?.let { id -> details[id] }
+                setMediaItems(
+                    group.items?.map {
+                        val itemDetails = it.videoId?.let { id -> details[id] }
 
-                    YouTubeMediaItem().apply {
-                        setTitle(it.title)
-                        setSecondTitle(PlaylistItemInfo.getSecondTitle(it, itemDetails, nowMs))
-                        // The channel by itself, not read from the second line: that one may be the text it was saved with
-                        // (e.g. "260 views • 2 minutes ago"), without it
-                        setAuthor(PlaylistItemInfo.getAuthor(it, itemDetails))
-                        setCardImageUrl(it.iconUrl)
-                        setVideoId(it.videoId)
-                        setChannelId(it.channelId)
-                        // Its id now: an edit of the playlist is kept here (see PlaylistServiceWrapper.isCachedPlaylist)
-                        setPlaylistId(group.id)
-                        setBadgeText(it.badge)
+                        YouTubeMediaItem().apply {
+                            setTitle(it.title)
+                            setSecondTitle(PlaylistItemInfo.getSecondTitle(it, itemDetails, nowMs))
+                            // The channel by itself, not read from the second line: that one may be the text it was saved with
+                            // (e.g. "260 views • 2 minutes ago"), without it
+                            setAuthor(PlaylistItemInfo.getAuthor(it, itemDetails))
+                            setCardImageUrl(it.iconUrl)
+                            setVideoId(it.videoId)
+                            setChannelId(it.channelId)
+                            // Its id now: an edit of the playlist is kept here (see PlaylistServiceWrapper.isCachedPlaylist)
+                            setPlaylistId(group.id)
+                            setBadgeText(it.badge)
+                        }
                     }
-                })
+                )
             }
         }
 

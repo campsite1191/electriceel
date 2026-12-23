@@ -137,8 +137,7 @@ class VoiceBoostFormatTest {
         return track
     }
 
-    private fun audio(id: String, bitrate: Int, isDrc: Boolean, isVb: Boolean): Format =
-        Format.Builder().setId(id).setSampleMimeType(MimeTypes.AUDIO_OPUS).setCodecs("opus").setAverageBitrate(bitrate)
-            .setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage("en")
-            .setMetadata(Metadata(SabrFormatMetadata(null, null, 0L, isDrc, isVb))).build()
+    private fun audio(id: String, bitrate: Int, isDrc: Boolean, isVb: Boolean): Format = Format.Builder().setId(id).setSampleMimeType(MimeTypes.AUDIO_OPUS).setCodecs("opus").setAverageBitrate(bitrate)
+        .setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage("en")
+        .setMetadata(Metadata(SabrFormatMetadata(null, null, 0L, isDrc, isVb))).build()
 }

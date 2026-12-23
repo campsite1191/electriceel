@@ -18,10 +18,10 @@ interface PlaylistOrderKeeperEntryPoint {
     fun playlistOrderKeeper(): PlaylistOrderKeeper
 
     companion object {
-                fun from(context: Context?): PlaylistOrderKeeper =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, PlaylistOrderKeeperEntryPoint::class.java
-            )
-                .playlistOrderKeeper()
+        fun from(context: Context?): PlaylistOrderKeeper = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            PlaylistOrderKeeperEntryPoint::class.java
+        )
+            .playlistOrderKeeper()
     }
 }

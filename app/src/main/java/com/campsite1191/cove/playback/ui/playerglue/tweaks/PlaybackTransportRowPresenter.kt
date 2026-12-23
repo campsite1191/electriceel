@@ -32,6 +32,8 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getColorOrThrow
+import androidx.core.view.isVisible
 import androidx.leanback.R
 import androidx.leanback.widget.AbstractDetailsDescriptionPresenter
 import androidx.leanback.widget.OnActionClickedListener
@@ -95,7 +97,8 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
     open inner class ViewHolder(
         rootView: View,
         descriptionPresenter: Presenter?
-    ) : PlaybackRowPresenter.ViewHolder(rootView), PlaybackSeekUi {
+    ) : PlaybackRowPresenter.ViewHolder(rootView),
+        PlaybackSeekUi {
         val mDescriptionViewHolder: Presenter.ViewHolder?
         val mImageView: ImageView
         val mDescriptionDock: ViewGroup
@@ -234,8 +237,10 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                             } else {
                                 // MOD: resume immediately after seeking
 
-                                if ((mPlayerData.isSeekConfirmPauseEnabled ||
-                                        mPlayerData.isSeekConfirmPlayEnabled) &&
+                                if ((
+                                        mPlayerData.isSeekConfirmPauseEnabled ||
+                                            mPlayerData.isSeekConfirmPlayEnabled
+                                        ) &&
                                     keyCode == KeyEvent.KEYCODE_DPAD_LEFT
                                 ) {
                                     return true
@@ -255,8 +260,10 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                             } else {
                                 // MOD: resume immediately after seeking
 
-                                if ((mPlayerData.isSeekConfirmPauseEnabled ||
-                                        mPlayerData.isSeekConfirmPlayEnabled) &&
+                                if ((
+                                        mPlayerData.isSeekConfirmPauseEnabled ||
+                                            mPlayerData.isSeekConfirmPlayEnabled
+                                        ) &&
                                     keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
                                 ) {
                                     return true
@@ -266,6 +273,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                             }
                             return true
                         }
+
                         // case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: // MOD: act as OK? (handled somewhere else, inside player glue)
                         KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
                             if (!mInSeek) {
@@ -294,13 +302,9 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                 }
             })
             mProgressBar.setAccessibilitySeekListener(object : SeekBar.AccessibilitySeekListener() {
-                override fun onAccessibilitySeekForward(): Boolean {
-                    return onForward()
-                }
+                override fun onAccessibilitySeekForward(): Boolean = onForward()
 
-                override fun onAccessibilitySeekBackward(): Boolean {
-                    return onBackward()
-                }
+                override fun onAccessibilitySeekBackward(): Boolean = onBackward()
 
                 override fun onAccessibilitySeekProgress(progress: Int): Boolean {
                     mSeekClient!!.onSeekPositionChanged(
@@ -393,23 +397,17 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
          * Implement non-linear seek speed<br></br>
          * By increasing seek speed by 1.5 every 1 second, only while the key is held (see [SeekAccelerator]).
          */
-        fun calculateSeekIncrement(isKeyRepeat: Boolean): Long {
-            return mSeekAccelerator.nextStepMs(mPlayerData.seekIncrementMs.toLong(), isKeyRepeat)
-        }
+        fun calculateSeekIncrement(isKeyRepeat: Boolean): Long = mSeekAccelerator.nextStepMs(mPlayerData.seekIncrementMs.toLong(), isKeyRepeat)
 
         /**
          * A single step that no held key repeats (e.g. an accessibility action): never sped up
          */
-        fun onForward(): Boolean {
-            return onSeekStep(true, false)
-        }
+        fun onForward(): Boolean = onSeekStep(true, false)
 
         /**
          * A single step that no held key repeats (e.g. an accessibility action): never sped up
          */
-        fun onBackward(): Boolean {
-            return onSeekStep(false, false)
-        }
+        fun onBackward(): Boolean = onSeekStep(false, false)
 
         /**
          * @param isKeyRepeat the step comes from the auto repeat of a held key: only these speed up the seek
@@ -430,9 +428,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         /**
          * @return The ViewHolder for description.
          */
-        fun getDescriptionViewHolder(): Presenter.ViewHolder? {
-            return mDescriptionViewHolder
-        }
+        fun getDescriptionViewHolder(): Presenter.ViewHolder? = mDescriptionViewHolder
 
         override fun setPlaybackSeekUiClient(client: PlaybackSeekUi.Client?) {
             mSeekClient = client
@@ -480,9 +476,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
          * MOD: the seek bar and its preview alone, the rest of the controls left while the arrows seek, till up or down brings
          * them back (see setControlsMode)
          */
-        fun isSeekUiShown(): Boolean {
-            return mControlsMode == CONTROLS_MODE_COMPACT
-        }
+        fun isSeekUiShown(): Boolean = mControlsMode == CONTROLS_MODE_COMPACT
 
         fun setSeekUiListener(listener: SeekUiListener) {
             mSeekUiListener = WeakReference(listener)
@@ -525,9 +519,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
          * [onSetDurationLabel].
          * @return The TextView that showing total time label.
          */
-        fun getDurationView(): TextView? {
-            return mTotalTime
-        }
+        fun getDurationView(): TextView? = mTotalTime
 
         /**
          * Called to update total time label. Default implementation updates the TextView
@@ -641,8 +633,10 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             val focusPadding =
                 if (isLive) (totalTime.textSize * LIVE_FOCUS_PADDING_EM).roundToInt() else 0
             totalTime.setPadding(
-                mTotalTimePaddingLeft + focusPadding, totalTime.paddingTop,
-                totalTime.paddingRight, totalTime.paddingBottom
+                mTotalTimePaddingLeft + focusPadding,
+                totalTime.paddingTop,
+                totalTime.paddingRight,
+                totalTime.paddingBottom
             )
 
             // The live stream ended, or another video: the focus goes to the seek bar, not wherever the framework puts it
@@ -670,9 +664,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
          * [onSetCurrentPositionLabel].
          * @return The TextView that showing current position label.
          */
-        fun getCurrentPositionView(): TextView? {
-            return mCurrentTime
-        }
+        fun getCurrentPositionView(): TextView? = mCurrentTime
 
         /**
          * Called to update current time label. Default implementation updates the TextView
@@ -754,7 +746,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         private fun updateTimeSeparators() {
             val qualityInfo = mQualityInfo
             mQualitySeparator?.visibility = if (mShowsQualityInfo && qualityInfo != null &&
-                qualityInfo.visibility == View.VISIBLE
+                qualityInfo.isVisible
             ) {
                 View.VISIBLE
             } else {
@@ -763,7 +755,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
 
             val endingTime = mEndingTime
             mTimeSeparator?.visibility = if (endingTime != null &&
-                endingTime.visibility == View.VISIBLE
+                endingTime.isVisible
             ) {
                 View.VISIBLE
             } else {
@@ -801,7 +793,9 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             var i = content.indexOf('·')
             while (i >= 0) {
                 text.setSpan(
-                    ForegroundColorSpan(color), i, i + 1,
+                    ForegroundColorSpan(color),
+                    i,
+                    i + 1,
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                 )
                 i = content.indexOf('·', i + 1)
@@ -886,9 +880,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
     /**
      * Returns the listener for action click events.
      */
-    fun getOnActionClickedListener(): OnActionClickedListener? {
-        return mOnActionClickedListener
-    }
+    fun getOnActionClickedListener(): OnActionClickedListener? = mOnActionClickedListener
 
     /**
      * Sets the primary color for the progress bar.  If not set, a default from
@@ -904,9 +896,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
      * is returned.
      */
     @ColorInt
-    fun getProgressColor(): Int {
-        return mProgressColor
-    }
+    fun getProgressColor(): Int = mProgressColor
 
     /**
      * Sets the secondary color for the progress bar.  If not set, a default from
@@ -923,9 +913,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
      * is returned.
      */
     @ColorInt
-    fun getSecondaryProgressColor(): Int {
-        return mSecondaryProgressColor
-    }
+    fun getSecondaryProgressColor(): Int = mSecondaryProgressColor
 
     override fun onReappear(rowViewHolder: RowPresenter.ViewHolder) {
         val vh = rowViewHolder as ViewHolder
@@ -1050,9 +1038,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
      * Get default seek increment if [PlaybackSeekDataProvider] is null.
      * @return float value between 0(inclusive) and 1(inclusive).
      */
-    fun getDefaultSeekIncrement(): Float {
-        return mDefaultSeekIncrement
-    }
+    fun getDefaultSeekIncrement(): Float = mDefaultSeekIncrement
 
     override fun onRowViewSelected(vh: RowPresenter.ViewHolder, selected: Boolean) {
         super.onRowViewSelected(vh, selected)
@@ -1141,7 +1127,9 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         private fun getDefaultProgressColor(context: Context): Int {
             val outValue = TypedValue()
             if (context.theme.resolveAttribute(
-                    R.attr.playbackProgressPrimaryColor, outValue, true
+                    R.attr.playbackProgressPrimaryColor,
+                    outValue,
+                    true
                 )
             ) {
                 return context.resources.getColor(outValue.resourceId)
@@ -1152,7 +1140,9 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         private fun getDefaultSecondaryProgressColor(context: Context): Int {
             val outValue = TypedValue()
             if (context.theme.resolveAttribute(
-                    R.attr.playbackProgressSecondaryColor, outValue, true
+                    R.attr.playbackProgressSecondaryColor,
+                    outValue,
+                    true
                 )
             ) {
                 return context.resources.getColor(outValue.resourceId)

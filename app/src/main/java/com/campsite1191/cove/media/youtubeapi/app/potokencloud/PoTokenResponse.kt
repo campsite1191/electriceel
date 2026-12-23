@@ -13,14 +13,13 @@ internal data class PoTokenResponse(
     val mintRefreshDate: String? = null,
     val timestamp: Long = System.currentTimeMillis()
 ) {
-    override fun toString(): String {
-        return Helpers.merge(DELIM, visitorData, placeholderPoToken, poToken, mintRefreshDate, timestamp)
-    }
+    override fun toString(): String = Helpers.merge(DELIM, visitorData, placeholderPoToken, poToken, mintRefreshDate, timestamp)
 
     companion object {
-                fun fromString(spec: String?): PoTokenResponse? {
-            if (spec == null)
+        fun fromString(spec: String?): PoTokenResponse? {
+            if (spec == null) {
                 return null
+            }
 
             val split = Helpers.split(spec, DELIM)
 

@@ -2,6 +2,7 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.config.prefs.BlockedChannelData
 import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
@@ -57,7 +58,7 @@ import kotlinx.coroutines.withContext
 @Singleton
 class BlockedChannelResolver @Inject constructor(
     @ApplicationContext context: Context,
-    private val blockedChannelData: BlockedChannelData,
+    private val blockedChannelData: BlockedChannelData
 ) {
     private val mContext: Context = context
     private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -333,15 +334,13 @@ class BlockedChannelResolver @Inject constructor(
     /**
      * @return the section shows something new
      */
-    private fun search(name: String): Flow<Boolean> {
-        return mChannelSearch.getChannels(name)
-            .catch { error ->
-                // Searched again next time
-                Log.e(TAG, String.format("Can't search for the blocked channel %s: %s", name, ErrorMessages.describe(error)))
-                emit(SEARCH_FAILED)
-            }
-            .map { channels -> channels !== SEARCH_FAILED && applySearch(name, channels) }
-    }
+    private fun search(name: String): Flow<Boolean> = mChannelSearch.getChannels(name)
+        .catch { error ->
+            // Searched again next time
+            Log.e(TAG, String.format("Can't search for the blocked channel %s: %s", name, ErrorMessages.describe(error)))
+            emit(SEARCH_FAILED)
+        }
+        .map { channels -> channels !== SEARCH_FAILED && applySearch(name, channels) }
 
     /**
      * The avatars of the blocked channels found, and the id of the channel blocked by this name alone when exactly one channel found
@@ -693,13 +692,9 @@ class BlockedChannelResolver @Inject constructor(
         /**
          * Also when the clock was set back
          */
-        private fun isDue(checkedMs: Long, periodMs: Long, now: Long): Boolean {
-            return now - checkedMs >= periodMs || now < checkedMs
-        }
+        private fun isDue(checkedMs: Long, periodMs: Long, now: Long): Boolean = now - checkedMs >= periodMs || now < checkedMs
 
-        private fun isSameName(name1: String?, name2: String?): Boolean {
-            return name1 != null && name2 != null && name1.trim { it <= ' ' }.equals(name2.trim { it <= ' ' }, ignoreCase = true)
-        }
+        private fun isSameName(name1: String?, name2: String?): Boolean = name1 != null && name2 != null && name1.trim().equals(name2.trim(), ignoreCase = true)
 
         /**
          * The names are matched ignoring case (see BlockedChannelData)
@@ -709,7 +704,7 @@ class BlockedChannelResolver @Inject constructor(
                 return null
             }
 
-            val key = name.trim { it <= ' ' }.lowercase(Locale.ROOT)
+            val key = name.trim().lowercase(Locale.ROOT)
 
             return if (key.isEmpty()) null else key
         }

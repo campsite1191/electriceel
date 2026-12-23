@@ -37,18 +37,14 @@ open class SeekModePlaybackFragment : EventsOverridePlaybackFragment() {
     }
 
     private val chainedClient2: PlaybackSeekUi.Client = object : PlaybackSeekUi.Client() {
-        override fun isSeekEnabled(): Boolean {
-            return seekUiClient?.isSeekEnabled() ?: false
-        }
+        override fun isSeekEnabled(): Boolean = seekUiClient?.isSeekEnabled() ?: false
 
         override fun onSeekStarted() {
             seekUiClient?.onSeekStarted()
             setSeekMode(true)
         }
 
-        override fun getPlaybackSeekDataProvider(): PlaybackSeekDataProvider? {
-            return seekUiClient?.playbackSeekDataProvider
-        }
+        override fun getPlaybackSeekDataProvider(): PlaybackSeekDataProvider? = seekUiClient?.playbackSeekDataProvider
 
         override fun onSeekPositionChanged(positionMs: Long) {
             seekUiClient?.onSeekPositionChanged(positionMs)

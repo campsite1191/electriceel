@@ -7,6 +7,8 @@ import android.os.Looper
 import android.os.Process
 import android.util.Log
 import androidx.annotation.Nullable
+import androidx.core.content.edit
+import androidx.core.view.isNotEmpty
 import coil3.decode.DataSource
 import coil3.disk.DiskCache
 import coil3.imageLoader
@@ -38,7 +40,7 @@ class ImageRefresh private constructor() {
 
     private class Result(val isChanged: Boolean, val freshUntil: Long)
 
-    private class Head(@Nullable val etag: String?, val freshUntil: Long)
+    private class Head(val etag: String?, val freshUntil: Long)
 
     companion object {
         private const val TAG = "ImageRefresh"
@@ -86,7 +88,7 @@ class ImageRefresh private constructor() {
          * The versions start loading, on a thread of their own (SharedPreferences'): the first card doesn't wait for them on the main
          * one. The image disk cache is the one of the app: none, so no checks (see MainApplication#newImageLoader).
          */
-                fun init(context: Context) {
+        fun init(context: Context) {
             sDiskCache = context.imageLoader.diskCache
             getVersions(context)
         }
@@ -95,30 +97,24 @@ class ImageRefresh private constructor() {
          * The version of the url's image: 0 till it changed, a new one each time it did. Every load of an image that's checked has it
          * in its memory cache key ([VERSION_KEY]), and tells it when it's shown ([onShown]).
          */
-                fun getVersion(context: Context, @Nullable url: String?): Long {
-            return if (url != null) getVersions(context).getLong(url, 0) else 0
-        }
+        fun getVersion(context: Context, url: String?): Long = if (url != null) getVersions(context).getLong(url, 0) else 0
 
         /**
          * The memory cache key extra of a version: a changed image is a new entry
          */
-                fun getVersionKey(version: Long): String {
-            return version.toString()
-        }
+        fun getVersionKey(version: Long): String = version.toString()
 
         /**
          * The disk cache key of a version of an image: the plain one for the first
          */
-                fun getDiskCacheKey(url: String, version: Long): String {
-            return "image_refresh_image:$version:$url"
-        }
+        fun getDiskCacheKey(url: String, version: Long): String = "image_refresh_image:$version:$url"
 
         /**
          * An image loaded with its version is shown (a listener's onSuccess). Just downloaded: its ETag is noted. From the caches:
          * checked when its time is over, and onChanged run when it changed and its new one is in: the load is to be done again, it has
          * the new version. Main thread.
          */
-                fun onShown(context: Context, @Nullable model: Any?, version: Long, dataSource: DataSource, onChanged: Runnable) {
+        fun onShown(context: Context, model: Any?, version: Long, dataSource: DataSource, onChanged: Runnable) {
             // In memory: nothing to check, the image is the one that was loaded
             if (model !is String || !model.startsWith("http") || dataSource == DataSource.MEMORY_CACHE || dataSource == DataSource.MEMORY) {
                 return
@@ -302,45 +298,37 @@ class ImageRefresh private constructor() {
          */
         private fun setVersion(context: Context, url: String, version: Long) {
             val versions = getVersions(context)
-            val editor = versions.edit().putLong(url, version)
-            val all = versions.all
+            versions.edit {
+                putLong(url, version)
+                val all = versions.all
 
-            if (all.size >= MAX_VERSIONS) {
-                val oldest: MutableList<Map.Entry<String, *>> = ArrayList(all.entries)
-                oldest.sortWith { a, b -> java.lang.Long.compare(toLong(a.value), toLong(b.value)) }
+                if (all.size >= MAX_VERSIONS) {
+                    val oldest: MutableList<Map.Entry<String, *>> = ArrayList(all.entries)
+                    oldest.sortWith { a, b -> java.lang.Long.compare(toLong(a.value), toLong(b.value)) }
 
-                for (i in 0 until oldest.size - MAX_VERSIONS / 2) {
-                    editor.remove(oldest[i].key)
+                    for (i in 0 until oldest.size - MAX_VERSIONS / 2) {
+                        remove(oldest[i].key)
+                    }
                 }
             }
-
-            editor.apply()
         }
 
-        private fun toLong(value: Any?): Long {
-            return if (value is Long) value else 0
+        private fun toLong(value: Any?): Long = if (value is Long) value else 0
+
+        private fun getVersions(context: Context): SharedPreferences = sVersions
+            ?: context.applicationContext.getSharedPreferences(VERSIONS_NAME, Context.MODE_PRIVATE).also { sVersions = it }
+
+        private fun getClient(): OkHttpClient = sClient ?: synchronized(ImageRefresh::class.java) {
+            sClient ?: OkHttpClient.Builder()
+                .connectTimeout(TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                .readTimeout(TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                // The app's proxy, when it's on: these downloads go through it too
+                .also { OkHttpCommons.setupProxy(it) }
+                .build()
+                .also { sClient = it }
         }
 
-        private fun getVersions(context: Context): SharedPreferences {
-            return sVersions
-                ?: context.applicationContext.getSharedPreferences(VERSIONS_NAME, Context.MODE_PRIVATE).also { sVersions = it }
-        }
-
-        private fun getClient(): OkHttpClient {
-            return sClient ?: synchronized(ImageRefresh::class.java) {
-                sClient ?: OkHttpClient.Builder()
-                    .connectTimeout(TIMEOUT_MS, TimeUnit.MILLISECONDS)
-                    .readTimeout(TIMEOUT_MS, TimeUnit.MILLISECONDS)
-                    // The app's proxy, when it's on: these downloads go through it too
-                    .also { OkHttpCommons.setupProxy(it) }
-                    .build()
-                    .also { sClient = it }
-            }
-        }
-
-        private fun entryKey(url: String): String {
-            return "image_refresh:$url"
-        }
+        private fun entryKey(url: String): String = "image_refresh:$url"
 
         @Nullable
         private fun readEntry(url: String): Entry? {

@@ -130,11 +130,11 @@ class DialogActivity : AppDialogActivity() {
         private const val KEY_PAGE = "modern_dialog_page"
         private const val KEY_PAGE_PATH = "modern_dialog_page_path"
 
-                fun requestPage() {
+        fun requestPage() {
             requestPage(null)
         }
 
-                fun requestPage(path: CharSequence?) {
+        fun requestPage(path: CharSequence?) {
             pageRequestedAt = SystemClock.uptimeMillis()
             requestedPath = path
         }

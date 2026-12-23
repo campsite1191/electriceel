@@ -27,9 +27,7 @@ class TitleMarqueeTextViewCompat(
     /**
      * Make marquee work even when the view isn't focused (e.g. browse pip title)
      */
-    override fun isFocused(): Boolean {
-        return true
-    }
+    override fun isFocused(): Boolean = true
 
     override fun updateMarquee() {
         Utils.postDelayed(updateMarqueeRunnable, 1_000)

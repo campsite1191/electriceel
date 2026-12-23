@@ -18,10 +18,10 @@ interface NetworkDataEntryPoint {
     fun networkData(): NetworkData
 
     companion object {
-                fun from(context: Context?): NetworkData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, NetworkDataEntryPoint::class.java
-            )
-                .networkData()
+        fun from(context: Context?): NetworkData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            NetworkDataEntryPoint::class.java
+        )
+            .networkData()
     }
 }

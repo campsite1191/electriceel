@@ -9,9 +9,7 @@ import retrofit2.internal.EverythingIsNonNull
 
 class RegExpRequestBodyConverter<T> constructor(private val mAdapter: RegExpTypeAdapter<T>) : Converter<T, RequestBody> {
     @EverythingIsNonNull
-    override fun convert(value: T): RequestBody {
-        return RequestBody.create(MEDIA_TYPE, value!!.toString())
-    }
+    override fun convert(value: T): RequestBody = RequestBody.create(MEDIA_TYPE, value!!.toString())
 
     companion object {
         private val MEDIA_TYPE: MediaType = "text/plain; charset=UTF-8".toMediaType()

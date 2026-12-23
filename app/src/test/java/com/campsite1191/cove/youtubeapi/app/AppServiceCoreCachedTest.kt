@@ -176,8 +176,14 @@ class AppServiceCoreCachedTest {
 
         val loads = FetchStages.take(VIDEO_ID).filter { it.name == "player JS load" }.map { it.detail }
 
-        assertEquals(listOf(AppServiceCoreCached.LOAD_FIRST, AppServiceCoreCached.LOAD_NEW_PLAYER,
-                AppServiceCoreCached.LOAD_LAST_WORKING), loads)
+        assertEquals(
+            listOf(
+                AppServiceCoreCached.LOAD_FIRST,
+                AppServiceCoreCached.LOAD_NEW_PLAYER,
+                AppServiceCoreCached.LOAD_LAST_WORKING
+            ),
+            loads
+        )
         assertEquals(listOf(PLAYER_A, PLAYER_B, PLAYER_A), core.loaded)
     }
 
@@ -352,8 +358,10 @@ class AppServiceCoreCachedTest {
         assertEquals(PLAYER_A, standIn.playerUrl)
         assertEquals(daysAgo(3), newAppService(core).getSignatureTimestamp(AppClient.TV))
         assertEquals(listOf(PLAYER_A), core.loaded)
-        assertEquals(listOf("${AppServiceCoreCached.STAND_IN_LOADED}, 3 days old"),
-                FetchStages.take(VIDEO_ID).filter { it.name == AppServiceCoreCached.STAGE_STAND_IN }.map { it.detail })
+        assertEquals(
+            listOf("${AppServiceCoreCached.STAND_IN_LOADED}, 3 days old"),
+            FetchStages.take(VIDEO_ID).filter { it.name == AppServiceCoreCached.STAGE_STAND_IN }.map { it.detail }
+        )
         assertFalse(core.isPlayerDataToRefresh())
 
         // Ready in the middle of a fetch: its decipher goes by the player its request did
@@ -393,8 +401,10 @@ class AppServiceCoreCachedTest {
         FetchStages.close()
 
         assertEquals(PLAYER_A, standIn.playerUrl)
-        assertEquals(listOf("${AppServiceCoreCached.STAND_IN_LAST_WORKING}, $maxAgeDays days old"),
-                FetchStages.take(VIDEO_ID).filter { it.name == AppServiceCoreCached.STAGE_STAND_IN }.map { it.detail })
+        assertEquals(
+            listOf("${AppServiceCoreCached.STAND_IN_LAST_WORKING}, $maxAgeDays days old"),
+            FetchStages.take(VIDEO_ID).filter { it.name == AppServiceCoreCached.STAGE_STAND_IN }.map { it.detail }
+        )
         assertSame(standIn, core.getPlayerDataExtractor(AppClient.TV))
         assertEquals(listOf(PLAYER_A), core.loaded)
 
@@ -572,14 +582,17 @@ class AppServiceCoreCachedTest {
         assertEquals(listOf("2.6 MB", PlayerDownload.FAILED), downloads)
     }
 
-    private class FakeExtractor(override val playerUrl: String, private val isValid: Boolean, private val timestamp: String,
-                                private val isMissing: Boolean = false) : PlayerDataExtractor {
+    private class FakeExtractor(
+        override val playerUrl: String,
+        private val isValid: Boolean,
+        private val timestamp: String,
+        private val isMissing: Boolean = false
+    ) : PlayerDataExtractor {
         var warmUps = 0
 
         override fun extractNSig(nParam: String): String? = null
         override fun extractSig(sParams: List<String?>): List<String?>? = null
-        override fun bulkSigExtract(nParams: List<String?>?, sParams: List<String?>?): Pair<List<String?>?, List<String?>?> =
-            Pair(null, null)
+        override fun bulkSigExtract(nParams: List<String?>?, sParams: List<String?>?): Pair<List<String?>?, List<String?>?> = Pair(null, null)
         override fun createClientPlaybackNonce(): String? = NONCE
         override fun getSignatureTimestamp(): String? = timestamp
         override fun setSignatureTimestamp(timestamp: String) {}
@@ -718,14 +731,9 @@ class AppServiceCoreCachedTest {
     }
 
     /**
-     * The signature timestamp of a player built that many days ago (see AppServiceCoreCached#getPlayerAgeDays)
-     */
-
-    /**
      * The fetch's player stand-in stages (see AppServiceCoreCached#getStandIn), their details
      */
-    private fun takeStandIns(): List<String?> =
-            FetchStages.take(VIDEO_ID).filter { it.name == AppServiceCoreCached.STAGE_STAND_IN }.map { it.detail }
+    private fun takeStandIns(): List<String?> = FetchStages.take(VIDEO_ID).filter { it.name == AppServiceCoreCached.STAGE_STAND_IN }.map { it.detail }
 
     private fun daysAgo(days: Int): String = (System.currentTimeMillis() / DAY - days).toString()
 

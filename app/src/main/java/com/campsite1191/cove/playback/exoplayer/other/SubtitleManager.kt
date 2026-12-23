@@ -9,6 +9,7 @@ import android.view.accessibility.CaptioningManager
 import androidx.annotation.RequiresApi
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getColorOrThrow
 import androidx.media3.common.text.Cue
 import androidx.media3.common.text.CueGroup
 import androidx.media3.exoplayer.text.TextOutput
@@ -21,7 +22,9 @@ import com.campsite1191.cove.di.CaptionStylesDataEntryPoint
 import com.campsite1191.cove.di.PlayerDataEntryPoint
 import com.campsite1191.cove.util.helpers.Helpers
 
-class SubtitleManager(view: SubtitleView) : TextOutput, OnDataChange {
+class SubtitleManager(view: SubtitleView) :
+    TextOutput,
+    OnDataChange {
     private val subtitleView: SubtitleView = view
     private val context: Context = view.context
     private val subtitleStyles = ArrayList<SubtitleStyle>()

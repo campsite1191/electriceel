@@ -73,9 +73,7 @@ internal class SabrMediaPeriod(
         manifestLoaderErrorThrower.maybeThrowError()
     }
 
-    override fun getTrackGroups(): TrackGroupArray {
-        return trackGroups
-    }
+    override fun getTrackGroups(): TrackGroupArray = trackGroups
 
     override fun selectTracks(
         selections: Array<ExoTrackSelection?>,
@@ -87,7 +85,11 @@ internal class SabrMediaPeriod(
         val streamIndexToTrackGroupIndex = getStreamIndexToTrackGroupIndex(selections)
         releaseDisabledStreams(selections, mayRetainStreamFlags, streams)
         selectNewStreams(
-            selections, streams, streamResetFlags, positionUs, streamIndexToTrackGroupIndex
+            selections,
+            streams,
+            streamResetFlags,
+            positionUs,
+            streamIndexToTrackGroupIndex
         )
 
         val sampleStreamList = ArrayList<ChunkSampleStream<SabrChunkSource>>()
@@ -111,9 +113,7 @@ internal class SabrMediaPeriod(
         }
     }
 
-    override fun readDiscontinuity(): Long {
-        return C.TIME_UNSET
-    }
+    override fun readDiscontinuity(): Long = C.TIME_UNSET
 
     override fun seekToUs(positionUs: Long): Long {
         for (sampleStream in sampleStreams) {
@@ -131,21 +131,13 @@ internal class SabrMediaPeriod(
         return positionUs
     }
 
-    override fun getBufferedPositionUs(): Long {
-        return compositeSequenceableLoader.bufferedPositionUs
-    }
+    override fun getBufferedPositionUs(): Long = compositeSequenceableLoader.bufferedPositionUs
 
-    override fun getNextLoadPositionUs(): Long {
-        return compositeSequenceableLoader.nextLoadPositionUs
-    }
+    override fun getNextLoadPositionUs(): Long = compositeSequenceableLoader.nextLoadPositionUs
 
-    override fun continueLoading(loadingInfo: LoadingInfo): Boolean {
-        return compositeSequenceableLoader.continueLoading(loadingInfo)
-    }
+    override fun continueLoading(loadingInfo: LoadingInfo): Boolean = compositeSequenceableLoader.continueLoading(loadingInfo)
 
-    override fun isLoading(): Boolean {
-        return compositeSequenceableLoader.isLoading
-    }
+    override fun isLoading(): Boolean = compositeSequenceableLoader.isLoading
 
     override fun reevaluateBuffer(positionUs: Long) {
         compositeSequenceableLoader.reevaluateBuffer(positionUs)
@@ -310,8 +302,6 @@ internal class SabrMediaPeriod(
 
     companion object {
         @Suppress("UNCHECKED_CAST")
-        private fun newSampleStreamArray(length: Int): Array<ChunkSampleStream<SabrChunkSource>> {
-            return arrayOfNulls<ChunkSampleStream<SabrChunkSource>>(length) as Array<ChunkSampleStream<SabrChunkSource>>
-        }
+        private fun newSampleStreamArray(length: Int): Array<ChunkSampleStream<SabrChunkSource>> = arrayOfNulls<ChunkSampleStream<SabrChunkSource>>(length) as Array<ChunkSampleStream<SabrChunkSource>>
     }
 }

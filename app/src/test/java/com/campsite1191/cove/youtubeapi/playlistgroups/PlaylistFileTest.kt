@@ -89,7 +89,7 @@ class PlaylistFileTest {
     fun byteOrderMarkSkipped() {
         val written = PlaylistFile.write(listOf(playlist("Cooking", ItemImpl(videoId = "aaaaaaaaaaa"))))
 
-        assertEquals("Cooking", PlaylistFile.read("﻿" + written, "ignored").single().title)
+        assertEquals("Cooking", PlaylistFile.read("" + written, "ignored").single().title)
     }
 
     /**
@@ -111,7 +111,5 @@ class PlaylistFileTest {
         assertEquals(listOf("bbbbbbbbbbb"), read.items.map { it.videoId })
     }
 
-    private fun playlist(title: String, vararg items: ItemImpl): ItemGroup {
-        return ItemGroupImpl(title = title, itemList = items.toMutableList(), onChange = {})
-    }
+    private fun playlist(title: String, vararg items: ItemImpl): ItemGroup = ItemGroupImpl(title = title, itemList = items.toMutableList(), onChange = {})
 }

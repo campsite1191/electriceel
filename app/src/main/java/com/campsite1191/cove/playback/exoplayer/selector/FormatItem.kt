@@ -25,7 +25,7 @@ interface FormatItem {
     val track: MediaTrack?
 
     class VideoPreset(val name: String?, presetSpec: String) {
-                val format: FormatItem? = ExoFormatItem.fromVideoSpec(presetSpec, true)
+        val format: FormatItem? = ExoFormatItem.fromVideoSpec(presetSpec, true)
 
         fun isVP9Preset(): Boolean = name != null && name.contains("vp9")
 
@@ -91,18 +91,17 @@ interface FormatItem {
         // Note, 5.1 mp4a doesn't work in 5.1 mode
         val AUDIO_51_AC3: FormatItem = checkNotNull(ExoFormatItem.fromAudioSpecs(String.format("%s,null", "ac-3")))
 
-                fun checkFormat(format: FormatItem?, type: Int): FormatItem? =
-            if (format != null && format.type == type) format else null
+        fun checkFormat(format: FormatItem?, type: Int): FormatItem? = if (format != null && format.type == type) format else null
 
-                fun fromLanguage(langCode: String?): FormatItem = ExoFormatItem.fromSubtitleParams(langCode)
+        fun fromLanguage(langCode: String?): FormatItem = ExoFormatItem.fromSubtitleParams(langCode)
 
-                fun toMediaTrack(item: FormatItem?): MediaTrack? = item?.track
+        fun toMediaTrack(item: FormatItem?): MediaTrack? = item?.track
 
         /**
          * Of a video's subtitles, the ones an "Original language" pick shows (see #SUBTITLE_ORIGINAL, #SUBTITLE_ORIGINAL_AUTO): in the
          * language it was made in (see SubtitleTrack#isOriginal, SubtitleTrack#isOriginalAuto). Null for none.
          */
-                fun findOriginalSubtitles(formats: List<FormatItem>?, choice: FormatItem?): FormatItem? {
+        fun findOriginalSubtitles(formats: List<FormatItem>?, choice: FormatItem?): FormatItem? {
             if (formats == null || choice == null || !SubtitleTrack.isOriginalChoice(choice.language)) {
                 return null
             }

@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.common.models
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
@@ -53,14 +54,14 @@ class Metadata {
 
     @Serializable
     internal data class JsonWire(
-            val title: TextItem? = null,
-            val lines: List<JsonWireLinesItem?>? = null
+        val title: TextItem? = null,
+        val lines: List<JsonWireLinesItem?>? = null
     ) {
 
         @Serializable
         internal data class JsonWireMetadataBadgeRendererExtra(
-                val style: String? = null,
-                val label: String? = null
+            val style: String? = null,
+            val label: String? = null
         )
 
         @Serializable(with = JsonWireMetadataBadgeRenderer.NestedSerializer::class)
@@ -85,35 +86,34 @@ class Metadata {
 
         @Serializable
         internal data class JsonWireBadge(
-                val metadataBadgeRenderer: JsonWireMetadataBadgeRenderer? = null
+            val metadataBadgeRenderer: JsonWireMetadataBadgeRenderer? = null
         )
 
         @Serializable
         internal data class JsonWireLineItemRenderer(
-                val text: TextItem? = null,
-                val badge: JsonWireBadge? = null
+            val text: TextItem? = null,
+            val badge: JsonWireBadge? = null
         )
 
         @Serializable
         internal data class JsonWireItemsItem(
-                val lineItemRenderer: JsonWireLineItemRenderer? = null
+            val lineItemRenderer: JsonWireLineItemRenderer? = null
         )
 
         @Serializable
         internal data class JsonWireLineRenderer(
-                val items: List<JsonWireItemsItem?>? = null
+            val items: List<JsonWireItemsItem?>? = null
         )
 
         @Serializable
         internal data class JsonWireLinesItem(
-                val lineRenderer: JsonWireLineRenderer? = null
+            val lineRenderer: JsonWireLineRenderer? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<Metadata> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): Metadata =
-            Metadata().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): Metadata = Metadata().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: Metadata) {
             error("Metadata is decode-only")
         }

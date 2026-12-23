@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.View
 import android.widget.FrameLayout
+import androidx.core.view.isGone
 import com.campsite1191.cove.R
 import kotlin.math.max
 
@@ -12,7 +13,7 @@ import kotlin.math.max
  */
 class TransportRowLayout(
     context: Context,
-    attrs: AttributeSet?,
+    attrs: AttributeSet?
 ) : FrameLayout(context, attrs) {
     constructor(context: Context) : this(context, null)
 
@@ -21,7 +22,7 @@ class TransportRowLayout(
 
         val card = findViewById<View?>(R.id.controls_card)
 
-        if (card == null || card.visibility == View.GONE || card.layoutParams !is MarginLayoutParams) {
+        if (card == null || card.isGone || card.layoutParams !is MarginLayoutParams) {
             return
         }
 
@@ -31,7 +32,7 @@ class TransportRowLayout(
         val heightSpec = getChildMeasureSpec(
             heightMeasureSpec,
             paddingTop + paddingBottom + cardParams.topMargin + cardParams.bottomMargin,
-            cardParams.height,
+            cardParams.height
         )
         card.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), heightSpec)
     }

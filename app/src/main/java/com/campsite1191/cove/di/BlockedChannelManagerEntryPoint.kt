@@ -19,10 +19,10 @@ interface BlockedChannelManagerEntryPoint {
     fun blockedChannelManager(): BlockedChannelManager
 
     companion object {
-                fun from(context: Context?): BlockedChannelManager =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, BlockedChannelManagerEntryPoint::class.java
-            )
-                .blockedChannelManager()
+        fun from(context: Context?): BlockedChannelManager = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            BlockedChannelManagerEntryPoint::class.java
+        )
+            .blockedChannelManager()
     }
 }

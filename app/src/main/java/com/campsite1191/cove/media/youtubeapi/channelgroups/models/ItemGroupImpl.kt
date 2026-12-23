@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.channelgroups.models
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googleapi.youtubedata3.impl.ItemMetadata
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
@@ -40,10 +41,8 @@ internal data class ItemGroupImpl(
         return synchronized(itemList) { ArrayList(itemList) }
     }
 
-    override fun findItem(channelOrVideoId: String): Item? {
-        return synchronized(itemList) {
-            itemList.firstOrNull { mediaItem -> mediaItem.channelId == channelOrVideoId || mediaItem.videoId == channelOrVideoId }
-        }
+    override fun findItem(channelOrVideoId: String): Item? = synchronized(itemList) {
+        itemList.firstOrNull { mediaItem -> mediaItem.channelId == channelOrVideoId || mediaItem.videoId == channelOrVideoId }
     }
 
     override fun add(item: Item) {
@@ -111,16 +110,17 @@ internal data class ItemGroupImpl(
         }
     }
 
-    override fun isEmpty(): Boolean {
-        return synchronized(itemList) { itemList.isEmpty() }
-    }
+    override fun isEmpty(): Boolean = synchronized(itemList) { itemList.isEmpty() }
 
     override fun toString(): String {
         val mergedItems = synchronized(itemList) { Helpers.mergeList(LIST_DELIM, itemList) }
 
         // Without aliases, as before them: an older version reads it the same
-        return if (aliases.isEmpty()) Helpers.merge(ITEM_DELIM, id, title, iconUrl, mergedItems, badge)
-            else Helpers.merge(ITEM_DELIM, id, title, iconUrl, mergedItems, badge, aliases.joinToString(ALIAS_DELIM))
+        return if (aliases.isEmpty()) {
+            Helpers.merge(ITEM_DELIM, id, title, iconUrl, mergedItems, badge)
+        } else {
+            Helpers.merge(ITEM_DELIM, id, title, iconUrl, mergedItems, badge, aliases.joinToString(ALIAS_DELIM))
+        }
     }
 
     override fun equals(other: Any?): Boolean {
@@ -131,14 +131,13 @@ internal data class ItemGroupImpl(
         return super.equals(other)
     }
 
-    override fun hashCode(): Int {
-        return super.hashCode()
-    }
+    override fun hashCode(): Int = super.hashCode()
 
     companion object {
-                fun fromString(spec: String?): ItemGroup? {
-            if (spec == null)
+        fun fromString(spec: String?): ItemGroup? {
+            if (spec == null) {
                 return null
+            }
 
             val split = Helpers.split(spec, ITEM_DELIM)
 
@@ -158,30 +157,28 @@ internal data class ItemGroupImpl(
          * renamed group has its old title's id, a new group of that title gets the title's next id, never replacing it.
          * @param groupOf the group that has an id now, if any
          */
-                fun subscriptionGroupId(title: String, groupOf: (String) -> ItemGroup?): String =
-            titleId(SUBSCRIPTION_GROUP_PREFIX, "subscription-group", title, groupOf)
+        fun subscriptionGroupId(title: String, groupOf: (String) -> ItemGroup?): String = titleId(SUBSCRIPTION_GROUP_PREFIX, "subscription-group", title, groupOf)
 
         /**
          * A playlist group's id without a YouTube playlist, from its title (see subscriptionGroupId)
          */
-                fun playlistGroupId(title: String, groupOf: (String) -> ItemGroup?): String =
-            titleId(PLAYLIST_GROUP_PREFIX, "playlist-group", title, groupOf)
+        fun playlistGroupId(title: String, groupOf: (String) -> ItemGroup?): String = titleId(PLAYLIST_GROUP_PREFIX, "playlist-group", title, groupOf)
 
         /**
          * The id of a playlist of this device that was a copy of the YouTube playlist of the id (see PlaylistGroupServiceImpl):
          * the same on every device, so a copy synced from another is that one
          */
-                fun playlistCopyId(youTubePlaylistId: String): String = PLAYLIST_GROUP_PREFIX + hash("playlist-copy\n$youTubePlaylistId")
+        fun playlistCopyId(youTubePlaylistId: String): String = PLAYLIST_GROUP_PREFIX + hash("playlist-copy\n$youTubePlaylistId")
 
         /**
          * Made from a title (see subscriptionGroupId), not a random one: a random id has letters and digits only
          */
-                fun isTitleId(id: String?): Boolean = id != null && (id.startsWith(SUBSCRIPTION_GROUP_PREFIX) || id.startsWith(PLAYLIST_GROUP_PREFIX))
+        fun isTitleId(id: String?): Boolean = id != null && (id.startsWith(SUBSCRIPTION_GROUP_PREFIX) || id.startsWith(PLAYLIST_GROUP_PREFIX))
 
         /**
          * A playlist kept on this device made from its title (see playlistGroupId). YouTube's playlist ids never start so.
          */
-                fun isPlaylistTitleId(id: String?): Boolean = id != null && id.startsWith(PLAYLIST_GROUP_PREFIX)
+        fun isPlaylistTitleId(id: String?): Boolean = id != null && id.startsWith(PLAYLIST_GROUP_PREFIX)
 
         /**
          * Each group but the kept ones with the id its title makes, its former id kept as an alias; two of one title become one,
@@ -190,8 +187,11 @@ internal data class ItemGroupImpl(
          * @param titleId the id of a title, given the group that has an id (see subscriptionGroupId, playlistGroupId)
          * @return the groups, and whether any changed
          */
-        fun normalized(groups: List<ItemGroup>, isKept: (ItemGroup) -> Boolean,
-                       titleId: (String, (String) -> ItemGroup?) -> String): Pair<MutableList<ItemGroup>, Boolean> {
+        fun normalized(
+            groups: List<ItemGroup>,
+            isKept: (ItemGroup) -> Boolean,
+            titleId: (String, (String) -> ItemGroup?) -> String
+        ): Pair<MutableList<ItemGroup>, Boolean> {
             val result = HashMap<String, ItemGroup>()
             var changed = false
 
@@ -205,8 +205,14 @@ internal data class ItemGroupImpl(
 
                 val items = existing.items.toMutableList()
                 group.items.forEach { item -> if (items.none { it.channelId == item.channelId && it.videoId == item.videoId }) items.add(item) }
-                result[id] = ItemGroupImpl(id, existing.title, existing.iconUrl ?: group.iconUrl, items, existing.badge ?: group.badge,
-                    (aliasesOf(existing) + aliasesOf(group)).distinct())
+                result[id] = ItemGroupImpl(
+                    id,
+                    existing.title,
+                    existing.iconUrl ?: group.iconUrl,
+                    items,
+                    existing.badge ?: group.badge,
+                    (aliasesOf(existing) + aliasesOf(group)).distinct()
+                )
                 changed = true
             }
 
@@ -218,8 +224,17 @@ internal data class ItemGroupImpl(
                 } else {
                     val title = group.title.orEmpty()
                     val id = titleId(title) { result[it] }
-                    put(id, ItemGroupImpl(id, title, group.iconUrl, group.items.toMutableList(), group.badge,
-                        (aliasesOf(group) + listOfNotNull(group.id)).distinct()))
+                    put(
+                        id,
+                        ItemGroupImpl(
+                            id,
+                            title,
+                            group.iconUrl,
+                            group.items.toMutableList(),
+                            group.badge,
+                            (aliasesOf(group) + listOfNotNull(group.id)).distinct()
+                        )
+                    )
                     changed = true
                     id
                 }
@@ -231,12 +246,12 @@ internal data class ItemGroupImpl(
         /**
          * The ids it had before its id came from its title
          */
-                fun aliasesOf(group: ItemGroup?): List<String> = (group as? ItemGroupImpl)?.aliases ?: emptyList()
+        fun aliasesOf(group: ItemGroup?): List<String> = (group as? ItemGroupImpl)?.aliases ?: emptyList()
 
         /**
          * It has the id, now or before its id came from its title
          */
-                fun hasId(group: ItemGroup, id: String?): Boolean = id != null && (group.id == id || aliasesOf(group).contains(id))
+        fun hasId(group: ItemGroup, id: String?): Boolean = id != null && (group.id == id || aliasesOf(group).contains(id))
 
         /**
          * The title's first id that no group of another title has
@@ -261,14 +276,19 @@ internal data class ItemGroupImpl(
             return digest.take(8).joinToString("") { "%02x".format(it) }
         }
 
-                fun fromMetadata(metadata: ItemMetadata): ItemGroup? {
+        fun fromMetadata(metadata: ItemMetadata): ItemGroup? {
             val playlistId = metadata.playlistId
             val title = metadata.title
-            if (playlistId == null || title == null)
+            if (playlistId == null || title == null) {
                 return null
+            }
 
             return ItemGroupImpl(
-                playlistId, title, metadata.cardImageUrl, mutableListOf(), metadata.itemCount?.let { "$it videos" }
+                playlistId,
+                title,
+                metadata.cardImageUrl,
+                mutableListOf(),
+                metadata.itemCount?.let { "$it videos" }
             )
         }
     }

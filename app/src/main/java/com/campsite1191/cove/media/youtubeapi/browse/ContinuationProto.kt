@@ -23,8 +23,7 @@ internal object ContinuationProto {
 
     fun List<Field>.find(number: Long): Field? = firstOrNull { it.number == number }
 
-    fun List<Field>.replace(number: Long, bytes: ByteArray): List<Field> =
-        map { if (it.number == number) bytesField(number, bytes) else it }
+    fun List<Field>.replace(number: Long, bytes: ByteArray): List<Field> = map { if (it.number == number) bytesField(number, bytes) else it }
 
     fun bytesField(number: Long, bytes: ByteArray) = Field(number, WIRE_BYTES, 0, bytes)
 
@@ -87,10 +86,12 @@ internal object ContinuationProto {
             writeVarint((field.number shl 3) or field.wireType.toLong())
             when (field.wireType) {
                 WIRE_VARINT -> writeVarint(field.value)
+
                 WIRE_BYTES -> {
                     writeVarint(field.bytes!!.size.toLong())
                     out.write(field.bytes)
                 }
+
                 else -> out.write(field.bytes!!)
             }
         }

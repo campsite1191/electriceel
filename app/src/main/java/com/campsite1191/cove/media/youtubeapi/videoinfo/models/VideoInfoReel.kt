@@ -10,19 +10,16 @@ import kotlinx.serialization.encoding.Encoder
 class VideoInfoReel {
     private var mVideoInfo: VideoInfo? = null
 
-    fun getVideoInfo(): VideoInfo? {
-        return mVideoInfo
-    }
+    fun getVideoInfo(): VideoInfo? = mVideoInfo
 
     @Serializable
     internal data class JsonWire(
-            val playerResponse: VideoInfo? = null
+        val playerResponse: VideoInfo? = null
     )
 
     internal object JsonSerializer2 : KSerializer<VideoInfoReel> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): VideoInfoReel =
-            VideoInfoReel().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): VideoInfoReel = VideoInfoReel().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: VideoInfoReel) {
             error("VideoInfoReel is decode-only")
         }

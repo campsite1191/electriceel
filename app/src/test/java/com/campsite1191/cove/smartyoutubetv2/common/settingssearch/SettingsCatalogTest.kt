@@ -162,8 +162,13 @@ class SettingsCatalogTest {
         val ui = app.getString(R.string.settings_main_ui)
         val time = app.getString(R.string.settings_time_options)
 
-        for (titleId in intArrayOf(R.string.player_corner_clock, R.string.player_corner_ending_time, R.string.player_corner_clocks_auto_hide,
-                    R.string.player_corner_clocks_button, R.string.player_show_ending_time)) {
+        for (titleId in intArrayOf(
+            R.string.player_corner_clock,
+            R.string.player_corner_ending_time,
+            R.string.player_corner_clocks_auto_hide,
+            R.string.player_corner_clocks_button,
+            R.string.player_show_ending_time
+        )) {
             val title = app.getString(titleId)
             var found = 0
 

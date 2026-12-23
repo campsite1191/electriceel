@@ -10,6 +10,7 @@ import android.view.ViewTreeObserver
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import com.campsite1191.cove.R
 
 /**
@@ -28,7 +29,7 @@ class SearchColumns(root: View, private val endColumn: List<View>) {
         wide = resources.getDimensionPixelSize(R.dimen.settings_search_width)
         field.measure(
             View.MeasureSpec.makeMeasureSpec(wide, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         )
         field.minHeight = field.measuredHeight
         narrow = resources.getDimensionPixelSize(R.dimen.settings_title_x) +
@@ -62,7 +63,7 @@ class SearchColumns(root: View, private val endColumn: List<View>) {
     private fun follow() {
         val insets = ViewCompat.getRootWindowInsets(field)
         val isKeyboardShown = insets != null && insets.isVisible(WindowInsetsCompat.Type.ime())
-        val isListShown = results.visibility == View.VISIBLE || empty.visibility == View.VISIBLE
+        val isListShown = results.isVisible || empty.isVisible
         setWide((field.hasFocus() && isKeyboardShown) || isListShown)
     }
 
@@ -103,14 +104,14 @@ class SearchColumns(root: View, private val endColumn: List<View>) {
     }
 
     companion object {
-                fun attach(root: View, title: TextView, divider: View, preview: View): SearchColumns {
+        fun attach(root: View, title: TextView, divider: View, preview: View): SearchColumns {
             val params = divider.layoutParams as MarginLayoutParams
             params.topMargin = endColumnTop(title)
             divider.layoutParams = params
             return SearchColumns(root, listOf(divider, preview))
         }
 
-                fun lineHeight(title: TextView): Int {
+        fun lineHeight(title: TextView): Int {
             val paint = TextPaint(title.paint)
             paint.textSize = title.textSize
             val text = "A"
@@ -121,9 +122,7 @@ class SearchColumns(root: View, private val endColumn: List<View>) {
                 .height
         }
 
-                fun endColumnTop(title: TextView): Int {
-            return (title.layoutParams as MarginLayoutParams).topMargin + lineHeight(title) +
-                title.resources.getDimensionPixelSize(R.dimen.settings_search_title_gap)
-        }
+        fun endColumnTop(title: TextView): Int = (title.layoutParams as MarginLayoutParams).topMargin + lineHeight(title) +
+            title.resources.getDimensionPixelSize(R.dimen.settings_search_title_gap)
     }
 }

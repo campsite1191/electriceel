@@ -77,14 +77,14 @@ fun PlayerTopBar(state: PlayerTopBarState) {
             .padding(
                 start = dimensionResource(R.dimen.player_margin),
                 end = dimensionResource(R.dimen.player_margin),
-                top = dimensionResource(R.dimen.player_top),
-            ),
+                top = dimensionResource(R.dimen.player_top)
+            )
     ) {
         Text(
             text = state.title,
             style = titleStyle,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            overflow = TextOverflow.Ellipsis
         )
 
         val subtitle = state.subtitle
@@ -106,7 +106,7 @@ private class MetaIconContent(
     val inkLeft: Float,
     val inkTop: Float,
     val inkRight: Float,
-    val inkBottom: Float,
+    val inkBottom: Float
 )
 
 /**
@@ -114,7 +114,7 @@ private class MetaIconContent(
  */
 private class MetaLine(
     val text: AnnotatedString,
-    val icons: List<MetaIconContent>,
+    val icons: List<MetaIconContent>
 )
 
 /**
@@ -144,11 +144,13 @@ private fun CharSequence.toMetaLine(): MetaLine {
                 icons.add(MetaIconContent(id, span.iconResId, span.inkLeft, span.inkTop, span.inkRight, span.inkBottom))
                 builder.appendInlineContent(id, subSequence(start, end).toString())
             }
+
             is ForegroundColorSpan -> {
                 builder.pushStyle(SpanStyle(color = Color(span.foregroundColor)))
                 builder.append(subSequence(start, end).toString())
                 builder.pop()
             }
+
             else -> builder.append(subSequence(start, end).toString())
         }
 
@@ -180,8 +182,8 @@ private fun MetaLineText(line: CharSequence, style: TextStyle, color: Color) {
             Placeholder(
                 width = width,
                 height = box,
-                placeholderVerticalAlign = PlaceholderVerticalAlign.AboveBaseline,
-            ),
+                placeholderVerticalAlign = PlaceholderVerticalAlign.AboveBaseline
+            )
         ) {
             MetaIconGlyph(icon.iconResId, color, box, inkShift, inkDrop)
         }
@@ -193,7 +195,7 @@ private fun MetaLineText(line: CharSequence, style: TextStyle, color: Color) {
         color = color,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        inlineContent = inlineContent,
+        inlineContent = inlineContent
     )
 }
 
@@ -201,8 +203,7 @@ private fun MetaLineText(line: CharSequence, style: TextStyle, color: Color) {
  * The glyph box that makes the icon's ink as tall as the digits of the line (see
  * PlaybackFragment.MetaIconSpan): the cap height over the share of the box the ink fills.
  */
-private fun metaIconBox(fontSize: TextUnit, icon: MetaIconContent): TextUnit =
-    (fontSize.value * META_CAP_HEIGHT_RATIO / (icon.inkBottom - icon.inkTop)).sp
+private fun metaIconBox(fontSize: TextUnit, icon: MetaIconContent): TextUnit = (fontSize.value * META_CAP_HEIGHT_RATIO / (icon.inkBottom - icon.inkTop)).sp
 
 /** Roboto's cap height: the height of the digits the metadata icons sit next to. */
 private const val META_CAP_HEIGHT_RATIO = 0.72f
@@ -223,14 +224,14 @@ private fun MetaIconGlyph(iconResId: Int, tint: Color, box: TextUnit, inkShift: 
                 .align(Alignment.TopStart)
                 .offset(
                     x = with(density) { inkShift.toDp() },
-                    y = with(density) { inkDrop.toDp() },
+                    y = with(density) { inkDrop.toDp() }
                 )
                 // A narrow glyph's placeholder (its ink plus padding) is narrower than the square box:
                 // size would clamp the box to that width and Icon's ContentScale.Fit would shrink the
                 // glyph into it. Unbounded wrap keeps the square and aligns it to the placeholder's
                 // start, as MetaIconSpan draws it.
                 .wrapContentSize(Alignment.TopStart, unbounded = true)
-                .size(with(density) { box.toDp() }),
+                .size(with(density) { box.toDp() })
         )
     }
 }

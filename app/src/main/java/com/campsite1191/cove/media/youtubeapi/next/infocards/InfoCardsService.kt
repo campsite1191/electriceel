@@ -23,7 +23,9 @@ class InfoCardsService private constructor() {
             .setVideoId(videoId)
             .build()
         val wrapper: Call<InfoCardsResult> = mInfoCardsApi.getInfoCards(
-            query, CLIENT.userAgent, CLIENT.innerTubeName,
+            query,
+            CLIENT.userAgent,
+            CLIENT.innerTubeName,
             CLIENT.clientVersion
         )
         val result: InfoCardsResult?
@@ -43,7 +45,7 @@ class InfoCardsService private constructor() {
         private val CLIENT: AppClient = AppClient.WEB_DUMMY
         private var sInstance: InfoCardsService? = null
 
-                fun instance(): InfoCardsService {
+        fun instance(): InfoCardsService {
             if (sInstance == null) {
                 sInstance = InfoCardsService()
             }

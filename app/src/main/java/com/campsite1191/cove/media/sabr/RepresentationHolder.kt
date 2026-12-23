@@ -32,20 +32,15 @@ class RepresentationHolder internal constructor(
     @CheckResult
     /* package */
     internal open fun copyWithNewRepresentation(
-        newPeriodDurationUs: Long, newRepresentation: Representation
-    ): RepresentationHolder {
-        return RepresentationHolder(newPeriodDurationUs, newRepresentation, extractorWrapper)
-    }
+        newPeriodDurationUs: Long,
+        newRepresentation: Representation
+    ): RepresentationHolder = RepresentationHolder(newPeriodDurationUs, newRepresentation, extractorWrapper)
 
     companion object {
-        private fun mimeTypeIsWebm(mimeType: String): Boolean {
-            return mimeType.startsWith(MimeTypes.VIDEO_WEBM) || mimeType.startsWith(MimeTypes.AUDIO_WEBM)
-                    || mimeType.startsWith(MimeTypes.APPLICATION_WEBM)
-        }
+        private fun mimeTypeIsWebm(mimeType: String): Boolean = mimeType.startsWith(MimeTypes.VIDEO_WEBM) || mimeType.startsWith(MimeTypes.AUDIO_WEBM) ||
+            mimeType.startsWith(MimeTypes.APPLICATION_WEBM)
 
-        private fun mimeTypeIsRawText(mimeType: String): Boolean {
-            return MimeTypes.isText(mimeType) || MimeTypes.APPLICATION_TTML == mimeType
-        }
+        private fun mimeTypeIsRawText(mimeType: String): Boolean = MimeTypes.isText(mimeType) || MimeTypes.APPLICATION_TTML == mimeType
 
         internal fun needsExtractor(representation: Representation): Boolean {
             val containerMimeType = representation.format.containerMimeType

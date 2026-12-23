@@ -1,5 +1,6 @@
 package com.campsite1191.cove.playback.ui.actions
 
+import androidx.core.content.res.getDrawableOrThrow
 import androidx.leanback.widget.PlaybackControlsRow
 
 /**
@@ -11,8 +12,7 @@ import androidx.leanback.widget.PlaybackControlsRow
  * The Compose pills read the [delegate] directly; their clicks and long clicks go through this
  * bridge only to share one dispatch path with the row's own actions and keys.
  */
-class LeanbackPlaybackAction(val delegate: PlaybackAction) :
-    PlaybackControlsRow.MultiAction(delegate.id) {
+class LeanbackPlaybackAction(val delegate: PlaybackAction) : PlaybackControlsRow.MultiAction(delegate.id) {
 
     private var syncing = false
 

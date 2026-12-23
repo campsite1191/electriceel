@@ -41,6 +41,5 @@ internal object ApiHelpers {
         }
     }
 
-    fun createInnertubeJsonConfig(innertubeContext: InnertubeContext): InnertubeJsonConfig =
-        InnertubeJsonConfig(innertubeContext)
+    fun createInnertubeJsonConfig(innertubeContext: InnertubeContext): InnertubeJsonConfig = InnertubeJsonConfig(innertubeContext)
 }

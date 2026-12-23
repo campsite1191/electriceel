@@ -182,8 +182,7 @@ class VideoGroupTopChannelsTest {
     private companion object {
         private var sChannelCount = 0
 
-        private fun createGroup(type: Int, mediaGroup: MediaGroup): VideoGroup =
-            VideoGroup.from(mediaGroup, BrowseSection(type, "Section", BrowseSection.TYPE_ROW, 0), 0)
+        private fun createGroup(type: Int, mediaGroup: MediaGroup): VideoGroup = VideoGroup.from(mediaGroup, BrowseSection(type, "Section", BrowseSection.TYPE_ROW, 0), 0)
 
         private fun createChannelRow(): MediaGroup = TestMediaGroup(true, createChannel(), createChannel(), createChannel())
 

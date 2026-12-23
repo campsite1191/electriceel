@@ -105,6 +105,5 @@ class AppPrefsNoneSidebarTest {
         assertTrue(TextUtils.isEmpty(prefs.getSidebarData()))
     }
 
-    private fun getPrefs(): AppPrefs =
-        AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 }

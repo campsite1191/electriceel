@@ -76,8 +76,7 @@ import kotlin.math.max
 import kotlin.math.min
 import org.json.JSONArray
 
-class ExoPlayerController(appContext: Context, private val eventListener: PlayerEventListener) :
-    Player.Listener {
+class ExoPlayerController(appContext: Context, private val eventListener: PlayerEventListener) : Player.Listener {
     private val context: Context = appContext.applicationContext
     private val mediaSourceFactory = PlayerMediaSourceFactory(appContext)
     private val trackSelectorManager = TrackSelectorManager(appContext)
@@ -240,8 +239,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         /**
          * Muxed (e.g. the URL list's) is video too
          */
-        private fun isVideoLoad(mediaLoadData: MediaLoadData): Boolean =
-            mediaLoadData.trackType == C.TRACK_TYPE_VIDEO || mediaLoadData.trackType == C.TRACK_TYPE_DEFAULT
+        private fun isVideoLoad(mediaLoadData: MediaLoadData): Boolean = mediaLoadData.trackType == C.TRACK_TYPE_VIDEO || mediaLoadData.trackType == C.TRACK_TYPE_DEFAULT
     }
 
     init {
@@ -298,7 +296,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         val video = getVideo()
         val isVideo = TrackErrorFixer.TRACK_VIDEO == track
 
-        if (responseCode != 404 || video == null || !video.isLive || !isVideo && TrackErrorFixer.TRACK_AUDIO != track) {
+        if (responseCode != 404 || video == null || !video.isLive || (!isVideo && TrackErrorFixer.TRACK_AUDIO != track)) {
             return -1
         }
 
@@ -513,8 +511,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         keyframeRechecks = 0
     }
 
-    private fun canSeekTo(positionMs: Long): Boolean =
-        player != null && positionMs >= 0 && positionMs <= getDurationMs()
+    private fun canSeekTo(positionMs: Long): Boolean = player != null && positionMs >= 0 && positionMs <= getDurationMs()
 
     /**
      * On the playback thread: the decoder started from this keyframe to reach the position (see DebugInfoMediaCodecVideoRenderer)
@@ -894,9 +891,8 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
     /**
      * The setting is on, and it wasn't turned off in this run (see TunnelingFallback)
      */
-    private fun isTunnelingAllowed(): Boolean =
-        trackSelector != null && PlayerTweaksDataEntryPoint.from(context).isTunneledPlaybackEnabled() &&
-            !TunnelingFallback.isOff(context)
+    private fun isTunnelingAllowed(): Boolean = trackSelector != null && PlayerTweaksDataEntryPoint.from(context).isTunneledPlaybackEnabled() &&
+        !TunnelingFallback.isOff(context)
 
     /**
      * Tunneled at 1x only, as it is again when 1x is set again: a tunneled decoder shows its frames on the audio's clock, and the audio
@@ -980,8 +976,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
 
     fun getSubtitleFormat(): FormatItem? = getSelectedFormat(TrackSelectorManager.RENDERER_INDEX_SUBTITLE)
 
-    private fun getSelectedFormat(rendererIndex: Int): FormatItem? =
-        ExoFormatItem.from(trackSelectorManager.getSelectedTrack(rendererIndex))
+    private fun getSelectedFormat(rendererIndex: Int): FormatItem? = ExoFormatItem.from(trackSelectorManager.getSelectedTrack(rendererIndex))
 
     override fun onTracksChanged(tracks: Tracks) {
         Log.d(TAG, "onTracksChanged: start: groups length: " + tracks.groups.size)
@@ -1343,19 +1338,16 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         /**
          * The player's pitch for the pitch effect: without time stretching the pitch follows the speed, the effect on top of it
          */
-                fun toPlayerPitch(speed: Float, pitchEffect: Float, isTimeStretching: Boolean): Float =
-            if (isTimeStretching) pitchEffect else speed * pitchEffect
+        fun toPlayerPitch(speed: Float, pitchEffect: Float, isTimeStretching: Boolean): Float = if (isTimeStretching) pitchEffect else speed * pitchEffect
 
         /**
          * The pitch effect of the player's pitch (see #toPlayerPitch)
          */
-                fun toPitchEffect(speed: Float, playerPitch: Float, isTimeStretching: Boolean): Float =
-            if (isTimeStretching || speed <= 0) playerPitch else playerPitch / speed
+        fun toPitchEffect(speed: Float, playerPitch: Float, isTimeStretching: Boolean): Float = if (isTimeStretching || speed <= 0) playerPitch else playerPitch / speed
 
         /**
          * Too many requests, or the server's error: it answers the same when asked again soon (see #onHttpError)
          */
-        private fun isServerRefusal(responseCode: Int): Boolean =
-            responseCode == 429 || responseCode == 500 || responseCode == 502 || responseCode == 503 || responseCode == 504
+        private fun isServerRefusal(responseCode: Int): Boolean = responseCode == 429 || responseCode == 500 || responseCode == 502 || responseCode == 503 || responseCode == 504
     }
 }

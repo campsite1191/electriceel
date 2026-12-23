@@ -44,14 +44,14 @@ object ConnectionErrors {
      */
     private const val REQUEST_TO = "request to "
 
-        fun isConnectionError(error: Throwable?): Boolean = describe(error) != null
+    fun isConnectionError(error: Throwable?): Boolean = describe(error) != null
 
     /**
      * Of the first connection failure among it and its causes, e.g. "timed out". Null for one that isn't a connection's, and for an
      * interrupted request that didn't time out: it was cancelled. One that failed at once (refused, unreachable) with another route's
      * that took its time suppressed in it, the latter's (see #describeSlowRoute).
      */
-        fun describe(error: Throwable?): String? {
+    fun describe(error: Throwable?): String? {
         var cause = error
 
         while (cause != null) {
@@ -78,7 +78,7 @@ object ConnectionErrors {
      * interpreter's www.google.com, and a network may block one only (N888ND4C: www.google.com failed TLS for days while YouTube
      * played). Null as #describe is.
      */
-        fun describeWithHost(error: Throwable?): String? {
+    fun describeWithHost(error: Throwable?): String? {
         val description = describe(error) ?: return null
         val host = hostOf(error)
 
@@ -89,7 +89,7 @@ object ConnectionErrors {
      * Of the request that failed, its host, e.g. www.google.com: OkHttpManager names its URL in the exception it throws ("Interrupted
      * OkHttp request to https://…", see OkHttpManager#doRequest). Null for none named among it and its causes.
      */
-        fun hostOf(error: Throwable?): String? {
+    fun hostOf(error: Throwable?): String? {
         var cause = error
 
         while (cause != null) {
@@ -179,18 +179,22 @@ object ConnectionErrors {
      * Of a Cronet request that failed (see NetworkException#getErrorCode). Null for QUIC's protocol failing and any other error: the
      * protocol's or the engine's, which another engine may not have (e.g. a network that blocks QUIC).
      */
-    private fun describeCronet(errorCode: Int): String? {
-        return when (errorCode) {
-            NetworkException.ERROR_HOSTNAME_NOT_RESOLVED -> NO_ADDRESS
-            NetworkException.ERROR_INTERNET_DISCONNECTED -> DISCONNECTED
-            NetworkException.ERROR_TIMED_OUT,
-            NetworkException.ERROR_CONNECTION_TIMED_OUT -> TIMED_OUT
-            NetworkException.ERROR_CONNECTION_REFUSED -> REFUSED
-            NetworkException.ERROR_ADDRESS_UNREACHABLE -> UNREACHABLE
-            NetworkException.ERROR_NETWORK_CHANGED,
-            NetworkException.ERROR_CONNECTION_CLOSED,
-            NetworkException.ERROR_CONNECTION_RESET -> BROKEN
-            else -> null
-        }
+    private fun describeCronet(errorCode: Int): String? = when (errorCode) {
+        NetworkException.ERROR_HOSTNAME_NOT_RESOLVED -> NO_ADDRESS
+
+        NetworkException.ERROR_INTERNET_DISCONNECTED -> DISCONNECTED
+
+        NetworkException.ERROR_TIMED_OUT,
+        NetworkException.ERROR_CONNECTION_TIMED_OUT -> TIMED_OUT
+
+        NetworkException.ERROR_CONNECTION_REFUSED -> REFUSED
+
+        NetworkException.ERROR_ADDRESS_UNREACHABLE -> UNREACHABLE
+
+        NetworkException.ERROR_NETWORK_CHANGED,
+        NetworkException.ERROR_CONNECTION_CLOSED,
+        NetworkException.ERROR_CONNECTION_RESET -> BROKEN
+
+        else -> null
     }
 }

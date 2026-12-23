@@ -3,6 +3,7 @@ package com.campsite1191.cove.playback.exoplayer.renderer
 import android.content.Context
 import android.os.Handler
 import android.os.SystemClock
+import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.decoder.DecoderInputBuffer
@@ -383,16 +384,12 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
      * that reported only the first leaves the count standing still while the picture moves. Not known till the decoder in use has
      * reported a frame past the first, in this run of the app.
      */
-    fun isRenderedCountKnown(): Boolean {
-        return mIsRenderedCountKnown
-    }
+    fun isRenderedCountKnown(): Boolean = mIsRenderedCountKnown
 
     /**
      * The decoder shows the frames itself, in step with the audio (see Configuration#tunnelingAudioSessionId)
      */
-    fun isTunneling(): Boolean {
-        return mIsTunneling
-    }
+    fun isTunneling(): Boolean = mIsTunneling
 
     /**
      * As it was last rendered, how far past the position the video track's samples are loaded, the video's alone (the player's buffered
@@ -400,9 +397,7 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
      * URL list's). Negative behind it. Of a decoder given nothing for a while, none means it had nothing to take, more that it took
      * nothing (T26RECBZ #1: no input for 2.1 s, 32 s buffered after).
      */
-    fun getBufferedAheadUs(): Long {
-        return mBufferedAheadUs
-    }
+    fun getBufferedAheadUs(): Long = mBufferedAheadUs
 
     /**
      * E.g. a resume goes back to the keyframe (see ExoPlayerController#setResumePositionMs). Not told in tunneling, where the decoder
@@ -415,25 +410,19 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
     /**
      * The frames decoded only to reach the position since it was set (e.g. a resume's, from the keyframe before it)
      */
-    fun getSkippedToPosition(): Int {
-        return mSkippedToPosition
-    }
+    fun getSkippedToPosition(): Int = mSkippedToPosition
 
     /**
      * When the first of them was decoded ([SystemClock.elapsedRealtime]), -1 for none
      */
-    fun getSkipStartMs(): Long {
-        return mSkipStartMs
-    }
+    fun getSkipStartMs(): Long = mSkipStartMs
 
     /**
      * The decoder got to the position it was sent to (e.g. a resume's): a frame there came out of it, and is shown as the playback
      * reaches it, at once for the first one. Going back to the keyframe before it then (see ExoPlayerController#setResumePositionMs)
      * saves nothing.
      */
-    fun hasReachedPosition(): Boolean {
-        return mHasReachedPosition
-    }
+    fun hasReachedPosition(): Boolean = mHasReachedPosition
 
     private fun resetSkippedToPosition() {
         mSkipStartMs = -1
@@ -441,9 +430,7 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
         mHasReachedPosition = false
     }
 
-    fun getStreamFrameRate(): Float {
-        return mStreamFrameRate
-    }
+    fun getStreamFrameRate(): Float = mStreamFrameRate
 
     open fun setSurfaceFrameRateHint(hint: VideoFrameRateHint?, failed: Boolean) {
         mSurfaceFrameRate = hint?.frameRate ?: 0f
@@ -451,17 +438,11 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
         mIsSurfaceFrameRateFailed = failed
     }
 
-    fun getSurfaceFrameRate(): Float {
-        return mSurfaceFrameRate
-    }
+    fun getSurfaceFrameRate(): Float = mSurfaceFrameRate
 
-    fun getSurfaceFrameRateStrategy(): Int {
-        return mSurfaceFrameRateStrategy
-    }
+    fun getSurfaceFrameRateStrategy(): Int = mSurfaceFrameRateStrategy
 
-    fun isSurfaceFrameRateFailed(): Boolean {
-        return mIsSurfaceFrameRateFailed
-    }
+    fun isSurfaceFrameRateFailed(): Boolean = mIsSurfaceFrameRateFailed
 
     companion object {
         /**
@@ -482,9 +463,12 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
          * bigger failed the player, "Buffer too small (3145728 < 3567728)": MZX5291X #67, #126 and E9VB38VG #1 (5.4 MB) were each lowered to
          * 1440p for one big frame of a 4K the box plays (see ErrorFixerController).
          */
-                fun setMinInputSize(mimeType: String?, width: Int, height: Int, bytes: Int) {
-            sMinInputSize = if (mimeType != null && width > 0 && height > 0 && bytes > 0)
-                MinInputSize(mimeType, width.toLong() * height, bytes) else null
+        fun setMinInputSize(mimeType: String?, width: Int, height: Int, bytes: Int) {
+            sMinInputSize = if (mimeType != null && width > 0 && height > 0 && bytes > 0) {
+                MinInputSize(mimeType, width.toLong() * height, bytes)
+            } else {
+                null
+            }
         }
     }
 

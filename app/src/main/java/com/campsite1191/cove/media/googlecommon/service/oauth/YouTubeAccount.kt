@@ -18,12 +18,10 @@ class YouTubeAccount : Account {
     private var mProfileName: String? = null
     private var mSharedProfileName: String? = null
 
-    override fun toString(): String {
-        return Helpers.mergeData(
-            mId, mName, mImageUrl, mIsSelected, mRefreshToken, mEmail, mHasChannel, mPageIdToken, mChannelName,
-            mProfileName, mSharedProfileName
-        )
-    }
+    override fun toString(): String = Helpers.mergeData(
+        mId, mName, mImageUrl, mIsSelected, mRefreshToken, mEmail, mHasChannel, mPageIdToken, mChannelName,
+        mProfileName, mSharedProfileName
+    )
 
     override val id: Int get() = mId
 
@@ -126,7 +124,7 @@ class YouTubeAccount : Account {
          */
         const val ANONYMOUS_PROFILE_NAME = "anonymous"
 
-                fun from(accountInt: AccountInt): YouTubeAccount {
+        fun from(accountInt: AccountInt): YouTubeAccount {
             val account = YouTubeAccount()
 
             account.mName = accountInt.getName()
@@ -140,7 +138,7 @@ class YouTubeAccount : Account {
             return account
         }
 
-                fun from(spec: String?): YouTubeAccount? {
+        fun from(spec: String?): YouTubeAccount? {
             if (spec == null) {
                 return null
             }
@@ -170,7 +168,7 @@ class YouTubeAccount : Account {
             return account
         }
 
-                fun fromToken(token: String?): YouTubeAccount {
+        fun fromToken(token: String?): YouTubeAccount {
             val account = YouTubeAccount()
 
             account.mRefreshToken = token

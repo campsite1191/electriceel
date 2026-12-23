@@ -115,13 +115,15 @@ class SabrExtractorInputLiveInitTest {
 
         if (withPolicy) {
             part(
-                out, UMPPartId.NEXT_REQUEST_POLICY,
+                out,
+                UMPPartId.NEXT_REQUEST_POLICY,
                 NextRequestPolicy(target_audio_readahead_ms = 15_000).encode()
             )
         }
 
         part(
-            out, UMPPartId.FORMAT_INITIALIZATION_METADATA,
+            out,
+            UMPPartId.FORMAT_INITIALIZATION_METADATA,
             FormatInitializationMetadata(
                 format_id = formatId,
                 mime_type = "audio/mp4; codecs=\"mp4a.40.2\""
@@ -136,7 +138,9 @@ class SabrExtractorInputLiveInitTest {
                 sequence_number = SEQUENCE,
                 start_ms = START_MS,
                 time_range = TimeRange(start_ticks = START_MS * 44_100 / 1_000, timescale = 44_100)
-            ), 0, MEDIA_DATA
+            ),
+            0,
+            MEDIA_DATA
         )
         segment(
             out,
@@ -147,7 +151,9 @@ class SabrExtractorInputLiveInitTest {
                 sequence_number = SEQUENCE + 1,
                 start_ms = START_MS + 2_000,
                 time_range = TimeRange(start_ticks = (START_MS + 2_000) * 44_100 / 1_000, timescale = 44_100)
-            ), 1, NEXT_MEDIA_DATA
+            ),
+            1,
+            NEXT_MEDIA_DATA
         )
         return out.toByteArray()
     }
@@ -159,11 +165,13 @@ class SabrExtractorInputLiveInitTest {
         val formatId = FormatId(itag = ITAG)
         val out = ByteArrayOutputStream()
         part(
-            out, UMPPartId.NEXT_REQUEST_POLICY,
+            out,
+            UMPPartId.NEXT_REQUEST_POLICY,
             NextRequestPolicy(target_audio_readahead_ms = 15_000).encode()
         )
         part(
-            out, UMPPartId.FORMAT_INITIALIZATION_METADATA,
+            out,
+            UMPPartId.FORMAT_INITIALIZATION_METADATA,
             FormatInitializationMetadata(
                 format_id = formatId,
                 mime_type = "audio/mp4; codecs=\"mp4a.40.2\"",
@@ -181,7 +189,9 @@ class SabrExtractorInputLiveInitTest {
                 start_ms = 0,
                 duration_ms = 5_000,
                 content_length = MEDIA_DATA.size.toLong()
-            ), 0, MEDIA_DATA
+            ),
+            0,
+            MEDIA_DATA
         )
         segment(
             out,
@@ -192,7 +202,9 @@ class SabrExtractorInputLiveInitTest {
                 start_ms = 5_000,
                 duration_ms = 5_000,
                 content_length = NEXT_MEDIA_DATA.size.toLong()
-            ), 1, NEXT_MEDIA_DATA
+            ),
+            1,
+            NEXT_MEDIA_DATA
         )
         return out.toByteArray()
     }

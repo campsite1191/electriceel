@@ -8,9 +8,7 @@ open class UMPPart(
     val size: Int,
     val data: ExtractorInput
 ) {
-    fun toStream(): UMPInputStream {
-        return UMPInputStream(this)
-    }
+    fun toStream(): UMPInputStream = UMPInputStream(this)
 
     fun skip() {
         // A header read out of step: its size is past what an int holds (FVNAAYZD #15: -1721324469). Not a read that failed, which is

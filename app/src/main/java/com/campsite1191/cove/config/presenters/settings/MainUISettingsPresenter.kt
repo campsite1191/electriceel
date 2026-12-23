@@ -2,6 +2,7 @@ package com.campsite1191.cove.config.presenters.settings
 
 import android.content.Context
 import android.os.Build
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.DeArrowData
 import com.campsite1191.cove.config.prefs.GeneralData
@@ -46,7 +47,7 @@ class MainUISettingsPresenter @Inject constructor(
     private val mGeneralData: GeneralData,
     private val mDeArrowData: DeArrowData,
     private val mSidebarService: SidebarService,
-    private val mChannelGroupService: ChannelGroupServiceWrapper,
+    private val mChannelGroupService: ChannelGroupServiceWrapper
 ) : BasePresenter<Void>(context) {
     private var mRestartApp = false
     private val mOnFinish = Runnable {
@@ -564,34 +565,32 @@ class MainUISettingsPresenter @Inject constructor(
     /**
      * Checked, it's added at the top
      */
-    private fun createHomeRowChannelOption(data: HomeRowsData, channelId: String, title: String?): OptionItem =
-        UiOptionItem.from(
-            title,
-            { option ->
-                if (option.isSelected()) {
-                    data.addChannel(channelId, title)
-                } else {
-                    data.removeChannel(channelId)
-                }
-            },
-            data.isChannelAdded(channelId)
-        )
+    private fun createHomeRowChannelOption(data: HomeRowsData, channelId: String, title: String?): OptionItem = UiOptionItem.from(
+        title,
+        { option ->
+            if (option.isSelected()) {
+                data.addChannel(channelId, title)
+            } else {
+                data.removeChannel(channelId)
+            }
+        },
+        data.isChannelAdded(channelId)
+    )
 
     /**
      * Checked, it's added at the top
      */
-    private fun createHomeRowChannelGroupOption(data: HomeRowsData, channelGroupId: String, title: String?): OptionItem =
-        UiOptionItem.from(
-            title,
-            { option ->
-                if (option.isSelected()) {
-                    data.addChannelGroup(channelGroupId, title)
-                } else {
-                    data.removeChannelGroup(channelGroupId)
-                }
-            },
-            data.isChannelGroupAdded(channelGroupId)
-        )
+    private fun createHomeRowChannelGroupOption(data: HomeRowsData, channelGroupId: String, title: String?): OptionItem = UiOptionItem.from(
+        title,
+        { option ->
+            if (option.isSelected()) {
+                data.addChannelGroup(channelGroupId, title)
+            } else {
+                data.removeChannelGroup(channelGroupId)
+            }
+        },
+        data.isChannelGroupAdded(channelGroupId)
+    )
 
     /**
      * The rows put in order with the remote (see OptionCategory.reorderList). Read again each time it's opened.
@@ -626,13 +625,23 @@ class MainUISettingsPresenter @Inject constructor(
 
     private fun getHomeRowTitle(row: Row, data: HomeRowsData): String? = when (row.type) {
         Row.TYPE_YOUTUBE -> context!!.getString(if (data.isYouTubeOrdered()) R.string.home_rows_other else R.string.home_rows_youtube)
+
         Row.TYPE_SUBSCRIPTIONS -> context!!.getString(R.string.header_subscriptions)
+
         Row.TYPE_CHANNEL -> if (row.title != null) row.title else row.channelId
+
         Row.TYPE_CHANNEL_GROUP -> {
             // It can be renamed
             val group: ItemGroup? = mChannelGroupService.findChannelGroupById(row.channelGroupId)
-            if (group != null) group.title else if (row.title != null) row.title else row.channelGroupId
+            if (group != null) {
+                group.title
+            } else if (row.title != null) {
+                row.title
+            } else {
+                row.channelGroupId
+            }
         }
+
         else -> context!!.getString(getHomeRowKindTitle(row.kind))
     }
 

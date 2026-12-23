@@ -33,7 +33,7 @@ val CoveTypography = Typography(
     // A small bold label over a thumbnail (badges, pills): 14sp bold for 10-ft legibility
     labelMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 14.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold),
     // The transport time line and a metadata label (the channel chip): 14sp for 10-ft legibility
-    labelSmall = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium),
+    labelSmall = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
 )
 
 /**
@@ -46,11 +46,11 @@ fun CoveTheme(content: @Composable () -> Unit) {
     val palette = rememberPalette()
 
     MaterialTheme(
-        typography = CoveTypography,
+        typography = CoveTypography
     ) {
         CompositionLocalProvider(
             LocalContentColor provides palette.primary,
-            content = content,
+            content = content
         )
     }
 }

@@ -414,13 +414,11 @@ open class ComplexImageCardView : FrameLayout {
         infoField.visibility = if (isInfoRegionVisible()) View.VISIBLE else View.GONE
     }
 
-    private fun isInfoRegionVisible(): Boolean {
-        return when (cardType) {
-            CARD_TYPE_MAIN_ONLY -> false
-            CARD_TYPE_INFO_OVER -> true
-            CARD_TYPE_INFO_UNDER, CARD_TYPE_INFO_UNDER_WITH_EXTRA -> isActivated
-            else -> false
-        }
+    private fun isInfoRegionVisible(): Boolean = when (cardType) {
+        CARD_TYPE_MAIN_ONLY -> false
+        CARD_TYPE_INFO_OVER -> true
+        CARD_TYPE_INFO_UNDER, CARD_TYPE_INFO_UNDER_WITH_EXTRA -> isActivated
+        else -> false
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

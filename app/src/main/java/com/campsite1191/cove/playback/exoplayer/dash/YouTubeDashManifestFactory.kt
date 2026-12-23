@@ -2,6 +2,7 @@ package com.campsite1191.cove.playback.exoplayer.dash
 
 import android.text.TextUtils
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.DrmInitData
 import androidx.media3.common.DrmInitData.SchemeData
@@ -314,7 +315,7 @@ open class YouTubeDashManifestFactory {
 
         return SegmentList(
             initialization, timescale, presentationTimeOffset,
-            startNumber, duration, timeline, /* availabilityTimeOffsetUs= */ 0, segments,
+            startNumber, duration, timeline, 0, segments,
             C.TIME_UNSET, C.TIME_UNSET
         )
     }
@@ -452,7 +453,12 @@ open class YouTubeDashManifestFactory {
         segmentBase = segmentBase ?: SingleSegmentBase()
 
         return RepresentationInfo(
-            format, baseUrl, segmentBase, drmSchemeType, drmSchemeDatas, Representation.REVISION_ID_DEFAULT
+            format,
+            baseUrl,
+            segmentBase,
+            drmSchemeType,
+            drmSchemeDatas,
+            Representation.REVISION_ID_DEFAULT
         )
     }
 
@@ -505,7 +511,12 @@ open class YouTubeDashManifestFactory {
         val segmentBase: SegmentBase = SingleSegmentBase()
 
         return RepresentationInfo(
-            format, baseUrl, segmentBase, drmSchemeType, drmSchemeDatas, Representation.REVISION_ID_DEFAULT
+            format,
+            baseUrl,
+            segmentBase,
+            drmSchemeType,
+            drmSchemeDatas,
+            Representation.REVISION_ID_DEFAULT
         )
     }
 
@@ -531,7 +542,11 @@ open class YouTubeDashManifestFactory {
             .build()
 
         return RepresentationInfo(
-            format, caption.url, parseSegmentTemplate(caption), null, ArrayList(),
+            format,
+            caption.url,
+            parseSegmentTemplate(caption),
+            null,
+            ArrayList(),
             Representation.REVISION_ID_DEFAULT
         )
     }
@@ -597,12 +612,16 @@ open class YouTubeDashManifestFactory {
             return withSabrFlags(
                 builder.setWidth(width).setHeight(height).setFrameRate(frameRate)
                     .setColorInfo(VideoColorInfo.of(id, codecs, sampleMimeType)).build(),
-                isDrc, isVb, lastModified
+                isDrc,
+                isVb,
+                lastModified
             )
         } else if (sampleMimeType != null && MimeTypes.isAudio(sampleMimeType)) {
             return withSabrFlags(
                 builder.setChannelCount(audioChannels).setSampleRate(audioSamplingRate).build(),
-                isDrc, isVb, lastModified
+                isDrc,
+                isVb,
+                lastModified
             )
         }
 
@@ -737,12 +756,11 @@ open class YouTubeDashManifestFactory {
          * @param mimeType The mimeType.
          * @return Whether the mimeType is a text sample mimeType.
          */
-        fun mimeTypeIsRawText(mimeType: String?): Boolean =
-            MimeTypes.isText(mimeType) ||
-                MimeTypes.APPLICATION_TTML == mimeType ||
-                MimeTypes.APPLICATION_MP4VTT == mimeType ||
-                MimeTypes.APPLICATION_CEA708 == mimeType ||
-                MimeTypes.APPLICATION_CEA608 == mimeType
+        fun mimeTypeIsRawText(mimeType: String?): Boolean = MimeTypes.isText(mimeType) ||
+            MimeTypes.APPLICATION_TTML == mimeType ||
+            MimeTypes.APPLICATION_MP4VTT == mimeType ||
+            MimeTypes.APPLICATION_CEA708 == mimeType ||
+            MimeTypes.APPLICATION_CEA608 == mimeType
 
         /**
          * Removes unnecessary [SchemeData]s with null [SchemeData.data].
@@ -763,10 +781,9 @@ open class YouTubeDashManifestFactory {
             }
         }
 
-        fun isLiveCaption(mediaItem: MediaFormat): Boolean =
-            LIVE_CAPTION_VTT_ITAG == mediaItem.iTag &&
-                Helpers.startsWith(mediaItem.mimeType, "text/") &&
-                MediaFormatUtils.isLiveMedia(mediaItem)
+        fun isLiveCaption(mediaItem: MediaFormat): Boolean = LIVE_CAPTION_VTT_ITAG == mediaItem.iTag &&
+            Helpers.startsWith(mediaItem.mimeType, "text/") &&
+            MediaFormatUtils.isLiveMedia(mediaItem)
 
         /**
          * Media3's @NonNullApi marks a parameter non-null that its Java callers pass null to: a live format's initialization

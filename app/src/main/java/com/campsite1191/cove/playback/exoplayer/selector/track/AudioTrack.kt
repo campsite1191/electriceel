@@ -37,8 +37,9 @@ class AudioTrack(rendererIndex: Int) : MediaTrack(rendererIndex) {
             0
         } else if (Helpers.equals(format.id, format2.id) && TrackSelectorUtil.isSameVariant(format, format2)) {
             1
-        } else if (!codecEquals(this, track2) || !TrackSelectorUtil.isSameVariant(format, format2)
-            || bitrateLessOrEquals(format2.bitrate, format.bitrate)) {
+        } else if (!codecEquals(this, track2) || !TrackSelectorUtil.isSameVariant(format, format2) ||
+            bitrateLessOrEquals(format2.bitrate, format.bitrate)
+        ) {
             0
         } else {
             -1
@@ -50,16 +51,24 @@ class AudioTrack(rendererIndex: Int) : MediaTrack(rendererIndex) {
          * The audio selection policy within one language: positive when [track1] ranks above [track2].
          * Channel tier (Atmos/JOC over 8 over 6 over stereo), then strict highest bitrate, then codec tie-break.
          */
-                fun compareByPolicy(track1: MediaTrack?, track2: MediaTrack?): Int {
+        fun compareByPolicy(track1: MediaTrack?, track2: MediaTrack?): Int {
             val format1 = track1?.format
             val format2 = track2?.format
 
             if (format1 == null || format2 == null) {
-                return if (format1 == format2) 0 else if (format1 == null) -1 else 1
+                return if (format1 == format2) {
+                    0
+                } else if (format1 == null) {
+                    -1
+                } else {
+                    1
+                }
             }
 
-            var result = Integer.compare(TrackSelectorUtil.getAudioChannelTier(format1),
-                TrackSelectorUtil.getAudioChannelTier(format2))
+            var result = Integer.compare(
+                TrackSelectorUtil.getAudioChannelTier(format1),
+                TrackSelectorUtil.getAudioChannelTier(format2)
+            )
 
             if (result != 0) {
                 return result
@@ -71,8 +80,10 @@ class AudioTrack(rendererIndex: Int) : MediaTrack(rendererIndex) {
                 return result
             }
 
-            return Integer.compare(TrackSelectorUtil.getAudioCodecTieRank(format1),
-                TrackSelectorUtil.getAudioCodecTieRank(format2))
+            return Integer.compare(
+                TrackSelectorUtil.getAudioCodecTieRank(format1),
+                TrackSelectorUtil.getAudioCodecTieRank(format2)
+            )
         }
     }
 }

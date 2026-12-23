@@ -80,7 +80,8 @@ class SabrStreamSegmentStartTest {
         val formatId = FormatId(itag = ITAG)
         val out = ByteArrayOutputStream()
         part(
-            out, UMPPartId.FORMAT_INITIALIZATION_METADATA,
+            out,
+            UMPPartId.FORMAT_INITIALIZATION_METADATA,
             FormatInitializationMetadata(
                 format_id = formatId,
                 mime_type = "audio/mp4; codecs=\"mp4a.40.2\"",
@@ -90,7 +91,8 @@ class SabrStreamSegmentStartTest {
 
         for (i in startsMs.indices) {
             part(
-                out, UMPPartId.MEDIA_HEADER,
+                out,
+                UMPPartId.MEDIA_HEADER,
                 MediaHeader(
                     header_id = i,
                     itag = ITAG,

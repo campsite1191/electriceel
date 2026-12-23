@@ -33,8 +33,7 @@ class MembersData @Inject constructor(@ApplicationContext context: Context) : Se
     /**
      * Not the player's suggestions, which go with autoplay rather than with a section picked (see isHidingEnabledIn)
      */
-    override fun isFilteredSection(sectionId: Int): Boolean =
-        sectionId != MediaGroup.TYPE_SUGGESTIONS && super.isFilteredSection(sectionId)
+    override fun isFilteredSection(sectionId: Int): Boolean = sectionId != MediaGroup.TYPE_SUGGESTIONS && super.isFilteredSection(sectionId)
 
     /**
      * Hidden from the group: in a section, as its setting says; where no section is (-1, e.g. a playlist page) and in the player's
@@ -42,18 +41,16 @@ class MembersData @Inject constructor(@ApplicationContext context: Context) : Se
      *
      * @param sectionId the section of the group (see VideoGroup.getFilterSectionId), -1 for none
      */
-    fun isHidingEnabledIn(sectionId: Int): Boolean =
-        if (isEverywhereSection(sectionId)) isHidingEverywhere() else isHidingEnabled(sectionId)
+    fun isHidingEnabledIn(sectionId: Int): Boolean = if (isEverywhereSection(sectionId)) isHidingEverywhere() else isHidingEnabled(sectionId)
 
     /**
      * Marked in the group, when it's not hidden (see isHidingEnabledIn)
      */
-    fun isMarkingEnabledIn(sectionId: Int): Boolean =
-        if (isEverywhereSection(sectionId)) {
-            getMode() != SectionFilterData.MODE_SHOW && !isHidingEverywhere()
-        } else {
-            isMarkingEnabled(sectionId)
-        }
+    fun isMarkingEnabledIn(sectionId: Int): Boolean = if (isEverywhereSection(sectionId)) {
+        getMode() != SectionFilterData.MODE_SHOW && !isHidingEverywhere()
+    } else {
+        isMarkingEnabled(sectionId)
+    }
 
     /**
      * Hidden in a section: one isn't played next, by autoplay (see SuggestionsController.getNext), or after it's found out to be one
@@ -108,7 +105,6 @@ class MembersData @Inject constructor(@ApplicationContext context: Context) : Se
     }
 
     companion object {
-        private fun isEverywhereSection(sectionId: Int): Boolean =
-            sectionId == -1 || sectionId == MediaGroup.TYPE_SUGGESTIONS
+        private fun isEverywhereSection(sectionId: Int): Boolean = sectionId == -1 || sectionId == MediaGroup.TYPE_SUGGESTIONS
     }
 }

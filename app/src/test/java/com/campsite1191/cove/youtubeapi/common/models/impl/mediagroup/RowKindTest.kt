@@ -133,9 +133,8 @@ class RowKindTest {
         assertEquals(MediaGroup.ROW_KIND_NONE, ShelfRenderer(null, null, null, null, null, null).getRowKind())
     }
 
-    private fun rows(json: JsonObject): JsonArray =
-        json["contents"]!!.jsonObject["tvBrowseRenderer"]!!.jsonObject["content"]!!.jsonObject["tvSurfaceContentRenderer"]!!
-            .jsonObject["content"]!!.jsonObject["sectionListRenderer"]!!.jsonObject["contents"]!!.jsonArray
+    private fun rows(json: JsonObject): JsonArray = json["contents"]!!.jsonObject["tvBrowseRenderer"]!!.jsonObject["content"]!!.jsonObject["tvSurfaceContentRenderer"]!!
+        .jsonObject["content"]!!.jsonObject["sectionListRenderer"]!!.jsonObject["contents"]!!.jsonArray
 
     private fun JsonElement.items(): JsonArray = jsonObject["shelfRenderer"]!!.jsonObject["content"]!!.jsonObject
         .jsonObject["horizontalListRenderer"]!!.jsonObject["items"]!!.jsonArray
@@ -150,15 +149,22 @@ class RowKindTest {
         if (this !is JsonObject) return this
         val tile = this["tileRenderer"] as? JsonObject ?: return this
         val onSelectCommand = tile["onSelectCommand"] as? JsonObject ?: return this
-        return JsonObject(this + ("tileRenderer" to JsonObject(tile + ("onSelectCommand" to
-            JsonObject(onSelectCommand + ("clickTrackingParams" to JsonPrimitive("%%not base64")))))))
+        return JsonObject(
+            this + (
+                "tileRenderer" to JsonObject(
+                    tile + (
+                        "onSelectCommand" to
+                            JsonObject(onSelectCommand + ("clickTrackingParams" to JsonPrimitive("%%not base64")))
+                        )
+                )
+                )
+        )
     }
 
     private fun homeRows(path: String) = homeRows(path, isPath = true)
 
-    private fun homeRows(source: String, isPath: Boolean) =
-        APP_JSON.decodeFromString<BrowseResultTV>(if (isPath) TestHelpers.readResource(source) else source).getShelves()!!
-            .filterNotNull().map { ShelfSectionMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_HOME)) }
+    private fun homeRows(source: String, isPath: Boolean) = APP_JSON.decodeFromString<BrowseResultTV>(if (isPath) TestHelpers.readResource(source) else source).getShelves()!!
+        .filterNotNull().map { ShelfSectionMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_HOME)) }
 
     private fun continuationRows(path: String) = APP_JSON.decodeFromString<WatchNextResultContinuation>(TestHelpers.readResource(path))
         .getShelves()!!.filterNotNull().map { ShelfSectionMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_HOME)) }

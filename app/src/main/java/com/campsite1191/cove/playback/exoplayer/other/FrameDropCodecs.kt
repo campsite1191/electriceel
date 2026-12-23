@@ -3,6 +3,8 @@ package com.campsite1191.cove.playback.exoplayer.other
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.VisibleForTesting
+import androidx.core.content.edit
+import androidx.core.view.isNotEmpty
 import java.util.Locale
 
 /**
@@ -68,8 +70,7 @@ object FrameDropCodecs {
      * @param frameRate the video's
      * @param speed the playback's, 1 for the normal speed: the decoder decodes frameRate times it a second
      */
-        fun kindOf(codec: String, size: Int, frameRate: Float, speed: Float): String =
-        String.format(Locale.US, "%s %dp%d", codec, size, Math.round(frameRate * (if (speed > 0) speed else 1f)))
+    fun kindOf(codec: String, size: Int, frameRate: Float, speed: Float): String = String.format(Locale.US, "%s %dp%d", codec, size, Math.round(frameRate * (if (speed > 0) speed else 1f)))
 
     /**
      * The video dropped frames on the kind
@@ -77,7 +78,7 @@ object FrameDropCodecs {
      * @return how many videos have, this one included, at its rate or a lower one (see #count). 0 with no context (e.g. the player's
      * controllers torn down).
      */
-        @Synchronized
+    @Synchronized
     fun add(context: Context?, kind: String, videoId: String): Int {
         if (context == null) {
             return 0
@@ -98,17 +99,17 @@ object FrameDropCodecs {
             oldest.remove()
         }
 
-        val editor = prefs.edit().putString(kind, write(videos))
+        prefs.edit {
+            putString(kind, write(videos))
 
-        if (isNewKind && prefs.all.size >= MAX_KINDS) {
-            val stalest = findStalest(prefs, now)
+            if (isNewKind && prefs.all.size >= MAX_KINDS) {
+                val stalest = findStalest(prefs, now)
 
-            if (stalest != null) {
-                editor.remove(stalest)
+                if (stalest != null) {
+                    remove(stalest)
+                }
             }
         }
-
-        editor.apply()
 
         val all = collect(prefs, kind, now)
         all.addAll(videos.keys)
@@ -119,24 +120,22 @@ object FrameDropCodecs {
     /**
      * Some video dropped frames on the kind, within KEEP_MS
      */
-        @Synchronized
+    @Synchronized
     fun hasDropped(context: Context?, kind: String?): Boolean = count(context, kind) > 0
 
     /**
      * How many videos dropped frames on the kind, within KEEP_MS (up to MAX_VIDEOS of each kind): at its rate, or a lower one of the same
      * codec and size (a decoder that drops at 62 frames a second drops at 65), or at a rate no higher at a smaller size of the codec
      */
-        @Synchronized
-    fun count(context: Context?, kind: String?): Int =
-        if (context != null && kind != null) collect(getPrefs(context), kind, clock.now()).size else 0
+    @Synchronized
+    fun count(context: Context?, kind: String?): Int = if (context != null && kind != null) collect(getPrefs(context), kind, clock.now()).size else 0
 
     /**
      * The video itself dropped frames on the kind, within KEEP_MS, as #count counts it: what it dropped at is no one video's quirk for it
      */
-        @Synchronized
-    fun hasVideo(context: Context?, kind: String?, videoId: String?): Boolean =
-        context != null && kind != null && videoId != null &&
-            collect(getPrefs(context), kind, clock.now()).contains(videoId)
+    @Synchronized
+    fun hasVideo(context: Context?, kind: String?, videoId: String?): Boolean = context != null && kind != null && videoId != null &&
+        collect(getPrefs(context), kind, clock.now()).contains(videoId)
 
     /**
      * The videos of the kind, of the kinds of its codec and size at a lower rate, and of its codec at a smaller size and a rate no higher
@@ -160,7 +159,7 @@ object FrameDropCodecs {
             val otherSize = other.groupValues[2].toInt()
             val otherRate = other.groupValues[3].toInt()
 
-            if (otherSize == size && otherRate < rate || otherSize < size && otherRate <= rate) {
+            if ((otherSize == size && otherRate < rate) || (otherSize < size && otherRate <= rate)) {
                 videos.addAll(read(value, now).keys)
             }
         }
@@ -237,7 +236,7 @@ object FrameDropCodecs {
         return value.toString()
     }
 
-        @VisibleForTesting
+    @VisibleForTesting
     @Synchronized
     fun resetForTesting() {
         isOldCleared = false
@@ -253,7 +252,7 @@ object FrameDropCodecs {
                 val old = app.getSharedPreferences(name, Context.MODE_PRIVATE)
 
                 if (old.all.isNotEmpty()) {
-                    old.edit().clear().apply()
+                    old.edit { clear() }
                 }
             }
         }

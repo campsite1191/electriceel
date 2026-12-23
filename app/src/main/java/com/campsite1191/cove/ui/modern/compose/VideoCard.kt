@@ -62,6 +62,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.isNotEmpty
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.campsite1191.cove.R
@@ -99,7 +100,7 @@ fun VideoCard(
     onFocusChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester? = null,
-    onImageReady: (() -> Unit)? = null,
+    onImageReady: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -127,7 +128,7 @@ fun VideoCard(
     val ringAlpha by animateFloatAsState(
         targetValue = if (focused) 1f else 0f,
         animationSpec = tween(Theme.ANIM_FAST_MS, easing = LinearEasing),
-        label = "cardFocusRing",
+        label = "cardFocusRing"
     )
 
     val ringWidthPx = resources.getDimension(R.dimen.focus_ring_width)
@@ -152,7 +153,7 @@ fun VideoCard(
                 video.title,
                 CommonR.string.aislist_mark,
                 AiSListFilterDataEntryPoint.from(context).getMarkColor(video.aiMarkList),
-                false,
+                false
             ).toAnnotatedString() ?: AnnotatedString("")
         } else {
             AnnotatedString(video.title ?: "")
@@ -164,8 +165,11 @@ fun VideoCard(
         withMarks(marks, meta.line1).toAnnotatedString()
     }
     val badge = remember(context, video, revision) {
-        if (video.isShorts && !video.hasNewContent && !video.isLive) video.badge
-        else CardText.getBadgeText(context, video)
+        if (video.isShorts && !video.hasNewContent && !video.isLive) {
+            video.badge
+        } else {
+            CardText.getBadgeText(context, video)
+        }
     }
     val badgeHighlighted = remember(video, revision) { CardText.isBadgeHighlighted(video) }
     val progress = remember(video.percentWatched, revision) {
@@ -208,7 +212,7 @@ fun VideoCard(
                 showPreview = false
                 onClick()
             },
-            onLongClick = onLongClick,
+            onLongClick = onLongClick
         )
         .drawWithContent {
             val thumbHeightPx = thumbHeight.toPx()
@@ -222,7 +226,7 @@ fun VideoCard(
                     color = stackColor,
                     topLeft = Offset(inset, stackTop),
                     size = Size((widthPx - inset * 2).coerceAtLeast(0f), stackHeightPx),
-                    cornerRadius = CornerRadius(stackHeightPx / 2f, stackHeightPx / 2f),
+                    cornerRadius = CornerRadius(stackHeightPx / 2f, stackHeightPx / 2f)
                 )
             }
 
@@ -240,7 +244,7 @@ fun VideoCard(
                     topLeft = Offset(left, top),
                     size = Size((right - left).coerceAtLeast(0f), (bottom - top).coerceAtLeast(0f)),
                     cornerRadius = CornerRadius(radius, radius),
-                    style = Stroke(width = ringWidthPx),
+                    style = Stroke(width = ringWidthPx)
                 )
             }
         }
@@ -252,7 +256,7 @@ fun VideoCard(
                 .width(thumbWidth)
                 .height(thumbHeight)
                 .clip(thumbShape)
-                .background(palette.thumbPlaceholder),
+                .background(palette.thumbPlaceholder)
         ) {
             if (!isTab) {
                 AndroidView(
@@ -265,10 +269,10 @@ fun VideoCard(
                             heightPx = with(density) { thumbHeight.roundToPx() },
                             kind = kind,
                             onStackColor = { color -> stackColor = Color(color) },
-                            onReady = onImageReady,
+                            onReady = onImageReady
                         )
                     },
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize()
                 )
             }
 
@@ -276,7 +280,7 @@ fun VideoCard(
                 VideoCardPreview(
                     video = video,
                     muted = previewType == MainUIData.CARD_PREVIEW_MUTED,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize()
                 )
             }
 
@@ -284,20 +288,20 @@ fun VideoCard(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(dimenDp(R.dimen.tab_tile_padding)),
+                        .padding(dimenDp(R.dimen.tab_tile_padding))
                 ) {
                     Image(
                         painter = painterResource(com.campsite1191.cove.ui.modern.common.CoveIcons.forChannelTab(video.channelTab)),
                         contentDescription = null,
                         colorFilter = ColorFilter.tint(palette.primary),
-                        modifier = Modifier.size(dimenDp(R.dimen.tab_tile_icon)),
+                        modifier = Modifier.size(dimenDp(R.dimen.tab_tile_icon))
                     )
                     Spacer(Modifier.weight(1f))
                     Text(
                         text = video.title ?: "",
                         style = MaterialTheme.typography.titleSmall,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -309,13 +313,13 @@ fun VideoCard(
                             .align(Alignment.BottomEnd)
                             .padding(
                                 end = dimenDp(R.dimen.duration_margin),
-                                bottom = dimenDp(R.dimen.duration_margin),
+                                bottom = dimenDp(R.dimen.duration_margin)
                             )
                             .clip(RoundedCornerShape(dimenDp(R.dimen.badge_radius)))
                             .background(if (badgeHighlighted) palette.liveBadge else palette.durationBadge)
                             .height(dimenDp(R.dimen.badge_height))
                             .padding(horizontal = dimenDp(R.dimen.badge_padding_h)),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (isPlaylist) {
                             Image(
@@ -324,13 +328,13 @@ fun VideoCard(
                                 colorFilter = ColorFilter.tint(Color.White),
                                 modifier = Modifier
                                     .padding(end = dimenDp(R.dimen.badge_padding_h))
-                                    .size(dimenDp(R.dimen.badge_icon_size)),
+                                    .size(dimenDp(R.dimen.badge_icon_size))
                             )
                         }
                         Text(
                             text = badge,
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color.White,
+                            color = Color.White
                         )
                     }
                 }
@@ -341,13 +345,13 @@ fun VideoCard(
                             .align(Alignment.BottomStart)
                             .fillMaxWidth()
                             .height(dimenDp(R.dimen.resume_bar_height))
-                            .background(palette.surface30),
+                            .background(palette.surface30)
                     ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth(progress)
                                 .fillMaxHeight()
-                                .background(palette.accent),
+                                .background(palette.accent)
                         )
                     }
                 }
@@ -363,9 +367,9 @@ fun VideoCard(
                     .height(textAreaHeight)
                     .padding(
                         top = dimenDp(R.dimen.tile_title_top),
-                        bottom = dimenDp(R.dimen.tile_title_bottom),
+                        bottom = dimenDp(R.dimen.tile_title_bottom)
                     ),
-                horizontalAlignment = horizontalAlignment,
+                horizontalAlignment = horizontalAlignment
             ) {
                 Text(
                     text = titleText,
@@ -376,7 +380,7 @@ fun VideoCard(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .then(if (marquee) Modifier.basicMarquee() else Modifier),
+                        .then(if (marquee) Modifier.basicMarquee() else Modifier)
                 )
 
                 val renderedLine1 = line1Text?.takeIf { it.isNotEmpty() }
@@ -390,7 +394,7 @@ fun VideoCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = dimenDp(R.dimen.tile_meta_line_gap)),
+                            .padding(top = dimenDp(R.dimen.tile_meta_line_gap))
                     )
                 }
 
@@ -399,7 +403,7 @@ fun VideoCard(
                 if (!label.isNullOrEmpty() || !line2.isNullOrEmpty()) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(top = dimenDp(R.dimen.tile_meta_line_gap)),
+                        modifier = Modifier.padding(top = dimenDp(R.dimen.tile_meta_line_gap))
                     ) {
                         if (!label.isNullOrEmpty()) {
                             Text(
@@ -409,7 +413,7 @@ fun VideoCard(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(dimenDp(R.dimen.badge_radius)))
                                     .background(palette.surface10)
-                                    .padding(horizontal = dimenDp(R.dimen.badge_padding_h)),
+                                    .padding(horizontal = dimenDp(R.dimen.badge_padding_h))
                             )
                             Spacer(Modifier.width(dimenDp(R.dimen.badge_padding_h)))
                         }
@@ -419,7 +423,7 @@ fun VideoCard(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = palette.secondary,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -461,7 +465,7 @@ private fun VideoCardPreview(video: Video, muted: Boolean, modifier: Modifier = 
                 view.openVideo(video)
             }
         },
-        modifier = modifier,
+        modifier = modifier
     )
 }
 
@@ -489,13 +493,14 @@ private fun CharSequence?.toAnnotatedString(): AnnotatedString? {
             is ForegroundColorSpan -> builder.addStyle(
                 SpanStyle(color = Color(span.foregroundColor)),
                 start.coerceAtMost(length),
-                end.coerceAtMost(length),
+                end.coerceAtMost(length)
             )
+
             is StyleSpan -> if (span.style and Typeface.BOLD != 0) {
                 builder.addStyle(
                     SpanStyle(fontWeight = FontWeight.Bold),
                     start.coerceAtMost(length),
-                    end.coerceAtMost(length),
+                    end.coerceAtMost(length)
                 )
             }
         }

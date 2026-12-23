@@ -132,36 +132,32 @@ class RetrofitHelperConnectTest {
         assertNull("taken once", RetrofitHelper.takeFailureReason())
     }
 
-    private fun raw(code: Int): okhttp3.Response {
-        return okhttp3.Response.Builder().request(Request.Builder().url(NEXT_URL).build()).protocol(Protocol.HTTP_1_1)
-            .code(code).message("").build()
-    }
+    private fun raw(code: Int): okhttp3.Response = okhttp3.Response.Builder().request(Request.Builder().url(NEXT_URL).build()).protocol(Protocol.HTTP_1_1)
+        .code(code).message("").build()
 
     @Suppress("UNCHECKED_CAST")
-    private fun answeringCall(response: Response<String>): Call<String> {
-        return Proxy.newProxyInstance(
-            Call::class.java.classLoader, arrayOf<Class<*>>(Call::class.java)
-        ) { _, method, _ ->
-            when (method.name) {
-                "execute" -> response
-                "request" -> Request.Builder().url(NEXT_URL).build()
-                else -> null
-            }
-        } as Call<String>
-    }
+    private fun answeringCall(response: Response<String>): Call<String> = Proxy.newProxyInstance(
+        Call::class.java.classLoader,
+        arrayOf<Class<*>>(Call::class.java)
+    ) { _, method, _ ->
+        when (method.name) {
+            "execute" -> response
+            "request" -> Request.Builder().url(NEXT_URL).build()
+            else -> null
+        }
+    } as Call<String>
 
     @Suppress("UNCHECKED_CAST")
-    private fun failingCall(error: IOException): Call<String> {
-        return Proxy.newProxyInstance(
-            Call::class.java.classLoader, arrayOf<Class<*>>(Call::class.java)
-        ) { _, method, _ ->
-            when (method.name) {
-                "execute" -> throw error
-                "request" -> Request.Builder().url(NEXT_URL).build()
-                else -> null
-            }
-        } as Call<String>
-    }
+    private fun failingCall(error: IOException): Call<String> = Proxy.newProxyInstance(
+        Call::class.java.classLoader,
+        arrayOf<Class<*>>(Call::class.java)
+    ) { _, method, _ ->
+        when (method.name) {
+            "execute" -> throw error
+            "request" -> Request.Builder().url(NEXT_URL).build()
+            else -> null
+        }
+    } as Call<String>
 
     private companion object {
         private const val NEXT_URL = "https://www.youtube.com/youtubei/v1/next?key=secret&prettyPrint=false"

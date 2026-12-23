@@ -12,11 +12,11 @@ open class SelectedFormat(
     var totalSegments: Long,
     val discard: Boolean
 ) {
-        var sequenceLmt: Long = -1
+    var sequenceLmt: Long = -1
 
-        var currentSegment: Segment? = null
+    var currentSegment: Segment? = null
 
-        var initSegment: Segment? = null
+    var initSegment: Segment? = null
 
-        val consumedRanges: MutableList<ConsumedRange> = ArrayList()
+    val consumedRanges: MutableList<ConsumedRange> = ArrayList()
 }

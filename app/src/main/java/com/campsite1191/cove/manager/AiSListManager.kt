@@ -2,6 +2,7 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
@@ -58,7 +59,7 @@ import kotlinx.coroutines.launch
 @Singleton
 class AiSListManager @Inject constructor(
     @ApplicationContext context: Context,
-    private val mFilterData: AiSListFilterData,
+    private val mFilterData: AiSListFilterData
 ) : OnDataChange {
     private val mItemService: MediaItemService
     private var mHandleLookup: HandleLookup
@@ -101,9 +102,7 @@ class AiSListManager @Inject constructor(
 
     // Access order, so the most recently hidden channel is the last one
     private val mBlockedChannels: MutableMap<String, Video> = object : LinkedHashMap<String, Video>(16, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Video>): Boolean {
-            return size > MAX_BLOCKED_CHANNELS
-        }
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Video>): Boolean = size > MAX_BLOCKED_CHANNELS
     }
 
     fun interface HandleLookup {
@@ -176,9 +175,7 @@ class AiSListManager @Inject constructor(
      * @param handle channel handle with the leading "@"
      * @param section one of AiSListFilterData.SECTION_* or -1
      */
-    fun isMarked(handle: String?, section: Int): Boolean {
-        return getMarkedList(handle, section) != -1
-    }
+    fun isMarked(handle: String?, section: Int): Boolean = getMarkedList(handle, section) != -1
 
     /**
      * The list the video is marked for (the blocklist wins when the channel is on both)
@@ -218,16 +215,12 @@ class AiSListManager @Inject constructor(
             (mFilterData.isHidingPaused() && !isMarkOnly(section))
     }
 
-    private fun isMarkedEverywhere(list: Int): Boolean {
-        return mFilterData.getMarkMode(list) == AiSListFilterData.MARK_MODE_ALL
-    }
+    private fun isMarkedEverywhere(list: Int): Boolean = mFilterData.getMarkMode(list) == AiSListFilterData.MARK_MODE_ALL
 
     /**
      * The list's videos are hidden nowhere: it marks them everywhere, or the quick toggle is off
      */
-    private fun isNeverHidden(list: Int): Boolean {
-        return isMarkedEverywhere(list) || mFilterData.isHidingPaused()
-    }
+    private fun isNeverHidden(list: Int): Boolean = isMarkedEverywhere(list) || mFilterData.isHidingPaused()
 
     /**
      * Remember the channel of a hidden video for the Blocked AI Channels section
@@ -350,9 +343,7 @@ class AiSListManager @Inject constructor(
     /**
      * Any list is enabled for the section
      */
-    fun isSectionEnabled(section: Int): Boolean {
-        return isListEnabled(AiSListFilterData.LIST_BLOCKLIST, section) || isListEnabled(AiSListFilterData.LIST_WARNLIST, section)
-    }
+    fun isSectionEnabled(section: Int): Boolean = isListEnabled(AiSListFilterData.LIST_BLOCKLIST, section) || isListEnabled(AiSListFilterData.LIST_WARNLIST, section)
 
     /**
      * A list is set to hide its videos from the section, whether the quick toggle is on or not
@@ -555,11 +546,14 @@ class AiSListManager @Inject constructor(
 
         for ((key, videoId) in batched) {
             mRunningLookups.computeIfAbsent(key) {
-                createLookup(key, batch.flatMapConcat { found ->
-                    val handles = getBatchHandles(key, found[videoId])
+                createLookup(
+                    key,
+                    batch.flatMapConcat { found ->
+                        val handles = getBatchHandles(key, found[videoId])
 
-                    if (handles != null) flowOf(handles) else mHandleLookup.getChannelHandles(videoId)
-                })
+                        if (handles != null) flowOf(handles) else mHandleLookup.getChannelHandles(videoId)
+                    }
+                )
             }
         }
     }
@@ -609,32 +603,28 @@ class AiSListManager @Inject constructor(
     /**
      * One lookup per channel name at a time, shared by the groups that need it
      */
-    private fun getHandleLookup(author: String, videoId: String?): Flow<Map<String, String>> {
-        return mRunningLookups.computeIfAbsent(author) {
-            createLookup(author, mHandleLookup.getChannelHandles(videoId))
-        }
+    private fun getHandleLookup(author: String, videoId: String?): Flow<Map<String, String>> = mRunningLookups.computeIfAbsent(author) {
+        createLookup(author, mHandleLookup.getChannelHandles(videoId))
     }
 
     /**
      * Keeps what the lookup finds for the channel name, on disk unless it failed
      */
-    private fun createLookup(author: String, lookup: Flow<Map<String, String>>): Flow<Map<String, String>> {
-        return lookup
-            .map { handles -> copyHandles(handles) }
-            .catch { error ->
-                Log.e(TAG, String.format("Can't find the handle of %s: %s", author, error.message))
-                emit(NO_HANDLES)
-            }
-            .onEach { handles ->
-                mHandlesByAuthor[author] = handles
+    private fun createLookup(author: String, lookup: Flow<Map<String, String>>): Flow<Map<String, String>> = lookup
+        .map { handles -> copyHandles(handles) }
+        .catch { error ->
+            Log.e(TAG, String.format("Can't find the handle of %s: %s", author, error.message))
+            emit(NO_HANDLES)
+        }
+        .onEach { handles ->
+            mHandlesByAuthor[author] = handles
 
-                if (handles.isNotEmpty()) {
-                    Utils.postDelayed(mSaveHandles, SAVE_DELAY_MS)
-                }
+            if (handles.isNotEmpty()) {
+                Utils.postDelayed(mSaveHandles, SAVE_DELAY_MS)
             }
-            .onCompletion { mRunningLookups.remove(author) }
-            .cacheIn(mScope)
-    }
+        }
+        .onCompletion { mRunningLookups.remove(author) }
+        .cacheIn(mScope)
 
     private fun restoreHandles() {
         val content = FileHelpers.getFileContents(mHandlesFile) ?: return
@@ -749,17 +739,11 @@ class AiSListManager @Inject constructor(
         return if (result.isEmpty()) NO_HANDLES else result.toMap()
     }
 
-    fun getBlocklistSize(): Int {
-        return mBlocklist.size
-    }
+    fun getBlocklistSize(): Int = mBlocklist.size
 
-    fun getWarnlistSize(): Int {
-        return mWarnlist.size
-    }
+    fun getWarnlistSize(): Int = mWarnlist.size
 
-    fun getUpdatedTimeMs(): Long {
-        return mUpdatedTimeMs
-    }
+    fun getUpdatedTimeMs(): Long = mUpdatedTimeMs
 
     /**
      * Downloads the lists unless they're fresh (the service caches them on disk for 4 hours)
@@ -798,9 +782,7 @@ class AiSListManager @Inject constructor(
     /**
      * Completes once the first download ended (see HiddenVideoResolver), right away after that
      */
-    fun awaitLists(): Flow<Boolean> {
-        return mFirstLoadEnded.take(1)
-    }
+    fun awaitLists(): Flow<Boolean> = mFirstLoadEnded.take(1)
 
     /**
      * Looks up with the given one from now on, a video at a time (see [setBatchHandleLookupForTesting]),
@@ -875,14 +857,12 @@ class AiSListManager @Inject constructor(
             Thread(task, "AiSList files").apply { isDaemon = true }
         }.asCoroutineDispatcher()
 
-        private fun isMarkOnly(section: Int): Boolean {
-            return section == SECTION_CHANNEL_PAGE || AiSListFilterData.isMarkOnly(section)
-        }
+        private fun isMarkOnly(section: Int): Boolean = section == SECTION_CHANNEL_PAGE || AiSListFilterData.isMarkOnly(section)
 
         /**
          * The key of the handle cache: the channel name or, when a card has no name, the channel id
          */
-                fun getLookupKey(video: Video): String? {
+        fun getLookupKey(video: Video): String? {
             val author = video.displayAuthor()
 
             if (author != null) {
@@ -897,7 +877,7 @@ class AiSListManager @Inject constructor(
          * The saved form: "@handle:channelId", the channel id being optional, one per channel joined by ",".
          * A handle can't have either sign, nor can a channel id.
          */
-                fun formatHandles(handles: Map<String, String?>): String {
+        fun formatHandles(handles: Map<String, String?>): String {
             val result = StringBuilder()
 
             for ((handle, channelId) in handles) {
@@ -918,7 +898,7 @@ class AiSListManager @Inject constructor(
         /**
          * @return the handles of the saved form (see [formatHandles]), the older "@handle" too, or null when it isn't one
          */
-                fun parseHandles(value: String): Map<String, String>? {
+        fun parseHandles(value: String): Map<String, String>? {
             val result = LinkedHashMap<String, String?>()
 
             // As Java's split: the trailing empty parts are dropped
@@ -937,14 +917,12 @@ class AiSListManager @Inject constructor(
             return if (result.isEmpty()) null else result.toMap().asHandles()
         }
 
-        private fun isHandle(text: String?): Boolean {
-            return text != null && text.length > 1 && text.startsWith("@") && text.indexOf(',') == -1 && text.indexOf(':') == -1
-        }
+        private fun isHandle(text: String?): Boolean = text != null && text.length > 1 && text.startsWith("@") && text.indexOf(',') == -1 && text.indexOf(':') == -1
 
         /**
          * Like [getSection] but also tells playlists (Watch later included) from channel pages
          */
-                fun getSection(groupType: Int, hasBrowseSection: Boolean, groupChannelId: String?): Int {
+        fun getSection(groupType: Int, hasBrowseSection: Boolean, groupChannelId: String?): Int {
             val section = getSection(groupType, hasBrowseSection)
 
             // Only a playlist page or a Playlists row. E.g. the Home row "From your Watch later playlist" stays Home.
@@ -961,38 +939,43 @@ class AiSListManager @Inject constructor(
             return if (groupChannelId.startsWith(PLAYLIST_CHANNEL_ID_PREFIX)) AiSListFilterData.SECTION_PLAYLISTS else section
         }
 
-        private fun toPrefsSection(section: Int): Int {
-            return if (section == SECTION_CHANNEL_PAGE) AiSListFilterData.SECTION_CHANNELS else section
-        }
+        private fun toPrefsSection(section: Int): Int = if (section == SECTION_CHANNEL_PAGE) AiSListFilterData.SECTION_CHANNELS else section
 
         /**
          * Maps a group type to the filter section.
          * @param hasBrowseSection the group is a row of a sidebar section (as opposed to a channel page)
          * @return one of AiSListFilterData.SECTION_*, [SECTION_CHANNEL_PAGE] or -1 when the group is never filtered
          */
-                fun getSection(groupType: Int, hasBrowseSection: Boolean): Int {
-            return when (groupType) {
-                MediaGroup.TYPE_HOME,
-                MediaGroup.TYPE_RECOMMENDED,
-                MediaGroup.TYPE_MUSIC,
-                MediaGroup.TYPE_NEWS,
-                MediaGroup.TYPE_GAMING,
-                MediaGroup.TYPE_KIDS_HOME,
-                MediaGroup.TYPE_SHORTS,
-                MediaGroup.TYPE_SPORTS,
-                MediaGroup.TYPE_MOVIES,
-                MediaGroup.TYPE_LIVE -> AiSListFilterData.SECTION_HOME
-                MediaGroup.TYPE_SEARCH -> AiSListFilterData.SECTION_SEARCH
-                MediaGroup.TYPE_SUBSCRIPTIONS -> AiSListFilterData.SECTION_SUBSCRIPTIONS
-                MediaGroup.TYPE_SUGGESTIONS -> AiSListFilterData.SECTION_SUGGESTIONS
-                // The sidebar Channels section vs a single channel page
-                MediaGroup.TYPE_CHANNEL_UPLOADS -> if (hasBrowseSection) AiSListFilterData.SECTION_CHANNELS else SECTION_CHANNEL_PAGE
-                MediaGroup.TYPE_CHANNEL -> SECTION_CHANNEL_PAGE
-                MediaGroup.TYPE_HISTORY -> AiSListFilterData.SECTION_HISTORY
-                MediaGroup.TYPE_USER_PLAYLISTS -> AiSListFilterData.SECTION_PLAYLISTS
-                MediaGroup.TYPE_WATCH_LATER -> AiSListFilterData.SECTION_WATCH_LATER
-                else -> -1
-            }
+        fun getSection(groupType: Int, hasBrowseSection: Boolean): Int = when (groupType) {
+            MediaGroup.TYPE_HOME,
+            MediaGroup.TYPE_RECOMMENDED,
+            MediaGroup.TYPE_MUSIC,
+            MediaGroup.TYPE_NEWS,
+            MediaGroup.TYPE_GAMING,
+            MediaGroup.TYPE_KIDS_HOME,
+            MediaGroup.TYPE_SHORTS,
+            MediaGroup.TYPE_SPORTS,
+            MediaGroup.TYPE_MOVIES,
+            MediaGroup.TYPE_LIVE -> AiSListFilterData.SECTION_HOME
+
+            MediaGroup.TYPE_SEARCH -> AiSListFilterData.SECTION_SEARCH
+
+            MediaGroup.TYPE_SUBSCRIPTIONS -> AiSListFilterData.SECTION_SUBSCRIPTIONS
+
+            MediaGroup.TYPE_SUGGESTIONS -> AiSListFilterData.SECTION_SUGGESTIONS
+
+            // The sidebar Channels section vs a single channel page
+            MediaGroup.TYPE_CHANNEL_UPLOADS -> if (hasBrowseSection) AiSListFilterData.SECTION_CHANNELS else SECTION_CHANNEL_PAGE
+
+            MediaGroup.TYPE_CHANNEL -> SECTION_CHANNEL_PAGE
+
+            MediaGroup.TYPE_HISTORY -> AiSListFilterData.SECTION_HISTORY
+
+            MediaGroup.TYPE_USER_PLAYLISTS -> AiSListFilterData.SECTION_PLAYLISTS
+
+            MediaGroup.TYPE_WATCH_LATER -> AiSListFilterData.SECTION_WATCH_LATER
+
+            else -> -1
         }
     }
 }

@@ -118,8 +118,7 @@ class HedgedDataSource private constructor(
 
     override fun getUri(): Uri? = opened?.getUri()
 
-    override fun getResponseHeaders(): Map<String, List<String>> =
-        opened?.getResponseHeaders() ?: primary.getResponseHeaders()
+    override fun getResponseHeaders(): Map<String, List<String>> = opened?.getResponseHeaders() ?: primary.getResponseHeaders()
 
     override fun close() {
         val opened = opened
@@ -239,12 +238,10 @@ class HedgedDataSource private constructor(
     companion object {
         private const val TAG = "HedgedDataSource"
 
-                fun wrap(factory: DataSource.Factory): DataSource.Factory =
-            DataSource.Factory { HedgedDataSource(factory, HEDGE_AFTER_MS) }
+        fun wrap(factory: DataSource.Factory): DataSource.Factory = DataSource.Factory { HedgedDataSource(factory, HEDGE_AFTER_MS) }
 
         @VisibleForTesting
-                fun create(factory: DataSource.Factory, hedgeAfterMs: Long): DataSource =
-            HedgedDataSource(factory, hedgeAfterMs)
+        fun create(factory: DataSource.Factory, hedgeAfterMs: Long): DataSource = HedgedDataSource(factory, hedgeAfterMs)
 
         @SuppressLint("WrongConstant") // Our own flag (see SabrChunkSource)
         private fun isHedged(dataSpec: DataSpec): Boolean =

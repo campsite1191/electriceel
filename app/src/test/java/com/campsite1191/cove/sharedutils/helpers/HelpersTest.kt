@@ -27,8 +27,10 @@ class HelpersTest {
      */
     @Test
     fun splitLikeStringSplit() {
-        val cases = arrayOf("a", "a&vi;b", "&vi;a", "a&vi;", "a&vi;&vi;", "&vi;", "&vi;&vi;", "a&vi;&vi;b", "&vi;&vi;a&vi;&vi;", "a&vi",
-            "a&vi;b&vi;null&vi;", "&vi;&vi;&vi;b")
+        val cases = arrayOf(
+            "a", "a&vi;b", "&vi;a", "a&vi;", "a&vi;&vi;", "&vi;", "&vi;&vi;", "a&vi;&vi;b", "&vi;&vi;a&vi;&vi;", "a&vi",
+            "a&vi;b&vi;null&vi;", "&vi;&vi;&vi;b"
+        )
 
         for (data in cases) {
             assertArrayEquals(data, splitLikePattern(data, "&vi;"), Helpers.split(data, "&vi;"))
@@ -61,8 +63,10 @@ class HelpersTest {
      */
     @Test
     fun numbersAndWords() {
-        val values = arrayOf("", "1", "-1", "+15", "1.0", "-1.0", ".5", "5.", "1e5", "abc", "12:34", "a1", " 1", "1 ", "LIVE", "4K", "-", "１２",
-            "+", ".", "-.", "-.5", "1.2.3", "1..5", "--1", "+-1", "0", "00.00", "1\n", "754000", "45.833332", "١٢", "۱۲:۳۴", "-۱.۲", "१२")
+        val values = arrayOf(
+            "", "1", "-1", "+15", "1.0", "-1.0", ".5", "5.", "1e5", "abc", "12:34", "a1", " 1", "1 ", "LIVE", "4K", "-", "１２",
+            "+", ".", "-.", "-.5", "1.2.3", "1..5", "--1", "+-1", "0", "00.00", "1\n", "754000", "45.833332", "١٢", "۱۲:۳۴", "-۱.۲", "१२"
+        )
 
         for (value in values) {
             assertMatchesLikeRegex(value)

@@ -93,9 +93,7 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
         }
     }
 
-    fun getAccounts(): List<Account> {
-        return mAccounts
-    }
+    fun getAccounts(): List<Account> = mAccounts
 
     /**
      * Set selected account token
@@ -270,7 +268,7 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
         private val TAG = OAuth2AccountManager::class.java.simpleName
         private var sInstance: OAuth2AccountManager? = null
 
-                fun instance(): OAuth2AccountManager {
+        fun instance(): OAuth2AccountManager {
             if (sInstance == null) {
                 sInstance = OAuth2AccountManager()
             }

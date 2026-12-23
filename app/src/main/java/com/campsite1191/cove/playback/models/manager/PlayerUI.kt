@@ -49,7 +49,7 @@ interface PlayerUI {
      * PlaybackView#setVideo), till it's let go with null, which shows the video's again. E.g. why the video stopped (see
      * ErrorFixerController#stopRefusedVideo): set as a plain title, the reload's metadata put the video's back moments later.
      */
-    fun holdTitle(@Nullable title: String?) {
+    fun holdTitle(title: String?) {
         if (title != null) {
             setTitle(title)
         }
@@ -61,12 +61,12 @@ interface PlayerUI {
     /**
      * The cards of the end screen on the screen now (see EndScreenController). Null hides them.
      */
-    fun setEndScreen(@Nullable items: List<EndScreenItem>?)
+    fun setEndScreen(items: List<EndScreenItem>?)
 
     /**
      * The card whose teaser is on the screen now (see InfoCardController). Null hides it.
      */
-    fun setInfoCard(@Nullable item: InfoCardItem?)
+    fun setInfoCard(item: InfoCardItem?)
 
     /**
      * Whether the teaser set (see setInfoCard) can be seen now: not while the controls hide it, or in PIP

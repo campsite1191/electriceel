@@ -2,6 +2,7 @@ package com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup
 
 import android.content.Context
 import android.net.Uri
+import androidx.core.net.toUri
 import com.campsite1191.cove.R
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
@@ -30,7 +31,7 @@ import java.util.Locale
 class ChannelGroupMenuProvider(
     context: Context,
     idx: Int,
-    private val service: ChannelGroupServiceWrapper,
+    private val service: ChannelGroupServiceWrapper
 ) : ContextMenuProvider(context, idx) {
 
     override fun getTitleResId(): Int = R.string.add_to_subscriptions_group
@@ -39,8 +40,7 @@ class ChannelGroupMenuProvider(
         showGroupDialogAndFetchChannel(item, callback)
     }
 
-    override fun isEnabled(item: Video?): Boolean =
-        item != null && (item.channelId != null || item.videoId != null)
+    override fun isEnabled(item: Video?): Boolean = item != null && (item.channelId != null || item.videoId != null)
 
     override fun getMenuType(): Int = ContextMenuProvider.MENU_TYPE_VIDEO
 
@@ -185,7 +185,7 @@ class ChannelGroupMenuProvider(
                     if (isUrl(value)) {
                         value = toLowerCaseScheme(value)
                         Coroutines.execute(
-                            service.importGroupsObserve(Uri.parse(value)),
+                            service.importGroupsObserve(value.toUri()),
                             { groupsToPin -> pinGroups(groupsToPin) },
                             { error -> MessageHelpers.showLongMessage(currentContext, ErrorMessages.describe(error)) }
                         )
@@ -264,8 +264,7 @@ class ChannelGroupMenuProvider(
          * A link to import groups from. The keyboard starts with a capital letter (see SimpleEditDialog.showName): "Https://..." too.
          * Not a name that starts with the word (e.g. "HTTP tips").
          */
-        fun isUrl(value: String): Boolean =
-            value.startsWith("http://", ignoreCase = true) || value.startsWith("https://", ignoreCase = true)
+        fun isUrl(value: String): Boolean = value.startsWith("http://", ignoreCase = true) || value.startsWith("https://", ignoreCase = true)
 
         fun toLowerCaseScheme(url: String): String {
             val schemeEnd = url.indexOf("://")

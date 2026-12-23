@@ -27,7 +27,9 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  * The times come from the automatic captions of the video's own language, fetched apart from the subtitles shown,
  * so it works with subtitles off. Videos without automatic captions (and live streams) play as they are.
  */
-class CensoredWordsController : BasePlayerController(), OnDataChange {
+class CensoredWordsController :
+    BasePlayerController(),
+    OnDataChange {
     private var mData: CensoredWordsData? = null
     private var mVideoId: String? = null
     private var mCaptionUrl: String? = null
@@ -127,7 +129,7 @@ class CensoredWordsController : BasePlayerController(), OnDataChange {
         }
     }
 
-    private fun findCaptionUrl(@Nullable subtitles: List<MediaSubtitle>?): String? {
+    private fun findCaptionUrl(subtitles: List<MediaSubtitle>?): String? {
         if (subtitles == null) {
             return null
         }

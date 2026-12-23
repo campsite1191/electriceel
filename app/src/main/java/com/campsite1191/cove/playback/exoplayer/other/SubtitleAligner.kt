@@ -1,6 +1,7 @@
 package com.campsite1191.cove.playback.exoplayer.other
 
 import androidx.annotation.VisibleForTesting
+import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.text.Cue
 import androidx.media3.common.util.Util
@@ -47,7 +48,12 @@ object SubtitleAligner {
 
     // The pairings the alignment allows, and how unlikely each is (-log of its share in Gale and Church's data)
     private val STEPS = arrayOf(
-        intArrayOf(1, 1), intArrayOf(1, 0), intArrayOf(0, 1), intArrayOf(2, 1), intArrayOf(1, 2), intArrayOf(2, 2)
+        intArrayOf(1, 1),
+        intArrayOf(1, 0),
+        intArrayOf(0, 1),
+        intArrayOf(2, 1),
+        intArrayOf(1, 2),
+        intArrayOf(2, 2)
     )
     private val PRIORS = doubleArrayOf(0.0, 4.6, 4.6, 2.3, 2.3, 3.0)
 
@@ -76,7 +82,7 @@ object SubtitleAligner {
      * @param translation their translation's file
      * @param firstRolls the first are automatic captions in WebVTT: each cue repeats the line before (see SubtitleManager.Lane)
      */
-        fun align(first: Subtitle, translation: Subtitle, firstRolls: Boolean): Subtitle? {
+    fun align(first: Subtitle, translation: Subtitle, firstRolls: Boolean): Subtitle? {
         val a = segments(first, firstRolls)
         val b = segments(translation, false)
 
@@ -136,7 +142,7 @@ object SubtitleAligner {
      * @param second the video's own captions in another language
      * @param firstRolls the first are automatic captions in WebVTT (see #align)
      */
-        fun shift(first: Subtitle, second: Subtitle, firstRolls: Boolean): Subtitle? {
+    fun shift(first: Subtitle, second: Subtitle, firstRolls: Boolean): Subtitle? {
         val a = starts(segments(first, firstRolls))
         val b = starts(segments(second, false))
 
@@ -173,7 +179,7 @@ object SubtitleAligner {
             }
 
             // Of windows as full, the one around the most differences of a step: exact times all differ by the same
-            if (count > bestCount || count == bestCount && counts[k] > counts[bestStep]) {
+            if (count > bestCount || (count == bestCount && counts[k] > counts[bestStep])) {
                 bestCount = count
                 bestStep = k
             }
@@ -186,7 +192,7 @@ object SubtitleAligner {
         var found = 0
 
         for (start in a) {
-            val index = Util.binarySearchCeil(b, start + centerUs - reachUs, /* inclusive= */ true, /* stayInBounds= */ false)
+            val index = Util.binarySearchCeil(b, start + centerUs - reachUs, true, false)
             var nearest = Long.MAX_VALUE
 
             var j = index
@@ -231,7 +237,7 @@ object SubtitleAligner {
         var result = 0
 
         for (start in a) {
-            val index = Util.binarySearchCeil(b, start + shiftUs - TOGETHER_US, /* inclusive= */ true, /* stayInBounds= */ false)
+            val index = Util.binarySearchCeil(b, start + shiftUs - TOGETHER_US, true, false)
 
             if (index < b.size && b[index] <= start + shiftUs + TOGETHER_US) {
                 result++
@@ -281,7 +287,7 @@ object SubtitleAligner {
      * is the line before (its lines are joined, see WebvttCueParser) then the new one, and a moment of the line before alone
      * comes between them.
      */
-        @VisibleForTesting
+    @VisibleForTesting
     fun segments(subtitle: Subtitle, rolls: Boolean): List<Segment> {
         val result = ArrayList<Segment>()
         var previousNew: String? = null
@@ -349,7 +355,7 @@ object SubtitleAligner {
     /**
      * The units' character ranges: the lines between music notes, or the sentences
      */
-        @VisibleForTesting
+    @VisibleForTesting
     fun units(text: String, byNotes: Boolean): List<IntArray> {
         val result = ArrayList<IntArray>()
 
@@ -409,7 +415,7 @@ object SubtitleAligner {
      * for near the diagonal only, and with three rows of costs, so a long video's thousands of sentences take little time and
      * memory. Null when the alignment leaves the band (counts too far apart).
      */
-        @VisibleForTesting
+    @VisibleForTesting
     fun pair(a: IntArray, b: IntArray): List<Array<IntArray>>? {
         val n = a.size
         val m = b.size
@@ -644,7 +650,7 @@ object SubtitleAligner {
         }
 
         override fun getNextEventTimeIndex(timeUs: Long): Int {
-            val index = Util.binarySearchCeil(eventTimesUs, timeUs, /* inclusive= */ false, /* stayInBounds= */ false)
+            val index = Util.binarySearchCeil(eventTimesUs, timeUs, false, false)
             return if (index < eventTimesUs.size) index else C.INDEX_UNSET
         }
 

@@ -34,7 +34,7 @@ class HideContentSettingsPresenter @Inject constructor(
     private val mDuplicatesData: DuplicatesData,
     private val mOpenedVideosData: OpenedVideosData,
     private val mKeywordFilterSettingsPresenter: KeywordFilterSettingsPresenter,
-    private val mOldVideosSettingsPresenter: OldVideosSettingsPresenter,
+    private val mOldVideosSettingsPresenter: OldVideosSettingsPresenter
 ) : BasePresenter<Void>(context) {
     // Still a legacy singleton: MediaServiceData isn't in the Hilt graph yet
     private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
@@ -483,12 +483,11 @@ class HideContentSettingsPresenter @Inject constructor(
         rows.appendCheckedCategory(context!!.getString(R.string.subscription_groups), options)
     }
 
-    private fun createChannelGroupAreaItem(data: ChannelGroupFilterData, titleResId: Int, area: Int): OptionItem =
-        UiOptionItem.from(
-            context!!.getString(titleResId),
-            { option -> data.setHidden(area, option.isSelected()) },
-            data.isHidden(area)
-        )
+    private fun createChannelGroupAreaItem(data: ChannelGroupFilterData, titleResId: Int, area: Int): OptionItem = UiOptionItem.from(
+        context!!.getString(titleResId),
+        { option -> data.setHidden(area, option.isSelected()) },
+        data.isHidden(area)
+    )
 
     /**
      * The non-gaming videos of Gaming. The categories of Home are marked or hidden in Hide or mark content (see FilteringSettingsPresenter).
@@ -522,12 +521,11 @@ class HideContentSettingsPresenter @Inject constructor(
     /**
      * @param content one of MediaServiceData.CONTENT_*
      */
-    private fun createContentItem(titleResId: Int, content: Int): OptionItem =
-        UiOptionItem.from(
-            context!!.getString(titleResId),
-            { option -> mHideContentData.setContentHidden(content, option.isSelected()) },
-            mMediaServiceData.isContentHiddenInSettings(content)
-        )
+    private fun createContentItem(titleResId: Int, content: Int): OptionItem = UiOptionItem.from(
+        context!!.getString(titleResId),
+        { option -> mHideContentData.setContentHidden(content, option.isSelected()) },
+        mMediaServiceData.isContentHiddenInSettings(content)
+    )
 
     /**
      * @param panel the rows of the menu, for the settings search

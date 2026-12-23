@@ -2,6 +2,7 @@ package com.campsite1191.cove.media.sabr.manifest
 
 import android.net.Uri
 import android.text.TextUtils
+import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.DrmInitData
 import androidx.media3.common.DrmInitData.SchemeData
@@ -297,8 +298,13 @@ open class SabrManifestBuilder {
         val segments = parseSegmentUrl(format)
 
         return SegmentList(
-            initialization, timescale, presentationTimeOffset,
-            startNumber, duration, timeline, segments
+            initialization,
+            timescale,
+            presentationTimeOffset,
+            startNumber,
+            duration,
+            timeline,
+            segments
         )
     }
 
@@ -386,7 +392,10 @@ open class SabrManifestBuilder {
         val initialization = parseRangedUrl(format.sourceUrl, format.init)
 
         return SingleSegmentBase(
-            initialization, timescale, presentationTimeOffset, indexStart,
+            initialization,
+            timescale,
+            presentationTimeOffset,
+            indexStart,
             indexLength
         )
     }
@@ -474,7 +483,7 @@ open class SabrManifestBuilder {
         // YouTubeDashManifestFactory's (see MediaSubtitle#isOriginal, MediaSubtitle#isOriginalAuto). Not a default selection: ExoPlayer would
         // show it by itself when the app selects none. An auto-dub's transcript: the dub role (see MediaSubtitle#isAutoDub).
         val roleFlags = C.ROLE_FLAG_SUBTITLE or (if (sub.isOriginal) C.ROLE_FLAG_MAIN else 0) or (if (sub.isOriginalAuto) C.ROLE_FLAG_ALTERNATE else 0) or
-                (if (sub.isAutoDub) C.ROLE_FLAG_DUB else 0)
+            (if (sub.isAutoDub) C.ROLE_FLAG_DUB else 0)
         val selectionFlags = 0
         // The counter still increments, but the vssId is the id: unique and more meaningful
         idCounter++
@@ -586,7 +595,9 @@ open class SabrManifestBuilder {
                         .setSelectionFlags(selectionFlags)
                         .setRoleFlags(roleFlags)
                         .build(),
-                    isDrc, isVb, lastModified
+                    isDrc,
+                    isVb,
+                    lastModified
                 )
             } else if (MimeTypes.isAudio(sampleMimeType)) {
                 return withSabrFlags(
@@ -603,7 +614,9 @@ open class SabrManifestBuilder {
                         .setRoleFlags(roleFlags)
                         .setLanguage(language)
                         .build(),
-                    isDrc, isVb, lastModified
+                    isDrc,
+                    isVb,
+                    lastModified
                 )
             } else if (mimeTypeIsRawText(sampleMimeType)) {
                 return Format.Builder()
@@ -676,13 +689,9 @@ open class SabrManifestBuilder {
         }
     }
 
-    private fun getMP4Audios(language: String?): MutableSet<MediaFormat> {
-        return getFormats(mp4Audios, language)
-    }
+    private fun getMP4Audios(language: String?): MutableSet<MediaFormat> = getFormats(mp4Audios, language)
 
-    private fun getWEBMAudios(language: String?): MutableSet<MediaFormat> {
-        return getFormats(webmAudios, language)
-    }
+    private fun getWEBMAudios(language: String?): MutableSet<MediaFormat> = getFormats(webmAudios, language)
 
     protected class RepresentationInfo(
         val format: Format,
@@ -704,7 +713,7 @@ open class SabrManifestBuilder {
          *
          * @return whether they were put in use
          */
-                fun refresh(manifest: SabrManifest, formatInfo: MediaItemFormatInfo): Boolean {
+        fun refresh(manifest: SabrManifest, formatInfo: MediaItemFormatInfo): Boolean {
             val url = formatInfo.serverAbrStreamingUrl
             val config = formatInfo.videoPlaybackUstreamerConfig
 
@@ -758,9 +767,7 @@ open class SabrManifestBuilder {
             return true
         }
 
-        private fun getFormatKey(itag: String?, lastModified: Long, xtags: String?): String {
-            return itag.toString() + "/" + lastModified + "/" + (xtags ?: "")
-        }
+        private fun getFormatKey(itag: String?, lastModified: Long, xtags: String?): String = itag.toString() + "/" + lastModified + "/" + (xtags ?: "")
 
         /**
          * AI-upscaled video: YouTube marks the server's upscale of a lower resolution with an 'sr=1' token among the
@@ -840,13 +847,11 @@ open class SabrManifestBuilder {
          * @param mimeType The mimeType.
          * @return Whether the mimeType is a text sample mimeType.
          */
-        private fun mimeTypeIsRawText(mimeType: String?): Boolean {
-            return MimeTypes.isText(mimeType) ||
-                    MimeTypes.APPLICATION_TTML == mimeType ||
-                    MimeTypes.APPLICATION_MP4VTT == mimeType ||
-                    MimeTypes.APPLICATION_CEA708 == mimeType ||
-                    MimeTypes.APPLICATION_CEA608 == mimeType
-        }
+        private fun mimeTypeIsRawText(mimeType: String?): Boolean = MimeTypes.isText(mimeType) ||
+            MimeTypes.APPLICATION_TTML == mimeType ||
+            MimeTypes.APPLICATION_MP4VTT == mimeType ||
+            MimeTypes.APPLICATION_CEA708 == mimeType ||
+            MimeTypes.APPLICATION_CEA608 == mimeType
 
         /**
          * Removes unnecessary [SchemeData]s with null [SchemeData.data].
@@ -880,14 +885,12 @@ open class SabrManifestBuilder {
             return mediaFormats
         }
 
-        private fun createClientInfo(formatInfo: MediaItemFormatInfo): ClientInfo {
-            return createClientInfo(formatInfo.clientInfo)
-        }
+        private fun createClientInfo(formatInfo: MediaItemFormatInfo): ClientInfo = createClientInfo(formatInfo.clientInfo)
 
         /**
          * Of the formats fetched again for a new session (see SabrManifest#requestSessionRefresh): null when they have no SABR stream
          */
-                fun parseSession(formatInfo: MediaItemFormatInfo?): SabrSession? {
+        fun parseSession(formatInfo: MediaItemFormatInfo?): SabrSession? {
             if (formatInfo == null || formatInfo.serverAbrStreamingUrl == null || formatInfo.videoPlaybackUstreamerConfig == null ||
                 formatInfo.clientInfo == null || formatInfo.adaptiveFormats == null
             ) {
@@ -913,21 +916,22 @@ open class SabrManifestBuilder {
             }
 
             return SabrSession(
-                formatInfo.serverAbrStreamingUrl!!, formatInfo.videoPlaybackUstreamerConfig!!,
-                formatInfo.poToken, clientInfo, itags
+                formatInfo.serverAbrStreamingUrl!!,
+                formatInfo.videoPlaybackUstreamerConfig!!,
+                formatInfo.poToken,
+                clientInfo,
+                itags
             )
         }
 
         /**
          * Of the SABR requests (see StreamerContext)
          */
-                fun createClientInfo(clientInfo: MediaItemFormatInfo.ClientInfo): ClientInfo {
-            return ClientInfo(
-                client_name = ClientName.valueOf(clientInfo.clientName.uppercase(Locale.ROOT)),
-                client_version = clientInfo.clientVersion,
-                os_name = clientInfo.osName,
-                os_version = clientInfo.osVersion
-            )
-        }
+        fun createClientInfo(clientInfo: MediaItemFormatInfo.ClientInfo): ClientInfo = ClientInfo(
+            client_name = ClientName.valueOf(clientInfo.clientName.uppercase(Locale.ROOT)),
+            client_version = clientInfo.clientVersion,
+            os_name = clientInfo.osName,
+            os_version = clientInfo.osVersion
+        )
     }
 }

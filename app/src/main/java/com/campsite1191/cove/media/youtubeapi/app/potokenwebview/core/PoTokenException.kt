@@ -15,8 +15,7 @@ internal class BadWebViewException(message: String, cause: Throwable? = null) : 
  * The renderer of the generator's WebView died: crashed, or killed (e.g. for memory). Not a broken WebView: the next generator gets
  * a new renderer.
  */
-internal class RendererGoneException(val didCrash: Boolean) :
-    RuntimeException(if (didCrash) "The WebView's renderer crashed" else "The WebView's renderer was killed")
+internal class RendererGoneException(val didCrash: Boolean) : RuntimeException(if (didCrash) "The WebView's renderer crashed" else "The WebView's renderer was killed")
 
 /**
  * A BotGuard request of the TV token's generator failed (see TvPoTokenWebView4#botGuardRequest). Its failure alone ("TLS failed") didn't
@@ -27,14 +26,12 @@ internal class RendererGoneException(val didCrash: Boolean) :
  * @param cause what failed: its connection (see ConnectionErrors), or its answer (e.g. its response code)
  * @param isUnanswered it was still going when the generator's time ran out: no answer came in 20 s, as when its connection times out
  */
-internal class BotGuardRequestException(val request: String, cause: Throwable, val isUnanswered: Boolean = false) :
-    RuntimeException("BotGuard request $request failed: ${cause.message}", cause)
+internal class BotGuardRequestException(val request: String, cause: Throwable, val isUnanswered: Boolean = false) : RuntimeException("BotGuard request $request failed: ${cause.message}", cause)
 
-internal fun buildExceptionForJsError(error: String): Throwable {
-    return if (error.contains("SyntaxError"))
-        BadWebViewException(error)
-    else
-        PoTokenException(error)
+internal fun buildExceptionForJsError(error: String): Throwable = if (error.contains("SyntaxError")) {
+    BadWebViewException(error)
+} else {
+    PoTokenException(error)
 }
 
 private val RESPONSE_CODE = Regex("^Invalid response code: (\\d+)")
@@ -66,8 +63,7 @@ internal fun describePoTokenFailure(error: Throwable): String {
  * BotGuard couldn't reach its servers: a request of it failed on its connection (see ConnectionErrors), or got no answer in the
  * generator's time (see BotGuardRequestException#isUnanswered). Not an answer of the server (e.g. a response code).
  */
-internal fun isBotGuardUnreachable(error: Throwable): Boolean =
-    ConnectionErrors.isConnectionError(error) || findBotGuardRequest(error)?.isUnanswered == true
+internal fun isBotGuardUnreachable(error: Throwable): Boolean = ConnectionErrors.isConnectionError(error) || findBotGuardRequest(error)?.isUnanswered == true
 
 /**
  * The device had no network: the attempt failed at once, and says nothing of BotGuard's servers (e.g. a TV that woke before its Wi-Fi
@@ -79,7 +75,7 @@ internal fun isBotGuardUnreachable(error: Throwable): Boolean =
 internal fun isNoNetwork(error: Throwable, hasNetwork: Boolean): Boolean {
     val connectionError = ConnectionErrors.describe(error)
 
-    return connectionError == ConnectionErrors.DISCONNECTED || connectionError == ConnectionErrors.NO_ADDRESS && !hasNetwork
+    return connectionError == ConnectionErrors.DISCONNECTED || (connectionError == ConnectionErrors.NO_ADDRESS && !hasNetwork)
 }
 
 private fun findBotGuardRequest(error: Throwable): BotGuardRequestException? {
@@ -109,19 +105,23 @@ private fun describeFailure(error: Throwable, withHost: Boolean = true): String 
 
     return when {
         code != null -> "http_$code"
+
         // A generator that didn't get ready, or a token that didn't come, in time: what it waited for never set (see TvPoTokenWebView4)
         isTimeout(error) -> FAILURE_TIMEOUT
+
         message.contains("BotGuard request key") -> "no request key"
+
         message.contains(FAILURE_NO_INTEGRITY_TOKEN) -> FAILURE_NO_INTEGRITY_TOKEN
+
         error is RendererGoneException -> if (error.didCrash) "renderer crashed" else "renderer killed"
+
         // A BotGuard request that couldn't connect, e.g. "refused" (see PoTokenWebView#keepInitError), and its host when the exception
         // names it: "TLS failed (www.google.com)"
         else -> (if (withHost) ConnectionErrors.describeWithHost(error) else ConnectionErrors.describe(error)) ?: error.javaClass.simpleName
     }
 }
 
-private fun isTimeout(error: Throwable): Boolean =
-    error is UninitializedPropertyAccessException || (error.message ?: "").contains("within the specified time")
+private fun isTimeout(error: Throwable): Boolean = error is UninitializedPropertyAccessException || (error.message ?: "").contains("within the specified time")
 
 /**
  * The make failed on its network: a BotGuard request that couldn't connect (see ConnectionErrors), or a generator that never got

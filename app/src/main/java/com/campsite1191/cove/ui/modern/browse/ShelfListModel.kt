@@ -14,7 +14,7 @@ import com.campsite1191.cove.util.prefs.GlobalPreferences
  * Applies VideoGroup actions with the same semantics as the classic rows fragment.
  */
 class ShelfListModel(
-    private val listener: Listener,
+    private val listener: Listener
 ) {
     interface Listener {
         fun onShelfInserted(position: Int)
@@ -25,7 +25,7 @@ class ShelfListModel(
     class Shelf internal constructor(
         val title: String?,
         val isShorts: Boolean,
-        val adapter: VideoGroupObjectAdapter,
+        val adapter: VideoGroupObjectAdapter
     )
 
     private val shelves = mutableListOf<Shelf>()
@@ -58,6 +58,7 @@ class ShelfListModel(
                     removeById(group.id)
                 }
             }
+
             VideoGroup.ACTION_REMOVE -> {
                 adapters[group.id]?.let { adapter ->
                     adapter.remove(group)
@@ -70,10 +71,12 @@ class ShelfListModel(
                 GlobalPreferencesEntryPoint.context()?.let { ShownVideoFilterEntryPoint.from(it).apply() }
                 return
             }
+
             VideoGroup.ACTION_REMOVE_AUTHOR -> {
                 adapters[group.id]?.removeAuthor(group)
                 return
             }
+
             VideoGroup.ACTION_SYNC -> {
                 adapters[group.id]?.sync(group)
                 return
@@ -132,9 +135,7 @@ class ShelfListModel(
         }
     }
 
-    private fun findShelf(adapter: VideoGroupObjectAdapter): Shelf? {
-        return shelvesById.values.firstOrNull { it.adapter === adapter }
-    }
+    private fun findShelf(adapter: VideoGroupObjectAdapter): Shelf? = shelvesById.values.firstOrNull { it.adapter === adapter }
 
     fun clear() {
         shelves.clear()
@@ -184,7 +185,7 @@ class ShelfListModel(
         /**
          * Some sources (search) don't flag their shorts: vertical thumbnails tell them apart.
          */
-                fun isShorts(group: VideoGroup): Boolean {
+        fun isShorts(group: VideoGroup): Boolean {
             if (group.isShorts()) {
                 return true
             }

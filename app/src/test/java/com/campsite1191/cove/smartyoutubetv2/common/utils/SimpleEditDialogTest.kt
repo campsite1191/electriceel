@@ -67,8 +67,10 @@ class SimpleEditDialogTest {
      */
     @Test
     fun aPastedListKeepsItsLinesAsItems() {
-        assertEquals("Keyword 1, Keyword xyz 2, abc 3",
-            SimpleEditDialog.toOneLine("\nKeyword 1\nKeyword xyz 2\r\n\n  abc 3\n", SimpleEditDialog.LIST_LINE_SEPARATOR))
+        assertEquals(
+            "Keyword 1, Keyword xyz 2, abc 3",
+            SimpleEditDialog.toOneLine("\nKeyword 1\nKeyword xyz 2\r\n\n  abc 3\n", SimpleEditDialog.LIST_LINE_SEPARATOR)
+        )
     }
 
     /**

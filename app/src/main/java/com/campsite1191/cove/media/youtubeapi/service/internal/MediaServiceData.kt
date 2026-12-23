@@ -2,6 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.service.internal
 
 import android.content.Context
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.app.models.cached.AppInfoCached
@@ -78,11 +79,11 @@ class MediaServiceData private constructor() {
          * Hide shorts everywhere, before Gaming, Music, Sports, Live and My videos had their own options
          */
         private const val CONTENT_SHORTS_ALL_OLD = CONTENT_SHORTS_HOME or CONTENT_SHORTS_SEARCH or
-                CONTENT_SHORTS_SUBSCRIPTIONS or CONTENT_SHORTS_HISTORY or CONTENT_SHORTS_TRENDING_OLD or
-                CONTENT_SHORTS_CHANNEL or CONTENT_SHORTS_NEWS
+            CONTENT_SHORTS_SUBSCRIPTIONS or CONTENT_SHORTS_HISTORY or CONTENT_SHORTS_TRENDING_OLD or
+            CONTENT_SHORTS_CHANNEL or CONTENT_SHORTS_NEWS
         const val CONTENT_SHORTS_ALL =
             (CONTENT_SHORTS_ALL_OLD and (CONTENT_SHORTS_TRENDING_OLD or CONTENT_SHORTS_HISTORY).inv()) or CONTENT_SHORTS_GAMING or
-                    CONTENT_SHORTS_MUSIC or CONTENT_SHORTS_SPORTS or CONTENT_SHORTS_LIVE or CONTENT_SHORTS_MY_VIDEOS
+                CONTENT_SHORTS_MUSIC or CONTENT_SHORTS_SPORTS or CONTENT_SHORTS_LIVE or CONTENT_SHORTS_MY_VIDEOS
 
         /**
          * The watched videos of Home and Subscriptions, which the watched quick toggle turns off and on
@@ -91,7 +92,7 @@ class MediaServiceData private constructor() {
         const val CONTENT_HIDDEN_DEFAULT = CONTENT_MIXES or CONTENT_STATIONS
         private var sInstance: MediaServiceData? = null
 
-                fun instance(): MediaServiceData {
+        fun instance(): MediaServiceData {
             if (sInstance == null) {
                 if (!GlobalPreferencesEntryPoint.isInitialized() && !Helpers.isJUnitTest()) {
                     throw IllegalStateException("Can't init MediaServiceData. GlobalPreferences isn't initialized yet.")
@@ -106,7 +107,7 @@ class MediaServiceData private constructor() {
          * @param isShortsShown the Shorts quick toggle is enabled and off
          * @param isWatchedShown the watched quick toggle is enabled and off
          */
-                fun getHiddenContent(hiddenContent: Int, isShortsShown: Boolean, isWatchedShown: Boolean): Int {
+        fun getHiddenContent(hiddenContent: Int, isShortsShown: Boolean, isWatchedShown: Boolean): Int {
             var result = hiddenContent
 
             if (isShortsShown) {
@@ -123,18 +124,16 @@ class MediaServiceData private constructor() {
         /**
          * Shorts hidden everywhere stay hidden everywhere, in the sections that got their own option too
          */
-                fun migrateShortsSections(hiddenContent: Int): Int {
-            return if ((hiddenContent and CONTENT_SHORTS_ALL_OLD) == CONTENT_SHORTS_ALL_OLD) {
-                hiddenContent or CONTENT_SHORTS_ALL
-            } else {
-                hiddenContent
-            }
+        fun migrateShortsSections(hiddenContent: Int): Int = if ((hiddenContent and CONTENT_SHORTS_ALL_OLD) == CONTENT_SHORTS_ALL_OLD) {
+            hiddenContent or CONTENT_SHORTS_ALL
+        } else {
+            hiddenContent
         }
 
         /**
          * The ordered ones that are clients, once, then the other clients in their default order
          */
-                fun orderClients(ordered: List<String>?, defaultOrder: List<String>): List<String> {
+        fun orderClients(ordered: List<String>?, defaultOrder: List<String>): List<String> {
             val result: MutableList<String> = ArrayList()
 
             if (ordered != null) {
@@ -195,9 +194,7 @@ class MediaServiceData private constructor() {
             private const val MEDIA_SERVICE_CACHE = "media_service_cache"
         }
 
-        fun getMediaServiceCache(): String? {
-            return getString(MEDIA_SERVICE_CACHE, null)
-        }
+        fun getMediaServiceCache(): String? = getString(MEDIA_SERVICE_CACHE, null)
 
         fun setMediaServiceCache(cache: String?) {
             putString(MEDIA_SERVICE_CACHE, cache)
@@ -301,16 +298,12 @@ class MediaServiceData private constructor() {
      * Hidden now. While the Shorts quick toggle is enabled and off, none of the Shorts options apply. The same goes for the
      * watched quick toggle and the watched options.
      */
-    fun isContentHidden(content: Int): Boolean {
-        return (getHiddenContent() and content) == content
-    }
+    fun isContentHidden(content: Int): Boolean = (getHiddenContent() and content) == content
 
     /**
      * Chosen in the settings, whether the Shorts and watched quick toggles are on or off
      */
-    fun isContentHiddenInSettings(content: Int): Boolean {
-        return (mHiddenContent and content) == content
-    }
+    fun isContentHiddenInSettings(content: Int): Boolean = (mHiddenContent and content) == content
 
     /**
      * All the CONTENT_* chosen in the settings, whether the Shorts and watched quick toggles are on or off
@@ -323,9 +316,7 @@ class MediaServiceData private constructor() {
         persistData()
     }
 
-    private fun getHiddenContent(): Int {
-        return getHiddenContent(mHiddenContent, mIsShortsQuickToggleEnabled && !mIsShortsQuickToggleHiding, isWatchedQuickToggleShowing())
-    }
+    private fun getHiddenContent(): Int = getHiddenContent(mHiddenContent, mIsShortsQuickToggleEnabled && !mIsShortsQuickToggleHiding, isWatchedQuickToggleShowing())
 
     /**
      * A button on the main screen turns the Shorts options off and on, as they're set
@@ -375,9 +366,7 @@ class MediaServiceData private constructor() {
     /**
      * The watched quick toggle is enabled and off: none of the watched options apply
      */
-    fun isWatchedQuickToggleShowing(): Boolean {
-        return mIsWatchedQuickToggleEnabled && !mIsWatchedQuickToggleHiding
-    }
+    fun isWatchedQuickToggleShowing(): Boolean = mIsWatchedQuickToggleEnabled && !mIsWatchedQuickToggleHiding
 
     fun setContentHidden(content: Int, hide: Boolean) {
         if (hide) {
@@ -438,9 +427,7 @@ class MediaServiceData private constructor() {
         FormatInfoWrapper.invalidateCache()
     }
 
-    fun isPotSupported(): Boolean {
-        return PoTokenGate.isPotSupported()
-    }
+    fun isPotSupported(): Boolean = PoTokenGate.isPotSupported()
 
     var isLegacyUIEnabled: Boolean
         get() = mIsLegacyUIEnabled
@@ -487,9 +474,7 @@ class MediaServiceData private constructor() {
      * The names of the clients in the order they're tried to get the formats of a video: the order chosen in the settings, then the
      * ones not in it (e.g. new ones), in their default order
      */
-    fun getClientOrder(): List<String> {
-        return orderClients(mClientOrder, VideoInfoService.getDefaultClientOrder())
-    }
+    fun getClientOrder(): List<String> = orderClients(mClientOrder, VideoInfoService.getDefaultClientOrder())
 
     /**
      * Not kept when it's the default order: a change of the default one applies then. The first one is tried next.

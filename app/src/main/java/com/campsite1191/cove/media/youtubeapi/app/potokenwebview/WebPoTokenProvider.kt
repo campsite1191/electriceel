@@ -46,8 +46,12 @@ internal object WebPoTokenProvider {
                     webViewBadImpl = true
                     return null
                 }
+
                 null -> throw e
-                is RuntimeException -> throw cause // includes PoTokenException
+
+                is RuntimeException -> throw cause
+
+                // includes PoTokenException
                 // A checked one (e.g. the IOException of a request that couldn't connect, see PoTokenWebView#keepInitError) isn't
                 // thrown on its own: callers catch RuntimeException. It stays the cause of this one.
                 else -> throw e
@@ -75,7 +79,7 @@ internal object WebPoTokenProvider {
         val (poTokenGenerator, visitorData, streamingPot, hasBeenRecreated) =
             synchronized(WebPoTokenGenLock) {
                 val shouldRecreate = webPoTokenGenerator == null || webPoTokenVisitorData == null || webPoTokenStreamingPot == null ||
-                   forceRecreate || isPotExpired()
+                    forceRecreate || isPotExpired()
 
                 if (shouldRecreate) {
                     // MOD: my visitor data
@@ -96,11 +100,13 @@ internal object WebPoTokenProvider {
                             is BadWebViewException, is PoTokenException -> {
                                 // BadWebViewException: Error invoking onRunBotguardResult
                                 // PoTokenException: mintCallback is not defined
-                                if (poTokenFactory != null && poTokenFactory != PoTokenWebView)
+                                if (poTokenFactory != null && poTokenFactory != PoTokenWebView) {
                                     PoTokenWebView.newPoTokenGenerator(context)
-                                else
+                                } else {
                                     throw e
+                                }
                             }
+
                             else -> throw e
                         }
                     }
@@ -143,7 +149,7 @@ internal object WebPoTokenProvider {
         Log.d(
             TAG,
             "poToken for $videoId: playerPot=$playerPot, " +
-                    "streamingPot=$streamingPot, visitor_data=$visitorData"
+                "streamingPot=$streamingPot, visitor_data=$visitorData"
         )
 
         return PoTokenResult(videoId, visitorData, playerPot, streamingPot)

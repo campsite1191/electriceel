@@ -8,13 +8,16 @@ class PlayerDataCached(
     private val mClientPlaybackNonceFunction: String?,
     private val mRawClientPlaybackNonceFunction: String?,
     private val mDecipherFunction: String?,
-    private val mSignatureTimestamp: String?,
+    private val mSignatureTimestamp: String?
 ) : PlayerData() {
-    override fun toString(): String {
-        return Helpers.merge(
-            DELIM, mPlayerUrl, mClientPlaybackNonceFunction, mRawClientPlaybackNonceFunction, mDecipherFunction, mSignatureTimestamp
-        )
-    }
+    override fun toString(): String = Helpers.merge(
+        DELIM,
+        mPlayerUrl,
+        mClientPlaybackNonceFunction,
+        mRawClientPlaybackNonceFunction,
+        mDecipherFunction,
+        mSignatureTimestamp
+    )
 
     override fun getClientPlaybackNonceFunction(): String? = mClientPlaybackNonceFunction
 
@@ -26,15 +29,13 @@ class PlayerDataCached(
 
     fun getPlayerUrl(): String? = mPlayerUrl
 
-    fun validate(): Boolean {
-        return mClientPlaybackNonceFunction != null && mRawClientPlaybackNonceFunction != null && mDecipherFunction != null &&
-            mSignatureTimestamp != null
-    }
+    fun validate(): Boolean = mClientPlaybackNonceFunction != null && mRawClientPlaybackNonceFunction != null && mDecipherFunction != null &&
+        mSignatureTimestamp != null
 
     companion object {
         private const val DELIM = "%pdc%"
 
-                fun fromString(spec: String?): PlayerDataCached? {
+        fun fromString(spec: String?): PlayerDataCached? {
             if (spec == null) {
                 return null
             }
@@ -50,7 +51,7 @@ class PlayerDataCached(
             )
         }
 
-                fun from(playerUrl: String?, playerData: PlayerData?): PlayerDataCached? {
+        fun from(playerUrl: String?, playerData: PlayerData?): PlayerDataCached? {
             if (playerData == null) {
                 return null
             }

@@ -297,8 +297,7 @@ class StreamedManagerTest {
         }
     }
 
-    private fun createSection(type: Int): BrowseSection =
-        BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0)
+    private fun createSection(type: Int): BrowseSection = BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0)
 
     private fun createGrid(vararg items: MediaItem): MediaGroup = TestMediaGroup(items.toList())
 
@@ -320,8 +319,11 @@ class StreamedManagerTest {
         ) { proxy, method, args ->
             when (method.name) {
                 "equals" -> proxy === args!![0]
+
                 "hashCode" -> System.identityHashCode(proxy)
+
                 "toString" -> "Short $videoId"
+
                 else -> if (values.containsKey(method.name)) {
                     values[method.name]
                 } else {

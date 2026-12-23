@@ -41,13 +41,9 @@ class SabrMediaSource private constructor(
     /**
      * What it plays, e.g. for its streams to be fetched again (see SabrManifestBuilder#refresh)
      */
-    fun getManifest(): SabrManifest {
-        return manifest
-    }
+    fun getManifest(): SabrManifest = manifest
 
-    override fun getMediaItem(): MediaItem {
-        return mediaItem
-    }
+    override fun getMediaItem(): MediaItem = mediaItem
 
     override fun prepareSourceInternal(mediaTransferListener: TransferListener?) {
         this.mediaTransferListener = mediaTransferListener
@@ -115,7 +111,8 @@ class SabrMediaSource private constructor(
             manifest.getPeriodDurationUs(0)
         )
         val lastPeriodSeekInfo = PeriodSeekInfo.createPeriodSeekInfo(
-            manifest.getPeriod(lastPeriodIndex), manifest.getPeriodDurationUs(lastPeriodIndex)
+            manifest.getPeriod(lastPeriodIndex),
+            manifest.getPeriodDurationUs(lastPeriodIndex)
         )
         // Get the period-relative start/end times.
         var currentStartTimeUs = firstPeriodSeekInfo.availableStartTimeUs
@@ -169,7 +166,7 @@ class SabrMediaSource private constructor(
             }
         }
         val windowStartTimeMs = manifest.availabilityStartTimeMs +
-                manifest.getPeriod(0).startMs + Util.usToMs(currentStartTimeUs)
+            manifest.getPeriod(0).startMs + Util.usToMs(currentStartTimeUs)
         val timeline = SabrTimeline(
             manifest.availabilityStartTimeMs,
             windowStartTimeMs,
@@ -183,9 +180,7 @@ class SabrMediaSource private constructor(
         refreshSourceInfo(timeline)
     }
 
-    private fun getNowUnixTimeUs(): Long {
-        return Util.msToUs(System.currentTimeMillis())
-    }
+    private fun getNowUnixTimeUs(): Long = Util.msToUs(System.currentTimeMillis())
 
     class Factory(
         private val chunkSourceFactory: SabrChunkSource.Factory
@@ -239,9 +234,7 @@ class SabrMediaSource private constructor(
             )
         }
 
-        override fun getSupportedTypes(): IntArray {
-            return IntArray(0)
-        }
+        override fun getSupportedTypes(): IntArray = IntArray(0)
 
         /**
          * Sets the [LoadErrorHandlingPolicy]. The default value is created by calling

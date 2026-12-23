@@ -13,6 +13,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.annotation.RequiresApi
+import androidx.core.content.withStyledAttributes
+import androidx.core.graphics.withTranslation
 import com.campsite1191.cove.R
 import com.campsite1191.cove.util.ViewUtil
 
@@ -94,16 +96,17 @@ open class MarqueeTextViewCompat : TextView {
 
     private fun init(attrs: AttributeSet?) {
         if (attrs != null) {
-            val typedArray: TypedArray = context.obtainStyledAttributes(attrs, R.styleable.MarqueeTextViewCompat)
-            space = typedArray.getDimensionPixelSize(
-                R.styleable.MarqueeTextViewCompat_space,
-                DEFAULT_SPACE
-            )
-            val speedDp = typedArray.getFloat(
-                R.styleable.MarqueeTextViewCompat_speed, DEFAULT_SPEED
-            )
-            speed = dpToPx(speedDp, context)
-            typedArray.recycle()
+            context.withStyledAttributes(attrs, R.styleable.MarqueeTextViewCompat) {
+                space = getDimensionPixelSize(
+                    R.styleable.MarqueeTextViewCompat_space,
+                    DEFAULT_SPACE
+                )
+                val speedDp = getFloat(
+                    R.styleable.MarqueeTextViewCompat_speed,
+                    DEFAULT_SPEED
+                )
+                speed = dpToPx(speedDp, context)
+            }
         } else {
             speed = dpToPx(DEFAULT_SPEED, context)
         }
@@ -259,18 +262,16 @@ open class MarqueeTextViewCompat : TextView {
 
         val textLeft = leftX + startShift
 
-        val save = canvas.save()
-        canvas.translate(textLeft, 0f)
-        textView.draw(canvas)
-        canvas.restoreToCount(save)
+        canvas.withTranslation(textLeft, 0f) {
+            textView.draw(canvas)
+        }
 
         // When text is fully displayed, draw second copy on the right side of visible area
         // to create continuous scrolling effect
         if (textLeft + (textView.measuredWidth - width) < 0) {
-            val save2 = canvas.save()
-            canvas.translate(textLeft + textView.measuredWidth + space, 0f)
-            textView.draw(canvas)
-            canvas.restoreToCount(save2)
+            canvas.withTranslation(textLeft + textView.measuredWidth + space, 0f) {
+                textView.draw(canvas)
+            }
         }
     }
 
@@ -285,18 +286,16 @@ open class MarqueeTextViewCompat : TextView {
 
         val textLeft = -(textView.measuredWidth - width) + leftX + startShift
 
-        val save = canvas.save()
-        canvas.translate(textLeft, 0f)
-        textView.draw(canvas)
-        canvas.restoreToCount(save)
+        canvas.withTranslation(textLeft, 0f) {
+            textView.draw(canvas)
+        }
 
         // When text is fully displayed, draw second copy on the left side of visible area
         // to create continuous scrolling effect
         if (textLeft > 0) {
-            val save2 = canvas.save()
-            canvas.translate(textLeft - textView.measuredWidth - space, 0f)
-            textView.draw(canvas)
-            canvas.restoreToCount(save2)
+            canvas.withTranslation(textLeft - textView.measuredWidth - space, 0f) {
+                textView.draw(canvas)
+            }
         }
     }
 
@@ -403,18 +402,14 @@ open class MarqueeTextViewCompat : TextView {
         return dp * density
     }
 
-    private fun isStaticMode(): Boolean {
-        return !isMarqueeEnabled ||
-            isTextFullyVisible() ||
-            !(isFocused || isSelected) ||
-            (!attached || !laidOut || !isShown) ||
-            // E.g. the player is open: nothing draws the text, so it shouldn't keep scrolling
-            windowVisibility != VISIBLE
-    }
+    private fun isStaticMode(): Boolean = !isMarqueeEnabled ||
+        isTextFullyVisible() ||
+        !(isFocused || isSelected) ||
+        (!attached || !laidOut || !isShown) ||
+        // E.g. the player is open: nothing draws the text, so it shouldn't keep scrolling
+        windowVisibility != VISIBLE
 
-    private fun isTextFullyVisible(): Boolean {
-        return textFullyVisible
-    }
+    private fun isTextFullyVisible(): Boolean = textFullyVisible
 
     protected open fun updateMarquee() {
         applyMarquee()
@@ -471,7 +466,7 @@ open class MarqueeTextViewCompat : TextView {
          *
          * @param lastFrameTimeNanos of the previous step, 0 for none
          */
-                fun getFrames(lastFrameTimeNanos: Long, frameTimeNanos: Long): Float {
+        fun getFrames(lastFrameTimeNanos: Long, frameTimeNanos: Long): Float {
             if (lastFrameTimeNanos == 0L) {
                 return 1f
             }

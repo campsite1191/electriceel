@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.impl
 
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CacheService
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.loadScript
@@ -28,16 +29,16 @@ import kotlinx.serialization.json.Json
  *
  * The runtime is kept between the solves with the player's n-function loaded, so a video only runs its own challenges. Its player
  * is replaced when the url changes (YouTube rotated the build), and the one preprocessed earlier is used only when it was made under
- * this solverVersion: by scripts whose output these ones still load.
+ * this SOLVER_VERSION: by scripts whose output these ones still load.
  */
 internal object TclChallengeProvider {
     private val tag = TclChallengeProvider::class.simpleName
-    private const val libPrefix = "nsigsolver/"
+    private const val LIB_PREFIX = "nsigsolver/"
     private val libFilenames = listOf(
-        "${libPrefix}polyfill.js",
-        "${libPrefix}meriyah-6.1.4.min.js",
-        "${libPrefix}astring-1.9.0.min.js",
-        "${libPrefix}tcl.solver.js"
+        "${LIB_PREFIX}polyfill.js",
+        "${LIB_PREFIX}meriyah-6.1.4.min.js",
+        "${LIB_PREFIX}astring-1.9.0.min.js",
+        "${LIB_PREFIX}tcl.solver.js"
     )
 
     @Volatile
@@ -77,7 +78,7 @@ internal object TclChallengeProvider {
      * cache till a solve went by it, as one just preprocessed isn't: the cache has one player, the one in use's.
      */
     private val aheadPlayer = AtomicReference<Pair<String, String>?>()
-    private const val cacheSection = "tcl-challenge-solver"
+    private const val CACHE_SECTION = "tcl-challenge-solver"
 
     /**
      * A player's load, in the stages of the fetch that waits for it (see FetchStages): the runtime made with the solver's scripts, the
@@ -122,12 +123,12 @@ internal object TclChallengeProvider {
      * tcl.solver.js): one that leaves it working keeps the players preprocessed already, a preprocess of 10-100 s on a TV each.<br/>
      * The sha1 of the scripts it was till 2026-11-22, unchanged since 2026-10-17: the players cached by the versions before keep loading.
      */
-    private const val solverVersion = "992072fc2ff7835a1a6258a974bce5847b83becd"
+    private const val SOLVER_VERSION = "992072fc2ff7835a1a6258a974bce5847b83becd"
 
     /**
      * Each solve makes a new n-function from the loaded player, like the solves that had a runtime of their own
      */
-    private const val solveFunctionScript = """
+    private const val SOLVE_FUNCTION_SCRIPT = """
         var tclSolveLoaded = function (challenges) {
             try {
                 var nFunction = tclNFunctionFactory();
@@ -152,8 +153,13 @@ internal object TclChallengeProvider {
      * @param timings of a player's preprocess, in ms: parse, extract, compile and prune (null when not pruned), see tcl.solver.js
      */
     @Serializable
-    private data class SolverOutput(val type: String? = null, val results: Map<String, String>? = null, val error: String? = null,
-                                    val preprocessed_player: String? = null, val timings: Map<String, Double?>? = null)
+    private data class SolverOutput(
+        val type: String? = null,
+        val results: Map<String, String>? = null,
+        val error: String? = null,
+        val preprocessed_player: String? = null,
+        val timings: Map<String, Double?>? = null
+    )
 
     /**
      * The request a preprocess gives the solver, as tcl.solver.js takes it
@@ -255,7 +261,7 @@ internal object TclChallengeProvider {
 
         disposeRuntime()
 
-        val cached = CacheService.load(cacheSection, getCacheKey(playerUrl))?.takeIf { it.version == solverVersion }?.code
+        val cached = CacheService.load(CACHE_SECTION, getCacheKey(playerUrl))?.takeIf { it.version == SOLVER_VERSION }?.code
 
         if (cached != null) {
             if (timeLoad(LOADED_FROM_CACHE, playerUrl) { loadNFunction(playerUrl, cached) }) {
@@ -263,7 +269,7 @@ internal object TclChallengeProvider {
             }
 
             // It doesn't load (e.g. it's broken)
-            CacheService.clear(cacheSection)
+            CacheService.clear(CACHE_SECTION)
         }
 
         takeAheadPlayer(playerUrl)?.let { ahead ->
@@ -384,9 +390,8 @@ internal object TclChallengeProvider {
      * Its n-function is loaded, or there to load without a preprocess (e.g. for a player to stand in for it, see
      * AppServiceCoreCached#getStandIn)
      */
-    fun isReady(playerUrl: String): Boolean =
-        (v8Runtime != null && loadedPlayerUrl == playerUrl) || aheadPlayer.get()?.first == playerUrl
-                || CacheService.load(cacheSection, getCacheKey(playerUrl))?.version == solverVersion
+    fun isReady(playerUrl: String): Boolean = (v8Runtime != null && loadedPlayerUrl == playerUrl) || aheadPlayer.get()?.first == playerUrl ||
+        CacheService.load(CACHE_SECTION, getCacheKey(playerUrl))?.version == SOLVER_VERSION
 
     /**
      * The player preprocessed ahead (see preprocessAhead), null when it isn't this one. Taken once by its own load. Another player's
@@ -458,13 +463,12 @@ internal object TclChallengeProvider {
     /**
      * E.g. "player 7a1b2c3d", of its URL (/s/player/7a1b2c3d/...): null when the URL doesn't tell
      */
-    private fun describePlayer(playerUrl: String): String? =
-        playerUrl.substringAfter("/player/", "").substringBefore('/').takeIf { it.isNotEmpty() }?.let { "player $it" }
+    private fun describePlayer(playerUrl: String): String? = playerUrl.substringAfter("/player/", "").substringBefore('/').takeIf { it.isNotEmpty() }?.let { "player $it" }
 
     private fun loadNFunction(playerUrl: String, preprocessed: String): Boolean {
         try {
             initRuntime()
-            runV8With(PREPROCESSED_GLOBAL, preprocessed, "var tclNFunctionFactory = new Function($PREPROCESSED_GLOBAL);\n$solveFunctionScript")
+            runV8With(PREPROCESSED_GLOBAL, preprocessed, "var tclNFunctionFactory = new Function($PREPROCESSED_GLOBAL);\n$SOLVE_FUNCTION_SCRIPT")
         } catch (e: Exception) {
             Log.e(tag, "Cannot load the TCL n-function: ${e.message}")
             disposeRuntime()
@@ -476,9 +480,7 @@ internal object TclChallengeProvider {
         return true
     }
 
-    private fun solveLoaded(challenges: List<String>): Map<String, String>? {
-        return runSolver("JSON.stringify(tclSolveLoaded(${Json.encodeToString(challenges)}));")?.let { it.results ?: emptyMap() }
-    }
+    private fun solveLoaded(challenges: List<String>): Map<String, String>? = runSolver("JSON.stringify(tclSolveLoaded(${Json.encodeToString(challenges)}));")?.let { it.results ?: emptyMap() }
 
     /**
      * Null when the solver fails
@@ -523,7 +525,7 @@ internal object TclChallengeProvider {
         pendingPreprocessed = null
         // The player before it too (see CacheService#storeKeepingLast): the one standing in for a new player is still a fetch's to load.
         // VS72V6KR 01:13:49: a click preprocessed the stand-in again (12.1 s), its entry dropped when the new player's was stored.
-        CacheService.storeKeepingLast(cacheSection, getCacheKey(playerUrl), CachedData(preprocessed, solverVersion), KEPT_PLAYERS)
+        CacheService.storeKeepingLast(CACHE_SECTION, getCacheKey(playerUrl), CachedData(preprocessed, SOLVER_VERSION), KEPT_PLAYERS)
     }
 
     /**
@@ -532,7 +534,7 @@ internal object TclChallengeProvider {
     private fun invalidate() {
         disposeRuntime()
         pendingPreprocessed = null
-        CacheService.clear(cacheSection)
+        CacheService.clear(CACHE_SECTION)
     }
 
     private fun getCacheKey(playerUrl: String) = "player:$playerUrl"
@@ -588,12 +590,10 @@ internal object TclChallengeProvider {
         }
     }
 
-    private fun constructCommonStdin(): String {
-        return """
+    private fun constructCommonStdin(): String = """
         ${loadSolverScripts()}
         "";
         """
-    }
 
     private fun loadSolverScripts() = loadScript(libFilenames, "Failed to read TCL challenge solver script")
 

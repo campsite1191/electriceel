@@ -34,7 +34,7 @@ internal class SearchFilterHelper private constructor() {
         /**
          * @return null for no filters (-1 or 0)
          */
-                fun toParams(options: Int): String? {
+        fun toParams(options: Int): String? {
             if (options == -1 || options == 0) {
                 return null
             }
@@ -75,43 +75,35 @@ internal class SearchFilterHelper private constructor() {
             return base64.replace("+", "%2B").replace("/", "%2F").replace("=", "%3D")
         }
 
-        private fun getUploadDate(options: Int): Int {
-            return when {
-                Helpers.check(options, SearchOptions.UPLOAD_DATE_LAST_HOUR) -> 1
-                Helpers.check(options, SearchOptions.UPLOAD_DATE_TODAY) -> 2
-                Helpers.check(options, SearchOptions.UPLOAD_DATE_THIS_WEEK) -> 3
-                Helpers.check(options, SearchOptions.UPLOAD_DATE_THIS_MONTH) -> 4
-                Helpers.check(options, SearchOptions.UPLOAD_DATE_THIS_YEAR) -> 5
-                else -> 0
-            }
+        private fun getUploadDate(options: Int): Int = when {
+            Helpers.check(options, SearchOptions.UPLOAD_DATE_LAST_HOUR) -> 1
+            Helpers.check(options, SearchOptions.UPLOAD_DATE_TODAY) -> 2
+            Helpers.check(options, SearchOptions.UPLOAD_DATE_THIS_WEEK) -> 3
+            Helpers.check(options, SearchOptions.UPLOAD_DATE_THIS_MONTH) -> 4
+            Helpers.check(options, SearchOptions.UPLOAD_DATE_THIS_YEAR) -> 5
+            else -> 0
         }
 
-        private fun getDuration(options: Int): Int {
-            return when {
-                Helpers.check(options, SearchOptions.DURATION_UNDER_4) -> 1
-                Helpers.check(options, SearchOptions.DURATION_OVER_20) -> 2
-                Helpers.check(options, SearchOptions.DURATION_BETWEEN_4_20) -> 3
-                else -> 0
-            }
+        private fun getDuration(options: Int): Int = when {
+            Helpers.check(options, SearchOptions.DURATION_UNDER_4) -> 1
+            Helpers.check(options, SearchOptions.DURATION_OVER_20) -> 2
+            Helpers.check(options, SearchOptions.DURATION_BETWEEN_4_20) -> 3
+            else -> 0
         }
 
-        private fun getType(options: Int): Int {
-            return when {
-                Helpers.check(options, SearchOptions.TYPE_VIDEO) -> TYPE_VIDEO
-                Helpers.check(options, SearchOptions.TYPE_CHANNEL) -> 2
-                Helpers.check(options, SearchOptions.TYPE_PLAYLIST) -> 3
-                Helpers.check(options, SearchOptions.TYPE_MOVIE) -> 4
-                else -> 0
-            }
+        private fun getType(options: Int): Int = when {
+            Helpers.check(options, SearchOptions.TYPE_VIDEO) -> TYPE_VIDEO
+            Helpers.check(options, SearchOptions.TYPE_CHANNEL) -> 2
+            Helpers.check(options, SearchOptions.TYPE_PLAYLIST) -> 3
+            Helpers.check(options, SearchOptions.TYPE_MOVIE) -> 4
+            else -> 0
         }
 
-        private fun getSortBy(options: Int): Int {
-            return when {
-                Helpers.check(options, SearchOptions.SORT_BY_UPLOAD_DATE) -> SORT_BY_UPLOAD_DATE
-                Helpers.check(options, SearchOptions.SORT_BY_VIEW_COUNT) -> SORT_BY_VIEW_COUNT
-                Helpers.check(options, SearchOptions.SORT_BY_RATING) -> SORT_BY_RATING
-                else -> 0
-            }
+        private fun getSortBy(options: Int): Int = when {
+            Helpers.check(options, SearchOptions.SORT_BY_UPLOAD_DATE) -> SORT_BY_UPLOAD_DATE
+            Helpers.check(options, SearchOptions.SORT_BY_VIEW_COUNT) -> SORT_BY_VIEW_COUNT
+            Helpers.check(options, SearchOptions.SORT_BY_RATING) -> SORT_BY_RATING
+            else -> 0
         }
 
         /**

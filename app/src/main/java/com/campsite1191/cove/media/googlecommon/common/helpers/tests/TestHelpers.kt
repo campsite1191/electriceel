@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers.tests
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googleapi.oauth2.OAuth2Service
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.models.auth.AccessToken
@@ -42,12 +43,12 @@ class TestHelpers : TestHelpersBase() {
         private var mAuthorization: String? = null // type: Bearer
         private var mOAuth2Authorization: String? = null // type: Bearer
 
-                fun getPageIdToken(): String = "102307470137119736718"
+        fun getPageIdToken(): String = "102307470137119736718"
 
         /**
          * The account in ApiKeys or, when there's none, the one signed in with [signIn]
          */
-                fun getAuthorization(): String {
+        fun getAuthorization(): String {
             mAuthorization?.let { return it }
 
             val refreshToken = readRefreshToken()
@@ -75,7 +76,7 @@ class TestHelpers : TestHelpersBase() {
          * for [getAuthorization], and is never printed.
          * @param email the account to sign in to. Another one isn't kept.
          */
-                @Throws(InterruptedException::class, IOException::class)
+        @Throws(InterruptedException::class, IOException::class)
         fun signIn(email: String) {
             val authService = AuthService.instance()
             val userCode: UserCode? = authService.getUserCode()
@@ -96,8 +97,11 @@ class TestHelpers : TestHelpersBase() {
             if (!email.equals(signedInEmail, ignoreCase = true)) {
                 RetrofitOkHttpHelper.authHeaders.remove("Authorization")
                 throw IllegalStateException(
-                    if (signedInEmail == null) "Can't tell which account was signed in to. Nothing was kept."
-                    else String.format("Signed in to %s, not %s. Nothing was kept.", signedInEmail, email)
+                    if (signedInEmail == null) {
+                        "Can't tell which account was signed in to. Nothing was kept."
+                    } else {
+                        String.format("Signed in to %s, not %s. Nothing was kept.", signedInEmail, email)
+                    }
                 )
             }
 
@@ -169,7 +173,7 @@ class TestHelpers : TestHelpersBase() {
         /**
          * The Google Drive account in ApiKeys or, when there's none, the one signed in with [signInDrive]
          */
-                fun getDriveRefreshToken(): String {
+        fun getDriveRefreshToken(): String {
             if (ApiKeys.REFRESH_TOKEN.isNotEmpty()) {
                 return ApiKeys.REFRESH_TOKEN
             }
@@ -184,7 +188,7 @@ class TestHelpers : TestHelpersBase() {
          * [getDriveRefreshToken], and is never printed. Drive's scope (its own files only) doesn't tell the account: sign in
          * to the right one.
          */
-                @Throws(InterruptedException::class, IOException::class)
+        @Throws(InterruptedException::class, IOException::class)
         fun signInDrive() {
             val service = OAuth2Service.instance()
             val userCode: UserCode? = service.getUserCode()
@@ -202,7 +206,7 @@ class TestHelpers : TestHelpersBase() {
             System.out.printf("Signed in to Google Drive. The token is in %s%n", TEST_DRIVE_TOKEN_FILE)
         }
 
-                fun getOAuth2Authorization(): String {
+        fun getOAuth2Authorization(): String {
             mOAuth2Authorization?.let { return it }
 
             val token: AccessToken? = OAuth2Service.instance().updateAccessToken(getDriveRefreshToken())
@@ -220,7 +224,7 @@ class TestHelpers : TestHelpersBase() {
             return mOAuth2Authorization!!
         }
 
-                fun urlExists(url: String?): Boolean {
+        fun urlExists(url: String?): Boolean {
             // disable profiler because it could cause out of memory error
             val response = OkHttpManager.instance(false).doHeadRequest(url!!)
             return response != null && response.isSuccessful

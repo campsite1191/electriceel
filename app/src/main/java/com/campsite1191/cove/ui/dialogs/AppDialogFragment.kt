@@ -41,7 +41,9 @@ import com.campsite1191.cove.view.AppDialogView
 import java.lang.ref.WeakReference
 
 @Suppress("DEPRECATION")
-class AppDialogFragment : LeanbackSettingsFragment(), AppDialogView {
+class AppDialogFragment :
+    LeanbackSettingsFragment(),
+    AppDialogView {
     private lateinit var presenter: AppDialogPresenter
     private lateinit var manager: AppPreferenceManager
 
@@ -63,7 +65,7 @@ class AppDialogFragment : LeanbackSettingsFragment(), AppDialogView {
      */
     private var focusedValue: String? = null
 
-    override fun onCreate(@Nullable savedInstanceState: Bundle?) {
+    override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         presenter = AppDialogEntryPoint.from(activity)
@@ -214,14 +216,12 @@ class AppDialogFragment : LeanbackSettingsFragment(), AppDialogView {
         }
     }
 
-    override fun onPreferenceDisplayDialog(@NonNull caller: PreferenceFragment, @NonNull pref: Preference): Boolean {
-        return showPreference(caller, pref)
-    }
+    override fun onPreferenceDisplayDialog(caller: PreferenceFragment, pref: Preference): Boolean = showPreference(caller, pref)
 
     /**
      * Shows the preference's own dialog: the caller is null when opened from the code, as a list opened right away is
      */
-    private fun showPreference(@Nullable caller: PreferenceFragment?, @NonNull pref: Preference): Boolean {
+    private fun showPreference(caller: PreferenceFragment?, pref: Preference): Boolean {
         // Fix: IllegalStateException: Activity has been destroyed
         // Possible fix: Unable to add window -- token android.os.BinderProxy is not valid; is your activity running?
         if (!Utils.checkActivity(activity)) {
@@ -304,7 +304,7 @@ class AppDialogFragment : LeanbackSettingsFragment(), AppDialogView {
     /**
      * Fix possible state loss!!!
      */
-    override fun startPreferenceFragment(@NonNull fragment: Fragment) {
+    override fun startPreferenceFragment(fragment: Fragment) {
         val transaction = childFragmentManager.beginTransaction()
         val prevFragment = childFragmentManager.findFragmentByTag(PREFERENCE_FRAGMENT_TAG)
         if (prevFragment != null) {
@@ -322,7 +322,7 @@ class AppDialogFragment : LeanbackSettingsFragment(), AppDialogView {
     /**
      * In place of the list shown: Back doesn't go to it (see AppDialogPresenter#enableReplace)
      */
-    private fun replacePreferenceFragment(@NonNull fragment: Fragment) {
+    private fun replacePreferenceFragment(fragment: Fragment) {
         childFragmentManager.beginTransaction()
             .replace(androidx.leanback.preference.R.id.settings_preference_fragment_container, fragment, PREFERENCE_FRAGMENT_TAG)
             // Fix possible state loss!!!
@@ -356,13 +356,9 @@ class AppDialogFragment : LeanbackSettingsFragment(), AppDialogView {
         baseTitles.clear()
     }
 
-    override fun canGoBack(): Boolean {
-        return childFragmentManager.backStackEntryCount > 0
-    }
+    override fun canGoBack(): Boolean = childFragmentManager.backStackEntryCount > 0
 
-    override fun isShown(): Boolean {
-        return isVisible && userVisibleHint
-    }
+    override fun isShown(): Boolean = isVisible && userVisibleHint
 
     override val isPage: Boolean
         get() = false
@@ -490,9 +486,7 @@ class AppDialogFragment : LeanbackSettingsFragment(), AppDialogView {
             super.onDisplayPreferenceDialog(preference)
         }
 
-        override fun onPreferenceTreeClick(preference: Preference): Boolean {
-            return super.onPreferenceTreeClick(preference)
-        }
+        override fun onPreferenceTreeClick(preference: Preference): Boolean = super.onPreferenceTreeClick(preference)
 
         fun setCategories(categories: List<OptionCategory>?) {
             this.categories = categories

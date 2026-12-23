@@ -3,6 +3,7 @@ package com.campsite1191.cove.manager
 import android.content.Context
 import android.util.Log
 import androidx.annotation.VisibleForTesting
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
@@ -58,13 +59,9 @@ class ChannelUploadsResolver private constructor() {
         val collaborators: List<Video>
     ) {
         companion object {
-                        fun of(channelId: String?): Result {
-                return Result(channelId, emptyList())
-            }
+            fun of(channelId: String?): Result = Result(channelId, emptyList())
 
-                        fun pick(collaborators: List<Video>): Result {
-                return Result(null, collaborators)
-            }
+            fun pick(collaborators: List<Video>): Result = Result(null, collaborators)
         }
     }
 
@@ -80,7 +77,7 @@ class ChannelUploadsResolver private constructor() {
          *
          * @param context the shown one: the loading is shown in its view (see LoadingManager)
          */
-                fun resolve(context: Context?, card: Video?, callback: Callback) {
+        fun resolve(context: Context?, card: Video?, callback: Callback) {
             if (card == null) {
                 return
             }
@@ -118,7 +115,7 @@ class ChannelUploadsResolver private constructor() {
          *
          * @param context the shown one: the loading is shown in its view (see LoadingManager)
          */
-                fun resolveChannels(context: Context?, card: Video?, callback: Callback) {
+        fun resolveChannels(context: Context?, card: Video?, callback: Callback) {
             if (card == null) {
                 return
             }
@@ -198,7 +195,7 @@ class ChannelUploadsResolver private constructor() {
         /**
          * The card of the channel among the cards of the Channels section the given one is in, null when it isn't one of them
          */
-                fun findCard(card: Video?, channel: Video?): Video? {
+        fun findCard(card: Video?, channel: Video?): Video? {
             if (card == null || channel == null) {
                 return null
             }
@@ -221,9 +218,7 @@ class ChannelUploadsResolver private constructor() {
             return null
         }
 
-        private fun isCardOf(card: Video, channel: Video): Boolean {
-            return if (card.channelId != null) card.channelId == channel.channelId else CollaborationManager.isSameName(getName(card), channel.displayAuthor())
-        }
+        private fun isCardOf(card: Video, channel: Video): Boolean = if (card.channelId != null) card.channelId == channel.channelId else CollaborationManager.isSameName(getName(card), channel.displayAuthor())
 
         /**
          * The channel's own id when the row of uploads has it, else as a video of the row tells it
@@ -259,15 +254,13 @@ class ChannelUploadsResolver private constructor() {
                 .map { metadata -> toResult(metadata, name) }
         }
 
-        private fun toResult(metadata: MediaItemMetadata, name: String?): Result {
-            return toResult(Video.fromCollaborators(metadata.collaborators), metadata.channelId, name)
-        }
+        private fun toResult(metadata: MediaItemMetadata, name: String?): Result = toResult(Video.fromCollaborators(metadata.collaborators), metadata.channelId, name)
 
         /**
          * The uploader of a video of one channel, else the channel of the name among a collaboration's, else its channels to pick from
          */
         @VisibleForTesting
-                fun toResult(collaborators: List<Video>, uploaderId: String?, name: String?): Result {
+        fun toResult(collaborators: List<Video>, uploaderId: String?, name: String?): Result {
             // One channel's, e.g. a "Dan and Phil" one
             if (collaborators.isEmpty()) {
                 return Result.of(uploaderId)
@@ -286,7 +279,7 @@ class ChannelUploadsResolver private constructor() {
          * The video whose metadata tells the channel: one of the channel alone, else a collaboration the channel is in, else the first
          */
         @VisibleForTesting
-                fun findVideo(videos: List<MediaItem?>?, name: String?): MediaItem? {
+        fun findVideo(videos: List<MediaItem?>?, name: String?): MediaItem? {
             if (videos == null) {
                 return null
             }
@@ -320,7 +313,7 @@ class ChannelUploadsResolver private constructor() {
          * [MAX_COLLABORATIONS] of them
          */
         @VisibleForTesting
-                fun findCollaborations(videos: List<MediaItem?>?, name: String?): List<MediaItem> {
+        fun findCollaborations(videos: List<MediaItem?>?, name: String?): List<MediaItem> {
             val collaborations = ArrayList<MediaItem>()
 
             if (videos == null || name == null) {
@@ -352,7 +345,7 @@ class ChannelUploadsResolver private constructor() {
          * The channels of the collaborations, each once: the channel of the name first, then the others as they were found
          */
         @VisibleForTesting
-                fun mergeChannels(found: List<List<Video>>, name: String?): List<Video> {
+        fun mergeChannels(found: List<List<Video>>, name: String?): List<Video> {
             var channels: LinkedHashMap<String?, Video> = LinkedHashMap()
 
             for (collaborators in found) {
@@ -375,12 +368,8 @@ class ChannelUploadsResolver private constructor() {
          * The one subscribed channel of the name: two of one name tell neither
          */
         @VisibleForTesting
-                fun findSubscribedId(channelIds: Collection<String>): String? {
-            return if (channelIds.size == 1) channelIds.iterator().next() else null
-        }
+        fun findSubscribedId(channelIds: Collection<String>): String? = if (channelIds.size == 1) channelIds.iterator().next() else null
 
-        private fun getName(card: Video): String? {
-            return card.displayAuthor() ?: card.displayTitle()
-        }
+        private fun getName(card: Video): String? = card.displayAuthor() ?: card.displayTitle()
     }
 }

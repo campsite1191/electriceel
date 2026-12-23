@@ -71,7 +71,7 @@ class VideoGroup {
             }
         }
 
-        var isQueue = false
+    var isQueue = false
 
     private var mVideos: MutableList<Video>? = null
 
@@ -137,8 +137,9 @@ class VideoGroup {
         }
 
         for (i in 0 until Math.min(8, videos.size)) {
-            if (!videos[i].isShorts)
+            if (!videos[i].isShorts) {
                 return false
+            }
         }
 
         return true
@@ -146,7 +147,15 @@ class VideoGroup {
 
     fun isChapters(): Boolean = !isEmpty() && mVideos!![0].isChapter
 
-    fun getType(): Int = if (mType != -1) mType else if (mMediaGroup != null) mMediaGroup!!.type else if (mSection != null) mSection!!.id else -1
+    fun getType(): Int = if (mType != -1) {
+        mType
+    } else if (mMediaGroup != null) {
+        mMediaGroup!!.type
+    } else if (mSection != null) {
+        mSection!!.id
+    } else {
+        -1
+    }
 
     fun setType(type: Int) {
         mType = type
@@ -394,8 +403,8 @@ class VideoGroup {
      */
     private fun getMarks(video: Video): Long {
         val flags: Int = (if (video.isCollaboration) 1 else 0) or (if (video.isInWatchLater) 1 shl 1 else 0) or (if (video.isShowMarked) 1 shl 2 else 0) or
-                (if (video.isMembersMarked) 1 shl 3 else 0) or (if (video.isStreamedMarked) 1 shl 4 else 0) or (if (video.isLiveMarked) 1 shl 5 else 0) or
-                (if (video.isTopChannelMarked) 1 shl 6 else 0) or (if (video.isExploreTopicMarked) 1 shl 7 else 0)
+            (if (video.isMembersMarked) 1 shl 3 else 0) or (if (video.isStreamedMarked) 1 shl 4 else 0) or (if (video.isLiveMarked) 1 shl 5 else 0) or
+            (if (video.isTopChannelMarked) 1 shl 6 else 0) or (if (video.isExploreTopicMarked) 1 shl 7 else 0)
 
         return (video.categoryMarks.toLong() shl 32) or ((video.aiMarkList and 0xFFFFFF).toLong() shl 8) or flags.toLong()
     }
@@ -470,16 +479,14 @@ class VideoGroup {
      * (see refilter). Not when no filter looks at the group (made of a list of cards).
      */
     @Synchronized
-    fun isHiddenNow(video: Video?): Boolean =
-        mAllVideos != null && video != null && !mDuplicates.contains(video) && isFiltered(video)
+    fun isHiddenNow(video: Video?): Boolean = mAllVideos != null && video != null && !mDuplicates.contains(video) && isFiltered(video)
 
     /**
      * Some of its cards are hidden, of videos or not (e.g. the channels of Top channels you watch hidden with their row): they may
      * show when the filters change (see refilter)
      */
     @Synchronized
-    fun hasHiddenCards(): Boolean =
-        mAllVideos != null && mAllVideos!!.size > (mVideos?.size ?: 0)
+    fun hasHiddenCards(): Boolean = mAllVideos != null && mAllVideos!!.size > (mVideos?.size ?: 0)
 
     /**
      * The row shows no video: its videos are hidden, by the filters or with the whole row (see isHiddenRow). It's kept, so it shows
@@ -618,13 +625,12 @@ class VideoGroup {
      * Hidden by a filter of now. Not a duplicate: that's decided once, when it's added (see isDuplicate).
      * Also marks the video, by the filters that mark instead of hiding.
      */
-    private fun isFiltered(video: Video): Boolean =
-        isServiceHidden(video) || isChannelBlocked(video) || isNotInterested(video) || isHiddenWithMenu(video) || isAiListed(video)
-                || isHiddenCategory(video) || isOld(video) || isHiddenCollaboration(video)
-                || isHiddenWatchLater(video) || isHiddenShow(video) || isHiddenMembers(video) || isHiddenStreamed(video) || isHiddenTopChannel(video)
-                || isHiddenExploreTopic(video)
-                || hasHiddenKeyword(video) || isWatchedSuggestion(video) || isUnsubscribedChannel(video) || isHiddenChannelGroupChannel(video)
-                || isWatchedInChannelGroup(video) || isWatchedInAppHidden(video) || isHiddenOpened(video) || isOtherKind(video)
+    private fun isFiltered(video: Video): Boolean = isServiceHidden(video) || isChannelBlocked(video) || isNotInterested(video) || isHiddenWithMenu(video) || isAiListed(video) ||
+        isHiddenCategory(video) || isOld(video) || isHiddenCollaboration(video) ||
+        isHiddenWatchLater(video) || isHiddenShow(video) || isHiddenMembers(video) || isHiddenStreamed(video) || isHiddenTopChannel(video) ||
+        isHiddenExploreTopic(video) ||
+        hasHiddenKeyword(video) || isWatchedSuggestion(video) || isUnsubscribedChannel(video) || isHiddenChannelGroupChannel(video) ||
+        isWatchedInChannelGroup(video) || isWatchedInAppHidden(video) || isHiddenOpened(video) || isOtherKind(video)
 
     /**
      * Only its shorts (true), only its other videos (false), or both (null, as at first), e.g. the Videos/Shorts toggle of a playlist
@@ -700,8 +706,8 @@ class VideoGroup {
     fun isNotInterested(video: Video): Boolean {
         val type = getType()
 
-        if (!Video.isHomeLikeType(type) && type != MediaGroup.TYPE_SHORTS && type != MediaGroup.TYPE_SUGGESTIONS
-            && type != MediaGroup.TYPE_KIDS_HOME
+        if (!Video.isHomeLikeType(type) && type != MediaGroup.TYPE_SHORTS && type != MediaGroup.TYPE_SUGGESTIONS &&
+            type != MediaGroup.TYPE_KIDS_HOME
         ) {
             return false
         }
@@ -812,8 +818,7 @@ class VideoGroup {
      * A card that opens a channel (e.g. in Top channels you watch, a channel search result or the channels of the Channels section).
      * Not a show or a playlist, which open like a channel.
      */
-    private fun isChannelCard(video: Video): Boolean =
-        video.videoId == null && !video.isShow && !video.isPlaylistAsChannel() && (video.isChannel() || video.hasNestedItems())
+    private fun isChannelCard(video: Video): Boolean = video.videoId == null && !video.isShow && !video.isPlaylistAsChannel() && (video.isChannel() || video.hasNestedItems())
 
     /**
      * The categories are looked up before the group is created (see VideoCategoryManager).
@@ -869,8 +874,8 @@ class VideoGroup {
             return false
         }
 
-        return (area != -1 && ChannelGroupFilterEntryPoint.from(context).isHidden(area, video.channelId, video.displayAuthor()))
-                || (subscribedArea != -1 && ChannelGroupFilterEntryPoint.from(context).isSubscribedHidden(subscribedArea, video.channelId, video.displayAuthor()))
+        return (area != -1 && ChannelGroupFilterEntryPoint.from(context).isHidden(area, video.channelId, video.displayAuthor())) ||
+            (subscribedArea != -1 && ChannelGroupFilterEntryPoint.from(context).isSubscribedHidden(subscribedArea, video.channelId, video.displayAuthor()))
     }
 
     /**
@@ -887,8 +892,10 @@ class VideoGroup {
 
         val sectionId = section.id
 
-        if (sectionId == MediaGroup.TYPE_HOME && (mRowKind == MediaGroup.ROW_KIND_RECENTLY_UPLOADED
-                    || mRowKind == MediaGroup.ROW_KIND_CONTINUE_WATCHING || mRowKind == MediaGroup.ROW_KIND_WATCH_LATER)
+        if (sectionId == MediaGroup.TYPE_HOME && (
+                mRowKind == MediaGroup.ROW_KIND_RECENTLY_UPLOADED ||
+                    mRowKind == MediaGroup.ROW_KIND_CONTINUE_WATCHING || mRowKind == MediaGroup.ROW_KIND_WATCH_LATER
+                )
         ) {
             return -1
         }
@@ -920,9 +927,9 @@ class VideoGroup {
     private fun isWatchedInChannelGroup(video: Video): Boolean {
         val context = GlobalPreferencesEntryPoint.context()
         // No context before the app is initialized (GlobalPreferences)
-        if (video.isChapter || video.videoId == null || video.isLive || !isChannelGroup() || context == null
-            || !ChannelGroupFilterDataEntryPoint.from(context).isWatchedHidden()
-            || MediaServiceData.instance().isWatchedQuickToggleShowing()
+        if (video.isChapter || video.videoId == null || video.isLive || !isChannelGroup() || context == null ||
+            !ChannelGroupFilterDataEntryPoint.from(context).isWatchedHidden() ||
+            MediaServiceData.instance().isWatchedQuickToggleShowing()
         ) {
             return false
         }
@@ -962,9 +969,9 @@ class VideoGroup {
     private fun isHiddenOpened(video: Video): Boolean {
         val context = GlobalPreferencesEntryPoint.context()
         // No context before the app is initialized (GlobalPreferences)
-        if (video.isChapter || video.videoId == null || video.isLive || context == null
-            || !OpenedVideosDataEntryPoint.from(context).isHidden || !isOpenedVideoSection()
-            || MediaServiceData.instance().isWatchedQuickToggleShowing()
+        if (video.isChapter || video.videoId == null || video.isLive || context == null ||
+            !OpenedVideosDataEntryPoint.from(context).isHidden || !isOpenedVideoSection() ||
+            MediaServiceData.instance().isWatchedQuickToggleShowing()
         ) {
             return false
         }
@@ -979,8 +986,7 @@ class VideoGroup {
     /**
      * The section of a subscription group (see BrowseSection.isChannelGroup) or its row added to Home
      */
-    fun isChannelGroup(): Boolean =
-        mAddedHomeRowType == Row.TYPE_CHANNEL_GROUP || (getSection()?.isChannelGroup() == true)
+    fun isChannelGroup(): Boolean = mAddedHomeRowType == Row.TYPE_CHANNEL_GROUP || (getSection()?.isChannelGroup() == true)
 
     /**
      * As the card gets it below (see Video.sync), or -1 when the app hasn't played it
@@ -1113,9 +1119,8 @@ class VideoGroup {
     /**
      * Hidden rather than marked, when it's in Watch later
      */
-    private fun isHiddenInWatchLater(video: Video): Boolean =
-        WatchLaterEntryPoint.from(GlobalPreferencesEntryPoint.context()).isHidden(getFilterSectionId(video))
-                && !isExcludedChannel(FilterExclusionData.FILTER_WATCH_LATER, video)
+    private fun isHiddenInWatchLater(video: Video): Boolean = WatchLaterEntryPoint.from(GlobalPreferencesEntryPoint.context()).isHidden(getFilterSectionId(video)) &&
+        !isExcludedChannel(FilterExclusionData.FILTER_WATCH_LATER, video)
 
     /**
      * A show (podcast), only in the sections picked in the Shows setting. Also marks the show when the setting marks instead of hiding.
@@ -1205,15 +1210,13 @@ class VideoGroup {
     /**
      * The date on the card says it, or a lookup found it (see StreamedManager)
      */
-    private fun isStreamed(video: Video): Boolean =
-        CompactInfo.isStreamed(video.secondTitle) || StreamedManagerEntryPoint.from(GlobalPreferencesEntryPoint.context()).isStreamed(video.videoId)
+    private fun isStreamed(video: Video): Boolean = CompactInfo.isStreamed(video.secondTitle) || StreamedManagerEntryPoint.from(GlobalPreferencesEntryPoint.context()).isStreamed(video.videoId)
 
     /**
      * The channel of the video is excluded from the hiding of the filter (see FilterExclusionData): the video is marked instead
      * @param filter one of FilterExclusionData.FILTER_*
      */
-    private fun isExcludedChannel(filter: Int, video: Video): Boolean =
-        FilterExclusionDataEntryPoint.from(GlobalPreferencesEntryPoint.context()).isExcluded(filter, video.channelId, video.displayAuthor())
+    private fun isExcludedChannel(filter: Int, video: Video): Boolean = FilterExclusionDataEntryPoint.from(GlobalPreferencesEntryPoint.context()).isExcluded(filter, video.channelId, video.displayAuthor())
 
     /**
      * Excluded as a whole or by one of its channels: the card only has "X and Y" (see CollaborationManager.getChannelNames)
@@ -1238,8 +1241,7 @@ class VideoGroup {
      * A row of channels (e.g. Top channels you watch) or of topics (e.g. Explore more topics) that its setting hides, or a row the
      * categories hide (see hideCategoryRowIfNeeded). It isn't shown or continued.
      */
-    fun isHiddenRow(): Boolean =
-        getTopChannelsMode() == SectionFilterData.MODE_HIDE || getExploreTopicsMode() == SectionFilterData.MODE_HIDE || mIsCategoryRowHidden
+    fun isHiddenRow(): Boolean = getTopChannelsMode() == SectionFilterData.MODE_HIDE || getExploreTopicsMode() == SectionFilterData.MODE_HIDE || mIsCategoryRowHidden
 
     /**
      * A channel of a row of channels, hidden with its row. Also marks the channel when the setting marks instead of hiding.
@@ -1410,24 +1412,23 @@ class VideoGroup {
         private val TAG = VideoGroup::class.java.simpleName
         private const val WATCHED_PERCENT = 80f // as Hide watched videos from Subscriptions (see MediaGroupOptions of MediaServiceCore)
 
-                fun from(section: BrowseSection?): VideoGroup = from(null as MediaGroup?, section)
+        fun from(section: BrowseSection?): VideoGroup = from(null as MediaGroup?, section)
 
-                fun from(mediaGroup: MediaGroup?): VideoGroup = from(mediaGroup, null as BrowseSection?)
+        fun from(mediaGroup: MediaGroup?): VideoGroup = from(mediaGroup, null as BrowseSection?)
 
-                fun from(section: BrowseSection?, groupPosition: Int): VideoGroup = from(null as MediaGroup?, section, groupPosition)
+        fun from(section: BrowseSection?, groupPosition: Int): VideoGroup = from(null as MediaGroup?, section, groupPosition)
 
-                fun from(mediaGroup: MediaGroup?, section: BrowseSection?): VideoGroup = from(mediaGroup, section, -1)
+        fun from(mediaGroup: MediaGroup?, section: BrowseSection?): VideoGroup = from(mediaGroup, section, -1)
 
-                fun from(item: Video): VideoGroup = from(item, extractGroupPosition(item))
+        fun from(item: Video): VideoGroup = from(item, extractGroupPosition(item))
 
-                fun from(item: Video, groupPosition: Int): VideoGroup =
-            from(ArrayList(listOf(item)), null, groupPosition)
+        fun from(item: Video, groupPosition: Int): VideoGroup = from(ArrayList(listOf(item)), null, groupPosition)
 
-                fun from(items: List<Video>): VideoGroup = from(items, null)
+        fun from(items: List<Video>): VideoGroup = from(items, null)
 
-                fun from(items: List<Video>, section: BrowseSection?): VideoGroup = from(items, section, extractGroupPosition(items))
+        fun from(items: List<Video>, section: BrowseSection?): VideoGroup = from(items, section, extractGroupPosition(items))
 
-                fun from(items: List<Video>, section: BrowseSection?, groupPosition: Int): VideoGroup {
+        fun from(items: List<Video>, section: BrowseSection?, groupPosition: Int): VideoGroup {
             val videoGroup = VideoGroup()
             // Getting topmost element. Could help when syncing multi rows fragments.
             val topItem = findTopmostItemWithGroup(items)
@@ -1450,13 +1451,12 @@ class VideoGroup {
             return videoGroup
         }
 
-                fun from(mediaGroup: MediaGroup?, section: BrowseSection?, groupPosition: Int): VideoGroup =
-            from(mediaGroup, section, groupPosition, null)
+        fun from(mediaGroup: MediaGroup?, section: BrowseSection?, groupPosition: Int): VideoGroup = from(mediaGroup, section, groupPosition, null)
 
         /**
          * @param duplicateFilter the videos of the rows above, left out of the row and of its next pages, or null to keep them
          */
-                fun from(
+        fun from(
             mediaGroup: MediaGroup?,
             section: BrowseSection?,
             groupPosition: Int,
@@ -1467,7 +1467,7 @@ class VideoGroup {
          * @param duplicateFilter the videos of the rows above, left out of the row and of its next pages, or null to keep them
          * @param addedHomeRow the row of Home it is when it's one added to Home (see HomeRowsData), or null
          */
-                fun from(
+        fun from(
             mediaGroup: MediaGroup?,
             section: BrowseSection?,
             groupPosition: Int,
@@ -1505,7 +1505,7 @@ class VideoGroup {
             return videoGroup
         }
 
-                fun from(baseGroup: VideoGroup, mediaGroup: MediaGroup?): VideoGroup {
+        fun from(baseGroup: VideoGroup, mediaGroup: MediaGroup?): VideoGroup {
             baseGroup.mMediaGroup = mediaGroup
 
             if (mediaGroup == null) {
@@ -1531,7 +1531,7 @@ class VideoGroup {
             return baseGroup
         }
 
-                fun from(baseGroup: VideoGroup, newGroup: VideoGroup): VideoGroup {
+        fun from(baseGroup: VideoGroup, newGroup: VideoGroup): VideoGroup {
             baseGroup.mMediaGroup = newGroup.mMediaGroup
 
             if (newGroup.mMediaGroup == null) {
@@ -1552,7 +1552,7 @@ class VideoGroup {
             return baseGroup
         }
 
-                fun fromChapters(chapters: List<ChapterItem>, title: String?): VideoGroup {
+        fun fromChapters(chapters: List<ChapterItem>, title: String?): VideoGroup {
             val videoGroup = VideoGroup()
             videoGroup.title = title
             videoGroup.mVideos = ArrayList()
@@ -1606,16 +1606,15 @@ class VideoGroup {
          * A card the Hide of the context menu hides: a video. Not a playlist (its video id is the first video's), a show, a channel
          * or a chapter.
          */
-                fun isHideableCard(video: Video?): Boolean =
-            video != null && video.videoId != null && !video.isChapter && !video.isShow && !video.isPlaylistAsChannel()
-                    && video.itemType != MediaItem.TYPE_PLAYLIST && video.itemType != MediaItem.TYPE_CHANNEL
+        fun isHideableCard(video: Video?): Boolean = video != null && video.videoId != null && !video.isChapter && !video.isShow && !video.isPlaylistAsChannel() &&
+            video.itemType != MediaItem.TYPE_PLAYLIST && video.itemType != MediaItem.TYPE_CHANNEL
 
         /**
          * The feeds: Home and the sections like it, Subscriptions, the subscription groups and Notifications. Not search, Channels,
          * the channel pages, History, Watch later, the playlists, My videos or the player's suggestions.
          * @param aiSListSection the section AiSListManager knows the group by (see getAiSListSection)
          */
-                fun isOpenedVideoSection(aiSListSection: Int, groupType: Int): Boolean = when (aiSListSection) {
+        fun isOpenedVideoSection(aiSListSection: Int, groupType: Int): Boolean = when (aiSListSection) {
             AiSListFilterData.SECTION_HOME, AiSListFilterData.SECTION_SUBSCRIPTIONS, AiSListFilterData.SECTION_CHANNEL_GROUPS -> true
             else -> groupType == MediaGroup.TYPE_NOTIFICATIONS
         }
@@ -1626,7 +1625,7 @@ class VideoGroup {
          * in its own section and as a row of Home, it's the subscription groups'. (A channel's row has the type of its uploads.)
          * @param section the sidebar section of the group or null (e.g. search, a channel)
          */
-                fun getAiSListSection(groupType: Int, section: BrowseSection?, groupChannelId: String?): Int {
+        fun getAiSListSection(groupType: Int, section: BrowseSection?, groupChannelId: String?): Int {
             if (section != null && section.isChannelGroup()) {
                 return AiSListFilterData.SECTION_CHANNEL_GROUPS
             }
@@ -1646,7 +1645,7 @@ class VideoGroup {
          * the Subscriptions row by Subscriptions, the row of a subscription group by the subscription groups.
          * @param aiSListSection the section AiSListManager finds for the group
          */
-                fun getFilterSectionId(section: BrowseSection?, aiSListSection: Int): Int {
+        fun getFilterSectionId(section: BrowseSection?, aiSListSection: Int): Int {
             if (section != null && !section.isChannelGroup() && section.id == MediaGroup.TYPE_HOME) {
                 if (aiSListSection == AiSListFilterData.SECTION_SUBSCRIPTIONS) {
                     return MediaGroup.TYPE_SUBSCRIPTIONS

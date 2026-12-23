@@ -18,7 +18,7 @@ class SabrFormatMetadata(
     constructor(xTags: String?, audioTrackId: String?) : this(xTags, audioTrackId, Format.NO_VALUE.toLong(), false, false)
 
     constructor(xTags: String?, audioTrackId: String?, lastModified: Long, isDrc: Boolean, isVb: Boolean) :
-            this(xTags, audioTrackId, lastModified, isDrc, isVb, false)
+        this(xTags, audioTrackId, lastModified, isDrc, isVb, false)
 
     private constructor(parcel: Parcel) : this(
         parcel.readString(),
@@ -39,27 +39,23 @@ class SabrFormatMetadata(
         dest.writeInt(if (isSr) 1 else 0)
     }
 
-    fun describeContents(): Int {
-        return 0
-    }
+    fun describeContents(): Int = 0
 
-    override fun equals(obj: Any?): Boolean {
-        return this === obj || obj is SabrFormatMetadata
-                && xTags == obj.xTags
-                && audioTrackId == obj.audioTrackId
-                && lastModified == obj.lastModified
-                && isDrc == obj.isDrc
-                && isVb == obj.isVb
-                && isSr == obj.isSr
-    }
+    override fun equals(obj: Any?): Boolean = this === obj || (
+        obj is SabrFormatMetadata &&
+            xTags == obj.xTags &&
+            audioTrackId == obj.audioTrackId &&
+            lastModified == obj.lastModified &&
+            isDrc == obj.isDrc &&
+            isVb == obj.isVb &&
+            isSr == obj.isSr
+        )
 
-    override fun hashCode(): Int {
-        return listOf(xTags, audioTrackId, lastModified, isDrc, isVb, isSr).hashCode()
-    }
+    override fun hashCode(): Int = listOf(xTags, audioTrackId, lastModified, isDrc, isVb, isSr).hashCode()
 
     companion object {
         /** The SABR metadata of a format, or null when it carries none. */
-                fun from(format: Format): SabrFormatMetadata? {
+        fun from(format: Format): SabrFormatMetadata? {
             if (format.metadata == null) {
                 return null
             }
@@ -77,13 +73,9 @@ class SabrFormatMetadata(
 
         @JvmField
         val CREATOR: Parcelable.Creator<SabrFormatMetadata> = object : Parcelable.Creator<SabrFormatMetadata> {
-            override fun createFromParcel(parcel: Parcel): SabrFormatMetadata {
-                return SabrFormatMetadata(parcel)
-            }
+            override fun createFromParcel(parcel: Parcel): SabrFormatMetadata = SabrFormatMetadata(parcel)
 
-            override fun newArray(size: Int): Array<SabrFormatMetadata?> {
-                return arrayOfNulls(size)
-            }
+            override fun newArray(size: Int): Array<SabrFormatMetadata?> = arrayOfNulls(size)
         }
     }
 }

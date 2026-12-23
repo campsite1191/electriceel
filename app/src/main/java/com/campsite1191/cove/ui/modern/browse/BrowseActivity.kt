@@ -33,14 +33,16 @@ class BrowseActivity : LeanbackActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        setContentView(ComposeView(this).apply {
-            setContent {
-                CoveNavHost(
-                    fragmentManager = supportFragmentManager,
-                    onNavControllerCreated = { navController = it },
-                )
+        setContentView(
+            ComposeView(this).apply {
+                setContent {
+                    CoveNavHost(
+                        fragmentManager = supportFragmentManager,
+                        onNavControllerCreated = { navController = it }
+                    )
+                }
             }
-        })
+        )
     }
 
     override fun initTheme() {

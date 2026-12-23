@@ -3,6 +3,8 @@ package com.campsite1191.cove.playback.exoplayer
 import android.net.Uri
 import android.os.SystemClock
 import androidx.annotation.VisibleForTesting
+import androidx.core.net.toUri
+import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
@@ -217,7 +219,7 @@ class LiveSegmentPrefetcher : DataSource.Factory {
     ) {
         fun withNum(num: Long): SegmentId {
             val url = SEGMENT_NUM.replaceFirst(uri.toString(), "\$1sq=$num")
-            return SegmentId(base, num, Uri.parse(url), flags, kind)
+            return SegmentId(base, num, url.toUri(), flags, kind)
         }
 
         fun key(): String = "$num|$base"
@@ -320,13 +322,11 @@ class LiveSegmentPrefetcher : DataSource.Factory {
             return length
         }
 
-        private fun await(segment: Segment): Boolean {
-            return try {
-                segment.done.await(WAIT_MS, TimeUnit.MILLISECONDS)
-            } catch (e: InterruptedException) {
-                Thread.currentThread().interrupt()
-                throw InterruptedIOException() // the player cancelled the load
-            }
+        private fun await(segment: Segment): Boolean = try {
+            segment.done.await(WAIT_MS, TimeUnit.MILLISECONDS)
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            throw InterruptedIOException() // the player cancelled the load
         }
 
         override fun read(buffer: ByteArray, offset: Int, readLength: Int): Int {
@@ -418,7 +418,7 @@ class LiveSegmentPrefetcher : DataSource.Factory {
          * YouTubeDashManifestFactory#parseSegmentTemplate). Null for the others, and for one whose segments are long enough to keep up
          * (see #isNeeded).
          */
-                fun ofEndedStream(formatInfo: MediaItemFormatInfo, upstreamFactory: DataSource.Factory): LiveSegmentPrefetcher? {
+        fun ofEndedStream(formatInfo: MediaItemFormatInfo, upstreamFactory: DataSource.Factory): LiveSegmentPrefetcher? {
             val segmentDurationUs = getEndedStreamSegmentDurationUs(formatInfo)
 
             if (!isNeeded(segmentDurationUs)) {
@@ -432,14 +432,14 @@ class LiveSegmentPrefetcher : DataSource.Factory {
          * Of a live stream's segment duration (see MediaItemFormatInfo#getSegmentDurationUs): 1 s for ultra low latency, 2 s for low latency
          * and 5 s for the others, whose sequential requests keep up
          */
-                fun isNeeded(segmentDurationUs: Int): Boolean = segmentDurationUs > 0 && segmentDurationUs < 3_000_000
+        fun isNeeded(segmentDurationUs: Int): Boolean = segmentDurationUs > 0 && segmentDurationUs < 3_000_000
 
         /**
          * Of a stream that ended and is asked for by segment number: its segments' duration, as its manifest's (see
          * YouTubeDashManifestFactory#parseSegmentTemplate). Not live, its segment duration is unknown (see MediaItemFormatInfo#getSegmentDurationUs)
          * and its formats' target duration is used. 0 for a live stream and for a video.
          */
-                @VisibleForTesting
+        @VisibleForTesting
         fun getEndedStreamSegmentDurationUs(formatInfo: MediaItemFormatInfo): Int {
             val formats: List<MediaFormat>? = formatInfo.adaptiveFormats
 
@@ -468,7 +468,7 @@ class LiveSegmentPrefetcher : DataSource.Factory {
          * Of a stream that ended: the number of its last segment, as many as fill its length after its start one. The length is rounded to
          * the second and the target duration isn't exact, so it may be one off. -1 when its length is unknown.
          */
-                @VisibleForTesting
+        @VisibleForTesting
         fun getLastSeqNum(formatInfo: MediaItemFormatInfo, segmentDurationUs: Int): Long {
             val durationMs = formatInfo.mediaDurationMs
 
@@ -507,7 +507,11 @@ class LiveSegmentPrefetcher : DataSource.Factory {
             // Two tracks with all their segments asked for ahead, and a spare
             val threads = PREFETCH_COUNT * 2 + 1
             val executor = ThreadPoolExecutor(
-                threads, threads, 30, TimeUnit.SECONDS, LinkedBlockingQueue()
+                threads,
+                threads,
+                30,
+                TimeUnit.SECONDS,
+                LinkedBlockingQueue()
             ) { runnable -> Thread(runnable, "LiveSegmentPrefetcher").apply { isDaemon = true } }
             executor.allowCoreThreadTimeOut(true)
             return executor

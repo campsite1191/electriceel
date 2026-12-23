@@ -102,8 +102,7 @@ class PlayFromStartTest {
         return video
     }
 
-    private fun stateService(): VideoStateService =
-        VideoStateServiceEntryPoint.from(RuntimeEnvironment.getApplication())
+    private fun stateService(): VideoStateService = VideoStateServiceEntryPoint.from(RuntimeEnvironment.getApplication())
 
     private class TestStateController : VideoStateController() {
         val player = RecordingPlayer()
@@ -146,7 +145,9 @@ class PlayFromStartTest {
                 }
 
                 "getPositionMs" -> positionMs
+
                 "getDurationMs" -> DURATION_MS
+
                 else -> when (method.returnType) {
                     Boolean::class.javaPrimitiveType -> false
                     Int::class.javaPrimitiveType -> 0

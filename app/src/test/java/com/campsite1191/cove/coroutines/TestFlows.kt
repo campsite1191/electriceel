@@ -29,19 +29,17 @@ object TestFlows {
     /**
      * The main thread when there's one (under Robolectric), so that delays run on its clock as in the app: otherwise inline.
      */
-    private fun mainDispatcher(): CoroutineDispatcher {
-        return try {
-            if (Looper.getMainLooper() != null) Dispatchers.Main.immediate else Dispatchers.Unconfined
-        } catch (e: Throwable) {
-            Dispatchers.Unconfined
-        }
+    private fun mainDispatcher(): CoroutineDispatcher = try {
+        if (Looper.getMainLooper() != null) Dispatchers.Main.immediate else Dispatchers.Unconfined
+    } catch (e: Throwable) {
+        Dispatchers.Unconfined
     }
 
-        fun <T> just(vararg values: T): Flow<T> = values.asFlow()
+    fun <T> just(vararg values: T): Flow<T> = values.asFlow()
 
-        fun <T> empty(): Flow<T> = emptyFlow()
+    fun <T> empty(): Flow<T> = emptyFlow()
 
-        fun <T> concat(first: Flow<T>, second: Flow<T>): Flow<T> = flow {
+    fun <T> concat(first: Flow<T>, second: Flow<T>): Flow<T> = flow {
         emitAll(first)
         emitAll(second)
     }
@@ -49,17 +47,17 @@ object TestFlows {
     /**
      * A source that runs and ends, as the old fromRunnable: nothing emitted.
      */
-        fun unit(action: Runnable): Flow<Unit> = flow { action.run() }
+    fun unit(action: Runnable): Flow<Unit> = flow { action.run() }
 
-        fun <T> fromCallable(callback: Callable<T>): Flow<T> = flow { emit(callback.call()) }
+    fun <T> fromCallable(callback: Callable<T>): Flow<T> = flow { emit(callback.call()) }
 
-        fun <T> error(error: Throwable): Flow<T> = flow { throw error }
+    fun <T> error(error: Throwable): Flow<T> = flow { throw error }
 
-        fun <T> never(): Flow<T> = flow { awaitCancellation() }
+    fun <T> never(): Flow<T> = flow { awaitCancellation() }
 
-        fun <T> collect(flow: Flow<T>): List<T> = await(flow)
+    fun <T> collect(flow: Flow<T>): List<T> = await(flow)
 
-        fun <T> first(flow: Flow<T>): T = await(flow).first()
+    fun <T> first(flow: Flow<T>): T = await(flow).first()
 
     /**
      * Waits for the flow to end, letting the main thread run what it has to (the scopes of the managers are on it): blocking it
@@ -96,12 +94,12 @@ object TestFlows {
     /**
      * A source that gives nothing fails, as the old fromCallable did.
      */
-        fun <T> fromNullable(callback: Callable<T?>): Flow<T> = com.campsite1191.cove.util.coroutines.Coroutines.fromCallable { callback.call() }
+    fun <T> fromNullable(callback: Callable<T?>): Flow<T> = com.campsite1191.cove.util.coroutines.Coroutines.fromCallable { callback.call() }
 
     /**
      * Waits for the flow to end and gives the error it failed with.
      */
-        fun <T> awaitError(flow: Flow<T>): Throwable {
+    fun <T> awaitError(flow: Flow<T>): Throwable {
         try {
             await(flow)
         } catch (e: Throwable) {
@@ -111,37 +109,29 @@ object TestFlows {
         throw AssertionError("The flow didn't fail")
     }
 
-        fun <T> single(flow: Flow<T>): T = await(flow).single()
+    fun <T> single(flow: Flow<T>): T = await(flow).single()
 
     /**
      * Collects as the old subscribe did: as the source emits, on the thread it emits from (see TestSubject).
      */
-        fun <T> subscribe(flow: Flow<T>): Job {
-        return sScope.launch { flow.collect { } }
-    }
+    fun <T> subscribe(flow: Flow<T>): Job = sScope.launch { flow.collect { } }
 
-        fun <T> subscribe(flow: Flow<T>, onNext: (T) -> Unit): Job {
-        return sScope.launch { flow.collect { onNext(it) } }
-    }
+    fun <T> subscribe(flow: Flow<T>, onNext: (T) -> Unit): Job = sScope.launch { flow.collect { onNext(it) } }
 
-        fun <T> subscribe(flow: Flow<T>, onNext: (T) -> Unit, onError: (Throwable) -> Unit, onComplete: () -> Unit): Job {
-        return sScope.launch {
-            try {
-                flow.collect { onNext(it) }
-                onComplete()
-            } catch (e: Throwable) {
-                onError(e)
-            }
+    fun <T> subscribe(flow: Flow<T>, onNext: (T) -> Unit, onError: (Throwable) -> Unit, onComplete: () -> Unit): Job = sScope.launch {
+        try {
+            flow.collect { onNext(it) }
+            onComplete()
+        } catch (e: Throwable) {
+            onError(e)
         }
     }
 
-        fun <T> subscribe(flow: Flow<T>, onNext: (T) -> Unit, onError: (Throwable) -> Unit): Job {
-        return sScope.launch {
-            try {
-                flow.collect { onNext(it) }
-            } catch (e: Throwable) {
-                onError(e)
-            }
+    fun <T> subscribe(flow: Flow<T>, onNext: (T) -> Unit, onError: (Throwable) -> Unit): Job = sScope.launch {
+        try {
+            flow.collect { onNext(it) }
+        } catch (e: Throwable) {
+            onError(e)
         }
     }
 }

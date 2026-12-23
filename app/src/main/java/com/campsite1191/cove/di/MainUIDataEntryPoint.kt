@@ -18,10 +18,10 @@ interface MainUIDataEntryPoint {
     fun mainUIData(): MainUIData
 
     companion object {
-                fun from(context: Context?): MainUIData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, MainUIDataEntryPoint::class.java
-            )
-                .mainUIData()
+        fun from(context: Context?): MainUIData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            MainUIDataEntryPoint::class.java
+        )
+            .mainUIData()
     }
 }

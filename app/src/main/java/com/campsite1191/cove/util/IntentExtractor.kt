@@ -3,6 +3,8 @@ package com.campsite1191.cove.util
 import android.content.Intent
 import android.net.Uri
 import androidx.annotation.Nullable
+import androidx.core.net.toUri
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.util.helpers.GlobalConstants
 import com.campsite1191.cove.util.helpers.Helpers
 
@@ -38,7 +40,7 @@ class IntentExtractor private constructor() {
         private val timePattern = Regex("(\\d+)([A-Za-z]{0,2})")
         private val voiceQueryPattern = Regex(":\\{\"query\":\"([^\"]*)\"")
 
-                fun extractVideoId(intent: Intent?): String? {
+        fun extractVideoId(intent: Intent?): String? {
             if (isEmptyIntent(intent)) {
                 return null
             }
@@ -80,7 +82,7 @@ class IntentExtractor private constructor() {
          * Browser: https://www.youtube.com/results?search_query=twice<br></br>
          * Amazon: youtube://search?query=linkin+park&isVoice=true
          */
-                fun extractSearchText(intent: Intent?): String? {
+        fun extractSearchText(intent: Intent?): String? {
             if (isEmptyIntent(intent)) {
                 return null
             }
@@ -108,7 +110,7 @@ class IntentExtractor private constructor() {
         /**
          * Data: https://www.youtube.com/channel/UCtDjOV5nk982w35AIdVDuNw
          */
-                fun extractChannelId(intent: Intent?): String? {
+        fun extractChannelId(intent: Intent?): String? {
             if (isEmptyIntent(intent) || isATVChannelUrl(intent)) {
                 return null
             }
@@ -173,7 +175,7 @@ class IntentExtractor private constructor() {
         /**
          * Data: https://www.youtube.com/playlist?list=RDCLAK5uy_mk6AmqcHgCRhyJuYsQz5CCVdCF4SRGivs
          */
-                fun extractPlaylistId(intent: Intent?): String? {
+        fun extractPlaylistId(intent: Intent?): String? {
             if (isEmptyIntent(intent)) {
                 return null
             }
@@ -187,12 +189,12 @@ class IntentExtractor private constructor() {
          * The query of a URL, or the whole text when it's no link: shared text may be a query itself.
          */
         @Nullable
-        private fun parseQuery(@Nullable uri: Uri?): Uri? {
+        private fun parseQuery(uri: Uri?): Uri? {
             if (uri == null) {
                 return null
             }
 
-            return if (uri.encodedQuery == null && uri.scheme == null) Uri.parse("?$uri") else uri
+            return if (uri.encodedQuery == null && uri.scheme == null) "?$uri".toUri() else uri
         }
 
         @Nullable
@@ -213,26 +215,18 @@ class IntentExtractor private constructor() {
          * own sign-in QR code, https://youtube.com/qr/activate/&lt;code&gt; (see YTSignInPresenter). Not a video: its code, e.g.
          * NWF-WSH-NVF, is 11 characters, and was played as one (4Z0TV6X2 #1, #2).
          */
-                fun isSignInUrl(intent: Intent?): Boolean {
-            return !isEmptyIntent(intent) && isSignInUri(extractUri(intent))
-        }
+        fun isSignInUrl(intent: Intent?): Boolean = !isEmptyIntent(intent) && isSignInUri(extractUri(intent))
 
-        private fun isSignInUri(@Nullable uri: Uri?): Boolean {
-            return uri != null && uri.pathSegments != null && uri.pathSegments.contains(ACTIVATE_PATH_SEGMENT)
-        }
+        private fun isSignInUri(uri: Uri?): Boolean = uri != null && uri.pathSegments != null && uri.pathSegments.contains(ACTIVATE_PATH_SEGMENT)
 
-        private fun isValid(videoId: String?): Boolean {
-            return videoId != null && videoId.length == 11
-        }
+        private fun isValid(videoId: String?): Boolean = videoId != null && videoId.length == 11
 
-                fun hasData(intent: Intent?): Boolean {
-            return intent != null && extractUri(intent) != null
-        }
+        fun hasData(intent: Intent?): Boolean = intent != null && extractUri(intent) != null
 
         /**
          * ATV: Channel icon url
          */
-                fun isATVChannelUrl(intent: Intent?): Boolean {
+        fun isATVChannelUrl(intent: Intent?): Boolean {
             val uri = if (intent != null) extractUri(intent) else null
 
             return uri != null && Helpers.startsWithAny(uri.toString(), SUBSCRIPTIONS_URL, HISTORY_URL, RECOMMENDED_URL, MY_VIDEOS_URL)
@@ -241,7 +235,7 @@ class IntentExtractor private constructor() {
         /**
          * ATV: Subscriptions icon url
          */
-                fun isSubscriptionsUrl(intent: Intent?): Boolean {
+        fun isSubscriptionsUrl(intent: Intent?): Boolean {
             val uri = if (intent != null) extractUri(intent) else null
 
             return uri != null && Helpers.startsWith(uri.toString(), SUBSCRIPTIONS_URL)
@@ -250,7 +244,7 @@ class IntentExtractor private constructor() {
         /**
          * ATV: History icon url
          */
-                fun isHistoryUrl(intent: Intent?): Boolean {
+        fun isHistoryUrl(intent: Intent?): Boolean {
             val uri = if (intent != null) extractUri(intent) else null
 
             return uri != null && Helpers.startsWith(uri.toString(), HISTORY_URL)
@@ -259,7 +253,7 @@ class IntentExtractor private constructor() {
         /**
          * ATV: Recommended icon url
          */
-                fun isRecommendedUrl(intent: Intent?): Boolean {
+        fun isRecommendedUrl(intent: Intent?): Boolean {
             val uri = if (intent != null) extractUri(intent) else null
 
             return uri != null && Helpers.startsWith(uri.toString(), RECOMMENDED_URL)
@@ -268,19 +262,19 @@ class IntentExtractor private constructor() {
         /**
          * ATV: My videos icon url (its videos and its shorts)
          */
-                fun isMyVideosUrl(intent: Intent?): Boolean {
+        fun isMyVideosUrl(intent: Intent?): Boolean {
             val uri = if (intent != null) extractUri(intent) else null
 
             return uri != null && Helpers.startsWith(uri.toString(), MY_VIDEOS_URL)
         }
 
-                fun isRootUrl(intent: Intent?): Boolean {
+        fun isRootUrl(intent: Intent?): Boolean {
             val uri = if (intent != null) extractUri(intent) else null
 
             return uri != null && Helpers.endsWithAny(uri.toString(), ".com/", ".com", ".com/launch=remote")
         }
 
-                fun isStartVoiceCommand(intent: Intent?): Boolean {
+        fun isStartVoiceCommand(intent: Intent?): Boolean {
             val uri = if (intent != null) extractUri(intent) else null
 
             return uri != null && uri.toString().contains("launch=voice")
@@ -289,18 +283,18 @@ class IntentExtractor private constructor() {
         /**
          * Detect Amazon Alexa play command
          */
-                fun isInstantPlayCommand(intent: Intent?): Boolean {
+        fun isInstantPlayCommand(intent: Intent?): Boolean {
             val uri = if (intent != null) extractUri(intent) else null
 
             return uri != null && uri.toString().contains("method=play")
         }
 
-                fun hasFinishOnEndedFlag(intent: Intent?): Boolean {
-            return intent != null && (intent.getBooleanExtra("finish_on_ended", false)
-                    || "true" == intent.getStringExtra("finish_on_ended"))
-        }
+        fun hasFinishOnEndedFlag(intent: Intent?): Boolean = intent != null && (
+            intent.getBooleanExtra("finish_on_ended", false) ||
+                "true" == intent.getStringExtra("finish_on_ended")
+            )
 
-                fun extractVideoTimeMs(intent: Intent?): Long {
+        fun extractVideoTimeMs(intent: Intent?): Long {
             if (isEmptyIntent(intent)) {
                 return -1
             }
@@ -324,7 +318,7 @@ class IntentExtractor private constructor() {
             return result
         }
 
-                fun extractAccountName(intent: Intent?): String? {
+        fun extractAccountName(intent: Intent?): String? {
             if (intent == null) {
                 return null
             }
@@ -335,13 +329,9 @@ class IntentExtractor private constructor() {
         /**
          * Example: https://www.youtube.com/tv?voice={"youtubeAssistantRequest":{"query":"Russian YouTube",...
          */
-        private fun extractVoiceQuery(data: Uri): String? {
-            return Helpers.runMultiMatcher(data.toString(), voiceQueryPattern)
-        }
+        private fun extractVoiceQuery(data: Uri): String? = Helpers.runMultiMatcher(data.toString(), voiceQueryPattern)
 
-        private fun isEmptyIntent(intent: Intent?): Boolean {
-            return intent == null || (Intent.ACTION_VIEW != intent.action && Intent.ACTION_SEND != intent.action) || extractUri(intent) == null
-        }
+        private fun isEmptyIntent(intent: Intent?): Boolean = intent == null || (Intent.ACTION_VIEW != intent.action && Intent.ACTION_SEND != intent.action) || extractUri(intent) == null
 
         private fun extractUri(intent: Intent?): Uri? {
             if (intent == null) {
@@ -352,13 +342,13 @@ class IntentExtractor private constructor() {
                 intent.data
             } else {
                 val extraText = intent.getStringExtra(Intent.EXTRA_TEXT)
-                if (extraText != null) Uri.parse(extraText) else null
+                if (extraText != null) extraText.toUri() else null
             }
 
             // vnd.youtube:8kKDjRmHp0g, the form other apps hand YouTube's videos over in (e.g. trailers), has no host. Read as
             // vnd.youtube://8kKDjRmHp0g, its id is the host and its time (?t=) the query, as with that form.
             if (uri != null && VND_SCHEME == uri.scheme && uri.isOpaque) {
-                uri = Uri.parse(VND_SCHEME + "://" + uri.encodedSchemeSpecificPart)
+                uri = (VND_SCHEME + "://" + uri.encodedSchemeSpecificPart).toUri()
             }
 
             return uri
@@ -381,6 +371,7 @@ class IntentExtractor private constructor() {
                     "h" -> 60 * 60 * 1_000L
                     else -> return -1
                 }
+
                 else -> 1_000L // Assume seconds if no unit is present
             }
 
@@ -395,17 +386,13 @@ class IntentExtractor private constructor() {
          * Add the video to the playback queue instead of interrupting what is playing.<br></br>
          * Example: am start -a android.intent.action.VIEW -d 'https://youtu.be/VIDEO_ID' --ez add_to_queue true
          */
-                fun isAddToQueueIntent(intent: Intent?): Boolean {
-            return intent != null && (intent.getBooleanExtra(ADD_TO_QUEUE_INTENT, false)
-                    || "true" == intent.getStringExtra(ADD_TO_QUEUE_INTENT))
-        }
+        fun isAddToQueueIntent(intent: Intent?): Boolean = intent != null && (
+            intent.getBooleanExtra(ADD_TO_QUEUE_INTENT, false) ||
+                "true" == intent.getStringExtra(ADD_TO_QUEUE_INTENT)
+            )
 
-                fun isIncognitoIntent(intent: Intent?): Boolean {
-            return intent != null && intent.getBooleanExtra(INCOGNITO_INTENT, false)
-        }
+        fun isIncognitoIntent(intent: Intent?): Boolean = intent != null && intent.getBooleanExtra(INCOGNITO_INTENT, false)
 
-                fun isATVIntent(intent: Intent?): Boolean {
-            return intent != null && intent.getBooleanExtra(GlobalConstants.ATV_INTENT, false)
-        }
+        fun isATVIntent(intent: Intent?): Boolean = intent != null && intent.getBooleanExtra(GlobalConstants.ATV_INTENT, false)
     }
 }

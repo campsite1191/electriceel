@@ -3,6 +3,8 @@ package com.campsite1191.cove.util.prefs
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import androidx.core.content.edit
+import androidx.core.view.isNotEmpty
 import androidx.preference.PreferenceManager
 import com.campsite1191.cove.util.helpers.FileHelpers
 import java.io.File
@@ -81,54 +83,44 @@ open class SharedPreferencesBase(
     }
 
     open fun putLong(key: String?, `val`: Long) {
-        mPrefs.edit()
-            .putLong(key, `val`)
-            .apply()
+        mPrefs.edit {
+            putLong(key, `val`)
+        }
     }
 
-    open fun getLong(key: String?, defVal: Long): Long {
-        return mPrefs.getLong(key, defVal)
-    }
+    open fun getLong(key: String?, defVal: Long): Long = mPrefs.getLong(key, defVal)
 
     open fun putInt(key: String?, `val`: Int) {
-        mPrefs.edit()
-            .putInt(key, `val`)
-            .apply()
+        mPrefs.edit {
+            putInt(key, `val`)
+        }
     }
 
-    open fun getInt(key: String?, defVal: Int): Int {
-        return mPrefs.getInt(key, defVal)
-    }
+    open fun getInt(key: String?, defVal: Int): Int = mPrefs.getInt(key, defVal)
 
     open fun putBoolean(key: String?, `val`: Boolean) {
-        mPrefs.edit()
-            .putBoolean(key, `val`)
-            .apply()
+        mPrefs.edit {
+            putBoolean(key, `val`)
+        }
     }
 
-    open fun getBoolean(key: String?, defVal: Boolean): Boolean {
-        return mPrefs.getBoolean(key, defVal)
-    }
+    open fun getBoolean(key: String?, defVal: Boolean): Boolean = mPrefs.getBoolean(key, defVal)
 
     open fun putString(key: String?, `val`: String?) {
-        mPrefs.edit()
-            .putString(key, `val`)
-            .apply()
+        mPrefs.edit {
+            putString(key, `val`)
+        }
     }
 
-    open fun getString(key: String?, defVal: String?): String? {
-        return mPrefs.getString(key, defVal)
-    }
+    open fun getString(key: String?, defVal: String?): String? = mPrefs.getString(key, defVal)
 
     open fun clear() {
-        mPrefs.edit()
-            .clear()
-            .apply()
+        mPrefs.edit {
+            clear()
+        }
     }
 
-    protected open fun getPrefsDir(): String? {
-        return null
-    }
+    protected open fun getPrefsDir(): String? = null
 
     /**
      * Runs the saves on the caller's thread, and writes the data they set (see setData) on another, each file's newest once: a write
@@ -250,7 +242,7 @@ open class SharedPreferencesBase(
          * for one till the app was called not responding (electriceel W1PJ6SBR #23, the player's settings saved: an ANR). Till it's written,
          * the data is read as set (see getData). Before the files are read or written other than through these, see awaitWrites.
          */
-                fun writeInBackground(saves: Runnable?) {
+        fun writeInBackground(saves: Runnable?) {
             val wasWritingInBackground = sIsWritingInBackground.get()
             sIsWritingInBackground.set(true)
 
@@ -265,7 +257,7 @@ open class SharedPreferencesBase(
          * Waits till the data set inside writeInBackground is on the disk: before the files are read as files (e.g. by a sync, or copied),
          * or replaced (e.g. by a restore), which a write landing after would undo
          */
-                fun awaitWrites() {
+        fun awaitWrites() {
             BackgroundDataWrites.await(Long.MAX_VALUE)
         }
     }

@@ -260,7 +260,8 @@ class VideoMenuPresenterTest {
      */
     private fun mediaItem(feedbackEndpoint: FeedbackEndpoint?): MediaItem {
         return Proxy.newProxyInstance(
-            MediaItem::class.java.classLoader, arrayOf<Class<*>>(MediaItem::class.java),
+            MediaItem::class.java.classLoader,
+            arrayOf<Class<*>>(MediaItem::class.java),
             InvocationHandler { _, method, _ ->
                 if ("getFeedbackEndpoint" == method.name) {
                     return@InvocationHandler feedbackEndpoint

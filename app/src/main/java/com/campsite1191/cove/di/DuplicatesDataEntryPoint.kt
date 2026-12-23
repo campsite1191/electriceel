@@ -18,10 +18,10 @@ interface DuplicatesDataEntryPoint {
     fun duplicatesData(): DuplicatesData
 
     companion object {
-                fun from(context: Context?): DuplicatesData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, DuplicatesDataEntryPoint::class.java
-            )
-                .duplicatesData()
+        fun from(context: Context?): DuplicatesData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            DuplicatesDataEntryPoint::class.java
+        )
+            .duplicatesData()
     }
 }

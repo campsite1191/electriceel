@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.channelgroups
 
 import android.net.Uri
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googleapi.youtubedata3.YouTubeDataServiceInt
 import com.campsite1191.cove.media.mediaserviceinterfaces.ChannelGroupService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
@@ -19,7 +20,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 
-internal object ChannelGroupServiceImpl : MediaServicePrefs.ProfileChangeListener,
+internal object ChannelGroupServiceImpl :
+    MediaServicePrefs.ProfileChangeListener,
     ChannelGroupService {
     private const val SUBSCRIPTIONS_GROUP_ID: String = "1000"
     private const val SUBSCRIPTIONS_GROUP_NAME: String = "Subscriptions"
@@ -51,9 +53,7 @@ internal object ChannelGroupServiceImpl : MediaServicePrefs.ProfileChangeListene
      * of the list at once could leave a null in it, as one of a group's items did (see ItemGroupImpl.getItems). A copy.
      */
     @Synchronized
-    override fun getChannelGroups(): List<ItemGroup> {
-        return mChannelGroups.filter { it.id != SUBSCRIPTIONS_GROUP_ID && it.id != NOTIFICATIONS_GROUP_ID }
-    }
+    override fun getChannelGroups(): List<ItemGroup> = mChannelGroups.filter { it.id != SUBSCRIPTIONS_GROUP_ID && it.id != NOTIFICATIONS_GROUP_ID }
 
     @Synchronized
     override fun addChannelGroup(group: ItemGroup) {
@@ -100,21 +100,13 @@ internal object ChannelGroupServiceImpl : MediaServicePrefs.ProfileChangeListene
     //    addChannelGroup(group)
     // }
 
-    fun getSubscribedChannelGroup(): ItemGroup {
-        return findOrInitGroup(SUBSCRIPTIONS_GROUP_ID, SUBSCRIPTIONS_GROUP_NAME)
-    }
+    fun getSubscribedChannelGroup(): ItemGroup = findOrInitGroup(SUBSCRIPTIONS_GROUP_ID, SUBSCRIPTIONS_GROUP_NAME)
 
-    fun getSubscribedChannelIds(): Array<String>? {
-        return findChannelIdsForGroup(SUBSCRIPTIONS_GROUP_ID)
-    }
+    fun getSubscribedChannelIds(): Array<String>? = findChannelIdsForGroup(SUBSCRIPTIONS_GROUP_ID)
 
-    fun getNotificationChannelGroup(): ItemGroup {
-        return findOrInitGroup(NOTIFICATIONS_GROUP_ID, NOTIFICATIONS_GROUP_NAME)
-    }
+    fun getNotificationChannelGroup(): ItemGroup = findOrInitGroup(NOTIFICATIONS_GROUP_ID, NOTIFICATIONS_GROUP_NAME)
 
-    fun getNotificationChannelIds(): Array<String>? {
-        return findChannelIdsForGroup(NOTIFICATIONS_GROUP_ID)
-    }
+    fun getNotificationChannelIds(): Array<String>? = findChannelIdsForGroup(NOTIFICATIONS_GROUP_ID)
 
     override fun findChannelIdsForGroup(channelGroupId: String?): Array<String>? {
         if (channelGroupId == null) {
@@ -133,22 +125,18 @@ internal object ChannelGroupServiceImpl : MediaServicePrefs.ProfileChangeListene
     }
 
     @Synchronized
-    override fun isEmpty(): Boolean {
-        return mChannelGroups.isEmpty()
-    }
+    override fun isEmpty(): Boolean = mChannelGroups.isEmpty()
 
-    override fun importGroupsObserve(uri: Uri): Flow<List<ItemGroup>> {
-        return Coroutines.fromCallable { importGroupsReal(uri) }
-    }
+    override fun importGroupsObserve(uri: Uri): Flow<List<ItemGroup>> = Coroutines.fromCallable { importGroupsReal(uri) }
 
-    override fun importGroupsObserve(file: File): Flow<List<ItemGroup>> {
-        return Coroutines.fromCallable { importGroupsReal(file) }
-    }
+    override fun importGroupsObserve(file: File): Flow<List<ItemGroup>> = Coroutines.fromCallable { importGroupsReal(file) }
 
-    override fun createChannelGroup(title: String, iconUrl: String?, items: List<Item>): ItemGroup {
-        return ItemGroupImpl(id = ItemGroupImpl.subscriptionGroupId(title, ::findChannelGroupById), title = title, iconUrl = iconUrl,
-            itemList = items.toMutableList())
-    }
+    override fun createChannelGroup(title: String, iconUrl: String?, items: List<Item>): ItemGroup = ItemGroupImpl(
+        id = ItemGroupImpl.subscriptionGroupId(title, ::findChannelGroupById),
+        title = title,
+        iconUrl = iconUrl,
+        itemList = items.toMutableList()
+    )
 
     /**
      * The id stays: what refers to the group keeps finding it
@@ -163,15 +151,11 @@ internal object ChannelGroupServiceImpl : MediaServicePrefs.ProfileChangeListene
      * See ItemGroupImpl.normalized. Subscriptions and Notifications keep their ids, and so does a group whose id already came
      * from a title (renamed since, maybe).
      */
-    private fun normalized(groups: List<ItemGroup>): Pair<MutableList<ItemGroup>, Boolean> =
-        ItemGroupImpl.normalized(groups, ::isKept) { title, groupOf -> ItemGroupImpl.subscriptionGroupId(title, groupOf) }
+    private fun normalized(groups: List<ItemGroup>): Pair<MutableList<ItemGroup>, Boolean> = ItemGroupImpl.normalized(groups, ::isKept) { title, groupOf -> ItemGroupImpl.subscriptionGroupId(title, groupOf) }
 
-    private fun isKept(group: ItemGroup): Boolean =
-        group.id == SUBSCRIPTIONS_GROUP_ID || group.id == NOTIFICATIONS_GROUP_ID || ItemGroupImpl.isTitleId(group.id)
+    private fun isKept(group: ItemGroup): Boolean = group.id == SUBSCRIPTIONS_GROUP_ID || group.id == NOTIFICATIONS_GROUP_ID || ItemGroupImpl.isTitleId(group.id)
 
-    override fun createChannel(channelId: String, title: String?, iconUrl: String?): Item {
-        return ItemImpl(channelId = channelId, title = title, iconUrlValue = iconUrl)
-    }
+    override fun createChannel(channelId: String, title: String?, iconUrl: String?): Item = ItemImpl(channelId = channelId, title = title, iconUrlValue = iconUrl)
 
     private fun importGroupsReal(uri: Uri): List<ItemGroup>? {
         val groups = mImportServices.firstNotNullOfOrNull { it.importGroups(uri) } ?: return null
@@ -187,8 +171,9 @@ internal object ChannelGroupServiceImpl : MediaServicePrefs.ProfileChangeListene
                     getSubscribedChannelGroup().addAll(it)
                 }
                 emptyList()
-            } else
+            } else {
                 result
+            }
         } ?: return null
         return persistGroups(groups)
     }
@@ -206,9 +191,17 @@ internal object ChannelGroupServiceImpl : MediaServicePrefs.ProfileChangeListene
             }
 
             // The id from the title, as a group made here: the importers' are random, a file's may be another group's here
-            val group = if (ItemGroupImpl.isTitleId(it.id) && findChannelGroupById(it.id) == null) it
-                else ItemGroupImpl(ItemGroupImpl.subscriptionGroupId(it.title.orEmpty(), ::findChannelGroupById), it.title.orEmpty(),
-                    it.iconUrl, it.items.toMutableList(), it.badge)
+            val group = if (ItemGroupImpl.isTitleId(it.id) && findChannelGroupById(it.id) == null) {
+                it
+            } else {
+                ItemGroupImpl(
+                    ItemGroupImpl.subscriptionGroupId(it.title.orEmpty(), ::findChannelGroupById),
+                    it.title.orEmpty(),
+                    it.iconUrl,
+                    it.items.toMutableList(),
+                    it.badge
+                )
+            }
             mChannelGroups.add(group)
             result.add(group)
         }
@@ -227,19 +220,20 @@ internal object ChannelGroupServiceImpl : MediaServicePrefs.ProfileChangeListene
         }
     }
 
-        fun subscribe(subscribe: Boolean, channelId: String, title: String?, iconUrl: String?) {
+    fun subscribe(subscribe: Boolean, channelId: String, title: String?, iconUrl: String?) {
         val group: ItemGroup = getSubscribedChannelGroup()
 
         if (subscribe) {
             val realCachedChannel = cachedChannel
-            val newChannel = if (channelId == realCachedChannel?.channelId)
+            val newChannel = if (channelId == realCachedChannel?.channelId) {
                 realCachedChannel
-            else if (title == null || iconUrl == null) {
+            } else if (title == null || iconUrl == null) {
                 val channelMetadata = YouTubeDataServiceInt.getChannelMetadata(channelId)
                 val metadata = channelMetadata?.firstOrNull()
                 ItemImpl(channelId, metadata?.title ?: title, metadata?.cardImageUrl ?: iconUrl)
-            } else
+            } else {
                 ItemImpl(channelId, title, iconUrl)
+            }
             group.add(newChannel)
         } else {
             group.remove(channelId)
@@ -289,9 +283,7 @@ internal object ChannelGroupServiceImpl : MediaServicePrefs.ProfileChangeListene
      * one each, and the edits of the one added first were lost
      */
     @Synchronized
-    private fun findOrInitGroup(id: String, title: String): ItemGroup {
-        return findChannelGroupById(id) ?: initGroup(id, title)
-    }
+    private fun findOrInitGroup(id: String, title: String): ItemGroup = findChannelGroupById(id) ?: initGroup(id, title)
 
     private fun initGroup(id: String, title: String): ItemGroup {
         val group = ItemGroupImpl(id, title, null, mutableListOf())

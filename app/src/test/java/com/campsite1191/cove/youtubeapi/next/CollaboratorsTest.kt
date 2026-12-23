@@ -68,9 +68,7 @@ class CollaboratorsTest {
         assertFalse("Byline: ${metadata.secondTitle}", metadata.secondTitle.toString().contains(" and "))
     }
 
-    private fun collaboration(): MediaItemMetadata =
-        MediaItemMetadataImpl(MockUtils.mockWithJson(CollaborationWatchNextApiMock::class.java).getWatchNextResult(innertubeRequest(AppClient.TV) { includeDefaultVisitorData = false }).execute().body()!!)
+    private fun collaboration(): MediaItemMetadata = MediaItemMetadataImpl(MockUtils.mockWithJson(CollaborationWatchNextApiMock::class.java).getWatchNextResult(innertubeRequest(AppClient.TV) { includeDefaultVisitorData = false }).execute().body()!!)
 
-    private fun singleOwner(): MediaItemMetadata =
-        MediaItemMetadataImpl(MockUtils.mockWithJson(SingleOwnerWatchNextApiMock::class.java).getWatchNextResult(innertubeRequest(AppClient.TV) { includeDefaultVisitorData = false }).execute().body()!!)
+    private fun singleOwner(): MediaItemMetadata = MediaItemMetadataImpl(MockUtils.mockWithJson(SingleOwnerWatchNextApiMock::class.java).getWatchNextResult(innertubeRequest(AppClient.TV) { includeDefaultVisitorData = false }).execute().body()!!)
 }

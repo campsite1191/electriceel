@@ -60,7 +60,7 @@ private data class DemoVideo(
     val subtitle: String,
     val badge: String,
     val highlighted: Boolean = false,
-    val thumbnailUrl: String,
+    val thumbnailUrl: String
 )
 
 private val demoVideos = listOf(
@@ -68,33 +68,33 @@ private val demoVideos = listOf(
         "Plants vs Zombies Music Video",
         "Plants vs. Zombies • 37M views • 17 years ago",
         "2:46",
-        thumbnailUrl = "https://i.ytimg.com/vi/0N1_0SUGlDQ/hqdefault.jpg",
+        thumbnailUrl = "https://i.ytimg.com/vi/0N1_0SUGlDQ/hqdefault.jpg"
     ),
     DemoVideo(
         "Evolution of Dance",
         "judsonaurora • 22M views • 19 years ago",
         "6:08",
-        thumbnailUrl = "https://i.ytimg.com/vi/dMH0bHeiRNg/hqdefault.jpg",
+        thumbnailUrl = "https://i.ytimg.com/vi/dMH0bHeiRNg/hqdefault.jpg"
     ),
     DemoVideo(
         "Me at the zoo",
         "jawed • 388M views • 20 years ago",
         "0:19",
-        thumbnailUrl = "https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg",
+        thumbnailUrl = "https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg"
     ),
     DemoVideo(
         "Big Buck Bunny 4K 60fps HDR",
         "Blender • 12M views • 8 years ago",
         "9:56",
-        thumbnailUrl = "https://i.ytimg.com/vi/aqz-KE-bpKQ/hqdefault.jpg",
+        thumbnailUrl = "https://i.ytimg.com/vi/aqz-KE-bpKQ/hqdefault.jpg"
     ),
     DemoVideo(
         "lofi hip hop radio — beats to relax/study to",
         "Lofi Girl",
         "LIVE",
         highlighted = true,
-        thumbnailUrl = "https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg",
-    ),
+        thumbnailUrl = "https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg"
+    )
 )
 
 @Composable
@@ -107,17 +107,17 @@ private fun DemoScreen() {
                 .fillMaxSize()
                 .background(Color(0xFF0F0F0F))
                 .padding(48.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             Text(
                 "Video card row — Compose (tv-material3) demo",
                 style = MaterialTheme.typography.titleMedium,
-                color = Color.White,
+                color = Color.White
             )
 
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(20.dp),
-                contentPadding = PaddingValues(end = 48.dp),
+                contentPadding = PaddingValues(end = 48.dp)
             ) {
                 items(demoVideos) { video ->
                     DemoVideoCard(
@@ -125,7 +125,7 @@ private fun DemoScreen() {
                         modifier = when (video) {
                             demoVideos.first() -> Modifier.focusRequester(focusRequester)
                             else -> Modifier
-                        },
+                        }
                     )
                 }
             }
@@ -149,8 +149,8 @@ private fun DemoVideoCard(video: DemoVideo, modifier: Modifier = Modifier) {
             .border(
                 width = if (focused) 3.dp else 0.dp,
                 color = Color.White,
-                shape = RoundedCornerShape(8.dp),
-            ),
+                shape = RoundedCornerShape(8.dp)
+            )
     ) {
         Column {
             Box(
@@ -158,7 +158,7 @@ private fun DemoVideoCard(video: DemoVideo, modifier: Modifier = Modifier) {
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
                     .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
-                    .background(Color(0xFF272727)),
+                    .background(Color(0xFF272727))
             ) {
                 AndroidView(
                     factory = { context -> ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP } },
@@ -168,7 +168,7 @@ private fun DemoVideoCard(video: DemoVideo, modifier: Modifier = Modifier) {
                             imageView.load(video.thumbnailUrl) { scale(Scale.FILL) }
                         }
                     },
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize()
                 )
 
                 Text(
@@ -180,7 +180,7 @@ private fun DemoVideoCard(video: DemoVideo, modifier: Modifier = Modifier) {
                         .padding(8.dp)
                         .clip(RoundedCornerShape(4.dp))
                         .background(if (video.highlighted) Color(0xFFCC0000) else Color.Black.copy(alpha = 0.8f))
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
                 )
             }
 
@@ -190,14 +190,14 @@ private fun DemoVideoCard(video: DemoVideo, modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.titleSmall,
                     color = Color.White,
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     video.subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = Color(0xFFAAAAAA),
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

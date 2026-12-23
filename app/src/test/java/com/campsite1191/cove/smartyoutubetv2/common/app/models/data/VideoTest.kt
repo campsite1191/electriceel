@@ -22,8 +22,13 @@ class VideoTest {
     @Test
     fun sectionsLoadedLikeHomeAreHomeLike() {
         val types = intArrayOf(
-            MediaGroup.TYPE_HOME, MediaGroup.TYPE_GAMING, MediaGroup.TYPE_MUSIC, MediaGroup.TYPE_NEWS,
-            MediaGroup.TYPE_SPORTS, MediaGroup.TYPE_LIVE, MediaGroup.TYPE_MOVIES
+            MediaGroup.TYPE_HOME,
+            MediaGroup.TYPE_GAMING,
+            MediaGroup.TYPE_MUSIC,
+            MediaGroup.TYPE_NEWS,
+            MediaGroup.TYPE_SPORTS,
+            MediaGroup.TYPE_LIVE,
+            MediaGroup.TYPE_MOVIES
         )
 
         for (type in types) {
@@ -212,8 +217,8 @@ class VideoTest {
     /**
      * By method name; the defaults (false, 0, null) for the others
      */
-    private fun <T> stub(type: Class<T>, values: Map<String, Any?>): T {
-        return type.cast(Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { _, method, _ ->
+    private fun <T> stub(type: Class<T>, values: Map<String, Any?>): T = type.cast(
+        Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { _, method, _ ->
             if (values.containsKey(method.name)) {
                 values[method.name]
             } else {
@@ -231,8 +236,8 @@ class VideoTest {
                     null
                 }
             }
-        })
-    }
+        }
+    )
 
     private fun createGroup(type: Int): VideoGroup {
         val group = VideoGroup.from(ArrayList())

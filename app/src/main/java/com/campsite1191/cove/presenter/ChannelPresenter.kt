@@ -2,6 +2,7 @@ package com.campsite1191.cove.presenter
 
 import android.content.Context
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.ChildModeEntryPoint
@@ -39,8 +40,9 @@ class ChannelPresenter @Inject constructor(
     private val videoActionPresenter: VideoActionPresenter,
     private val videoMenuPresenter: VideoMenuPresenter,
     private val collaboratorsPresenter: CollaboratorsPresenter,
-    browseProcessorManager: BrowseProcessorManager,
-) : BasePresenter<ChannelView>(context), VideoGroupPresenter {
+    browseProcessorManager: BrowseProcessorManager
+) : BasePresenter<ChannelView>(context),
+    VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
     private var mChannelId: String? = null
     private val mPendingGroups: MutableList<List<MediaGroup>> = ArrayList()
@@ -222,8 +224,7 @@ class ChannelPresenter @Inject constructor(
             )
     }
 
-    fun obtainChannelObservable(channelId: String?): Flow<List<MediaGroup>> =
-        getContentService().getChannelObserve(channelId)
+    fun obtainChannelObservable(channelId: String?): Flow<List<MediaGroup>> = getContentService().getChannelObserve(channelId)
 
     fun updateRows(mediaGroups: List<MediaGroup>) {
         if (view == null) { // starting from outside (e.g. MediaServiceManager)
@@ -354,7 +355,8 @@ class ChannelPresenter @Inject constructor(
                 callback.onChannelId(channelId)
             } else if (item.videoId != null) {
                 LoadingManager.showLoading(context, true)
-                getServiceManager().loadMetadata(item,
+                getServiceManager().loadMetadata(
+                    item,
                     { metadata ->
                         LoadingManager.showLoading(context, false)
                         callback.onChannelId(metadata.channelId)
@@ -365,19 +367,23 @@ class ChannelPresenter @Inject constructor(
                 )
             } else if (item.belongsToChannelUploads()) {
                 // A card of the Channels section: the channel's name alone, its uploads have other channels' collaborations too
-                ChannelUploadsResolver.resolve(context, item, object : ChannelUploadsResolver.Callback {
-                    override fun onChannelId(channelId: String?) {
-                        callback.onChannelId(channelId)
-                    }
+                ChannelUploadsResolver.resolve(
+                    context,
+                    item,
+                    object : ChannelUploadsResolver.Callback {
+                        override fun onChannelId(channelId: String?) {
+                            callback.onChannelId(channelId)
+                        }
 
-                    override fun onCollaborators(collaborators: List<Video>) {
-                        // The channel picked is the one shown (see getChannel)
-                        collaboratorsPresenter.also { it.context = context }.pickChannel(collaborators, context!!.getString(R.string.open_channel)) { channel ->
-                            AppDialogEntryPoint.from(context).closeDialog()
-                            openChannel(channel)
+                        override fun onCollaborators(collaborators: List<Video>) {
+                            // The channel picked is the one shown (see getChannel)
+                            collaboratorsPresenter.also { it.context = context }.pickChannel(collaborators, context!!.getString(R.string.open_channel)) { channel ->
+                                AppDialogEntryPoint.from(context).closeDialog()
+                                openChannel(channel)
+                            }
                         }
                     }
-                })
+                )
             }
         }
     }
@@ -503,8 +509,7 @@ class ChannelPresenter @Inject constructor(
         getViewManager().startView(ChannelView::class.java)
     }
 
-    fun getChannelId(): String? =
-        if (mChannel != null && mChannel!!.channelId != null) mChannel!!.channelId else mChannelId
+    fun getChannelId(): String? = if (mChannel != null && mChannel!!.channelId != null) mChannel!!.channelId else mChannelId
 
     fun setChannelId(channelId: String?) {
         mChannelId = channelId
@@ -519,7 +524,7 @@ class ChannelPresenter @Inject constructor(
     companion object {
         private const val TAG = "ChannelPresenter"
 
-                fun canOpenChannel(item: Video?): Boolean {
+        fun canOpenChannel(item: Video?): Boolean {
             if (item == null) {
                 return false
             }

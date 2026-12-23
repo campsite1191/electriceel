@@ -60,7 +60,7 @@ class MediaServiceManager @Inject constructor(
     // Lazy: AppPrefs asks for this manager while being built, and GeneralData reads AppPrefs
     private val mGeneralData: Lazy<GeneralData>,
     // Lazy: the state service reads AppPrefs, which asks for this manager while being built
-    private val mVideoStateService: Lazy<VideoStateService>,
+    private val mVideoStateService: Lazy<VideoStateService>
 ) : OnAccountChange {
     private val mItemService: MediaItemService
     private val mContentService: ContentService
@@ -329,8 +329,8 @@ class MediaServiceManager @Inject constructor(
         val nowMs = SystemClock.elapsedRealtime()
         val service = YouTubeServiceManager.instance()
 
-        if (!mIsPlaybackWarmedUp && !mIsPlaybackWarmUpStarted || nowMs - mWarmUpTimeMs < WARM_UP_AGAIN_MS
-            || !service.isPoTokenToMake() && !service.isPlayerDataToRefresh()
+        if ((!mIsPlaybackWarmedUp && !mIsPlaybackWarmUpStarted) || nowMs - mWarmUpTimeMs < WARM_UP_AGAIN_MS ||
+            (!service.isPoTokenToMake() && !service.isPlayerDataToRefresh())
         ) {
             // No warm-up now: one that expires soon (or BotGuard's cooldown is up) is made again in the background, as after a fetch (see
             // ServiceManager#refreshPoTokenIfDue), not by the next video's fetch. Not with a warm-up, which makes one itself.
@@ -409,27 +409,19 @@ class MediaServiceManager @Inject constructor(
     /**
      * Most tiny ui has 8 cards in a row or 24 in grid.
      */
-    fun shouldContinueGridGroup(context: Context?, group: VideoGroup?): Boolean {
-        return shouldContinueTheGroup(context, group, true)
-    }
+    fun shouldContinueGridGroup(context: Context?, group: VideoGroup?): Boolean = shouldContinueTheGroup(context, group, true)
 
-    fun shouldContinueRowGroup(context: Context?, group: VideoGroup?): Boolean {
-        return shouldContinueTheGroup(context, group, false)
-    }
+    fun shouldContinueRowGroup(context: Context?, group: VideoGroup?): Boolean = shouldContinueTheGroup(context, group, false)
 
     /**
      * Most tiny ui has 8 cards in a row or 24 in grid.
      */
-    fun shouldContinueTheGroup(context: Context?, group: VideoGroup?, isGrid: Boolean): Boolean {
-        return mGroupFiller.shouldContinue(group, getMinGroupSize(context, isGrid))
-    }
+    fun shouldContinueTheGroup(context: Context?, group: VideoGroup?, isGrid: Boolean): Boolean = mGroupFiller.shouldContinue(group, getMinGroupSize(context, isGrid))
 
     /**
      * Emits the rows once the short ones have their next pages, so they are shown complete
      */
-    fun fillRowGroups(context: Context?, groups: List<VideoGroup>, continuation: GroupFiller.Continuation): Flow<List<VideoGroup>> {
-        return mGroupFiller.fill(groups, getMinGroupSize(context, false), continuation)
-    }
+    fun fillRowGroups(context: Context?, groups: List<VideoGroup>, continuation: GroupFiller.Continuation): Flow<List<VideoGroup>> = mGroupFiller.fill(groups, getMinGroupSize(context, false), continuation)
 
     /**
      * The only place the account's history is resumed or paused: when the user picks it, never on launch or an account switch
@@ -576,17 +568,11 @@ class MediaServiceManager @Inject constructor(
         mAccountListeners.remove(listener)
     }
 
-    fun getSelectedAccount(): Account? {
-        return mSignInService.getSelectedAccount()
-    }
+    fun getSelectedAccount(): Account? = mSignInService.getSelectedAccount()
 
-    fun getAccounts(): List<Account> {
-        return mSignInService.getAccounts()
-    }
+    fun getAccounts(): List<Account> = mSignInService.getAccounts()
 
-    fun printAccountDebugInfo(): String {
-        return mSignInService.printDebugInfo()
-    }
+    fun printAccountDebugInfo(): String = mSignInService.printDebugInfo()
 
     override fun onAccountChanged(account: Account?) {
         // Its poToken was reset with the account: made again when the account's videos are shown, not by the first one opened
@@ -628,7 +614,7 @@ class MediaServiceManager @Inject constructor(
          * The formats of a video to play. In Child mode they're fetched without the account, so a video only a signed in adult may watch
          * (18+) isn't played (see ServiceManager#allowRestrictedVideos).
          */
-                fun getFormatInfoObserve(videoId: String?): Flow<MediaItemFormatInfo> {
+        fun getFormatInfoObserve(videoId: String?): Flow<MediaItemFormatInfo> {
             val service = YouTubeServiceManager.instance()
             val context = GlobalPreferencesEntryPoint.context()
 
@@ -641,7 +627,7 @@ class MediaServiceManager @Inject constructor(
          * As [getFormatInfoObserve], for the video the player opens: fetched on a thread of its own, not after the tasks queued in
          * the pool (see Coroutines#fromCallableNow). Disposed, the fetch gives up once it gets the lock, not fetching (see FormatInfoWrapper).
          */
-                fun getFormatInfoObserveNow(videoId: String?): Flow<MediaItemFormatInfo> {
+        fun getFormatInfoObserveNow(videoId: String?): Flow<MediaItemFormatInfo> {
             val service = YouTubeServiceManager.instance()
             val context = GlobalPreferencesEntryPoint.context()
 
@@ -655,7 +641,7 @@ class MediaServiceManager @Inject constructor(
          * Selecting right presenter for the channel.<br></br>
          * Channels could be of two types: regular (usr channel) and playlist channel (contains single row, try search: 'Mon mix')
          */
-                fun chooseChannelPresenter(context: Context?, item: Video) {
+        fun chooseChannelPresenter(context: Context?, item: Video) {
             if (item.hasVideo() || item.hasReloadPageKey()) { // a channel item from Channels section
                 ChannelEntryPoint.from(context).openChannel(item)
                 return

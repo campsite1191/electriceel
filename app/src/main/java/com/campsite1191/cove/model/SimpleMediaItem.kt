@@ -122,7 +122,7 @@ class SimpleMediaItem private constructor() : MediaItem {
     override val searchQuery: String? get() = mSearchQuery
 
     companion object {
-                fun from(metadata: MediaItemMetadata): MediaItem {
+        fun from(metadata: MediaItemMetadata): MediaItem {
             val mediaItem = SimpleMediaItem()
 
             mediaItem.mTitle = metadata.title
@@ -139,7 +139,7 @@ class SimpleMediaItem private constructor() : MediaItem {
             return mediaItem
         }
 
-                fun from(video: Video): MediaItem {
+        fun from(video: Video): MediaItem {
             val mediaItem = SimpleMediaItem()
 
             mediaItem.mId = video.id

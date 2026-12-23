@@ -19,17 +19,16 @@ import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
 @SuppressLint("ViewConstructor") // created from code with its presenter, never inflated from a layout
 class RowsView(
     context: Context,
-    presenter: VideoGroupPresenter,
-) : FrameLayout(context), Section {
+    presenter: VideoGroupPresenter
+) : FrameLayout(context),
+    Section {
     private val rows = ComposeRowsSection(context, presenter)
 
     init {
         addView(rows, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
-    override fun getView(): View {
-        return this
-    }
+    override fun getView(): View = this
 
     /**
      * Start of shelf titles and tiles. Call before the first update.
@@ -60,13 +59,9 @@ class RowsView(
         rows.clear()
     }
 
-    override fun isEmpty(): Boolean {
-        return rows.isEmpty()
-    }
+    override fun isEmpty(): Boolean = rows.isEmpty()
 
-    override fun getPosition(): Int {
-        return rows.getPosition()
-    }
+    override fun getPosition(): Int = rows.getPosition()
 
     override fun setPosition(index: Int) {
         rows.setPosition(index)
@@ -76,7 +71,5 @@ class RowsView(
         rows.selectItem(item)
     }
 
-    override fun focusContent(): Boolean {
-        return rows.focusContent()
-    }
+    override fun focusContent(): Boolean = rows.focusContent()
 }

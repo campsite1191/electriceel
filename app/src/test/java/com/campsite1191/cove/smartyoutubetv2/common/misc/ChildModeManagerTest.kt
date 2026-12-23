@@ -245,8 +245,7 @@ class ChildModeManagerTest {
         return isOpened[0]
     }
 
-    private fun createGroup(type: Int): VideoGroup =
-        VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_ROW, 0))
+    private fun createGroup(type: Int): VideoGroup = VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_ROW, 0))
 
     /**
      * Like the tiles of a featured channels shelf: a channel id, no video id

@@ -1,6 +1,7 @@
 package com.campsite1191.cove.config.prefs
 
 import android.content.Context
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.common.DataChangeBase
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
@@ -20,8 +21,9 @@ import javax.inject.Singleton
 @Singleton
 class HideContentData @Inject constructor(
     @ApplicationContext context: Context,
-    private val appPrefs: AppPrefs,
-) : DataChangeBase(), ProfileChangeListener {
+    private val appPrefs: AppPrefs
+) : DataChangeBase(),
+    ProfileChangeListener {
 
     init {
         // They were for all the accounts before: each account that has been used keeps them. Empty once that's done.
@@ -126,7 +128,7 @@ class HideContentData @Inject constructor(
          *
          * @return the new values or null when they weren't hidden
          */
-                fun removeHiddenStreams(data: String?): String? {
+        fun removeHiddenStreams(data: String?): String? {
             val split = Helpers.splitData(data) ?: return null
             val hiddenContent = Helpers.parseInt(split, 0, MediaServiceData.CONTENT_HIDDEN_DEFAULT)
 
@@ -144,8 +146,11 @@ class HideContentData @Inject constructor(
                 val data = MediaServiceData.instance()
 
                 return Helpers.mergeData(
-                    data.getHiddenContentInSettings(), data.isShortsQuickToggleEnabled(), data.isShortsQuickToggleHiding(),
-                    data.isWatchedQuickToggleEnabled(), data.isWatchedQuickToggleHiding()
+                    data.getHiddenContentInSettings(),
+                    data.isShortsQuickToggleEnabled(),
+                    data.isShortsQuickToggleHiding(),
+                    data.isWatchedQuickToggleEnabled(),
+                    data.isWatchedQuickToggleHiding()
                 )
             }
     }

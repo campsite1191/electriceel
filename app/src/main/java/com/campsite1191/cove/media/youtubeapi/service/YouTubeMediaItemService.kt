@@ -60,7 +60,7 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         private val TAG = YouTubeMediaItemService::class.java.simpleName
         private var sInstance: YouTubeMediaItemService? = null
 
-                fun instance(): YouTubeMediaItemService {
+        fun instance(): YouTubeMediaItemService {
             if (sInstance == null) {
                 sInstance = YouTubeMediaItemService()
             }
@@ -90,9 +90,7 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
          * The id of a channel known by its handle (e.g. a channel page opened from a link): YouTube and the channels kept on the device
          * take the id
          */
-        private fun canonicalChannelId(channelId: String?): String? {
-            return UtilsService.canonicalChannelId(channelId) ?: channelId
-        }
+        private fun canonicalChannelId(channelId: String?): String? = UtilsService.canonicalChannelId(channelId) ?: channelId
 
         private fun syncItem(item: MediaItem?, metadata: MediaItemMetadata?) {
             if (item is BaseMediaItem) {
@@ -106,91 +104,57 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
     /**
      * Format info is cached because it's supposed to run in multiple methods
      */
-    override fun getFormatInfo(item: MediaItem?): MediaItemFormatInfo? {
-        return getFormatInfo(item!!.videoId, item.clickTrackingParams)
+    override fun getFormatInfo(item: MediaItem?): MediaItemFormatInfo? = getFormatInfo(item!!.videoId, item.clickTrackingParams)
+
+    override fun getFormatInfo(videoId: String?): MediaItemFormatInfo? = getFormatInfo(videoId, null)
+
+    override fun getFormatInfo(videoId: String?, clickTrackingParams: String?): MediaItemFormatInfo? = FormatInfoWrapper.getFormatInfo(videoId!!, clickTrackingParams)
+
+    override fun getFormatInfoObserve(item: MediaItem?): Flow<MediaItemFormatInfo> = Coroutines.fromCallable { getFormatInfo(item) }
+
+    override fun getFormatInfoObserve(videoId: String?): Flow<MediaItemFormatInfo> = Coroutines.fromCallable { getFormatInfo(videoId) }
+
+    override fun getFormatInfoObserve(videoId: String?, clickTrackingParams: String?): Flow<MediaItemFormatInfo> = Coroutines.fromCallable { getFormatInfo(videoId, clickTrackingParams) }
+
+    override fun prefetchFormatInfoObserve(videoId: String?): Flow<Unit> = prefetchFormatInfoObserve(videoId, false)
+
+    override fun prefetchFocusedFormatInfoObserve(videoId: String?): Flow<Unit> = prefetchFormatInfoObserve(videoId, true)
+
+    private fun prefetchFormatInfoObserve(videoId: String?, isFocused: Boolean): Flow<Unit> = Coroutines.fromRunnable {
+        FormatInfoWrapper.prefetchFormatInfo(videoId, isFocused)
+        // Out of the fetches' lock: the next video's start finds its server's name looked up
+        FormatInfoWrapper.resolvePrefetchedHost(videoId)
     }
 
-    override fun getFormatInfo(videoId: String?): MediaItemFormatInfo? {
-        return getFormatInfo(videoId, null)
-    }
-
-    override fun getFormatInfo(videoId: String?, clickTrackingParams: String?): MediaItemFormatInfo? {
-        return FormatInfoWrapper.getFormatInfo(videoId!!, clickTrackingParams)
-    }
-
-    override fun getFormatInfoObserve(item: MediaItem?): Flow<MediaItemFormatInfo> {
-        return Coroutines.fromCallable { getFormatInfo(item) }
-    }
-
-    override fun getFormatInfoObserve(videoId: String?): Flow<MediaItemFormatInfo> {
-        return Coroutines.fromCallable { getFormatInfo(videoId) }
-    }
-
-    override fun getFormatInfoObserve(videoId: String?, clickTrackingParams: String?): Flow<MediaItemFormatInfo> {
-        return Coroutines.fromCallable { getFormatInfo(videoId, clickTrackingParams) }
-    }
-
-    override fun prefetchFormatInfoObserve(videoId: String?): Flow<Unit> {
-        return prefetchFormatInfoObserve(videoId, false)
-    }
-
-    override fun prefetchFocusedFormatInfoObserve(videoId: String?): Flow<Unit> {
-        return prefetchFormatInfoObserve(videoId, true)
-    }
-
-    private fun prefetchFormatInfoObserve(videoId: String?, isFocused: Boolean): Flow<Unit> {
-        return Coroutines.fromRunnable {
-            FormatInfoWrapper.prefetchFormatInfo(videoId, isFocused)
-            // Out of the fetches' lock: the next video's start finds its server's name looked up
-            FormatInfoWrapper.resolvePrefetchedHost(videoId)
-        }
-    }
-
-    override fun getStoryboard(item: MediaItem?): MediaItemStoryboard? {
-        return getStoryboard(item!!.videoId)
-    }
+    override fun getStoryboard(item: MediaItem?): MediaItemStoryboard? = getStoryboard(item!!.videoId)
 
     override fun getStoryboard(videoId: String?): MediaItemStoryboard? {
         val format = getFormatInfo(videoId)
         return format?.createStoryboard()
     }
 
-    override fun getStoryboardObserve(item: MediaItem?): Flow<MediaItemStoryboard> {
-        return Coroutines.fromCallable { getStoryboard(item) }
-    }
+    override fun getStoryboardObserve(item: MediaItem?): Flow<MediaItemStoryboard> = Coroutines.fromCallable { getStoryboard(item) }
 
-    override fun getStoryboardObserve(videoId: String?): Flow<MediaItemStoryboard> {
-        return Coroutines.fromCallable { getStoryboard(videoId) }
-    }
+    override fun getStoryboardObserve(videoId: String?): Flow<MediaItemStoryboard> = Coroutines.fromCallable { getStoryboard(videoId) }
 
-    override fun getMetadata(item: MediaItem?): MediaItemMetadata? {
-        return getMetadata(item!!.videoId, item.playlistId, item.playlistIndex, item.params)
-    }
+    override fun getMetadata(item: MediaItem?): MediaItemMetadata? = getMetadata(item!!.videoId, item.playlistId, item.playlistIndex, item.params)
 
-    override fun getMetadata(videoId: String?, playlistId: String?, playlistIndex: Int, playlistParams: String?): MediaItemMetadata? {
-        return getWatchNextService().getMetadata(videoId, playlistId, playlistIndex, playlistParams)
-    }
+    override fun getMetadata(videoId: String?, playlistId: String?, playlistIndex: Int, playlistParams: String?): MediaItemMetadata? = getWatchNextService().getMetadata(videoId, playlistId, playlistIndex, playlistParams)
 
-    override fun getMetadata(videoId: String?): MediaItemMetadata? {
-        return getWatchNextService().getMetadata(videoId!!)
-    }
+    override fun getMetadata(videoId: String?): MediaItemMetadata? = getWatchNextService().getMetadata(videoId!!)
 
-    override fun getMetadataObserve(item: MediaItem?): Flow<MediaItemMetadata> {
-        return Coroutines.create { emitter ->
-            val metadata = getMetadata(item)
+    override fun getMetadataObserve(item: MediaItem?): Flow<MediaItemMetadata> = Coroutines.create { emitter ->
+        val metadata = getMetadata(item)
 
-            if (metadata != null) {
-                syncItem(item, metadata)
-                emitter.emit(metadata)
-            } else {
-                Coroutines.onError("getMetadataObserve result is null")
-            }
+        if (metadata != null) {
+            syncItem(item, metadata)
+            emitter.emit(metadata)
+        } else {
+            Coroutines.onError("getMetadataObserve result is null")
         }
     }
 
-    override fun getMetadataObserve(videoId: String?): Flow<MediaItemMetadata> {
-        return Coroutines.fromCallable { getMetadata(videoId) }
-    }
+    override fun getMetadataObserve(videoId: String?): Flow<MediaItemMetadata> = Coroutines.fromCallable { getMetadata(videoId) }
 
     /**
      * Fails with why there's none and from where (a NoAnswerException, see RetrofitHelper#takeNoAnswerReason), e.g. "HTTP 429
@@ -198,18 +162,19 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
      * quiet, and the end of the video waited for it for good (electriceel#157)
      */
     override fun getMetadataObserve(
-        videoId: String?, playlistId: String?, playlistIndex: Int, playlistParams: String?
-    ): Flow<MediaItemMetadata> {
-        return Coroutines.create { emitter ->
-            // Of a request before on this thread
-            RetrofitHelper.takeNoAnswerReason()
-            val metadata = getMetadata(videoId, playlistId, playlistIndex, playlistParams)
+        videoId: String?,
+        playlistId: String?,
+        playlistIndex: Int,
+        playlistParams: String?
+    ): Flow<MediaItemMetadata> = Coroutines.create { emitter ->
+        // Of a request before on this thread
+        RetrofitHelper.takeNoAnswerReason()
+        val metadata = getMetadata(videoId, playlistId, playlistIndex, playlistParams)
 
-            if (metadata != null) {
-                emitter.emit(metadata)
-            } else {
-                throw NoAnswerException(RetrofitHelper.takeNoAnswerReason())
-            }
+        if (metadata != null) {
+            emitter.emit(metadata)
+        } else {
+            throw NoAnswerException(RetrofitHelper.takeNoAnswerReason())
         }
     }
 
@@ -233,50 +198,34 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         FormatInfoWrapper.syncWithAuthInfoIfNeeded(formatInfo)
 
         getTrackingService().updateWatchTime(
-            formatInfo.videoId, positionSec, Helpers.parseFloat(formatInfo.lengthSeconds), formatInfo.eventId,
-            formatInfo.visitorMonitoringData, formatInfo.ofParam
+            formatInfo.videoId,
+            positionSec,
+            Helpers.parseFloat(formatInfo.lengthSeconds),
+            formatInfo.eventId,
+            formatInfo.visitorMonitoringData,
+            formatInfo.ofParam
         )
     }
 
-    override fun updateHistoryPositionObserve(item: MediaItem?, positionSec: Float): Flow<Unit> {
-        return Coroutines.fromRunnable { updateHistoryPosition(item, positionSec) }
-    }
+    override fun updateHistoryPositionObserve(item: MediaItem?, positionSec: Float): Flow<Unit> = Coroutines.fromRunnable { updateHistoryPosition(item, positionSec) }
 
-    override fun updateHistoryPositionObserve(videoId: String?, positionSec: Float): Flow<Unit> {
-        return Coroutines.fromRunnable { updateHistoryPosition(videoId, positionSec) }
-    }
+    override fun updateHistoryPositionObserve(videoId: String?, positionSec: Float): Flow<Unit> = Coroutines.fromRunnable { updateHistoryPosition(videoId, positionSec) }
 
-    override fun subscribeObserve(item: MediaItem?): Flow<Unit> {
-        return Coroutines.fromRunnable { subscribe(item) }
-    }
+    override fun subscribeObserve(item: MediaItem?): Flow<Unit> = Coroutines.fromRunnable { subscribe(item) }
 
-    override fun subscribeObserve(channelId: String?): Flow<Unit> {
-        return Coroutines.fromRunnable { subscribe(channelId) }
-    }
+    override fun subscribeObserve(channelId: String?): Flow<Unit> = Coroutines.fromRunnable { subscribe(channelId) }
 
-    override fun unsubscribeObserve(item: MediaItem?): Flow<Unit> {
-        return Coroutines.fromRunnable { unsubscribe(item) }
-    }
+    override fun unsubscribeObserve(item: MediaItem?): Flow<Unit> = Coroutines.fromRunnable { unsubscribe(item) }
 
-    override fun unsubscribeObserve(channelId: String?): Flow<Unit> {
-        return Coroutines.fromRunnable { unsubscribe(channelId) }
-    }
+    override fun unsubscribeObserve(channelId: String?): Flow<Unit> = Coroutines.fromRunnable { unsubscribe(channelId) }
 
-    override fun setLikeObserve(item: MediaItem?): Flow<Unit> {
-        return Coroutines.fromRunnable { setLike(item) }
-    }
+    override fun setLikeObserve(item: MediaItem?): Flow<Unit> = Coroutines.fromRunnable { setLike(item) }
 
-    override fun removeLikeObserve(item: MediaItem?): Flow<Unit> {
-        return Coroutines.fromRunnable { removeLike(item) }
-    }
+    override fun removeLikeObserve(item: MediaItem?): Flow<Unit> = Coroutines.fromRunnable { removeLike(item) }
 
-    override fun setDislikeObserve(item: MediaItem?): Flow<Unit> {
-        return Coroutines.fromRunnable { setDislike(item) }
-    }
+    override fun setDislikeObserve(item: MediaItem?): Flow<Unit> = Coroutines.fromRunnable { setDislike(item) }
 
-    override fun removeDislikeObserve(item: MediaItem?): Flow<Unit> {
-        return Coroutines.fromRunnable { removeDislike(item) }
-    }
+    override fun removeDislikeObserve(item: MediaItem?): Flow<Unit> = Coroutines.fromRunnable { removeDislike(item) }
 
     override fun setLike(item: MediaItem?) {
         checkSigned()
@@ -335,9 +284,7 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         HistoryShortsCache.remove(feedbackToken)
     }
 
-    override fun markAsNotInterestedObserve(feedbackToken: String?): Flow<Unit> {
-        return Coroutines.fromRunnable { markAsNotInterested(feedbackToken) }
-    }
+    override fun markAsNotInterestedObserve(feedbackToken: String?): Flow<Unit> = Coroutines.fromRunnable { markAsNotInterested(feedbackToken) }
 
     override fun getFeedbackReasons(feedbackToken: String?): FeedbackReasons? {
         checkSigned()
@@ -345,9 +292,7 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         return getFeedbackService().getReasons(feedbackToken)
     }
 
-    override fun getFeedbackReasonsObserve(feedbackToken: String?): Flow<FeedbackReasons> {
-        return Coroutines.fromCallable { getFeedbackReasons(feedbackToken) }
-    }
+    override fun getFeedbackReasonsObserve(feedbackToken: String?): Flow<FeedbackReasons> = Coroutines.fromCallable { getFeedbackReasons(feedbackToken) }
 
     override fun getFeedbackTokens(endpoint: FeedbackEndpoint?): List<String>? {
         checkSigned()
@@ -355,13 +300,9 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         return getPanelService().getFeedbackTokens(endpoint!!)
     }
 
-    override fun getFeedbackTokensObserve(endpoint: FeedbackEndpoint?): Flow<List<String>> {
-        return Coroutines.fromCallable { getFeedbackTokens(endpoint) }
-    }
+    override fun getFeedbackTokensObserve(endpoint: FeedbackEndpoint?): Flow<List<String>> = Coroutines.fromCallable { getFeedbackTokens(endpoint) }
 
-    override fun getHomeFeedbackEndpoint(videoId: String?): FeedbackEndpoint? {
-        return getPanelService().getHomeFeedbackEndpoint(videoId!!)
-    }
+    override fun getHomeFeedbackEndpoint(videoId: String?): FeedbackEndpoint? = getPanelService().getHomeFeedbackEndpoint(videoId!!)
 
     override fun getPlaylistsInfo(videoId: String?): List<PlaylistInfo>? {
         checkSigned()
@@ -450,93 +391,59 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         return YouTubeSponsorSegment.from(segmentList)
     }
 
-    override fun getPlaylistsInfoObserve(videoId: String?): Flow<List<PlaylistInfo>> {
-        return Coroutines.fromCallable { getPlaylistsInfo(videoId) }
-    }
+    override fun getPlaylistsInfoObserve(videoId: String?): Flow<List<PlaylistInfo>> = Coroutines.fromCallable { getPlaylistsInfo(videoId) }
 
-    override fun addToPlaylistObserve(playlistId: String?, videoId: String?): Flow<Unit> {
-        return Coroutines.fromRunnable { addToPlaylist(playlistId, videoId) }
-    }
+    override fun addToPlaylistObserve(playlistId: String?, videoId: String?): Flow<Unit> = Coroutines.fromRunnable { addToPlaylist(playlistId, videoId) }
 
-    override fun addToPlaylistObserve(playlistId: String?, item: MediaItem?): Flow<Unit> {
-        return Coroutines.fromRunnable { addToPlaylist(playlistId, item) }
-    }
+    override fun addToPlaylistObserve(playlistId: String?, item: MediaItem?): Flow<Unit> = Coroutines.fromRunnable { addToPlaylist(playlistId, item) }
 
-    override fun removeFromPlaylistObserve(playlistId: String?, videoId: String?): Flow<Unit> {
-        return Coroutines.fromRunnable { removeFromPlaylist(playlistId, videoId) }
-    }
+    override fun removeFromPlaylistObserve(playlistId: String?, videoId: String?): Flow<Unit> = Coroutines.fromRunnable { removeFromPlaylist(playlistId, videoId) }
 
-    override fun removeWatchedFromWatchLaterObserve(): Flow<Unit> {
-        return Coroutines.fromRunnable(this::removeWatchedFromWatchLater)
-    }
+    override fun removeWatchedFromWatchLaterObserve(): Flow<Unit> = Coroutines.fromRunnable(this::removeWatchedFromWatchLater)
 
-    override fun renamePlaylistObserve(playlistId: String?, newName: String?): Flow<Unit> {
-        return Coroutines.fromRunnable { renamePlaylist(playlistId, newName) }
-    }
+    override fun renamePlaylistObserve(playlistId: String?, newName: String?): Flow<Unit> = Coroutines.fromRunnable { renamePlaylist(playlistId, newName) }
 
-    override fun setPlaylistOrderObserve(playlistId: String?, playlistOrder: Int): Flow<Unit> {
-        return Coroutines.fromRunnable { setPlaylistOrder(playlistId, playlistOrder) }
-    }
+    override fun setPlaylistOrderObserve(playlistId: String?, playlistOrder: Int): Flow<Unit> = Coroutines.fromRunnable { setPlaylistOrder(playlistId, playlistOrder) }
 
-    override fun savePlaylistObserve(playlistId: String?): Flow<Unit> {
-        return Coroutines.fromRunnable { savePlaylist(playlistId) }
-    }
+    override fun savePlaylistObserve(playlistId: String?): Flow<Unit> = Coroutines.fromRunnable { savePlaylist(playlistId) }
 
-    override fun savePlaylistObserve(item: MediaItem?): Flow<Unit> {
-        return Coroutines.fromRunnable { savePlaylist(item) }
-    }
+    override fun savePlaylistObserve(item: MediaItem?): Flow<Unit> = Coroutines.fromRunnable { savePlaylist(item) }
 
-    override fun removePlaylistObserve(playlistId: String?): Flow<Unit> {
-        return Coroutines.fromRunnable { removePlaylist(playlistId) }
-    }
+    override fun removePlaylistObserve(playlistId: String?): Flow<Unit> = Coroutines.fromRunnable { removePlaylist(playlistId) }
 
-    override fun createPlaylistObserve(playlistName: String?, videoId: String?): Flow<Unit> {
-        return Coroutines.fromRunnable { createPlaylist(playlistName, videoId) }
-    }
+    override fun createPlaylistObserve(playlistName: String?, videoId: String?): Flow<Unit> = Coroutines.fromRunnable { createPlaylist(playlistName, videoId) }
 
-    override fun createPlaylistObserve(playlistName: String?, item: MediaItem?): Flow<Unit> {
-        return Coroutines.fromRunnable { createPlaylist(playlistName, item) }
-    }
+    override fun createPlaylistObserve(playlistName: String?, item: MediaItem?): Flow<Unit> = Coroutines.fromRunnable { createPlaylist(playlistName, item) }
 
     /**
      * A playlist kept on this device only, never sent to YouTube
      */
-    fun createLocalPlaylistObserve(playlistName: String?): Flow<Unit> {
-        return Coroutines.fromRunnable { PlaylistServiceWrapper.instance().createLocalPlaylist(playlistName!!) }
-    }
+    fun createLocalPlaylistObserve(playlistName: String?): Flow<Unit> = Coroutines.fromRunnable { PlaylistServiceWrapper.instance().createLocalPlaylist(playlistName!!) }
 
     /**
      * A playlist kept on this device only (not on YouTube)
      */
-    fun isLocalPlaylist(playlistId: String?): Boolean {
-        return PlaylistServiceWrapper.isCachedPlaylist(playlistId)
-    }
+    fun isLocalPlaylist(playlistId: String?): Boolean = PlaylistServiceWrapper.isCachedPlaylist(playlistId)
 
     /**
      * YouTube tells about an edit only a while after it's saved, so this comes before what it tells
      *
      * @return the video was added to the playlist (true) or removed from it (false) in the app, null when it wasn't
      */
-    fun getRecentPlaylistEdit(playlistId: String?, videoId: String?): Boolean? {
-        return PlaylistServiceWrapper.instance().getRecentEdit(playlistId, videoId)
-    }
+    fun getRecentPlaylistEdit(playlistId: String?, videoId: String?): Boolean? = PlaylistServiceWrapper.instance().getRecentEdit(playlistId, videoId)
 
     /**
      * The playlists of the add dialog by title, Watch later and Liked videos still on top. getPlaylistsInfoObserve gives them as
      * YouTube does, the latest edited first.
      */
-    fun sortPlaylistsByTitle(playlistInfos: List<PlaylistInfo>): List<PlaylistInfo> {
-        return PlaylistServiceWrapper.sortByTitle(playlistInfos)
-    }
+    fun sortPlaylistsByTitle(playlistInfos: List<PlaylistInfo>): List<PlaylistInfo> = PlaylistServiceWrapper.sortByTitle(playlistInfos)
 
     /**
      * Creates a playlist kept on this device on YouTube, with its videos
      */
-    fun copyPlaylistToYouTubeObserve(playlistId: String?): Flow<Unit> {
-        return Coroutines.fromRunnable {
-            checkSigned()
-            PlaylistServiceWrapper.instance().copyCachedPlaylist(playlistId)
-        }
+    fun copyPlaylistToYouTubeObserve(playlistId: String?): Flow<Unit> = Coroutines.fromRunnable {
+        checkSigned()
+        PlaylistServiceWrapper.instance().copyCachedPlaylist(playlistId)
     }
 
     /**
@@ -544,164 +451,112 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
      * On a thread of its own: one request a video, so a big playlist would hold one of the pool's few threads for long
      * (see Coroutines.fromCallableNow).
      */
-    fun mergePlaylistToYouTubeObserve(playlistId: String?, youTubePlaylistId: String?): Flow<PlaylistMergeResult> {
-        return Coroutines.createLong { emitter ->
-            checkSigned()
-            emitter.emit(PlaylistServiceWrapper.instance().mergeCachedPlaylist(playlistId, youTubePlaylistId))
-        }
+    fun mergePlaylistToYouTubeObserve(playlistId: String?, youTubePlaylistId: String?): Flow<PlaylistMergeResult> = Coroutines.createLong { emitter ->
+        checkSigned()
+        emitter.emit(PlaylistServiceWrapper.instance().mergeCachedPlaylist(playlistId, youTubePlaylistId))
     }
 
     /**
      * The titles of the playlists on YouTube and on this device, which a new playlist can't have
      */
-    fun getPlaylistTitlesObserve(): Flow<Set<String>> {
-        return Coroutines.fromCallable { PlaylistServiceWrapper.instance().getPlaylistTitles() }
-    }
+    fun getPlaylistTitlesObserve(): Flow<Set<String>> = Coroutines.fromCallable { PlaylistServiceWrapper.instance().getPlaylistTitles() }
 
     /**
      * An entry of the Playlists section that is a playlist kept on this device (its videos are exported from here), not one on YouTube
      */
-    fun isKeptOnDevice(playlist: MediaItem): Boolean {
-        return PlaylistServiceWrapper.isKeptOnDevice(playlist)
-    }
+    fun isKeptOnDevice(playlist: MediaItem): Boolean = PlaylistServiceWrapper.isKeptOnDevice(playlist)
 
     /**
      * A playlist of the add dialog (see getPlaylistsInfoObserve) kept on this device, not one on YouTube
      */
-    fun isKeptOnDevice(playlist: PlaylistInfo): Boolean {
-        return PlaylistServiceWrapper.isKeptOnDevice(playlist)
-    }
+    fun isKeptOnDevice(playlist: PlaylistInfo): Boolean = PlaylistServiceWrapper.isKeptOnDevice(playlist)
 
     /**
      * A row of the Playlists section with the videos of a playlist kept on this device, not of one on YouTube
      */
-    fun isKeptOnDevice(playlist: MediaGroup): Boolean {
-        return PlaylistServiceWrapper.isKeptOnDevice(playlist)
-    }
+    fun isKeptOnDevice(playlist: MediaGroup): Boolean = PlaylistServiceWrapper.isKeptOnDevice(playlist)
 
     /**
      * The playlists of the Playlists section as a file, videos included. One on YouTube is read whole, page after page.
      */
-    fun exportPlaylistsObserve(playlists: List<MediaItem>): Flow<String> {
-        return Coroutines.fromCallable { PlaylistServiceWrapper.instance().exportPlaylists(playlists) }
-    }
+    fun exportPlaylistsObserve(playlists: List<MediaItem>): Flow<String> = Coroutines.fromCallable { PlaylistServiceWrapper.instance().exportPlaylists(playlists) }
 
     /**
      * The playlists in a file made by exportPlaylistsObserve, or in a list of YouTube links or video ids, one a line.
      * Not added anywhere yet (see importPlaylistsObserve).
      */
-    fun readPlaylistsObserve(file: File): Flow<List<ItemGroup>> {
-        return Coroutines.fromCallable { PlaylistFile.read(file) }
-    }
+    fun readPlaylistsObserve(file: File): Flow<List<ItemGroup>> = Coroutines.fromCallable { PlaylistFile.read(file) }
 
     /**
      * Adds the playlists read from a file, each a new playlist on this device or on YouTube
      *
      * @param playlists keyed by the title each is added under, one not taken (see getPlaylistTitlesObserve)
      */
-    fun importPlaylistsObserve(playlists: Map<String, ItemGroup>, toYouTube: Boolean): Flow<Unit> {
-        return Coroutines.fromRunnable {
-            if (toYouTube) {
-                checkSigned()
-            }
-
-            PlaylistServiceWrapper.instance().importPlaylists(playlists, toYouTube)
+    fun importPlaylistsObserve(playlists: Map<String, ItemGroup>, toYouTube: Boolean): Flow<Unit> = Coroutines.fromRunnable {
+        if (toYouTube) {
+            checkSigned()
         }
+
+        PlaylistServiceWrapper.instance().importPlaylists(playlists, toYouTube)
     }
 
-    override fun getEndScreenObserve(videoId: String?): Flow<List<EndScreenItem>> {
-        return Coroutines.fromCallable { ArrayList<EndScreenItem>(getVideoInfoService().getEndScreen(videoId!!)) }
-    }
+    override fun getEndScreenObserve(videoId: String?): Flow<List<EndScreenItem>> = Coroutines.fromCallable { ArrayList<EndScreenItem>(getVideoInfoService().getEndScreen(videoId!!)) }
 
-    override fun getSubtitlesObserve(videoId: String?): Flow<List<MediaSubtitle>> {
-        return Coroutines.fromCallable {
-            val subtitles: MutableList<MediaSubtitle> = ArrayList()
+    override fun getSubtitlesObserve(videoId: String?): Flow<List<MediaSubtitle>> = Coroutines.fromCallable {
+        val subtitles: MutableList<MediaSubtitle> = ArrayList()
 
-            // Fails when it isn't known whether there are any (see VideoInfoService#getCaptionTracks): not taken for none
-            for (track in getVideoInfoService().getCaptionTracks(videoId!!)) {
-                subtitles.add(YouTubeMediaSubtitle.from(track))
-            }
-
-            subtitles
+        // Fails when it isn't known whether there are any (see VideoInfoService#getCaptionTracks): not taken for none
+        for (track in getVideoInfoService().getCaptionTracks(videoId!!)) {
+            subtitles.add(YouTubeMediaSubtitle.from(track))
         }
+
+        subtitles
     }
 
-    override fun getInfoCardsObserve(videoId: String?): Flow<List<InfoCardItem>> {
-        return Coroutines.fromCallable { ArrayList<InfoCardItem>(InfoCardsService.instance().getInfoCards(videoId)) }
-    }
+    override fun getInfoCardsObserve(videoId: String?): Flow<List<InfoCardItem>> = Coroutines.fromCallable { ArrayList<InfoCardItem>(InfoCardsService.instance().getInfoCards(videoId)) }
 
-    override fun getSponsorSegmentsObserve(videoId: String?): Flow<List<SponsorSegment>> {
-        return Coroutines.fromCallable { getSponsorSegments(videoId) }
-    }
+    override fun getSponsorSegmentsObserve(videoId: String?): Flow<List<SponsorSegment>> = Coroutines.fromCallable { getSponsorSegments(videoId) }
 
-    override fun getSponsorSegmentsObserve(videoId: String?, categories: Set<String>?): Flow<List<SponsorSegment>> {
-        return Coroutines.fromCallable { getSponsorSegments(videoId, categories) }
-    }
+    override fun getSponsorSegmentsObserve(videoId: String?, categories: Set<String>?): Flow<List<SponsorSegment>> = Coroutines.fromCallable { getSponsorSegments(videoId, categories) }
 
-    override fun getDeArrowDataObserve(videoId: String?): Flow<DeArrowData> {
-        return Coroutines.fromCallable { getDeArrowData(videoId) }
-    }
+    override fun getDeArrowDataObserve(videoId: String?): Flow<DeArrowData> = Coroutines.fromCallable { getDeArrowData(videoId) }
 
-    override fun getDeArrowDataObserve(videoIds: List<String>?): Flow<DeArrowData> {
-        return Coroutines.create { emitter ->
-            for (videoId in videoIds!!) {
-                val result = getDeArrowData(videoId)
-                if (result != null) {
-                    emitter.emit(result)
-                }
+    override fun getDeArrowDataObserve(videoIds: List<String>?): Flow<DeArrowData> = Coroutines.create { emitter ->
+        for (videoId in videoIds!!) {
+            val result = getDeArrowData(videoId)
+            if (result != null) {
+                emitter.emit(result)
             }
         }
     }
 
-    private fun getDeArrowData(videoId: String?): DeArrowData? {
-        return DeArrowService.getData(videoId)
-    }
+    private fun getDeArrowData(videoId: String?): DeArrowData? = DeArrowService.getData(videoId)
 
-    override fun getAiSListDataObserve(): Flow<AiSListData> {
-        return Coroutines.fromCallable { AiSListService.getData() }
-    }
+    override fun getAiSListDataObserve(): Flow<AiSListData> = Coroutines.fromCallable { AiSListService.getData() }
 
     override fun reportAiSListChannelObserve(
-        channelHandle: String?, videoUrl: String?, username: String?
-    ): Flow<AiSListReport> {
-        return Coroutines.fromCallable { AiSListService.report(channelHandle!!, videoUrl!!, username!!) }
-    }
+        channelHandle: String?,
+        videoUrl: String?,
+        username: String?
+    ): Flow<AiSListReport> = Coroutines.fromCallable { AiSListService.report(channelHandle!!, videoUrl!!, username!!) }
 
-    override fun getChannelHandlesObserve(videoId: String?): Flow<Map<String, String?>> {
-        return Coroutines.fromCallable { getWatchNextService().getChannelHandles(videoId) }
-    }
+    override fun getChannelHandlesObserve(videoId: String?): Flow<Map<String, String?>> = Coroutines.fromCallable { getWatchNextService().getChannelHandles(videoId) }
 
-    override fun getVideoChannelsObserve(videoIds: List<String>?): Flow<Map<String, VideoChannel>> {
-        return Coroutines.fromCallable { VideoCategoryService.getVideoChannels(videoIds!!) }
-    }
+    override fun getVideoChannelsObserve(videoIds: List<String>?): Flow<Map<String, VideoChannel>> = Coroutines.fromCallable { VideoCategoryService.getVideoChannels(videoIds!!) }
 
-    override fun getVideoCategoriesObserve(videoIds: List<String>?): Flow<Map<String, VideoCategory>> {
-        return Coroutines.fromCallable { VideoCategoryService.getCategories(videoIds!!) }
-    }
+    override fun getVideoCategoriesObserve(videoIds: List<String>?): Flow<Map<String, VideoCategory>> = Coroutines.fromCallable { VideoCategoryService.getCategories(videoIds!!) }
 
-    override fun getVideoTopicsObserve(videoIds: List<String>?): Flow<Map<String, VideoCategory>> {
-        return Coroutines.fromCallable { VideoCategoryService.getTopics(videoIds!!) }
-    }
+    override fun getVideoTopicsObserve(videoIds: List<String>?): Flow<Map<String, VideoCategory>> = Coroutines.fromCallable { VideoCategoryService.getTopics(videoIds!!) }
 
-    override fun getPublishedDatesObserve(videoIds: List<String>?): Flow<Map<String, Long>> {
-        return Coroutines.fromCallable { VideoCategoryService.getPublishedDates(videoIds!!) }
-    }
+    override fun getPublishedDatesObserve(videoIds: List<String>?): Flow<Map<String, Long>> = Coroutines.fromCallable { VideoCategoryService.getPublishedDates(videoIds!!) }
 
-    override fun getStreamedObserve(videoIds: List<String>?): Flow<Map<String, Boolean>> {
-        return Coroutines.fromCallable { VideoCategoryService.getStreamed(videoIds!!) }
-    }
+    override fun getStreamedObserve(videoIds: List<String>?): Flow<Map<String, Boolean>> = Coroutines.fromCallable { VideoCategoryService.getStreamed(videoIds!!) }
 
-    override fun checkDataApiKeyObserve(key: String?): Flow<String> {
-        return Coroutines.fromCallable { VideoCategoryService.checkKey(key!!) }
-    }
+    override fun checkDataApiKeyObserve(key: String?): Flow<String> = Coroutines.fromCallable { VideoCategoryService.checkKey(key!!) }
 
-    override fun getDislikeDataObserve(videoId: String?): Flow<DislikeData> {
-        return Coroutines.fromCallable { getWatchNextService().getDislikeData(videoId) }
-    }
+    override fun getDislikeDataObserve(videoId: String?): Flow<DislikeData> = Coroutines.fromCallable { getWatchNextService().getDislikeData(videoId) }
 
-    override fun getUnlocalizedTitleObserve(videoId: String?): Flow<String> {
-        return Coroutines.fromCallable { getWatchNextService().getUnlocalizedTitle(videoId) }
-    }
+    override fun getUnlocalizedTitleObserve(videoId: String?): Flow<String> = Coroutines.fromCallable { getWatchNextService().getUnlocalizedTitle(videoId) }
 
     private fun checkSigned() {
         getSignInService().checkAuth()

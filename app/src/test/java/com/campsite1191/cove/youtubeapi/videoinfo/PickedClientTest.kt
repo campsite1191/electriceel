@@ -84,13 +84,9 @@ class PickedClientTest {
         assertEquals(getSecondOfTheOrder(), getService().getPickedClient(VIDEO_ID))
     }
 
-    private fun getSecondOfTheOrder(): AppClient {
-        return AppClient.valueOf(MediaServiceData.instance().getClientOrder()[1])
-    }
+    private fun getSecondOfTheOrder(): AppClient = AppClient.valueOf(MediaServiceData.instance().getClientOrder()[1])
 
-    private fun getService(): VideoInfoService {
-        return VideoInfoService.instance()
-    }
+    private fun getService(): VideoInfoService = VideoInfoService.instance()
 
     companion object {
         private const val VIDEO_ID = "bNAlycU0Xzg"

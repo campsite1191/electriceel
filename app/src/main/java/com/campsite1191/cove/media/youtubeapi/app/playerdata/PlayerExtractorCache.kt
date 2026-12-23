@@ -7,14 +7,12 @@ internal data class PlayerExtractorCache(
     val cpnCode: String?,
     val signatureTimestamp: String?
 ) {
-    override fun toString(): String {
-        return Helpers.merge(FIELD_DELIM, playerUrl, cpnCode, signatureTimestamp)
-    }
+    override fun toString(): String = Helpers.merge(FIELD_DELIM, playerUrl, cpnCode, signatureTimestamp)
 
     companion object {
         private const val FIELD_DELIM = "%FIELD%"
 
-                fun fromString(data: String): PlayerExtractorCache {
+        fun fromString(data: String): PlayerExtractorCache {
             val split = Helpers.split(data, FIELD_DELIM)
 
             val playerUrl = Helpers.parseStr(split, 0)

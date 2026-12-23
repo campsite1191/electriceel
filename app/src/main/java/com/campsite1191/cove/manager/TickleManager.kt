@@ -1,6 +1,7 @@
 package com.campsite1191.cove.manager
 
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.util.Utils
 import java.util.Collections
 import java.util.WeakHashMap
@@ -65,8 +66,6 @@ class TickleManager private constructor() {
         private val TAG: String = TickleManager::class.java.simpleName
         private var sInstance: TickleManager? = null
 
-                fun instance(): TickleManager {
-            return sInstance ?: TickleManager().also { sInstance = it }
-        }
+        fun instance(): TickleManager = sInstance ?: TickleManager().also { sInstance = it }
     }
 }

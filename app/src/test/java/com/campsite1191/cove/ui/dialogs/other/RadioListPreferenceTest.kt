@@ -58,7 +58,5 @@ class RadioListPreferenceTest {
         return pref
     }
 
-    private fun getContext(): Context {
-        return RuntimeEnvironment.getApplication()
-    }
+    private fun getContext(): Context = RuntimeEnvironment.getApplication()
 }

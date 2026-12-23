@@ -18,10 +18,10 @@ interface ExploreTopicsDataEntryPoint {
     fun exploreTopicsData(): ExploreTopicsData
 
     companion object {
-                fun from(context: Context?): ExploreTopicsData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, ExploreTopicsDataEntryPoint::class.java
-            )
-                .exploreTopicsData()
+        fun from(context: Context?): ExploreTopicsData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            ExploreTopicsDataEntryPoint::class.java
+        )
+            .exploreTopicsData()
     }
 }

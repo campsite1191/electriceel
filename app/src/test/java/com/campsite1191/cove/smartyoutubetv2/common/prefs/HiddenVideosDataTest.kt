@@ -55,8 +55,16 @@ class HiddenVideosDataTest {
 
         data.hide(MediaGroup.TYPE_HOME, null, createVideo("video1"))
 
-        val sections = intArrayOf(MediaGroup.TYPE_HOME, MediaGroup.TYPE_SUBSCRIPTIONS, MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_SEARCH,
-                MediaGroup.TYPE_CHANNEL, MediaGroup.TYPE_SUGGESTIONS, SectionFilterData.SECTION_CHANNEL_GROUPS, PINNED_CHANNEL)
+        val sections = intArrayOf(
+            MediaGroup.TYPE_HOME,
+            MediaGroup.TYPE_SUBSCRIPTIONS,
+            MediaGroup.TYPE_HISTORY,
+            MediaGroup.TYPE_SEARCH,
+            MediaGroup.TYPE_CHANNEL,
+            MediaGroup.TYPE_SUGGESTIONS,
+            SectionFilterData.SECTION_CHANNEL_GROUPS,
+            PINNED_CHANNEL
+        )
 
         for (sectionId in sections) {
             assertTrue("section $sectionId", data.isHidden(sectionId, "video1"))
@@ -71,9 +79,16 @@ class HiddenVideosDataTest {
     @Test
     fun unsupportedSectionsHideNothing() {
         val data = getData()
-        val sections = intArrayOf(MediaGroup.TYPE_HIDDEN_VIDEOS, MediaGroup.TYPE_PLAYBACK_QUEUE, MediaGroup.TYPE_UNDEFINED, MediaGroup.TYPE_SETTINGS,
-                MediaGroup.TYPE_BLOCKED_CHANNELS, MediaGroup.TYPE_BLOCKED_AI_CHANNELS, MediaGroup.TYPE_USER_PLAYLISTS,
-                MediaGroup.TYPE_WATCH_LATER)
+        val sections = intArrayOf(
+            MediaGroup.TYPE_HIDDEN_VIDEOS,
+            MediaGroup.TYPE_PLAYBACK_QUEUE,
+            MediaGroup.TYPE_UNDEFINED,
+            MediaGroup.TYPE_SETTINGS,
+            MediaGroup.TYPE_BLOCKED_CHANNELS,
+            MediaGroup.TYPE_BLOCKED_AI_CHANNELS,
+            MediaGroup.TYPE_USER_PLAYLISTS,
+            MediaGroup.TYPE_WATCH_LATER
+        )
 
         for (sectionId in sections) {
             assertFalse("section $sectionId", HiddenVideosData.isSupportedSection(sectionId))
@@ -160,10 +175,19 @@ class HiddenVideosDataTest {
     fun videoSavedForMoreThanOneSectionIsRestoredOnce() {
         val sectionIds = listOf(MediaGroup.TYPE_SEARCH, MediaGroup.TYPE_HOME, MediaGroup.TYPE_SEARCH)
         val titles = listOf<String?>(null, null, null)
-        val cards = listOf(createVideo("video1").toString(), createVideo("video2").toString(),
-                createVideo("video1").toString())
-        getPrefs().setProfileData(HiddenVideosData.HIDDEN_VIDEOS_DATA, Helpers.mergeData(Helpers.mergeList(sectionIds),
-                Helpers.mergeList(titles), Helpers.mergeList(cards)))
+        val cards = listOf(
+            createVideo("video1").toString(),
+            createVideo("video2").toString(),
+            createVideo("video1").toString()
+        )
+        getPrefs().setProfileData(
+            HiddenVideosData.HIDDEN_VIDEOS_DATA,
+            Helpers.mergeData(
+                Helpers.mergeList(sectionIds),
+                Helpers.mergeList(titles),
+                Helpers.mergeList(cards)
+            )
+        )
         getData().onProfileChanged()
 
         val data = getData()
@@ -331,13 +355,25 @@ class HiddenVideosDataTest {
      */
     @Test
     fun rowsAreInTheOrderOfTheSidebar() {
-        val sidebarOrder = listOf(MediaGroup.TYPE_HOME, MediaGroup.TYPE_SHORTS, MediaGroup.TYPE_SUBSCRIPTIONS,
-                MediaGroup.TYPE_HISTORY)
+        val sidebarOrder = listOf(
+            MediaGroup.TYPE_HOME,
+            MediaGroup.TYPE_SHORTS,
+            MediaGroup.TYPE_SUBSCRIPTIONS,
+            MediaGroup.TYPE_HISTORY
+        )
         val otherPinned = "Other".hashCode()
         val sections = ArrayList<Section>()
 
-        for (sectionId in intArrayOf(MediaGroup.TYPE_SUGGESTIONS, PINNED_CHANNEL, MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_CHANNEL,
-                    SectionFilterData.SECTION_CHANNEL_GROUPS, MediaGroup.TYPE_SEARCH, otherPinned, MediaGroup.TYPE_HOME)) {
+        for (sectionId in intArrayOf(
+            MediaGroup.TYPE_SUGGESTIONS,
+            PINNED_CHANNEL,
+            MediaGroup.TYPE_HISTORY,
+            MediaGroup.TYPE_CHANNEL,
+            SectionFilterData.SECTION_CHANNEL_GROUPS,
+            MediaGroup.TYPE_SEARCH,
+            otherPinned,
+            MediaGroup.TYPE_HOME
+        )) {
             sections.add(Section(sectionId, null, ArrayList()))
         }
 
@@ -347,8 +383,19 @@ class HiddenVideosDataTest {
             result.add(section.sectionId)
         }
 
-        assertEquals(listOf(MediaGroup.TYPE_HOME, MediaGroup.TYPE_HISTORY, SectionFilterData.SECTION_CHANNEL_GROUPS, PINNED_CHANNEL,
-                otherPinned, MediaGroup.TYPE_SEARCH, MediaGroup.TYPE_CHANNEL, MediaGroup.TYPE_SUGGESTIONS), result)
+        assertEquals(
+            listOf(
+                MediaGroup.TYPE_HOME,
+                MediaGroup.TYPE_HISTORY,
+                SectionFilterData.SECTION_CHANNEL_GROUPS,
+                PINNED_CHANNEL,
+                otherPinned,
+                MediaGroup.TYPE_SEARCH,
+                MediaGroup.TYPE_CHANNEL,
+                MediaGroup.TYPE_SUGGESTIONS
+            ),
+            result
+        )
     }
 
     /**

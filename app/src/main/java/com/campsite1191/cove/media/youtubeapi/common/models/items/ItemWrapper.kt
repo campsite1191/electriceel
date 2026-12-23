@@ -41,26 +41,25 @@ class ItemWrapper {
 
     @Serializable
     internal data class JsonWire(
-            val tileRenderer: TileItem? = null,
-            val gridVideoRenderer: VideoItem? = null,
-            val pivotVideoRenderer: VideoItem? = null,
-            val compactVideoRenderer: VideoItem? = null,
-            val tvMusicVideoRenderer: MusicItem? = null,
-            val gridRadioRenderer: RadioItem? = null,
-            val pivotRadioRenderer: RadioItem? = null,
-            val compactRadioRenderer: RadioItem? = null,
-            val gridChannelRenderer: ChannelItem? = null,
-            val pivotChannelRenderer: ChannelItem? = null,
-            val compactChannelRenderer: ChannelItem? = null,
-            val gridPlaylistRenderer: PlaylistItem? = null,
-            val pivotPlaylistRenderer: PlaylistItem? = null,
-            val compactPlaylistRenderer: PlaylistItem? = null
+        val tileRenderer: TileItem? = null,
+        val gridVideoRenderer: VideoItem? = null,
+        val pivotVideoRenderer: VideoItem? = null,
+        val compactVideoRenderer: VideoItem? = null,
+        val tvMusicVideoRenderer: MusicItem? = null,
+        val gridRadioRenderer: RadioItem? = null,
+        val pivotRadioRenderer: RadioItem? = null,
+        val compactRadioRenderer: RadioItem? = null,
+        val gridChannelRenderer: ChannelItem? = null,
+        val pivotChannelRenderer: ChannelItem? = null,
+        val compactChannelRenderer: ChannelItem? = null,
+        val gridPlaylistRenderer: PlaylistItem? = null,
+        val pivotPlaylistRenderer: PlaylistItem? = null,
+        val compactPlaylistRenderer: PlaylistItem? = null
     )
 
     internal object JsonSerializer2 : KSerializer<ItemWrapper> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): ItemWrapper =
-            ItemWrapper().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): ItemWrapper = ItemWrapper().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: ItemWrapper) {
             error("ItemWrapper is decode-only")
         }

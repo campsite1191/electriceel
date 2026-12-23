@@ -44,7 +44,7 @@ internal object AiSListService {
      * Returns the cached lists, downloading fresh ones when the cache is older than [REFRESH_PERIOD_MS].<br/>
      * A failed download keeps the cached copy. Must be called off the main thread.
      */
-        fun getData(): AiSListData {
+    fun getData(): AiSListData {
         val blocklistFile = getFile(BLOCKLIST_FILE)
         val warnlistFile = getFile(WARNLIST_FILE)
 
@@ -69,7 +69,7 @@ internal object AiSListService {
      * Must be called off the main thread.
      * @return the answer, with the status 0 when the server wasn't reached
      */
-        fun report(channelHandle: String, videoUrl: String, username: String): AiSListReport {
+    fun report(channelHandle: String, videoUrl: String, username: String): AiSListReport {
         val call = mAiSListApi.reportChannel(createReportRequest(channelHandle, videoUrl, username))
 
         // Why it failed, and the server's host: what the user is told names it (e.g. "timed out (api.aisloplist.com)")
@@ -88,20 +88,22 @@ internal object AiSListService {
             if (it.contentLength() > MAX_MESSAGE_BYTES) null else parseMessage(it.string())
         }
 
-        return createReport(response.code(), message,
-            if (response.isSuccessful) null else RetrofitHelper.withHost("HTTP ${response.code()}", response.raw().request.url.host))
+        return createReport(
+            response.code(),
+            message,
+            if (response.isSuccessful) null else RetrofitHelper.withHost("HTTP ${response.code()}", response.raw().request.url.host)
+        )
     }
 
     /**
      * The fields the AiBlock extension sends
      */
-        fun createReportRequest(channelHandle: String, videoUrl: String, username: String): ReportRequest =
-        ReportRequest(channelHandle, videoUrl, username)
+    fun createReportRequest(channelHandle: String, videoUrl: String, username: String): ReportRequest = ReportRequest(channelHandle, videoUrl, username)
 
     /**
      * @return the "message" of the answer, null when there's none
      */
-        fun parseMessage(content: String?): String? {
+    fun parseMessage(content: String?): String? {
         if (content.isNullOrBlank()) {
             return null
         }
@@ -118,19 +120,17 @@ internal object AiSListService {
         return message?.trim()?.take(MAX_MESSAGE_LENGTH)?.ifEmpty { null }
     }
 
-    private fun createReport(status: Int, message: String?, failure: String?): AiSListReport {
-        return object : AiSListReport {
-            override val isAccepted: Boolean get() = status in 200..299
-            override val status: Int get() = status
-            override val message: String? get() = message
-            override val failure: String? get() = failure
-        }
+    private fun createReport(status: Int, message: String?, failure: String?): AiSListReport = object : AiSListReport {
+        override val isAccepted: Boolean get() = status in 200..299
+        override val status: Int get() = status
+        override val message: String? get() = message
+        override val failure: String? get() = failure
     }
 
     /**
      * One handle per line. Lines starting with "!" are comments.
      */
-        fun parse(content: String?): Set<String> {
+    fun parse(content: String?): Set<String> {
         if (content.isNullOrEmpty()) {
             return emptySet()
         }
@@ -145,9 +145,7 @@ internal object AiSListService {
         return result
     }
 
-    private fun parse(file: File?): Set<String> {
-        return if (file?.exists() == true) parse(FileHelpers.getFileContents(file)) else emptySet()
-    }
+    private fun parse(file: File?): Set<String> = if (file?.exists() == true) parse(FileHelpers.getFileContents(file)) else emptySet()
 
     private fun refreshIfStale(call: Call<ResponseBody?>?, file: File) {
         if (file.exists() && System.currentTimeMillis() - file.lastModified() < REFRESH_PERIOD_MS) {

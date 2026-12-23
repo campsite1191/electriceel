@@ -11,9 +11,9 @@ object TestJson {
     private val converterFactory = JsonConverterFactory.create()
     private val retrofit = Retrofit.Builder().baseUrl("https://www.youtube.com").build()
 
-        fun <T> read(type: Class<T>, stream: InputStream): T = convert(type, stream)
+    fun <T> read(type: Class<T>, stream: InputStream): T = convert(type, stream)
 
-        fun <T> readJson(type: Class<T>, json: String): T = convert(type, ByteArrayInputStream(json.toByteArray(Charsets.UTF_8)))
+    fun <T> readJson(type: Class<T>, json: String): T = convert(type, ByteArrayInputStream(json.toByteArray(Charsets.UTF_8)))
 
     @Suppress("UNCHECKED_CAST")
     private fun <T> convert(type: Class<T>, stream: InputStream): T {

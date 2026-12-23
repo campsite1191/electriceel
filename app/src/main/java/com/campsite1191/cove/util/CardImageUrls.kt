@@ -16,7 +16,7 @@ class CardImageUrls {
      * @param videoId of the video, null for a channel, a chapter...
      * @return each url once, the ones known to be missing left out but the last, so there's always one (null when there's none at all)
      */
-    fun get(@Nullable imageUrl: String?, @Nullable originalUrl: String?, @Nullable videoId: String?): MutableList<String?> {
+    fun get(imageUrl: String?, originalUrl: String?, videoId: String?): MutableList<String?> {
         val urls: MutableList<String?> = ArrayList()
 
         add(urls, imageUrl)
@@ -61,7 +61,7 @@ class CardImageUrls {
             MAIN_THUMB_URL // 480x360, always there
         )
 
-        private fun add(urls: MutableList<String?>, @Nullable url: String?) {
+        private fun add(urls: MutableList<String?>, url: String?) {
             if (url != null && !urls.contains(url)) {
                 urls.add(url)
             }

@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.util.Log
 import androidx.collection.ArraySet
+import androidx.core.graphics.drawable.toBitmap
 import coil3.imageLoader
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
@@ -47,6 +48,7 @@ class StoryboardManager(private val context: Context) {
     }
 
     fun init(video: Video?, lengthMs: Long) {
+        Log.d("EE_DBG", "SM init video=${video?.videoId} upcoming=${video?.isUpcoming} len=$lengthMs")
         this.lengthMs = lengthMs
         seekPositions = null
         storyboard = null
@@ -67,10 +69,15 @@ class StoryboardManager(private val context: Context) {
 
         formatAction = storyboardObserve.subscribe(
             { storyboard ->
+                Log.d("EE_DBG", "SM storyboard arrived group=${storyboard.groupDurationMS} size=${storyboard.groupSize}")
                 this.storyboard = storyboard
                 initSeekPositions()
+                Log.d("EE_DBG", "SM positions=${seekPositions?.size}")
             },
-            { error -> Log.e(TAG, String.format("Error obtaining format info: %s", error.message)) }
+            { error ->
+                Log.d("EE_DBG", "SM storyboard error ${error.message}")
+                Log.e(TAG, String.format("Error obtaining format info: %s", error.message))
+            }
         )
     }
 
@@ -122,6 +129,7 @@ class StoryboardManager(private val context: Context) {
     }
 
     private fun loadPreview(currentPosition: Long, callback: Callback) {
+        Log.d("EE_DBG", "SM loadPreview pos=$currentPosition sb=${storyboard != null}")
         val storyboard = storyboard
         if (storyboard == null || storyboard.groupDurationMS == 0) {
             return
@@ -131,7 +139,12 @@ class StoryboardManager(private val context: Context) {
         val realPosMS = currentPosition % storyboard.groupDurationMS
         val size = storyboard.groupSize
         val transformation = StoryboardThumbnailTransformation(
-            realPosMS, size.width, size.height, size.rowCount, size.colCount, size.durationEachMS
+            realPosMS,
+            size.width,
+            size.height,
+            size.rowCount,
+            size.colCount,
+            size.durationEachMS
         )
 
         // Log.d(TAG, "Loading preview. Position: %s, groupNum: %s, groupDurationMS: %s, groupSize", currentPosition, groupNum, mStoryboard.getGroupDurationMS(), size);

@@ -4,9 +4,92 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackEndpoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.youtubeapi.browse.gen.*
+import com.campsite1191.cove.media.youtubeapi.browse.gen.GuideItem
+import com.campsite1191.cove.media.youtubeapi.browse.gen.ReelResult
+import com.campsite1191.cove.media.youtubeapi.browse.gen.ReelWatchEndpoint
+import com.campsite1191.cove.media.youtubeapi.browse.gen.TabRenderer
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getBrowseId
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getFeedbackToken
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getFeedbackTokens
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getParams
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getReloadToken
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getSubscribedChannelId
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getSubtitle
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getThumbnails
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getTitle
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getVideoId
+import com.campsite1191.cove.media.youtubeapi.browse.gen.hasNewContent
+import com.campsite1191.cove.media.youtubeapi.browse.gen.isLive
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.*
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.NavigationEndpointItem
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getBadgeText
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getBrowseId
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getChannelHandle
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getChannelId
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getChannelParams
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getChannelTab
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getDescriptionText
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackEndpoint
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackToken
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackToken2
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackTokens
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getHighResThumbnailUrl
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getLengthText
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getMembersLabel
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getMovingThumbnails
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getNotificationToken
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getOptimalResThumbnailUrl
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getParams
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getPercentWatched
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getPlaylistId
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getPlaylistIndex
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getPublishedTime
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getQuery
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getStartTimeSeconds
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getSubTitle
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getSubtitle
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getThumbnails
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getTitle
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getType
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getUpcomingEventText
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getUserName
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getVideoId
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getViewCountText
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.isDateMissing
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.isLive
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.isMovie
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.isPortrait
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.isShorts
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.isShow
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.isUpcoming
 import com.campsite1191.cove.media.youtubeapi.next.gen.*
+import com.campsite1191.cove.media.youtubeapi.next.gen.NextVideoItem
+import com.campsite1191.cove.media.youtubeapi.next.gen.getAuthor
+import com.campsite1191.cove.media.youtubeapi.next.gen.getBrowseId
+import com.campsite1191.cove.media.youtubeapi.next.gen.getChannelHandle
+import com.campsite1191.cove.media.youtubeapi.next.gen.getChannelId
+import com.campsite1191.cove.media.youtubeapi.next.gen.getDescriptionText
+import com.campsite1191.cove.media.youtubeapi.next.gen.getMembersLabel
+import com.campsite1191.cove.media.youtubeapi.next.gen.getParams
+import com.campsite1191.cove.media.youtubeapi.next.gen.getPercentWatched
+import com.campsite1191.cove.media.youtubeapi.next.gen.getPlaylistId
+import com.campsite1191.cove.media.youtubeapi.next.gen.getPlaylistIndex
+import com.campsite1191.cove.media.youtubeapi.next.gen.getPublishedTime
+import com.campsite1191.cove.media.youtubeapi.next.gen.getThumbnails
+import com.campsite1191.cove.media.youtubeapi.next.gen.getTitle
+import com.campsite1191.cove.media.youtubeapi.next.gen.getVideoId
+import com.campsite1191.cove.media.youtubeapi.next.gen.getViewCountText
+import com.campsite1191.cove.media.youtubeapi.next.gen.isLive
+import com.campsite1191.cove.media.youtubeapi.next.gen.isUpcoming
 import com.campsite1191.cove.media.youtubeapi.notifications.gen.*
+import com.campsite1191.cove.media.youtubeapi.notifications.gen.NotificationItem
+import com.campsite1191.cove.media.youtubeapi.notifications.gen.getNotificationToken
+import com.campsite1191.cove.media.youtubeapi.notifications.gen.getPublishedTime
+import com.campsite1191.cove.media.youtubeapi.notifications.gen.getThumbnails
+import com.campsite1191.cove.media.youtubeapi.notifications.gen.getTitle
+import com.campsite1191.cove.media.youtubeapi.notifications.gen.getUserName
+import com.campsite1191.cove.media.youtubeapi.notifications.gen.getVideoId
 import com.campsite1191.cove.media.youtubeapi.panel.PanelService
 import com.campsite1191.cove.util.helpers.Helpers
 
@@ -52,10 +135,12 @@ internal open class WrapperMediaItem(internal val itemWrapper: ItemWrapper) : Ba
     override val channelTabItem by lazy { itemWrapper.getChannelTab() }
     override val feedbackTokenItem by lazy { itemWrapper.getFeedbackToken() }
     override val feedbackTokenItem2 by lazy { itemWrapper.getFeedbackToken2() }
-    override val feedbackEndpointItem by lazy { itemWrapper.getFeedbackEndpoint()?.let {
+    override val feedbackEndpointItem by lazy {
+        itemWrapper.getFeedbackEndpoint()?.let {
             // Ignore endpoint on channels. It mainly contains only channel id (useless)
-            if (videoId == null)
+            if (videoId == null) {
                 return@let null
+            }
 
             val (tag, params) = it
             object : FeedbackEndpoint {

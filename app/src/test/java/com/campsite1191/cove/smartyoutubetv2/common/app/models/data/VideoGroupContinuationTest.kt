@@ -50,8 +50,7 @@ class VideoGroupContinuationTest {
         assertFalse(row(MediaGroup.TYPE_HOME, channel).isEmpty())
     }
 
-    private fun row(sectionId: Int, vararg videos: Video): VideoGroup =
-        VideoGroup.from(videos.toList(), BrowseSection(sectionId, "Section", BrowseSection.TYPE_ROW, 0))
+    private fun row(sectionId: Int, vararg videos: Video): VideoGroup = VideoGroup.from(videos.toList(), BrowseSection(sectionId, "Section", BrowseSection.TYPE_ROW, 0))
 
     private fun createVideo(): Video {
         val video = Video()
@@ -66,7 +65,7 @@ class VideoGroupContinuationTest {
         /**
          * A channel id and a title, no image
          */
-                fun createContinuation(): Video {
+        fun createContinuation(): Video {
             val continuation = Video()
             continuation.itemType = MediaItem.TYPE_CHANNEL
             continuation.channelId = "FEwhat_to_watch"

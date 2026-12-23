@@ -1,6 +1,7 @@
 package com.campsite1191.cove.config.prefs
 
 import android.content.Context
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.config.prefs.common.DataSaverBase
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -77,8 +78,7 @@ class NetworkData @Inject constructor(@ApplicationContext context: Context) : Da
     /**
      * A type saved by an older or unknown build is HTTP
      */
-    private fun proxyTypeOf(index: Int): ProxyType =
-        ProxyType.values().getOrElse(index) { ProxyType.HTTP }
+    private fun proxyTypeOf(index: Int): ProxyType = ProxyType.values().getOrElse(index) { ProxyType.HTTP }
 
     companion object {
         // The values are saved in order, by index: a key is never reused for another setting

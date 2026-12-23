@@ -110,9 +110,7 @@ class SabrSampleDeduplicatorTest {
         assertEquals(listOf("0:1", "33000:2", "66000:3"), readSamples(sampleQueue))
     }
 
-    private fun queue(chunk: Chunk, sequenceNumber: Long, timeUs: Long): Boolean {
-        return deduplicator.shouldQueue(TRACK_ID, chunk, ITAG, sequenceNumber, timeUs)
-    }
+    private fun queue(chunk: Chunk, sequenceNumber: Long, timeUs: Long): Boolean = deduplicator.shouldQueue(TRACK_ID, chunk, ITAG, sequenceNumber, timeUs)
 
     private fun writeSample(output: TrackOutput, timeUs: Long, value: Int, flags: Int) {
         val data = byteArrayOf(value.toByte(), value.toByte())
@@ -148,11 +146,9 @@ class SabrSampleDeduplicatorTest {
         private const val TRACK_ID = 1
         private const val ITAG = 248
 
-        private fun createStream(): SabrStream {
-            return SabrStream(
-                "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo(),
-                -1, -1, -1, null, false, "test", 60_000
-            )
-        }
+        private fun createStream(): SabrStream = SabrStream(
+            "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo(),
+            -1, -1, -1, null, false, "test", 60_000
+        )
     }
 }

@@ -2,6 +2,7 @@ package com.campsite1191.cove.presenter.dialogs.menu
 
 import android.content.Context
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.BlockedChannelData
 import com.campsite1191.cove.config.prefs.GeneralData
@@ -77,7 +78,7 @@ class VideoMenuPresenter @Inject constructor(
     private val blockedChannelData: BlockedChannelData,
     private val videoStateService: VideoStateService,
     private val filterExclusionSettingsPresenter: FilterExclusionSettingsPresenter,
-    private val keywordFilterSettingsPresenter: KeywordFilterSettingsPresenter,
+    private val keywordFilterSettingsPresenter: KeywordFilterSettingsPresenter
 ) : BaseMenuPresenter(context) {
     private var notInterestedAction: Job? = null
     private var subscribeAction: Job? = null
@@ -288,7 +289,8 @@ class VideoMenuPresenter @Inject constructor(
                     callback?.onItemAction(video, VideoMenuCallback.ACTION_REMOVE_FROM_PLAYLIST)
                 }
                 getServiceManager().addRemoveFromWatchLaterPlaylist(
-                    video, !isInWatchLater
+                    video,
+                    !isInWatchLater
                 ) { error: Throwable? -> MessageHelpers.showLongMessage(context, ErrorMessages.describe(error)) }
                 dialogPresenter.closeDialog()
             }
@@ -307,8 +309,11 @@ class VideoMenuPresenter @Inject constructor(
                 dialogPresenter.closeDialog()
                 // The card doesn't know whether the video is liked: only its metadata does
                 MessageHelpers.showMessage(context, R.string.wait_data_loading)
-                serviceManager.loadMetadata(video, { metadata -> toggleLike(video, metadata) },
-                    { error: Throwable? -> MessageHelpers.showLongMessage(context, ErrorMessages.describe(error)) }, null
+                serviceManager.loadMetadata(
+                    video,
+                    { metadata -> toggleLike(video, metadata) },
+                    { error: Throwable? -> MessageHelpers.showLongMessage(context, ErrorMessages.describe(error)) },
+                    null
                 )
             }
         )
@@ -375,7 +380,8 @@ class VideoMenuPresenter @Inject constructor(
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(
                 requireContext().getString(
-                    if (add) R.string.dialog_add_to else R.string.dialog_remove_from, playlistTitle
+                    if (add) R.string.dialog_add_to else R.string.dialog_remove_from,
+                    playlistTitle
                 )
             ) {
                 addRemoveFromPlaylist(playlistId, playlistTitle, add)
@@ -1245,7 +1251,8 @@ class VideoMenuPresenter @Inject constructor(
 
                 closeDialog()
                 MessageHelpers.showMessage(
-                    context, String.format(
+                    context,
+                    String.format(
                         "%s: %s",
                         video.displayAuthor(),
                         requireContext().getString(R.string.added_to_playback_queue)
@@ -1281,7 +1288,8 @@ class VideoMenuPresenter @Inject constructor(
 
                 closeDialog()
                 MessageHelpers.showMessage(
-                    context, String.format(
+                    context,
+                    String.format(
                         "%s: %s",
                         video.displayAuthor(),
                         requireContext().getString(R.string.removed_from_playback_queue)
@@ -1317,7 +1325,8 @@ class VideoMenuPresenter @Inject constructor(
 
                 closeDialog()
                 MessageHelpers.showMessage(
-                    context, String.format(
+                    context,
+                    String.format(
                         "%s: %s",
                         video.displayAuthor(),
                         requireContext().getString(R.string.play_next)
@@ -1518,7 +1527,10 @@ class VideoMenuPresenter @Inject constructor(
         menuMapping[MainUIData.MENU_ITEM_MARK_AS_WATCHED] = MenuAction({ appendMarkAsWatchedButton() }, false)
         menuMapping[MainUIData.MENU_ITEM_PLAYLIST_ORDER] = MenuAction({ appendPlaylistOrderButton() }, true)
         menuMapping[MainUIData.MENU_ITEM_ADD_TO_QUEUE] =
-            MenuAction({ appendAddToPlaybackQueueButton(); appendRemoveFromPlaybackQueueButton() }, false)
+            MenuAction({
+                appendAddToPlaybackQueueButton()
+                appendRemoveFromPlaybackQueueButton()
+            }, false)
         menuMapping[MainUIData.MENU_ITEM_PLAY_NEXT] = MenuAction({ appendPlayNextButton() }, false)
         menuMapping[MainUIData.MENU_ITEM_SHOW_QUEUE] = MenuAction({ appendShowPlaybackQueueButton() }, false)
         menuMapping[MainUIData.MENU_ITEM_OPEN_CHANNEL] = MenuAction({ appendOpenChannelButton() }, false)
@@ -1576,7 +1588,7 @@ class VideoMenuPresenter @Inject constructor(
          * when the browse view is on top: it's where the items of the History and the Playlists sections show up.
          * A subscription group is a part of the Subscriptions, as Notifications are.
          */
-                fun getCardMenu(video: Video, isHistorySection: Boolean, isPlaylistsSection: Boolean): Int {
+        fun getCardMenu(video: Video, isHistorySection: Boolean, isPlaylistsSection: Boolean): Int {
             if (video.belongsToSubscriptions() || video.belongsToSubscriptionGroup() || video.belongsToNotifications()) {
                 return MainUIData.MENU_SUBSCRIPTIONS
             }
@@ -1597,7 +1609,7 @@ class VideoMenuPresenter @Inject constructor(
          * YouTube takes them out with the feedback of their Home context menu, which the service gives them, and keeps the videos of the
          * other sections of Kids (SmartTube #4459).
          */
-                fun hasNotInterested(video: Video, isSubscriptionsFeed: Boolean): Boolean {
+        fun hasNotInterested(video: Video, isSubscriptionsFeed: Boolean): Boolean {
             if (video.belongsToKids()) {
                 return video.mediaItem?.feedbackEndpoint != null
             }
@@ -1610,7 +1622,7 @@ class VideoMenuPresenter @Inject constructor(
          * groups (their sections and their rows of Home, as one) the way Hide does it (see HiddenVideosData). Shown again from Unhide.
          * @return the video is a card of a subscription group
          */
-                fun hideFromSubscriptionGroups(context: Context, video: Video?): Boolean {
+        fun hideFromSubscriptionGroups(context: Context, video: Video?): Boolean {
             val group = video?.getGroup() // read once: a weak reference
 
             if (group == null || !group.isChannelGroup()) {
@@ -1629,7 +1641,7 @@ class VideoMenuPresenter @Inject constructor(
          * badge, the row of Shorts it makes, see VideoGroup.isShorts). Without the card's group (see Video.copy), it goes on as any video
          * opened on its own, with YouTube's next video.
          */
-                fun asRegularVideo(video: Video): Video {
+        fun asRegularVideo(video: Video): Video {
             val result = video.copy()
             result.isShorts = false // copy() leaves it out, said all the same: it's what makes it regular
             return result

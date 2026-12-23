@@ -57,9 +57,7 @@ class OkHttpManagerTest {
             val user = username
             val pass = password
             Authenticator.setDefault(object : Authenticator() {
-                override fun getPasswordAuthentication(): PasswordAuthentication {
-                    return PasswordAuthentication(user, pass.toCharArray())
-                }
+                override fun getPasswordAuthentication(): PasswordAuthentication = PasswordAuthentication(user, pass.toCharArray())
             })
         }
 

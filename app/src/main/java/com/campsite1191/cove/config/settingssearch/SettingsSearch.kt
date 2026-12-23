@@ -1,6 +1,7 @@
 package com.campsite1191.cove.config.settingssearch
 
 import android.text.TextUtils
+import androidx.core.view.isNotEmpty
 import java.text.Normalizer
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -47,8 +48,13 @@ private fun contains(texts: List<String>, text: String): Boolean {
 /**
  * The typos a word of this length may have
  */
-private fun getTypoLimit(length: Int): Int =
-    if (length < ONE_TYPO_LENGTH) 0 else if (length < TWO_TYPOS_LENGTH) 1 else 2
+private fun getTypoLimit(length: Int): Int = if (length < ONE_TYPO_LENGTH) {
+    0
+} else if (length < TWO_TYPOS_LENGTH) {
+    1
+} else {
+    2
+}
 
 /**
  * The settings search: the settings with each word typed, in any order, in their name, their choices or the place they're in
@@ -67,7 +73,7 @@ class SettingsSearch private constructor() {
         /**
          * @return at most max: none when no setting has the text
          */
-                fun find(entries: List<SettingEntry>, text: String, max: Int): List<SettingEntry> {
+        fun find(entries: List<SettingEntry>, text: String, max: Int): List<SettingEntry> {
             val query = normalize(text)
 
             if (query.isEmpty() || entries.isEmpty()) {
@@ -267,19 +273,17 @@ class SettingsSearch private constructor() {
         val choiceWords: List<String> = SettingsSearch.getWords(choices)
         val pathWords: List<String> = SettingsSearch.getWords(paths)
 
-        fun plus(texts: Texts): Texts =
-            Texts(concat(titles, texts.titles), concat(choices, texts.choices), concat(paths, texts.paths))
+        fun plus(texts: Texts): Texts = Texts(concat(titles, texts.titles), concat(choices, texts.choices), concat(paths, texts.paths))
 
         companion object {
             /**
              * @return null when there are none
              */
-                        fun of(titles: List<String>, choices: List<String>, paths: List<String>): Texts? =
-                if (titles.isEmpty() && choices.isEmpty() && paths.isEmpty()) {
-                    null
-                } else {
-                    Texts(titles, choices, paths)
-                }
+            fun of(titles: List<String>, choices: List<String>, paths: List<String>): Texts? = if (titles.isEmpty() && choices.isEmpty() && paths.isEmpty()) {
+                null
+            } else {
+                Texts(titles, choices, paths)
+            }
 
             private fun concat(list1: List<String>, list2: List<String>): List<String> {
                 val result = ArrayList<String>(list1)

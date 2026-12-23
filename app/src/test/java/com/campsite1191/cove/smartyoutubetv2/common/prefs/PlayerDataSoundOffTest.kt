@@ -104,11 +104,12 @@ class PlayerDataSoundOffTest {
         data.setTempAudioFormat(null)
     }
 
-    private fun getData(): PlayerData =
-        PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
+    private fun getData(): PlayerData = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
     private companion object {
-        val OPUS_DRC: FormatItem = ExoFormatItem.from(FormatItem.TYPE_AUDIO, TrackSelectorManager.RENDERER_INDEX_AUDIO,
-            "251", "opus", -1, -1, -1f, null, false, 160_000, true, false)!!
+        val OPUS_DRC: FormatItem = ExoFormatItem.from(
+            FormatItem.TYPE_AUDIO, TrackSelectorManager.RENDERER_INDEX_AUDIO,
+            "251", "opus", -1, -1, -1f, null, false, 160_000, true, false
+        )!!
     }
 }

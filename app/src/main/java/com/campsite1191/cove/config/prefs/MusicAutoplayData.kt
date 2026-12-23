@@ -12,10 +12,9 @@ import javax.inject.Singleton
  * Only with the user's own Data API key (see VideoCategoryManager.isAvailable). The values are kept without one.<br></br>
  * Each account has its own values.
  */
+// Saved right away: a save still pending when the account changes is dropped
 @Singleton
-class MusicAutoplayData @Inject constructor(@ApplicationContext context: Context) :
-    // Saved right away: a save still pending when the account changes is dropped
-    DataSaverBase(context, true, true) {
+class MusicAutoplayData @Inject constructor(@ApplicationContext context: Context) : DataSaverBase(context, true, true) {
     var isEnabled: Boolean
         get() = getBoolean(ENABLED_INDEX)
         set(enable) = setBoolean(ENABLED_INDEX, enable)

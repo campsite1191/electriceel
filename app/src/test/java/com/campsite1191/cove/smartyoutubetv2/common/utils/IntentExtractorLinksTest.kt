@@ -90,7 +90,5 @@ class IntentExtractorLinksTest {
         assertEquals("lBeMDqcWTG8", IntentExtractor.extractVideoId(intent))
     }
 
-    private fun view(url: String): Intent {
-        return Intent(Intent.ACTION_VIEW, Uri.parse(url))
-    }
+    private fun view(url: String): Intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
 }

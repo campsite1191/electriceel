@@ -2,6 +2,7 @@ package com.campsite1191.cove.config.prefs
 
 import android.content.Context
 import android.util.Pair
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.common.PendingSave
 import com.campsite1191.cove.util.helpers.Helpers
@@ -18,7 +19,7 @@ import javax.inject.Singleton
 @Singleton
 class BlockedChannelData @Inject constructor(
     @ApplicationContext context: Context,
-    private val prefs: AppPrefs,
+    private val prefs: AppPrefs
 ) : ProfileChangeListener {
 
     // Alphabetical, as the Blocked channels section shows them. Two channels of the same name are two entries.
@@ -320,7 +321,7 @@ class BlockedChannelData @Inject constructor(
         /**
          * A channel's id ("UC..."), not a playlist page's ("VL...")
          */
-                fun isChannelId(id: String?): Boolean = id != null && id.startsWith(CHANNEL_ID_PREFIX)
+        fun isChannelId(id: String?): Boolean = id != null && id.startsWith(CHANNEL_ID_PREFIX)
 
         /**
          * By the name, then by the id: the entries of two channels of the same name are both kept

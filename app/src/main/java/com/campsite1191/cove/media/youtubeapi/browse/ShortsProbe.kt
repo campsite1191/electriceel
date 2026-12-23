@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.browse
 
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
@@ -55,7 +56,12 @@ internal object ShortsProbe {
     }
 
     // Its own: the probes don't take the turns of the app's other calls to the host
-    private val dispatcher by lazy { Dispatcher().apply { maxRequests = PROBES_AT_ONCE; maxRequestsPerHost = PROBES_AT_ONCE } }
+    private val dispatcher by lazy {
+        Dispatcher().apply {
+            maxRequests = PROBES_AT_ONCE
+            maxRequestsPerHost = PROBES_AT_ONCE
+        }
+    }
 
     /**
      * Asks about the videos it's given, the answers by id: true for a short, false for another video. One that doesn't say is left out.
@@ -121,10 +127,8 @@ internal object ShortsProbe {
      * Not a short by YouTubeHelper.isShort, and of a length a short can have: a video longer than that is no short, one of no length
      * is a live stream or a card without a video
      */
-    private fun isCandidate(item: MediaItem, isLegacyUI: Boolean): Boolean {
-        return item.videoId != null && !item.isLive && !item.isUpcoming && item.durationMs in 1..SHORT_MAX_MS &&
-                !YouTubeHelper.isShort(item, isLegacyUI)
-    }
+    private fun isCandidate(item: MediaItem, isLegacyUI: Boolean): Boolean = item.videoId != null && !item.isLive && !item.isUpcoming && item.durationMs in 1..SHORT_MAX_MS &&
+        !YouTubeHelper.isShort(item, isLegacyUI)
 
     /**
      * Asks YouTube about the videos, [PROBES_AT_ONCE] at a time. A cancel of the task that waits (see RequestScope) cancels them.

@@ -31,7 +31,7 @@ class YouTubePlaylistInfo : PlaylistInfo {
     }
 
     companion object {
-                fun from(info: PlaylistsResult?): List<PlaylistInfo>? {
+        fun from(info: PlaylistsResult?): List<PlaylistInfo>? {
             if (info == null) {
                 return null
             }
@@ -55,7 +55,7 @@ class YouTubePlaylistInfo : PlaylistInfo {
             return info
         }
 
-                fun from(itemGroup: ItemGroup, isSelected: Boolean): YouTubePlaylistInfo {
+        fun from(itemGroup: ItemGroup, isSelected: Boolean): YouTubePlaylistInfo {
             val info = YouTubePlaylistInfo()
 
             info.mTitle = itemGroup.title

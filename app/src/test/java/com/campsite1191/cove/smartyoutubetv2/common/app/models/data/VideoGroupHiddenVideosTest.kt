@@ -61,8 +61,16 @@ class VideoGroupHiddenVideosTest {
 
     @Test
     fun hiddenFromAnySectionIsLeftOutOfTheOthers() {
-        val sections = intArrayOf(MediaGroup.TYPE_HOME, MediaGroup.TYPE_SHORTS, MediaGroup.TYPE_GAMING, MediaGroup.TYPE_SUBSCRIPTIONS,
-                MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_NOTIFICATIONS, MediaGroup.TYPE_CHANNEL_UPLOADS, "Pinned channel".hashCode())
+        val sections = intArrayOf(
+            MediaGroup.TYPE_HOME,
+            MediaGroup.TYPE_SHORTS,
+            MediaGroup.TYPE_GAMING,
+            MediaGroup.TYPE_SUBSCRIPTIONS,
+            MediaGroup.TYPE_HISTORY,
+            MediaGroup.TYPE_NOTIFICATIONS,
+            MediaGroup.TYPE_CHANNEL_UPLOADS,
+            "Pinned channel".hashCode()
+        )
 
         for (sectionId in sections) {
             val video = createVideo()
@@ -411,8 +419,7 @@ class VideoGroupHiddenVideosTest {
             return VideoGroup.from(BrowseSection(title.hashCode(), title, BrowseSection.TYPE_GRID, 0, false, pinned))
         }
 
-        private fun createRow(addedHomeRow: Row?): VideoGroup =
-            VideoGroup.from(EmptyMediaGroup(), HOME, 0, null, addedHomeRow)
+        private fun createRow(addedHomeRow: Row?): VideoGroup = VideoGroup.from(EmptyMediaGroup(), HOME, 0, null, addedHomeRow)
 
         /**
          * The same video in another row: a card belongs to one

@@ -18,8 +18,7 @@ interface AutoFrameRateHelperEntryPoint {
     fun autoFrameRateHelper(): AutoFrameRateHelper
 
     companion object {
-                fun from(context: Context): AutoFrameRateHelper =
-            EntryPointAccessors.fromApplication(context.applicationContext, AutoFrameRateHelperEntryPoint::class.java)
-                .autoFrameRateHelper()
+        fun from(context: Context): AutoFrameRateHelper = EntryPointAccessors.fromApplication(context.applicationContext, AutoFrameRateHelperEntryPoint::class.java)
+            .autoFrameRateHelper()
     }
 }

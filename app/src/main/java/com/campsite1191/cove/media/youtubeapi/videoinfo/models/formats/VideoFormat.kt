@@ -111,169 +111,121 @@ open class VideoFormat {
 
     private var mUrlHolder: VideoUrlHolder? = null
 
-    fun getUrl(): String? {
-        return getUrlHolder().getUrl()
-    }
+    fun getUrl(): String? = getUrlHolder().getUrl()
 
     fun setUrl(url: String?) {
         getUrlHolder().setUrl(url)
     }
 
-    fun getMimeType(): String? {
-        return mMimeType
-    }
+    fun getMimeType(): String? = mMimeType
 
     fun setMimeType(mimeType: String?) {
         mMimeType = mimeType
     }
 
-    fun getITag(): Int {
-        return mITag
-    }
+    fun getITag(): Int = mITag
 
     fun setITag(itag: Int) {
         mITag = itag
     }
 
-    fun isDrc(): Boolean {
-        return mIsDrc
-    }
+    fun isDrc(): Boolean = mIsDrc
 
-    fun isVb(): Boolean {
-        return mIsVb
-    }
+    fun isVb(): Boolean = mIsVb
 
-    fun getContentLength(): String? {
-        return mContentLength
-    }
+    fun getContentLength(): String? = mContentLength
 
     fun setContentLength(contentLength: String?) {
         mContentLength = contentLength
     }
 
-    fun getBitrate(): Int {
-        return mBitrate
-    }
+    fun getBitrate(): Int = mBitrate
 
     fun setBitrate(bitrate: Int) {
         mBitrate = bitrate
     }
 
-    fun getProjectionType(): String? {
-        return mProjectionType
-    }
+    fun getProjectionType(): String? = mProjectionType
 
     fun setProjectionType(projectionType: String?) {
         mProjectionType = projectionType
     }
 
-    fun getXtags(): String? {
-        return mXtags
-    }
+    fun getXtags(): String? = mXtags
 
     fun setXtags(xtags: String?) {
         mXtags = xtags
     }
 
-    fun getAudioTrackId(): String? {
-        return mAudioTrackId
-    }
+    fun getAudioTrackId(): String? = mAudioTrackId
 
-    fun isAutoDubbed(): Boolean {
-        return mIsAutoDubbed
-    }
+    fun isAutoDubbed(): Boolean = mIsAutoDubbed
 
-    fun getWidth(): Int {
-        return mWidth
-    }
+    fun getWidth(): Int = mWidth
 
     fun setWidth(width: Int) {
         mWidth = width
     }
 
-    fun getHeight(): Int {
-        return mHeight
-    }
+    fun getHeight(): Int = mHeight
 
     fun setHeight(height: Int) {
         mHeight = height
     }
 
-    fun getFps(): Int {
-        return mFps
-    }
+    fun getFps(): Int = mFps
 
     fun setFps(fps: Int) {
         mFps = fps
     }
 
-    fun getLmt(): String? {
-        return mLmt
-    }
+    fun getLmt(): String? = mLmt
 
     fun setLmt(lmt: String?) {
         mLmt = lmt
     }
 
-    fun getQualityLabel(): String? {
-        return mQualityLabel
-    }
+    fun getQualityLabel(): String? = mQualityLabel
 
     fun setQualityLabel(qualityLabel: String?) {
         mQualityLabel = qualityLabel
     }
 
-    fun getQuality(): String? {
-        return mQuality
-    }
+    fun getQuality(): String? = mQuality
 
     fun setQuality(quality: String?) {
         mQuality = quality
     }
 
-    fun belongsToType(type: String?): Boolean {
-        return type == null || ITagUtils.belongsToType(type, getITag())
-    }
+    fun belongsToType(type: String?): Boolean = type == null || ITagUtils.belongsToType(type, getITag())
 
     fun setAudioSamplingRate(audioSamplingRate: String?) {
         mAudioSamplingRate = audioSamplingRate
     }
 
-    fun getAudioSamplingRate(): String? {
-        return mAudioSamplingRate
-    }
+    fun getAudioSamplingRate(): String? = mAudioSamplingRate
 
-    fun getSourceURL(): String? {
-        return mSourceURL
-    }
+    fun getSourceURL(): String? = mSourceURL
 
     fun setSourceURL(sourceURL: String?) {
         mSourceURL = sourceURL
     }
 
-    fun getSegmentUrlList(): List<String>? {
-        return mSegmentUrlList
-    }
+    fun getSegmentUrlList(): List<String>? = mSegmentUrlList
 
     fun setSegmentUrlList(urls: List<String>?) {
         mSegmentUrlList = urls
     }
 
-    fun getGlobalSegmentList(): List<String>? {
-        return mGlobalSegmentList
-    }
+    fun getGlobalSegmentList(): List<String>? = mGlobalSegmentList
 
     fun setGlobalSegmentList(segments: List<String>?) {
         mGlobalSegmentList = segments
     }
 
-    fun getFormat(): String? {
-        return mFormat
-    }
+    fun getFormat(): String? = mFormat
 
-    fun isOTF(): Boolean {
-        return mFormat == FORMAT_STREAM_TYPE_OTF
-    }
+    fun isOTF(): Boolean = mFormat == FORMAT_STREAM_TYPE_OTF
 
     /**
      * Contains segments list and durations (required for stream switch!!!)
@@ -307,33 +259,19 @@ open class VideoFormat {
     /**
      * Named as a video's subtitles are (see CaptionTrack#getName): auto-generated ones end with the translate marker
      */
-    fun getCaptionName(): String? {
-        return CaptionTrack.toName(mCaptionName, mCaptionKind)
-    }
+    fun getCaptionName(): String? = CaptionTrack.toName(mCaptionName, mCaptionKind)
 
-    fun getCaptionVssId(): String? {
-        return mCaptionVssId
-    }
+    fun getCaptionVssId(): String? = mCaptionVssId
 
-    fun getApproxDurationMs(): String? {
-        return mApproxDurationMs
-    }
+    fun getApproxDurationMs(): String? = mApproxDurationMs
 
-    fun getAverageBitrate(): Int {
-        return mAverageBitrate
-    }
+    fun getAverageBitrate(): Int = mAverageBitrate
 
-    fun getLastModified(): String? {
-        return mLastModified
-    }
+    fun getLastModified(): String? = mLastModified
 
-    fun getTargetDurationSec(): Int {
-        return mTargetDurationSec
-    }
+    fun getTargetDurationSec(): Int = mTargetDurationSec
 
-    fun getMaxDvrDurationSec(): Int {
-        return mMaxDvrDurationSec
-    }
+    fun getMaxDvrDurationSec(): Int = mMaxDvrDurationSec
 
     fun getUrlHolder(): VideoUrlHolder {
         if (mUrlHolder == null) {
@@ -343,18 +281,16 @@ open class VideoFormat {
         return mUrlHolder!!
     }
 
-    override fun toString(): String {
-        return String.format(
-            "{Url: %s, Source url: %s, Signature: %s, Clen: %s, Width: %s, Height: %s, ITag: %s}",
-            getUrl(),
-            getSourceURL(),
-            getUrlHolder().getSignature(),
-            getContentLength(),
-            getWidth(),
-            getHeight(),
-            getITag()
-        )
-    }
+    override fun toString(): String = String.format(
+        "{Url: %s, Source url: %s, Signature: %s, Clen: %s, Width: %s, Height: %s, ITag: %s}",
+        getUrl(),
+        getSourceURL(),
+        getUrlHolder().getSignature(),
+        getContentLength(),
+        getWidth(),
+        getHeight(),
+        getITag()
+    )
 
     /**
      * Its URL was refused (see FormatUrlRefusedException): the format is the SABR URL's, as when the answer has no URLs (see isBroken)
@@ -366,58 +302,55 @@ open class VideoFormat {
         getUrlHolder().clear()
     }
 
-    fun isBroken(): Boolean {
-        return listOf(mUrl, mCipher, mSignatureCipher).all { it == null }
-    }
+    fun isBroken(): Boolean = listOf(mUrl, mCipher, mSignatureCipher).all { it == null }
 
     @Serializable
     internal data class JsonWire(
-            val itag: Int? = null,
-            val url: String? = null,
-            val cipher: String? = null,
-            val signatureCipher: String? = null,
-            val mimeType: String? = null,
-            val contentLength: String? = null,
-            val bitrate: Int? = null,
-            val averageBitrate: Int? = null,
-            val projectionType: String? = null,
-            val xtags: String? = null,
-            val audioTrack: JsonWireAudioTrack? = null,
-            val width: Int? = null,
-            val height: Int? = null,
-            val fps: Int? = null,
-            val qualityLabel: String? = null,
-            val quality: String? = null,
-            val audioSampleRate: String? = null,
-            val type: String? = null,
-            val approxDurationMs: String? = null,
-            val lastModified: String? = null,
-            val targetDurationSec: Int? = null,
-            val maxDvrDurationSec: Int? = null,
-            val isDrc: Boolean? = null,
-            val isVb: Boolean? = null,
-            val captionTrack: JsonWireCaptionTrack? = null
+        val itag: Int? = null,
+        val url: String? = null,
+        val cipher: String? = null,
+        val signatureCipher: String? = null,
+        val mimeType: String? = null,
+        val contentLength: String? = null,
+        val bitrate: Int? = null,
+        val averageBitrate: Int? = null,
+        val projectionType: String? = null,
+        val xtags: String? = null,
+        val audioTrack: JsonWireAudioTrack? = null,
+        val width: Int? = null,
+        val height: Int? = null,
+        val fps: Int? = null,
+        val qualityLabel: String? = null,
+        val quality: String? = null,
+        val audioSampleRate: String? = null,
+        val type: String? = null,
+        val approxDurationMs: String? = null,
+        val lastModified: String? = null,
+        val targetDurationSec: Int? = null,
+        val maxDvrDurationSec: Int? = null,
+        val isDrc: Boolean? = null,
+        val isVb: Boolean? = null,
+        val captionTrack: JsonWireCaptionTrack? = null
     ) {
 
         @Serializable
         internal data class JsonWireAudioTrack(
-                val id: String? = null,
-                val audioIsDefault: Boolean? = null,
-                val isAutoDubbed: Boolean? = null
+            val id: String? = null,
+            val audioIsDefault: Boolean? = null,
+            val isAutoDubbed: Boolean? = null
         )
 
         @Serializable
         internal data class JsonWireCaptionTrack(
-                val displayName: String? = null,
-                val vssId: String? = null,
-                val kind: String? = null
+            val displayName: String? = null,
+            val vssId: String? = null,
+            val kind: String? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<VideoFormat> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): VideoFormat =
-            VideoFormat().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): VideoFormat = VideoFormat().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: VideoFormat) {
             error("VideoFormat is decode-only")
         }

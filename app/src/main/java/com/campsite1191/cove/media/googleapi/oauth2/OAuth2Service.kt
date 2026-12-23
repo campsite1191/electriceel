@@ -39,7 +39,10 @@ class OAuth2Service private constructor() {
      */
     fun updateAccessToken(refreshToken: String?): AccessToken? {
         val wrapper: Call<AccessToken> = mOAuth2Api.updateAccessToken(
-            getClientId(), getClientSecret(), OAuth2ApiHelper.GRANT_TYPE_REFRESH, refreshToken
+            getClientId(),
+            getClientSecret(),
+            OAuth2ApiHelper.GRANT_TYPE_REFRESH,
+            refreshToken
         )
         return RetrofitHelper.getWithErrors(wrapper)
     }
@@ -94,7 +97,7 @@ class OAuth2Service private constructor() {
         private const val REFRESH_TOKEN_ATTEMPTS = 200
         private const val REFRESH_TOKEN_ATTEMPT_INTERVAL_MS = 5_000L
 
-                fun instance(): OAuth2Service {
+        fun instance(): OAuth2Service {
             if (sInstance == null) {
                 sInstance = OAuth2Service()
             }

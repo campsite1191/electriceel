@@ -12,18 +12,18 @@ class PasswordDialog private constructor() {
          *
          * @param stored what was saved, null when there's nothing to check against (a new password)
          */
-                fun showCheck(context: Context, title: String, stored: String?, onChange: SimpleEditDialog.OnChange, onDismiss: Runnable?) {
+        fun showCheck(context: Context, title: String, stored: String?, onChange: SimpleEditDialog.OnChange, onDismiss: Runnable?) {
             SimpleEditDialog.showPassword(context, title, null, onChange, onDismiss)
         }
 
-                fun showCheck(context: Context, title: String, stored: String?, onChange: SimpleEditDialog.OnChange) {
+        fun showCheck(context: Context, title: String, stored: String?, onChange: SimpleEditDialog.OnChange) {
             showCheck(context, title, stored, onChange, null)
         }
 
         /**
          * Asks for the new password
          */
-                fun showNew(context: Context, title: String, onChange: SimpleEditDialog.OnChange) {
+        fun showNew(context: Context, title: String, onChange: SimpleEditDialog.OnChange) {
             SimpleEditDialog.showPassword(context, title, null, onChange)
         }
     }

@@ -50,7 +50,9 @@ class SabrFragmentedMp4AdapterTest {
     @Test
     fun endsTheChunkWhenTheConnectionBreaks() {
         val error = HttpDataSourceException(
-            SocketTimeoutException("timeout"), DATA_SPEC, HttpDataSourceException.TYPE_READ
+            SocketTimeoutException("timeout"),
+            DATA_SPEC,
+            HttpDataSourceException.TYPE_READ
         )
 
         assertEquals(Extractor.RESULT_END_OF_INPUT, adapter.read(failingInput(error), PositionHolder()))
@@ -61,7 +63,12 @@ class SabrFragmentedMp4AdapterTest {
     @Test
     fun propagatesAnAnswerOfTheServer() {
         val error = InvalidResponseCodeException(
-            403, null, null, emptyMap(), DATA_SPEC, ByteArray(0)
+            403,
+            null,
+            null,
+            emptyMap(),
+            DATA_SPEC,
+            ByteArray(0)
         )
 
         assertReadFails(error)
@@ -70,7 +77,9 @@ class SabrFragmentedMp4AdapterTest {
     @Test
     fun propagatesACanceledRead() {
         val error = HttpDataSourceException(
-            InterruptedIOException("interrupted"), DATA_SPEC, HttpDataSourceException.TYPE_READ
+            InterruptedIOException("interrupted"),
+            DATA_SPEC,
+            HttpDataSourceException.TYPE_READ
         )
 
         assertReadFails(error)

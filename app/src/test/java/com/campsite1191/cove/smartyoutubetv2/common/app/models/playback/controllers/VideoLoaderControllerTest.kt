@@ -470,7 +470,8 @@ class VideoLoaderControllerTest {
             override fun getPlayer(): PlaybackView = player
 
             override fun getMainController(): PlayerEventListener = Proxy.newProxyInstance(
-                PlayerEventListener::class.java.classLoader, arrayOf<Class<*>>(PlayerEventListener::class.java),
+                PlayerEventListener::class.java.classLoader,
+                arrayOf<Class<*>>(PlayerEventListener::class.java),
                 InvocationHandler { _, method, args ->
                     if ("onNewVideo" == method.name) {
                         opened[0] = args!![0] as Video
@@ -660,15 +661,14 @@ class VideoLoaderControllerTest {
 
     /**
      * At the end of a 3:21.8 video: its seeks and reloads are counted, not done
+     *
+     * @param containsMedia false for a player an error left idle
      */
     private class RepeatController(video: Video, containsMedia: Boolean) : TestController(video) {
         val mSeeks = ArrayList<Long>()
         private val mPlayer: PlaybackView
         var mReloads = 0
 
-        /**
-         * @param containsMedia false for a player an error left idle
-         */
         init {
             setAltContext(RuntimeEnvironment.getApplication())
             val values = hashMapOf<String, Any?>(
@@ -679,7 +679,8 @@ class VideoLoaderControllerTest {
             )
             val stub = stub(PlaybackView::class.java, values)
             mPlayer = Proxy.newProxyInstance(
-                PlaybackView::class.java.classLoader, arrayOf<Class<*>>(PlaybackView::class.java),
+                PlaybackView::class.java.classLoader,
+                arrayOf<Class<*>>(PlaybackView::class.java),
                 InvocationHandler { _, method, args ->
                     if ("setPositionMs" == method.name) {
                         mSeeks.add(args!![0] as Long)
@@ -707,7 +708,8 @@ class VideoLoaderControllerTest {
         init {
             val stub = stub(PlaybackView::class.java, hashMapOf())
             mPlayer = Proxy.newProxyInstance(
-                PlaybackView::class.java.classLoader, arrayOf<Class<*>>(PlaybackView::class.java),
+                PlaybackView::class.java.classLoader,
+                arrayOf<Class<*>>(PlaybackView::class.java),
                 InvocationHandler { _, method, args ->
                     if ("restartEngine" == method.name) {
                         mRestarts++
@@ -736,24 +738,30 @@ class VideoLoaderControllerTest {
         init {
             val stub = stub(PlaybackView::class.java, mapOf("getDurationMs" to 7_200_000L))
             mPlayer = Proxy.newProxyInstance(
-                PlaybackView::class.java.classLoader, arrayOf<Class<*>>(PlaybackView::class.java),
+                PlaybackView::class.java.classLoader,
+                arrayOf<Class<*>>(PlaybackView::class.java),
                 InvocationHandler { _, method, args ->
                     when (method.name) {
                         "setPlayWhenReady" -> {
                             mPlayWhenReady = args!![0] as Boolean
                             null
                         }
+
                         "getPlayWhenReady" -> mPlayWhenReady
+
                         "containsMedia" -> mContainsMedia
+
                         "resetPlayerState" -> {
                             mResets++
                             mContainsMedia = false
                             null
                         }
+
                         "setPositionMs" -> {
                             mSeeks.add(args!![0] as Long)
                             null
                         }
+
                         else -> invoke(method, stub, args)
                     }
                 }
@@ -796,7 +804,8 @@ class VideoLoaderControllerTest {
         init {
             val stub = stub(PlaybackView::class.java, mapOf("isPlaying" to isPlaying))
             mSabrPlayer = Proxy.newProxyInstance(
-                PlaybackView::class.java.classLoader, arrayOf<Class<*>>(PlaybackView::class.java),
+                PlaybackView::class.java.classLoader,
+                arrayOf<Class<*>>(PlaybackView::class.java),
                 InvocationHandler { _, method, args ->
                     if ("refreshSabr" == method.name) {
                         mRefreshed.add(args!![0] as MediaItemFormatInfo)
@@ -824,7 +833,8 @@ class VideoLoaderControllerTest {
         val mOpened = ArrayList<Video>()
         val mSuggestions: NextSuggestions
         private val mMain: PlayerEventListener = Proxy.newProxyInstance(
-            PlayerEventListener::class.java.classLoader, arrayOf<Class<*>>(PlayerEventListener::class.java),
+            PlayerEventListener::class.java.classLoader,
+            arrayOf<Class<*>>(PlayerEventListener::class.java),
             InvocationHandler { _, method, args ->
                 if ("onNewVideo" == method.name) {
                     mOpened.add(args!![0] as Video)
@@ -843,20 +853,21 @@ class VideoLoaderControllerTest {
         override fun getMainController(): PlayerEventListener = mMain
     }
 
-    private class NextSuggestions(isShortsGroupPlaying: Boolean) : SuggestionsController(
-        HiddenVideoResolver(
-            RuntimeEnvironment.getApplication(),
-            StreamedManagerEntryPoint.from(RuntimeEnvironment.getApplication()),
-            ShortsDateManagerEntryPoint.from(RuntimeEnvironment.getApplication()),
-            MembershipManager(
+    private class NextSuggestions(isShortsGroupPlaying: Boolean) :
+        SuggestionsController(
+            HiddenVideoResolver(
                 RuntimeEnvironment.getApplication(),
-                dagger.Lazy { MembersDataEntryPoint.from(RuntimeEnvironment.getApplication()) }
-            ),
-            CollaborationManagerEntryPoint.from(RuntimeEnvironment.getApplication()),
-            dagger.Lazy { MembersDataEntryPoint.from(RuntimeEnvironment.getApplication()) },
-            Provider { ChannelGroupFilterDataEntryPoint.from(RuntimeEnvironment.getApplication()) }
-        )
-    ) {
+                StreamedManagerEntryPoint.from(RuntimeEnvironment.getApplication()),
+                ShortsDateManagerEntryPoint.from(RuntimeEnvironment.getApplication()),
+                MembershipManager(
+                    RuntimeEnvironment.getApplication(),
+                    dagger.Lazy { MembersDataEntryPoint.from(RuntimeEnvironment.getApplication()) }
+                ),
+                CollaborationManagerEntryPoint.from(RuntimeEnvironment.getApplication()),
+                dagger.Lazy { MembersDataEntryPoint.from(RuntimeEnvironment.getApplication()) },
+                Provider { ChannelGroupFilterDataEntryPoint.from(RuntimeEnvironment.getApplication()) }
+            )
+        ) {
         val mNextShortCallbacks = ArrayList<Runnable>()
         private val mIsShortsGroupPlaying = isShortsGroupPlaying
         var mNext: Video? = null
@@ -897,7 +908,9 @@ class VideoLoaderControllerTest {
     companion object {
         private fun applyPlaybackMode(controller: TestController, playbackMode: Int) {
             val method = VideoLoaderController::class.java.getDeclaredMethod(
-                "applyPlaybackModeInt", Video::class.java, Int::class.javaPrimitiveType!!
+                "applyPlaybackModeInt",
+                Video::class.java,
+                Int::class.javaPrimitiveType!!
             )
             method.isAccessible = true
             method.invoke(controller, controller.getVideo(), playbackMode)
@@ -918,7 +931,8 @@ class VideoLoaderControllerTest {
         private fun stopPlayback(video: Video, durationMs: Long): Long {
             val positionMs = longArrayOf(Long.MIN_VALUE)
             val player = Proxy.newProxyInstance(
-                PlaybackView::class.java.classLoader, arrayOf<Class<*>>(PlaybackView::class.java),
+                PlaybackView::class.java.classLoader,
+                arrayOf<Class<*>>(PlaybackView::class.java),
                 InvocationHandler { _, method, args ->
                     if ("getDurationMs" == method.name) {
                         durationMs
@@ -1037,41 +1051,34 @@ class VideoLoaderControllerTest {
         /**
          * By method name; the defaults (false, 0, null) for the others
          */
-        private fun formatInfo(values: Map<String, Any?>): MediaItemFormatInfo {
-            return stub(MediaItemFormatInfo::class.java, values)
-        }
+        private fun formatInfo(values: Map<String, Any?>): MediaItemFormatInfo = stub(MediaItemFormatInfo::class.java, values)
 
         /**
          * By method name; the defaults (false, 0, null) for the others
          */
-        private fun <T> stub(type: Class<T>, values: Map<String, Any?>): T {
-            return type.cast(
-                Proxy.newProxyInstance(
-                    type.classLoader, arrayOf<Class<*>>(type),
-                    InvocationHandler { _, method, _ ->
-                        if (values.containsKey(method.name)) {
-                            values[method.name]
-                        } else {
-                            when (method.returnType) {
-                                Boolean::class.javaPrimitiveType -> false
-                                Int::class.javaPrimitiveType -> 0
-                                Long::class.javaPrimitiveType -> 0L
-                                Float::class.javaPrimitiveType -> 0f
-                                else -> null
-                            }
+        private fun <T> stub(type: Class<T>, values: Map<String, Any?>): T = type.cast(
+            Proxy.newProxyInstance(
+                type.classLoader,
+                arrayOf<Class<*>>(type),
+                InvocationHandler { _, method, _ ->
+                    if (values.containsKey(method.name)) {
+                        values[method.name]
+                    } else {
+                        when (method.returnType) {
+                            Boolean::class.javaPrimitiveType -> false
+                            Int::class.javaPrimitiveType -> 0
+                            Long::class.javaPrimitiveType -> 0L
+                            Float::class.javaPrimitiveType -> 0f
+                            else -> null
                         }
                     }
-                )
+                }
             )
-        }
+        )
 
-        private fun invoke(method: Method, target: Any, args: Array<Any?>?): Any? {
-            return if (args == null) method.invoke(target) else method.invoke(target, *args)
-        }
+        private fun invoke(method: Method, target: Any, args: Array<Any?>?): Any? = if (args == null) method.invoke(target) else method.invoke(target, *args)
 
-        private fun defaultReturn(method: Method): Any? {
-            return if (method.returnType == Boolean::class.javaPrimitiveType) false else null
-        }
+        private fun defaultReturn(method: Method): Any? = if (method.returnType == Boolean::class.javaPrimitiveType) false else null
 
         private fun video(videoId: String): Video {
             val video = Video()

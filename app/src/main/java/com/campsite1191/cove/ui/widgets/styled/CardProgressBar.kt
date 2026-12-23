@@ -15,5 +15,5 @@ class CardProgressBar : ProgressBar {
 
     @RequiresApi(api = 21)
     constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int, defStyleRes: Int) :
-            super(context, attrs, R.attr.cardProgressStyle, defStyleRes)
+        super(context, attrs, R.attr.cardProgressStyle, defStyleRes)
 }

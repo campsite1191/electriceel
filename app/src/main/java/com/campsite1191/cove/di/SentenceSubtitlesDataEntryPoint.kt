@@ -18,10 +18,10 @@ interface SentenceSubtitlesDataEntryPoint {
     fun sentenceSubtitlesData(): SentenceSubtitlesData
 
     companion object {
-                fun from(context: Context?): SentenceSubtitlesData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, SentenceSubtitlesDataEntryPoint::class.java
-            )
-                .sentenceSubtitlesData()
+        fun from(context: Context?): SentenceSubtitlesData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            SentenceSubtitlesDataEntryPoint::class.java
+        )
+            .sentenceSubtitlesData()
     }
 }

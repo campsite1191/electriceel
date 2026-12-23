@@ -159,8 +159,9 @@ internal class SabrLivePrefetcher(
 
                 data = out.toByteArray()
                 Log.d(
-                    TAG, "Segment $sequenceNumber: ${out.size()} bytes in " +
-                            (SystemClock.elapsedRealtime() - startMs) + " ms"
+                    TAG,
+                    "Segment $sequenceNumber: ${out.size()} bytes in " +
+                        (SystemClock.elapsedRealtime() - startMs) + " ms"
                 )
             } catch (e: IOException) {
                 error = e
@@ -228,9 +229,7 @@ internal class SabrLivePrefetcher(
         }
 
         @Throws(IOException::class)
-        override fun open(dataSpec: DataSpec): Long {
-            return upstream.open(dataSpec)
-        }
+        override fun open(dataSpec: DataSpec): Long = upstream.open(dataSpec)
 
         @Throws(IOException::class)
         override fun read(buffer: ByteArray, offset: Int, readLength: Int): Int {
@@ -241,13 +240,9 @@ internal class SabrLivePrefetcher(
             return upstream.read(buffer, offset, readLength)
         }
 
-        override fun getUri(): Uri? {
-            return upstream.getUri()
-        }
+        override fun getUri(): Uri? = upstream.getUri()
 
-        override fun getResponseHeaders(): Map<String, List<String>> {
-            return upstream.getResponseHeaders()
-        }
+        override fun getResponseHeaders(): Map<String, List<String>> = upstream.getResponseHeaders()
 
         @Throws(IOException::class)
         override fun close() {
@@ -305,13 +300,9 @@ internal class SabrLivePrefetcher(
             return length
         }
 
-        override fun getUri(): Uri? {
-            return if (isUpstream) upstream.getUri() else uri
-        }
+        override fun getUri(): Uri? = if (isUpstream) upstream.getUri() else uri
 
-        override fun getResponseHeaders(): Map<String, List<String>> {
-            return if (isUpstream) upstream.getResponseHeaders() else emptyMap()
-        }
+        override fun getResponseHeaders(): Map<String, List<String>> = if (isUpstream) upstream.getResponseHeaders() else emptyMap()
 
         @Throws(IOException::class)
         override fun close() {
@@ -372,7 +363,7 @@ internal class SabrLivePrefetcher(
          * @param bitrate the format's, in bits per second
          * @param segments how many a response holds (see MAX_SEGMENTS_PER_RESPONSE)
          */
-                fun getMaxResponseBytes(bitrate: Int, segmentDurationMs: Long, segments: Int): Int {
+        fun getMaxResponseBytes(bitrate: Int, segmentDurationMs: Long, segments: Int): Int {
             val segmentBytes = if (bitrate > 0) bitrate / 8L * segmentDurationMs / 1_000 else 0L
             val maxBytes = (segmentBytes * (segments - 1 + MAX_RESPONSE_SEGMENTS)).toLong()
 
@@ -382,12 +373,17 @@ internal class SabrLivePrefetcher(
         private fun createExecutor(): Executor {
             val count = AtomicInteger()
             val executor = ThreadPoolExecutor(
-                PREFETCH_COUNT * 2, PREFETCH_COUNT * 2, 30, TimeUnit.SECONDS, LinkedBlockingQueue(),
+                PREFETCH_COUNT * 2,
+                PREFETCH_COUNT * 2,
+                30,
+                TimeUnit.SECONDS,
+                LinkedBlockingQueue(),
                 { runnable ->
                     val thread = Thread(runnable, "SabrLivePrefetcher-" + count.incrementAndGet())
                     thread.isDaemon = true
                     thread
-                })
+                }
+            )
             executor.allowCoreThreadTimeOut(true)
             return executor
         }

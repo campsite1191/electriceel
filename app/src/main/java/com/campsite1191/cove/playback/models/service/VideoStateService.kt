@@ -2,6 +2,7 @@ package com.campsite1191.cove.playback.models.service
 
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.model.Video
@@ -46,7 +47,6 @@ class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : Prof
 
     fun getStates(): List<State> = mStates
 
-    @Nullable
     fun getLastState(): State? {
         if (isEmpty()) {
             return null
@@ -115,8 +115,11 @@ class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : Prof
         return mPersistExecutor.submit(
             Runnable {
                 try {
-                    val data = if (isHistoryBroken) Helpers.mergeData(getStateData(states), isHistoryBroken)
-                               else getStateData(states) // Eliminate additional string creation with the merge
+                    val data = if (isHistoryBroken) {
+                        Helpers.mergeData(getStateData(states), isHistoryBroken)
+                    } else {
+                        getStateData(states) // Eliminate additional string creation with the merge
+                    }
 
                     synchronized(mFileLock) {
                         mPrefs.setData(key, data)
@@ -184,7 +187,10 @@ class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : Prof
                 val flagStart = dataDelim + DATA_DELIM_BYTES.size
                 val flagEnd = indexOf(data, DATA_DELIM_BYTES, flagStart, data.size)
                 mIsHistoryBroken = String(
-                    data, flagStart, (if (flagEnd != -1) flagEnd else data.size) - flagStart, UTF_8
+                    data,
+                    flagStart,
+                    (if (flagEnd != -1) flagEnd else data.size) - flagStart,
+                    UTF_8
                 ).toBoolean()
                 break
             }
@@ -269,15 +275,15 @@ class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : Prof
     }
 
     class State {
-                val video: Video?
+        val video: Video?
 
-                val positionMs: Long
+        val positionMs: Long
 
-                val durationMs: Long
+        val durationMs: Long
 
-                val speed: Float
+        val speed: Float
 
-                val timestamp: Long = System.currentTimeMillis()
+        val timestamp: Long = System.currentTimeMillis()
 
         constructor(video: Video?, positionMs: Long) : this(video, positionMs, -1)
 
@@ -290,7 +296,6 @@ class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : Prof
             this.speed = speed
         }
 
-        @NonNull
         override fun toString(): String = Helpers.merge(DELIM, video, positionMs, durationMs, speed)
 
         override fun equals(obj: Any?): Boolean {
@@ -309,7 +314,7 @@ class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : Prof
         companion object {
             internal const val DELIM = "&sf;"
 
-                        fun from(spec: String?): State? {
+            fun from(spec: String?): State? {
                 if (spec == null) {
                     return null
                 }

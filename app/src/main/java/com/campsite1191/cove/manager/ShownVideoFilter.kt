@@ -21,7 +21,7 @@ import kotlinx.coroutines.Job
  */
 @Singleton
 class ShownVideoFilter @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @ApplicationContext private val context: Context
 ) {
     fun interface Applier {
         /**

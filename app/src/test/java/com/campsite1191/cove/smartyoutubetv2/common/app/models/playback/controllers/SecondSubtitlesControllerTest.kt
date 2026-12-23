@@ -218,7 +218,7 @@ class SecondSubtitlesControllerTest {
         private val code: String?,
         private val captionName: String?,
         private val captionType: String?,
-        private val translatable: Boolean,
+        private val translatable: Boolean
     ) : MediaSubtitle {
         override val baseUrl: String? get() = url
         override val isTranslatable: Boolean get() = translatable

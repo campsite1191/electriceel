@@ -18,10 +18,10 @@ interface TopChannelsDataEntryPoint {
     fun topChannelsData(): TopChannelsData
 
     companion object {
-                fun from(context: Context?): TopChannelsData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, TopChannelsDataEntryPoint::class.java
-            )
-                .topChannelsData()
+        fun from(context: Context?): TopChannelsData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            TopChannelsDataEntryPoint::class.java
+        )
+            .topChannelsData()
     }
 }

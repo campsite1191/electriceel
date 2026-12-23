@@ -22,7 +22,7 @@ class LiveSegmentsGone {
      * @return how long the segments of both tracks have been gone (see the class), -1 when they aren't
      */
     fun onNotFound(videoId: String?, isVideo: Boolean, nowMs: Long): Long {
-        if (!Helpers.equals(videoId, this.videoId) || lastNotFoundMs >= 0 && nowMs - lastNotFoundMs >= STALE_MS) {
+        if (!Helpers.equals(videoId, this.videoId) || (lastNotFoundMs >= 0 && nowMs - lastNotFoundMs >= STALE_MS)) {
             this.videoId = videoId
             videoNotFoundMs = -1
             audioNotFoundMs = -1

@@ -24,8 +24,17 @@ class ChannelListTest {
 
     @Test
     fun recentChannelsAreListedOnce() {
-        val titles = titles(listOf(tab("All subscriptions"), channel("Beta"), channel("Alpha"), tab("A-Z"),
-            channel("Alpha"), channel("Beta"), channel("Gamma")))
+        val titles = titles(
+            listOf(
+                tab("All subscriptions"),
+                channel("Beta"),
+                channel("Alpha"),
+                tab("A-Z"),
+                channel("Alpha"),
+                channel("Beta"),
+                channel("Gamma")
+            )
+        )
 
         // The recent ones first, as YouTube lists them
         assertEquals(listOf("Beta", "Alpha", "Gamma"), titles)
@@ -36,14 +45,20 @@ class ChannelListTest {
      */
     @Test
     fun channelsWithTheSameNameAreBothKept() {
-        val titles = titles(listOf(channel("News", CHANNEL_1), channel("News", CHANNEL_2), tab("A-Z"),
-            channel("News", CHANNEL_1), channel("News", CHANNEL_2)))
+        val titles = titles(
+            listOf(
+                channel("News", CHANNEL_1),
+                channel("News", CHANNEL_2),
+                tab("A-Z"),
+                channel("News", CHANNEL_1),
+                channel("News", CHANNEL_2)
+            )
+        )
 
         assertEquals(listOf("News", "News"), titles)
     }
 
-    private fun titles(tabs: List<TabRenderer>): List<String?> =
-        ChannelListMediaGroup(tabs, MediaGroupOptions.create(MediaGroup.TYPE_CHANNEL_UPLOADS)).mediaItems!!.map { it?.title }
+    private fun titles(tabs: List<TabRenderer>): List<String?> = ChannelListMediaGroup(tabs, MediaGroupOptions.create(MediaGroup.TYPE_CHANNEL_UPLOADS)).mediaItems!!.map { it?.title }
 
     private fun tab(title: String): TabRenderer = APP_JSON.decodeFromString<TabRenderer>("""{"title": "$title"}""")
 

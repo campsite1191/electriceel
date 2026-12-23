@@ -29,7 +29,7 @@ class MetadataBadge {
         /**
          * The label of the members' badge among them (see MediaItem#getMembersLabel): empty when it has none, null without the badge
          */
-                fun findMembersLabel(badges: List<MetadataBadge?>?): String? {
+        fun findMembersLabel(badges: List<MetadataBadge?>?): String? {
             if (badges == null) {
                 return null
             }
@@ -46,14 +46,13 @@ class MetadataBadge {
 
     @Serializable
     internal data class JsonWire(
-            val style: String? = null,
-            val label: String? = null
+        val style: String? = null,
+        val label: String? = null
     )
 
     internal object JsonSerializer2 : KSerializer<MetadataBadge> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): MetadataBadge =
-            MetadataBadge().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): MetadataBadge = MetadataBadge().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: MetadataBadge) {
             error("MetadataBadge is decode-only")
         }

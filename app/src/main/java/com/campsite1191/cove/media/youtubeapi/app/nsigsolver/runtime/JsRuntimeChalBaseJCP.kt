@@ -40,8 +40,7 @@ internal abstract class JsRuntimeChalBaseJCP : JsChallengeProvider() {
     /**
      * Runs the script in a runtime of its own (see solvePlayer). Not for a provider that solves another way.
      */
-    protected open fun runJsRuntime(stdin: String): String =
-        throw UnsupportedOperationException("${this::class.simpleName} solves without a script run of its own")
+    protected open fun runJsRuntime(stdin: String): String = throw UnsupportedOperationException("${this::class.simpleName} solves without a script run of its own")
 
     override fun realBulkSolve(requests: List<JsChallengeRequest>): Sequence<JsChallengeProviderResponse> = sequence {
         val grouped: Map<String, List<JsChallengeRequest>> = requests.groupBy { it.input.playerUrl }
@@ -53,9 +52,12 @@ internal abstract class JsRuntimeChalBaseJCP : JsChallengeProvider() {
                 if (responseData.type == "error") {
                     yield(JsChallengeProviderResponse(request, null, JsChallengeProviderError(responseData.error ?: "Unknown solver output error")))
                 } else {
-                    yield(JsChallengeProviderResponse(
-                        request, JsChallengeResponse(request.type, ChallengeOutput(responseData.data))
-                    ))
+                    yield(
+                        JsChallengeProviderResponse(
+                            request,
+                            JsChallengeResponse(request.type, ChallengeOutput(responseData.data))
+                        )
+                    )
                 }
             }
         }
@@ -80,8 +82,9 @@ internal abstract class JsRuntimeChalBaseJCP : JsChallengeProvider() {
         val output = parseOutput(runJsRuntime(stdin))
 
         val preprocessed = output.preprocessed_player
-        if (preprocessed != null)
+        if (preprocessed != null) {
             ie.cache.store(cacheSection, getCacheKey(playerUrl), CachedData(preprocessed))
+        }
 
         return output
     }
@@ -96,8 +99,9 @@ internal abstract class JsRuntimeChalBaseJCP : JsChallengeProvider() {
             throw JsChallengeProviderError("Cannot parse solver output", e)
         }
 
-        if (output.type == "error")
+        if (output.type == "error") {
             throw JsChallengeProviderError(output.error ?: "Unknown solver output error")
+        }
 
         return output
     }
@@ -160,13 +164,11 @@ internal abstract class JsRuntimeChalBaseJCP : JsChallengeProvider() {
         """
     }
 
-    protected fun constructCommonStdin(): String {
-        return """
+    protected fun constructCommonStdin(): String = """
         ${libScript.code}
         ${coreScript.code}
         "";
         """
-    }
 
     // region: challenge solver script
 
@@ -189,31 +191,46 @@ internal abstract class JsRuntimeChalBaseJCP : JsChallengeProvider() {
     private fun getScript(scriptType: ScriptType): Script {
         for ((_, fromSource) in iterScriptSources()) {
             val script = fromSource(scriptType)
-            if (script == null)
+            if (script == null) {
                 continue
-            if (script.version != scriptVersion)
-                Log.w(tag, "Challenge solver ${scriptType.value} script version ${script.version} " +
-                        "is not supported (source: ${script.source.value}, supported version: $scriptVersion)")
+            }
+            if (script.version != scriptVersion) {
+                Log.w(
+                    tag,
+                    "Challenge solver ${scriptType.value} script version ${script.version} " +
+                        "is not supported (source: ${script.source.value}, supported version: $scriptVersion)"
+                )
+            }
 
-            Log.d(tag, "Using challenge solver ${script.type.value} script v${script.version} " +
-                    "(source: ${script.source.value}, variant: ${script.variant.value})")
+            Log.d(
+                tag,
+                "Using challenge solver ${script.type.value} script v${script.version} " +
+                    "(source: ${script.source.value}, variant: ${script.variant.value})"
+            )
             return script
         }
         throw JsChallengeProviderRejectedRequest("No usable challenge solver ${scriptType.value} script available")
     }
 
     protected open fun iterScriptSources(): Sequence<Pair<ScriptSource, (scriptType: ScriptType) -> Script?>> = sequence {
-        yieldAll(listOf(
-            Pair(ScriptSource.CACHE, ::cachedSource),
-            Pair(ScriptSource.BUILTIN, ::builtinSource),
-            Pair(ScriptSource.WEB, ::webReleaseSource)
-        ))
+        yieldAll(
+            listOf(
+                Pair(ScriptSource.CACHE, ::cachedSource),
+                Pair(ScriptSource.BUILTIN, ::builtinSource),
+                Pair(ScriptSource.WEB, ::webReleaseSource)
+            )
+        )
     }
 
     private fun cachedSource(scriptType: ScriptType): Script? {
         val data = ie.cache.load(cacheSection, scriptType.value) ?: return null
-        return Script(scriptType,
-            ScriptVariant.valueOf(data.variant ?: "unknown"), ScriptSource.CACHE, data.version ?: "unknown", data.code)
+        return Script(
+            scriptType,
+            ScriptVariant.valueOf(data.variant ?: "unknown"),
+            ScriptSource.CACHE,
+            data.version ?: "unknown",
+            data.code
+        )
     }
 
     private fun builtinSource(scriptType: ScriptType): Script? {

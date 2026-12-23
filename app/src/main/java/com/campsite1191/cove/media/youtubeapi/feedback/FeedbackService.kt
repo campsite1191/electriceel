@@ -30,7 +30,7 @@ class FeedbackService private constructor() {
     companion object {
         private var sInstance: FeedbackService? = null
 
-                fun instance(): FeedbackService {
+        fun instance(): FeedbackService {
             if (sInstance == null) {
                 sInstance = FeedbackService()
             }
@@ -68,12 +68,10 @@ class FeedbackService private constructor() {
             return feedbackItems
         }
 
-        private fun emptyReasons(): FeedbackReasons {
-            return object : FeedbackReasons {
-                override val title: String? get() = null
+        private fun emptyReasons(): FeedbackReasons = object : FeedbackReasons {
+            override val title: String? get() = null
 
-                override val items: List<FeedbackItem>? get() = null
-            }
+            override val items: List<FeedbackItem>? get() = null
         }
     }
 }

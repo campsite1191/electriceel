@@ -20,7 +20,7 @@ private const val TAG = "WebViewUtil"
 
 private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
 
-internal const val potLibPrefix = "potokenwebview/"
+internal const val POT_LIB_PREFIX = "potokenwebview/"
 
 /**
  * The app has nothing in front and no foreground service (e.g. a playback in the background): a WebView isn't made then. Chromium's
@@ -49,8 +49,9 @@ internal fun checkNotInBackground() {
  */
 internal fun hasUsbServiceBug(context: Context): Boolean {
     // Only Android 12 and up has the issue
-    if (Build.VERSION.SDK_INT != 31)
+    if (Build.VERSION.SDK_INT != 31) {
         return false
+    }
 
     val manager = context.getSystemService(Context.USB_SERVICE) as? UsbManager ?: return false
 

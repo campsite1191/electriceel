@@ -53,6 +53,7 @@ class RawCcExtractor(private val format: Format) : Extractor {
                         return Extractor.RESULT_END_OF_INPUT
                     }
                 }
+
                 STATE_READING_TIMESTAMP_AND_COUNT -> {
                     if (parseTimestampAndSampleCount(input)) {
                         parserState = STATE_READING_SAMPLES
@@ -61,11 +62,13 @@ class RawCcExtractor(private val format: Format) : Extractor {
                         return Extractor.RESULT_END_OF_INPUT
                     }
                 }
+
                 STATE_READING_SAMPLES -> {
                     parseSamples(input)
                     parserState = STATE_READING_TIMESTAMP_AND_COUNT
                     return Extractor.RESULT_CONTINUE
                 }
+
                 else -> throw IllegalStateException()
             }
         }

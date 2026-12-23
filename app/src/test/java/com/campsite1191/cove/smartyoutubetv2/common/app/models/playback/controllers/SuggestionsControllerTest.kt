@@ -457,14 +457,12 @@ class SuggestionsControllerTest {
     /**
      * A group of Shorts of a section (see MediaGroup.TYPE_SHORTS), as the browse fragment has it: its cards and its next page
      */
-    private fun shortsGroup(type: Int, nextPageKey: String?, vararg videoIds: String): VideoGroup =
-        VideoGroup.from(mediaGroup(type, nextPageKey, *videoIds), BrowseSection(type, "Shorts", BrowseSection.TYPE_GRID, 0))
+    private fun shortsGroup(type: Int, nextPageKey: String?, vararg videoIds: String): VideoGroup = VideoGroup.from(mediaGroup(type, nextPageKey, *videoIds), BrowseSection(type, "Shorts", BrowseSection.TYPE_GRID, 0))
 
     /**
      * The group's next page, of the Shorts section
      */
-    private fun page(nextPageKey: String?, vararg videoIds: String): MediaGroup =
-        mediaGroup(MediaGroup.TYPE_SHORTS, nextPageKey, *videoIds)
+    private fun page(nextPageKey: String?, vararg videoIds: String): MediaGroup = mediaGroup(MediaGroup.TYPE_SHORTS, nextPageKey, *videoIds)
 
     private fun mediaGroup(type: Int, nextPageKey: String?, vararg videoIds: String): MediaGroup {
         val items = ArrayList<MediaItem>()

@@ -48,8 +48,7 @@ class TimedLoadControl(private val loadControl: LoadControl) : LoadControl {
 
     override fun getBackBufferDurationUs(playerId: PlayerId): Long = loadControl.getBackBufferDurationUs(playerId)
 
-    override fun retainBackBufferFromKeyframe(playerId: PlayerId): Boolean =
-        loadControl.retainBackBufferFromKeyframe(playerId)
+    override fun retainBackBufferFromKeyframe(playerId: PlayerId): Boolean = loadControl.retainBackBufferFromKeyframe(playerId)
 
     override fun shouldContinueLoading(parameters: LoadControl.Parameters): Boolean {
         var isLoading = loadControl.shouldContinueLoading(parameters)
@@ -65,6 +64,5 @@ class TimedLoadControl(private val loadControl: LoadControl) : LoadControl {
         return isLoading
     }
 
-    override fun shouldStartPlayback(parameters: LoadControl.Parameters): Boolean =
-        loadControl.shouldStartPlayback(parameters)
+    override fun shouldStartPlayback(parameters: LoadControl.Parameters): Boolean = loadControl.shouldStartPlayback(parameters)
 }

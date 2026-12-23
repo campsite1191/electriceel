@@ -18,10 +18,10 @@ interface SearchDataEntryPoint {
     fun searchData(): SearchData
 
     companion object {
-                fun from(context: Context?): SearchData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, SearchDataEntryPoint::class.java
-            )
-                .searchData()
+        fun from(context: Context?): SearchData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            SearchDataEntryPoint::class.java
+        )
+            .searchData()
     }
 }

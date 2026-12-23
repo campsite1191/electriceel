@@ -85,15 +85,21 @@ abstract class BaseVideoInfoApiTest {
 
         if (client == AppClient.ANDROID_REEL) {
             val wrapper: Call<VideoInfoReel> = mService.getVideoInfoReel(
-                VideoInfoApiHelper.getVideoInfoQuery(client, videoId, null), mAppService.getVisitorData(),
-                client.userAgent, client.innerTubeName, client.clientVersion
+                VideoInfoApiHelper.getVideoInfoQuery(client, videoId, null),
+                mAppService.getVisitorData(),
+                client.userAgent,
+                client.innerTubeName,
+                client.clientVersion
             )
             return RetrofitHelper.get(wrapper, client.isAuthSupported)!!.getVideoInfo()!!
         }
 
         val wrapper: Call<VideoInfo> = mService.getVideoInfo(
-            VideoInfoApiHelper.getVideoInfoQuery(client, videoId, null), mAppService.getVisitorData(),
-            client.userAgent, client.innerTubeName, client.clientVersion
+            VideoInfoApiHelper.getVideoInfoQuery(client, videoId, null),
+            mAppService.getVisitorData(),
+            client.userAgent,
+            client.innerTubeName,
+            client.clientVersion
         )
         return RetrofitHelper.get(wrapper, client.isAuthSupported)!!
     }
@@ -130,14 +136,16 @@ abstract class BaseVideoInfoApiTest {
         val regularFormats: List<out VideoFormat>? = videoInfo.getRegularFormats()
 
         val urlHolders = ArrayList<VideoUrlHolder>()
-        if (adaptiveFormats != null)
+        if (adaptiveFormats != null) {
             for (videoFormat in adaptiveFormats) {
                 urlHolders.add(videoFormat.getUrlHolder())
             }
-        if (regularFormats != null)
+        }
+        if (regularFormats != null) {
             for (videoFormat in regularFormats) {
                 urlHolders.add(videoFormat.getUrlHolder())
             }
+        }
         urlHolders.add(videoInfo.getUrlHolder())
 
         decipherFormats(urlHolders)

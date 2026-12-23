@@ -17,6 +17,8 @@ import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getColorOrThrow
+import androidx.core.view.isVisible
 import androidx.leanback.media.PlayerAdapter
 import androidx.leanback.widget.BaseGridView
 import androidx.leanback.widget.FocusHighlight
@@ -129,9 +131,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
 
     // Video surface: a Compose PlayerSurface (media3-ui-compose) instead of the SurfaceView added by SurfacePlaybackFragment
 
-    override fun isComposeSurface(): Boolean {
-        return true
-    }
+    override fun isComposeSurface(): Boolean = true
 
     override fun onComposeSurfaceCreated(surfaceRoot: ViewGroup) {
         surfaceState = VideoSurfaceState()
@@ -158,15 +158,15 @@ class ModernPlaybackFragment : PlaybackFragment() {
         }
 
         val texture = !isHdrPlayback() &&
-                (mPlayerTweaksData.isTextureViewEnabled ||
-                        surfaceRoot.rotation != 0f || surfaceRoot.scaleX < 0f)
+            (
+                mPlayerTweaksData.isTextureViewEnabled ||
+                    surfaceRoot.rotation != 0f || surfaceRoot.scaleX < 0f
+                )
 
         surfaceState.surfaceType = if (texture) SURFACE_TYPE_TEXTURE_VIEW else SURFACE_TYPE_SURFACE_VIEW
     }
 
-    override fun getSurfaceView(): View? {
-        return surfaceCompose ?: super.getSurfaceView()
-    }
+    override fun getSurfaceView(): View? = surfaceCompose ?: super.getSurfaceView()
 
     override fun setSurfaceVisible(visible: Boolean) {
         surfaceCompose?.visibility = if (visible) View.VISIBLE else View.INVISIBLE
@@ -195,9 +195,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
         return presenter
     }
 
-    override fun onCreateShortsPresenter(imageHold: CardHold): CardPresenter {
-        return onCreateCardPresenter(imageHold)
-    }
+    override fun onCreateShortsPresenter(imageHold: CardHold): CardPresenter = onCreateCardPresenter(imageHold)
 
     /**
      * Chapters are many and short: smaller tiles, more of them on screen.
@@ -211,21 +209,13 @@ class ModernPlaybackFragment : PlaybackFragment() {
     /**
      * The clock and the end time are part of the modern overlay: on, whatever the player setting says.
      */
-    override fun isCornerClockEnabled(): Boolean {
-        return true
-    }
+    override fun isCornerClockEnabled(): Boolean = true
 
-    override fun isCornerEndingTimeEnabled(): Boolean {
-        return true
-    }
+    override fun isCornerEndingTimeEnabled(): Boolean = true
 
-    override fun getRowFocusZoomFactor(): Int {
-        return FocusHighlight.ZOOM_FACTOR_NONE
-    }
+    override fun getRowFocusZoomFactor(): Int = FocusHighlight.ZOOM_FACTOR_NONE
 
-    override fun isRowFocusDimmerEnabled(): Boolean {
-        return false
-    }
+    override fun isRowFocusDimmerEnabled(): Boolean = false
 
     override fun onRowPresenterCreated(presenter: ListRowPresenter) {
         // Item wrappers clip the focus ring drawn outside of the tile
@@ -303,8 +293,10 @@ class ModernPlaybackFragment : PlaybackFragment() {
 
     private fun onFocusChanged(oldFocus: View?, newFocus: View?) {
         // The seek bar: the View one, or the Compose row's (its host view gets the focus, the seek bar inside)
-        val onProgress = newFocus != null && (newFocus.id == R.id.playback_progress ||
-                isInside(newFocus, transportCompose))
+        val onProgress = newFocus != null && (
+            newFocus.id == R.id.playback_progress ||
+                isInside(newFocus, transportCompose)
+            )
 
         if (onProgress && focusPlayOnShow) {
             focusPlayOnShow = false
@@ -363,19 +355,18 @@ class ModernPlaybackFragment : PlaybackFragment() {
         val transportCompose = transportCompose
 
         if (transportCompose != null && !transportCompose.hasFocus()) {
-            transportCompose.requestFocus()
+            val ok = transportCompose.requestFocus()
+            android.util.Log.d("EE_DBG", "requestTransportFocus focusable=${transportCompose.isFocusable} ok=$ok now=${transportCompose.hasFocus()} find=${view?.findFocus()}")
+        } else {
+            android.util.Log.d("EE_DBG", "requestTransportFocus compose=${transportCompose != null} hasFocus=${transportCompose?.hasFocus()} find=${view?.findFocus()}")
         }
     }
 
-    override fun getControlsBackgroundResId(): Int {
-        return ColorScheme.drawable(requireContext(), R.attr.PlayerScrimControls, R.drawable.player_scrim_controls)
-    }
+    override fun getControlsBackgroundResId(): Int = ColorScheme.drawable(requireContext(), R.attr.PlayerScrimControls, R.drawable.player_scrim_controls)
 
-    override fun getSuggestionsBackgroundResId(): Int {
-        return ColorScheme.drawable(requireContext(), R.attr.PlayerScrimSuggestions, R.drawable.player_scrim_suggestions)
-    }
+    override fun getSuggestionsBackgroundResId(): Int = ColorScheme.drawable(requireContext(), R.attr.PlayerScrimSuggestions, R.drawable.player_scrim_suggestions)
 
-    override fun onViewCreated(@NonNull view: View, @Nullable savedInstanceState: Bundle?) {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         view.viewTreeObserver.addOnGlobalLayoutListener(styleProgress)
         view.viewTreeObserver.addOnGlobalFocusChangeListener(focusChanged)
@@ -415,7 +406,9 @@ class ModernPlaybackFragment : PlaybackFragment() {
         bar.setPlayerTopBarContent(state)
 
         val params = FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.TOP
         )
         val dock = root.indexOfChild(root.findViewById(R.id.playback_controls_dock))
         root.addView(bar, if (dock >= 0) dock else root.childCount, params)
@@ -478,7 +471,9 @@ class ModernPlaybackFragment : PlaybackFragment() {
         compose.setPlaybackSuggestionsContent(suggestionsState, suggestionsCallbacks)
 
         val params = FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.TOP
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            Gravity.TOP
         )
         params.topMargin = resources.getDimensionPixelSize(R.dimen.player_suggestions_top)
         root.addView(compose, params)
@@ -494,7 +489,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
         val title: String,
         val adapter: VideoGroupObjectAdapter,
         val cardWidthResId: Int,
-        val thumbHeightResId: Int,
+        val thumbHeightResId: Int
     )
 
     private inner class SuggestionsCallbacksImpl : PlaybackSuggestionsCallbacks {
@@ -550,7 +545,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
                 videos = ArrayList(row.adapter.all),
                 cardWidthPx = resources.getDimensionPixelSize(row.cardWidthResId),
                 thumbHeightPx = resources.getDimensionPixelSize(row.thumbHeightResId),
-                textAreaPx = resources.getDimensionPixelSize(R.dimen.tile_text_area),
+                textAreaPx = resources.getDimensionPixelSize(R.dimen.tile_text_area)
             )
         }
         suggestionsState.revision++
@@ -558,18 +553,14 @@ class ModernPlaybackFragment : PlaybackFragment() {
         focusPendingSuggestion()
     }
 
-    private fun rowSizeResIds(group: VideoGroup): IntArray {
-        return if (group.isChapters()) {
-            intArrayOf(R.dimen.player_chapter_width, R.dimen.player_chapter_thumb_height)
-        } else {
-            // Shorts are drawn as the other cards in the modern skin
-            intArrayOf(R.dimen.player_tile_width, R.dimen.player_tile_thumb_height)
-        }
+    private fun rowSizeResIds(group: VideoGroup): IntArray = if (group.isChapters()) {
+        intArrayOf(R.dimen.player_chapter_width, R.dimen.player_chapter_thumb_height)
+    } else {
+        // Shorts are drawn as the other cards in the modern skin
+        intArrayOf(R.dimen.player_tile_width, R.dimen.player_tile_thumb_height)
     }
 
-    private fun rowIndexOf(adapter: VideoGroupObjectAdapter): Int {
-        return suggestionRows.indexOfFirst { it.adapter === adapter }
-    }
+    private fun rowIndexOf(adapter: VideoGroupObjectAdapter): Int = suggestionRows.indexOfFirst { it.adapter === adapter }
 
     override fun updateSuggestions(group: VideoGroup) {
         if (group.isEmpty()) {
@@ -704,13 +695,9 @@ class ModernPlaybackFragment : PlaybackFragment() {
         publishSuggestions()
     }
 
-    override fun isSuggestionsEmpty(): Boolean {
-        return suggestionRows.isEmpty()
-    }
+    override fun isSuggestionsEmpty(): Boolean = suggestionRows.isEmpty()
 
-    override fun getPlayerRowIndex(): Int {
-        return if (suggestionsFocused || isSuggestionsPending) 1 else 0
-    }
+    override fun getPlayerRowIndex(): Int = if (suggestionsFocused || isSuggestionsPending) 1 else 0
 
     override fun setPlayerRowIndex(index: Int) {
         if (index == 0) {
@@ -733,7 +720,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
 
         // After the layout of the host it was just shown in: a view that was GONE has no bounds to take the focus in yet
         compose.post {
-            if (compose.visibility == View.VISIBLE) {
+            if (compose.isVisible) {
                 compose.requestFocus()
             }
         }
@@ -776,6 +763,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
      * (the duration may still be 0 here, the seek bar inits it once it knows it).
      */
     override fun loadStoryboard() {
+        android.util.Log.d("EE_DBG", "loadStoryboard video=${getVideo()?.videoId} dur=${getDurationMs()} preview=${seekPreview != null}")
         seekPreview?.init(getVideo(), getDurationMs())
     }
 
@@ -784,7 +772,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
         updateTopBarContent()
     }
 
-    override fun holdTitle(@Nullable title: String?) {
+    override fun holdTitle(title: String?) {
         super.holdTitle(title)
         updateTopBarContent()
     }
@@ -843,8 +831,8 @@ class ModernPlaybackFragment : PlaybackFragment() {
         // a quick up to the progress bar stays there (#166)
         focusPlayOnShow = false
 
-        if (event.keyCode == KeyEvent.KEYCODE_DPAD_UP && !isControlsOverlayVisible
-            && !mPlayerTweaksData.isQuickSkipVideosAltEnabled && !isDpadUpNextChapter()
+        if (event.keyCode == KeyEvent.KEYCODE_DPAD_UP && !isControlsOverlayVisible &&
+            !mPlayerTweaksData.isQuickSkipVideosAltEnabled && !isDpadUpNextChapter()
         ) {
             notifyKey(event)
             // Not this class' showControlsOverlay: it moves the focus to play/pause, a frame later
@@ -973,7 +961,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
      */
     private fun centerProgressBar(root: ViewGroup, shorts: Boolean) {
         val videoCenter = resources.getDimensionPixelSize(R.dimen.shorts_video_left) +
-                resources.getDimensionPixelSize(R.dimen.shorts_video_width) / 2
+            resources.getDimensionPixelSize(R.dimen.shorts_video_width) / 2
         val width = if (root.width > 0) root.width else resources.displayMetrics.widthPixels
         val shift = if (shorts) videoCenter - width / 2f else 0f
 
@@ -1009,17 +997,11 @@ class ModernPlaybackFragment : PlaybackFragment() {
                 video?.let { videoMenuPresenter.also { menu -> menu.context = context }.showMenu(it) }
             }
 
-            override fun isShortsActionActive(actionId: Int): Boolean {
-                return glue?.isActionActive(actionId) == true
-            }
+            override fun isShortsActionActive(actionId: Int): Boolean = glue?.isActionActive(actionId) == true
 
-            override fun getShortsPositionMs(): Long {
-                return getPositionMs()
-            }
+            override fun getShortsPositionMs(): Long = getPositionMs()
 
-            override fun getShortsDurationMs(): Long {
-                return getDurationMs()
-            }
+            override fun getShortsDurationMs(): Long = getDurationMs()
 
             override fun isShortsPlaying(): Boolean {
                 // Not isPlaying(): false while the next short loads, the play icon is only for a pause
@@ -1073,6 +1055,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
                 val preview = SeekPreviewState(requireContext())
                 seekPreview = preview
                 state.seekPreview = preview
+                android.util.Log.d("EE_DBG", "styleTransport preview init video=${video?.videoId} dur=${getDurationMs()}")
                 preview.init(video, getDurationMs())
                 view.setTransportContent(state, transportCallbacks)
 
@@ -1125,9 +1108,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
             glue?.onPlaybackActionClicked(pill.action)
         }
 
-        override fun onPillLongClicked(pill: TransportPill): Boolean {
-            return glue?.onPlaybackActionLongClicked(pill.action) == true
-        }
+        override fun onPillLongClicked(pill: TransportPill): Boolean = glue?.onPlaybackActionLongClicked(pill.action) == true
 
         override fun onFocusSeek() {
             focusProgress()

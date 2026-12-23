@@ -23,23 +23,23 @@ object ServiceProfileData {
     /**
      * The file name of the account's data (null: signed out), whichever account is selected
      */
-        fun dataKey(account: Account?, key: String): String = "${account?.profileName ?: ANONYMOUS_PROFILE_NAME}_$key"
+    fun dataKey(account: Account?, key: String): String = "${account?.profileName ?: ANONYMOUS_PROFILE_NAME}_$key"
 
     /**
      * Where the services keep the accounts' data: the storage sync reads and watches it there
      */
-        fun dataDir(): File = File(FileHelpers.getFilesDir(MediaServicePrefs.context), PREFS_DIR)
+    fun dataDir(): File = File(FileHelpers.getFilesDir(MediaServicePrefs.context), PREFS_DIR)
 
     /**
      * The file of an account's data (see dataKey)
      */
-        fun dataFile(fileKey: String): File = File(dataDir(), fileKey)
+    fun dataFile(fileKey: String): File = File(dataDir(), fileKey)
 
     /**
      * Writes an account's data (see dataKey) for the storage sync, as the services do: written directly, a later save of the
      * value written before it would be skipped as unchanged (see SharedPreferencesBase.setData), and the file keep the sync's
      */
-        fun setData(fileKey: String, data: String) {
+    fun setData(fileKey: String, data: String) {
         MediaServicePrefs.setData(fileKey, data)
     }
 
@@ -47,7 +47,7 @@ object ServiceProfileData {
      * The selected account's data was changed by another device and written: its service takes it, and saves it again (a save of
      * the old data still running is overwritten by it). Call on the main thread.
      */
-        fun onDataSynced(key: String, data: String?) {
+    fun onDataSynced(key: String, data: String?) {
         when (key) {
             SUBSCRIPTION_GROUPS -> ChannelGroupServiceImpl.exportData(data ?: "")
             PLAYLIST_GROUPS -> PlaylistGroupServiceImpl.onDataSynced(data)
@@ -60,5 +60,5 @@ object ServiceProfileData {
      * its title is found by its old random id too. A copy of a YouTube playlist from before has an id of its own, its YouTube id
      * doesn't find it (see PlaylistGroupServiceImpl.separated). Null when no playlist here has the id.
      */
-        fun playlistGroupId(id: String?): String? = PlaylistGroupServiceImpl.findPlaylistGroup(id)?.id
+    fun playlistGroupId(id: String?): String? = PlaylistGroupServiceImpl.findPlaylistGroup(id)?.id
 }

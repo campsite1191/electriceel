@@ -19,10 +19,10 @@ interface AiSListFilterDataEntryPoint {
     fun aiSListFilterData(): AiSListFilterData
 
     companion object {
-                fun from(context: Context?): AiSListFilterData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, AiSListFilterDataEntryPoint::class.java
-            )
-                .aiSListFilterData()
+        fun from(context: Context?): AiSListFilterData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            AiSListFilterDataEntryPoint::class.java
+        )
+            .aiSListFilterData()
     }
 }

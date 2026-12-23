@@ -1,5 +1,6 @@
 package com.campsite1191.cove.ui.modern.widgets
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.model.Video
 
 /**
@@ -9,12 +10,12 @@ import com.campsite1191.cove.model.Video
 class CardMetadata(
     val label: String?,
     val line1: String?,
-    val line2: String?,
+    val line2: String?
 ) {
     companion object {
         private val DELIM = Video.TERTIARY_TEXT_DELIM
 
-                fun parse(secondTitle: CharSequence?): CardMetadata {
+        fun parse(secondTitle: CharSequence?): CardMetadata {
             if (secondTitle.isNullOrEmpty()) {
                 return CardMetadata(null, null, null)
             }
@@ -38,12 +39,10 @@ class CardMetadata(
             return CardMetadata(
                 label,
                 parts[0],
-                if (parts.size > 1) join(parts, 1) else null,
+                if (parts.size > 1) join(parts, 1) else null
             )
         }
 
-        private fun join(parts: List<String>, from: Int): String {
-            return parts.subList(from, parts.size).joinToString(" $DELIM ")
-        }
+        private fun join(parts: List<String>, from: Int): String = parts.subList(from, parts.size).joinToString(" $DELIM ")
     }
 }

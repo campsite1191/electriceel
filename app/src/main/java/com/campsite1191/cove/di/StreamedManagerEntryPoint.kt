@@ -18,10 +18,10 @@ interface StreamedManagerEntryPoint {
     fun streamedManager(): StreamedManager
 
     companion object {
-                fun from(context: Context?): StreamedManager =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, StreamedManagerEntryPoint::class.java
-            )
-                .streamedManager()
+        fun from(context: Context?): StreamedManager = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            StreamedManagerEntryPoint::class.java
+        )
+            .streamedManager()
     }
 }

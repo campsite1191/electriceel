@@ -232,10 +232,12 @@ class SabrExtractorInputTest {
         /**
          * A response that has only a SabrError, as the server sends it
          */
-                fun sabrErrorResponse(): ByteArray {
+        fun sabrErrorResponse(): ByteArray {
             val out = ByteArrayOutputStream()
             part(
-                out, UMPPartId.SABR_ERROR, SabrError(
+                out,
+                UMPPartId.SABR_ERROR,
+                SabrError(
                     type = "sabr.malformed_config",
                     action = 2,
                     error = com.campsite1191.cove.media.sabr.protos.videostreaming.Error(status_code = 400)
@@ -249,9 +251,7 @@ class SabrExtractorInputTest {
         private val MEDIA_DATA = byteArrayOf(5, 6, 7, 8, 9, 10)
         private val INIT_AND_MEDIA_DATA = byteArrayOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
 
-        private fun newStream(): SabrStream {
-            return newStream(null)
-        }
+        private fun newStream(): SabrStream = newStream(null)
 
         private fun newStream(attestation: String?): SabrStream {
             val sabrStream = SabrStream(
@@ -265,9 +265,7 @@ class SabrExtractorInputTest {
         /**
          * As the server sends it: the format's metadata, its init segment (header 0), then its first media segment (header 1)
          */
-        private fun initResponse(): ByteArray {
-            return formatResponse(true)
-        }
+        private fun initResponse(): ByteArray = formatResponse(true)
 
         /**
          * The format's metadata and its init segment (header 0), then with the media, its first media segment (header 1)
@@ -276,7 +274,8 @@ class SabrExtractorInputTest {
             val formatId = FormatId(itag = ITAG)
             val out = ByteArrayOutputStream()
             part(
-                out, UMPPartId.FORMAT_INITIALIZATION_METADATA,
+                out,
+                UMPPartId.FORMAT_INITIALIZATION_METADATA,
                 FormatInitializationMetadata(
                     format_id = formatId,
                     mime_type = "video/webm; codecs=\"vp09.00.51.08\"",
@@ -292,7 +291,9 @@ class SabrExtractorInputTest {
                     format_id = formatId,
                     is_init_seg = true,
                     content_length = INIT_DATA.size.toLong()
-                ), 0, INIT_DATA
+                ),
+                0,
+                INIT_DATA
             )
 
             if (withMedia) {
@@ -305,7 +306,9 @@ class SabrExtractorInputTest {
                         start_ms = 0,
                         duration_ms = 5_000L,
                         content_length = MEDIA_DATA.size.toLong()
-                    ), 1, MEDIA_DATA
+                    ),
+                    1,
+                    MEDIA_DATA
                 )
             }
 

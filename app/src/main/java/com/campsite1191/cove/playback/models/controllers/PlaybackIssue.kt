@@ -77,8 +77,7 @@ class PlaybackIssue private constructor(
         return this
     }
 
-    fun http(code: Int, track: String?, host: String?, failed: Any?): PlaybackIssue =
-        http(code, track, failed).also { details["host"] = host }
+    fun http(code: Int, track: String?, host: String?, failed: Any?): PlaybackIssue = http(code, track, failed).also { details["host"] = host }
 
     fun clientAttempts(attempts: Any?): PlaybackIssue = this
 
@@ -109,8 +108,8 @@ class PlaybackIssue private constructor(
         const val PROTOCOL_HLS = "hls"
         const val PROTOCOL_URL_LIST = "url_list"
 
-                fun create(context: Context, kind: String): PlaybackIssue = PlaybackIssue(kind)
+        fun create(context: Context, kind: String): PlaybackIssue = PlaybackIssue(kind)
 
-                fun createOfApp(context: Context, kind: String): PlaybackIssue = PlaybackIssue(kind)
+        fun createOfApp(context: Context, kind: String): PlaybackIssue = PlaybackIssue(kind)
     }
 }

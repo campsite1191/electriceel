@@ -76,8 +76,13 @@ class DuplicatesDataTest {
         val data = data()
         val pinnedItemId = "Pinned playlist".hashCode()
         val sections = intArrayOf(
-            MediaGroup.TYPE_USER_PLAYLISTS, MediaGroup.TYPE_MY_VIDEOS, MediaGroup.TYPE_SUBSCRIPTIONS, MediaGroup.TYPE_HISTORY,
-            MediaGroup.TYPE_SHORTS, pinnedItemId, -1,
+            MediaGroup.TYPE_USER_PLAYLISTS,
+            MediaGroup.TYPE_MY_VIDEOS,
+            MediaGroup.TYPE_SUBSCRIPTIONS,
+            MediaGroup.TYPE_HISTORY,
+            MediaGroup.TYPE_SHORTS,
+            pinnedItemId,
+            -1
         )
 
         for (sectionId in sections) {
@@ -136,8 +141,13 @@ class DuplicatesDataTest {
         private val FIRST_ACCOUNT: Account = TestAccounts.FIRST
         private val SECOND_ACCOUNT: Account = TestAccounts.SECOND
         private val SUPPORTED_SECTIONS = intArrayOf(
-            MediaGroup.TYPE_HOME, MediaGroup.TYPE_KIDS_HOME, MediaGroup.TYPE_SPORTS, MediaGroup.TYPE_LIVE,
-            MediaGroup.TYPE_GAMING, MediaGroup.TYPE_NEWS, MediaGroup.TYPE_MUSIC,
+            MediaGroup.TYPE_HOME,
+            MediaGroup.TYPE_KIDS_HOME,
+            MediaGroup.TYPE_SPORTS,
+            MediaGroup.TYPE_LIVE,
+            MediaGroup.TYPE_GAMING,
+            MediaGroup.TYPE_NEWS,
+            MediaGroup.TYPE_MUSIC
         )
 
         private fun clearSaved() {
@@ -145,12 +155,8 @@ class DuplicatesDataTest {
             prefs().onAccountChanged(null) // reads the saved values again: what the next start does
         }
 
-        private fun prefs(): AppPrefs {
-            return AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
-        }
+        private fun prefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
 
-        private fun data(): DuplicatesData {
-            return DuplicatesDataEntryPoint.from(RuntimeEnvironment.getApplication())
-        }
+        private fun data(): DuplicatesData = DuplicatesDataEntryPoint.from(RuntimeEnvironment.getApplication())
     }
 }

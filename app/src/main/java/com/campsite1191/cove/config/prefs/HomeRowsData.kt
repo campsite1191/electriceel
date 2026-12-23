@@ -21,7 +21,7 @@ import javax.inject.Singleton
 @Singleton
 class HomeRowsData @Inject constructor(
     @ApplicationContext context: Context,
-    private val prefs: AppPrefs,
+    private val prefs: AppPrefs
 ) : ProfileChangeListener {
     private val rows: MutableList<Row> = ArrayList()
 
@@ -44,8 +44,7 @@ class HomeRowsData @Inject constructor(
         /**
          * Added to Home: not one of YouTube's rows
          */
-        fun isAdded(): Boolean =
-            type == TYPE_SUBSCRIPTIONS || type == TYPE_CHANNEL || type == TYPE_CHANNEL_GROUP
+        fun isAdded(): Boolean = type == TYPE_SUBSCRIPTIONS || type == TYPE_CHANNEL || type == TYPE_CHANNEL_GROUP
 
         /**
          * The same row: a channel or a subscription group under another title too
@@ -55,8 +54,8 @@ class HomeRowsData @Inject constructor(
                 return false
             }
 
-            return type == obj.type && kind == obj.kind && Helpers.equals(channelId, obj.channelId)
-                && Helpers.equals(channelGroupId, obj.channelGroupId)
+            return type == obj.type && kind == obj.kind && Helpers.equals(channelId, obj.channelId) &&
+                Helpers.equals(channelGroupId, obj.channelGroupId)
         }
 
         override fun hashCode(): Int {
@@ -65,7 +64,6 @@ class HomeRowsData @Inject constructor(
             return 31 * result + (channelGroupId?.hashCode() ?: 0)
         }
 
-        @NonNull
         override fun toString(): String = Helpers.mergeObj(type, kind, channelId, title, channelGroupId)
 
         companion object {
@@ -90,19 +88,16 @@ class HomeRowsData @Inject constructor(
              */
             const val TYPE_CHANNEL_GROUP = 4
 
-                        fun youTube(): Row = Row(TYPE_YOUTUBE, MediaGroup.ROW_KIND_NONE, null, null, null)
+            fun youTube(): Row = Row(TYPE_YOUTUBE, MediaGroup.ROW_KIND_NONE, null, null, null)
 
-                        fun kind(kind: Int): Row = Row(TYPE_KIND, kind, null, null, null)
+            fun kind(kind: Int): Row = Row(TYPE_KIND, kind, null, null, null)
 
-                        fun subscriptions(): Row = Row(TYPE_SUBSCRIPTIONS, MediaGroup.ROW_KIND_NONE, null, null, null)
+            fun subscriptions(): Row = Row(TYPE_SUBSCRIPTIONS, MediaGroup.ROW_KIND_NONE, null, null, null)
 
-                        fun channel(channelId: String, @Nullable title: String?): Row =
-                Row(TYPE_CHANNEL, MediaGroup.ROW_KIND_NONE, channelId, title, null)
+            fun channel(channelId: String, title: String?): Row = Row(TYPE_CHANNEL, MediaGroup.ROW_KIND_NONE, channelId, title, null)
 
-                        fun channelGroup(channelGroupId: String, @Nullable title: String?): Row =
-                Row(TYPE_CHANNEL_GROUP, MediaGroup.ROW_KIND_NONE, null, title, channelGroupId)
+            fun channelGroup(channelGroupId: String, title: String?): Row = Row(TYPE_CHANNEL_GROUP, MediaGroup.ROW_KIND_NONE, null, title, channelGroupId)
 
-            @Nullable
             internal fun fromString(spec: String?): Row? {
                 val split = Helpers.splitObj(spec)
 
@@ -115,8 +110,8 @@ class HomeRowsData @Inject constructor(
                 // Not in the rows saved before subscription groups could be added
                 val channelGroupId = if (split.size > 4) Helpers.parseStr(split[4]) else null
 
-                if (type < TYPE_YOUTUBE || type > TYPE_CHANNEL_GROUP || (type == TYPE_CHANNEL && channelId == null)
-                    || (type == TYPE_CHANNEL_GROUP && channelGroupId == null)
+                if (type < TYPE_YOUTUBE || type > TYPE_CHANNEL_GROUP || (type == TYPE_CHANNEL && channelId == null) ||
+                    (type == TYPE_CHANNEL_GROUP && channelGroupId == null)
                 ) {
                     return null
                 }
@@ -166,8 +161,7 @@ class HomeRowsData @Inject constructor(
      * In Home: an added row, or YouTube's not taken out (see isYouTubeRowShown)
      */
     @Synchronized
-    fun isShown(row: Row): Boolean =
-        row.isAdded() || isYouTubeRowShown(if (row.type == Row.TYPE_KIND) row.kind else MediaGroup.ROW_KIND_NONE)
+    fun isShown(row: Row): Boolean = row.isAdded() || isYouTubeRowShown(if (row.type == Row.TYPE_KIND) row.kind else MediaGroup.ROW_KIND_NONE)
 
     /**
      * YouTube's rows that are on every load are in an order of their own (see [.orderYouTubeRows])
@@ -297,8 +291,7 @@ class HomeRowsData @Inject constructor(
     }
 
     @Synchronized
-    fun isChannelGroupAdded(channelGroupId: String?): Boolean =
-        channelGroupId != null && rows.contains(Row.channelGroup(channelGroupId, null))
+    fun isChannelGroupAdded(channelGroupId: String?): Boolean = channelGroupId != null && rows.contains(Row.channelGroup(channelGroupId, null))
 
     /**
      * After the rows added before it at the top
@@ -445,14 +438,19 @@ class HomeRowsData @Inject constructor(
          * The order of YouTube's rows that are on every load (see MediaGroup.getRowKind), once they're put in an order of their own
          */
         private val DEFAULT_KINDS = intArrayOf(
-            MediaGroup.ROW_KIND_RECOMMENDED, MediaGroup.ROW_KIND_RECENTLY_UPLOADED, MediaGroup.ROW_KIND_CONTINUE_WATCHING,
-            MediaGroup.ROW_KIND_WATCH_LATER, MediaGroup.ROW_KIND_SHOWS, MediaGroup.ROW_KIND_TOP_CHANNELS,
-            MediaGroup.ROW_KIND_SEARCH_TOPICS, MediaGroup.ROW_KIND_SHORTS
+            MediaGroup.ROW_KIND_RECOMMENDED,
+            MediaGroup.ROW_KIND_RECENTLY_UPLOADED,
+            MediaGroup.ROW_KIND_CONTINUE_WATCHING,
+            MediaGroup.ROW_KIND_WATCH_LATER,
+            MediaGroup.ROW_KIND_SHOWS,
+            MediaGroup.ROW_KIND_TOP_CHANNELS,
+            MediaGroup.ROW_KIND_SEARCH_TOPICS,
+            MediaGroup.ROW_KIND_SHORTS
         )
 
         /**
          * YouTube's rows that are on every load, by their kind, in the order they get (see orderYouTubeRows)
          */
-                fun getYouTubeKinds(): List<Int> = ArrayList(DEFAULT_KINDS.toList())
+        fun getYouTubeKinds(): List<Int> = ArrayList(DEFAULT_KINDS.toList())
     }
 }

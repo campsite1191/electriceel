@@ -77,6 +77,5 @@ class MediaItemFormatInfoImplTest {
         assertEquals(MediaFormat.FORMAT_TYPE_DASH, formatInfo.adaptiveFormats?.first()?.formatType)
     }
 
-    private fun parsePlayerResponse(path: String) =
-        APP_JSON.decodeFromString<PlayerResult>(TestHelpers.readResource(path))
+    private fun parsePlayerResponse(path: String) = APP_JSON.decodeFromString<PlayerResult>(TestHelpers.readResource(path))
 }

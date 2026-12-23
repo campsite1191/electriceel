@@ -2,6 +2,7 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.config.prefs.CollaborationsData
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.util.Utils
@@ -42,7 +43,7 @@ class CollaborationManager @Inject constructor(
     @ApplicationContext private val mContext: Context,
     // Lazy: the app preferences reach the media service manager, which needs this manager's consumer, HiddenVideoResolver,
     // and the collaborations' data reads the app preferences
-    private val mCollaborationsData: Lazy<CollaborationsData>,
+    private val mCollaborationsData: Lazy<CollaborationsData>
 ) {
     private val mNamesFile: File = File(FileHelpers.getFilesDir(mContext), NAMES_FILE)
     private var mChannelSearch: ChannelSearch = ChannelSearch { query ->
@@ -52,10 +53,8 @@ class CollaborationManager @Inject constructor(
 
     // Name key -> what the search told. Access order, so the names unused the longest are dropped first.
     private val mAnswers: MutableMap<String, Answer> = Collections.synchronizedMap(object : LinkedHashMap<String, Answer>(16, 0.75f, true) {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Answer>): Boolean {
-                return size > CollaborationManager.MAX_NAMES
-            }
-        })
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Answer>): Boolean = size > CollaborationManager.MAX_NAMES
+    })
 
     // The search failed, don't repeat it this session
     private val mFailedNames: MutableSet<String> = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
@@ -83,9 +82,7 @@ class CollaborationManager @Inject constructor(
          * A "not a channel" to search again. A channel stays one. The time is in the future when the clock was wrong then or now:
          * searched again too, rather than kept until then.
          */
-        fun isStale(nowMs: Long): Boolean {
-            return !isChannel && (nowMs - checkedMs >= CollaborationManager.RECHECK_MS || nowMs < checkedMs)
-        }
+        fun isStale(nowMs: Long): Boolean = !isChannel && (nowMs - checkedMs >= CollaborationManager.RECHECK_MS || nowMs < checkedMs)
     }
 
     fun interface ChannelSearch {
@@ -107,44 +104,33 @@ class CollaborationManager @Inject constructor(
      */
     class Verdict private constructor(
         val isCollaboration: Boolean?, // null while undecided
-        val neededName: String? // the name to look up next while undecided
+        // The name to look up next while undecided
+        val neededName: String?
     ) {
         companion object {
             val NO: Verdict = Verdict(false, null)
 
             val YES: Verdict = Verdict(true, null)
 
-                        fun need(name: String): Verdict {
-                return Verdict(null, name)
-            }
+            fun need(name: String): Verdict = Verdict(null, name)
         }
     }
 
     /**
      * Collaborations are looked for in the section (MediaGroup.TYPE_*)
      */
-    fun isEnabled(sectionId: Int): Boolean {
-        return getData().isEnabled(sectionId)
-    }
+    fun isEnabled(sectionId: Int): Boolean = getData().isEnabled(sectionId)
 
-    fun isHidden(sectionId: Int): Boolean {
-        return getData().isHidingEnabled(sectionId)
-    }
+    fun isHidden(sectionId: Int): Boolean = getData().isHidingEnabled(sectionId)
 
-    fun isMarked(sectionId: Int): Boolean {
-        return getData().isMarkingEnabled(sectionId)
-    }
+    fun isMarked(sectionId: Int): Boolean = getData().isMarkingEnabled(sectionId)
 
-    private fun getData(): CollaborationsData {
-        return mCollaborationsData.get()
-    }
+    private fun getData(): CollaborationsData = mCollaborationsData.get()
 
     /**
      * @return null while a name it needs hasn't been looked up
      */
-    fun getCachedResult(author: String?): Boolean? {
-        return judge(author, NameCheck { getKnown(it) }).isCollaboration
-    }
+    fun getCachedResult(author: String?): Boolean? = judge(author, NameCheck { getKnown(it) }).isCollaboration
 
     /**
      * Looks up the names the cards need, a few at a time, before they're shown (see HiddenVideoResolver).
@@ -173,12 +159,16 @@ class CollaborationManager @Inject constructor(
             }
         }
 
-        val lookups: Flow<Boolean> = if (names.isEmpty()) flowOf(true) else flow {
-            names.values.asFlow()
-                .flatMapMerge(MAX_PARALLEL_SEARCHES) { name -> search(name) }
-                .collect { }
+        val lookups: Flow<Boolean> = if (names.isEmpty()) {
+            flowOf(true)
+        } else {
+            flow {
+                names.values.asFlow()
+                    .flatMapMerge(MAX_PARALLEL_SEARCHES) { name -> search(name) }
+                    .collect { }
 
-            emit(true)
+                emit(true)
+            }
         }
 
         // After the searches the cards wait for
@@ -246,9 +236,7 @@ class CollaborationManager @Inject constructor(
         return names
     }
 
-    private fun needsSearch(verdict: Verdict): Boolean {
-        return verdict.isCollaboration == null && !mFailedNames.contains(getKey(verdict.neededName)!!)
-    }
+    private fun needsSearch(verdict: Verdict): Boolean = verdict.isCollaboration == null && !mFailedNames.contains(getKey(verdict.neededName)!!)
 
     /**
      * One search per name at a time, shared by the cards that need it. A failed one isn't repeated this session.
@@ -351,15 +339,13 @@ class CollaborationManager @Inject constructor(
         /**
          * The channel name on the card might be a collaboration's. Others are never looked up.
          */
-                fun isCandidate(author: String?): Boolean {
-            return author != null && author.contains(SEPARATOR)
-        }
+        fun isCandidate(author: String?): Boolean = author != null && author.contains(SEPARATOR)
 
         /**
          * The sides of each "and" of the channel name on the card, the names its channels might have
          * (e.g. "A", "B and C", "A and B" and "C" for "A and B and C")
          */
-                fun getChannelNames(author: String?): List<String> {
+        fun getChannelNames(author: String?): List<String> {
             val names = ArrayList<String>()
 
             if (author == null || !isCandidate(author)) {
@@ -389,15 +375,13 @@ class CollaborationManager @Inject constructor(
         /**
          * The same channel name, without case (see [.getKey])
          */
-                fun isSameName(name: String?, other: String?): Boolean {
-            return name != null && other != null && getKey(name) == getKey(other)
-        }
+        fun isSameName(name: String?, other: String?): Boolean = name != null && other != null && getKey(name) == getKey(other)
 
         /**
          * The other side of the "and" that has the channel on one side, e.g. "Jesser" for "Sidemen and Jesser" and "Sidemen"
          * @return null when no side is that channel
          */
-                fun getOtherChannelName(author: String?, channelName: String?): String? {
+        fun getOtherChannelName(author: String?, channelName: String?): String? {
             if (author == null || channelName == null || !isCandidate(author)) {
                 return null
             }
@@ -429,7 +413,7 @@ class CollaborationManager @Inject constructor(
          * itself and both sides of one of its "and"s are
          * @return the answer or, while undecided, the name to look up next
          */
-                fun judge(author: String?, check: NameCheck): Verdict {
+        fun judge(author: String?, check: NameCheck): Verdict {
             if (author == null || !isCandidate(author)) {
                 return Verdict.NO
             }
@@ -481,7 +465,7 @@ class CollaborationManager @Inject constructor(
         /**
          * A found channel is called exactly that, without case. The rest are only like it (e.g. "Jesser Gaming" for "Jesser").
          */
-                fun containsName(names: List<String>, name: String?): Boolean {
+        fun containsName(names: List<String>, name: String?): Boolean {
             val key = getKey(name)
 
             for (found in names) {
@@ -496,21 +480,20 @@ class CollaborationManager @Inject constructor(
         /**
          * Without case, and the spaces around. YouTube might put a no-break space inside.
          */
-                fun getKey(name: String?): String? {
-            return if (name != null) name.replace('\u00A0', ' ').trim().lowercase(Locale.ROOT) else null
-        }
+        fun getKey(name: String?): String? = if (name != null) name.replace('\u00A0', ' ').trim().lowercase(Locale.ROOT) else null
 
         /**
          * Lines of the name key, 1 or 0 and the time of the search (see [.writeNames]). A line without the time was saved
          * before the answers had one: as old as can be, so its "not a channel" is searched again.<br></br>
          * A search done while the file was read is newer: an answer already there is kept.
          */
-                fun readNames(content: String, answers: MutableMap<String, Answer>) {
+        fun readNames(content: String, answers: MutableMap<String, Answer>) {
             for (line in content.split("\n")) {
                 val fields = line.split("\t")
 
-                if ((fields.size != 2 && fields.size != 3) || fields[0].isEmpty()
-                    || !(CHANNEL == fields[1] || NOT_CHANNEL == fields[1])) {
+                if ((fields.size != 2 && fields.size != 3) || fields[0].isEmpty() ||
+                    !(CHANNEL == fields[1] || NOT_CHANNEL == fields[1])
+                ) {
                     continue
                 }
 
@@ -521,7 +504,7 @@ class CollaborationManager @Inject constructor(
         /**
          * In the order of the map, so the least recently used stay first. The caller holds its lock.
          */
-                fun writeNames(answers: Map<String, Answer>): String {
+        fun writeNames(answers: Map<String, Answer>): String {
             val content = StringBuilder()
 
             for ((key, answer) in answers.entries) {
@@ -539,12 +522,10 @@ class CollaborationManager @Inject constructor(
         /**
          * @return 0 for a broken time: its "not a channel" is searched again
          */
-        private fun parseTime(time: String): Long {
-            return try {
-                time.toLong()
-            } catch (e: NumberFormatException) {
-                0
-            }
+        private fun parseTime(time: String): Long = try {
+            time.toLong()
+        } catch (e: NumberFormatException) {
+            0
         }
     }
 }

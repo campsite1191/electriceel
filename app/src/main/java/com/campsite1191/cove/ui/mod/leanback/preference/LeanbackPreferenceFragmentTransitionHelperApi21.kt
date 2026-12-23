@@ -28,7 +28,7 @@ import androidx.annotation.RequiresApi
  */
 @RequiresApi(21)
 object LeanbackPreferenceFragmentTransitionHelperApi21 {
-        fun addTransitions(f: Fragment) {
+    fun addTransitions(f: Fragment) {
         val transitionStartEdge: Transition = shortSlide(Gravity.START)
         val transitionEndEdge: Transition = shortSlide(Gravity.END)
 
@@ -41,9 +41,7 @@ object LeanbackPreferenceFragmentTransitionHelperApi21 {
     /**
      * A short slide from the edge, fading in: what Leanback's FadeAndShortSlide did.
      */
-    private fun shortSlide(edge: Int): Transition {
-        return TransitionSet()
-            .addTransition(Slide(edge))
-            .addTransition(Fade())
-    }
+    private fun shortSlide(edge: Int): Transition = TransitionSet()
+        .addTransition(Slide(edge))
+        .addTransition(Fade())
 }

@@ -92,24 +92,18 @@ class NavRailTest {
         show(false, *sectionIds)
     }
 
-    private fun dp(value: Float): Int {
-        return Math.round(value * root.resources.displayMetrics.density)
-    }
+    private fun dp(value: Float): Int = Math.round(value * root.resources.displayMetrics.density)
 
     /**
      * The strip of the icons: the edge of the screen to the end of a collapsed item
      */
-    private fun stripWidth(): Int {
-        return root.resources.getDimensionPixelSize(R.dimen.rail_item_x) +
-            root.resources.getDimensionPixelSize(R.dimen.rail_item_width_collapsed)
-    }
+    private fun stripWidth(): Int = root.resources.getDimensionPixelSize(R.dimen.rail_item_x) +
+        root.resources.getDimensionPixelSize(R.dimen.rail_item_width_collapsed)
 
     /**
      * The x a given distance from the start of the screen (the right in a right-to-left language)
      */
-    private fun fromStart(distance: Int): Int {
-        return if (root.layoutDirection == View.LAYOUT_DIRECTION_RTL) root.width - 1 - distance else distance
-    }
+    private fun fromStart(distance: Int): Int = if (root.layoutDirection == View.LAYOUT_DIRECTION_RTL) root.width - 1 - distance else distance
 
     /**
      * The vertical center of a section's row, in the root, with the shift of the collapsed list

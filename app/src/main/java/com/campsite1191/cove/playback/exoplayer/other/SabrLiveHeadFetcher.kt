@@ -25,7 +25,7 @@ object SabrLiveHeadFetcher : SabrLiveHead.Source {
     private val PROTOBUF = "application/x-protobuf".toMediaType()
     private const val MAX_REDIRECTS = 2
 
-        fun install() {
+    fun install() {
         SabrLiveHead.setSource(this)
     }
 

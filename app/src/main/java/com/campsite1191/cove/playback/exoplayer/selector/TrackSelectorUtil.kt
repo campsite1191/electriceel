@@ -8,6 +8,7 @@ import android.text.TextUtils
 import android.util.Pair as AndroidPair
 import android.view.Display
 import androidx.annotation.VisibleForTesting
+import androidx.core.view.isNotEmpty
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
@@ -75,16 +76,26 @@ object TrackSelectorUtil {
      * @param format [Format] of the track.
      * @return a generated name specific to the track.
      */
-        fun buildTrackNameShort(format: Format): CharSequence {
+    fun buildTrackNameShort(format: Format): CharSequence {
         val trackName: String = if (MimeTypes.isVideo(format.sampleMimeType)) {
             joinWithSeparator(
-                buildResolutionShortString(format), buildFPSString(format), buildBitrateString(format),
-                extractCodec(format), buildHDRString(format), buildHighBitrateMark(format), buildSrMark(format)
+                buildResolutionShortString(format),
+                buildFPSString(format),
+                buildBitrateString(format),
+                extractCodec(format),
+                buildHDRString(format),
+                buildHighBitrateMark(format),
+                buildSrMark(format)
             )
         } else if (MimeTypes.isAudio(format.sampleMimeType)) {
             joinWithSeparator(
-                buildLanguageString(format), buildAudioPropertyString(format), buildBitrateString(format),
-                extractCodec(format), buildChannels(format), buildDrcMark(format), buildVbMark(format)
+                buildLanguageString(format),
+                buildAudioPropertyString(format),
+                buildBitrateString(format),
+                extractCodec(format),
+                buildChannels(format),
+                buildDrcMark(format),
+                buildVbMark(format)
             )
         } else if (MimeTypes.isText(format.sampleMimeType)) {
             buildSubtitleName(format)
@@ -97,10 +108,13 @@ object TrackSelectorUtil {
     /**
      * Name of an audio format of the settings, e.g. "0.16Mbps, opus, DRC". Like the name of a track, without its language.
      */
-        fun buildAudioFormatName(format: Format): CharSequence {
+    fun buildAudioFormatName(format: Format): CharSequence {
         val name = joinWithSeparator(
-            buildBitrateString(format), extractCodec(format), buildChannels(format),
-            buildDrcMark(format), buildVbMark(format)
+            buildBitrateString(format),
+            extractCodec(format),
+            buildChannels(format),
+            buildDrcMark(format),
+            buildVbMark(format)
         )
         return if (name.isEmpty()) "unknown" else name
     }
@@ -108,9 +122,9 @@ object TrackSelectorUtil {
     /**
      * Add high bitrate (Premium) mark
      */
-        fun buildHighBitrateMark(format: Format?): String = if (isHighBitrateFormat(format)) HIGH_BITRATE_MARK else ""
+    fun buildHighBitrateMark(format: Format?): String = if (isHighBitrateFormat(format)) HIGH_BITRATE_MARK else ""
 
-        fun isHighBitrateFormat(format: Format?): Boolean {
+    fun isHighBitrateFormat(format: Format?): Boolean {
         if (format == null) {
             return false
         }
@@ -126,12 +140,11 @@ object TrackSelectorUtil {
     /**
      * Premium (enhanced bitrate) itags: 356 VP9, 712/721 AV1
      */
-        fun isHighBitrateITag(itag: String?): Boolean = Helpers.equalsAny(getITag(itag), "356", "712", "721")
+    fun isHighBitrateITag(itag: String?): Boolean = Helpers.equalsAny(getITag(itag), "356", "712", "721")
 
-        fun isHlsFormat(format: Format?): Boolean =
-        format != null && format.containerMimeType == null && format.height >= 1080
+    fun isHlsFormat(format: Format?): Boolean = format != null && format.containerMimeType == null && format.height >= 1080
 
-        fun buildHDRString(format: Format?): String {
+    fun buildHDRString(format: Format?): String {
         if (format == null) {
             return ""
         }
@@ -139,8 +152,7 @@ object TrackSelectorUtil {
         return if (isHdrFormat(format)) "HDR" else ""
     }
 
-    private fun buildFPSString(format: Format): String =
-        if (format.frameRate == Format.NO_VALUE.toFloat()) "" else Helpers.formatFloat(format.frameRate.toDouble()) + "fps"
+    private fun buildFPSString(format: Format): String = if (format.frameRate == Format.NO_VALUE.toFloat()) "" else Helpers.formatFloat(format.frameRate.toDouble()) + "fps"
 
     /**
      * Build short resolution: e.g. 720p, 1080p etc<br></br>
@@ -148,12 +160,11 @@ object TrackSelectorUtil {
      */
     private fun buildResolutionShortString(format: Format): String = getResolutionLabel(format) ?: ""
 
-    private fun buildAudioPropertyString(format: Format): String =
-        if (format.channelCount == Format.NO_VALUE || format.sampleRate == Format.NO_VALUE) {
-            ""
-        } else {
-            format.channelCount.toString() + "ch, " + format.sampleRate + "Hz"
-        }
+    private fun buildAudioPropertyString(format: Format): String = if (format.channelCount == Format.NO_VALUE || format.sampleRate == Format.NO_VALUE) {
+        ""
+    } else {
+        format.channelCount.toString() + "ch, " + format.sampleRate + "Hz"
+    }
 
     /**
      * A subtitle track's name as YouTube gives it, e.g. "German (Germany)", "Russian (auto-generated)": its label (see
@@ -172,14 +183,13 @@ object TrackSelectorUtil {
         }
     }
 
-    private fun buildLanguageString(format: Format): String =
-        if (TextUtils.isEmpty(format.language) || "und" == format.language) {
-            ""
-        } else {
-            SubtitleTrack.trimIfAuto(format.language) ?: ""
-        }
+    private fun buildLanguageString(format: Format): String = if (TextUtils.isEmpty(format.language) || "und" == format.language) {
+        ""
+    } else {
+        SubtitleTrack.trimIfAuto(format.language) ?: ""
+    }
 
-        fun buildBitrateString(format: Format): String {
+    fun buildBitrateString(format: Format): String {
         val bitrateMB = Helpers.round((format.bitrate / 1_000_000f).toDouble(), 2)
         return if (format.bitrate == Format.NO_VALUE || bitrateMB == 0.0) {
             ""
@@ -206,7 +216,7 @@ object TrackSelectorUtil {
         return result.toString()
     }
 
-        fun isHdrFormat(format: Format?): Boolean {
+    fun isHdrFormat(format: Format?): Boolean {
         if (format == null) {
             return false
         }
@@ -214,10 +224,9 @@ object TrackSelectorUtil {
         return isHdrFormat(format.id, format.codecs)
     }
 
-        fun isHdrFormat(id: String?, codecs: String?): Boolean = VideoColorInfo.isHdrFormat(id, codecs)
+    fun isHdrFormat(id: String?, codecs: String?): Boolean = VideoColorInfo.isHdrFormat(id, codecs)
 
-        fun isDolbyVision(format: Format?): Boolean =
-        format != null && VideoColorInfo.isDolbyVision(format.codecs, format.sampleMimeType)
+    fun isDolbyVision(format: Format?): Boolean = format != null && VideoColorInfo.isDolbyVision(format.codecs, format.sampleMimeType)
 
     private fun isDvCodec(codecs: String?): Boolean {
         val codec = codecs?.lowercase() ?: return false
@@ -229,7 +238,7 @@ object TrackSelectorUtil {
      * The HDR tier of the policy ranking (see VideoTrack#compareByPolicy): Dolby Vision over HDR (PQ/HLG) over SDR.
      * Formats carry no HDR10 vs HDR10+ distinction here (both are PQ), so DV is the only sub-tier above HDR.
      */
-        fun getHdrTier(format: Format?): Int {
+    fun getHdrTier(format: Format?): Int {
         if (format == null) {
             return 0
         }
@@ -256,7 +265,7 @@ object TrackSelectorUtil {
      * The video codec kind for the policy ranking (see VideoTrack#compareByPolicy). Dolby Vision rides on an HEVC
      * base layer (or AV1, for dvav), so it kinds as its base codec.
      */
-        fun getVideoCodecKind(format: Format?): Int {
+    fun getVideoCodecKind(format: Format?): Int {
         val codec = format?.codecs?.lowercase() ?: return VIDEO_CODEC_OTHER
 
         if (codec.contains(CODEC_PREFIX_AV1) || codec.startsWith("dvav")) {
@@ -283,24 +292,26 @@ object TrackSelectorUtil {
     /**
      * The policy ranking's codec groups: AV1/VP9 over HEVC over AVC over anything else.
      */
-        fun getVideoCodecGroupRank(format: Format?): Int = when (getVideoCodecKind(format)) {
+    fun getVideoCodecGroupRank(format: Format?): Int = when (getVideoCodecKind(format)) {
         VIDEO_CODEC_AV1, VIDEO_CODEC_VP9 -> 2
         VIDEO_CODEC_HEVC -> 1
         VIDEO_CODEC_AVC -> 0
         else -> -1
     }
 
-        fun isAtmosJoc(format: Format?): Boolean {
+    fun isAtmosJoc(format: Format?): Boolean {
         val codecs = format?.codecs
 
-        return format != null && (MimeTypes.AUDIO_E_AC3_JOC == format.sampleMimeType ||
-            (codecs != null && codecs.lowercase().contains("joc")))
+        return format != null && (
+            MimeTypes.AUDIO_E_AC3_JOC == format.sampleMimeType ||
+                (codecs != null && codecs.lowercase().contains("joc"))
+            )
     }
 
     /**
      * The language code of a track label without its suffix (e.g. "en" of "en (dubbed-auto)"), "" when unknown.
      */
-        fun languageBase(language: String?): String {
+    fun languageBase(language: String?): String {
         if (language == null) {
             return ""
         }
@@ -313,7 +324,7 @@ object TrackSelectorUtil {
     /**
      * The audio policy's channel tier: Atmos/JOC over 8 channels over 6 over stereo (unknown counts as stereo).
      */
-        fun getAudioChannelTier(format: Format?): Int {
+    fun getAudioChannelTier(format: Format?): Int {
         if (format == null) {
             return 0
         }
@@ -334,7 +345,7 @@ object TrackSelectorUtil {
     /**
      * Exact-bitrate tie-break for audio: EC3 over AC3 over Opus over MP4A.
      */
-        fun getAudioCodecTieRank(format: Format?): Int {
+    fun getAudioCodecTieRank(format: Format?): Int {
         val codec = format?.codecs?.lowercase() ?: return 0
 
         if (codec.contains("ec-3") || codec.contains("eac3") || codec.contains("ec3")) {
@@ -355,7 +366,7 @@ object TrackSelectorUtil {
     /**
      * Compression efficiency, for the policy ranking's exact-bitrate ties only: AV1 over HEVC over VP9 over AVC.
      */
-        fun getVideoCodecEfficiencyRank(format: Format?): Int = when (getVideoCodecKind(format)) {
+    fun getVideoCodecEfficiencyRank(format: Format?): Int = when (getVideoCodecKind(format)) {
         VIDEO_CODEC_AV1 -> 4
         VIDEO_CODEC_HEVC -> 3
         VIDEO_CODEC_VP9 -> 2
@@ -363,18 +374,18 @@ object TrackSelectorUtil {
         else -> 0
     }
 
-        fun extractCodec(format: Format): String {
+    fun extractCodec(format: Format): String {
         val codecs = format.codecs ?: return ""
 
         return codecNameShort(codecs) ?: ""
     }
 
-        fun extractBitrate(format: Format, places: Int): String {
+    fun extractBitrate(format: Format, places: Int): String {
         val bitrateMB = Helpers.round((format.bitrate / 1_000_000f).toDouble(), places)
         return if (format.bitrate == Format.NO_VALUE || bitrateMB == 0.0) "" else Helpers.formatFloat(bitrateMB)
     }
 
-        fun codecNameShort(codecNameFull: String?): String? {
+    fun codecNameShort(codecNameFull: String?): String? {
         val codec = codecNameFull?.lowercase() ?: return null
 
         if (isDvCodec(codec)) {
@@ -382,8 +393,14 @@ object TrackSelectorUtil {
         }
 
         val codecNames = arrayOf(
-            CODEC_PREFIX_AV1, CODEC_PREFIX_AVC, CODEC_PREFIX_VP9, CODEC_PREFIX_VP09, CODEC_PREFIX_HEVC_1,
-            CODEC_PREFIX_HEVC_2, CODEC_PREFIX_MP4A, CODEC_PREFIX_VORBIS
+            CODEC_PREFIX_AV1,
+            CODEC_PREFIX_AVC,
+            CODEC_PREFIX_VP9,
+            CODEC_PREFIX_VP09,
+            CODEC_PREFIX_HEVC_1,
+            CODEC_PREFIX_HEVC_2,
+            CODEC_PREFIX_MP4A,
+            CODEC_PREFIX_VORBIS
         )
 
         for (codecName in codecNames) {
@@ -405,11 +422,11 @@ object TrackSelectorUtil {
         return shortCodecName
     }
 
-        fun buildChannels(format: Format): String = if (is51Audio(format)) "5.1" else ""
+    fun buildChannels(format: Format): String = if (is51Audio(format)) "5.1" else ""
 
-        fun buildDrcMark(format: Format): String = if (isDrc(format)) "DRC" else ""
+    fun buildDrcMark(format: Format): String = if (isDrc(format)) "DRC" else ""
 
-        fun isDrc(format: Format?): Boolean {
+    fun isDrc(format: Format?): Boolean {
         val metadata = format?.let { SabrFormatMetadata.from(it) }
 
         return format != null && (Helpers.endsWithAny(format.id, "drc") || (metadata != null && metadata.isDrc))
@@ -418,17 +435,17 @@ object TrackSelectorUtil {
     /**
      * The voice boost mark is a word, not an acronym, so it comes from the string resources.
      */
-        fun setVoiceBoostMark(mark: String?) {
+    fun setVoiceBoostMark(mark: String?) {
         voiceBoostMark = mark ?: ""
     }
 
-        fun buildVbMark(format: Format): String = if (isVb(format)) voiceBoostMark else ""
+    fun buildVbMark(format: Format): String = if (isVb(format)) voiceBoostMark else ""
 
     /**
      * Voice boost audio variant: speech enhanced, music and ambience lowered.<br></br>
      * The parsers set it on the format's SABR metadata (see SabrFormatMetadata). A manifest built by the MPD builder marks it with "-vb" in the id.
      */
-        fun isVb(format: Format?): Boolean {
+    fun isVb(format: Format?): Boolean {
         val metadata = format?.let { SabrFormatMetadata.from(it) }
         val id = format?.id
 
@@ -438,24 +455,24 @@ object TrackSelectorUtil {
     /**
      * AI-upscaled video (super resolution): the server's upscale of a lower resolution (see SabrFormatMetadata#isSr).
      */
-        fun isSr(format: Format?): Boolean {
+    fun isSr(format: Format?): Boolean {
         val metadata = format?.let { SabrFormatMetadata.from(it) }
 
         return metadata != null && metadata.isSr
     }
 
-        fun buildSrMark(format: Format?): String = if (isSr(format)) SR_MARK else ""
+    fun buildSrMark(format: Format?): String = if (isSr(format)) SR_MARK else ""
 
     /**
      * Voice boost is opt-in. It's only wanted when the origin is voice boost too.
      */
-        fun isUnwantedVb(origin: Format?, format: Format?): Boolean = isVb(format) && !isVb(origin)
+    fun isUnwantedVb(origin: Format?, format: Format?): Boolean = isVb(format) && !isVb(origin)
 
     /**
      * Copies of the same itag: original, DRC or voice boost.<br></br>
      * SABR copies share the id. The MPD builder adds "-vb" and "-drc" to it.
      */
-        fun isSameITag(format1: Format?, format2: Format?): Boolean {
+    fun isSameITag(format1: Format?, format2: Format?): Boolean {
         if (format1 == null || format2 == null) {
             return false
         }
@@ -476,7 +493,7 @@ object TrackSelectorUtil {
     /**
      * Same audio variant: original, DRC or voice boost.
      */
-        fun isSameVariant(format1: Format?, format2: Format?): Boolean {
+    fun isSameVariant(format1: Format?, format2: Format?): Boolean {
         if (format1 == null || format2 == null) {
             return false
         }
@@ -484,7 +501,7 @@ object TrackSelectorUtil {
         return isDrc(format1) == isDrc(format2) && isVb(format1) == isVb(format2)
     }
 
-        fun is51Audio(format: Format?): Boolean {
+    fun is51Audio(format: Format?): Boolean {
         if (format == null) {
             return false
         }
@@ -492,7 +509,7 @@ object TrackSelectorUtil {
         return format.bitrate > 300000
     }
 
-        fun is48KAudio(format: Format?): Boolean {
+    fun is48KAudio(format: Format?): Boolean {
         if (format == null) {
             return false
         }
@@ -500,11 +517,11 @@ object TrackSelectorUtil {
         return format.sampleRate >= 48000
     }
 
-        fun isVideo(format: Format): Boolean = MimeTypes.isVideo(format.sampleMimeType)
+    fun isVideo(format: Format): Boolean = MimeTypes.isVideo(format.sampleMimeType)
 
-        fun isAudio(format: Format): Boolean = MimeTypes.isAudio(format.sampleMimeType)
+    fun isAudio(format: Format): Boolean = MimeTypes.isAudio(format.sampleMimeType)
 
-        fun stateToString(playbackState: Int): String = when (playbackState) {
+    fun stateToString(playbackState: Int): String = when (playbackState) {
         Player.STATE_BUFFERING -> "STATE_BUFFERING"
         Player.STATE_READY -> "STATE_READY"
         Player.STATE_IDLE -> "STATE_IDLE"
@@ -514,7 +531,7 @@ object TrackSelectorUtil {
     /**
      * Check widescreen: 16:9, 16:8, 16:7 etc<br></br>
      */
-        fun isWideScreenOld(format: Format?): Boolean {
+    fun isWideScreenOld(format: Format?): Boolean {
         if (format == null) {
             return false
         }
@@ -525,7 +542,7 @@ object TrackSelectorUtil {
     /**
      * MOD: Mimic official behavior (handle low res shorts etc)
      */
-        fun isWideScreen(format: Format?): Boolean {
+    fun isWideScreen(format: Format?): Boolean {
         if (format == null) {
             return false
         }
@@ -533,7 +550,7 @@ object TrackSelectorUtil {
         return format.width / format.height.toFloat() > 1
     }
 
-        fun is4to3Screen(format: Format?): Boolean {
+    fun is4to3Screen(format: Format?): Boolean {
         if (format == null) {
             return false
         }
@@ -544,7 +561,7 @@ object TrackSelectorUtil {
         return abs(ratio - targetRatio) < 0.2
     }
 
-        fun getResolutionLabel(format: Format?): String? {
+    fun getResolutionLabel(format: Format?): String? {
         val labels = getResolutionPrefixAndHeight(format) ?: return null
 
         val prefix = if (labels.first != null) "(${labels.first}) " else ""
@@ -552,7 +569,7 @@ object TrackSelectorUtil {
         return prefix + labels.second + "p"
     }
 
-        fun getShortResolutionLabel(format: Format?): String? {
+    fun getShortResolutionLabel(format: Format?): String? {
         val labels = getResolutionPrefixAndHeight(format) ?: return null
 
         return labels.first ?: labels.second
@@ -567,14 +584,30 @@ object TrackSelectorUtil {
         // Dream Theater - Night Terror (Official Video) - 2560x1066
 
         when {
-            height < 160 -> originHeight = 144 // 256x144
-            height < 260 -> originHeight = 240 // 426x240
-            height < 380 -> originHeight = 360 // 640x360
-            height < 500 -> originHeight = 480 // 854x480
-            height < 750 -> originHeight = 720 // 1280x720
-            height < 1085 -> originHeight = 1080 // 1920x1080
-            height < 1500 -> originHeight = 1440 // 2560x1440
-            height < 2200 -> originHeight = 2160 // 3840x2160
+            height < 160 -> originHeight = 144
+
+            // 256x144
+            height < 260 -> originHeight = 240
+
+            // 426x240
+            height < 380 -> originHeight = 360
+
+            // 640x360
+            height < 500 -> originHeight = 480
+
+            // 854x480
+            height < 750 -> originHeight = 720
+
+            // 1280x720
+            height < 1085 -> originHeight = 1080
+
+            // 1920x1080
+            height < 1500 -> originHeight = 1440
+
+            // 2560x1440
+            height < 2200 -> originHeight = 2160
+
+            // 3840x2160
             height < 4400 -> originHeight = 4320 // 7680x4320
         }
 
@@ -585,14 +618,30 @@ object TrackSelectorUtil {
         var originHeight = -1
 
         when {
-            width < 280 -> originHeight = 144 // 256x144
-            width < 440 -> originHeight = 240 // 426x240
-            width < 650 -> originHeight = 360 // 640x360
-            width < 870 -> originHeight = 480 // 854x480
-            width < 1300 -> originHeight = 720 // 1280x720
-            width < 2000 -> originHeight = 1080 // 1920x1080
-            width < 2600 -> originHeight = 1440 // 2560x1440
-            width < 3900 -> originHeight = 2160 // 3840x2160
+            width < 280 -> originHeight = 144
+
+            // 256x144
+            width < 440 -> originHeight = 240
+
+            // 426x240
+            width < 650 -> originHeight = 360
+
+            // 640x360
+            width < 870 -> originHeight = 480
+
+            // 854x480
+            width < 1300 -> originHeight = 720
+
+            // 1280x720
+            width < 2000 -> originHeight = 1080
+
+            // 1920x1080
+            width < 2600 -> originHeight = 1440
+
+            // 2560x1440
+            width < 3900 -> originHeight = 2160
+
+            // 3840x2160
             width < 7700 -> originHeight = 4320 // 7680x4320
         }
 
@@ -607,7 +656,7 @@ object TrackSelectorUtil {
      * Dolby Vision's plays on its HEVC base layer's decoders, checked too: most devices list no video/dolby-vision decoder of their
      * own (see #hasNoDecoder).
      */
-        fun isFrameRateBeyondDecoder(format: Format?): Boolean {
+    fun isFrameRateBeyondDecoder(format: Format?): Boolean {
         val sampleMimeType = format?.sampleMimeType
         if (format == null || !MimeTypes.isVideo(sampleMimeType) || format.width <= 0 || format.height <= 0 ||
             format.frameRate <= 0 || sampleMimeType == null
@@ -669,7 +718,7 @@ object TrackSelectorUtil {
      * Dolby Vision's, which plays on HEVC and AVC decoders. A list that can't be read, or lists no AVC decoder either (it says
      * nothing, e.g. a test's): shown, as before.
      */
-        fun hasNoDecoder(format: Format?): Boolean {
+    fun hasNoDecoder(format: Format?): Boolean {
         if (format == null || !MimeTypes.isVideo(format.sampleMimeType) || MimeTypes.VIDEO_DOLBY_VISION == format.sampleMimeType) {
             return false
         }
@@ -678,8 +727,7 @@ object TrackSelectorUtil {
     }
 
     @VisibleForTesting
-        fun hasNoDecoder(decoders: List<MediaCodecInfo>?, avcDecoders: List<MediaCodecInfo>?): Boolean =
-        decoders != null && decoders.isEmpty() && avcDecoders != null && !avcDecoders.isEmpty()
+    fun hasNoDecoder(decoders: List<MediaCodecInfo>?, avcDecoders: List<MediaCodecInfo>?): Boolean = decoders != null && decoders.isEmpty() && avcDecoders != null && !avcDecoders.isEmpty()
 
     /**
      * A hardware VP9 decoder takes profile 2, the one of YouTube's HDR in VP9 (itags 330-337, see isHdrFormat). A Shield's take
@@ -689,7 +737,7 @@ object TrackSelectorUtil {
      * decoders don't count, as for the sizes (see DeviceHelpers#isVP9ResolutionSupported): the Shield's lists profile 2, at
      * 2048x2048 at most, in 8-bit colours.
      */
-        fun isVP9HdrDecodable(): Boolean {
+    fun isVP9HdrDecodable(): Boolean {
         isVP9HdrDecodableCache?.let { return it }
 
         val decodable = isVP9HdrDecodable(getDecoderInfos(MimeTypes.VIDEO_VP9))
@@ -698,13 +746,13 @@ object TrackSelectorUtil {
     }
 
     @VisibleForTesting
-        fun isVP9HdrDecodable(decoders: List<MediaCodecInfo>?): Boolean = hasHardwareDecoder(decoders, VP9_HDR_PROFILES)
+    fun isVP9HdrDecodable(decoders: List<MediaCodecInfo>?): Boolean = hasHardwareDecoder(decoders, VP9_HDR_PROFILES)
 
     /**
      * A hardware AV1 decoder takes Main 10, the profile of YouTube's HDR in AV1 (itags 694-701), as for VP9 (see
      * isVP9HdrDecodable)
      */
-        fun isAV1HdrDecodable(): Boolean {
+    fun isAV1HdrDecodable(): Boolean {
         isAV1HdrDecodableCache?.let { return it }
 
         val decodable = isAV1HdrDecodable(getDecoderInfos(MimeTypes.VIDEO_AV1))
@@ -713,12 +761,12 @@ object TrackSelectorUtil {
     }
 
     @VisibleForTesting
-        fun isAV1HdrDecodable(decoders: List<MediaCodecInfo>?): Boolean = hasHardwareDecoder(decoders, AV1_HDR_PROFILES)
+    fun isAV1HdrDecodable(decoders: List<MediaCodecInfo>?): Boolean = hasHardwareDecoder(decoders, AV1_HDR_PROFILES)
 
     /**
      * A hardware HEVC decoder takes Main10, the profile of YouTube's HDR in HEVC (see isVP9HdrDecodable)
      */
-        fun isHevcHdrDecodable(): Boolean {
+    fun isHevcHdrDecodable(): Boolean {
         isHevcHdrDecodableCache?.let { return it }
 
         val decodable = isHevcHdrDecodable(getDecoderInfos(MimeTypes.VIDEO_H265))
@@ -727,12 +775,12 @@ object TrackSelectorUtil {
     }
 
     @VisibleForTesting
-        fun isHevcHdrDecodable(decoders: List<MediaCodecInfo>?): Boolean = hasHardwareDecoder(decoders, HEVC_HDR_PROFILES)
+    fun isHevcHdrDecodable(decoders: List<MediaCodecInfo>?): Boolean = hasHardwareDecoder(decoders, HEVC_HDR_PROFILES)
 
     /**
      * A hardware HEVC decoder at all (Main or Main10): what a Dolby Vision format plays through (see hasNoDecoder)
      */
-        fun isHevcDecodable(): Boolean = hasHardwareDecoder(getDecoderInfos(MimeTypes.VIDEO_H265), HEVC_PROFILES)
+    fun isHevcDecodable(): Boolean = hasHardwareDecoder(getDecoderInfos(MimeTypes.VIDEO_H265), HEVC_PROFILES)
 
     /**
      * ExoPlayer's list, read once (see MediaCodecUtil#getDecoderInfos), null when it can't be read
@@ -794,7 +842,7 @@ object TrackSelectorUtil {
      * given the benefit of the doubt when it supports the size and frame rate, as above. Decoder lists that can't be read keep the
      * format (true).
      */
-        fun isFormatSupportedByHardwareDecoder(context: Context?, format: Format?): Boolean {
+    fun isFormatSupportedByHardwareDecoder(context: Context?, format: Format?): Boolean {
         if (format == null) {
             return true
         }
@@ -813,7 +861,7 @@ object TrackSelectorUtil {
     }
 
     @VisibleForTesting
-        fun isFormatSupportedByHardwareDecoder(
+    fun isFormatSupportedByHardwareDecoder(
         context: Context?,
         format: Format,
         decoders: List<MediaCodecInfo>?
@@ -844,7 +892,7 @@ object TrackSelectorUtil {
      * firmware misreports their video capabilities keep the behavior they had. Dolby Vision is gated separately (see
      * Utils#isHdrUndecodable). A format that isn't HDR is always decodable here.
      */
-        fun isHdrFormatDecodable(context: Context?, format: Format?): Boolean {
+    fun isHdrFormatDecodable(context: Context?, format: Format?): Boolean {
         if (format == null) {
             return true
         }
@@ -857,7 +905,7 @@ object TrackSelectorUtil {
     }
 
     @VisibleForTesting
-        fun isHdrFormatDecodable(context: Context?, format: Format, decoders: List<MediaCodecInfo>?): Boolean {
+    fun isHdrFormatDecodable(context: Context?, format: Format, decoders: List<MediaCodecInfo>?): Boolean {
         if (decoders == null) {
             return true
         }
@@ -924,7 +972,7 @@ object TrackSelectorUtil {
      * Whether the display the player renders to supports Dolby Vision (see MediaCodecVideoRenderer#supportsFormat and
      * Display#getHdrCapabilities). Unknown (no context, no display, older than Android 8) keeps the format: true.
      */
-        fun isDolbyVisionDisplaySupported(context: Context?): Boolean {
+    fun isDolbyVisionDisplaySupported(context: Context?): Boolean {
         if (context == null) {
             return true
         }
@@ -954,7 +1002,7 @@ object TrackSelectorUtil {
     /**
      * Get the height in terms like it's understandable by the codec.
      */
-        fun getRealHeight(format: Format?): Int {
+    fun getRealHeight(format: Format?): Int {
         if (format == null) {
             return -1
         }
@@ -977,7 +1025,7 @@ object TrackSelectorUtil {
      * The size's quality as YouTube names it, whatever its shape: 720 for 1280x720, 720x1280 (a Short), 960x720 (4:3) and 1280x536
      * (ultrawide). The higher of what its short side and its long side say. -1 when not known.
      */
-        fun getQualityHeight(width: Int, height: Int): Int {
+    fun getQualityHeight(width: Int, height: Int): Int {
         if (width <= 0 || height <= 0) {
             return -1
         }

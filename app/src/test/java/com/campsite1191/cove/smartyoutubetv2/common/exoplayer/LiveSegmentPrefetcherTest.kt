@@ -328,27 +328,25 @@ class LiveSegmentPrefetcherTest {
     /**
      * Of 6694 s (lengthSeconds, its formats have no approxDurationMs), not live
      */
-    private fun endedStream(targetDurationSec: Int, startSegmentNum: Int): MediaItemFormatInfo =
-        proxy(
-            MediaItemFormatInfo::class.java,
-            map(
-                "isLiveContent" to true,
-                "getLengthSeconds" to "6694",
-                "getMediaDurationMs" to 6_694_000L,
-                "getAdaptiveFormats" to listOf(liveFormat("248", targetDurationSec), liveFormat("140", targetDurationSec)),
-                "getStartSegmentNum" to startSegmentNum
-            )
+    private fun endedStream(targetDurationSec: Int, startSegmentNum: Int): MediaItemFormatInfo = proxy(
+        MediaItemFormatInfo::class.java,
+        map(
+            "isLiveContent" to true,
+            "getLengthSeconds" to "6694",
+            "getMediaDurationMs" to 6_694_000L,
+            "getAdaptiveFormats" to listOf(liveFormat("248", targetDurationSec), liveFormat("140", targetDurationSec)),
+            "getStartSegmentNum" to startSegmentNum
         )
+    )
 
-    private fun liveFormat(itag: String, targetDurationSec: Int): MediaFormat =
-        proxy(
-            MediaFormat::class.java,
-            map(
-                "getITag" to itag,
-                "getUrl" to "https://rr1---sn-example.googlevideo.com/videoplayback?itag=$itag&source=yt_live_broadcast&live=1",
-                "getTargetDurationSec" to targetDurationSec
-            )
+    private fun liveFormat(itag: String, targetDurationSec: Int): MediaFormat = proxy(
+        MediaFormat::class.java,
+        map(
+            "getITag" to itag,
+            "getUrl" to "https://rr1---sn-example.googlevideo.com/videoplayback?itag=$itag&source=yt_live_broadcast&live=1",
+            "getTargetDurationSec" to targetDurationSec
         )
+    )
 
     private fun map(vararg entries: Pair<String, Any?>): Map<String, Any?> = entries.toMap()
 
@@ -356,22 +354,25 @@ class LiveSegmentPrefetcherTest {
      * Answers the named getters, every other call gets the type's default
      */
     @Suppress("UNCHECKED_CAST")
-    private fun <T> proxy(type: Class<T>, values: Map<String, Any?>): T =
-        Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { self, method, args ->
-            when {
-                values.containsKey(method.name) -> values[method.name]
-                method.name == "hashCode" -> System.identityHashCode(self)
-                method.name == "equals" -> self === args!![0]
-                method.name == "toString" -> type.simpleName + values
-                else -> when (method.returnType) {
-                    Boolean::class.javaPrimitiveType -> false
-                    Int::class.javaPrimitiveType -> 0
-                    Long::class.javaPrimitiveType -> 0L
-                    Float::class.javaPrimitiveType -> 0f
-                    else -> null
-                }
+    private fun <T> proxy(type: Class<T>, values: Map<String, Any?>): T = Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { self, method, args ->
+        when {
+            values.containsKey(method.name) -> values[method.name]
+
+            method.name == "hashCode" -> System.identityHashCode(self)
+
+            method.name == "equals" -> self === args!![0]
+
+            method.name == "toString" -> type.simpleName + values
+
+            else -> when (method.returnType) {
+                Boolean::class.javaPrimitiveType -> false
+                Int::class.javaPrimitiveType -> 0
+                Long::class.javaPrimitiveType -> 0L
+                Float::class.javaPrimitiveType -> 0f
+                else -> null
             }
-        } as T
+        }
+    } as T
 
     private fun readSegment(source: DataSource, trackUrl: String, sq: Long): String {
         try {

@@ -114,14 +114,18 @@ class PlaylistMergeTest {
 
     private fun videos(vararg videoIds: String?): List<MediaItem> = videoIds.map { YouTubeMediaItem().apply { setVideoId(it) } }
 
-    private fun group(id: String, title: String, vararg videoIds: String): ItemGroup =
-        ItemGroupImpl(id, title, null, videoIds.map { ItemImpl(videoId = it, title = it) }.toMutableList<ItemGroup.Item>(), null,
-            onChange = {})
+    private fun group(id: String, title: String, vararg videoIds: String): ItemGroup = ItemGroupImpl(
+        id,
+        title,
+        null,
+        videoIds.map { ItemImpl(videoId = it, title = it) }.toMutableList<ItemGroup.Item>(),
+        null,
+        onChange = {}
+    )
 
     private fun restore(vararg playlists: ItemGroup) {
         PlaylistGroupServiceImpl.onDataSynced(Helpers.mergeData(playlists.toList()))
     }
 
-    private fun videoIds(playlistId: String): List<String?>? =
-        PlaylistGroupServiceImpl.findPlaylistGroup(playlistId)?.items?.map { it.videoId }
+    private fun videoIds(playlistId: String): List<String?>? = PlaylistGroupServiceImpl.findPlaylistGroup(playlistId)?.items?.map { it.videoId }
 }

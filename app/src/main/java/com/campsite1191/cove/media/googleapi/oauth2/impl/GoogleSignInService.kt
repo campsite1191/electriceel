@@ -29,10 +29,8 @@ class GoogleSignInService private constructor() : SignInService {
         // Not implemented: accounts are removed one by one (see removeAccount)
     }
 
-    override fun signOutObserve(): Flow<Unit> {
-        return Coroutines.create { emitter ->
-            signOut()
-        }
+    override fun signOutObserve(): Flow<Unit> = Coroutines.create { emitter ->
+        signOut()
     }
 
     override fun isSigned(): Boolean {
@@ -40,21 +38,13 @@ class GoogleSignInService private constructor() : SignInService {
         return mAccountManager.getSelectedAccount() != null
     }
 
-    override fun isSignedObserve(): Flow<Boolean> {
-        return Coroutines.fromCallable { isSigned() }
-    }
+    override fun isSignedObserve(): Flow<Boolean> = Coroutines.fromCallable { isSigned() }
 
-    override fun getAccounts(): List<Account> {
-        return mAccountManager.getAccounts()
-    }
+    override fun getAccounts(): List<Account> = mAccountManager.getAccounts()
 
-    override fun getAccountsObserve(): Flow<List<Account>> {
-        return Coroutines.fromCallable { getAccounts() }
-    }
+    override fun getAccountsObserve(): Flow<List<Account>> = Coroutines.fromCallable { getAccounts() }
 
-    override fun getSelectedAccount(): Account? {
-        return mAccountManager.getSelectedAccount()
-    }
+    override fun getSelectedAccount(): Account? = mAccountManager.getSelectedAccount()
 
     override fun selectAccount(account: Account?) {
         mAccountManager.selectAccount(account)
@@ -75,7 +65,7 @@ class GoogleSignInService private constructor() : SignInService {
     companion object {
         private var sInstance: GoogleSignInService? = null
 
-                fun instance(): GoogleSignInService {
+        fun instance(): GoogleSignInService {
             if (sInstance == null) {
                 sInstance = GoogleSignInService()
             }

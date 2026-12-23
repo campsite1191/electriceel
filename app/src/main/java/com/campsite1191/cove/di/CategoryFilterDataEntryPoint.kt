@@ -18,10 +18,10 @@ interface CategoryFilterDataEntryPoint {
     fun categoryFilterData(): Array<CategoryFilterData>
 
     companion object {
-                fun from(context: Context?): Array<CategoryFilterData> =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, CategoryFilterDataEntryPoint::class.java
-            )
-                .categoryFilterData()
+        fun from(context: Context?): Array<CategoryFilterData> = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            CategoryFilterDataEntryPoint::class.java
+        )
+            .categoryFilterData()
     }
 }

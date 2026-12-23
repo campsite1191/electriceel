@@ -16,6 +16,7 @@
 package com.campsite1191.cove.media.sabr.manifest
 
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import com.campsite1191.cove.media.sabr.SabrSegmentIndex
@@ -46,7 +47,7 @@ abstract class Representation protected constructor(
     /**
      * The offset of the presentation timestamps in the media stream relative to media time.
      */
-        val presentationTimeOffsetUs: Long
+    val presentationTimeOffsetUs: Long
     private val initializationUri: RangedUri?
 
     init {
@@ -58,9 +59,7 @@ abstract class Representation protected constructor(
      * Returns a [RangedUri] defining the location of the representation's initialization data,
      * or null if no initialization data exists.
      */
-    fun getInitializationUri(): RangedUri? {
-        return initializationUri
-    }
+    fun getInitializationUri(): RangedUri? = initializationUri
 
     /**
      * Returns a [RangedUri] defining the location of the representation's segment index, or
@@ -93,7 +92,7 @@ abstract class Representation protected constructor(
         /**
          * The uri of the single segment.
          */
-                val uri: Uri = Uri.parse(baseUrl)
+        val uri: Uri = baseUrl.toUri()
         private val indexUri: RangedUri?
         private val segmentIndex: SingleSegmentIndex?
 
@@ -104,20 +103,14 @@ abstract class Representation protected constructor(
             segmentIndex = if (indexUri != null) null else SingleSegmentIndex(RangedUri(null, 0, contentLength))
         }
 
-        override fun getIndexUri(): RangedUri? {
-            return indexUri
-        }
+        override fun getIndexUri(): RangedUri? = indexUri
 
-        override fun getIndex(): SabrSegmentIndex? {
-            return segmentIndex
-        }
+        override fun getIndex(): SabrSegmentIndex? = segmentIndex
 
-        override fun getCacheKey(): String? {
-            return cacheKey
-        }
+        override fun getCacheKey(): String? = cacheKey
 
         companion object {
-                        fun newInstance(
+            fun newInstance(
                 revisionId: Long,
                 format: Format,
                 uri: String,
@@ -129,15 +122,24 @@ abstract class Representation protected constructor(
                 contentLength: Long
             ): SingleSegmentRepresentation {
                 val rangedUri = RangedUri(
-                    null, initializationStart,
+                    null,
+                    initializationStart,
                     initializationEnd - initializationStart + 1
                 )
                 val segmentBase = SingleSegmentBase(
-                    rangedUri, 1, 0, indexStart,
+                    rangedUri,
+                    1,
+                    0,
+                    indexStart,
                     indexEnd - indexStart + 1
                 )
                 return SingleSegmentRepresentation(
-                    revisionId, format, uri, segmentBase, cacheKey, contentLength
+                    revisionId,
+                    format,
+                    uri,
+                    segmentBase,
+                    cacheKey,
+                    contentLength
                 )
             }
         }
@@ -152,18 +154,14 @@ abstract class Representation protected constructor(
         baseUrl: String,
         private val segmentBase: MultiSegmentBase
     ) : Representation(revisionId, format, baseUrl, segmentBase) {
-        override fun getIndexUri(): RangedUri? {
-            return null
-        }
+        override fun getIndexUri(): RangedUri? = null
 
         override fun getIndex(): SabrSegmentIndex? {
             // return this
             return null
         }
 
-        override fun getCacheKey(): String? {
-            return null
-        }
+        override fun getCacheKey(): String? = null
     }
 
     companion object {
@@ -172,24 +170,20 @@ abstract class Representation protected constructor(
          */
         const val REVISION_ID_DEFAULT = -1L
 
-                fun newInstance(
+        fun newInstance(
             format: Format,
             baseUrl: String,
             segmentBase: SegmentBase
-        ): Representation {
-            return newInstance(REVISION_ID_DEFAULT, format, baseUrl, segmentBase, null)
-        }
+        ): Representation = newInstance(REVISION_ID_DEFAULT, format, baseUrl, segmentBase, null)
 
-                fun newInstance(
+        fun newInstance(
             revisionId: Long,
             format: Format,
             baseUrl: String,
             segmentBase: SegmentBase
-        ): Representation {
-            return newInstance(revisionId, format, baseUrl, segmentBase, null)
-        }
+        ): Representation = newInstance(revisionId, format, baseUrl, segmentBase, null)
 
-                fun newInstance(
+        fun newInstance(
             revisionId: Long,
             format: Format,
             baseUrl: String,
@@ -207,12 +201,15 @@ abstract class Representation protected constructor(
                 )
             } else if (segmentBase is MultiSegmentBase) {
                 return MultiSegmentRepresentation(
-                    revisionId, format, baseUrl, segmentBase
+                    revisionId,
+                    format,
+                    baseUrl,
+                    segmentBase
                 )
             } else {
                 throw IllegalArgumentException(
                     "segmentBase must be of type SingleSegmentBase or " +
-                            "MultiSegmentBase"
+                        "MultiSegmentBase"
                 )
             }
         }

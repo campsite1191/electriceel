@@ -25,18 +25,16 @@ class FormatCapabilityTest {
         private const val VP9_LEVEL_51 = 0x200
         private const val AV1_LEVEL_51 = 0x1000
 
-        private fun video(mimeType: String, codecs: String): Format =
-            Format.Builder()
-                .setSampleMimeType(mimeType)
-                .setCodecs(codecs)
-                .build()
+        private fun video(mimeType: String, codecs: String): Format = Format.Builder()
+            .setSampleMimeType(mimeType)
+            .setCodecs(codecs)
+            .build()
 
-        private fun hdrVideo(id: String, mimeType: String, codecs: String): Format =
-            Format.Builder()
-                .setId(id)
-                .setSampleMimeType(mimeType)
-                .setCodecs(codecs)
-                .build()
+        private fun hdrVideo(id: String, mimeType: String, codecs: String): Format = Format.Builder()
+            .setId(id)
+            .setSampleMimeType(mimeType)
+            .setCodecs(codecs)
+            .build()
 
         private fun decoder(
             name: String,
@@ -58,11 +56,10 @@ class FormatCapabilityTest {
             )
         }
 
-        private fun profile(profile: Int, level: Int): CodecProfileLevel =
-            CodecProfileLevel().apply {
-                this.profile = profile
-                this.level = level
-            }
+        private fun profile(profile: Int, level: Int): CodecProfileLevel = CodecProfileLevel().apply {
+            this.profile = profile
+            this.level = level
+        }
     }
 
     @Test
@@ -71,13 +68,15 @@ class FormatCapabilityTest {
 
         assertTrue(
             TrackSelectorUtil.isFormatSupportedByHardwareDecoder(
-                null, format,
+                null,
+                format,
                 listOf(decoder("c2.amlogic.vp9.decoder", MimeTypes.VIDEO_VP9, 3840, 2160))
             )
         )
         assertFalse(
             TrackSelectorUtil.isFormatSupportedByHardwareDecoder(
-                null, format,
+                null,
+                format,
                 listOf(decoder("c2.android.vp9.decoder", MimeTypes.VIDEO_VP9, 3840, 2160))
             )
         )
@@ -100,9 +99,14 @@ class FormatCapabilityTest {
 
         assertTrue(
             TrackSelectorUtil.isHdrFormatDecodable(
-                null, format, listOf(
+                null,
+                format,
+                listOf(
                     decoder(
-                        "c2.amlogic.vp9.decoder", MimeTypes.VIDEO_VP9, 3840, 2160,
+                        "c2.amlogic.vp9.decoder",
+                        MimeTypes.VIDEO_VP9,
+                        3840,
+                        2160,
                         profile(CodecProfileLevel.VP9Profile2, VP9_LEVEL_51)
                     )
                 )
@@ -110,9 +114,14 @@ class FormatCapabilityTest {
         )
         assertFalse(
             TrackSelectorUtil.isHdrFormatDecodable(
-                null, format, listOf(
+                null,
+                format,
+                listOf(
                     decoder(
-                        "OMX.Nvidia.vp9.decode", MimeTypes.VIDEO_VP9, 3840, 2160,
+                        "OMX.Nvidia.vp9.decode",
+                        MimeTypes.VIDEO_VP9,
+                        3840,
+                        2160,
                         profile(CodecProfileLevel.VP9Profile0, VP9_LEVEL_51)
                     )
                 )
@@ -121,9 +130,14 @@ class FormatCapabilityTest {
         // Software decoders don't count, even when they list profile 2
         assertFalse(
             TrackSelectorUtil.isHdrFormatDecodable(
-                null, format, listOf(
+                null,
+                format,
+                listOf(
                     decoder(
-                        "OMX.google.vp9.decoder", MimeTypes.VIDEO_VP9, 3840, 2160,
+                        "OMX.google.vp9.decoder",
+                        MimeTypes.VIDEO_VP9,
+                        3840,
+                        2160,
                         profile(CodecProfileLevel.VP9Profile2, VP9_LEVEL_51)
                     )
                 )
@@ -137,9 +151,14 @@ class FormatCapabilityTest {
 
         assertTrue(
             TrackSelectorUtil.isHdrFormatDecodable(
-                null, format, listOf(
+                null,
+                format,
+                listOf(
                     decoder(
-                        "c2.amlogic.av1.decoder", MimeTypes.VIDEO_AV1, 3840, 2160,
+                        "c2.amlogic.av1.decoder",
+                        MimeTypes.VIDEO_AV1,
+                        3840,
+                        2160,
                         profile(CodecProfileLevel.AV1ProfileMain10, AV1_LEVEL_51)
                     )
                 )
@@ -147,13 +166,21 @@ class FormatCapabilityTest {
         )
         assertFalse(
             TrackSelectorUtil.isHdrFormatDecodable(
-                null, format, listOf(
+                null,
+                format,
+                listOf(
                     decoder(
-                        "c2.amlogic.av1.decoder", MimeTypes.VIDEO_AV1, 3840, 2160,
+                        "c2.amlogic.av1.decoder",
+                        MimeTypes.VIDEO_AV1,
+                        3840,
+                        2160,
                         profile(CodecProfileLevel.AV1ProfileMain8, AV1_LEVEL_51)
                     ),
                     decoder(
-                        "c2.android.av1.decoder", MimeTypes.VIDEO_AV1, 3840, 2160,
+                        "c2.android.av1.decoder",
+                        MimeTypes.VIDEO_AV1,
+                        3840,
+                        2160,
                         profile(CodecProfileLevel.AV1ProfileMain10, AV1_LEVEL_51)
                     )
                 )
@@ -167,7 +194,9 @@ class FormatCapabilityTest {
 
         assertTrue(
             TrackSelectorUtil.isHdrFormatDecodable(
-                null, format, listOf(
+                null,
+                format,
+                listOf(
                     decoder("OMX.vendor.vp9.decoder", MimeTypes.VIDEO_VP9, 3840, 2160)
                 )
             )

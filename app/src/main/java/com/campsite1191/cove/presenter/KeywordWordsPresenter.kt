@@ -17,7 +17,7 @@ import javax.inject.Singleton
 @Singleton
 class KeywordWordsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val data: KeywordFilterData,
+    private val data: KeywordFilterData
 ) : BasePresenter<KeywordWordsView>(context) {
     private var title: String? = null
     private var words: List<String> = emptyList()
@@ -72,7 +72,9 @@ class KeywordWordsPresenter @Inject constructor(
         val context = checkNotNull(context) { "No context" }
 
         val count = context.resources.getQuantityString(
-            R.plurals.keyword_filter_words, words.size, words.size.toString()
+            R.plurals.keyword_filter_words,
+            words.size,
+            words.size.toString()
         )
         view.update(
             title ?: "",

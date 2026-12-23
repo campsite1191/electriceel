@@ -30,8 +30,14 @@ class UhdHelperRefreshRateTest {
         display.setRealWidth(3840)
         display.setRealHeight(2160)
         // The display's mode in Robolectric is id 0: listed too, for the display to find it
-        ShadowDisplayManager.setSupportedModes(Display.DEFAULT_DISPLAY, mode(0, 3840, 2160, 60f), mode(UHD_60, 3840, 2160, 60f), mode(UHD_24, 3840, 2160, 24f),
-            mode(FHD_24, 1920, 1080, 24f), mode(UHD_23_976, 3840, 2160, 24_000f / 1_001f))
+        ShadowDisplayManager.setSupportedModes(
+            Display.DEFAULT_DISPLAY,
+            mode(0, 3840, 2160, 60f),
+            mode(UHD_60, 3840, 2160, 60f),
+            mode(UHD_24, 3840, 2160, 24f),
+            mode(FHD_24, 1920, 1080, 24f),
+            mode(UHD_23_976, 3840, 2160, 24_000f / 1_001f)
+        )
         window = Robolectric.buildActivity(Activity::class.java).setup().get().window
     }
 

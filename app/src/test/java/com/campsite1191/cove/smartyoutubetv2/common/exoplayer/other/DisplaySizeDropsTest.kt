@@ -76,6 +76,5 @@ class DisplaySizeDropsTest {
         assertNull(DisplaySizeDrops.get(null, 1280))
     }
 
-    private fun getContext(): Context =
-        RuntimeEnvironment.getApplication()
+    private fun getContext(): Context = RuntimeEnvironment.getApplication()
 }

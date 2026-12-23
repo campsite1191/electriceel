@@ -16,7 +16,7 @@ import javax.inject.Singleton
 @Singleton
 class AutoFrameRateSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mPlayerData: PlayerData,
+    private val mPlayerData: PlayerData
 ) : BasePresenter<Void>(context) {
 
     fun show() {

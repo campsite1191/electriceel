@@ -57,13 +57,9 @@ class VideoInfoLiveDvrTest {
     }
 
     private companion object {
-        private fun details(fields: String): String {
-            return "{\"playabilityStatus\": {\"status\": \"OK\"}, \"videoDetails\": {\"videoId\": \"iioKLQTmkIk\", \"lengthSeconds\": \"0\", " +
-                    fields + "}}"
-        }
+        private fun details(fields: String): String = "{\"playabilityStatus\": {\"status\": \"OK\"}, \"videoDetails\": {\"videoId\": \"iioKLQTmkIk\", \"lengthSeconds\": \"0\", " +
+            fields + "}}"
 
-        private fun read(json: String): VideoInfo {
-            return TestJson.readJson(VideoInfo::class.java, json)
-        }
+        private fun read(json: String): VideoInfo = TestJson.readJson(VideoInfo::class.java, json)
     }
 }

@@ -134,8 +134,6 @@ class PlayerDataVideoOffTest {
             data.setTempVideoFormat(null)
         }
 
-        private fun getData(): PlayerData {
-            return PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
-        }
+        private fun getData(): PlayerData = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())
     }
 }

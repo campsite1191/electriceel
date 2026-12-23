@@ -12,6 +12,8 @@ import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.graphics.withTranslation
+import androidx.core.view.isNotEmpty
 import coil3.load
 import coil3.request.error
 import coil3.request.placeholder
@@ -31,7 +33,7 @@ import com.campsite1191.cove.util.ViewUtil
  */
 class AccountPickerView(
     context: Context,
-    attrs: AttributeSet?,
+    attrs: AttributeSet?
 ) : FrameLayout(context, attrs) {
     constructor(context: Context) : this(context, null)
 
@@ -48,7 +50,9 @@ class AccountPickerView(
     private var listener: Listener? = null
     private val failedAvatars = hashMapOf<ImageView, String>()
     private val networkListener = object : NetworkReturn.Listener {
-        override fun onNetworkReturned() { onNetworkReturned() }
+        override fun onNetworkReturned() {
+            onNetworkReturned()
+        }
     }
 
     init {
@@ -111,7 +115,7 @@ class AccountPickerView(
     private fun addTile(gap: Int): View {
         val tile = LayoutInflater.from(context).inflate(R.layout.account_tile, accountsView, false)
         val params = tile.layoutParams as LinearLayout.LayoutParams
-        if (accountsView.childCount > 0) {
+        if (accountsView.isNotEmpty()) {
             params.marginStart = gap
         }
         accountsView.addView(tile, params)
@@ -222,7 +226,7 @@ class AccountPickerView(
         val active = frame.hasFocus() || settings.hasFocus()
 
         tile.findViewById<TextView>(R.id.modern_account_name).setTextColor(
-            if (active) ColorScheme.textPrimary(context) else ColorScheme.textSecondary(context),
+            if (active) ColorScheme.textPrimary(context) else ColorScheme.textSecondary(context)
         )
 
         if (settings.visibility != View.GONE) {
@@ -241,28 +245,25 @@ class AccountPickerView(
             scroll.left.toFloat(),
             scroll.top - ringExtent,
             scroll.right.toFloat(),
-            scroll.bottom + ringExtent,
+            scroll.bottom + ringExtent
         )
 
         for (i in 0 until accountsView.childCount) {
             val tile = accountsView.getChildAt(i) as ViewGroup
             val frame = tile.findViewById<RingFrame>(R.id.modern_account_avatar_frame)
-            canvas.save()
-            canvas.translate(
+            canvas.withTranslation(
                 (scroll.left - scroll.scrollX + accountsView.left + tile.left).toFloat(),
-                (scroll.top + accountsView.top + tile.top).toFloat(),
-            )
-            frame.drawRing(canvas)
-            canvas.restore()
+                (scroll.top + accountsView.top + tile.top).toFloat()
+            ) {
+                frame.drawRing(this)
+            }
         }
 
         canvas.restore()
     }
 
     companion object {
-                fun inflate(parent: ViewGroup): AccountPickerView {
-            return LayoutInflater.from(parent.context)
-                .inflate(R.layout.account_picker, parent, false) as AccountPickerView
-        }
+        fun inflate(parent: ViewGroup): AccountPickerView = LayoutInflater.from(parent.context)
+            .inflate(R.layout.account_picker, parent, false) as AccountPickerView
     }
 }

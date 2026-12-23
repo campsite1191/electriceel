@@ -83,7 +83,8 @@ class SabrStreamLiveTest {
         val formatId = FormatId(itag = ITAG)
         val out = ByteArrayOutputStream()
         part(
-            out, UMPPartId.FORMAT_INITIALIZATION_METADATA,
+            out,
+            UMPPartId.FORMAT_INITIALIZATION_METADATA,
             FormatInitializationMetadata(
                 format_id = formatId,
                 mime_type = "audio/mp4; codecs=\"mp4a.40.2\""
@@ -92,7 +93,8 @@ class SabrStreamLiveTest {
 
         if (withLiveMetadata) {
             part(
-                out, UMPPartId.LIVE_METADATA,
+                out,
+                UMPPartId.LIVE_METADATA,
                 LiveMetadata(
                     head_sequence_number = SEQUENCE + 2,
                     head_sequence_time_ms = START_MS + 10_000,
@@ -101,7 +103,8 @@ class SabrStreamLiveTest {
                 ).encode()
             )
             part(
-                out, UMPPartId.SABR_SEEK,
+                out,
+                UMPPartId.SABR_SEEK,
                 SabrSeek(
                     seek_media_time = START_MS * 44_100 / 1_000,
                     seek_media_timescale = 44_100
@@ -110,7 +113,8 @@ class SabrStreamLiveTest {
         }
 
         part(
-            out, UMPPartId.MEDIA_HEADER,
+            out,
+            UMPPartId.MEDIA_HEADER,
             MediaHeader(
                 header_id = 0,
                 itag = ITAG,

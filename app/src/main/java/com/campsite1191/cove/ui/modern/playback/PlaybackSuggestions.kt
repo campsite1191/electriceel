@@ -42,7 +42,7 @@ data class SuggestionRowModel(
     val videos: List<Video>,
     val cardWidthPx: Int,
     val thumbHeightPx: Int,
-    val textAreaPx: Int,
+    val textAreaPx: Int
 )
 
 /** A focus to give a card on the next frame: its row and index, and which request it is. */
@@ -80,7 +80,7 @@ interface PlaybackSuggestionsCallbacks {
 /** Sets the suggestions content. For the fragment, which owns the player. */
 fun ComposeView.setPlaybackSuggestionsContent(
     state: PlaybackSuggestionsState,
-    callbacks: PlaybackSuggestionsCallbacks,
+    callbacks: PlaybackSuggestionsCallbacks
 ) {
     setContent {
         CoveTheme {
@@ -111,16 +111,16 @@ fun PlaybackSuggestions(state: PlaybackSuggestionsState, callbacks: PlaybackSugg
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .onFocusChanged { callbacks.onSuggestionsFocusChanged(it.hasFocus) },
+            .onFocusChanged { callbacks.onSuggestionsFocusChanged(it.hasFocus) }
     ) {
         LazyColumn(
             state = listState,
             contentPadding = PaddingValues(
                 top = dimensionResource(R.dimen.tile_top_margin),
-                bottom = dimensionResource(R.dimen.player_margin),
+                bottom = dimensionResource(R.dimen.player_margin)
             ),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.shelf_spacing)),
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize()
         ) {
             itemsIndexed(rows) { rowIndex, row ->
                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -131,12 +131,12 @@ fun PlaybackSuggestions(state: PlaybackSuggestionsState, callbacks: PlaybackSugg
                         modifier = Modifier.padding(
                             start = dimensionResource(R.dimen.player_margin),
                             end = dimensionResource(R.dimen.player_margin),
-                            bottom = dimensionResource(R.dimen.tile_top_margin),
-                        ),
+                            bottom = dimensionResource(R.dimen.tile_top_margin)
+                        )
                     )
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.player_margin)),
-                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.tile_gap)),
+                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.tile_gap))
                     ) {
                         itemsIndexed(row.videos) { itemIndex, video ->
                             val requester = remember(rowIndex, itemIndex) { FocusRequester() }
@@ -171,7 +171,7 @@ fun PlaybackSuggestions(state: PlaybackSuggestionsState, callbacks: PlaybackSugg
                                         callbacks.onItemFocused(rowIndex, itemIndex, video)
                                     }
                                 },
-                                focusRequester = requester,
+                                focusRequester = requester
                             )
                         }
                     }

@@ -47,13 +47,16 @@ class HighBitrateFormatTest {
 
     @Test
     fun trackName_marksOnlyPremium() {
-        assertTrue(TrackSelectorUtil.buildTrackNameShort(video("356", MimeTypes.VIDEO_VP9, "vp9"))
-            .toString().contains(TrackSelectorUtil.HIGH_BITRATE_MARK))
-        assertFalse(TrackSelectorUtil.buildTrackNameShort(video("248", MimeTypes.VIDEO_VP9, "vp9"))
-            .toString().contains(TrackSelectorUtil.HIGH_BITRATE_MARK))
+        assertTrue(
+            TrackSelectorUtil.buildTrackNameShort(video("356", MimeTypes.VIDEO_VP9, "vp9"))
+                .toString().contains(TrackSelectorUtil.HIGH_BITRATE_MARK)
+        )
+        assertFalse(
+            TrackSelectorUtil.buildTrackNameShort(video("248", MimeTypes.VIDEO_VP9, "vp9"))
+                .toString().contains(TrackSelectorUtil.HIGH_BITRATE_MARK)
+        )
     }
 
-    private fun video(id: String, mimeType: String, codecs: String): Format =
-        Format.Builder().setId(id).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(8_000_000)
-            .setMaxInputSize(Format.NO_VALUE).setWidth(1920).setHeight(1080).setFrameRate(30f).build()
+    private fun video(id: String, mimeType: String, codecs: String): Format = Format.Builder().setId(id).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(8_000_000)
+        .setMaxInputSize(Format.NO_VALUE).setWidth(1920).setHeight(1080).setFrameRate(30f).build()
 }

@@ -21,24 +21,21 @@ internal object YtCfgService {
      */
     private var cachedEmbedVisitorData: String? = null
 
-    fun getCachedEncryptedHostFlags(videoId: String?): String? {
-        return cachedEncryptedHostFlags ?: getEncryptedHostFlags(videoId)
-    }
+    fun getCachedEncryptedHostFlags(videoId: String?): String? = cachedEncryptedHostFlags ?: getEncryptedHostFlags(videoId)
 
     /**
      * For the X-Goog-Visitor-Id of an embedded client's request (see cachedEmbedVisitorData). Null before the flags are got, or when
      * their page named none.
      */
-        fun getCachedEmbedVisitorData(): String? {
-        return cachedEmbedVisitorData
-    }
+    fun getCachedEmbedVisitorData(): String? = cachedEmbedVisitorData
 
     /**
      * Kept, with the visitor of their page (see cachedEmbedVisitorData)
      */
     fun getEncryptedHostFlags(videoId: String?): String? {
-        if (videoId == null)
+        if (videoId == null) {
             return null
+        }
 
         val ytCfg = downloadYtCfg(AppClient.WEB_EMBED, videoId)
 

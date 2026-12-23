@@ -20,9 +20,7 @@ internal object PocketTubeService : GroupImportService {
         return parseGroups(pocketTubeContent)
     }
 
-    override fun importGroups(file: File): List<ItemGroup>? {
-        return parseGroups(file.readText())
-    }
+    override fun importGroups(file: File): List<ItemGroup>? = parseGroups(file.readText())
 
     private fun parseGroups(pocketTubeContent: String): List<ItemGroup>? {
         val root = runCatching { Json.parseToJsonElement(pocketTubeContent) as? JsonObject }.getOrNull()

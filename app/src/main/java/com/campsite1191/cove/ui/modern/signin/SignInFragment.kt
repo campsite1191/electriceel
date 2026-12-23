@@ -41,11 +41,15 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getColorOrThrow
+import androidx.core.graphics.drawable.toBitmap
+import androidx.core.view.isNotEmpty
 import androidx.fragment.app.Fragment
 import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
@@ -73,7 +77,7 @@ data class SignInUiState(
     val description: String = "",
     val highlight: String = "",
     val qrUrl: String = YTSignInPresenter.SIGN_IN_URL,
-    val fullSignInUrl: String? = null,
+    val fullSignInUrl: String? = null
 )
 
 /**
@@ -81,7 +85,9 @@ data class SignInUiState(
  * driven by the sign-in presenter callbacks.
  */
 @AndroidEntryPoint
-class SignInFragment : Fragment(), SignInView {
+class SignInFragment :
+    Fragment(),
+    SignInView {
     @Inject lateinit var presenter: SignInPresenter
     private lateinit var mutableState: MutableStateFlow<SignInUiState>
     val state: StateFlow<SignInUiState> get() = mutableState.asStateFlow()
@@ -94,7 +100,7 @@ class SignInFragment : Fragment(), SignInView {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
+        savedInstanceState: Bundle?
     ): View {
         mutableState = MutableStateFlow(placeholderState())
         return ComposeView(requireContext()).apply {
@@ -105,7 +111,7 @@ class SignInFragment : Fragment(), SignInView {
                     SignInScreen(
                         state = uiState,
                         onDone = { presenter.onActionClicked() },
-                        onOpenBrowser = { url -> context?.let { Utils.openLinkExt(it, url) } },
+                        onOpenBrowser = { url -> context?.let { Utils.openLinkExt(it, url) } }
                     )
                 }
             }
@@ -140,7 +146,7 @@ class SignInFragment : Fragment(), SignInView {
             description = context.getString(CommonR.string.signin_view_description, ""),
             highlight = "",
             qrUrl = YTSignInPresenter.SIGN_IN_URL,
-            fullSignInUrl = null,
+            fullSignInUrl = null
         )
     }
 
@@ -160,7 +166,7 @@ class SignInFragment : Fragment(), SignInView {
                 description = description,
                 highlight = url,
                 qrUrl = full,
-                fullSignInUrl = full,
+                fullSignInUrl = full
             )
         }
     }
@@ -174,7 +180,7 @@ class SignInFragment : Fragment(), SignInView {
 private fun SignInScreen(
     state: SignInUiState,
     onDone: () -> Unit,
-    onOpenBrowser: (String) -> Unit,
+    onOpenBrowser: (String) -> Unit
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -212,25 +218,25 @@ private fun SignInScreen(
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .padding(start = dimenDp(R.dimen.signin_left), top = dimenDp(R.dimen.player_margin))
-                .size(dimenDp(R.dimen.logo_width), dimenDp(R.dimen.logo_height)),
+                .size(dimenDp(R.dimen.logo_width), dimenDp(R.dimen.logo_height))
         )
 
         Column(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = dimenDp(R.dimen.signin_left), top = dimenDp(R.dimen.signin_title_top)),
+                .padding(start = dimenDp(R.dimen.signin_left), top = dimenDp(R.dimen.signin_title_top))
         ) {
             Text(
-                text = context.getString(CommonR.string.add_account),
+                text = stringResource(CommonR.string.add_account),
                 style = MaterialTheme.typography.displayMedium,
-                modifier = Modifier.width(dimenDp(R.dimen.signin_item_width)),
+                modifier = Modifier.width(dimenDp(R.dimen.signin_item_width))
             )
 
             Spacer(Modifier.height(dimenDp(R.dimen.signin_list_top)))
 
             SignInAction(
                 iconRes = R.drawable.ic_smartphone,
-                text = context.getString(CommonR.string.signin_view_action_text),
+                text = stringResource(CommonR.string.signin_view_action_text),
                 radius = dimenDp(R.dimen.rail_item_radius),
                 focusedPill = palette.focusedPill,
                 onFocusedPill = palette.onFocusedPill,
@@ -241,12 +247,12 @@ private fun SignInScreen(
                 iconStart = dimenDp(R.dimen.signin_item_icon_start),
                 textStart = dimenDp(R.dimen.signin_item_text_start),
                 focusRequester = doneRequester,
-                onClick = onDone,
+                onClick = onDone
             )
 
             SignInAction(
                 iconRes = R.drawable.ic_open_in_browser,
-                text = context.getString(CommonR.string.login_from_browser),
+                text = stringResource(CommonR.string.login_from_browser),
                 radius = dimenDp(R.dimen.rail_item_radius),
                 focusedPill = palette.focusedPill,
                 onFocusedPill = palette.onFocusedPill,
@@ -256,7 +262,7 @@ private fun SignInScreen(
                 iconSize = dimenDp(R.dimen.rail_icon_size),
                 iconStart = dimenDp(R.dimen.signin_item_icon_start),
                 textStart = dimenDp(R.dimen.signin_item_text_start),
-                onClick = { state.fullSignInUrl?.let(onOpenBrowser) },
+                onClick = { state.fullSignInUrl?.let(onOpenBrowser) }
             )
         }
 
@@ -267,7 +273,7 @@ private fun SignInScreen(
                 .size(dimenDp(R.dimen.signin_qr_size))
                 .clip(RoundedCornerShape(dimenDp(R.dimen.signin_qr_radius)))
                 .background(Color.White)
-                .padding(dimenDp(R.dimen.signin_qr_padding)),
+                .padding(dimenDp(R.dimen.signin_qr_padding))
         ) {
             val bitmap = qrBitmap
             if (bitmap != null) {
@@ -275,7 +281,7 @@ private fun SignInScreen(
                     bitmap = bitmap,
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize()
                 )
             }
         }
@@ -285,7 +291,7 @@ private fun SignInScreen(
                 .align(Alignment.TopStart)
                 .padding(start = dimenDp(R.dimen.signin_text_left), top = dimenDp(R.dimen.signin_text_top))
                 .width(dimenDp(R.dimen.signin_text_width)),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             val description = if (state.highlight.isNotEmpty() && state.description.contains(state.highlight)) {
                 val start = state.description.indexOf(state.highlight)
@@ -300,14 +306,14 @@ private fun SignInScreen(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(dimenDp(R.dimen.signin_item_gap)))
             Text(
                 text = state.userCode,
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }
@@ -327,7 +333,7 @@ private fun SignInAction(
     iconStart: Dp,
     textStart: Dp,
     onClick: () -> Unit,
-    focusRequester: FocusRequester? = null,
+    focusRequester: FocusRequester? = null
 ) {
     var focused by remember { mutableStateOf(false) }
     // As modern_pill_text: the content color, the focused pill's while focused
@@ -342,7 +348,7 @@ private fun SignInAction(
             .background(if (focused) focusedPill else Color.Transparent)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
     ) {
         Image(
             painter = painterResource(iconRes),
@@ -351,7 +357,7 @@ private fun SignInAction(
             modifier = Modifier
                 .align(Alignment.CenterStart)
                 .padding(start = iconStart)
-                .size(iconSize),
+                .size(iconSize)
         )
         Text(
             text = text,
@@ -360,7 +366,7 @@ private fun SignInAction(
             maxLines = 1,
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .padding(start = textStart),
+                .padding(start = textStart)
         )
     }
 }

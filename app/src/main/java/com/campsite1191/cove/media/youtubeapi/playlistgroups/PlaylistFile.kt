@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.playlistgroups
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemGroupImpl
@@ -32,10 +33,14 @@ internal object PlaylistFile {
         ignoreUnknownKeys = true
     }
 
-        fun write(playlists: List<ItemGroup>): String {
-        val file = FileJson(FORMAT, VERSION, playlists.map { playlist ->
-            PlaylistJson(playlist.title, playlist.items.map { VideoJson(it.videoId, it.title, it.channelId, it.subtitle?.toString(), it.badge, it.iconUrl) })
-        })
+    fun write(playlists: List<ItemGroup>): String {
+        val file = FileJson(
+            FORMAT,
+            VERSION,
+            playlists.map { playlist ->
+                PlaylistJson(playlist.title, playlist.items.map { VideoJson(it.videoId, it.title, it.channelId, it.subtitle?.toString(), it.badge, it.iconUrl) })
+            }
+        )
 
         return json.encodeToString(file)
     }
@@ -43,7 +48,7 @@ internal object PlaylistFile {
     /**
      * A list of links is named after the file
      */
-        fun read(file: File): List<ItemGroup> {
+    fun read(file: File): List<ItemGroup> {
         // Read whole: a video picked by mistake would run out of memory
         if (file.length() > MAX_FILE_BYTES) {
             throw IllegalStateException("Too big for a playlists file: ${file.name}")
@@ -56,7 +61,7 @@ internal object PlaylistFile {
      * @param name the playlist's title when the content is a list of links (e.g. the file name)
      * @return the playlists, not added anywhere yet. Empty when there are none.
      */
-        fun read(content: String, name: String): List<ItemGroup> {
+    fun read(content: String, name: String): List<ItemGroup> {
         // The byte order mark isn't whitespace: off before trim
         val text = content.removePrefix("\uFEFF").trim()
 

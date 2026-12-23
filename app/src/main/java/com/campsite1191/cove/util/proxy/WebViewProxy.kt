@@ -25,7 +25,7 @@ object WebViewProxy {
     /**
      * Sets the proxy in the settings, or clears it when it's off or has no server: the WebViews then follow the system's, as before.
      */
-        fun apply() {
+    fun apply() {
         if (Looper.myLooper() != Looper.getMainLooper()) {
             Handler(Looper.getMainLooper()).post { applyOnMain() }
             return

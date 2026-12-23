@@ -62,54 +62,56 @@ import com.campsite1191.cove.playback.ui.playerglue.tooltips.ControlButtonPresen
 abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
     context: Context,
     impl: T
-) : PlaybackGlue(context), OnActionClickedListener, View.OnKeyListener {
+) : PlaybackGlue(context),
+    OnActionClickedListener,
+    View.OnKeyListener {
 
     // The m-prefixed fields are read directly by Java subclasses (e.g. PlaybackTransportControlGlue),
     // so they stay with their original names.
 
-        val mPlayerAdapter: T = impl
+    val mPlayerAdapter: T = impl
 
     /**
      * Kotlin-friendly alias of [mPlayerAdapter]: a field (not a getter) so the
      * [getPlayerAdapter] method stays callable from Kotlin subclasses too.
      */
-        val playerAdapter: T = mPlayerAdapter
+    val playerAdapter: T = mPlayerAdapter
 
-        var mControlsRow: PlaybackControlsRow? = null
+    var mControlsRow: PlaybackControlsRow? = null
 
-        var mControlsRowPresenter: PlaybackRowPresenter? = null
+    var mControlsRowPresenter: PlaybackRowPresenter? = null
 
-        var mPlayPauseAction: PlaybackControlsRow.PlayPauseAction? = null
+    var mPlayPauseAction: PlaybackControlsRow.PlayPauseAction? = null
 
-        var mIsPlaying: Boolean = false
+    var mIsPlaying: Boolean = false
 
-        var mFadeWhenPlaying: Boolean = true
+    var mFadeWhenPlaying: Boolean = true
 
-        var mBody: CharSequence? = null
+    var mBody: CharSequence? = null
 
-        var mSubtitle: CharSequence? = null
+    var mSubtitle: CharSequence? = null
 
-        var mTitle: CharSequence? = null
+    var mTitle: CharSequence? = null
 
-        var mCover: Drawable? = null
+    var mCover: Drawable? = null
 
-        var mPlayerCallback: PlaybackGlueHost.PlayerCallback? = null
+    var mPlayerCallback: PlaybackGlueHost.PlayerCallback? = null
 
-        var mBuffering: Boolean = false
+    var mBuffering: Boolean = false
 
-        var mVideoWidth: Int = 0
+    var mVideoWidth: Int = 0
 
-        var mVideoHeight: Int = 0
+    var mVideoHeight: Int = 0
 
-        var mErrorSet: Boolean = false
+    var mErrorSet: Boolean = false
 
-        var mErrorCode: Int = 0
+    var mErrorCode: Int = 0
 
-        var mErrorMessage: String? = null
+    var mErrorMessage: String? = null
 
-        var mIsControlsVisible: Boolean = false
+    var mIsControlsVisible: Boolean = false
 
-        val mAdapterCallback: PlayerAdapter.Callback = object : PlayerAdapter.Callback() {
+    val mAdapterCallback: PlayerAdapter.Callback = object : PlayerAdapter.Callback() {
 
         override fun onPlayStateChanged(wrapper: PlayerAdapter) {
             if (DEBUG) Log.v(TAG, "onPlayStateChanged")
@@ -252,16 +254,12 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
      * Returns true if the controls auto hides after a timeout when media is playing.
      * @see PlaybackGlueHost.isControlsOverlayAutoHideEnabled
      */
-    open fun isControlsOverlayAutoHideEnabled(): Boolean {
-        return mFadeWhenPlaying
-    }
+    open fun isControlsOverlayAutoHideEnabled(): Boolean = mFadeWhenPlaying
 
     /**
      * Presenter selector of the primary and secondary control buttons.
      */
-    protected open fun onCreateControlButtonPresenterSelector(): ControlButtonPresenterSelector {
-        return ControlButtonPresenterSelector(PlayerDataEntryPoint.from(context).isTooltipsEnabled)
-    }
+    protected open fun onCreateControlButtonPresenterSelector(): ControlButtonPresenterSelector = ControlButtonPresenterSelector(PlayerDataEntryPoint.from(context).isTooltipsEnabled)
 
     /**
      * Sets the controls row to be managed by the glue layer. If
@@ -303,9 +301,7 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
     /**
      * Returns the playback controls row Presenter managed by the glue layer.
      */
-    open fun getPlaybackRowPresenter(): PlaybackRowPresenter? {
-        return mControlsRowPresenter
-    }
+    open fun getPlaybackRowPresenter(): PlaybackRowPresenter? = mControlsRowPresenter
 
     /**
      * Handles action clicks.  A subclass may override this add support for additional actions.
@@ -322,13 +318,9 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
         onMetadataChanged()
     }
 
-    final override fun isPlaying(): Boolean {
-        return mPlayerAdapter.isPlaying
-    }
+    final override fun isPlaying(): Boolean = mPlayerAdapter.isPlaying
 
-    override fun isPrepared(): Boolean {
-        return mPlayerAdapter.isPrepared
-    }
+    override fun isPrepared(): Boolean = mPlayerAdapter.isPrepared
 
     /**
      * Whether a seek to the position is refused (e.g. a rewind past a live stream's start, see PlaybackFragment#refuseRewind).
@@ -390,9 +382,7 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
         onUpdateControlsVisibility()
     }
 
-    open fun isControlsVisible(): Boolean {
-        return mIsControlsVisible
-    }
+    open fun isControlsVisible(): Boolean = mIsControlsVisible
 
     @CallSuper
     protected open fun onUpdateProgress() {
@@ -434,16 +424,12 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
     /**
      * @return The current position of the media item in milliseconds.
      */
-    open fun getCurrentPosition(): Long {
-        return mPlayerAdapter.currentPosition
-    }
+    open fun getCurrentPosition(): Long = mPlayerAdapter.currentPosition
 
     /**
      * @return The current buffered position of the media item in milliseconds.
      */
-    fun getBufferedPosition(): Long {
-        return mPlayerAdapter.bufferedPosition
-    }
+    fun getBufferedPosition(): Long = mPlayerAdapter.bufferedPosition
 
     /**
      * Sets the drawable representing cover image. The drawable will be rendered by default
@@ -578,9 +564,7 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
     /**
      * Returns a bitmask of actions supported by the media player.
      */
-    open fun getSupportedActions(): Long {
-        return mPlayerAdapter.supportedActions
-    }
+    open fun getSupportedActions(): Long = mPlayerAdapter.supportedActions
 
     companion object {
         /**
@@ -641,7 +625,7 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
         val PlaybackBaseControlGlue<*>.controlsRow: PlaybackControlsRow
             get() = getControlsRow()
 
-                protected fun notifyItemChanged(adapter: ArrayObjectAdapter, obj: Any?) {
+        protected fun notifyItemChanged(adapter: ArrayObjectAdapter, obj: Any?) {
             val index = adapter.indexOf(obj)
             if (index >= 0) {
                 adapter.notifyArrayItemRangeChanged(index, 1)

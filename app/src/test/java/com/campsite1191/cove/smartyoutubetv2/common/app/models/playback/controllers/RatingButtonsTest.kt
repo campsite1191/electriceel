@@ -59,7 +59,8 @@ class RatingButtonsTest {
          */
         val buttonStates = HashMap<Int, Int>()
         private val player: PlaybackView = Proxy.newProxyInstance(
-            PlaybackView::class.java.classLoader, arrayOf<Class<*>>(PlaybackView::class.java)
+            PlaybackView::class.java.classLoader,
+            arrayOf<Class<*>>(PlaybackView::class.java)
         ) { _, method, args ->
             if ("setButtonState" == method.name) {
                 buttonStates[args[0] as Int] = args[1] as Int
@@ -79,8 +80,6 @@ class RatingButtonsTest {
             setAltContext(RuntimeEnvironment.getApplication())
         }
 
-        override fun getPlayer(): PlaybackView {
-            return player
-        }
+        override fun getPlayer(): PlaybackView = player
     }
 }

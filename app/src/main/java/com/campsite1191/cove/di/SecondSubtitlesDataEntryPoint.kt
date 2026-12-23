@@ -18,10 +18,10 @@ interface SecondSubtitlesDataEntryPoint {
     fun secondSubtitlesData(): SecondSubtitlesData
 
     companion object {
-                fun from(context: Context?): SecondSubtitlesData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, SecondSubtitlesDataEntryPoint::class.java
-            )
-                .secondSubtitlesData()
+        fun from(context: Context?): SecondSubtitlesData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            SecondSubtitlesDataEntryPoint::class.java
+        )
+            .secondSubtitlesData()
     }
 }

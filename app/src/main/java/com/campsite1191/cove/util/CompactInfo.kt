@@ -65,7 +65,7 @@ class CompactInfo {
          * A part of the line with its date prefix gone ("Published on Oct 7, 2026" becomes "Oct 7, 2026"):
          * the player's line shows the day alone
          */
-                fun withoutDatePrefix(part: String): String {
+        fun withoutDatePrefix(part: String): String {
             val lower = part.lowercase(Locale.ROOT)
 
             for (prefix in arrayOf("published on ", "uploaded on ")) {
@@ -77,19 +77,15 @@ class CompactInfo {
             return part
         }
 
-                fun compact(info: CharSequence?): CharSequence? {
-            return compact(info, System.currentTimeMillis())
-        }
+        fun compact(info: CharSequence?): CharSequence? = compact(info, System.currentTimeMillis())
 
         /**
          * The part as its full age ("12 years ago", "Premieres in 3 days"), where [compact] gives the short one
          * ("12y"): the same dates and prefixes. A part that isn't a date is left as it is.
          */
-                fun fullAge(info: CharSequence?): CharSequence? {
-            return fullAge(info, System.currentTimeMillis())
-        }
+        fun fullAge(info: CharSequence?): CharSequence? = fullAge(info, System.currentTimeMillis())
 
-                fun fullAge(info: CharSequence?, nowMs: Long): CharSequence? {
+        fun fullAge(info: CharSequence?, nowMs: Long): CharSequence? {
             if (TextUtils.isEmpty(info)) {
                 return info
             }
@@ -137,14 +133,12 @@ class CompactInfo {
             return unit(days, "day")
         }
 
-        private fun unit(count: Long, unit: String): String {
-            return "$count $unit" + if (count == 1L) "" else "s"
-        }
+        private fun unit(count: Long, unit: String): String = "$count $unit" + if (count == 1L) "" else "s"
 
         /**
          * A part of the line is an age or a date (e.g. "9 hours ago", "Published on Oct 7, 2026")
          */
-                fun hasAge(info: CharSequence?): Boolean {
+        fun hasAge(info: CharSequence?): Boolean {
             if (TextUtils.isEmpty(info)) {
                 return false
             }
@@ -164,15 +158,13 @@ class CompactInfo {
          * A part of the line is the date of a live stream that ended (e.g. "Streamed 2 days ago", "Streamed live on Oct 6, 2026").
          * A name that starts with the word isn't one (e.g. a channel).
          */
-                fun isStreamed(info: CharSequence?): Boolean {
-            return getStreamedPart(info) != null
-        }
+        fun isStreamed(info: CharSequence?): Boolean = getStreamedPart(info) != null
 
         /**
          * The line without the words that make the date a stream's ("Streamed 2 days ago" becomes "2 days ago"), for the "Streamed" marker
          * that says it instead (see CardText). The other parts keep their styles.
          */
-                fun removeStreamed(info: CharSequence?): CharSequence? {
+        fun removeStreamed(info: CharSequence?): CharSequence? {
             val part = getStreamedPart(info) ?: return info
             val text = info?.toString() ?: return info
 
@@ -207,21 +199,17 @@ class CompactInfo {
         /**
          * The part without the marks around it
          */
-        private fun getValue(text: String, part: IntArray): String {
-            return BIDI_MARKS.replace(text.substring(part[0], part[1]), "").trim()
-        }
+        private fun getValue(text: String, part: IntArray): String = BIDI_MARKS.replace(text.substring(part[0], part[1]), "").trim()
 
         /**
          * An age or a date (e.g. "9 hours ago", "Published on Oct 7, 2026")
          */
-        private fun isAge(value: String): Boolean {
-            return AGO.matches(value) || compactDate(value, System.currentTimeMillis()) != null
-        }
+        private fun isAge(value: String): Boolean = AGO.matches(value) || compactDate(value, System.currentTimeMillis()) != null
 
         /**
          * Each part of the line between the bullets is shortened by itself. The other parts keep their styles (e.g. a red LIVE).
          */
-                fun compact(info: CharSequence?, nowMs: Long): CharSequence? {
+        fun compact(info: CharSequence?, nowMs: Long): CharSequence? {
             if (TextUtils.isEmpty(info)) {
                 return info
             }
@@ -282,9 +270,7 @@ class CompactInfo {
         /**
          * The channel handle (e.g. "@betterstack")
          */
-        private fun isHandle(part: String): Boolean {
-            return part.startsWith("@") && !part.contains(" ")
-        }
+        private fun isHandle(part: String): Boolean = part.startsWith("@") && !part.contains(" ")
 
         /**
          * @return the start and the end of each part between the bullets
@@ -364,24 +350,20 @@ class CompactInfo {
             return number.replace("\\.0$".toRegex(), "") + suffixes[index]
         }
 
-        private fun getCountSuffix(suffix: String): String {
-            return when (suffix.lowercase(Locale.US)) {
-                "k" -> "K"
-                "m" -> "M"
-                else -> "B"
-            }
+        private fun getCountSuffix(suffix: String): String = when (suffix.lowercase(Locale.US)) {
+            "k" -> "K"
+            "m" -> "M"
+            else -> "B"
         }
 
-        private fun getUnit(unit: String): String {
-            return when (unit.lowercase(Locale.US)) {
-                "second" -> "s"
-                "minute" -> "min"
-                "hour" -> "h"
-                "day" -> "d"
-                "week" -> "w"
-                "month" -> "m"
-                else -> "y"
-            }
+        private fun getUnit(unit: String): String = when (unit.lowercase(Locale.US)) {
+            "second" -> "s"
+            "minute" -> "min"
+            "hour" -> "h"
+            "day" -> "d"
+            "week" -> "w"
+            "month" -> "m"
+            else -> "y"
         }
 
         /**
@@ -452,15 +434,13 @@ class CompactInfo {
             return null
         }
 
-        private fun hasTime(date: String): Boolean {
-            return date.contains(":")
-        }
+        private fun hasTime(date: String): Boolean = date.contains(":")
 
         /**
          * @param hasTime a date alone counts in whole days. Today's counts from midnight (e.g. "9h" at 9 AM): its hour isn't known.
          * @return e.g. "9h" or "in 3d" for a date to come
          */
-                fun getAge(timeMs: Long, nowMs: Long, hasTime: Boolean): String {
+        fun getAge(timeMs: Long, nowMs: Long, hasTime: Boolean): String {
             val isFuture = timeMs > nowMs
             val ageMs = Math.abs(nowMs - timeMs)
             val days = if (hasTime) -1L else getDayDistance(timeMs, nowMs)
@@ -500,9 +480,7 @@ class CompactInfo {
         /**
          * Whole days between the two dates in the time zone of the device
          */
-        private fun getDayDistance(timeMs: Long, nowMs: Long): Long {
-            return Math.abs(getDayStartMs(nowMs) - getDayStartMs(timeMs)) / DAY_MS
-        }
+        private fun getDayDistance(timeMs: Long, nowMs: Long): Long = Math.abs(getDayStartMs(nowMs) - getDayStartMs(timeMs)) / DAY_MS
 
         private fun getDayStartMs(timeMs: Long): Long {
             val date = Instant.ofEpochMilli(timeMs).atZone(ZoneId.systemDefault()).toLocalDate()

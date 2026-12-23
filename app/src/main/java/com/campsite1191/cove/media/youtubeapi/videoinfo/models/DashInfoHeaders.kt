@@ -25,15 +25,9 @@ class DashInfoHeaders(headers: Headers?) : DashInfoBase() {
         mLastSegmentTimeMs = java.lang.Long.parseLong(headers.get(LAST_SEG_TIME_MS))
     }
 
-    override fun getLastSegmentNum(): Int {
-        return mLastSegmentNum
-    }
+    override fun getLastSegmentNum(): Int = mLastSegmentNum
 
-    override fun getLastSegmentTimeMs(): Long {
-        return mLastSegmentTimeMs
-    }
+    override fun getLastSegmentTimeMs(): Long = mLastSegmentTimeMs
 
-    override fun getStreamDurationMs(): Long {
-        return mStreamDurationMs
-    }
+    override fun getStreamDurationMs(): Long = mStreamDurationMs
 }

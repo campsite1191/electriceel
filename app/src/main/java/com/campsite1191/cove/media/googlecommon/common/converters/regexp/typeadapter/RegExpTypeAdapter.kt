@@ -84,13 +84,9 @@ class RegExpTypeAdapter<T> {
         return if (done) obj else null
     }
 
-    private fun getRegExp(type: Class<*>): Array<out String>? {
-        return getRegExp(type.annotations)
-    }
+    private fun getRegExp(type: Class<*>): Array<out String>? = getRegExp(type.annotations)
 
-    private fun getRegExp(field: Field): Array<out String>? {
-        return getRegExp(field.annotations)
-    }
+    private fun getRegExp(field: Field): Array<out String>? = getRegExp(field.annotations)
 
     private fun getRegExp(annotations: Array<out Annotation>): Array<out String>? {
         for (annotation in annotations) {

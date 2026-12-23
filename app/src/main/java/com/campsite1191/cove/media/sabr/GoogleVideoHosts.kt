@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.sabr
 
 import androidx.annotation.VisibleForTesting
+import androidx.core.view.isNotEmpty
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
@@ -56,7 +57,7 @@ object GoogleVideoHosts {
      * The URL on the fallback host the YouTube app switches to: `r{fvip}---{mn[1]}.googlevideo.com`, with
      * `fallback_count=1`. Null when the URL doesn't name one (no fvip or a single network) or is already on it.
      */
-        fun toFallbackUrl(url: String?): String? {
+    fun toFallbackUrl(url: String?): String? {
         val uri = url?.toHttpUrlOrNull() ?: return null
         val host = uri.host
 
@@ -95,7 +96,7 @@ object GoogleVideoHosts {
      * OkHttp follows a 302 to a POST with a GET, without its body. Null when the URL isn't a media one with its parameters in the
      * query (e.g. a manifest, or a live segment's path-style URL), or is on the redirector already.
      */
-        fun toRedirectorUrl(url: String?): String? {
+    fun toRedirectorUrl(url: String?): String? {
         val uri = url?.toHttpUrlOrNull() ?: return null
         val host = uri.host
 
@@ -122,25 +123,23 @@ object GoogleVideoHosts {
      * Whether two URLs ask for the same media on the same host: host, path and signatures as the YouTube app compares them. Other
      * parameters (e.g. the request number or the segment) don't count.
      */
-        fun isSameMedia(url: String?, other: String?): Boolean {
+    fun isSameMedia(url: String?, other: String?): Boolean {
         val uri = url?.toHttpUrlOrNull() ?: return false
         val otherUri = other?.toHttpUrlOrNull() ?: return false
 
         return uri.host.equals(otherUri.host, ignoreCase = true) &&
-                uri.encodedPath == otherUri.encodedPath &&
-                uri.queryParameter("signature") == otherUri.queryParameter("signature") &&
-                uri.queryParameter("sig") == otherUri.queryParameter("sig") &&
-                uri.queryParameter("lsig") == otherUri.queryParameter("lsig")
+            uri.encodedPath == otherUri.encodedPath &&
+            uri.queryParameter("signature") == otherUri.queryParameter("signature") &&
+            uri.queryParameter("sig") == otherUri.queryParameter("sig") &&
+            uri.queryParameter("lsig") == otherUri.queryParameter("lsig")
     }
 
-        fun getHost(url: String?): String? {
-        return url?.toHttpUrlOrNull()?.host
-    }
+    fun getHost(url: String?): String? = url?.toHttpUrlOrNull()?.host
 
     /**
      * Skips the media network of this URL's host for a while (see FAILED_NETWORK_TTL_MS)
      */
-        fun markNetworkFailed(url: String?) {
+    fun markNetworkFailed(url: String?) {
         val network = extractNetwork(getHost(url))
 
         if (network == null) {
@@ -164,7 +163,7 @@ object GoogleVideoHosts {
      * Keeps the networks marked failed across runs, and gives back the ones still within FAILED_NETWORK_TTL_MS at the first mark or
      * check. Null for none.
      */
-        fun setStore(store: Store?) {
+    fun setStore(store: Store?) {
         synchronized(sFailedNetworks) {
             sStore = store
             sIsRestored = false
@@ -197,11 +196,9 @@ object GoogleVideoHosts {
     /**
      * The media network of the host, e.g. sn-4gxb5u-qo3l of rr1---sn-4gxb5u-qo3l.googlevideo.com; null for another host
      */
-        fun getNetwork(host: String?): String? {
-        return extractNetwork(host)
-    }
+    fun getNetwork(host: String?): String? = extractNetwork(host)
 
-        fun isNetworkFailed(url: String?): Boolean {
+    fun isNetworkFailed(url: String?): Boolean {
         val network = extractNetwork(getHost(url))
 
         if (network == null) {
@@ -228,7 +225,7 @@ object GoogleVideoHosts {
     /**
      * Not skipped anymore: e.g. every host of a URL failed, and the first is tried again (see SabrCdnSelector)
      */
-        fun clearNetworkFailed(url: String?) {
+    fun clearNetworkFailed(url: String?) {
         val network = extractNetwork(getHost(url))
 
         if (network == null) {
@@ -242,7 +239,7 @@ object GoogleVideoHosts {
     }
 
     @VisibleForTesting
-        fun clearFailedNetworks() {
+    fun clearFailedNetworks() {
         synchronized(sFailedNetworks) {
             sFailedNetworks.clear()
             sStore = null
@@ -272,7 +269,5 @@ object GoogleVideoHosts {
         return host.substring(networkStart + 3, networkEnd).lowercase()
     }
 
-    private fun isHostLabel(value: String?): Boolean {
-        return value != null && value.matches(Regex("[A-Za-z0-9-]+"))
-    }
+    private fun isHostLabel(value: String?): Boolean = value != null && value.matches(Regex("[A-Za-z0-9-]+"))
 }

@@ -2,6 +2,7 @@ package com.campsite1191.cove.playback.ui.actions
 
 import android.content.Context
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.getDrawableOrThrow
 
 /**
  * An action for pausing and showing the next frame.

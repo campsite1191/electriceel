@@ -17,9 +17,7 @@ class YouTubeMediaItemStoryboard(storyboard: Storyboard) : MediaItemStoryboard {
         return mSize!!
     }
 
-    override fun getGroupUrl(imgNum: Int): String {
-        return mStoryboard.getGroupUrl(imgNum + mSize!!.startNum)
-    }
+    override fun getGroupUrl(imgNum: Int): String = mStoryboard.getGroupUrl(imgNum + mSize!!.startNum)
 
     class Size(private val mSize: YouTubeStoryParser.Size) : MediaItemStoryboard.Size {
         override val durationEachMS: Int get() = mSize.getDurationEachMS()
@@ -36,7 +34,7 @@ class YouTubeMediaItemStoryboard(storyboard: Storyboard) : MediaItemStoryboard {
     }
 
     companion object {
-                fun from(storyboard: Storyboard?): MediaItemStoryboard? {
+        fun from(storyboard: Storyboard?): MediaItemStoryboard? {
             if (storyboard == null) {
                 return null
             }

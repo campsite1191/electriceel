@@ -35,11 +35,15 @@ class AttestationWallTest {
 
         getService().onAttestationWall(AppClient.WEB)
 
-        assertEquals(listOf(AppClient.WEB_EMBED, AppClient.TV, AppClient.VISIONOS, AppClient.WEB),
-            getService().getAskOrder(null, DUNE_ORDER, AppClient.WEB_EMBED))
+        assertEquals(
+            listOf(AppClient.WEB_EMBED, AppClient.TV, AppClient.VISIONOS, AppClient.WEB),
+            getService().getAskOrder(null, DUNE_ORDER, AppClient.WEB_EMBED)
+        )
         // Begun at it (e.g. the login skip's), it's still last
-        assertEquals(listOf(AppClient.TV, AppClient.VISIONOS, AppClient.WEB_EMBED, AppClient.WEB),
-            getService().getAskOrder(null, DUNE_ORDER, AppClient.WEB))
+        assertEquals(
+            listOf(AppClient.TV, AppClient.VISIONOS, AppClient.WEB_EMBED, AppClient.WEB),
+            getService().getAskOrder(null, DUNE_ORDER, AppClient.WEB)
+        )
     }
 
     /**

@@ -23,7 +23,9 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
-abstract class BridgePresenter(context: Context) : BasePresenter<Void>(context), MotherActivity.OnResult {
+abstract class BridgePresenter(context: Context) :
+    BasePresenter<Void>(context),
+    MotherActivity.OnResult {
     private val generalData = GeneralDataEntryPoint.from(context)
     private var removeOldApkFirst = false
     private var bridgePath: String? = null

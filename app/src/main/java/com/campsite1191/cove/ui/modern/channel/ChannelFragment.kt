@@ -49,7 +49,9 @@ import kotlin.math.max
  * of its first cards are in, all at once: nothing pops in after it.
  */
 @AndroidEntryPoint
-class ChannelFragment : Fragment(), ChannelView {
+class ChannelFragment :
+    Fragment(),
+    ChannelView {
     @Inject lateinit var mainUIData: MainUIData
     private lateinit var actions: LinearLayout
 
@@ -154,27 +156,30 @@ class ChannelFragment : Fragment(), ChannelView {
         // Listening in the accent of the scheme and throbbing, as the mic of the search screen
         voiceMic = VoiceMic(root.findViewById(R.id.modern_top_bar_mic))
         mic.setOnClickListener { voice.start() }
-        voice = VoiceSearch(requireContext(), object : VoiceSearch.Callback {
-            override fun onListening(listening: Boolean) {
-                voiceMic.setListening(listening)
-                searchBox.setText(if (listening) com.campsite1191.cove.R.string.search_speak_now else com.campsite1191.cove.R.string.settings_search)
-            }
+        voice = VoiceSearch(
+            requireContext(),
+            object : VoiceSearch.Callback {
+                override fun onListening(listening: Boolean) {
+                    voiceMic.setListening(listening)
+                    searchBox.setText(if (listening) com.campsite1191.cove.R.string.search_speak_now else com.campsite1191.cove.R.string.settings_search)
+                }
 
-            override fun onPartialResult(text: String) {
-                searchBox.text = text
-            }
+                override fun onPartialResult(text: String) {
+                    searchBox.text = text
+                }
 
-            override fun onResult(text: String) {
-                if (!TextUtils.isEmpty(text)) {
-                    presenter.onSearchSubmit(text)
+                override fun onResult(text: String) {
+                    if (!TextUtils.isEmpty(text)) {
+                        presenter.onSearchSubmit(text)
+                    }
+                }
+
+                override fun onUnavailable() {
+                    // As the search screen: the keyboard, with its own voice input where it has one
+                    showSearchKeyboard()
                 }
             }
-
-            override fun onUnavailable() {
-                // As the search screen: the keyboard, with its own voice input where it has one
-                showSearchKeyboard()
-            }
-        })
+        )
 
         if (isSearchEnabled) {
             addAction(inflater, actions, R.drawable.ic_swap_vert, com.campsite1191.cove.R.string.search_sorting).setOnClickListener { presenter.onSearchSettingsClicked() }
@@ -364,20 +369,22 @@ class ChannelFragment : Fragment(), ChannelView {
         isArtLoading = true
 
         art.load(url) {
-            listener(pageImage { isLoaded ->
-                // Not the art of a channel opened before (see clear)
-                if (isArtLoading && url == artUrl) {
-                    isArtLoading = false
-                    hasArt = isLoaded
+            listener(
+                pageImage { isLoaded ->
+                    // Not the art of a channel opened before (see clear)
+                    if (isArtLoading && url == artUrl) {
+                        isArtLoading = false
+                        hasArt = isLoaded
 
-                    // Otherwise it shows with the page (see showPage)
-                    if (isPageShown) {
-                        showArt(isLoaded)
+                        // Otherwise it shows with the page (see showPage)
+                        if (isPageShown) {
+                            showArt(isLoaded)
+                        }
+
+                        showPageIfLoaded()
                     }
-
-                    showPageIfLoaded()
                 }
-            })
+            )
         }
     }
 
@@ -394,13 +401,15 @@ class ChannelFragment : Fragment(), ChannelView {
 
         avatar.load(url) {
             transformations(CircleCropTransformation())
-            listener(pageImage { _ ->
-                // Not the avatar of a channel opened before (see clear)
-                if (isAvatarLoading && url == avatarUrl) {
-                    isAvatarLoading = false
-                    showPageIfLoaded()
+            listener(
+                pageImage { _ ->
+                    // Not the avatar of a channel opened before (see clear)
+                    if (isAvatarLoading && url == avatarUrl) {
+                        isAvatarLoading = false
+                        showPageIfLoaded()
+                    }
                 }
-            })
+            )
         }
     }
 
@@ -414,9 +423,13 @@ class ChannelFragment : Fragment(), ChannelView {
         }
 
         subscribeText.setText(
-            if (!presenter.isSubscribed) com.campsite1191.cove.R.string.action_subscribe
-            else if (subscribe.isFocused) com.campsite1191.cove.R.string.action_unsubscribe
-            else com.campsite1191.cove.R.string.subscribed_to_channel
+            if (!presenter.isSubscribed) {
+                com.campsite1191.cove.R.string.action_subscribe
+            } else if (subscribe.isFocused) {
+                com.campsite1191.cove.R.string.action_unsubscribe
+            } else {
+                com.campsite1191.cove.R.string.subscribed_to_channel
+            }
         )
     }
 
@@ -538,15 +551,13 @@ class ChannelFragment : Fragment(), ChannelView {
          * An image the page waits for: in, or failed for good. Called before the image is set on its view, in the same pass: the first
          * frame of the page has it. One in the cache is in at once.
          */
-        private fun pageImage(callback: OnPageImage): ImageRequest.Listener {
-            return object : ImageRequest.Listener {
-                override fun onError(request: ImageRequest, result: ErrorResult) {
-                    callback.onPageImage(false)
-                }
+        private fun pageImage(callback: OnPageImage): ImageRequest.Listener = object : ImageRequest.Listener {
+            override fun onError(request: ImageRequest, result: ErrorResult) {
+                callback.onPageImage(false)
+            }
 
-                override fun onSuccess(request: ImageRequest, result: SuccessResult) {
-                    callback.onPageImage(true)
-                }
+            override fun onSuccess(request: ImageRequest, result: SuccessResult) {
+                callback.onPageImage(true)
             }
         }
     }

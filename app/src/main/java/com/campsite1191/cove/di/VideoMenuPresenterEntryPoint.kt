@@ -18,13 +18,13 @@ interface VideoMenuPresenterEntryPoint {
     fun videoMenuPresenter(): VideoMenuPresenter
 
     companion object {
-                fun from(context: Context?): VideoMenuPresenter =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, VideoMenuPresenterEntryPoint::class.java
-            )
-                .videoMenuPresenter()
-                // The legacy instance(context) accessor also kept the caller's context: the presenter localizes with it and
-                // its menu providers make their dialogs with it (see BasePresenter).
-                .also { it.context = context }
+        fun from(context: Context?): VideoMenuPresenter = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            VideoMenuPresenterEntryPoint::class.java
+        )
+            .videoMenuPresenter()
+            // The legacy instance(context) accessor also kept the caller's context: the presenter localizes with it and
+            // its menu providers make their dialogs with it (see BasePresenter).
+            .also { it.context = context }
     }
 }

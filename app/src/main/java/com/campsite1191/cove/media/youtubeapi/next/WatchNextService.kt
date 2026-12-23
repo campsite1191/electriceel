@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.next
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.NextExchanges
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
@@ -38,17 +39,11 @@ internal open class WatchNextService {
     private var mWatchNextApi = RetrofitHelper.create(WatchNextApi::class.java)
     private val mAppService = AppService.instance()
 
-    fun getMetadata(videoId: String): MediaItemMetadata? {
-        return getMetadata(videoId, null, 0)
-    }
+    fun getMetadata(videoId: String): MediaItemMetadata? = getMetadata(videoId, null, 0)
 
-    fun getMetadata(item: MediaItem): MediaItemMetadata? {
-        return getMetadata(item.videoId, item.playlistId, item.playlistIndex)
-    }
+    fun getMetadata(item: MediaItem): MediaItemMetadata? = getMetadata(item.videoId, item.playlistId, item.playlistIndex)
 
-    open fun getMetadata(videoId: String?, playlistId: String?, playlistIndex: Int): MediaItemMetadata? {
-        return getMetadata(videoId, playlistId, playlistIndex, null)
-    }
+    open fun getMetadata(videoId: String?, playlistId: String?, playlistIndex: Int): MediaItemMetadata? = getMetadata(videoId, playlistId, playlistIndex, null)
 
     open fun getMetadata(videoId: String?, playlistId: String?, playlistIndex: Int, playlistParams: String?): MediaItemMetadata? {
         val answer = NextExchanges.purpose(NextExchanges.PURPOSE_METADATA, videoId) {
@@ -102,23 +97,23 @@ internal open class WatchNextService {
 
     fun getDislikeData(videoId: String?): DislikeData? {
         return getDislikesResult(videoId)?.let {
-             object : DislikeData {
-                 override val videoId: String? get() {
-                     return it.id
-                 }
+            object : DislikeData {
+                override val videoId: String? get() {
+                    return it.id
+                }
 
-                 override val likeCount: String? get() {
-                     return it.getLikeCount()
-                 }
+                override val likeCount: String? get() {
+                    return it.getLikeCount()
+                }
 
-                 override val dislikeCount: String? get() {
-                     return it.getDislikeCount()
-                 }
+                override val dislikeCount: String? get() {
+                    return it.getDislikeCount()
+                }
 
-                 override val viewCount: Long get() {
-                     return it.viewCount ?: 0
-                 }
-             }
+                override val viewCount: Long get() {
+                    return it.viewCount ?: 0
+                }
+            }
         }
     }
 
@@ -139,9 +134,7 @@ internal open class WatchNextService {
         return MediaItemMetadataImpl(watchNext).channelHandles.takeIf { it.isNotEmpty() }
     }
 
-    fun getUnlocalizedTitle(videoId: String?): String? {
-        return getUnlocalizedTitleResult(videoId)?.title
-    }
+    fun getUnlocalizedTitle(videoId: String?): String? = getUnlocalizedTitleResult(videoId)?.title
 
     /**
      * @property isSignedOut answered without the account, the one with it refused (see getWatchNext)
@@ -162,8 +155,12 @@ internal open class WatchNextService {
         // As RetrofitHelper.get, its answer read for a refusal as automated queries
         val response = RetrofitHelper.getAuthResponse(api.getWatchNextResult(query, visitorData), true)
 
-        NextRefusalProbes.probeIfRefused(response, videoId, { api.getWatchNextResult(query, visitorData) },
-            { api.getWatchNextResult(query, visitorData, client.innerTubeName, client.clientVersion) })
+        NextRefusalProbes.probeIfRefused(
+            response,
+            videoId,
+            { api.getWatchNextResult(query, visitorData) },
+            { api.getWatchNextResult(query, visitorData, client.innerTubeName, client.clientVersion) }
+        )
 
         if (response == null || !NextRefusalProbes.isRefusedAsAutomated(response)) {
             return WatchNextAnswer(response?.body())

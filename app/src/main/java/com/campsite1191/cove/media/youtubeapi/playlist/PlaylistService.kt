@@ -94,16 +94,12 @@ open class PlaylistService {
     /**
      * @return id of the new playlist
      */
-    open fun createPlaylist(playlistName: String?, videoId: String?): String? {
-        return getNewPlaylistId(mPlaylistManager.createPlaylist(PlaylistApiHelper.getCreatePlaylistQuery(playlistName, videoId)))
-    }
+    open fun createPlaylist(playlistName: String?, videoId: String?): String? = getNewPlaylistId(mPlaylistManager.createPlaylist(PlaylistApiHelper.getCreatePlaylistQuery(playlistName, videoId)))
 
     /**
      * @return id of the new playlist
      */
-    open fun createPlaylist(playlistName: String?, videoIds: List<String>): String? {
-        return getNewPlaylistId(mPlaylistManager.createPlaylist(PlaylistApiHelper.getCreatePlaylistQuery(playlistName, videoIds)))
-    }
+    open fun createPlaylist(playlistName: String?, videoIds: List<String>): String? = getNewPlaylistId(mPlaylistManager.createPlaylist(PlaylistApiHelper.getCreatePlaylistQuery(playlistName, videoIds)))
 
     companion object {
         private fun getNewPlaylistId(wrapper: Call<ActionResult>): String {

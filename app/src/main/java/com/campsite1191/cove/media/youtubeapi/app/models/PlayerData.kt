@@ -53,16 +53,13 @@ open class PlayerData {
         return cpn
     }
 
-    private fun getClientPlaybackNonceFunctionV1(): String? {
-        return Helpers.replace(mClientPlaybackNonceFunctionV1, SIGNATURE_CLIENT_PLAYBACK_NONCE_V1, "function getClientPlaybackNonce()")
-    }
+    private fun getClientPlaybackNonceFunctionV1(): String? = Helpers.replace(mClientPlaybackNonceFunctionV1, SIGNATURE_CLIENT_PLAYBACK_NONCE_V1, "function getClientPlaybackNonce()")
 
-    private fun getClientPlaybackNonceFunctionV2(): String? {
-        return Helpers.replace(
-            mClientPlaybackNonceFunctionV2, SIGNATURE_CLIENT_PLAYBACK_NONCE_V2,
-            "\$1function getCPN(\$2)\$4function getClientPlaybackNonce(){return getCPN(16)}"
-        )
-    }
+    private fun getClientPlaybackNonceFunctionV2(): String? = Helpers.replace(
+        mClientPlaybackNonceFunctionV2,
+        SIGNATURE_CLIENT_PLAYBACK_NONCE_V2,
+        "\$1function getCPN(\$2)\$4function getClientPlaybackNonce(){return getCPN(16)}"
+    )
 
     // End ClientPlaybackNonceFunction
 
@@ -74,17 +71,17 @@ open class PlayerData {
      * Player url example: <b>https://www.youtube.com/s/player/e49bfb00/tv-player-ias.vflset/tv-player-ias.js</b>
      */
     @RegExp(
-        ";\\w+ [$\\w]+=\\{[\\S\\s]{10,200}?[\\w]\\.reverse\\(\\)[\\S\\s]*?function [$\\w]+\\([\\w]\\)\\{.*[\\w]\\.split\\(\"\"\\).*;return [\\w]\\.join\\(\"\"\\)\\}",
+        ";\\w+ [$\\w]+=\\{[\\S\\s]{10,200}?[\\w]\\.reverse\\(\\)[\\S\\s]*?function [$\\w]+\\([\\w]\\)\\{.*[\\w]\\.split\\(\"\"\\).*;return [\\w]\\.join\\(\"\"\\)\\}"
     )
     private var mDecipherFunction: String? = null
 
     @RegExp(
-        ";\\w+ [$\\w]+=\\{[\\S\\s]{10,200}?[\\w]\\.reverse\\(\\)[\\S\\s]*?function [$\\w]+\\([\\w]\\)\\{.*[\\w]\\.split\\(.+\\).*;return [\\w]\\.join\\([$\\w]+\\[\\d+\\]\\)\\}",
+        ";\\w+ [$\\w]+=\\{[\\S\\s]{10,200}?[\\w]\\.reverse\\(\\)[\\S\\s]*?function [$\\w]+\\([\\w]\\)\\{.*[\\w]\\.split\\(.+\\).*;return [\\w]\\.join\\([$\\w]+\\[\\d+\\]\\)\\}"
     )
     private var mDecipherFunctionPart1: String? = null
 
     @RegExp(
-        "'use strict';(var [$\\w]+=[.\\S\\s]+?\\.split\\(.+?\\);)",
+        "'use strict';(var [$\\w]+=[.\\S\\s]+?\\.split\\(.+?\\);)"
     )
     private var mDecipherFunctionPart2: String? = null
 
@@ -111,9 +108,7 @@ open class PlayerData {
     @RegExp("signatureTimestamp:(\\d+)")
     private var mSignatureTimestamp: String? = null
 
-    open fun getSignatureTimestamp(): String? {
-        return mSignatureTimestamp
-    }
+    open fun getSignatureTimestamp(): String? = mSignatureTimestamp
 
     // End SignatureTimestamp
 

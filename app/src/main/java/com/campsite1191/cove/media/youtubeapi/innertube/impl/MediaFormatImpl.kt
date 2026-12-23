@@ -16,9 +16,13 @@ import com.campsite1191.cove.util.helpers.Helpers
 internal data class MediaFormatImpl(private val streamingFormat: StreamingFormat) : MediaFormat {
     val urlHolder by lazy { VideoUrlHolder(streamingFormat.url, streamingFormat.cipher, streamingFormat.signatureCipher) }
     private val _formatType by lazy {
-        if (streamingFormat.hasRange() && streamingFormat.isBroken()) MediaFormat.FORMAT_TYPE_SABR
-        else if (streamingFormat.hasRange()) MediaFormat.FORMAT_TYPE_DASH
-        else MediaFormat.FORMAT_TYPE_REGULAR
+        if (streamingFormat.hasRange() && streamingFormat.isBroken()) {
+            MediaFormat.FORMAT_TYPE_SABR
+        } else if (streamingFormat.hasRange()) {
+            MediaFormat.FORMAT_TYPE_DASH
+        } else {
+            MediaFormat.FORMAT_TYPE_REGULAR
+        }
     }
     private val _mimeType by lazy { streamingFormat.mimeType }
     private val _iTag by lazy { streamingFormat.itag?.takeIf { it != 0 }?.toString() ?: "" }
@@ -29,12 +33,12 @@ internal data class MediaFormatImpl(private val streamingFormat: StreamingFormat
     private val _projectionType by lazy { streamingFormat.projectionType }
     private val _xtags by lazy { streamingFormat.xtags }
     private val _audioTrackId by lazy { streamingFormat.audioTrack?.id }
-    private val _isDefaultAudio by lazy { streamingFormat.audioTrack?.audioIsDefault ?: false }
-    private val _isAutoDubbed by lazy { streamingFormat.audioTrack?.isAutoDubbed ?: false }
+    private val isDefaultAudio by lazy { streamingFormat.audioTrack?.audioIsDefault ?: false }
+    private val isAutoDubbedValue by lazy { streamingFormat.audioTrack?.isAutoDubbed ?: false }
     private val _width by lazy { streamingFormat.width ?: -1 }
     private val _height by lazy { streamingFormat.height ?: -1 }
-    private val _initRange by lazy { streamingFormat.getInitRange() }
-    private val _indexRange by lazy { streamingFormat.getIndexRange() }
+    private val initRange by lazy { streamingFormat.getInitRange() }
+    private val indexRange by lazy { streamingFormat.getIndexRange() }
     private val _fps by lazy { streamingFormat.fps?.takeIf { it != 0 }?.toString() ?: "" }
     private val _lmt by lazy { streamingFormat.lastModified }
     private val _qualityLabel by lazy { streamingFormat.qualityLabel }
@@ -73,9 +77,9 @@ internal data class MediaFormatImpl(private val streamingFormat: StreamingFormat
 
     override val height: Int get() = _height
 
-    override val index: String? get() = _indexRange
+    override val index: String? get() = indexRange
 
-    override val init: String? get() = _initRange
+    override val init: String? get() = initRange
 
     override val fps: String get() = _fps
 
@@ -91,7 +95,7 @@ internal data class MediaFormatImpl(private val streamingFormat: StreamingFormat
 
     override val otfTemplateUrl: String? get() = urlHolder.getOtfTemplateUrl()
 
-    override val language: String? get() = urlHolder.getLanguage() ?: YouTubeHelper.getSabrLanguage(_audioTrackId, _isAutoDubbed, _isDefaultAudio)
+    override val language: String? get() = urlHolder.getLanguage() ?: YouTubeHelper.getSabrLanguage(_audioTrackId, isAutoDubbedValue, isDefaultAudio)
 
     override val targetDurationSec: Int get() = _targetDurationSec
 
@@ -127,24 +131,18 @@ internal data class MediaFormatImpl(private val streamingFormat: StreamingFormat
         _globalSegmentList = globalSegmentList
     }
 
-    override fun compareTo(other: MediaFormat): Int {
-        return ITagUtils.compare(iTag, other.iTag)
-    }
+    override fun compareTo(other: MediaFormat): Int = ITagUtils.compare(iTag, other.iTag)
 
-    override fun toString(): String {
-        return String.format(
-            "{Url: %s, Source url: %s, Signature: %s, Clen: %s, Width: %s, Height: %s, ITag: %s}",
-            url,
-            sourceUrl,
-            signature,
-            clen,
-            width,
-            height,
-            iTag
-        )
-    }
+    override fun toString(): String = String.format(
+        "{Url: %s, Source url: %s, Signature: %s, Clen: %s, Width: %s, Height: %s, ITag: %s}",
+        url,
+        sourceUrl,
+        signature,
+        clen,
+        width,
+        height,
+        iTag
+    )
 
-    fun isBroken(): Boolean {
-        return listOf(streamingFormat.url, streamingFormat.cipher, streamingFormat.signatureCipher).all { it == null }
-    }
+    fun isBroken(): Boolean = listOf(streamingFormat.url, streamingFormat.cipher, streamingFormat.signatureCipher).all { it == null }
 }

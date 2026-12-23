@@ -127,13 +127,9 @@ internal class AccountList : CopyOnWriteArrayList<Account>() {
         /**
          * As shown (see the account picker and the account dialog)
          */
-        private fun getLabel(account: Account): String? {
-            return account.name ?: account.email
-        }
+        private fun getLabel(account: Account): String? = account.name ?: account.email
 
-        private fun getChannelName(account: Account): String? {
-            return if (account is YouTubeAccount) account.getChannelName() else null
-        }
+        private fun getChannelName(account: Account): String? = if (account is YouTubeAccount) account.getChannelName() else null
 
         /**
          * Ignoring the case, then by it so the order never depends on another one. The missing ones last.

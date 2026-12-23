@@ -28,17 +28,11 @@ internal object YouTubeNotificationsService : NotificationsService {
         getNotificationServiceInt().modifyNotification(state)
     }
 
-    override fun getNotificationItemsObserve(): Flow<MediaGroup> {
-        return Coroutines.fromCallable { getNotificationItems() }
-    }
+    override fun getNotificationItemsObserve(): Flow<MediaGroup> = Coroutines.fromCallable { getNotificationItems() }
 
-    override fun hideNotificationObserve(item: MediaItem?): Flow<Unit> {
-        return Coroutines.fromRunnable { hideNotification(item) }
-    }
+    override fun hideNotificationObserve(item: MediaItem?): Flow<Unit> = Coroutines.fromRunnable { hideNotification(item) }
 
-    override fun setNotificationStateObserve(state: NotificationState?): Flow<Unit> {
-        return Coroutines.fromRunnable { setNotificationState(state) }
-    }
+    override fun setNotificationStateObserve(state: NotificationState?): Flow<Unit> = Coroutines.fromRunnable { setNotificationState(state) }
 
     private fun checkSigned() {
         getYouTubeSignInService().checkAuth()

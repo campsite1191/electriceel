@@ -18,10 +18,10 @@ interface CollaborationsDataEntryPoint {
     fun collaborationsData(): CollaborationsData
 
     companion object {
-                fun from(context: Context?): CollaborationsData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, CollaborationsDataEntryPoint::class.java
-            )
-                .collaborationsData()
+        fun from(context: Context?): CollaborationsData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            CollaborationsDataEntryPoint::class.java
+        )
+            .collaborationsData()
     }
 }

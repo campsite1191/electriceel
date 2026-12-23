@@ -103,7 +103,7 @@ interface PlayerEngine : PlayerConstants {
      * A second subtitle file shown under the first subtitles (see SecondSubtitles), null for none: one of the video that's open.
      * Kept till another is set.
      */
-    fun setSecondSubtitles(@Nullable subtitle: Subtitle?)
+    fun setSecondSubtitles(subtitle: Subtitle?)
 
     fun setResizeMode(mode: Int)
     fun getResizeMode(): Int
@@ -117,7 +117,7 @@ interface PlayerEngine : PlayerConstants {
      * The frame rate the video surface tells the display it plays at (see VideoFrameRateHint), null for none. Kept for the players
      * created after, till the player is released.
      */
-    fun setVideoFrameRateHint(@Nullable hint: VideoFrameRateHint?) {
+    fun setVideoFrameRateHint(hint: VideoFrameRateHint?) {
         // NOP
     }
 }

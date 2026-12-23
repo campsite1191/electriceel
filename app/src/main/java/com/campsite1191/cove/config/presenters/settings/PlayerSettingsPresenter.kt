@@ -46,7 +46,7 @@ class PlayerSettingsPresenter @Inject constructor(
     private val mEndScreenData: EndScreenData,
     private val mInfoCardData: InfoCardData,
     private val mPlayerClockData: PlayerClockData,
-    private val mMusicAutoplayData: MusicAutoplayData,
+    private val mMusicAutoplayData: MusicAutoplayData
 ) : BasePresenter<Void>(context) {
     private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
     private var mRestartApp = false
@@ -1322,8 +1322,11 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.tunneled_video_playback),
                 context!!.getString(
-                    if (isTunnelingSuspended) R.string.tunneled_video_playback_suspended_desc
-                    else R.string.tunneled_video_playback_desc
+                    if (isTunnelingSuspended) {
+                        R.string.tunneled_video_playback_suspended_desc
+                    } else {
+                        R.string.tunneled_video_playback_desc
+                    }
                 ),
                 { option ->
                     mPlayerTweaksData.setTunneledPlaybackEnabled(option.isSelected())

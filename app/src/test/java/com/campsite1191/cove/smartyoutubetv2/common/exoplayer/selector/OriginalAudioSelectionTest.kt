@@ -86,8 +86,10 @@ class OriginalAudioSelectionTest {
      * Fake format restored from the saved preferences
      */
     private fun savedOriginal(): MediaTrack {
-        val track = ExoFormatItem.from(FormatItem.TYPE_AUDIO, TrackSelectorManager.RENDERER_INDEX_AUDIO, "251", "opus",
-            -1, -1, -1f, "en", false, 140_000, false, false)!!.track!!
+        val track = ExoFormatItem.from(
+            FormatItem.TYPE_AUDIO, TrackSelectorManager.RENDERER_INDEX_AUDIO, "251", "opus",
+            -1, -1, -1f, "en", false, 140_000, false, false
+        )!!.track!!
         track.isSaved = true
         return track
     }

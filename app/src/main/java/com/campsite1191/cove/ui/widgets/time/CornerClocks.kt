@@ -35,13 +35,21 @@ import com.campsite1191.cove.view.PlaybackView
 fun CornerClocks(clocks: CornerClocksUpdater) {
     Column(horizontalAlignment = Alignment.End) {
         if (clocks.showClock) {
-            Text(clocks.timeText, style = MaterialTheme.typography.titleMedium,
-                color = Color.White, textAlign = TextAlign.End)
+            Text(
+                clocks.timeText,
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.White,
+                textAlign = TextAlign.End
+            )
         }
         if (clocks.showEnding) {
             clocks.endingText?.let { ending ->
-                Text(ending, style = MaterialTheme.typography.labelMedium,
-                    color = Color.White, textAlign = TextAlign.End)
+                Text(
+                    ending,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White,
+                    textAlign = TextAlign.End
+                )
             }
         }
     }
@@ -56,15 +64,23 @@ fun CornerClocks(clocks: CornerClocksUpdater) {
 fun TitleClocks(clocks: CornerClocksUpdater, textColor: Color) {
     Column(horizontalAlignment = Alignment.End) {
         if (clocks.showClock) {
-            Text(clocks.timeText, style = MaterialTheme.typography.titleLarge
-                .copy(fontWeight = FontWeight.Medium),
-                color = textColor, textAlign = TextAlign.End)
+            Text(
+                clocks.timeText,
+                style = MaterialTheme.typography.titleLarge
+                    .copy(fontWeight = FontWeight.Medium),
+                color = textColor,
+                textAlign = TextAlign.End
+            )
         }
         if (clocks.showDate) {
             Spacer(Modifier.height(dimensionResource(R.dimen.clock_date_gap)))
-            Text(clocks.dateText, style = MaterialTheme.typography.labelLarge
-                .copy(fontWeight = FontWeight.Bold),
-                color = textColor, textAlign = TextAlign.End)
+            Text(
+                clocks.dateText,
+                style = MaterialTheme.typography.labelLarge
+                    .copy(fontWeight = FontWeight.Bold),
+                color = textColor,
+                textAlign = TextAlign.End
+            )
         }
     }
 }
@@ -83,7 +99,9 @@ fun ComposeView.setTitleClocksContent(clocks: CornerClocksUpdater, textColor: In
  * Corner clock state and its updater: the minute tick (see TickleManager) and player data
  * changes (the speed the ending time is corrected by), registered only while a clock is enabled.
  */
-class CornerClocksUpdater(context: Context) : TickleManager.TickleListener, OnDataChange {
+class CornerClocksUpdater(context: Context) :
+    TickleManager.TickleListener,
+    OnDataChange {
     var showClock by mutableStateOf(false)
     var showDate by mutableStateOf(false)
     var showEnding by mutableStateOf(false)

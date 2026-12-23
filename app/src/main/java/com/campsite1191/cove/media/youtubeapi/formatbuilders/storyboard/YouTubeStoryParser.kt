@@ -20,9 +20,7 @@ class YouTubeStoryParser private constructor(spec: String?) {
         private const val IMG_NUM_VAR = "\$M"
         private const val SIGNATURE_PARAM = "sigh"
 
-                fun from(storyboardSpec: String?): YouTubeStoryParser {
-            return YouTubeStoryParser(storyboardSpec)
-        }
+        fun from(storyboardSpec: String?): YouTubeStoryParser = YouTubeStoryParser(storyboardSpec)
     }
 
     private val mSpec: String? = spec
@@ -217,8 +215,6 @@ class YouTubeStoryParser private constructor(spec: String?) {
 
         fun getColCount(): Int = mColsCount
 
-        override fun toString(): String {
-            return String.format("{width: %s, height: %s, quality: %s}", mWidth, mHeight, mQuality)
-        }
+        override fun toString(): String = String.format("{width: %s, height: %s, quality: %s}", mWidth, mHeight, mQuality)
     }
 }

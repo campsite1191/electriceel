@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.models.items.TextItem
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
@@ -33,7 +34,7 @@ class EndScreenElement : EndScreenItem {
          * A link goes through YouTube's redirect page, e.g. https://www.youtube.com/redirect?event=endscreen&redir_token=...&q=https%3A%2F%2Fexample.com%2F:
          * the site is its q parameter. An info card's link goes through it too (see InfoCardLockup).
          */
-                fun unwrapRedirect(url: String?): String? {
+        fun unwrapRedirect(url: String?): String? {
             if (url == null || !url.contains(REDIRECT_URL)) {
                 return url
             }
@@ -214,66 +215,65 @@ class EndScreenElement : EndScreenItem {
 
     @Serializable
     internal data class JsonWire(
-            val style: String? = null,
-            val title: TextItem? = null,
-            val metadata: TextItem? = null,
-            val thumbnailOverlays: List<JsonWireThumbnailOverlaysItem?>? = null,
-            val videoDuration: TextItem? = null,
-            val playlistLength: TextItem? = null,
-            val image: JsonWireImage? = null,
-            val endpoint: JsonWireEndpoint? = null,
-            val isSubscribe: Boolean? = null,
-            val left: Float? = null,
-            val top: Float? = null,
-            val width: Float? = null,
-            val aspectRatio: Float? = null,
-            val startMs: String? = null,
-            val endMs: String? = null
+        val style: String? = null,
+        val title: TextItem? = null,
+        val metadata: TextItem? = null,
+        val thumbnailOverlays: List<JsonWireThumbnailOverlaysItem?>? = null,
+        val videoDuration: TextItem? = null,
+        val playlistLength: TextItem? = null,
+        val image: JsonWireImage? = null,
+        val endpoint: JsonWireEndpoint? = null,
+        val isSubscribe: Boolean? = null,
+        val left: Float? = null,
+        val top: Float? = null,
+        val width: Float? = null,
+        val aspectRatio: Float? = null,
+        val startMs: String? = null,
+        val endMs: String? = null
     ) {
 
         @Serializable
         internal data class JsonWireThumbnailOverlayTimeStatusRenderer(
-                val text: TextItem? = null
+            val text: TextItem? = null
         )
 
         @Serializable
         internal data class JsonWireThumbnailOverlaysItem(
-                val thumbnailOverlayTimeStatusRenderer: JsonWireThumbnailOverlayTimeStatusRenderer? = null
+            val thumbnailOverlayTimeStatusRenderer: JsonWireThumbnailOverlayTimeStatusRenderer? = null
         )
 
         @Serializable
         internal data class JsonWireImage(
-                val thumbnails: List<Thumbnail?>? = null
+            val thumbnails: List<Thumbnail?>? = null
         )
 
         @Serializable
         internal data class JsonWireWatchEndpoint(
-                val videoId: String? = null,
-                val playlistId: String? = null
+            val videoId: String? = null,
+            val playlistId: String? = null
         )
 
         @Serializable
         internal data class JsonWireBrowseEndpoint(
-                val browseId: String? = null
+            val browseId: String? = null
         )
 
         @Serializable
         internal data class JsonWireUrlEndpoint(
-                val url: String? = null
+            val url: String? = null
         )
 
         @Serializable
         internal data class JsonWireEndpoint(
-                val watchEndpoint: JsonWireWatchEndpoint? = null,
-                val browseEndpoint: JsonWireBrowseEndpoint? = null,
-                val urlEndpoint: JsonWireUrlEndpoint? = null
+            val watchEndpoint: JsonWireWatchEndpoint? = null,
+            val browseEndpoint: JsonWireBrowseEndpoint? = null,
+            val urlEndpoint: JsonWireUrlEndpoint? = null
         )
     }
 
     internal object JsonSerializer2 : KSerializer<EndScreenElement> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
-        override fun deserialize(decoder: Decoder): EndScreenElement =
-            EndScreenElement().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun deserialize(decoder: Decoder): EndScreenElement = EndScreenElement().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
         override fun serialize(encoder: Encoder, value: EndScreenElement) {
             error("EndScreenElement is decode-only")
         }

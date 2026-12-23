@@ -7,7 +7,8 @@ import kotlinx.serialization.json.Json
 
 internal object CommonExtractor {
     private val TAG = CommonExtractor::class.java.simpleName
-    private val mGlobalVarPattern = Regex("""(?x)
+    private val mGlobalVarPattern = Regex(
+        """(?x)
             (["'])use\s+strict\1;\s*
             (
                 var\s+([a-zA-Z0-9_$]+)\s*=\s*
@@ -17,7 +18,9 @@ internal object CommonExtractor {
                     |\[\s*(?:(["'])(?:(?!\7).|\\.)*\7\s*,?\s*)+\]
                 )
             )[;,]
-        """, RegexOption.COMMENTS)
+        """,
+        RegexOption.COMMENTS
+    )
 
     /**
      * Used in get_video_info
@@ -53,7 +56,5 @@ internal object CommonExtractor {
         return Triple(varName, globalList, varCode)
     }
 
-    fun extractSignatureTimestamp(jsCode: String): String? {
-        return mSignatureTimestamp.find(jsCode)?.groups?.get(1)?.value
-    }
+    fun extractSignatureTimestamp(jsCode: String): String? = mSignatureTimestamp.find(jsCode)?.groups?.get(1)?.value
 }

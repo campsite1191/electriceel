@@ -18,10 +18,10 @@ interface InfoCardDataEntryPoint {
     fun infoCardData(): InfoCardData
 
     companion object {
-                fun from(context: Context?): InfoCardData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, InfoCardDataEntryPoint::class.java
-            )
-                .infoCardData()
+        fun from(context: Context?): InfoCardData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            InfoCardDataEntryPoint::class.java
+        )
+            .infoCardData()
     }
 }

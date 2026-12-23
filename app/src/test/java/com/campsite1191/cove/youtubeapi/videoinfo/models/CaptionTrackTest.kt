@@ -89,8 +89,7 @@ class CaptionTrackTest {
         return track
     }
 
-    private fun language(code: String): TranslationLanguage =
-        TranslationLanguage(code, code)
+    private fun language(code: String): TranslationLanguage = TranslationLanguage(code, code)
 
     private fun set(target: Any, name: String, value: Any?) {
         var type: Class<*>? = target.javaClass

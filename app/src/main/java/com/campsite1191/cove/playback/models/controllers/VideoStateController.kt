@@ -3,6 +3,7 @@ package com.campsite1191.cove.playback.models.controllers
 import android.util.Log
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.manager.MediaServiceManager
@@ -40,7 +41,6 @@ open class VideoStateController : BasePlayerController() {
     private val mUpdateHistory = Runnable { saveState() }
     private var mNewVideoTimeMs = 0L
 
-    @Nullable
     private var mIsRestoreActualLive: Boolean? = null
 
     /**
@@ -57,7 +57,6 @@ open class VideoStateController : BasePlayerController() {
      * Of the live stream in mLiveSegmentsVideoId: how long its segments are on its timeline (see setLiveSegmentDurationUs), -1 when not
      * known
      */
-    @Nullable
     private var mLiveSegmentsVideoId: String? = null
     private var mLiveSegmentDurationUs = -1L
 
@@ -388,7 +387,7 @@ open class VideoStateController : BasePlayerController() {
 
         // Reset position of music videos
         var isShort = state != null && state.durationMs < MUSIC_VIDEO_MAX_DURATION_MS &&
-                !getPlayerTweaksData().isRememberPositionOfShortVideosEnabled()
+            !getPlayerTweaksData().isRememberPositionOfShortVideosEnabled()
         val isVideoEnded = !isReload && state != null && state.durationMs - state.positionMs < 3_000
         var isLive = item.isLive
 
@@ -489,8 +488,11 @@ open class VideoStateController : BasePlayerController() {
         val video = player.getVideo()
 
         if (getPlayerData().isSubtitlesPerChannelEnabled) {
-            result = if (getPlayerData().isSubtitlesPerChannelEnabled(video?.channelId))
-                getPlayerData().lastSubtitleFormat else FormatItem.SUBTITLE_NONE
+            result = if (getPlayerData().isSubtitlesPerChannelEnabled(video?.channelId)) {
+                getPlayerData().lastSubtitleFormat
+            } else {
+                FormatItem.SUBTITLE_NONE
+            }
         }
 
         // Off for this video by the error fixer (e.g. their server answered 429 too many requests), for a while (see
@@ -589,8 +591,10 @@ open class VideoStateController : BasePlayerController() {
         // it played from the start of its window.
         var isLiveJoin = false
 
-        if (item.isLive && (state == null || state.positionMs <= 0
-                    || state.durationMs - state.positionMs < Math.max(RESTORE_LIVE_BUFFER_MS, getLiveThreshold()))
+        if (item.isLive && (
+                state == null || state.positionMs <= 0 ||
+                    state.durationMs - state.positionMs < Math.max(RESTORE_LIVE_BUFFER_MS, getLiveThreshold())
+                )
         ) {
             // Add buffer. The start of the segment that has it is joined (see getLiveJoinMs).
             state = State(item, player.getDurationMs() - getLiveBuffer())
@@ -640,7 +644,7 @@ open class VideoStateController : BasePlayerController() {
      *
      * @param segmentDurationUs -1 when not known (e.g. a DASH or HLS URL's manifest)
      */
-    fun setLiveSegmentDurationUs(@Nullable videoId: String?, segmentDurationUs: Long) {
+    fun setLiveSegmentDurationUs(videoId: String?, segmentDurationUs: Long) {
         mLiveSegmentsVideoId = videoId
         mLiveSegmentDurationUs = segmentDurationUs
     }
@@ -681,8 +685,8 @@ open class VideoStateController : BasePlayerController() {
     private fun updateHistory() {
         val video = getVideo() ?: return
         val player = getPlayer() ?: return
-        if (mIncognito || !player.containsMedia()
-            || getGeneralData().isHistoryPaused
+        if (mIncognito || !player.containsMedia() ||
+            getGeneralData().isHistoryPaused
         ) {
             return
         }
@@ -733,8 +737,13 @@ open class VideoStateController : BasePlayerController() {
             val state = getStateService().getByVideoId(item.videoId)
             val speed = getPlayerData().getSpeed(item.channelId)
             player.setSpeed(
-                if (state != null && getPlayerData().isSpeedPerVideoEnabled) state.speed
-                else if (getPlayerData().isAllSpeedEnabled || item.channelId != null) speed else 1.0f
+                if (state != null && getPlayerData().isSpeedPerVideoEnabled) {
+                    state.speed
+                } else if (getPlayerData().isAllSpeedEnabled || item.channelId != null) {
+                    speed
+                } else {
+                    1.0f
+                }
             )
         }
     }
@@ -870,7 +879,7 @@ open class VideoStateController : BasePlayerController() {
     private fun isBeginEmbed(): Boolean {
         val player = getPlayer()
         return isEmbedPlayer() && System.currentTimeMillis() - mNewVideoTimeMs <= EMBED_THRESHOLD_MS &&
-                player != null && player.getPositionMs() < player.getDurationMs()
+            player != null && player.getPositionMs() < player.getDurationMs()
     }
 
     private fun seekToActualLivePosition(): Boolean {
@@ -912,7 +921,8 @@ open class VideoStateController : BasePlayerController() {
         val player = getPlayer() ?: return false
 
         return video.isLive && LiveEdge.isBehind(
-            player.getDurationMs(), player.getPositionMs(),
+            player.getDurationMs(),
+            player.getPositionMs(),
             getPlayerTweaksData().isBufferOnStreamsDisabled
         )
     }

@@ -174,18 +174,12 @@ class NextExchangesTest {
     /**
      * In place of the network, after the app's interceptors (see RetrofitOkHttpHelperUnauthorizedTest)
      */
-    private fun network(answer: (Interceptor.Chain) -> Response): OkHttpClient {
-        return RetrofitOkHttpHelper.client.newBuilder().addInterceptor(Interceptor { chain -> answer(chain) }).build()
-    }
+    private fun network(answer: (Interceptor.Chain) -> Response): OkHttpClient = RetrofitOkHttpHelper.client.newBuilder().addInterceptor(Interceptor { chain -> answer(chain) }).build()
 
-    private fun request(url: String): Request {
-        return Request.Builder().url(url).post("{}".toRequestBody("application/json".toMediaType())).build()
-    }
+    private fun request(url: String): Request = Request.Builder().url(url).post("{}".toRequestBody("application/json".toMediaType())).build()
 
-    private fun response(request: Request, code: Int, contentType: String): Response {
-        return Response.Builder().request(request).protocol(Protocol.HTTP_2).code(code).message("")
-            .header("Content-Type", contentType).body("{}".toResponseBody(contentType.toMediaType())).build()
-    }
+    private fun response(request: Request, code: Int, contentType: String): Response = Response.Builder().request(request).protocol(Protocol.HTTP_2).code(code).message("")
+        .header("Content-Type", contentType).body("{}".toResponseBody(contentType.toMediaType())).build()
 
     private object FakeConnection : Connection {
         override fun route(): Route = throw UnsupportedOperationException()

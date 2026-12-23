@@ -18,5 +18,5 @@ open class Segment(
     val discard: Boolean,
     val sequenceLmt: Long
 ) {
-        var receivedDataLength: Int = 0
+    var receivedDataLength: Int = 0
 }

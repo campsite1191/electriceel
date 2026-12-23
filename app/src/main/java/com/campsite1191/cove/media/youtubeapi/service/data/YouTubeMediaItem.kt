@@ -229,12 +229,10 @@ class YouTubeMediaItem : MediaItem {
         mReloadPageKey = reloadPageKey
     }
 
-    override fun toString(): String {
-        return String.format(
-            "%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s", mReloadPageKey, mTitle, mSecondTitle, mCardImageUrl, mVideoId,
-            mPlaylistId, mChannelId, mMediaItemType
-        )
-    }
+    override fun toString(): String = String.format(
+        "%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s", mReloadPageKey, mTitle, mSecondTitle, mCardImageUrl, mVideoId,
+        mPlaylistId, mChannelId, mMediaItemType
+    )
 
     override fun equals(obj: Any?): Boolean {
         if (obj is YouTubeMediaItem) {
@@ -293,7 +291,7 @@ class YouTubeMediaItem : MediaItem {
     }
 
     companion object {
-                fun from(item: ItemWrapper, position: Int): YouTubeMediaItem? {
+        fun from(item: ItemWrapper, position: Int): YouTubeMediaItem? {
             val mediaItem = from(item)
 
             // In case can't find a position of item inside browse playlist query. So using position inside group instead.
@@ -304,7 +302,7 @@ class YouTubeMediaItem : MediaItem {
             return mediaItem
         }
 
-                fun from(item: ItemWrapper): YouTubeMediaItem? {
+        fun from(item: ItemWrapper): YouTubeMediaItem? {
             if (item.getVideoItem() != null) {
                 return from(item.getVideoItem()!!)
             } else if (item.getMusicItem() != null) {
@@ -322,7 +320,7 @@ class YouTubeMediaItem : MediaItem {
             return null
         }
 
-                fun from(item: TileItem): YouTubeMediaItem {
+        fun from(item: TileItem): YouTubeMediaItem {
             val video = YouTubeMediaItem()
 
             when (item.getContentType() ?: "") {
@@ -370,7 +368,7 @@ class YouTubeMediaItem : MediaItem {
             return video
         }
 
-                fun from(item: VideoItem): YouTubeMediaItem {
+        fun from(item: VideoItem): YouTubeMediaItem {
             val video = YouTubeMediaItem()
 
             video.mMediaItemType = MediaItem.TYPE_VIDEO
@@ -409,7 +407,7 @@ class YouTubeMediaItem : MediaItem {
             return video
         }
 
-                fun from(item: MusicItem): YouTubeMediaItem {
+        fun from(item: MusicItem): YouTubeMediaItem {
             val video = YouTubeMediaItem()
 
             video.mMediaItemType = MediaItem.TYPE_MUSIC
@@ -437,7 +435,7 @@ class YouTubeMediaItem : MediaItem {
             return video
         }
 
-                fun from(item: ChannelItem): YouTubeMediaItem {
+        fun from(item: ChannelItem): YouTubeMediaItem {
             val video = YouTubeMediaItem()
 
             video.mMediaItemType = MediaItem.TYPE_CHANNEL
@@ -452,7 +450,7 @@ class YouTubeMediaItem : MediaItem {
             return video
         }
 
-                fun from(item: RadioItem): YouTubeMediaItem {
+        fun from(item: RadioItem): YouTubeMediaItem {
             val video = YouTubeMediaItem()
 
             video.mMediaItemType = MediaItem.TYPE_PLAYLIST
@@ -468,7 +466,7 @@ class YouTubeMediaItem : MediaItem {
             return video
         }
 
-                fun from(item: PlaylistItem): YouTubeMediaItem {
+        fun from(item: PlaylistItem): YouTubeMediaItem {
             val video = YouTubeMediaItem()
 
             video.mMediaItemType = MediaItem.TYPE_PLAYLIST
@@ -496,7 +494,7 @@ class YouTubeMediaItem : MediaItem {
             video.mRatingScore = 4.0
         }
 
-                fun fromString(spec: String?): MediaItem? {
+        fun fromString(spec: String?): MediaItem? {
             if (spec == null) {
                 return null
             }
@@ -526,7 +524,7 @@ class YouTubeMediaItem : MediaItem {
             return mediaItem
         }
 
-                fun serializeMediaItem(mediaItem: MediaItem?): String? {
+        fun serializeMediaItem(mediaItem: MediaItem?): String? {
             if (mediaItem == null) {
                 return null
             }
@@ -534,7 +532,7 @@ class YouTubeMediaItem : MediaItem {
             return mediaItem.toString()
         }
 
-                fun deserializeMediaItem(itemSpec: String?): MediaItem? {
+        fun deserializeMediaItem(itemSpec: String?): MediaItem? {
             if (itemSpec == null) {
                 return null
             }

@@ -18,13 +18,13 @@ interface VideoActionEntryPoint {
     fun videoActionPresenter(): VideoActionPresenter
 
     companion object {
-                fun from(context: Context?): VideoActionPresenter =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, VideoActionEntryPoint::class.java
-            )
-                .videoActionPresenter()
-                // The legacy instance(context) accessor also kept the caller's context: the presenter localizes with it and
-                // shows its loading in the caller's activity while no view is set (see BasePresenter).
-                .also { it.context = context }
+        fun from(context: Context?): VideoActionPresenter = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            VideoActionEntryPoint::class.java
+        )
+            .videoActionPresenter()
+            // The legacy instance(context) accessor also kept the caller's context: the presenter localizes with it and
+            // shows its loading in the caller's activity while no view is set (see BasePresenter).
+            .also { it.context = context }
     }
 }

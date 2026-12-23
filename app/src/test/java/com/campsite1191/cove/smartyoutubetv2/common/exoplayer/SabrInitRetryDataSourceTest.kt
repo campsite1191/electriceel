@@ -32,41 +32,39 @@ import org.robolectric.annotation.Config
  * A SABR init request's first try is answered once its first bytes come, not its headers: 98JSRGK2 H99ONpx4W68 had its headers in 13 ms
  * and its body held 8 s ("then 8.0 s for 0 KB") on Cronet's HTTP/3, and the try that cut short only an open that hung waited it out.
  */
-    private val BODY = byteArrayOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
-    private val INIT = DataSpec.Builder()
-        .setUri(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback"))
-        .setHttpMethod(DataSpec.HTTP_METHOD_POST)
-        .setHttpBody(byteArrayOf(0))
-        .setPosition(0)
-        .setLength(C.LENGTH_UNSET.toLong())
-        .setFlags(SabrChunkSource.FLAG_INITIALIZATION)
-        .build()
-    private val AFTER_SEEK = DataSpec.Builder()
-        .setUri(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback"))
-        .setHttpMethod(DataSpec.HTTP_METHOD_POST)
-        .setHttpBody(byteArrayOf(0))
-        .setPosition(0)
-        .setLength(C.LENGTH_UNSET.toLong())
-        .setFlags(SabrChunkSource.FLAG_AFTER_SEEK)
-        .build()
+private val BODY = byteArrayOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+private val INIT = DataSpec.Builder()
+    .setUri(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback"))
+    .setHttpMethod(DataSpec.HTTP_METHOD_POST)
+    .setHttpBody(byteArrayOf(0))
+    .setPosition(0)
+    .setLength(C.LENGTH_UNSET.toLong())
+    .setFlags(SabrChunkSource.FLAG_INITIALIZATION)
+    .build()
+private val AFTER_SEEK = DataSpec.Builder()
+    .setUri(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback"))
+    .setHttpMethod(DataSpec.HTTP_METHOD_POST)
+    .setHttpBody(byteArrayOf(0))
+    .setPosition(0)
+    .setLength(C.LENGTH_UNSET.toLong())
+    .setFlags(SabrChunkSource.FLAG_AFTER_SEEK)
+    .build()
 
-    /**
-     * The request's URL on the stream's next host (see SabrNextHost#moveToNextHost)
-     */
-    private const val NEXT_URL = "https://rr2---sn-next.googlevideo.com/videoplayback?rn=2"
+/**
+ * The request's URL on the stream's next host (see SabrNextHost#moveToNextHost)
+ */
+private const val NEXT_URL = "https://rr2---sn-next.googlevideo.com/videoplayback?rn=2"
 
-    /**
-     * Seconds a step of another thread is waited for: only a failing test waits them out
-     */
-    private const val WAIT_S = 5L
+/**
+ * Seconds a step of another thread is waited for: only a failing test waits them out
+ */
+private const val WAIT_S = 5L
 
 /**
  * Throws a checked exception the method doesn't declare, as Kotlin code may
  */
 @Suppress("UNCHECKED_CAST")
-private fun <T : Throwable> throwUndeclared(e: Throwable) {
-    throw e as T
-}
+private fun <T : Throwable> throwUndeclared(e: Throwable): Unit = throw e as T
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])

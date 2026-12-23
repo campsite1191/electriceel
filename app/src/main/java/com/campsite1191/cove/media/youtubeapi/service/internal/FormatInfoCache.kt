@@ -48,8 +48,7 @@ internal class FormatInfoCache {
     /**
      * Cached or fetched ahead
      */
-    fun contains(videoId: String?): Boolean =
-        get(videoId) != null || synchronized(this) { mPrefetched }?.takeIf { isUsableFor(it, videoId) } != null
+    fun contains(videoId: String?): Boolean = get(videoId) != null || synchronized(this) { mPrefetched }?.takeIf { isUsableFor(it, videoId) } != null
 
     /**
      * The ones fetched ahead for the video, left there (see takePrefetched)
@@ -64,8 +63,9 @@ internal class FormatInfoCache {
 
         synchronized(this) {
             // Cleared meanwhile
-            if (mPrefetched !== prefetched)
+            if (mPrefetched !== prefetched) {
                 return null
+            }
 
             mPrefetched = null
             mCached = prefetched
@@ -114,6 +114,5 @@ internal class FormatInfoCache {
         mClears++
     }
 
-    private fun isUsableFor(formatInfo: MediaItemFormatInfo, videoId: String?): Boolean =
-        videoId != null && formatInfo.videoId == videoId && formatInfo.isCacheActual
+    private fun isUsableFor(formatInfo: MediaItemFormatInfo, videoId: String?): Boolean = videoId != null && formatInfo.videoId == videoId && formatInfo.isCacheActual
 }

@@ -18,10 +18,10 @@ interface CaptionStylesDataEntryPoint {
     fun captionStylesData(): CaptionStylesData
 
     companion object {
-                fun from(context: Context?): CaptionStylesData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, CaptionStylesDataEntryPoint::class.java
-            )
-                .captionStylesData()
+        fun from(context: Context?): CaptionStylesData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            CaptionStylesDataEntryPoint::class.java
+        )
+            .captionStylesData()
     }
 }

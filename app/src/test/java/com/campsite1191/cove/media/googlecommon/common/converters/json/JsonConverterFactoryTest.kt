@@ -82,9 +82,11 @@ class JsonConverterFactoryTest {
         val responseConverter = factory.responseBodyConverter(ConverterPayload::class.java, emptyArray(), retrofit)
             as Converter<ResponseBody, ConverterPayload>
 
-        val response = requireNotNull(responseConverter.convert(
-            """{"error":"bad","error_description":"denied"}""".toResponseBody("application/json".toMediaType())
-        ))
+        val response = requireNotNull(
+            responseConverter.convert(
+                """{"error":"bad","error_description":"denied"}""".toResponseBody("application/json".toMediaType())
+            )
+        )
 
         assertEquals(ConverterPayload("bad", "denied"), response)
     }

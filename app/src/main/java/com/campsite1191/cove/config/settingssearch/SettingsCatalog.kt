@@ -3,6 +3,7 @@ package com.campsite1191.cove.config.settingssearch
 import android.content.Context
 import android.text.TextUtils
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.SettingsCardsEntryPoint
 import com.campsite1191.cove.manager.AppDataSourceManager
@@ -44,7 +45,7 @@ class SettingsCatalog private constructor(entriesList: List<SettingEntry>) {
          * language of the app changes (the names are in it). A setting that isn't there anymore is reported as it's opened (see
          * [open]). On the main thread.
          */
-                fun get(context: Context): SettingsCatalog {
+        fun get(context: Context): SettingsCatalog {
             val locale = context.resources.configuration.locale.toString()
             val cached = sCached
 
@@ -63,14 +64,14 @@ class SettingsCatalog private constructor(entriesList: List<SettingEntry>) {
         /**
          * As the settings show: what the search reads once per language (the English names of the settings), in the background
          */
-                fun prefetch(context: Context) {
+        fun prefetch(context: Context) {
             SettingsEnglishNames.prefetch(context)
         }
 
         /**
          * Built again on the next search
          */
-                fun clearCache() {
+        fun clearCache() {
             sCached = null
             sCachedLocale = null
         }
@@ -79,7 +80,7 @@ class SettingsCatalog private constructor(entriesList: List<SettingEntry>) {
          * On the main thread: the rows of the panels are made there. With their English names when the app is in another
          * language.
          */
-                fun build(context: Context): SettingsCatalog {
+        fun build(context: Context): SettingsCatalog {
             val builder = Builder(context, SettingsEnglishNames.create(context))
             val cards = AppDataSourceManager.instance().getSettingItems(context)
 
@@ -100,7 +101,7 @@ class SettingsCatalog private constructor(entriesList: List<SettingEntry>) {
          * @return false when it isn't there anymore (e.g. the settings changed since they were listed), or the menu it's in is
          * greyed out: nothing opened
          */
-                fun open(context: Context, entry: SettingEntry): Boolean = try {
+        fun open(context: Context, entry: SettingEntry): Boolean = try {
             openCard(context, entry)
         } catch (e: RuntimeException) {
             Log.e(TAG, "Can't open $entry: $e")
@@ -233,7 +234,7 @@ private fun hasRow(card: SettingsItem, entry: SettingEntry): Boolean {
 private fun isDisabled(item: OptionItem): Boolean {
     val disabledBy = item.getDisabledBy()
 
-    return !item.isEnabled() || disabledBy != null && disabledBy.isSelected()
+    return !item.isEnabled() || (disabledBy != null && disabledBy.isSelected())
 }
 
 /**
@@ -293,8 +294,14 @@ private class Builder(private val mContext: Context, private val mEnglish: Setti
         val title = toText(card.title) ?: return
         val section = card.getCards()
         add(
-            if (section != null) SettingEntry.KIND_SECTION else SettingEntry.KIND_CARD, title, path,
-            emptyList(), cards, false, null, null
+            if (section != null) SettingEntry.KIND_SECTION else SettingEntry.KIND_CARD,
+            title,
+            path,
+            emptyList(),
+            cards,
+            false,
+            null,
+            null
         )
         val inside = plus(path, title)
 
@@ -339,7 +346,9 @@ private class Builder(private val mContext: Context, private val mEnglish: Setti
 
             when (category.type) {
                 OptionCategory.TYPE_RADIO_LIST -> addChoices(category, categoryTitle, cards, path)
+
                 OptionCategory.TYPE_CHECKBOX_LIST -> addChecks(category, categoryTitle, cards, path)
+
                 OptionCategory.TYPE_SINGLE_SWITCH, OptionCategory.TYPE_SINGLE_BUTTON -> {
                     for (item in options) {
                         val title = toText(item.getTitle()) ?: continue
@@ -354,8 +363,14 @@ private class Builder(private val mContext: Context, private val mEnglish: Setti
                         // To put in order: its items, as its choices
                         val items = if (opened != null) getOrderItems(opened) else emptyList()
                         add(
-                            if (isSwitch) SettingEntry.KIND_TOGGLE else SettingEntry.KIND_BUTTON, title, path, items, cards,
-                            true, categoryTitle, title
+                            if (isSwitch) SettingEntry.KIND_TOGGLE else SettingEntry.KIND_BUTTON,
+                            title,
+                            path,
+                            items,
+                            cards,
+                            true,
+                            categoryTitle,
+                            title
                         )
 
                         // Otherwise its rows, under it
@@ -391,7 +406,10 @@ private class Builder(private val mContext: Context, private val mEnglish: Setti
     }
 
     private fun addChoices(
-        category: OptionCategory, categoryTitle: String?, cards: IntArray, path: List<String>
+        category: OptionCategory,
+        categoryTitle: String?,
+        cards: IntArray,
+        path: List<String>
     ) {
         val choices = ArrayList<String>()
 
@@ -433,8 +451,14 @@ private class Builder(private val mContext: Context, private val mEnglish: Setti
             val isMenu = item.isMenu()
             val itemPath = if (label != null) plus(inside, label) else inside
             add(
-                if (isMenu) SettingEntry.KIND_BUTTON else SettingEntry.KIND_TOGGLE, title, itemPath,
-                emptyList(), cards, true, categoryTitle, title
+                if (isMenu) SettingEntry.KIND_BUTTON else SettingEntry.KIND_TOGGLE,
+                title,
+                itemPath,
+                emptyList(),
+                cards,
+                true,
+                categoryTitle,
+                title
             )
 
             // Not what a greyed out one opens (e.g. Categories, without a key of the Data API): it can't be opened
@@ -486,7 +510,11 @@ private class Builder(private val mContext: Context, private val mEnglish: Setti
     }
 
     private fun addMenuRows(
-        panel: List<OptionCategory>, categoryTitle: String?, title: String, cards: IntArray, path: List<String>
+        panel: List<OptionCategory>,
+        categoryTitle: String?,
+        title: String,
+        cards: IntArray,
+        path: List<String>
     ) {
         if (isListed(getRowTitles(panel))) {
             return
@@ -504,8 +532,14 @@ private class Builder(private val mContext: Context, private val mEnglish: Setti
     }
 
     private fun add(
-        kind: Int, title: String, path: List<String>, choices: List<String>, cards: IntArray, isRow: Boolean,
-        categoryTitle: String?, itemTitle: String?
+        kind: Int,
+        title: String,
+        path: List<String>,
+        choices: List<String>,
+        cards: IntArray,
+        isRow: Boolean,
+        categoryTitle: String?,
+        itemTitle: String?
     ) {
         mEntries.add(
             SettingEntry(
@@ -559,8 +593,7 @@ private class Builder(private val mContext: Context, private val mEnglish: Setti
     /**
      * Plus the item, unless it's the last one already
      */
-    private fun plusOther(list: List<String>, item: String): List<String> =
-        if (list.isNotEmpty() && list[list.size - 1] == item) list else plus(list, item)
+    private fun plusOther(list: List<String>, item: String): List<String> = if (list.isNotEmpty() && list[list.size - 1] == item) list else plus(list, item)
 
     private fun plus(list: List<String>, item: String): List<String> {
         val result = ArrayList<String>(list)

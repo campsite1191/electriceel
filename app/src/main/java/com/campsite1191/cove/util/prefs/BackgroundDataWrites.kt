@@ -38,11 +38,9 @@ internal class BackgroundDataWrites private constructor() {
             Thread(runnable, "data-writes").apply { isDaemon = true }
         }
 
-        /**
-         * An exit (Runtime.exit, e.g. electriceel's own after it saved the settings, see its Utils.forceFinishTheApp) waits for the writes given
-         * before it, however long they take: they were on the main thread before, ahead of the exit, and one cut short at 3 s on a slow
-         * disk lost the setting just changed.
-         */
+        // An exit (Runtime.exit, e.g. electriceel's own after it saved the settings, see its Utils.forceFinishTheApp) waits for the writes given
+        // before it, however long they take: they were on the main thread before, ahead of the exit, and one cut short at 3 s on a slow
+        // disk lost the setting just changed.
         init {
             Runtime.getRuntime().addShutdownHook(Thread { await(Long.MAX_VALUE) })
         }
@@ -50,7 +48,7 @@ internal class BackgroundDataWrites private constructor() {
         /**
          * Written on the writer's thread: the data given last before its turn
          */
-                fun writeLater(file: File?, data: String?) {
+        fun writeLater(file: File?, data: String?) {
             // As FileHelpers.stringToFileAtomic: nothing to write
             if (file == null || data == null) {
                 return
@@ -67,7 +65,7 @@ internal class BackgroundDataWrites private constructor() {
          * Written on the caller's thread, after a write of the file going on: the data given to write later before it isn't written
          * after it. Till it's on the disk, that data is still read (see getPending): not the older data of the file.
          */
-                fun writeNow(file: File?, data: String?) {
+        fun writeNow(file: File?, data: String?) {
             // As FileHelpers.stringToFileAtomic: nothing written, so the data given before is still to write
             if (file == null || data == null) {
                 return
@@ -94,7 +92,6 @@ internal class BackgroundDataWrites private constructor() {
         /**
          * The data given to write later that isn't on the disk yet, null when there's none
          */
-                @Nullable
         fun getPending(file: File?): String? {
             if (file == null) {
                 return null
@@ -112,7 +109,7 @@ internal class BackgroundDataWrites private constructor() {
          *
          * @return false when they aren't all done
          */
-                fun await(timeoutMs: Long): Boolean {
+        fun await(timeoutMs: Long): Boolean {
             // After every write given before: there's one thread
             val done: Future<*> = sWriter.submit(Runnable { })
 
@@ -130,7 +127,7 @@ internal class BackgroundDataWrites private constructor() {
             return false
         }
 
-                private fun writePending(file: File) {
+        private fun writePending(file: File) {
             val path = file.getPath()
 
             synchronized(getLock(file)) {
@@ -154,18 +151,16 @@ internal class BackgroundDataWrites private constructor() {
             }
         }
 
-                private fun getLock(file: File): Any {
-            return synchronized(sFileLocks) {
-                val path = file.getPath()
-                val lock = sFileLocks[path]
+        private fun getLock(file: File): Any = synchronized(sFileLocks) {
+            val path = file.getPath()
+            val lock = sFileLocks[path]
 
-                if (lock != null) {
-                    lock
-                } else {
-                    val newLock = Any()
-                    sFileLocks[path] = newLock
-                    newLock
-                }
+            if (lock != null) {
+                lock
+            } else {
+                val newLock = Any()
+                sFileLocks[path] = newLock
+                newLock
             }
         }
     }

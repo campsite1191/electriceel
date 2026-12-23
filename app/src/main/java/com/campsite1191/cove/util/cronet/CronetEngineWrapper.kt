@@ -66,8 +66,8 @@ class CronetEngineWrapper {
         val cronetProviders = ArrayList<CronetProvider>(CronetProvider.getAllProviders(context))
         // Remove disabled and fallback Cronet providers from list
         for (i in cronetProviders.size - 1 downTo 0) {
-            if (!cronetProviders[i].isEnabled()
-                || CronetProvider.PROVIDER_NAME_FALLBACK == cronetProviders[i].getName()
+            if (!cronetProviders[i].isEnabled() ||
+                CronetProvider.PROVIDER_NAME_FALLBACK == cronetProviders[i].getName()
             ) {
                 cronetProviders.removeAt(i)
             }
@@ -95,11 +95,17 @@ class CronetEngineWrapper {
                 }
                 Log.d(TAG, "CronetEngine built using $providerName")
             } catch (e: SecurityException) {
-                Log.w(TAG, "Failed to build CronetEngine. Please check if current process has " +
-                    "android.permission.ACCESS_NETWORK_STATE.")
+                Log.w(
+                    TAG,
+                    "Failed to build CronetEngine. Please check if current process has " +
+                        "android.permission.ACCESS_NETWORK_STATE."
+                )
             } catch (e: UnsatisfiedLinkError) {
-                Log.w(TAG, "Failed to link Cronet binaries. Please check if native Cronet binaries are " +
-                    "bundled into your app.")
+                Log.w(
+                    TAG,
+                    "Failed to link Cronet binaries. Please check if native Cronet binaries are " +
+                        "bundled into your app."
+                )
             }
             i++
         }
@@ -126,18 +132,14 @@ class CronetEngineWrapper {
      * @return A [CronetEngineSource] value.
      */
     @CronetEngineSource
-    fun getCronetEngineSource(): Int {
-        return cronetEngineSource
-    }
+    fun getCronetEngineSource(): Int = cronetEngineSource
 
     /**
      * Returns the wrapped [CronetEngine].
      *
      * @return The CronetEngine, or null if no CronetEngine is available.
      */
-    fun getCronetEngine(): CronetEngine? {
-        return cronetEngine
-    }
+    fun getCronetEngine(): CronetEngine? = cronetEngine
 
     /**
      * Source of [CronetEngine]. One of [SOURCE_NATIVE], [SOURCE_GMS], [SOURCE_UNKNOWN],
@@ -187,13 +189,9 @@ class CronetEngineWrapper {
             return -compareVersionStrings(providerLeft.getVersion(), providerRight.getVersion())
         }
 
-        fun isNativeProvider(providerName: String?): Boolean {
-            return CronetProvider.PROVIDER_NAME_APP_PACKAGED == providerName
-        }
+        fun isNativeProvider(providerName: String?): Boolean = CronetProvider.PROVIDER_NAME_APP_PACKAGED == providerName
 
-        fun isGMSCoreProvider(providerName: String?): Boolean {
-            return gmsCoreCronetName != null && gmsCoreCronetName == providerName
-        }
+        fun isGMSCoreProvider(providerName: String?): Boolean = gmsCoreCronetName != null && gmsCoreCronetName == providerName
 
         /**
          * Convert Cronet provider name into a sortable preference value.
@@ -214,7 +212,7 @@ class CronetEngineWrapper {
             /**
              * Compares version strings of format "12.123.35.23".
              */
-                        private fun compareVersionStrings(versionLeft: String?, versionRight: String?): Int {
+            private fun compareVersionStrings(versionLeft: String?, versionRight: String?): Int {
                 if (versionLeft == null || versionRight == null) {
                     return 0
                 }

@@ -216,21 +216,19 @@ class TrackErrorFixerTrackTest {
         }
     }
 
-    private fun video(codecs: String, width: Int, height: Int): Format {
-        return Format.Builder().setId(null).setSampleMimeType(MimeTypes.VIDEO_VP9).setCodecs(codecs).setAverageBitrate(Format.NO_VALUE)
-            .setMaxInputSize(Format.NO_VALUE).setWidth(width).setHeight(height).setFrameRate(30f).build()
-    }
+    private fun video(codecs: String, width: Int, height: Int): Format = Format.Builder().setId(null).setSampleMimeType(MimeTypes.VIDEO_VP9).setCodecs(codecs).setAverageBitrate(Format.NO_VALUE)
+        .setMaxInputSize(Format.NO_VALUE).setWidth(width).setHeight(height).setFrameRate(30f).build()
 
-    private fun httpError(code: Int): InvalidResponseCodeException {
-        return InvalidResponseCodeException(
-            code, null, null, emptyMap(),
-            DataSpec(Uri.parse("https://rr3---sn-abc.googlevideo.com/videoplayback?mime=video%2Fwebm")), ByteArray(0)
-        )
-    }
+    private fun httpError(code: Int): InvalidResponseCodeException = InvalidResponseCodeException(
+        code,
+        null,
+        null,
+        emptyMap(),
+        DataSpec(Uri.parse("https://rr3---sn-abc.googlevideo.com/videoplayback?mime=video%2Fwebm")),
+        ByteArray(0)
+    )
 
-    private fun load(trackType: Int, format: Format?): MediaLoadData {
-        return MediaLoadData(C.DATA_TYPE_MEDIA, trackType, format, C.SELECTION_REASON_UNKNOWN, null, 0, 0)
-    }
+    private fun load(trackType: Int, format: Format?): MediaLoadData = MediaLoadData(C.DATA_TYPE_MEDIA, trackType, format, C.SELECTION_REASON_UNKNOWN, null, 0, 0)
 
     companion object {
         private const val SABR_URL = "https://rr3---sn-abc.googlevideo.com/videoplayback?sabr=1&rn=3"

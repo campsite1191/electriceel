@@ -19,25 +19,22 @@ import javax.inject.Singleton
 class MusicAutoplayManager @Inject constructor(
     @ApplicationContext private val context: Context,
     private val playerData: PlayerData,
-    private val musicAutoplayData: MusicAutoplayData,
+    private val musicAutoplayData: MusicAutoplayData
 ) {
-    fun isEnabled(): Boolean {
-        return musicAutoplayData.isEnabled && VideoCategoryManager.isAvailable()
-    }
+    fun isEnabled(): Boolean = musicAutoplayData.isEnabled && VideoCategoryManager.isAvailable()
 
     /**
      * The video has the playback mode of the music videos
      */
-    fun isMusicVideo(video: Video?): Boolean {
-        return video != null && isEnabled() && VideoCategoryEntryPoint.from(context).isMusic(video.videoId)
-    }
+    fun isMusicVideo(video: Video?): Boolean = video != null && isEnabled() && VideoCategoryEntryPoint.from(context).isMusic(video.videoId)
 
     /**
      * @return one of PlayerConstants.PLAYBACK_MODE_*, the one of the other videos when the video is null
      */
-    fun getPlaybackMode(video: Video?): Int {
-        return if (isMusicVideo(video)) musicAutoplayData.musicPlaybackMode
-        else playerData.playbackMode
+    fun getPlaybackMode(video: Video?): Int = if (isMusicVideo(video)) {
+        musicAutoplayData.musicPlaybackMode
+    } else {
+        playerData.playbackMode
     }
 
     /**

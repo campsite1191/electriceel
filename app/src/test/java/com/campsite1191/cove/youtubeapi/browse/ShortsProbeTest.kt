@@ -146,15 +146,13 @@ class ShortsProbeTest {
         }
     }
 
-    private fun response(code: Int, location: String? = null): Response {
-        return Response.Builder()
-            .request(Request.Builder().url("https://www.youtube.com/shorts/$VIDEO_ID").head().build())
-            .protocol(Protocol.HTTP_2)
-            .code(code)
-            .message("")
-            .apply { if (location != null) header("Location", location) }
-            .build()
-    }
+    private fun response(code: Int, location: String? = null): Response = Response.Builder()
+        .request(Request.Builder().url("https://www.youtube.com/shorts/$VIDEO_ID").head().build())
+        .protocol(Protocol.HTTP_2)
+        .code(code)
+        .message("")
+        .apply { if (location != null) header("Location", location) }
+        .build()
 
     /**
      * A page of Watch later, as BrowseService makes it: a video of the length given, a short as a landscape lockup and one as a
@@ -163,11 +161,19 @@ class ShortsProbeTest {
     private fun watchLater(part: FeedPart, videoLength: String): ShelfSectionMediaGroup {
         val lockups = APP_JSON.parseToJsonElement(TestHelpers.readResource(LOCKUPS).replace(LONG_LENGTH, videoLength)).jsonArray
         val items = JsonArray(listOf(lockups[VIDEO], lockups[LANDSCAPE_SHORT], lockups[PORTRAIT_SHORT]))
-        val shelf = JsonObject(mapOf("shelfRenderer" to JsonObject(mapOf(
-            "content" to JsonObject(mapOf(
-                "horizontalListRenderer" to JsonObject(mapOf("items" to items))
-            ))
-        ))))
+        val shelf = JsonObject(
+            mapOf(
+                "shelfRenderer" to JsonObject(
+                    mapOf(
+                        "content" to JsonObject(
+                            mapOf(
+                                "horizontalListRenderer" to JsonObject(mapOf("items" to items))
+                            )
+                        )
+                    )
+                )
+            )
+        )
 
         return ShelfSectionMediaGroup(APP_JSON.decodeFromJsonElement<Shelf>(shelf), MediaGroupOptions.create(MediaGroup.TYPE_WATCH_LATER, part))
             .apply { probeShorts() }

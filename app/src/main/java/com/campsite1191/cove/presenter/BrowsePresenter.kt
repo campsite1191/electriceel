@@ -114,8 +114,11 @@ class BrowsePresenter @Inject constructor(
     private val blockedChannelData: BlockedChannelData,
     private val duplicatesData: DuplicatesData,
     private val accountsData: AccountsData,
-    private val videoStateService: VideoStateService,
-) : BasePresenter<BrowseView>(context), SectionPresenter, VideoGroupPresenter, AccountChangeListener {
+    private val videoStateService: VideoStateService
+) : BasePresenter<BrowseView>(context),
+    SectionPresenter,
+    VideoGroupPresenter,
+    AccountChangeListener {
     private val mSections: MutableList<BrowseSection> = ArrayList()
     private val mErrorSections: MutableList<BrowseSection> = ArrayList()
     private val mGridMapping: MutableMap<Int, Flow<MediaGroup>> = HashMap()
@@ -366,7 +369,8 @@ class BrowsePresenter @Inject constructor(
         mGridMapping[MediaGroup.TYPE_HISTORY] = getContentService().getHistoryVideosObserve()
         mGridMapping[MediaGroup.TYPE_MY_VIDEOS] = getContentService().getMyVideosGridObserve()
         mGridMapping[MediaGroup.TYPE_WATCH_LATER] = mPlaylistOrderKeeper.beforeLoad(
-            WatchLaterManager.WATCH_LATER_PLAYLIST_ID, getContentService().getWatchLaterObserve()
+            WatchLaterManager.WATCH_LATER_PLAYLIST_ID,
+            getContentService().getWatchLaterObserve()
         )
         mGridMapping[MediaGroup.TYPE_CHANNEL_UPLOADS] = getContentService().getSubscribedChannelsByNewContentObserve()
         mGridMapping[MediaGroup.TYPE_NOTIFICATIONS] = getNotificationsService().getNotificationItemsObserve()
@@ -383,9 +387,13 @@ class BrowsePresenter @Inject constructor(
             if (homeRowsData.isDefault) {
                 emitAll(youTubeRows)
             } else {
-                emitAll(mHomeRowOrderer.order(
-                    homeRowsData.getHiddenKinds(), homeRowsData.getRows(), youTubeRows
-                ) { row -> createAddedHomeRowObserve(row).onEach { group -> mAddedHomeRows[group] = row } })
+                emitAll(
+                    mHomeRowOrderer.order(
+                        homeRowsData.getHiddenKinds(),
+                        homeRowsData.getRows(),
+                        youTubeRows
+                    ) { row -> createAddedHomeRowObserve(row).onEach { group -> mAddedHomeRows[group] = row } }
+                )
             }
         }
     }
@@ -625,10 +633,13 @@ class BrowsePresenter @Inject constructor(
         when (sortingType) {
             MainUIData.CHANNEL_SORTING_DEFAULT ->
                 mGridMapping[MediaGroup.TYPE_CHANNEL_UPLOADS] = getContentService().getSubscribedChannelsObserve()
+
             MainUIData.CHANNEL_SORTING_NAME2, MainUIData.CHANNEL_SORTING_NAME ->
                 mGridMapping[MediaGroup.TYPE_CHANNEL_UPLOADS] = getContentService().getSubscribedChannelsByNameObserve()
+
             MainUIData.CHANNEL_SORTING_NEW_CONTENT ->
                 mGridMapping[MediaGroup.TYPE_CHANNEL_UPLOADS] = getContentService().getSubscribedChannelsByNewContentObserve()
+
             MainUIData.CHANNEL_SORTING_LAST_VIEWED ->
                 mGridMapping[MediaGroup.TYPE_CHANNEL_UPLOADS] = getContentService().getSubscribedChannelsByLastViewedObserve()
         }
@@ -648,6 +659,7 @@ class BrowsePresenter @Inject constructor(
                     if (byTitle) getContentService().getPlaylistsObserve() else getContentService().getPlaylistsByLastEditedObserve()
                 updateCategoryType(MediaGroup.TYPE_USER_PLAYLISTS, BrowseSection.TYPE_GRID)
             }
+
             MainUIData.PLAYLISTS_STYLE_ROWS -> {
                 mGridMapping.remove(MediaGroup.TYPE_USER_PLAYLISTS)
                 mRowMapping[MediaGroup.TYPE_USER_PLAYLISTS] =
@@ -688,9 +700,12 @@ class BrowsePresenter @Inject constructor(
      */
     fun hasKindToggle(sectionId: Int): Boolean = when (sectionId) {
         MediaGroup.TYPE_WATCH_LATER -> true
+
         MediaGroup.TYPE_HISTORY -> !isShortsHistoryHidden()
+
         // As its shorts are read (see MediaGroupOptions): the Shorts quick toggle shows them while the settings hide them
         MediaGroup.TYPE_MY_VIDEOS -> !MediaServiceData.instance().isContentHidden(MediaServiceData.CONTENT_SHORTS_MY_VIDEOS)
+
         else -> false
     }
 
@@ -726,8 +741,7 @@ class BrowsePresenter @Inject constructor(
     /**
      * The grid of the kind the section shows (see isShortsShown): the shorts as the Shorts section's grid shows them
      */
-    private fun getKindType(sectionId: Int): Int =
-        if (isShortsShown(sectionId)) BrowseSection.TYPE_SHORTS_GRID else BrowseSection.TYPE_GRID
+    private fun getKindType(sectionId: Int): Int = if (isShortsShown(sectionId)) BrowseSection.TYPE_SHORTS_GRID else BrowseSection.TYPE_GRID
 
     /**
      * The grid of the section, of the kind it shows for the ones with the Videos/Shorts toggle (see isShortsShown)
@@ -739,13 +753,16 @@ class BrowsePresenter @Inject constructor(
         return when (sectionId) {
             MediaGroup.TYPE_HISTORY ->
                 if (isShorts) getContentService().getHistoryShortsObserve() else getContentService().getHistoryVideosObserve()
+
             MediaGroup.TYPE_MY_VIDEOS ->
                 if (isShorts) getContentService().getMyShortsObserve() else getContentService().getMyVideosGridObserve()
+
             MediaGroup.TYPE_WATCH_LATER ->
                 mPlaylistOrderKeeper.beforeLoad(
                     WatchLaterManager.WATCH_LATER_PLAYLIST_ID,
                     if (isShorts) getContentService().getWatchLaterShortsObserve() else getContentService().getWatchLaterVideosObserve()
                 )
+
             else -> mGridMapping[sectionId]
         }
     }
@@ -753,8 +770,7 @@ class BrowsePresenter @Inject constructor(
     /**
      * Not the Shorts quick toggle's: History isn't one of its sections (see QuickTogglePresenter)
      */
-    private fun isShortsHistoryHidden(): Boolean =
-        MediaServiceData.instance().isContentHiddenInSettings(MediaServiceData.CONTENT_SHORTS_HISTORY_ROW)
+    private fun isShortsHistoryHidden(): Boolean = MediaServiceData.instance().isContentHiddenInSettings(MediaServiceData.CONTENT_SHORTS_HISTORY_ROW)
 
     private fun updateCategoryType(categoryId: Int, categoryType: Int) {
         if (categoryType == -1 || categoryId == -1) {
@@ -1042,7 +1058,6 @@ class BrowsePresenter @Inject constructor(
     /**
      * The channel of a card of the row of a channel added to Home, which the card doesn't name (see HomeRowsData)
      */
-    @Nullable
     fun findAddedHomeRowChannelId(video: Video?): String? {
         val group = video?.getGroup()
 
@@ -1076,21 +1091,20 @@ class BrowsePresenter @Inject constructor(
      * and My videos of the account signed in: signed out, History is the videos watched here that take its place, and the others have
      * none.
      */
-    fun isSearchable(sectionId: Int): Boolean =
-        (sectionId == MediaGroup.TYPE_HISTORY || sectionId == MediaGroup.TYPE_SUBSCRIPTIONS ||
-            sectionId == MediaGroup.TYPE_WATCH_LATER || sectionId == MediaGroup.TYPE_MY_VIDEOS) && getSignInService().isSigned()
+    fun isSearchable(sectionId: Int): Boolean = (
+        sectionId == MediaGroup.TYPE_HISTORY || sectionId == MediaGroup.TYPE_SUBSCRIPTIONS ||
+            sectionId == MediaGroup.TYPE_WATCH_LATER || sectionId == MediaGroup.TYPE_MY_VIDEOS
+        ) && getSignInService().isSigned()
 
     /**
      * The query whose results take the place of the cards of the section shown, null while its cards are shown
      */
-    @Nullable
     fun getSectionSearchQuery(): String? = mSearchQuery
 
     /**
      * The results of a search take the place of the section's cards
      */
-    private fun isSearchShown(): Boolean =
-        mSearchQuery != null && mSearchResults != null && isSection(mSearchResults!!.section.id)
+    private fun isSearchShown(): Boolean = mSearchQuery != null && mSearchResults != null && isSection(mSearchResults!!.section.id)
 
     /**
      * Search inside the section shown, History (#187), Subscriptions, Watch later (#196) or My videos (#197): its videos whose title or
@@ -1100,7 +1114,7 @@ class BrowsePresenter @Inject constructor(
      * readPlaylist). The section all read without one stays as it is and says so, as Search in playlist does (see
      * ChannelUploadsPresenter.onSearchSubmit). Back brings the section back (see onBack).
      */
-    fun searchSection(@Nullable query: String?) {
+    fun searchSection(query: String?) {
         val queryWords = PlaylistSearch.getQueryWords(query)
 
         if (view == null || !canSearchSection() || queryWords.isEmpty()) {
@@ -1170,7 +1184,8 @@ class BrowsePresenter @Inject constructor(
                 val group: Flow<MediaGroup> = flowOf(PlaylistSearch.toMediaGroup(found, MediaGroup.TYPE_WATCH_LATER))
 
                 mHiddenVideoResolver.resolveGroup(
-                    mVideoCategoryManager.resolveGroup(group)!!, results.section
+                    mVideoCategoryManager.resolveGroup(group)!!,
+                    results.section
                 ).map { found }
             }
             .subscribe(
@@ -1229,7 +1244,8 @@ class BrowsePresenter @Inject constructor(
 
         // As the section's pages are (see updateVideoGrid): what hides some of their videos is known before they're matched
         mSearchAction = mHiddenVideoResolver.resolveGroup(
-            mVideoCategoryManager.resolveGroup(page)!!, results.section
+            mVideoCategoryManager.resolveGroup(page)!!,
+            results.section
         )
             .subscribe(
                 { mediaGroup ->
@@ -1416,6 +1432,7 @@ class BrowsePresenter @Inject constructor(
                     updateLocalGrid(section, localVideos)
                 }
             }
+
             BrowseSection.TYPE_ROW -> {
                 if (section.id == MediaGroup.TYPE_HIDDEN_VIDEOS) {
                     updateHiddenVideoRows(section)
@@ -1425,14 +1442,17 @@ class BrowsePresenter @Inject constructor(
                 val groups = mRowMapping[section.id]
                 updateVideoRows(section, groups, section.isAuthOnly())
             }
+
             BrowseSection.TYPE_SETTINGS_GRID -> {
                 val items = mSettingsGridMapping[section.id]
                 updateSettingsGrid(section, items)
             }
+
             BrowseSection.TYPE_MULTI_GRID -> {
                 val group2 = mGridMapping[section.id]
                 updateVideoGrid(section, group2, 0, section.isAuthOnly())
             }
+
             BrowseSection.TYPE_ERROR -> {
                 view!!.showProgressBar(false)
             }
@@ -1557,7 +1577,8 @@ class BrowsePresenter @Inject constructor(
         val duplicateFilter = if (duplicatesData.isSectionEnabled(section.id)) mDuplicateFilterProvider.get() else null
 
         val updateAction = mHiddenVideoResolver.resolveGroups(
-            mVideoCategoryManager.resolveGroups(groups)!!, section
+            mVideoCategoryManager.resolveGroups(groups)!!,
+            section
         )
             // The rows that lost their videos to Hide content get the next ones before they're shown. Not the hidden ones: they're
             // kept as they are (see isHiddenRow).
@@ -1637,7 +1658,9 @@ class BrowsePresenter @Inject constructor(
                 // Apart from one on YouTube of the same title: they're separate playlists
                 videoGroup.title =
                     String.format(
-                        "%s %s %s", videoGroup.title, Video.TERTIARY_TEXT_DELIM,
+                        "%s %s %s",
+                        videoGroup.title,
+                        Video.TERTIARY_TEXT_DELIM,
                         context!!.getString(R.string.on_this_device)
                     )
             }
@@ -1764,7 +1787,8 @@ class BrowsePresenter @Inject constructor(
         val isReadOn = AtomicBoolean()
 
         val updateAction = mHiddenVideoResolver.resolveGroup(
-            mVideoCategoryManager.resolveGroup(group)!!, section
+            mVideoCategoryManager.resolveGroup(group)!!,
+            section
         )
             .subscribe(
                 { mediaGroup ->
@@ -1781,7 +1805,8 @@ class BrowsePresenter @Inject constructor(
                     // The grid of History: the videos or the shorts watched here, of the kind it shows. A first page without
                     // one of the kind isn't an empty History when it has a next page (e.g. its shorts are further down).
                     appendLocalHistory(
-                        videoGroup, section.getType() == BrowseSection.TYPE_SHORTS_GRID,
+                        videoGroup,
+                        section.getType() == BrowseSection.TYPE_SHORTS_GRID,
                         videoGroup.isEmpty() && mediaGroup.nextPageKey == null
                     )
                     view!!.updateSection(videoGroup)
@@ -1834,8 +1859,10 @@ class BrowsePresenter @Inject constructor(
         }
 
         val currentSection = mCurrentSection
-        if (currentSection != null && (mLocalGridMappings.containsKey(currentSection.id) ||
-                currentSection.id == MediaGroup.TYPE_HIDDEN_VIDEOS)
+        if (currentSection != null && (
+                mLocalGridMappings.containsKey(currentSection.id) ||
+                    currentSection.id == MediaGroup.TYPE_HIDDEN_VIDEOS
+                )
         ) {
             Log.d(TAG, "Local section doesn't assume a continuation...")
             return
@@ -1968,8 +1995,7 @@ class BrowsePresenter @Inject constructor(
         updateVideoGrid(mCurrentSection!!, ChannelUploadsEntryPoint.from(context!!).obtainUploadsObservable(item), 1, false)
     }
 
-    private fun belongsToChannelUploadsMultiGrid(item: Video): Boolean =
-        isMultiGridChannelUploadsSection() && belongsToChannelUploads(item)
+    private fun belongsToChannelUploadsMultiGrid(item: Video): Boolean = isMultiGridChannelUploadsSection() && belongsToChannelUploads(item)
 
     private fun belongsToChannelUploads(item: Video): Boolean = item.belongsToChannelUploads() && !item.hasVideo()
 
@@ -1998,7 +2024,6 @@ class BrowsePresenter @Inject constructor(
     /**
      * The rows of a section from [getVideoSections], in parts. A grid is one row, only its first page.
      */
-    @Nullable
     fun getSectionContentObserve(sectionId: Int): Flow<List<MediaGroup>>? {
         val rows = mRowMapping[sectionId]
 
@@ -2113,42 +2138,41 @@ class BrowsePresenter @Inject constructor(
 
         // Not a row added to Home, e.g. a channel with News in its name
         (mediaGroups as MutableList<MediaGroup>).removeAll { value ->
-            !mAddedHomeRows.containsKey(value) && (Helpers.containsAny(
-                value.title,
-                "Primetime", // Free movies and shows row
-                "News", // Top news
-                "news", // Top news
-                "NBA TV", // Sports
-                "The Life of a Showgirl", // Taylor Swift ADS
-                "FIFA", // Sports (FIFA World Cup 2026™)
-                "FORMULA 1" // Sports (FORMULA 1 BRITISH GRAND PRIX)
-            ) || Helpers.equalsAny(
-                value.title,
-                // context!!.getString(R.string.news_row_name),
-                context!!.getString(R.string.breaking_news_row_name),
-                context!!.getString(R.string.covid_news_row_name)
-            ))
+            !mAddedHomeRows.containsKey(value) && (
+                Helpers.containsAny(
+                    value.title,
+                    "Primetime", // Free movies and shows row
+                    "News", // Top news
+                    "news", // Top news
+                    "NBA TV", // Sports
+                    "The Life of a Showgirl", // Taylor Swift ADS
+                    "FIFA", // Sports (FIFA World Cup 2026™)
+                    "FORMULA 1" // Sports (FORMULA 1 BRITISH GRAND PRIX)
+                ) || Helpers.equalsAny(
+                    value.title,
+                    // context!!.getString(R.string.news_row_name),
+                    context!!.getString(R.string.breaking_news_row_name),
+                    context!!.getString(R.string.covid_news_row_name)
+                )
+                )
         }
     }
 
-    private fun createPinnedGridAction(item: Video): Flow<MediaGroup> =
-        if (item.channelGroupId != null) {
-            getContentService().getChannelFeedObserve(
-                *mChannelGroupService.findChannelIdsForGroup(item.channelGroupId)!!
-            )
-        } else {
-            ChannelUploadsEntryPoint.from(context!!).obtainUploadsObservable(item)!!
-        }
+    private fun createPinnedGridAction(item: Video): Flow<MediaGroup> = if (item.channelGroupId != null) {
+        getContentService().getChannelFeedObserve(
+            *mChannelGroupService.findChannelIdsForGroup(item.channelGroupId)!!
+        )
+    } else {
+        ChannelUploadsEntryPoint.from(context!!).obtainUploadsObservable(item)!!
+    }
 
-    private fun createPinnedRowAction(item: Video): Flow<List<MediaGroup>> =
-        ChannelEntryPoint.from(context).obtainChannelObservable(item.channelId)
+    private fun createPinnedRowAction(item: Video): Flow<List<MediaGroup>> = ChannelEntryPoint.from(context).obtainChannelObservable(item.channelId)
 
     /**
      * Is Channels new look enabled?
      */
-    fun isMultiGridChannelUploadsSection(): Boolean =
-        mCurrentSection != null && mCurrentSection!!.getType() == BrowseSection.TYPE_MULTI_GRID &&
-            mCurrentSection!!.id == MediaGroup.TYPE_CHANNEL_UPLOADS
+    fun isMultiGridChannelUploadsSection(): Boolean = mCurrentSection != null && mCurrentSection!!.getType() == BrowseSection.TYPE_MULTI_GRID &&
+        mCurrentSection!!.id == MediaGroup.TYPE_CHANNEL_UPLOADS
 
     fun isSettingsSection(): Boolean = isSection(MediaGroup.TYPE_SETTINGS)
 
@@ -2248,14 +2272,17 @@ class BrowsePresenter @Inject constructor(
         }
     }
 
-    private fun createPinnedSection(item: Video): BrowseSection =
-        BrowseSection(
-            item.ensureId(), item.displayTitle(), if (enableRows(item)) BrowseSection.TYPE_ROW else BrowseSection.TYPE_GRID,
-            R.drawable.icon_pin, item.preferredImageUrl(), false, item
-        )
+    private fun createPinnedSection(item: Video): BrowseSection = BrowseSection(
+        item.ensureId(),
+        item.displayTitle(),
+        if (enableRows(item)) BrowseSection.TYPE_ROW else BrowseSection.TYPE_GRID,
+        R.drawable.icon_pin,
+        item.preferredImageUrl(),
+        false,
+        item
+    )
 
-    private fun enableRows(item: Video): Boolean =
-        getMainUIData().isPinnedChannelRowsEnabled() && item.hasChannel() && !item.isPlaylistAsChannel()
+    private fun enableRows(item: Video): Boolean = getMainUIData().isPinnedChannelRowsEnabled() && item.hasChannel() && !item.isPlaylistAsChannel()
 
     private fun handleLoadError(error: Throwable?) {
         if (view == null) {
@@ -2384,7 +2411,7 @@ class BrowsePresenter @Inject constructor(
          * later or Search My videos. In the search box of the modern skins before a query, on the keyboard of the search in both skins,
          * and on the item of its cards' menu (see VideoMenuPresenter).
          */
-                fun getSectionSearchName(sectionId: Int): Int = when (sectionId) {
+        fun getSectionSearchName(sectionId: Int): Int = when (sectionId) {
             MediaGroup.TYPE_SUBSCRIPTIONS -> R.string.search_box_subscriptions
             MediaGroup.TYPE_WATCH_LATER -> R.string.search_box_watch_later
             MediaGroup.TYPE_MY_VIDEOS -> R.string.search_box_my_videos

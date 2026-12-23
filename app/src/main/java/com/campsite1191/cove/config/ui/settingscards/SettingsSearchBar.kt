@@ -18,6 +18,8 @@ import android.widget.EditText
 import android.widget.ListView
 import android.widget.TextView
 import androidx.core.util.Consumer
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.settingssearch.SettingEntry
 import com.campsite1191.cove.config.settingssearch.SettingsCatalog
@@ -174,7 +176,7 @@ class SettingsSearchBar private constructor(
             }
 
             // Down to the settings found, when there are any (the cards otherwise)
-            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && mResults.visibility == View.VISIBLE) {
+            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && mResults.isVisible) {
                 mResults.requestFocus()
                 mResults.setSelection(0)
                 return@setOnKeyListener true
@@ -234,7 +236,7 @@ class SettingsSearchBar private constructor(
             }
 
             // Down to the texts searched, when there are any (the cards otherwise)
-            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && mIsShowingHistory && mResults.visibility == View.VISIBLE) {
+            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && mIsShowingHistory && mResults.isVisible) {
                 mResults.requestFocus()
                 mResults.setSelection(0)
                 return@setOnKeyListener true
@@ -356,13 +358,9 @@ class SettingsSearchBar private constructor(
     /**
      * Towards the end of the bar, where the history button is: right, left in a right-to-left language
      */
-    private fun getKeyToEnd(): Int {
-        return if (mContainer.layoutDirection == View.LAYOUT_DIRECTION_RTL) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
-    }
+    private fun getKeyToEnd(): Int = if (mContainer.layoutDirection == View.LAYOUT_DIRECTION_RTL) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
 
-    private fun getKeyToStart(): Int {
-        return if (getKeyToEnd() == KeyEvent.KEYCODE_DPAD_RIGHT) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
-    }
+    private fun getKeyToStart(): Int = if (getKeyToEnd() == KeyEvent.KEYCODE_DPAD_RIGHT) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
 
     private fun addToHistory() {
         mSearchHistory.add(mField.text.toString())
@@ -520,9 +518,7 @@ class SettingsSearchBar private constructor(
             notifyDataSetChanged()
         }
 
-        fun isClearRow(position: Int): Boolean {
-            return mHasClearRow && position == count - 1
-        }
+        fun isClearRow(position: Int): Boolean = mHasClearRow && position == count - 1
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
             val view = convertView ?: mInflater.inflate(R.layout.settings_search_row, parent, false)
@@ -578,7 +574,7 @@ class SettingsSearchBar private constructor(
          * room for the bar under it (see SettingsCardsLayout, modern_settings_list_top_under_search).
          * @param runWithPassword runs a setting opened from the search, as a card
          */
-                fun attach(root: View, titleView: TextView, runWithPassword: Consumer<Runnable>): SettingsSearchBar {
+        fun attach(root: View, titleView: TextView, runWithPassword: Consumer<Runnable>): SettingsSearchBar {
             val bar = SettingsSearchBar(root, titleView, runWithPassword)
             bar.setup()
             // Before the first search

@@ -116,11 +116,19 @@ class StationFilterTest {
     private fun row(groupType: Int, vararg indexes: Int): ShelfSectionMediaGroup {
         val all = items()
         val picked = JsonArray(indexes.map { all[it] })
-        val shelf = JsonObject(mapOf("shelfRenderer" to JsonObject(mapOf(
-            "content" to JsonObject(mapOf(
-                "horizontalListRenderer" to JsonObject(mapOf("items" to picked))
-            ))
-        ))))
+        val shelf = JsonObject(
+            mapOf(
+                "shelfRenderer" to JsonObject(
+                    mapOf(
+                        "content" to JsonObject(
+                            mapOf(
+                                "horizontalListRenderer" to JsonObject(mapOf("items" to picked))
+                            )
+                        )
+                    )
+                )
+            )
+        )
 
         return ShelfSectionMediaGroup(APP_JSON.decodeFromJsonElement<Shelf>(shelf), MediaGroupOptions.create(groupType))
     }
@@ -139,6 +147,7 @@ class StationFilterTest {
         fun collect(element: JsonElement) {
             when (element) {
                 is JsonArray -> element.forEach { collect(it) }
+
                 is JsonObject -> {
                     if ("tileRenderer" in element) {
                         tiles.add(APP_JSON.decodeFromJsonElement<ItemWrapper>(element))
@@ -146,6 +155,7 @@ class StationFilterTest {
                         element.values.forEach { collect(it) }
                     }
                 }
+
                 else -> Unit
             }
         }

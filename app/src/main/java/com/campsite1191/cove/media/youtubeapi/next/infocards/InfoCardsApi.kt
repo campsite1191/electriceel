@@ -16,7 +16,9 @@ interface InfoCardsApi {
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/next")
     fun getInfoCards(
-        @Body query: InnertubeRequest, @Header("User-Agent") userAgent: String?,
-        @Header("X-Youtube-Client-Name") clientName: String?, @Header("X-Youtube-Client-Version") clientVersion: String?
+        @Body query: InnertubeRequest,
+        @Header("User-Agent") userAgent: String?,
+        @Header("X-Youtube-Client-Name") clientName: String?,
+        @Header("X-Youtube-Client-Version") clientVersion: String?
     ): Call<InfoCardsResult>
 }

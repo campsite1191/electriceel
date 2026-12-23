@@ -140,9 +140,7 @@ class SabrExtractorInput : ExtractorInput {
     }
 
     @Throws(IOException::class)
-    override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
-        return forward(length) { newLength -> data!!.data.read(buffer, offset, newLength) }
-    }
+    override fun read(buffer: ByteArray, offset: Int, length: Int): Int = forward(length) { newLength -> data!!.data.read(buffer, offset, newLength) }
 
     @Throws(IOException::class)
     override fun readFully(buffer: ByteArray, offset: Int, length: Int) {
@@ -155,16 +153,12 @@ class SabrExtractorInput : ExtractorInput {
         offset: Int,
         length: Int,
         allowEndOfInput: Boolean
-    ): Boolean {
-        return forwardFully(length) { total, newLength ->
-            data!!.data.readFully(buffer, offset + total, newLength, ALLOW_END_OF_INPUT)
-        }
+    ): Boolean = forwardFully(length) { total, newLength ->
+        data!!.data.readFully(buffer, offset + total, newLength, ALLOW_END_OF_INPUT)
     }
 
     @Throws(IOException::class)
-    override fun skip(length: Int): Int {
-        return forward(length) { newLength -> data!!.data.skip(newLength) }
-    }
+    override fun skip(length: Int): Int = forward(length) { newLength -> data!!.data.skip(newLength) }
 
     @Throws(IOException::class)
     override fun skipFully(length: Int) {
@@ -172,19 +166,13 @@ class SabrExtractorInput : ExtractorInput {
     }
 
     @Throws(IOException::class)
-    override fun skipFully(length: Int, allowEndOfInput: Boolean): Boolean {
-        return forwardFully(length) { _, newLength ->
-            data!!.data.skipFully(newLength, ALLOW_END_OF_INPUT)
-        }
+    override fun skipFully(length: Int, allowEndOfInput: Boolean): Boolean = forwardFully(length) { _, newLength ->
+        data!!.data.skipFully(newLength, ALLOW_END_OF_INPUT)
     }
 
-    override fun getPosition(): Long {
-        return getPositionInt()
-    }
+    override fun getPosition(): Long = getPositionInt()
 
-    override fun getLength(): Long {
-        return C.LENGTH_UNSET.toLong()
-    }
+    override fun getLength(): Long = C.LENGTH_UNSET.toLong()
 
     override fun <E : Throwable> setRetryPosition(p: Long, e: E) {
         throwShouldNotBeCalled()
@@ -303,10 +291,8 @@ class SabrExtractorInput : ExtractorInput {
      * (Multiple Segment elements not supported), the chunk ended with its first segment and the rest of the response was thrown away,
      * then asked for again. On 2026-11-15, 5 of a 4K stream's responses after each start or seek: ~3 MB thrown away each.
      */
-    private fun startsNextFile(part: MediaSegmentDataSabrPart): Boolean {
-        return isLiveSegmentAFile && sabrStream.isLive() && !part.isInitSegment &&
-                lastSequenceNumber != -1L && part.sequenceNumber != lastSequenceNumber
-    }
+    private fun startsNextFile(part: MediaSegmentDataSabrPart): Boolean = isLiveSegmentAFile && sabrStream.isLive() && !part.isInitSegment &&
+        lastSequenceNumber != -1L && part.sequenceNumber != lastSequenceNumber
 
     /**
      * A debug line of an init request's response, once read as far as it is: how it ended, its bytes read and its parts (see
@@ -328,9 +314,7 @@ class SabrExtractorInput : ExtractorInput {
     }
 
     @Throws(IOException::class)
-    private fun forward(length: Int, callback: ForwardCallback): Int {
-        return forwardReal(length, callback)
-    }
+    private fun forward(length: Int, callback: ForwardCallback): Int = forwardReal(length, callback)
 
     @Throws(IOException::class)
     private fun forwardReal(length: Int, callback: ForwardCallback): Int {
@@ -358,9 +342,7 @@ class SabrExtractorInput : ExtractorInput {
     }
 
     @Throws(IOException::class)
-    private fun forwardFully(length: Int, callback: ForwardFullyCallback): Boolean {
-        return forwardFullyReal(length, callback)
-    }
+    private fun forwardFully(length: Int, callback: ForwardFullyCallback): Boolean = forwardFullyReal(length, callback)
 
     @Throws(IOException::class)
     private fun forwardFullyReal(length: Int, callback: ForwardFullyCallback): Boolean {
@@ -399,17 +381,11 @@ class SabrExtractorInput : ExtractorInput {
         return result
     }
 
-    private fun getPositionInt(): Long {
-        return position
-    }
+    private fun getPositionInt(): Long = position
 
-    private fun getRemaining(): Int {
-        return data!!.contentLength - getAdvance().toInt()
-    }
+    private fun getRemaining(): Int = data!!.contentLength - getAdvance().toInt()
 
-    private fun getAdvance(): Long {
-        return position - startPosition
-    }
+    private fun getAdvance(): Long = position - startPosition
 
     /**
      * Whether an init request's answer is read to its end (see fetchData)
@@ -433,7 +409,7 @@ class SabrExtractorInput : ExtractorInput {
         /**
          * @param policy null: cut at the init segment always
          */
-                fun setInitReadPolicy(policy: InitReadPolicy?) {
+        fun setInitReadPolicy(policy: InitReadPolicy?) {
             sInitReadPolicy = policy
         }
 
@@ -462,17 +438,13 @@ class SabrExtractorInput : ExtractorInput {
             throw IllegalStateException(msg)
         }
 
-        private fun throwPlayerResponseReloadRequested(sabrPart: RefreshPlayerResponseSabrPart) {
-            throw SabrReloadPlayerError(sabrPart.reloadPlaybackToken)
-        }
+        private fun throwPlayerResponseReloadRequested(sabrPart: RefreshPlayerResponseSabrPart): Unit = throw SabrReloadPlayerError(sabrPart.reloadPlaybackToken)
 
         /**
          * The stream ended. If the server told us to back off, honor it instead of re-requesting immediately - otherwise we burn exactly
          * the waiting period the server asked for.
          */
-        private fun throwBackoffRequested(backoffMs: Int) {
-            throw SabrBackoffError(backoffMs)
-        }
+        private fun throwBackoffRequested(backoffMs: Int): Unit = throw SabrBackoffError(backoffMs)
 
         private fun throwIfAttestationRequired(sabrPart: PoTokenStatusSabrPart) {
             if (sabrPart.status == PoTokenStatus.INVALID || sabrPart.status == PoTokenStatus.MISSING) {

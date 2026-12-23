@@ -26,7 +26,7 @@ class YouTubeServiceManager private constructor() : ServiceManager {
         private val TAG = YouTubeServiceManager::class.java.simpleName
         private var sInstance: YouTubeServiceManager? = null
 
-                fun instance(): ServiceManager {
+        fun instance(): ServiceManager {
             if (sInstance == null) {
                 sInstance = YouTubeServiceManager()
             }
@@ -37,9 +37,7 @@ class YouTubeServiceManager private constructor() : ServiceManager {
         /**
          * The YouTube client the formats are fetched with, e.g. TV or INNERTUBE (see FormatInfoWrapper#getClientName)
          */
-                fun getCurrentClientName(): String {
-            return FormatInfoWrapper.getClientName()
-        }
+        fun getCurrentClientName(): String = FormatInfoWrapper.getClientName()
 
         @Volatile
         private var sRunClientListener: RunClientListener? = null
@@ -48,7 +46,7 @@ class YouTubeServiceManager private constructor() : ServiceManager {
          * The diagnostics' (see the app's RunClient): a start fetched with the run's client says since when and how it is that one.
          * 5YFMM1P1: two starts on VISIONOS as "the run's client", the settings saying TV, and nothing told what had switched it.
          */
-                fun setRunClientListener(listener: RunClientListener?) {
+        fun setRunClientListener(listener: RunClientListener?) {
             sRunClientListener = listener
         }
 
@@ -68,33 +66,19 @@ class YouTubeServiceManager private constructor() : ServiceManager {
         Log.d(TAG, "Starting...")
     }
 
-    override fun getSignInService(): SignInService {
-        return getYouTubeSignInService()
-    }
+    override fun getSignInService(): SignInService = getYouTubeSignInService()
 
-    override fun getLiveChatService(): LiveChatService {
-        return getYouTubeLiveChatService()
-    }
+    override fun getLiveChatService(): LiveChatService = getYouTubeLiveChatService()
 
-    override fun getCommentsService(): CommentsService {
-        return getYouTubeCommentsService()
-    }
+    override fun getCommentsService(): CommentsService = getYouTubeCommentsService()
 
-    override fun getContentService(): ContentService {
-        return getYouTubeContentService()
-    }
+    override fun getContentService(): ContentService = getYouTubeContentService()
 
-    override fun getMediaItemService(): MediaItemService {
-        return getYouTubeMediaItemService()
-    }
+    override fun getMediaItemService(): MediaItemService = getYouTubeMediaItemService()
 
-    override fun getNotificationsService(): NotificationsService {
-        return getYouTubeNotificationsService()
-    }
+    override fun getNotificationsService(): NotificationsService = getYouTubeNotificationsService()
 
-    override fun getChannelGroupService(): ChannelGroupService {
-        return getChannelGroupServiceImpl()
-    }
+    override fun getChannelGroupService(): ChannelGroupService = getChannelGroupServiceImpl()
 
     override fun invalidateCache() {
         LocaleManager.unhold()
@@ -126,25 +110,17 @@ class YouTubeServiceManager private constructor() : ServiceManager {
         mWarmUpPlaybackAction = Coroutines.runAsync { FormatInfoWrapper.warmUp(videoId) }
     }
 
-    override fun isPoTokenToMake(): Boolean {
-        return FormatInfoWrapper.isPoTokenToMake()
-    }
+    override fun isPoTokenToMake(): Boolean = FormatInfoWrapper.isPoTokenToMake()
 
-    override fun isPoTokenMakeUnreachable(): Boolean {
-        return PoTokenGate.isTvMakeUnreachable()
-    }
+    override fun isPoTokenMakeUnreachable(): Boolean = PoTokenGate.isTvMakeUnreachable()
 
     override fun refreshPoTokenIfDue() {
         FormatInfoWrapper.refreshPoTokenIfDue()
     }
 
-    override fun takePoTokenNetworkFailure(): String? {
-        return PoTokenGate.takeNetworkFailure()
-    }
+    override fun takePoTokenNetworkFailure(): String? = PoTokenGate.takeNetworkFailure()
 
-    override fun isPlayerDataToRefresh(): Boolean {
-        return AppService.instance().isPlayerDataToRefresh()
-    }
+    override fun isPlayerDataToRefresh(): Boolean = AppService.instance().isPlayerDataToRefresh()
 
     /**
      * See FormatInfoWrapper#setStartInProgress
@@ -192,9 +168,7 @@ class YouTubeServiceManager private constructor() : ServiceManager {
         }
     }
 
-    override fun describeClientsAtBotCheck(): String? {
-        return VideoInfoService.instance().describeBotChecks()
-    }
+    override fun describeClientsAtBotCheck(): String? = VideoInfoService.instance().describeBotChecks()
 
     override fun isClientAtBotCheck(clientName: String?): Boolean {
         if (clientName == null) {

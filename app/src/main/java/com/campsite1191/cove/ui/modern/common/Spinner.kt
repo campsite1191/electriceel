@@ -9,7 +9,7 @@ import com.campsite1191.cove.R
  * The loading spinner of the modern interface: the same look and size on every screen.
  */
 object Spinner {
-        fun create(context: Context): ProgressBar {
+    fun create(context: Context): ProgressBar {
         val spinner = ProgressBar(context, null, android.R.attr.progressBarStyleLarge)
         apply(spinner)
         return spinner
@@ -18,7 +18,7 @@ object Spinner {
     /**
      * Restyles an existing spinner (e.g. the one the player creates).
      */
-        fun apply(spinner: ProgressBar) {
+    fun apply(spinner: ProgressBar) {
         val context = spinner.context
         spinner.indeterminateDrawable =
             ProgressBar(context, null, android.R.attr.progressBarStyleLarge).indeterminateDrawable

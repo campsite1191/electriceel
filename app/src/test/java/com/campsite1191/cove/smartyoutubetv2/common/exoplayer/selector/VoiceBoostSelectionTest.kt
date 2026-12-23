@@ -142,35 +142,32 @@ class VoiceBoostSelectionTest {
         /**
          * Fake format restored from the saved preferences
          */
-        private fun saved(id: String, codecs: String, bitrate: Int, isDrc: Boolean, isVb: Boolean): MediaTrack =
-            ExoFormatItem.from(
-                FormatItem.TYPE_AUDIO,
-                TrackSelectorManager.RENDERER_INDEX_AUDIO,
-                id,
-                codecs,
-                -1, -1, -1f,
-                "en",
-                false,
-                bitrate,
-                isDrc,
-                isVb
-            )?.track!!
+        private fun saved(id: String, codecs: String, bitrate: Int, isDrc: Boolean, isVb: Boolean): MediaTrack = ExoFormatItem.from(
+            FormatItem.TYPE_AUDIO,
+            TrackSelectorManager.RENDERER_INDEX_AUDIO,
+            id,
+            codecs,
+            -1, -1, -1f,
+            "en",
+            false,
+            bitrate,
+            isDrc,
+            isVb
+        )?.track!!
 
-        private fun opus(isDrc: Boolean, isVb: Boolean): Format =
-            audio("251", MimeTypes.AUDIO_OPUS, "opus", 140_000, isDrc, isVb)
+        private fun opus(isDrc: Boolean, isVb: Boolean): Format = audio("251", MimeTypes.AUDIO_OPUS, "opus", 140_000, isDrc, isVb)
 
-        private fun audio(id: String, mimeType: String, codecs: String, bitrate: Int, isDrc: Boolean, isVb: Boolean): Format =
-            Format.Builder()
-                .setId(id)
-                .setSampleMimeType(mimeType)
-                .setCodecs(codecs)
-                .setAverageBitrate(bitrate)
-                .setMaxInputSize(Format.NO_VALUE)
-                .setChannelCount(2)
-                .setSampleRate(48_000)
-                .setSelectionFlags(0)
-                .setLanguage("en")
-                .setMetadata(Metadata(SabrFormatMetadata(null, null, 0L, isDrc, isVb)))
-                .build()
+        private fun audio(id: String, mimeType: String, codecs: String, bitrate: Int, isDrc: Boolean, isVb: Boolean): Format = Format.Builder()
+            .setId(id)
+            .setSampleMimeType(mimeType)
+            .setCodecs(codecs)
+            .setAverageBitrate(bitrate)
+            .setMaxInputSize(Format.NO_VALUE)
+            .setChannelCount(2)
+            .setSampleRate(48_000)
+            .setSelectionFlags(0)
+            .setLanguage("en")
+            .setMetadata(Metadata(SabrFormatMetadata(null, null, 0L, isDrc, isVb)))
+            .build()
     }
 }

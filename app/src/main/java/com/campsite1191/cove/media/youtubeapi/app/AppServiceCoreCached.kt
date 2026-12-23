@@ -116,13 +116,9 @@ internal open class AppServiceCoreCached : AppServiceCore() {
         return mAppInfo
     }
 
-    private fun isAppInfoExpired(): Boolean {
-        return System.currentTimeMillis() - mAppInfoUpdateTimeMs >= CACHE_REFRESH_PERIOD_MS
-    }
+    private fun isAppInfoExpired(): Boolean = System.currentTimeMillis() - mAppInfoUpdateTimeMs >= CACHE_REFRESH_PERIOD_MS
 
-    override fun isPlayerDataToRefresh(): Boolean {
-        return isAppInfoToRefresh() || isStandInToSwap()
-    }
+    override fun isPlayerDataToRefresh(): Boolean = isAppInfoToRefresh() || isStandInToSwap()
 
     /**
      * The app info is due its refresh within the hour, or past it
@@ -130,8 +126,8 @@ internal open class AppServiceCoreCached : AppServiceCore() {
     private fun isAppInfoToRefresh(): Boolean {
         val nowMs = System.currentTimeMillis()
 
-        return mAppInfo != null && nowMs - mAppInfoUpdateTimeMs >= CACHE_REFRESH_PERIOD_MS - REFRESH_AHEAD_MS
-            && (mRefreshFailedMs < 0 || nowMs - mRefreshFailedMs >= REFRESH_RETRY_MS)
+        return mAppInfo != null && nowMs - mAppInfoUpdateTimeMs >= CACHE_REFRESH_PERIOD_MS - REFRESH_AHEAD_MS &&
+            (mRefreshFailedMs < 0 || nowMs - mRefreshFailedMs >= REFRESH_RETRY_MS)
     }
 
     /**
@@ -238,21 +234,15 @@ internal open class AppServiceCoreCached : AppServiceCore() {
         TclPlayerDataExtractor.preprocessAhead(playerUrl)
     }
 
-    override fun getPlayerDataExtractor(playerUrl: String?): PlayerDataExtractor? {
-        return getPlayerDataExtractorSync(null, playerUrl)
+    override fun getPlayerDataExtractor(playerUrl: String?): PlayerDataExtractor? = getPlayerDataExtractorSync(null, playerUrl)
+
+    override fun getPlayerDataExtractor(client: AppClient?): PlayerDataExtractor = FetchStages.time("player JS", null) {
+        val playerUrl = FetchStages.time("app info", null) { getPlayerUrl() }
+
+        getPlayerDataExtractorSync(client, playerUrl)
     }
 
-    override fun getPlayerDataExtractor(client: AppClient?): PlayerDataExtractor {
-        return FetchStages.time("player JS", null) {
-            val playerUrl = FetchStages.time("app info", null) { getPlayerUrl() }
-
-            getPlayerDataExtractorSync(client, playerUrl)
-        }
-    }
-
-    override fun getPlayerDataExtractor(client: AppClient?, playerUrl: String?): PlayerDataExtractor {
-        return getPlayerDataExtractorSync(client, playerUrl)
-    }
+    override fun getPlayerDataExtractor(client: AppClient?, playerUrl: String?): PlayerDataExtractor = getPlayerDataExtractorSync(client, playerUrl)
 
     private fun getPlayerDataExtractorSync(client: AppClient?, playerUrl: String?): PlayerDataExtractor {
         // Before the lock: it's the player's
@@ -278,7 +268,8 @@ internal open class AppServiceCoreCached : AppServiceCore() {
                 playerUrl,
                 if (check(appInfo)) appInfo!!.getPlayerUrl() else null,
                 AppConstants.playerUrls[0]
-            ) }
+            )
+        }
     }
 
     override fun getClientData(clientUrl: String?): ClientData? {
@@ -332,17 +323,11 @@ internal open class AppServiceCoreCached : AppServiceCore() {
         return mWebPlayerDataExtractor != null || mTclPlayerDataExtractor != null
     }
 
-    private fun check(appInfo: AppInfoCached?): Boolean {
-        return appInfo != null && appInfo.validate()
-    }
+    private fun check(appInfo: AppInfoCached?): Boolean = appInfo != null && appInfo.validate()
 
-    private fun check(clientData: ClientDataCached?): Boolean {
-        return clientData != null && clientData.validate()
-    }
+    private fun check(clientData: ClientDataCached?): Boolean = clientData != null && clientData.validate()
 
-    private fun getFailedPlayerUrl(): String? {
-        return getData().getFailedAppInfo()?.getPlayerUrl()
-    }
+    private fun getFailedPlayerUrl(): String? = getData().getFailedAppInfo()?.getPlayerUrl()
 
     /**
      * @param client the one whose player it is, its lock held (see getPlayerDataExtractorSync)
@@ -353,7 +338,9 @@ internal open class AppServiceCoreCached : AppServiceCore() {
         var playerDataExtractor = restoreExtractor(client)
 
         if (playerDataExtractor != null && Helpers.equalsAny(
-                playerUrls[MAIN], playerDataExtractor.playerUrl, getFailedPlayerUrl()
+                playerUrls[MAIN],
+                playerDataExtractor.playerUrl,
+                getFailedPlayerUrl()
             )
         ) {
             return playerDataExtractor
@@ -384,7 +371,13 @@ internal open class AppServiceCoreCached : AppServiceCore() {
                 continue
             }
 
-            val reason = if (idx == MAIN) loadReason else if (idx == DATA) LOAD_LAST_WORKING else LOAD_BUILT_IN
+            val reason = if (idx == MAIN) {
+                loadReason
+            } else if (idx == DATA) {
+                LOAD_LAST_WORKING
+            } else {
+                LOAD_BUILT_IN
+            }
             val load = FetchStages.begin("player JS load")
             // Told before it's loaded too: a start left inside the load says why it ran (WVE7ZKDD 22:18:13, 7ESEXE3B: a "player JS
             // load, still going" didn't say whether it was the run's first player or a new one)
@@ -406,6 +399,7 @@ internal open class AppServiceCoreCached : AppServiceCore() {
                             getData().setFailedAppInfo(null)
                             missing.url = null
                         }
+
                         DATA, APP_CONST -> {
                             if (isMainMissing) {
                                 // Not told as one that failed, which is never loaded again while it's the app info's: one interrupted
@@ -473,9 +467,13 @@ internal open class AppServiceCoreCached : AppServiceCore() {
         if (standInUrl == null || standInUrl == playerUrl || !isPlayerPreprocessed(standInUrl)) {
             FetchStages.mark(
                 STAGE_STAND_IN,
-                if (standInUrl == null) STAND_IN_NONE_KEPT
-                else if (standInUrl == playerUrl) STAND_IN_NONE_SAME
-                else STAND_IN_NONE_NOT_PREPROCESSED
+                if (standInUrl == null) {
+                    STAND_IN_NONE_KEPT
+                } else if (standInUrl == playerUrl) {
+                    STAND_IN_NONE_SAME
+                } else {
+                    STAND_IN_NONE_NOT_PREPROCESSED
+                }
             )
             return null
         }
@@ -552,17 +550,13 @@ internal open class AppServiceCoreCached : AppServiceCore() {
      * player's with 3 more digits (20522001). -1 for none, or one of another form.
      */
     @VisibleForTesting
-    protected open fun isPlayerPreprocessed(playerUrl: String): Boolean {
-        return TclPlayerDataExtractor.isPreprocessed(playerUrl)
-    }
+    protected open fun isPlayerPreprocessed(playerUrl: String): Boolean = TclPlayerDataExtractor.isPreprocessed(playerUrl)
 
     /**
      * Of the last TV player that worked, its timestamp and nonce kept on disk (see getStandIn). Null for none.
      */
     @VisibleForTesting
-    protected open fun getLastTclPlayerUrl(): String? {
-        return TclPlayerDataExtractor.getLastWorkingPlayerUrl()
-    }
+    protected open fun getLastTclPlayerUrl(): String? = TclPlayerDataExtractor.getLastWorkingPlayerUrl()
 
     @VisibleForTesting
     protected open fun runInBackground(task: Runnable) {
@@ -581,21 +575,15 @@ internal open class AppServiceCoreCached : AppServiceCore() {
      * From YouTube
      */
     @VisibleForTesting
-    protected open fun fetchAppInfo(userAgent: String?): AppInfo? {
-        return super.getAppInfo(userAgent)
-    }
+    protected open fun fetchAppInfo(userAgent: String?): AppInfo? = super.getAppInfo(userAgent)
 
     /**
      * Its player loaded (downloaded and made ready, unless it's cached)
      */
     @VisibleForTesting
-    protected open fun newPlayerDataExtractor(client: AppClient?, playerUrl: String): PlayerDataExtractor {
-        return super.getPlayerDataExtractor(client, playerUrl)!!
-    }
+    protected open fun newPlayerDataExtractor(client: AppClient?, playerUrl: String): PlayerDataExtractor = super.getPlayerDataExtractor(client, playerUrl)!!
 
-    private fun restoreExtractor(client: AppClient?): PlayerDataExtractor? {
-        return if (isTcl(client)) mTclPlayerDataExtractor else mWebPlayerDataExtractor
-    }
+    private fun restoreExtractor(client: AppClient?): PlayerDataExtractor? = if (isTcl(client)) mTclPlayerDataExtractor else mWebPlayerDataExtractor
 
     private fun persistExtractor(client: AppClient?, extractor: PlayerDataExtractor?) {
         if (isTcl(client)) {
@@ -678,7 +666,7 @@ internal open class AppServiceCoreCached : AppServiceCore() {
         private const val DATA = 1
         private const val APP_CONST = 2
 
-                @VisibleForTesting
+        @VisibleForTesting
         fun getPlayerAgeDays(signatureTimestamp: String?, nowMs: Long): Int {
             if (signatureTimestamp == null || signatureTimestamp.length < 5) {
                 return -1

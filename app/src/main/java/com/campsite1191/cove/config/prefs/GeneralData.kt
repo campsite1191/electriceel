@@ -12,7 +12,7 @@ import javax.inject.Singleton
 @Singleton
 class GeneralData @Inject constructor(
     @ApplicationContext context: Context,
-    private val prefs: AppPrefs,
+    private val prefs: AppPrefs
 ) : ProfileChangeListener {
     private var backupZipName: String? = null
     private var mAppExitShortcut = 0
@@ -360,8 +360,7 @@ class GeneralData @Inject constructor(
      * The changelog of the version, null when the one saved is another's: it's saved by the in-app updater only, so after an update
      * installed another way (e.g. a store app, adb) it's an older version's, and it was shown under the current one's name
      */
-    fun getChangelog(versionName: String?): List<String>? =
-        if (changelogVersion != null && changelogVersion == versionName) changelog else null
+    fun getChangelog(versionName: String?): List<String>? = if (changelogVersion != null && changelogVersion == versionName) changelog else null
 
     /**
      * @param versionName the version the changelog is of, the one being installed
@@ -518,7 +517,8 @@ class GeneralData @Inject constructor(
     private fun persistStateInt() {
         // Zero index is skipped. Selected sections were there.
         prefs.setProfileData(
-            GENERAL_DATA, Helpers.mergeData(
+            GENERAL_DATA,
+            Helpers.mergeData(
                 backupZipName, null, null, mAppExitShortcut, isReturnToLauncherEnabled,
                 backgroundShortcut, oldPinnedItems, isHideShortsFromSubscriptionsEnabled,
                 fastForwardRewindAction, null, null, isBridgeCheckEnabled, isOkButtonLongPressDisabled, lastPlaylistId,

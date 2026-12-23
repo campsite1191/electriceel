@@ -18,10 +18,10 @@ interface HiddenVideosEntryPoint {
     fun hiddenVideosData(): HiddenVideosData
 
     companion object {
-                fun from(context: Context?): HiddenVideosData =
-            EntryPointAccessors.fromApplication(
-                checkNotNull(context) { "No context" }.applicationContext, HiddenVideosEntryPoint::class.java
-            )
-                .hiddenVideosData()
+        fun from(context: Context?): HiddenVideosData = EntryPointAccessors.fromApplication(
+            checkNotNull(context) { "No context" }.applicationContext,
+            HiddenVideosEntryPoint::class.java
+        )
+            .hiddenVideosData()
     }
 }

@@ -1,6 +1,7 @@
 package com.campsite1191.cove.presenter.service
 
 import android.util.Log
+import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.GeneralData
@@ -29,7 +30,7 @@ class GroupReferences @Inject constructor(
     private val channelGroupService: ChannelGroupServiceWrapper,
     private val generalData: GeneralData,
     private val hiddenVideosData: HiddenVideosData,
-    private val homeRowsData: HomeRowsData,
+    private val homeRowsData: HomeRowsData
 ) : ProfileChangeListener {
     private val updateAction = Runnable { update() }
 

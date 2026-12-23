@@ -44,8 +44,10 @@ class StaleRendererSelectionTest {
 
         // The source after the reload: one group, avc again
         val reloaded = video("136", MimeTypes.VIDEO_H264, "avc1.4d401f")
-        val after = mManager.onSelectVideoTrack(TrackGroupArray(TrackGroup(reloaded)),
-            DefaultTrackSelector.Parameters.DEFAULT)
+        val after = mManager.onSelectVideoTrack(
+            TrackGroupArray(TrackGroup(reloaded)),
+            DefaultTrackSelector.Parameters.DEFAULT
+        )
 
         assertNotNull(after)
         assertSame(reloaded, after!!.second.format)
@@ -75,6 +77,5 @@ class StaleRendererSelectionTest {
         return track
     }
 
-    private fun video(id: String, mimeType: String, codecs: String): Format =
-        Format.Builder().setId(id).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(2_000_000).setMaxInputSize(Format.NO_VALUE).setWidth(1280).setHeight(720).setFrameRate(30f).build()
+    private fun video(id: String, mimeType: String, codecs: String): Format = Format.Builder().setId(id).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(2_000_000).setMaxInputSize(Format.NO_VALUE).setWidth(1280).setHeight(720).setFrameRate(30f).build()
 }

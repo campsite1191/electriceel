@@ -16,8 +16,10 @@ class VideoInfoAgeGateTest {
     @Test
     fun anAgeCheckIsAgeGated() {
         // As a signed out WEB player response of Tq92D6wQ1mg (2026-11-23, asked in German), trimmed to its playability
-        val info = read("{\"playabilityStatus\": {\"status\": \"LOGIN_REQUIRED\", \"reason\": \"Melde dich an, um dein Alter zu " +
-            "bestätigen\", \"desktopLegacyAgeGateReason\": 1, \"contextParams\": \"Q0FFU0FnZ0I=\"}}")
+        val info = read(
+            "{\"playabilityStatus\": {\"status\": \"LOGIN_REQUIRED\", \"reason\": \"Melde dich an, um dein Alter zu " +
+                "bestätigen\", \"desktopLegacyAgeGateReason\": 1, \"contextParams\": \"Q0FFU0FnZ0I=\"}}"
+        )
 
         assertTrue(info.isUnplayable())
         assertTrue(info.isAgeGated())
@@ -25,10 +27,14 @@ class VideoInfoAgeGateTest {
 
     @Test
     fun aBotCheckOrARemovedVideoIsNot() {
-        assertFalse(read("{\"playabilityStatus\": {\"status\": \"LOGIN_REQUIRED\", \"reason\": \"Sign in to confirm you're not a bot\"}}")
-            .isAgeGated())
-        assertFalse(read("{\"playabilityStatus\": {\"status\": \"ERROR\", \"reason\": \"This video has been removed by the uploader\"}}")
-            .isAgeGated())
+        assertFalse(
+            read("{\"playabilityStatus\": {\"status\": \"LOGIN_REQUIRED\", \"reason\": \"Sign in to confirm you're not a bot\"}}")
+                .isAgeGated()
+        )
+        assertFalse(
+            read("{\"playabilityStatus\": {\"status\": \"ERROR\", \"reason\": \"This video has been removed by the uploader\"}}")
+                .isAgeGated()
+        )
         assertFalse(read("{\"playabilityStatus\": {\"status\": \"OK\"}}").isAgeGated())
     }
 

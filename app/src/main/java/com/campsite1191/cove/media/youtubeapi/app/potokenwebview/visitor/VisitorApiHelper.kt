@@ -5,8 +5,6 @@ import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import com.campsite1191.cove.media.youtubeapi.common.helpers.QueryBuilder
 
 internal object VisitorApiHelper {
-    fun getVisitorQuery(): InnertubeRequest {
-        return QueryBuilder(AppClient.WEB)
-            .build()
-    }
+    fun getVisitorQuery(): InnertubeRequest = QueryBuilder(AppClient.WEB)
+        .build()
 }
