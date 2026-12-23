@@ -1,0 +1,96 @@
+package com.campsite1191.cove.config.prefs
+
+import com.campsite1191.cove.di.AppPrefsEntryPoint
+
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
+import com.campsite1191.cove.di.ShowsDataEntryPoint
+import com.campsite1191.cove.di.WatchLaterDataEntryPoint
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.util.Utils
+
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+
+/**
+ * The shared behavior of SectionFilterData is covered by CollaborationsDataTest
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [31])
+class ShowsDataTest {
+    @Before
+    fun setUp() {
+        // Reaches this test application's graph: the legacy static helpers keep its context.
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
+        getPrefs().onAccountChanged(null) // the anonymous account
+        clearSaved()
+    }
+
+    @After
+    fun tearDown() {
+        Utils.sHandler.removeCallbacksAndMessages(null)
+        getPrefs().onAccountChanged(null) // the anonymous account
+        clearSaved()
+    }
+
+    @Test
+    fun shownByDefaultInEverySection() {
+        val data = getData()
+
+        assertEquals(SectionFilterData.MODE_SHOW, data.getMode())
+        assertEquals(AiSListFilterData.MARK_COLOR_OFF, data.getMarkColor())
+        assertEquals(SectionFilterData.MODE_SHOW, data.getMode(MediaGroup.TYPE_HOME))
+        assertEquals(SectionFilterData.MODE_SHOW, data.getMode(MediaGroup.TYPE_SUBSCRIPTIONS))
+        assertFalse(data.isEnabled(MediaGroup.TYPE_HOME))
+        assertFalse(data.isMarkingEnabled(MediaGroup.TYPE_HOME))
+        assertFalse(data.isHidingEnabled(MediaGroup.TYPE_HOME))
+    }
+
+    /**
+     * Its own default doesn't change the one of the other filters
+     */
+    @Test
+    fun otherFiltersStillMarkByDefault() {
+        getData()
+
+        assertEquals(SectionFilterData.MODE_MARK, WatchLaterDataEntryPoint.from(RuntimeEnvironment.getApplication()).getMode())
+    }
+
+    @Test
+    fun savedApartFromWatchLater() {
+        val shows = getData()
+        val watchLater = WatchLaterDataEntryPoint.from(RuntimeEnvironment.getApplication())
+
+        shows.setMode(SectionFilterData.MODE_HIDE)
+        shows.setMode(MediaGroup.TYPE_GAMING, SectionFilterData.MODE_SHOW)
+        shows.setMarkColor(AiSListFilterData.MARK_COLOR_RED)
+        watchLater.setMode(SectionFilterData.MODE_MARK)
+
+        assertEquals(SectionFilterData.MODE_HIDE, shows.getMode())
+        assertEquals(SectionFilterData.MODE_MARK, watchLater.getMode())
+        assertEquals(SectionFilterData.MODE_SHOW, shows.getMode(MediaGroup.TYPE_GAMING))
+        assertEquals(SectionFilterData.MODE_MARK, watchLater.getMode(MediaGroup.TYPE_GAMING))
+        assertEquals(AiSListFilterData.MARK_COLOR_BLUE, watchLater.getMarkColor())
+    }
+
+    /**
+     * AppPrefs outlives the test, so do the saved values
+     */
+    private fun clearSaved() {
+        TestAccounts.clearSaved(getPrefs(), ShowsData::class.java.simpleName)
+        TestAccounts.clearSaved(getPrefs(), WatchLaterData::class.java.simpleName)
+        getPrefs().onAccountChanged(null) // reads the cleared values again
+    }
+
+    private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
+
+    private fun getData(): ShowsData = ShowsDataEntryPoint.from(RuntimeEnvironment.getApplication())
+}
