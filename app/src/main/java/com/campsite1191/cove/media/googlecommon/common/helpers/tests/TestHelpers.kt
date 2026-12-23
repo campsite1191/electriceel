@@ -225,8 +225,7 @@ class TestHelpers : TestHelpersBase() {
         }
 
         fun urlExists(url: String?): Boolean {
-            // disable profiler because it could cause out of memory error
-            val response = OkHttpManager.instance(false).doHeadRequest(url!!)
+            val response = OkHttpManager.instance().doHeadRequest(url!!)
             return response != null && response.isSuccessful
         }
     }

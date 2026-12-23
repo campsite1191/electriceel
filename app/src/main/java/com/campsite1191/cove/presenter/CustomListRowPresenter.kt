@@ -33,7 +33,7 @@ open class CustomListRowPresenter constructor(
         this.hold = hold
     }
 
-    override fun onBindRowViewHolder(holder: RowPresenter.ViewHolder, item: Any?) {
+    override fun onBindRowViewHolder(holder: RowPresenter.ViewHolder, item: Any) {
         // Bound again in place (e.g. its cards changed): its title is shown, so it isn't hidden
         val isNewRow = holder.rowObject !== item
 

@@ -40,8 +40,10 @@
     @**org.jni_zero.CalledByNative <methods>;
 }
 
-# j2v8's JNI_OnLoad looks these classes up by name, V8Inspector among them at runtime.
--keep class com.eclipsesource.v8.** { *; }
+# The JS runtime's bridge methods are called by name from the hidden WebView page
+-keepclassmembers class com.campsite1191.cove.media.googlecommon.common.js.JsBridge {
+    @android.webkit.JavascriptInterface <methods>;
+}
 
 # protobuf-lite resolves generated message fields by their declared names. R8 shrinks fields
 # it can't see being used, and the SABR manifest then fails on a missing field.
@@ -61,9 +63,5 @@
 -dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement
 -dontwarn retrofit2.**
 -dontwarn org.slf4j.**
-# dnsjava's Java-only resolvers (Windows, JNDI) and its lombok annotations
--dontwarn com.sun.jna.**
--dontwarn javax.naming.**
--dontwarn lombok.**
 
 # End Enable minification

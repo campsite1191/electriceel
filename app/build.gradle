@@ -192,18 +192,10 @@ dependencies {
     ksp 'com.google.dagger:hilt-compiler:' + hiltVersion
     // Hilt's processor reads Kotlin 2.4 metadata, newer than the one it brings
     ksp 'org.jetbrains.kotlin:kotlin-metadata-jvm:' + kotlinVersion
-    implementation 'androidx.hilt:hilt-navigation-compose:' + hiltNavigationComposeVersion
     implementation 'androidx.navigation:navigation-compose:' + navigationComposeVersion
-    testImplementation 'com.google.dagger:hilt-android-testing:' + hiltVersion
-    kspTest 'com.google.dagger:hilt-compiler:' + hiltVersion
-    kspTest 'org.jetbrains.kotlin:kotlin-metadata-jvm:' + kotlinVersion
     implementation 'com.squareup.wire:wire-runtime:' + wireVersion
     implementation 'androidx.preference:preference:' + preferenceXVersion
-    implementation 'com.squareup.okhttp3:logging-interceptor:' + okhttpVersion
     implementation 'com.squareup.okhttp3:okhttp-brotli:' + okhttpBrotliVersion
-    implementation('com.localebro:okhttpprofiler:' + okhttpProfilerVersion) {
-        exclude group: 'com.squareup.okhttp3', module: 'okhttp'
-    }
     implementation 'org.chromium.net:cronet-bundled:' + cronetApiVersion
     testImplementation 'co.infinum:retromock:' + retromockVersion
     androidTestImplementation 'androidx.test:runner:' + testXSupportVersion
@@ -211,69 +203,51 @@ dependencies {
     implementation 'com.squareup.retrofit2:retrofit:' + retrofitVersion
     implementation 'com.squareup.retrofit2:converter-kotlinx-serialization:' + retrofitVersion
     implementation 'com.google.net.cronet:cronet-okhttp:' + cronetOkHttpVersion
-    implementation 'org.chromium.net:cronet:' + cronetApiVersion
-    implementation 'com.eclipsesource.j2v8:j2v8:' + j2v8Version + '@aar'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:' + kotlinxVersion
-    compileOnly 'org.checkerframework:checker-qual:' + checkerframeworkVersion
     implementation 'androidx.appcompat:appcompat:' + appCompatXVersion
     implementation('org.apache.commons:commons-text:' + commonsTextVersion) {
         exclude group: 'org.apache.commons', module: 'commons-lang3'
     }
     implementation 'androidx.media3:media3-exoplayer-dash:' + media3Version
     implementation 'androidx.media3:media3-exoplayer-hls:' + media3Version
-    implementation 'androidx.media3:media3-exoplayer-smoothstreaming:' + media3Version
     implementation 'androidx.media3:media3-datasource-okhttp:' + media3Version
-    implementation 'androidx.media3:media3-datasource-cronet:' + media3Version
-    testImplementation 'com.google.guava:guava:' + guavaVersion // tests only
+    implementation('androidx.media3:media3-datasource-cronet:' + media3Version) {
+        exclude group: 'com.google.android.gms', module: 'play-services-cronet'
+    }
     implementation 'androidx.browser:browser:' + browserXVersion
     implementation 'androidx.webkit:webkit:' + webkitVersion // the WebView version of the diagnostics (youtubeapi has it already)
-    implementation 'com.google.zxing:core:3.5.4' // the QR codes (e.g. About, Share link (QR code)), made on the device (see QrCodeEncoder)
+    implementation 'com.google.zxing:core:3.6.0' // the QR codes (e.g. sign-in), made on the device (see QrCodeEncoder)
     implementation 'androidx.core:core-ktx:' + kotlinCoreXVersion
-    implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:' + kotlinVersion
-    implementation fileTree(include: ['*.jar'], dir: 'libs')
 
     implementation 'androidx.leanback:leanback:' + leanbackXVersion
-    implementation 'androidx.leanback:leanback-preference:' + leanbackXVersion
+    implementation 'androidx.leanback:leanback-preference:' + leanbackPreferenceXVersion
     implementation 'androidx.annotation:annotation:' + annotationXVersion
-    implementation 'androidx.recyclerview:recyclerview:' + recyclerviewXVersion // exoplayer 2.12.1 fix
+    implementation 'androidx.recyclerview:recyclerview:' + recyclerviewXVersion
 
     //////// BEGIN EXOPLAYER /////////
 
     implementation 'androidx.media3:media3-exoplayer:' + media3Version
     implementation 'androidx.media3:media3-ui:' + media3Version
-    implementation 'androidx.media3:media3-ui-leanback:' + media3Version
     implementation 'androidx.media3:media3-ui-compose:' + media3Version
     implementation 'androidx.media3:media3-session:' + media3Version
 
-    // implementation 'com.amazon.android:extension-leanback:' + amazonExoplayerVersion
-    // implementation 'com.amazon.android:extension-mediasession:' + amazonExoplayerVersion
-
-
-
     //////// END EXOPLAYER //////////
 
+    testImplementation 'androidx.test.ext:junit:' + testXExtJunitVersion
     testImplementation 'junit:junit:' + junitVersion
     testImplementation 'org.robolectric:robolectric:' + robolectricVersion
     testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:' + kotlinxVersion
     testImplementation 'androidx.media3:media3-test-utils:' + media3Version
 
     implementation 'androidx.fragment:fragment:' + fragmentVersion
-    implementation 'com.google.android.material:material:' + materialVersion
     implementation platform('androidx.compose:compose-bom:' + composeBomVersion)
     implementation 'androidx.compose.ui:ui'
     implementation 'androidx.compose.foundation:foundation'
     implementation 'androidx.tv:tv-material:' + tvMaterialVersion
     implementation 'androidx.lifecycle:lifecycle-runtime-compose:' + lifecycleXVersion
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:' + lifecycleXVersion
     implementation 'io.coil-kt.coil3:coil-compose:' + coilVersion
     implementation 'io.coil-kt.coil3:coil-network-okhttp:' + coilVersion
     implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:' + serializationVersion
-    implementation 'androidx.compose.ui:ui-tooling-preview'
-    debugImplementation 'androidx.compose.ui:ui-tooling'
-    androidTestImplementation platform('androidx.compose:compose-bom:' + composeBomVersion)
-    androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
-    debugImplementation 'androidx.compose.ui:ui-test-manifest'
-
 
     // debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
 

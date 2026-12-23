@@ -1,14 +1,13 @@
 package com.campsite1191.cove.media.youtubeapi.app.playerdata
 
 import android.util.Log
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
+import com.campsite1191.cove.media.googlecommon.common.js.JsScriptExecutionException
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.YouTubeInfoExtractor
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.impl.TclChallengeProvider
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.impl.V8ChallengeProvider
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.util.helpers.Helpers
-import com.eclipsesource.v8.V8ScriptExecutionException
 
 private const val TCL_URL = "/tv-player-ias-tcl.vflset/tv-player-ias-tcl.js"
 
@@ -172,7 +171,7 @@ internal class TclPlayerDataExtractor(override val playerUrl: String) : PlayerDa
                 if (result == null) {
                     cpnCode = null
                 }
-            } catch (_: V8ScriptExecutionException) {
+            } catch (_: JsScriptExecutionException) {
                 cpnCode = null
             }
         }

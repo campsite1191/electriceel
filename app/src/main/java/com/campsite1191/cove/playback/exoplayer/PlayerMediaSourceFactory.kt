@@ -29,8 +29,6 @@ import androidx.media3.exoplayer.dash.manifest.ProgramInformation
 import androidx.media3.exoplayer.dash.manifest.ServiceDescriptionElement
 import androidx.media3.exoplayer.dash.manifest.UtcTimingElement
 import androidx.media3.exoplayer.hls.HlsMediaSource
-import androidx.media3.exoplayer.smoothstreaming.DefaultSsChunkSource
-import androidx.media3.exoplayer.smoothstreaming.SsMediaSource
 import androidx.media3.exoplayer.source.MediaParserExtractorAdapter
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
@@ -64,8 +62,8 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
- * Builds the Media3 sources of the video formats YouTube's media service fetched: SABR, DASH, HLS,
- * SmoothStreaming and progressive URLs, with the app's data sources, timeouts and engine fallback.
+ * Builds the Media3 sources of the video formats YouTube's media service fetched: SABR, DASH, HLS
+ * and progressive URLs, with the app's data sources, timeouts and engine fallback.
  */
 class PlayerMediaSourceFactory(appContext: Context) {
     private val context: Context = appContext
@@ -229,15 +227,6 @@ class PlayerMediaSourceFactory(appContext: Context) {
         }
 
         return when (type) {
-            C.TYPE_SS -> {
-                val ssSource = SsMediaSource.Factory(
-                    getSsChunkSourceFactory(),
-                    getMediaDataSourceFactory()
-                ).createMediaSource(createMediaItem(uri))
-                trackErrorFixer?.let { ssSource.addEventListener(Utils.sHandler, it) }
-                ssSource
-            }
-
             C.TYPE_DASH -> {
                 val dashSource = DashMediaSource.Factory(
                     getDashChunkSourceFactory(),
@@ -444,9 +433,6 @@ class PlayerMediaSourceFactory(appContext: Context) {
         builtDataSource = -1
         builtEngine = null
     }
-
-    @NonNull
-    private fun getSsChunkSourceFactory(): DefaultSsChunkSource.Factory = DefaultSsChunkSource.Factory(getMediaDataSourceFactory())
 
     @NonNull
     private fun getSabrChunkSourceFactory(): SabrChunkSource.Factory = DefaultSabrChunkSource.Factory(getSabrMediaDataSourceFactory(), MAX_SEGMENTS_PER_LOAD)

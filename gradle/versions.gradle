@@ -1,7 +1,6 @@
 project.ext {
     // ExoPlayer (Android Codec APIs) requires API 16+
     // Leanback requires API 17+
-    // j2v8 6.2.1 requires API 18+
     minSdkVersion = 31
     // Fix AppSettingsActivity crash: "Only fullscreen opaque activities can request orientation".
     // Error happen only on Android 8.0 (api 26) when you set activity orientation in manifest.
@@ -21,10 +20,7 @@ project.ext {
     // - Disabled auto start of the background service (e.g. remote control service)
     targetSdkVersion = 31 // the TV's Android 12; 29 latest with legacy storage access, 27 with mouse dpad emulation
     compileSdkVersion = 'android-37.1' // okhttp 5.5+ requires 37, 5.4 36; work-runtime 2.10+ 35
-    //gradleVersion = '6.9.1' // https://developer.android.com/studio/releases/gradle-plugin#updating-gradle
-    //androidGradleVersion = '4.0.0+' // last version compatible with IntellJ 2020.3
-    
-    testSupportVersion = '0.5'
+
     // 1.5+ declares android:exported on its test activities (required when targeting API 31+)
     testXSupportVersion = '1.7.0'
     testXExtJunitVersion = '1.3.0' // androidx.test.ext:junit has its own numbering
@@ -33,118 +29,40 @@ project.ext {
     kotlinVersion = '2.4.21'
     kotlinxVersion = '1.11.0' // requires kotlin-stdlib 2.2.20+. https://mvnrepository.com/artifact/org.jetbrains.kotlinx/kotlinx-coroutines-android
     // NOTE: Kotlin core 1.7.0 has 'resource android:attr/lStar not found' error (dialog black background bug)
-    kotlinCoreXVersion = '1.19.1' // 1.15+ requires compileSdk 35+, 1.19 requires 37. https://mvnrepository.com/artifact/androidx.core/core-ktx
-    coreXVersion = '1.19.1' // keep in step with kotlinCoreXVersion
-    appCompatXVersion = '1.2.0' // old: 1.0.0
-    leanbackXVersion = '1.0.0'
-    tvproviderXVersion = '1.1.0'
-    viewpagerXVersion = '1.0.0'
-    activityXVersion = '1.0.0'
-    loaderXVersion = '1.0.0'
-    interpolatorXVersion = '1.0.0'
-    cardviewXVersion = '1.0.0'
-    legacySupportV4XVersion = '1.0.0'
+    kotlinCoreXVersion = '1.20.0' // 1.15+ requires compileSdk 35+, 1.20 requires 37. https://mvnrepository.com/artifact/androidx.core/core-ktx
+    coreXVersion = '1.20.0' // keep in step with kotlinCoreXVersion
+    appCompatXVersion = '1.8.0'
+    leanbackXVersion = '1.2.0'
+    // 1.2.0 removed the preference decor resources the classic layouts and themes use (see leanback_list_preference_fragment)
+    leanbackPreferenceXVersion = '1.0.0'
     annotationXVersion = '1.11.0' // webkit and tvprovider require 1.8.1+, cronet-okhttp 1.9.1, okhttp 5.4+ 1.10.0
     recyclerviewXVersion = '1.4.0' // 1.4.0 requires compileSdk 35+
-    preferenceXVersion = '1.1.0' // Note: 1.2.0 Requires multiple androidx.lifecycle libs
-    media3Version = '1.11.1'
-    constraintLayoutXVersion = '1.1.2'
-    supportVersion = '28.0.0'
-    dexmakerVersion = '1.2'
-    mockitoVersion = '1.9.5'
+    preferenceXVersion = '1.2.1'
+    media3Version = '1.11.2'
     junitVersion = '4.13.2'
-    retromockVersion = '1.1.1'
-    hamcrestVersion = '1.3'
-    powermockVersion = '1.6.2'
-    truthVersion = '0.39'
+    retromockVersion = '1.2.1'
     robolectricVersion = '4.18.1'
-    autoValueVersion = '1.6'
-    checkerframeworkVersion = '2.5.0'
-    testRunnerVersion = '1.0.2'
-    // materialVersion = '1.2.1'
-    hiltVersion = '2.58'
-    hiltNavigationComposeVersion = '1.2.0'
-    navigationComposeVersion = '2.8.8'
-    kspVersion = '2.3.0'
-    materialVersion = '1.13.0' // Material3 Expressive styles and motion interpolators
+    hiltVersion = '2.61'
+    navigationComposeVersion = '2.10.2'
+    kspVersion = '2.3.16'
     composeBomVersion = '2026.12.00' // aligns the Compose libraries below
     tvMaterialVersion = '1.1.0' // androidx.tv:tv-material (Compose Material3 for TV)
     lifecycleXVersion = '2.11.1'
-    fragmentVersion = '1.9.1'
-    coilVersion = '3.6.3' // Compose image loading (coil-compose, coil-network-okhttp)
+    fragmentVersion = '1.9.2'
+    coilVersion = '3.7.0' // Compose image loading (coil-compose, coil-network-okhttp)
     serializationVersion = '1.13.0' // kotlinx-serialization-json
-    flexboxVersion = '3.0.0'
-    
-    legacyExoplayerVersion = '2.9.6'
-    // exoplayerVersion = '2.10.8' // Old
-    exoplayerVersion = '2.12.3'
-    // amazonExoplayerVersion = '2.10.6' // Old
-    // amazonExoplayerVersion = '2.13.3' // New
-    amazonExoplayerVersion = '2.10.6'
-    amazonExoplayerJitpackVersion = 'amazon~r2.12.1-SNAPSHOT'
-    // playServicesCronetVersion = '18.0.1'
-    // cronetApiVersion = '119.6045.31' // for testing (latest with Java 14 support) https://mvnrepository.com/artifact/org.chromium.net/cronet-api
-    cronetApiVersion = '500.1.0' // Cronet 500 (Chromium 155), requires API 24+
-    // cronetApiVersion = '105.5195.68' // latest version with Android 4.4 support
-    // cronetApiVersion = '98.4758.101' // fast too
-    // cronetApiVersion = '75.3770.101' // the fastest one (best choice)
-    cronetOkHttpVersion = '0.1.2' // built for Cronet 500 and OkHttp 5
-    
-    espressoVersion = '3.7.0'
-    retrofitVersion = '3.0.0'
-    
-    ottoVersion = '1.3.8'
-    okhttpVersion = '5.5.1' // requires kotlin-stdlib 2.2.21+ (kotlinVersion) and androidx.annotation 1.10.0+
-    // okhttpVersion = '4.12.0' // Latest 4.x
-    // okhttpVersion = '3.12.13' // Latest version with Android 4+ support
-    okhttpProfilerVersion = '1.0.8' // Android 5+!!! (fix: force global okhttp)
-    okhttpBrotliVersion = okhttpVersion
-    // okhttpBrotliVersion = '4.1.0' // Latest version with Android 4+ support
-    okioVersion = '2.10.0' // Old
-    // okioVersion = '3.0.0-alpha.4'
-    
-    multiDexVersion = '2.0.1' // crashlytics fix on Android 4.4
-    stethoVersion = '1.5.0' // Chrome Dev Tools
-    dnsjavaVersion = '3.7.1' // uses java.time and java.nio.file (API 26+): the app module enables core library desugaring (nio)
-    // dnsjavaVersion = '2.1.9' // the latest with api 17 support
-    xwalkSharedVersion = '23.53.589.4'
-    xwalkCoreLibraryVersion = '23.53.589.4'
-    commonsIOVersion = '2.8.0'
-    //crashlyticsVersion = '2.10.1@aar'
-    assertJVersion = '3.11.1'
-    espressoCoreVersion = '2.2.2'
-    previewSeekBarDevVersion = '5e04501dfce1fe9de61f519fef2278aa751fe8ab'
-    previewSeekBarExoDevVersion = '5e04501dfce1fe9de61f519fef2278aa751fe8ab'
-    asmVersion = '5.0.4'
-    nanoHttpdVersion = '2.3.1'
-    voiceOverlayVersion = '1.0.0-beta02' // https://github.com/algolia/voice-overlay-android
-    apacheCommonsLangVersion = '3.10'
-    firebaseCrashlyticsVersion = '17.2.2'
-    
-    //duktapeVersion = '1.4.0' // js interpreter
-    duktapeVersion = '1.1.0' // old one contains more *.so binaries and has smaller size than 1.2.0
-    quickjsVersion = '0.9.0' // duktape fork?
-    rhinoVersion = '1.7.13' // latest for Android 4,5,6
-    j2v8Version = '6.2.1'
-    //j2v8Version = '6.2.0' // latest for Android 4
-    
-    commonsLangVersion = '3.11'
-    jimfsVersion = '1.2'
-    jupiterVersion = '5.7.0'
-    junitPioneerVersion = '1.3.0'
-    mockitoVersion = '3.7.7'
-
     commonsTextVersion = '1.15.0' // Settings search: the typo distance (DamerauLevenshteinDistance)
-    
-    guavaVersion = '33.8.0-android' // Work library deps
-    liveDataVersion = '2.1.0'
-    browserXVersion = '1.3.0'
 
+    cronetApiVersion = '500.1.0' // Cronet 500 (Chromium 155), requires API 24+
+    cronetOkHttpVersion = '0.1.2' // built for Cronet 500 and OkHttp 5
+
+    retrofitVersion = '3.0.0'
+    okhttpVersion = '5.5.1' // requires kotlin-stdlib 2.2.21+ (kotlinVersion) and androidx.annotation 1.10.0+
+    okhttpBrotliVersion = okhttpVersion
+    guavaVersion = '33.8.0-android'
+    browserXVersion = '1.10.0'
     gotevSpeechVersion = '1.6.2' // The previous one: '1.1.7' (the latest with minSdk 17)
-
-    
     webkitVersion = '1.18.0'
-    desugarJdkLibsVersion = '2.1.5'
     ktlintGradleVersion = '15.0.1'
     wireVersion = '7.2.2'
     ktlintVersion = '1.8.0'

@@ -45,7 +45,7 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
     override fun onCreateRowPresenter(): PlaybackRowPresenter {
         val detailsPresenter: AbstractDetailsDescriptionPresenter =
             object : AbstractDetailsDescriptionPresenter() {
-                override fun onBindDescription(viewHolder: ViewHolder, obj: Any?) {
+                override fun onBindDescription(viewHolder: ViewHolder, obj: Any) {
                     descriptionViewHolder = WeakReference(viewHolder)
 
                     fixClippedTitle(viewHolder)
@@ -89,7 +89,7 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
             }
 
         val rowPresenter: PlaybackTransportRowPresenter = object : PlaybackTransportRowPresenter() {
-            override fun onBindRowViewHolder(vh: RowPresenter.ViewHolder, item: Any?) {
+            override fun onBindRowViewHolder(vh: RowPresenter.ViewHolder, item: Any) {
                 super.onBindRowViewHolder(vh, item)
                 vh.setOnKeyListener(this@MaxControlsVideoPlayerGlue)
 

@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.playerdata
 
-import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
+import com.campsite1191.cove.media.googlecommon.common.js.JsScriptExecutionException
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.YouTubeInfoExtractor
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.impl.V8ChallengeProvider
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.ChallengeInput
@@ -9,7 +9,6 @@ import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChalleng
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChallengeType
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.util.helpers.Helpers
-import com.eclipsesource.v8.V8ScriptExecutionException
 
 internal class WebPlayerDataExtractor(override val playerUrl: String) : PlayerDataExtractor {
     private val tag = WebPlayerDataExtractor::class.java.simpleName
@@ -154,7 +153,7 @@ internal class WebPlayerDataExtractor(override val playerUrl: String) : PlayerDa
                 if (result == null) {
                     cpnCode = null
                 }
-            } catch (_: V8ScriptExecutionException) {
+            } catch (_: JsScriptExecutionException) {
                 cpnCode = null
             }
         }

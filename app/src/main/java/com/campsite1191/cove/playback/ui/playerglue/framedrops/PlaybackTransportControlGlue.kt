@@ -100,7 +100,7 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
     protected override fun onCreateRowPresenter(): PlaybackRowPresenter {
         val detailsPresenter: AbstractDetailsDescriptionPresenter =
             object : AbstractDetailsDescriptionPresenter() {
-                override fun onBindDescription(viewHolder: ViewHolder, obj: Any?) {
+                override fun onBindDescription(viewHolder: ViewHolder, obj: Any) {
                     val glue = obj as PlaybackBaseControlGlue<*>
                     viewHolder.title.text = glue.title
                     viewHolder.subtitle.text = glue.subtitle
@@ -111,7 +111,7 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
 
         val rowPresenter: PlaybackTransportRowPresenter =
             object : PlaybackTransportRowPresenter() {
-                override fun onBindRowViewHolder(vh: RowPresenter.ViewHolder, item: Any?) {
+                override fun onBindRowViewHolder(vh: RowPresenter.ViewHolder, item: Any) {
                     super.onBindRowViewHolder(vh, item)
                     vh.setOnKeyListener(this@PlaybackTransportControlGlue)
                 }

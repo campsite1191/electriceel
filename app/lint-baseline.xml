@@ -3919,28 +3919,6 @@
 
     <issue
         id="PrivateResource"
-        message="The resource `@interpolator/m3_sys_motion_easing_emphasized_decelerate` is marked as private in com.google.android.material:material:1.13.0"
-        errorLine1="                            com.google.android.material.R.interpolator.m3_sys_motion_easing_emphasized_decelerate"
-        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/campsite1191/cove/playback/ui/PlaybackFragment.kt"
-            line="917"
-            column="29"/>
-    </issue>
-
-    <issue
-        id="PrivateResource"
-        message="The resource `@interpolator/m3_sys_motion_easing_emphasized_accelerate` is marked as private in com.google.android.material:material:1.13.0"
-        errorLine1="                            com.google.android.material.R.interpolator.m3_sys_motion_easing_emphasized_accelerate"
-        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/campsite1191/cove/playback/ui/PlaybackFragment.kt"
-            line="919"
-            column="29"/>
-    </issue>
-
-    <issue
-        id="PrivateResource"
         message="Overriding `@dimen/exo_media_button_height` which is marked as private in androidx.media3:media3-ui:1.11.1. If deliberate, use tools:override=&quot;true&quot;, otherwise pick a different name."
         errorLine1="&lt;dimen name=&quot;exo_media_button_height&quot;>60dp&lt;/dimen>"
         errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~">

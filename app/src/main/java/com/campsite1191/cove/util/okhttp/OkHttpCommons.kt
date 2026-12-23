@@ -1,10 +1,8 @@
 package com.campsite1191.cove.util.okhttp
 
-import com.campsite1191.cove.BuildConfig
 import com.campsite1191.cove.config.prefs.ProxyType
 import com.campsite1191.cove.util.okhttp.interceptors.RequestScopeInterceptor
 import com.campsite1191.cove.util.proxy.ProxySettings
-import com.localebro.okhttpprofiler.OkHttpProfilerInterceptor
 import java.net.InetSocketAddress
 import java.net.Proxy
 import java.util.concurrent.TimeUnit
@@ -13,7 +11,6 @@ import okhttp3.ConnectionPool
 import okhttp3.ConnectionSpec
 import okhttp3.OkHttpClient
 import okhttp3.brotli.BrotliInterceptor
-import okhttp3.logging.HttpLoggingInterceptor
 
 internal class OkHttpCommons private constructor() {
     companion object {
@@ -21,11 +18,6 @@ internal class OkHttpCommons private constructor() {
         const val CONNECT_TIMEOUT_MS = 5_000L
         const val READ_TIMEOUT_MS = 20_000L
         const val WRITE_TIMEOUT_MS = 20_000L
-
-        var enableProfiler = true
-
-        // Debug builds only. Off: the profiler queues every response body (video segments too) and can run out of memory.
-        var enableLogging = false
 
         // This is nearly equal to the cipher suites supported in Chrome 51, current as of 2016-05-25.
         // All of these suites are available on Android 7.0; earlier releases support a subset of these
@@ -99,7 +91,6 @@ internal class OkHttpCommons private constructor() {
             setupProxy(okBuilder)
             enableRequestScope(okBuilder)
             enableDecompression(okBuilder)
-            debugSetup(okBuilder)
 
             return okBuilder
         }
@@ -134,28 +125,6 @@ internal class OkHttpCommons private constructor() {
          */
         private fun enableDecompression(builder: OkHttpClient.Builder) {
             builder.addInterceptor(BrotliInterceptor)
-        }
-
-        private fun debugSetup(okBuilder: OkHttpClient.Builder) {
-            if (BuildConfig.DEBUG && enableLogging) {
-                // Profiler could cause OutOfMemoryError when testing.
-                // Also outputs to logcat tons of info.
-                // If you enable it to all requests - expect slowdowns.
-                if (enableProfiler) {
-                    addProfiler(okBuilder)
-                }
-                addLogger(okBuilder)
-            }
-        }
-
-        private fun addProfiler(okBuilder: OkHttpClient.Builder) {
-            okBuilder.addInterceptor(OkHttpProfilerInterceptor())
-        }
-
-        private fun addLogger(okBuilder: OkHttpClient.Builder) {
-            val logging = HttpLoggingInterceptor()
-            logging.level = HttpLoggingInterceptor.Level.BODY
-            okBuilder.addInterceptor(logging)
         }
     }
 }

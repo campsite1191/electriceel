@@ -16,6 +16,7 @@ import com.campsite1191.cove.di.PlayerDataEntryPoint
 import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
 import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
 import com.campsite1191.cove.di.WatchLaterEntryPoint
+import com.campsite1191.cove.media.googlecommon.common.js.WebViewJsHost
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.playback.exoplayer.PlayerMediaSourceFactory
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
@@ -60,6 +61,8 @@ class MainApplication :
 
         // The proxy the settings have, for the OkHttp stack, the WebViews and the player: applied now, and at each change
         ProxySettings.init(this)
+        // The WebView-backed JS runtime of the player data and challenge solvers gives its app context to the hidden WebView
+        WebViewJsHost.init(this)
 
         setupGlobalExceptionHandler()
         // The versions of the images that changed, read off the main thread before a card needs them (see ImageRefresh)

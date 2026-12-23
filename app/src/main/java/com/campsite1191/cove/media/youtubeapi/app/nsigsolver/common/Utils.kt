@@ -2,7 +2,6 @@ package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common
 
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.util.helpers.FileHelpers
-import com.eclipsesource.v8.V8
 import java.io.File
 
 internal class ScriptLoaderError(message: String, cause: Exception? = null) : Exception(message, cause)
@@ -55,12 +54,3 @@ internal fun removeFromCache(fileName: String) {
 private fun getPersistentDir() = FileHelpers.getFilesDir(AppService.instance().getContext())
 
 internal fun formatError(firstMsg: String?, secondMsg: String) = firstMsg?.let { "$it: $secondMsg" } ?: secondMsg
-
-internal inline fun <T> V8.withLock(block: (V8) -> T): T {
-    locker.acquire()
-    try {
-        return block(this)
-    } finally {
-        locker.release()
-    }
-}

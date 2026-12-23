@@ -80,6 +80,8 @@ allprojects {
         resolutionStrategy.force 'androidx.annotation:annotation:' + annotationXVersion
         // Match the bundled Cronet (cronet-okhttp asks for an older cronet-api)
         resolutionStrategy.force 'org.chromium.net:cronet:' + cronetApiVersion
+        // Media3 and cronet-okhttp bring older Guava versions
+        resolutionStrategy.force 'com.google.guava:guava:' + guavaVersion
 
 
     }

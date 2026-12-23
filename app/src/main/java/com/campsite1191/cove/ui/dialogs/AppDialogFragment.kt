@@ -428,10 +428,10 @@ class AppDialogFragment :
             Log.d(TAG, "onCreatePreferences")
         }
 
-        override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+        override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
             val view = super.onCreateView(inflater, container, savedInstanceState)
 
-            if (isTransparent && view != null) {
+            if (isTransparent) {
                 // Enable transparent shadow outline on parent (R.id.settings_preference_fragment_container)
                 ViewUtil.enableTransparentDialog(activity, parentFragment?.view)
                 // Enable transparency on child fragment itself (isn't attached to parent yet)

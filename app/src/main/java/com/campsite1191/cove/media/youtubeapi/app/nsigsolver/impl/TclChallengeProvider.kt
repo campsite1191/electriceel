@@ -1,14 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.impl
 
 import android.util.Log
-import androidx.core.view.isNotEmpty
+import com.campsite1191.cove.media.googlecommon.common.js.WebViewJsEngine
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CacheService
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.loadScript
-import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.withLock
 import com.campsite1191.cove.media.youtubeapi.videoinfo.FetchStages
-import com.eclipsesource.v8.V8
-import com.eclipsesource.v8.V8Value
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.serialization.SerialName
@@ -42,7 +39,7 @@ internal object TclChallengeProvider {
     )
 
     @Volatile
-    private var v8Runtime: V8? = null
+    private var jsEngine: WebViewJsEngine? = null
 
     /**
      * Of the player whose n-function the runtime has, null when it has none
@@ -203,7 +200,7 @@ internal object TclChallengeProvider {
     /**
      * The player's n-function is loaded (see prepare): a solve runs only its challenges
      */
-    fun isPrepared(playerUrl: String): Boolean = v8Runtime != null && loadedPlayerUrl == playerUrl
+    fun isPrepared(playerUrl: String): Boolean = jsEngine != null && loadedPlayerUrl == playerUrl
 
     /**
      * Loads the player's n-function ahead of the first solve (e.g. while the user browses)
@@ -255,7 +252,7 @@ internal object TclChallengeProvider {
      * The player is loaded from where it is already: the runtime, else the cache, else its source. Null when it can't be.
      */
     private fun loadPlayer(playerUrl: String, playerCode: () -> String?): PlayerSource? {
-        if (v8Runtime != null && loadedPlayerUrl == playerUrl) {
+        if (jsEngine != null && loadedPlayerUrl == playerUrl) {
             return PlayerSource.KEPT
         }
 
@@ -390,7 +387,7 @@ internal object TclChallengeProvider {
      * Its n-function is loaded, or there to load without a preprocess (e.g. for a player to stand in for it, see
      * AppServiceCoreCached#getStandIn)
      */
-    fun isReady(playerUrl: String): Boolean = (v8Runtime != null && loadedPlayerUrl == playerUrl) || aheadPlayer.get()?.first == playerUrl ||
+    fun isReady(playerUrl: String): Boolean = (jsEngine != null && loadedPlayerUrl == playerUrl) || aheadPlayer.get()?.first == playerUrl ||
         CacheService.load(CACHE_SECTION, getCacheKey(playerUrl))?.version == SOLVER_VERSION
 
     /**
@@ -408,35 +405,25 @@ internal object TclChallengeProvider {
      * Null when the solver fails
      */
     private fun preprocessInOwnRuntime(code: String): String? {
-        // Read before the runtime is made: it's never left locked to this thread (see withLock)
         val stdin = constructCommonStdin()
-        val runtime = V8.createV8Runtime()
+        val runtime = WebViewJsEngine()
 
         try {
-            return runtime.withLock {
-                it.executeStringScript(stdin)
+            runtime.execute(stdin)
+            runtime.setGlobalString(SOURCE_GLOBAL, code)
+            val stdout = runtime.execute(preprocessScript()) ?: return null
+            val output: SolverOutput? = Json.decodeFromString<SolverOutput>(stdout)
 
-                try {
-                    it.add(SOURCE_GLOBAL, code)
-                    val output: SolverOutput? = Json.decodeFromString<SolverOutput>(it.executeStringScript(preprocessScript()))
-
-                    if (output?.type != "result") {
-                        Log.e(tag, "TCL solver error ahead: ${output?.error}")
-                        null
-                    } else if (it.getType(PREPROCESSED_GLOBAL) == V8Value.STRING) {
-                        it.getString(PREPROCESSED_GLOBAL)
-                    } else {
-                        null
-                    }
-                } finally {
-                    it.addUndefined(SOURCE_GLOBAL)
-                    it.addUndefined(PREPROCESSED_GLOBAL)
-                }
+            return if (output?.type != "result") {
+                Log.e(tag, "TCL solver error ahead: ${output?.error}")
+                null
+            } else {
+                runtime.takeGlobalString(PREPROCESSED_GLOBAL)
             }
         } finally {
-            runtime.withLock {
-                it.release(false)
-            }
+            runCatching { runtime.clearGlobal(SOURCE_GLOBAL) }
+            runCatching { runtime.clearGlobal(PREPROCESSED_GLOBAL) }
+            runtime.release()
         }
     }
 
@@ -540,52 +527,34 @@ internal object TclChallengeProvider {
     private fun getCacheKey(playerUrl: String) = "player:$playerUrl"
 
     private fun runV8(stdin: String): String {
-        val runtime = v8Runtime ?: throw IllegalStateException("V8 runtime not initialized yet")
-        return runtime.withLock {
-            it.executeStringScript(stdin) ?: throw IllegalStateException("V8 runtime error: empty response")
-        }
+        val runtime = jsEngine ?: throw IllegalStateException("JS runtime not initialized yet")
+        return runtime.execute(stdin) ?: throw IllegalStateException("JS runtime error: empty response")
     }
 
     /**
-     * The script, with a text of a few MB (a player's source, or its preprocessed one) in the runtime's global, let go after. Put in
-     * the script as a JSON literal, it was copied twice on the Java heap (escaped, then into the script) and parsed by V8 as a literal:
-     * on a low-RAM device with a new player, that load and the preprocess ran past 10 s each, the device starved meanwhile.
+     * The script, with a text of a few MB (a player's source, or its preprocessed one) in the runtime's global, let go after.
      */
     private fun runV8With(global: String, value: String, stdin: String): String {
-        val runtime = v8Runtime ?: throw IllegalStateException("V8 runtime not initialized yet")
-        return runtime.withLock {
-            try {
-                it.add(global, value)
-                it.executeStringScript(stdin) ?: throw IllegalStateException("V8 runtime error: empty response")
-            } finally {
-                it.addUndefined(global)
-            }
-        }
+        val runtime = jsEngine ?: throw IllegalStateException("JS runtime not initialized yet")
+        return runtime.executeWithGlobalString(global, value, stdin) ?: throw IllegalStateException("JS runtime error: empty response")
     }
 
     /**
      * The text a script left in the runtime's global, let go of there. Null when it isn't one (e.g. the solver gave none).
      */
     private fun takeGlobalString(global: String): String? {
-        val runtime = v8Runtime ?: return null
-        return runtime.withLock {
-            try {
-                if (it.getType(global) == V8Value.STRING) it.getString(global) else null
-            } finally {
-                it.addUndefined(global)
-            }
-        }
+        val runtime = jsEngine ?: return null
+        return runtime.takeGlobalString(global)
     }
 
     private fun initRuntime() {
-        if (v8Runtime != null) {
+        if (jsEngine != null) {
             return
         }
 
         FetchStages.time(STAGE_V8_START, null) {
-            // Read before the runtime is made: it's never left locked to this thread (see withLock)
             val stdin = constructCommonStdin()
-            v8Runtime = V8.createV8Runtime()
+            jsEngine = WebViewJsEngine()
             runV8(stdin)
         }
     }
@@ -599,10 +568,8 @@ internal object TclChallengeProvider {
 
     private fun disposeRuntime() {
         loadedPlayerUrl = null
-        val runtime = v8Runtime ?: return
-        v8Runtime = null
-        runtime.withLock {
-            it.release(false)
-        }
+        val runtime = jsEngine ?: return
+        jsEngine = null
+        runtime.release()
     }
 }

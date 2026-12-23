@@ -625,7 +625,7 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
         val PlaybackBaseControlGlue<*>.controlsRow: PlaybackControlsRow
             get() = getControlsRow()
 
-        protected fun notifyItemChanged(adapter: ArrayObjectAdapter, obj: Any?) {
+        protected fun notifyItemChanged(adapter: ArrayObjectAdapter, obj: Any) {
             val index = adapter.indexOf(obj)
             if (index >= 0) {
                 adapter.notifyArrayItemRangeChanged(index, 1)

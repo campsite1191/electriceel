@@ -9,8 +9,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 
-open class OkHttpManager private constructor(enableProfiler: Boolean) {
-    private val mEnableProfiler: Boolean = enableProfiler
+open class OkHttpManager private constructor() {
     private var mClient: OkHttpClient? = null
 
     open fun doRequest(url: String): Response = doRequest(url, client)
@@ -116,7 +115,6 @@ open class OkHttpManager private constructor(enableProfiler: Boolean) {
                 return current
             }
 
-            OkHttpCommons.enableProfiler = mEnableProfiler
             val created = OkHttpCommons.setupBuilder(OkHttpClient.Builder()).build()
             mClient = created
             return created
@@ -127,13 +125,9 @@ open class OkHttpManager private constructor(enableProfiler: Boolean) {
         private var sInstance: OkHttpManager? = null
 
         fun instance(): OkHttpManager {
-            return instance(true) // profiler is enabled by default
-        }
-
-        fun instance(enableProfiler: Boolean): OkHttpManager {
             var result = sInstance
             if (result == null) {
-                result = OkHttpManager(enableProfiler)
+                result = OkHttpManager()
                 sInstance = result
             }
 

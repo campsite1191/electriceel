@@ -2,10 +2,10 @@ package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.impl
 
 import android.os.SystemClock
 import android.util.Log
-import androidx.core.view.isNotEmpty
+import com.campsite1191.cove.media.googlecommon.common.js.JsScriptExecutionException
+import com.campsite1191.cove.media.googlecommon.common.js.WebViewJsEngine
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.loadScript
-import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.withLock
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChallengeProviderError
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChallengeRequest
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.runtime.JsRuntimeChalBaseJCP
@@ -17,9 +17,6 @@ import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.runtime.SolverOutpu
 import com.campsite1191.cove.media.youtubeapi.app.playerdata.PlayerDownload
 import com.campsite1191.cove.media.youtubeapi.videoinfo.FetchStages
 import com.campsite1191.cove.util.coroutines.Coroutines
-import com.eclipsesource.v8.V8
-import com.eclipsesource.v8.V8ScriptExecutionException
-import com.eclipsesource.v8.V8Value
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -29,15 +26,15 @@ import kotlinx.serialization.json.Json
  * preprocessed one loaded, as TclChallengeProvider does: made and let go for each solve, with them loaded again each time, a decipher
  * took 1.9-2.1 s on a Mi Box, about 35 times in a few minutes, against 67-175 ms for TV's (97Z1YWD3). Its player is replaced when the
  * url changes, the runtime of the one before let go, and the runtime unused for a while is let go too (see releaseLater).
- * The runtime is locked to a thread for each use only (see withLock), under v8Lock: solves come from any thread (a fetch's, the
- * warm-up's, the subtitles').
+ * Calls are serialized by the JS engine and this provider's lock: solves come from any thread (a fetch's, the warm-up's, the
+ * subtitles').
  */
 internal object V8ChallengeProvider : JsRuntimeChalBaseJCP() {
     private val tag = V8ChallengeProvider::class.simpleName
     private val v8NpmLibFilename = listOf("${libPrefix}polyfill.js", "${libPrefix}meriyah-6.1.4.min.js", "${libPrefix}astring-1.9.0.min.js")
 
     @Volatile
-    private var v8Runtime: V8? = null
+    private var jsEngine: WebViewJsEngine? = null
 
     /**
      * Of the player whose solvers the runtime has, null when it has none. Under v8Lock.
@@ -143,11 +140,11 @@ internal object V8ChallengeProvider : JsRuntimeChalBaseJCP() {
                 // Left in any state: made again by the next solve
                 disposeRuntime()
 
-                if (e is V8ScriptExecutionException && e.message?.contains("Invalid or unexpected token") == true) {
+                if (e is JsScriptExecutionException && e.message?.contains("Invalid or unexpected token") == true) {
                     ie.cache.clear(cacheSection) // cached data broken?
                 }
 
-                throw e as? JsChallengeProviderError ?: JsChallengeProviderError("V8 runtime error: ${e.message}", e)
+                throw e as? JsChallengeProviderError ?: JsChallengeProviderError("JS runtime error: ${e.message}", e)
             } finally {
                 lastUsedMs = SystemClock.elapsedRealtime()
             }
@@ -163,7 +160,7 @@ internal object V8ChallengeProvider : JsRuntimeChalBaseJCP() {
      * Another player's runtime is let go first, all it holds with it. Throws when it can't be.
      */
     private fun loadPlayer(playerUrl: String) {
-        if (v8Runtime != null && loadedPlayerUrl == playerUrl) {
+        if (jsEngine != null && loadedPlayerUrl == playerUrl) {
             return
         }
 
@@ -271,67 +268,46 @@ internal object V8ChallengeProvider : JsRuntimeChalBaseJCP() {
     private fun solveLoaded(requests: List<JsChallengeRequest>): SolverOutput = parseOutput(runV8("JSON.stringify(webSolveLoaded(${Json.encodeToString(toJsonRequests(requests))}));"))
 
     private fun runV8(stdin: String): String {
-        val runtime = v8Runtime ?: throw JsChallengeProviderError("V8 runtime not initialized yet")
-        return runtime.withLock {
-            it.executeStringScript(stdin) ?: throw JsChallengeProviderError("V8 runtime error: empty response")
-        }
+        val runtime = jsEngine ?: throw JsChallengeProviderError("JS runtime not initialized yet")
+        return runtime.execute(stdin) ?: throw JsChallengeProviderError("JS runtime error: empty response")
     }
 
     /**
-     * The script, with a text of a few MB (a player's source, or its preprocessed one) in the runtime's global, let go after. Put in
-     * the script as a JSON literal, it was copied twice on the Java heap (escaped, then into the script) and parsed by V8 as a literal.
+     * The script, with a text of a few MB (a player's source, or its preprocessed one) in the runtime's global, let go after.
      */
     private fun runV8With(global: String, value: String, stdin: String): String {
-        val runtime = v8Runtime ?: throw JsChallengeProviderError("V8 runtime not initialized yet")
-        return runtime.withLock {
-            try {
-                it.add(global, value)
-                it.executeStringScript(stdin) ?: throw JsChallengeProviderError("V8 runtime error: empty response")
-            } finally {
-                it.addUndefined(global)
-            }
-        }
+        val runtime = jsEngine ?: throw JsChallengeProviderError("JS runtime not initialized yet")
+        return runtime.executeWithGlobalString(global, value, stdin) ?: throw JsChallengeProviderError("JS runtime error: empty response")
     }
 
     /**
      * The text a script left in the runtime's global, let go of there. Null when it isn't one (e.g. the solver gave none).
      */
     private fun takeGlobalString(global: String): String? {
-        val runtime = v8Runtime ?: return null
-        return runtime.withLock {
-            try {
-                if (it.getType(global) == V8Value.STRING) it.getString(global) else null
-            } finally {
-                it.addUndefined(global)
-            }
-        }
+        val runtime = jsEngine ?: return null
+        return runtime.takeGlobalString(global)
     }
 
     private fun initRuntime() {
-        if (v8Runtime != null) {
+        if (jsEngine != null) {
             return
         }
 
         FetchStages.time(STAGE_V8_START, null) {
-            // Read before the runtime is made: it's never left locked to this thread (see withLock)
             val stdin = constructCommonStdin()
-            v8Runtime = V8.createV8Runtime()
+            jsEngine = WebViewJsEngine()
             runV8(stdin)
         }
     }
 
     /**
-     * Under v8Lock. From any thread: the runtime is locked to this one for it (see withLock).
+     * Under v8Lock. From any thread.
      */
     private fun disposeRuntime() {
         loadedPlayerUrl = null
-        val runtime = v8Runtime ?: return
-        v8Runtime = null
-
-        // NOTE: getting lock fixes "Invalid V8 thread access: the locker has been released!"
-        runtime.withLock {
-            it.release(false)
-        }
+        val runtime = jsEngine ?: return
+        jsEngine = null
+        runtime.release()
     }
 
     /**
@@ -356,13 +332,13 @@ internal object V8ChallengeProvider : JsRuntimeChalBaseJCP() {
                 }
             }
         } catch (e: Exception) {
-            Log.e(tag, "Can't let go of the V8 runtime: ${e.message}")
+            Log.e(tag, "Can't let go of the JS runtime: ${e.message}")
         } finally {
             isReleaseScheduled.set(false)
         }
 
         // Used meanwhile: checked again later
-        if (v8Runtime != null) {
+        if (jsEngine != null) {
             releaseLater()
         }
     }

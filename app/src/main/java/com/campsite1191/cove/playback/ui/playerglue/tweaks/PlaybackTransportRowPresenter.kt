@@ -964,7 +964,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             })
     }
 
-    override fun onBindRowViewHolder(holder: RowPresenter.ViewHolder, item: Any?) {
+    override fun onBindRowViewHolder(holder: RowPresenter.ViewHolder, item: Any) {
         super.onBindRowViewHolder(holder, item)
 
         val vh = holder as ViewHolder
@@ -1050,20 +1050,18 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
     override fun onRowViewAttachedToWindow(vh: RowPresenter.ViewHolder) {
         super.onRowViewAttachedToWindow(vh)
         val descriptionPresenter = mDescriptionPresenter
-        if (descriptionPresenter != null) {
-            descriptionPresenter.onViewAttachedToWindow(
-                (vh as ViewHolder).mDescriptionViewHolder
-            )
+        val descriptionViewHolder = (vh as ViewHolder).mDescriptionViewHolder
+        if (descriptionPresenter != null && descriptionViewHolder != null) {
+            descriptionPresenter.onViewAttachedToWindow(descriptionViewHolder)
         }
     }
 
     override fun onRowViewDetachedFromWindow(vh: RowPresenter.ViewHolder) {
         super.onRowViewDetachedFromWindow(vh)
         val descriptionPresenter = mDescriptionPresenter
-        if (descriptionPresenter != null) {
-            descriptionPresenter.onViewDetachedFromWindow(
-                (vh as ViewHolder).mDescriptionViewHolder
-            )
+        val descriptionViewHolder = (vh as ViewHolder).mDescriptionViewHolder
+        if (descriptionPresenter != null && descriptionViewHolder != null) {
+            descriptionPresenter.onViewDetachedFromWindow(descriptionViewHolder)
         }
     }
 

@@ -397,7 +397,7 @@ class NavigateTitleView :
             ContextCompat.getDrawable(
                 context,
                 if (isShortsShown) R.drawable.ic_shorts else R.drawable.ic_smart_display
-            )
+            ) ?: return
         )
         kindToggle.contentDescription = context.getString(
             if (isShortsShown) {
@@ -445,7 +445,7 @@ class NavigateTitleView :
         val presenter = QuickTogglePresenterEntryPoint.from(context)
         val toggle = presenter.getSingleToggle()
 
-        quickToggleView.setOrbIcon(ContextCompat.getDrawable(context, R.drawable.browse_title_quick_toggles))
+        quickToggleView.setOrbIcon(ContextCompat.getDrawable(context, R.drawable.browse_title_quick_toggles) ?: return)
         TooltipCompatHandler.setTooltipText(
             quickToggleView,
             if (toggle == -1) {
@@ -518,20 +518,22 @@ class NavigateTitleView :
                             val resource = image.asDrawable(context.resources)
                             when (view) {
                                 is SearchOrbView -> {
-                                    val orbColors = view.getOrbColors()
-                                    view.setOrbColors(Colors(orbColors.color, orbColors.brightColor, Color.TRANSPARENT))
+                                    view.getOrbColors()?.let {
+                                        view.setOrbColors(Colors(it.color, it.brightColor, Color.TRANSPARENT))
+                                    }
                                     view.setOrbIcon(resource)
                                 }
 
                                 is LongClickSearchOrbView -> {
-                                    val orbColors = view.getOrbColors()
-                                    view.setOrbColors(
-                                        LongClickSearchOrbView.Colors(
-                                            orbColors.color,
-                                            orbColors.brightColor,
-                                            Color.TRANSPARENT
+                                    view.getOrbColors()?.let {
+                                        view.setOrbColors(
+                                            LongClickSearchOrbView.Colors(
+                                                it.color,
+                                                it.brightColor,
+                                                Color.TRANSPARENT
+                                            )
                                         )
-                                    )
+                                    }
                                     view.setOrbIcon(resource)
                                 }
                             }

@@ -914,9 +914,9 @@ open class PlaybackFragment :
                     AnimationUtils.loadInterpolator(
                         context,
                         if (shown) {
-                            com.google.android.material.R.interpolator.m3_sys_motion_easing_emphasized_decelerate
+                            R.interpolator.emphasized_decelerate
                         } else {
-                            com.google.android.material.R.interpolator.m3_sys_motion_easing_emphasized_accelerate
+                            R.interpolator.emphasized_accelerate
                         }
                     )
                 )
@@ -1121,7 +1121,7 @@ open class PlaybackFragment :
                 return holder
             }
 
-            override fun onBindRowViewHolder(holder: RowPresenter.ViewHolder, item: Any?) {
+            override fun onBindRowViewHolder(holder: RowPresenter.ViewHolder, item: Any) {
                 super.onBindRowViewHolder(holder, item)
 
                 focusPendingSuggestedItem(holder)
