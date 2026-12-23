@@ -76,13 +76,13 @@ class OAuth2Service private constructor() {
         throw IllegalStateException(msg)
     }
 
-    //fun getAccounts(): List<AccountInt> {
+    // fun getAccounts(): List<AccountInt> {
     //    val wrapper: Call<AccountsList> = mOAuth2Api.getAccountsList(OAuth2ApiHelper.getAccountsListQuery())
     //
     //    val accountsList: AccountsList? = RetrofitHelper.get(wrapper)
     //
     //    return accountsList?.getAccounts()
-    //}
+    // }
 
     private fun getClientId(): String? = ConstantsService.constants?.clientId
 

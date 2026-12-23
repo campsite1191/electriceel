@@ -1,7 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v1
 
-import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
-
 import android.util.Log
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
@@ -16,9 +14,10 @@ import com.campsite1191.cove.media.youtubeapi.browse.v1.models.sections.SectionL
 import com.campsite1191.cove.media.youtubeapi.browse.v1.models.sections.SectionTab
 import com.campsite1191.cove.media.youtubeapi.browse.v1.models.sections.SectionTabContinuation
 import com.campsite1191.cove.media.youtubeapi.browse.v1.models.sections.SectionTabList
-import retrofit2.Call
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import java.util.Collections
 import java.util.HashMap
+import retrofit2.Call
 
 /**
  * For auth users only!<br></br>
@@ -76,7 +75,7 @@ class BrowseService private constructor() {
 
     fun getHistory(): GridTab? {
         // Web client version (needs new parser, see history_25.01.2023.json)
-        //return getGridTab(BrowseManagerParams.getHistoryQuery())
+        // return getGridTab(BrowseManagerParams.getHistoryQuery())
 
         return getGridTab(BrowseApiHelper.getMyLibraryQuery())
     }
@@ -86,13 +85,13 @@ class BrowseService private constructor() {
 
         if (playlists != null) {
             val myVideos = playlists[1] // save "My videos" for later use
-            //val watchLater = playlists[2] // save "Watch later" for later use
+            // val watchLater = playlists[2] // save "Watch later" for later use
             playlists.removeAt(3) // remove "Purchases"
-            //playlists.removeAt(2) // remove "Watch later"
+            // playlists.removeAt(2) // remove "Watch later"
             playlists.removeAt(1) // remove "My videos"
             playlists.removeAt(0) // remove "History"
             playlists.add(myVideos) // add "My videos" to the end
-            //playlists.add(watchLater) // add "Watch later" to the end
+            // playlists.add(watchLater) // add "Watch later" to the end
         }
 
         return playlists

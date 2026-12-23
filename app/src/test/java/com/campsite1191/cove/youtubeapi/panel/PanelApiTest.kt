@@ -48,8 +48,7 @@ class PanelApiTest {
     }
 
     private fun getPanelResult(): PanelResult? {
-        val panelResultWrapper = mPanelApi.getPanel(
-            PanelApiHelper.getPanelQuery(FEEDBACK_PANEL_ID, FEEDBACK_PANEL_PARAMS))
+        val panelResultWrapper = mPanelApi.getPanel(PanelApiHelper.getPanelQuery(FEEDBACK_PANEL_ID, FEEDBACK_PANEL_PARAMS))
 
         return RetrofitHelper.get(panelResultWrapper)
     }

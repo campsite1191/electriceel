@@ -3,14 +3,14 @@ package com.campsite1191.cove.config.prefs
 import android.content.Context
 import android.os.Build
 import android.text.TextUtils
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.R
-import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuManager
-import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuProvider
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.common.DataChangeBase
 import com.campsite1191.cove.config.prefs.common.PendingSave
+import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuManager
+import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuProvider
 import com.campsite1191.cove.util.ClickbaitRemover
+import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Collections
 import java.util.HashSet
@@ -456,7 +456,6 @@ class MainUIData @Inject constructor(
                 context
             )
         )
-
     }
 
     private fun restoreState() {
@@ -464,7 +463,7 @@ class MainUIData @Inject constructor(
 
         val split = Helpers.splitData(data)
 
-        //isCardAnimatedPreviewsEnabled = Helpers.parseBoolean(split, 0, true);
+        // isCardAnimatedPreviewsEnabled = Helpers.parseBoolean(split, 0, true);
         mVideoGridScale = Helpers.parseFloat(split, 1, 1.0f) // 4 cards in a row
         uiScale = Helpers.parseFloat(split, 2, 1.0f)
         // 3: below, its default is the skin's

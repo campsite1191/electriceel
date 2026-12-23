@@ -7,7 +7,6 @@ import android.util.TypedValue
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
-
 import com.campsite1191.cove.R
 
 open class MessageHelpers {

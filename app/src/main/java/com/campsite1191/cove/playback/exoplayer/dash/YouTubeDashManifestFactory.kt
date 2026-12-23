@@ -23,12 +23,12 @@ import androidx.media3.exoplayer.dash.manifest.UrlTemplate
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.sabr.manifest.VideoColorInfo
 import com.campsite1191.cove.media.sabr.parser.models.SabrFormatMetadata
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.mpdbuilder.MediaFormatComparator
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.ITagUtils
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.MediaFormatUtils
+import com.campsite1191.cove.util.helpers.Helpers
 import java.util.Collections
 import java.util.TreeSet
 import kotlin.math.ceil
@@ -281,7 +281,8 @@ open class YouTubeDashManifestFactory {
             endNumber,
             duration,
             timeline,
-            /* availabilityTimeOffsetUs= */ 0,
+            /* availabilityTimeOffsetUs= */
+            0,
             initializationTemplate,
             mediaTemplate,
             C.TIME_UNSET,

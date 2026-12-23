@@ -1,11 +1,11 @@
 package com.campsite1191.cove.media.googlecommon.common.converters.json
 
+import java.lang.reflect.Type
 import okhttp3.ResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Converter
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
-import java.lang.reflect.Type
 
 /** Reads the JSON on the lines after a non-JSON first line. */
 class SkippedLineConverterFactory private constructor(private val delegateFactory: Converter.Factory) : Converter.Factory() {

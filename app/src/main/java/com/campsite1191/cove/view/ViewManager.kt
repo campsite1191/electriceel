@@ -8,24 +8,24 @@ import android.content.Intent
 import android.util.Log
 import androidx.annotation.NonNull
 import androidx.lifecycle.Lifecycle
+import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.di.BrowseEntryPoint
+import com.campsite1191.cove.di.ChannelEntryPoint
+import com.campsite1191.cove.di.ChannelUploadsEntryPoint
+import com.campsite1191.cove.di.MediaServiceEntryPoint
+import com.campsite1191.cove.di.PlaybackEntryPoint
+import com.campsite1191.cove.di.SearchEntryPoint
+import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.manager.MotherActivity
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
+import com.campsite1191.cove.presenter.base.BasePresenter
+import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.util.misc.WeakHashSet
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.di.AppDialogEntryPoint
-import com.campsite1191.cove.di.BrowseEntryPoint
-import com.campsite1191.cove.di.ChannelEntryPoint
-import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
-import com.campsite1191.cove.di.PlaybackEntryPoint
-import com.campsite1191.cove.di.SearchEntryPoint
-import com.campsite1191.cove.di.ChannelUploadsEntryPoint
-import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.di.MediaServiceEntryPoint
-import com.campsite1191.cove.manager.MotherActivity
-import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Stack
 import javax.inject.Inject
@@ -63,10 +63,10 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
 
         isMoveToBackEnabled = false // Essential part or new view will be pause immediately
 
-        //if (!forceStart && doThrottle()) {
+        // if (!forceStart && doThrottle()) {
         //    Log.d(TAG, "Too many events. Skipping startView...");
         //    return;
-        //}
+        // }
 
         val activityClass = viewMapping[viewClass]
 
@@ -235,7 +235,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
             // Maybe finish whole app?
             // Move task to back is active.
             // So finishing the activity only.
-            //((MotherActivity) activity).finishReally();
+            // ((MotherActivity) activity).finishReally();
             return
         }
 
@@ -351,7 +351,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
             PlaybackEntryPoint.from(activity).forceFinish()
 
             // NOTE: The device may hung (SecurityException: requires android.permission.BIND_ACCESSIBILITY_SERVICE)
-            //exitToHomeScreen(); // fix open another app from the history stack
+            // exitToHomeScreen(); // fix open another app from the history stack
 
             // Fix: can't start finished app activity from history.
             // Do reset state because the app should continue to run in the background.
@@ -441,9 +441,9 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
 
     fun isFinished(): Boolean = isFinished
 
-    //public void enableMoveToBack(boolean enable) {
+    // public void enableMoveToBack(boolean enable) {
     //    mIsMoveToBackEnabled = enable;
-    //}
+    // }
 
     fun isNewViewPending(): Boolean = System.currentTimeMillis() - pendingActivityMs < 1_000
 

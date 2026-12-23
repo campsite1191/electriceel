@@ -6,7 +6,6 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
-
 /**
  * What an info card opens, in the description ($.engagementPanels[*]...videoDescriptionInfocardsSectionRenderer.infocards[*]
  * .compactInfocardRenderer): a video, a channel or a link, in the order of their teasers (see InfoCardTeaser).

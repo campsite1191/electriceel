@@ -19,22 +19,27 @@ class CronetEngineWrapper {
 
     companion object {
         private const val TAG = "CronetEngineWrapper"
+
         /**
          * Natively bundled Cronet implementation.
          */
         const val SOURCE_NATIVE = 0
+
         /**
          * Cronet implementation from GMSCore.
          */
         const val SOURCE_GMS = 1
+
         /**
          * Other (unknown) Cronet implementation.
          */
         const val SOURCE_UNKNOWN = 2
+
         /**
          * User-provided Cronet engine.
          */
         const val SOURCE_USER_PROVIDED = 3
+
         /**
          * No Cronet implementation available. Fallback Http provider is used if possible.
          */
@@ -78,7 +83,7 @@ class CronetEngineWrapper {
             val providerName = cronetProviders[i].getName()
             try {
                 // MODIFIED: enable Quic
-                //cronetEngine = cronetProviders.get(i).createBuilder().build();
+                // cronetEngine = cronetProviders.get(i).createBuilder().build();
                 cronetEngine = cronetProviders[i].createBuilder()
                     .enableQuic(true)
                     .enableHttp2(true)

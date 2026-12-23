@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.dearrow
 
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.DeArrowData
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.DeArrowData
 
 internal object DeArrowService {
     private val mDeArrowApi = RetrofitHelper.create(DeArrowApi::class.java)

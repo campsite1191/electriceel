@@ -7,6 +7,7 @@ import com.campsite1191.cove.di.GeneralDataEntryPoint
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.di.PlaylistOrderKeeperEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
+import java.io.IOException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -15,7 +16,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.io.IOException
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])

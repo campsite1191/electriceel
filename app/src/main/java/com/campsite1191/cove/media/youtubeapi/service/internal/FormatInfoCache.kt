@@ -12,6 +12,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatIn
 internal class FormatInfoCache {
     private var mCached: MediaItemFormatInfo? = null
     private var mPrefetched: MediaItemFormatInfo? = null
+
     /**
      * Of the clears: a fetch ahead that ends after one keeps nothing, nor puts back what was cached
      */

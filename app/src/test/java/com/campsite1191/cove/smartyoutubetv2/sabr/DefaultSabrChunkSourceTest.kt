@@ -34,6 +34,7 @@ import com.campsite1191.cove.media.sabr.manifest.Representation
 import com.campsite1191.cove.media.sabr.manifest.SabrManifest
 import com.campsite1191.cove.media.sabr.manifest.SegmentBase.SingleSegmentBase
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
+import java.io.IOException
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -46,7 +47,6 @@ import org.mockito.Mockito.never
 import org.mockito.Mockito.spy
 import org.mockito.Mockito.verify
 import org.robolectric.annotation.Config
-import java.io.IOException
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [31])

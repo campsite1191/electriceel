@@ -26,12 +26,12 @@ class CenteredImageSpan(drawable: Drawable) : ReplacementSpan() {
         drawable.setBounds(0, 0, width, height)
 
         // IMPORTANT: do NOT modify fm (keeps text layout stable)
-        //if (fm != null) {
+        // if (fm != null) {
         //    fm.ascent = fontMetrics.ascent;
         //    fm.descent = fontMetrics.descent;
         //    fm.top = fontMetrics.top;
         //    fm.bottom = fontMetrics.bottom;
-        //}
+        // }
 
         return width
     }

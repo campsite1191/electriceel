@@ -24,10 +24,12 @@ import org.chromium.net.UrlResponseInfo
  */
 object CronetHostWarmUp {
     private val TAG = CronetHostWarmUp::class.java.simpleName
+
     /**
      * Answered with 204 and no body by Google's media and web servers
      */
     private const val PATH = "/generate_204"
+
     /**
      * A name warmed up isn't again this soon: its lookup is cached and its connection kept (e.g. a video's formats fetched ahead, then
      * taken at its start)
@@ -35,10 +37,12 @@ object CronetHostWarmUp {
     @VisibleForTesting
     const val AGAIN_MS = 30_000L
     private const val MAX_HOSTS = 32
+
     /**
      * By name, when it was last warmed up (elapsed realtime). Guarded by itself.
      */
     private val sWarmedUp: MutableMap<String?, Long> = HashMap()
+
     /**
      * The callbacks' thread, made at the first one. Guarded by sWarmedUp.
      */

@@ -18,6 +18,7 @@ internal class CollaboratorImpl(panel: EngagementPanel, override val channelId: 
     override val avatarUrl = panel.getThumbnails()?.getHighResThumbnailUrl()
     override val subscriberCount = panel.getCollaboratorSubscriberCount()
     private val isSubscribedItem = panel.isCollaboratorSubscribed() ?: false
+
     /**
      * Signed out: the subscriptions kept on the device tell (see WatchNextService.getMetadata)
      */

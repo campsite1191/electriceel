@@ -1,7 +1,6 @@
 package com.campsite1191.cove.util.helpers
 
 import android.content.Context
-
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.io.InputStream

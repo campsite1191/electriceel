@@ -1,19 +1,16 @@
 package com.campsite1191.cove.manager
 
 import android.content.Context
-
+import java.util.concurrent.atomic.AtomicLong
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-
-import java.util.concurrent.atomic.AtomicLong
-
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 
 /**
  * The client a refused video was moved to, remembered for when it's opened again (89HAAW4J, XWR8QQN7, F0SVV9N8: one video refused by

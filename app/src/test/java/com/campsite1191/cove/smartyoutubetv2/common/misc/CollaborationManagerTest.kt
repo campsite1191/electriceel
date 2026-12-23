@@ -17,6 +17,7 @@ import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.util.Utils
+import java.util.Collections
 import kotlinx.coroutines.flow.Flow
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -29,7 +30,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.util.Collections
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])
@@ -37,6 +37,7 @@ class CollaborationManagerTest {
     private lateinit var mManager: CollaborationManager
     private lateinit var mData: CollaborationsData
     private val mSearches = ArrayList<String?>()
+
     // What the search finds now, a test can change it (e.g. a channel too new to be found)
     private val mResults: MutableMap<String, List<String>> = HashMap(SEARCH_RESULTS)
     private val mHeldSearches: MutableMap<String, TestSubject<List<String>>> = HashMap()

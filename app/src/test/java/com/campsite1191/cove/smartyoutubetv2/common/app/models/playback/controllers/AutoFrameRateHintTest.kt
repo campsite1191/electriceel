@@ -9,6 +9,7 @@ import com.campsite1191.cove.playback.autoframerate.AutoFrameRateHelper
 import com.campsite1191.cove.playback.autoframerate.VideoFrameRateHint
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.view.PlaybackView
+import java.lang.reflect.Proxy
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -19,7 +20,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.lang.reflect.Proxy
 
 /**
  * What the video surface tells the display (see AutoFrameRateController#getFrameRateHint), as the player is given it at a load and

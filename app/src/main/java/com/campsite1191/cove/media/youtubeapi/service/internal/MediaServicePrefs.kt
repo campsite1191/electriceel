@@ -3,25 +3,27 @@ package com.campsite1191.cove.media.youtubeapi.service.internal
 import android.annotation.SuppressLint
 import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService.OnAccountChange
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.misc.WeakHashSet
-import com.campsite1191.cove.util.prefs.SharedPreferencesBase
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.channelgroups.ChannelGroupServiceImpl
 import com.campsite1191.cove.media.youtubeapi.notifications.NotificationStorage
 import com.campsite1191.cove.media.youtubeapi.playlistgroups.PlaylistGroupServiceImpl
 import com.campsite1191.cove.media.youtubeapi.search.SearchTagStorage
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.misc.WeakHashSet
+import com.campsite1191.cove.util.prefs.SharedPreferencesBase
 
 internal const val PREF_NAME = "yt_service_prefs"
 
 @SuppressLint("StaticFieldLeak")
-internal object MediaServicePrefs: SharedPreferencesBase(AppService.instance().getContext(), PREF_NAME), OnAccountChange {
+internal object MediaServicePrefs : SharedPreferencesBase(AppService.instance().getContext(), PREF_NAME), OnAccountChange {
     private const val ANONYMOUS_PROFILE_NAME = "anonymous"
+
     /**
      * The profiles that got a copy of the one they shared (see copySharedProfiles)
      */
     private const val COPIED_PROFILE_NAMES = "copied_profile_names"
+
     /**
      * The data each profile has its own of
      */
@@ -85,13 +87,13 @@ internal object MediaServicePrefs: SharedPreferencesBase(AppService.instance().g
         mListeners.add(listener)
     }
 
-    //fun getData(key: String): String? {
+    // fun getData(key: String): String? {
     //    return getString(getProfileDataKey(key), null)
-    //}
+    // }
     //
-    //fun setData(key: String, data: String?) {
+    // fun setData(key: String, data: String?) {
     //    putString(getProfileDataKey(key), data)
-    //}
+    // }
 
     fun getProfileData(key: String): String? {
         return getData(getProfileDataKey(key))

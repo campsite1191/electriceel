@@ -1,14 +1,13 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v1.models.sections
 
+import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
+import com.campsite1191.cove.media.youtubeapi.common.models.items.ItemWrapper
+import com.campsite1191.cove.util.helpers.Helpers
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-
-import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.media.youtubeapi.common.models.items.ItemWrapper
 
 @Serializable(with = Section.JsonSerializer2::class)
 open class Section {

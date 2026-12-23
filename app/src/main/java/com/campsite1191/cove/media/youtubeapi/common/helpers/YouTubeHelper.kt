@@ -1,18 +1,17 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.net.Uri
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
-import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.SuggestionsGroup
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaItem
 import com.campsite1191.cove.media.youtubeapi.service.internal.ContentFilter
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.prefs.GlobalPreferences
+import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
 import java.util.Collections
 import java.util.Comparator
 import java.util.Locale
@@ -21,7 +20,7 @@ object YouTubeHelper {
     const val TEXT_DELIM = "•"
     const val TEXT_DELIM_ALT = "·"
 
-    //private const val SHORTS_LEN_MS = 61_000
+    // private const val SHORTS_LEN_MS = 61_000
     private const val SHORTS_LEN_MS = 90_000L
     private const val SHORTS_LEN_MAX_MS = 3 * 60_000L
     private const val CHANNEL_KEY = "channel"
@@ -330,7 +329,7 @@ object YouTubeHelper {
 
     @JvmStatic
     fun isGridChannel(channelId: String?): Boolean {
-        //return Helpers.equalsAny(channelId, LIKED_MUSIC_BROWSE_ID, SUBSCRIBED_MUSIC_BROWSE_ID, PLAYED_MUSIC_BROWSE_ID);
+        // return Helpers.equalsAny(channelId, LIKED_MUSIC_BROWSE_ID, SUBSCRIBED_MUSIC_BROWSE_ID, PLAYED_MUSIC_BROWSE_ID);
         // NOTE: user channel starts with 'UC'
         return channelId != null && channelId.startsWith("FE")
     }

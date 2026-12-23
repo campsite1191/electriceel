@@ -4,7 +4,6 @@ import com.campsite1191.cove.TestJson
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaItemFormatInfo
-
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -182,8 +181,7 @@ class EndScreenElementTest {
 
     @Test
     fun redirectUnwrapping() {
-        assertEquals("https://example.com/a b", EndScreenElement.unwrapRedirect(
-            "https://www.youtube.com/redirect?event=endscreen&q=https%3A%2F%2Fexample.com%2Fa+b&redir_token=TOKEN"))
+        assertEquals("https://example.com/a b", EndScreenElement.unwrapRedirect("https://www.youtube.com/redirect?event=endscreen&q=https%3A%2F%2Fexample.com%2Fa+b&redir_token=TOKEN"))
         // Not a redirect: as it is
         assertEquals("https://example.com/?q=x", EndScreenElement.unwrapRedirect("https://example.com/?q=x"))
         // No target: as it is

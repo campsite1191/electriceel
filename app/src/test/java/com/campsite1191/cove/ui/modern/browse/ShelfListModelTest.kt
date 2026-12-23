@@ -3,6 +3,7 @@ package com.campsite1191.cove.ui.modern.browse
 import android.app.Application
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
+import java.util.ArrayList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -11,7 +12,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.ConscryptMode
-import java.util.ArrayList
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31], application = Application::class)
@@ -157,5 +157,4 @@ class ShelfListModelTest {
         mixed.videos[1].cardImageUrl = "https://i.ytimg.com/vi/d/hq720.jpg"
         assertFalse(ShelfListModel.isShorts(mixed))
     }
-
 }

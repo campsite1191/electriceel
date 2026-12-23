@@ -11,6 +11,13 @@ import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenExcepti
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenResult
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import java.io.IOException
+import java.net.UnknownHostException
+import java.time.Duration
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import javax.net.ssl.SSLHandshakeException
 import org.chromium.net.NetworkException
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -22,13 +29,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowSystemClock
-import java.io.IOException
-import java.net.UnknownHostException
-import java.time.Duration
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicBoolean
-import javax.net.ssl.SSLHandshakeException
 
 @RunWith(RobolectricTestRunner::class)
 class PoTokenGateTest {
@@ -641,8 +641,7 @@ class PoTokenGateTest {
         /**
          * Cronet's ERR_INTERNET_DISCONNECTED: the device had no network (e.g. a TV that woke before its Wi-Fi did)
          */
-        val NO_NETWORK: Throwable = IOException(object : NetworkException(
-            "Exception in CronetUrlRequest: ErrorCode=${NetworkException.ERROR_INTERNET_DISCONNECTED}", null) {
+        val NO_NETWORK: Throwable = IOException(object : NetworkException("Exception in CronetUrlRequest: ErrorCode=${NetworkException.ERROR_INTERNET_DISCONNECTED}", null) {
             override fun getErrorCode(): Int = NetworkException.ERROR_INTERNET_DISCONNECTED
 
             override fun getCronetInternalErrorCode(): Int = 0

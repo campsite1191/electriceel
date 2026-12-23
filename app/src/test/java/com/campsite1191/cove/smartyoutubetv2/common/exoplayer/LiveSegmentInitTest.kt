@@ -8,6 +8,7 @@ import androidx.media3.exoplayer.dash.manifest.Representation
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.playback.exoplayer.dash.YouTubeDashManifestFactory
+import java.lang.reflect.Proxy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -15,7 +16,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.lang.reflect.Proxy
 
 /**
  * A live format has no init range: its URL alone is answered with the newest whole segment, loaded as the init before the first

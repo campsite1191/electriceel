@@ -9,7 +9,7 @@ import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.Wrapp
 import com.campsite1191.cove.media.youtubeapi.playlist.PlaylistOrder
 import com.campsite1191.cove.media.youtubeapi.service.internal.ContentFilter
 
-internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): MediaGroup {
+internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) : MediaGroup {
     private var _titleItem: String? = null
         get() = field ?: titleItem
     private var _mediaItemList: List<MediaItem?>? = null
@@ -20,13 +20,17 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): 
 
     // The videos the filters left out, counted while the items are made
     private var filteredCount = 0
+
     // Every item, also the ones the filters left out, while some are (see getAllMediaItems)
     private var allItemList: List<MediaItem?>? = null
+
     // The items were given (see setMediaItems): the ones made here aren't the row's any more
     private var isMediaItemListSet = false
+
     // The rows of a channel's page: the art of the channel and whether the account is subscribed to it (see BrowseService2.getBrowseRowsTV)
     private var _channelBannerUrl: String? = null
     private var _channelSubscribed: Boolean? = null
+
     // The videos YouTube serves as shorts though their tiles don't say so (see probeShorts)
     private var probedShortIds: Set<String> = emptySet()
 

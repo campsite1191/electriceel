@@ -1,9 +1,9 @@
 package com.campsite1191.cove.util.okhttp.interceptors
 
 import com.campsite1191.cove.util.okhttp.RequestScope
+import java.io.IOException
 import okhttp3.Interceptor
 import okhttp3.Response
-import java.io.IOException
 
 /**
  * Adds each call to the scope of the task that makes it (see RequestScope)

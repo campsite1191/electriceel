@@ -3,9 +3,9 @@ package com.campsite1191.cove.playback.exoplayer.selector.track
 import androidx.media3.common.Format
 import androidx.media3.exoplayer.source.TrackGroupArray
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorManager
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
+import com.campsite1191.cove.util.helpers.Helpers
 
 /**
  * A candidate track of a renderer: its format and where it sits in the renderer's track groups.
@@ -13,10 +13,15 @@ import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
  */
 abstract class MediaTrack(@JvmField var rendererIndex: Int) {
     @JvmField var format: Format? = null
+
     @JvmField var groupIndex: Int = -1
+
     @JvmField var trackIndex: Int = -1
+
     @JvmField var isSelected: Boolean = false
+
     @JvmField var isSaved: Boolean = false
+
     @JvmField var isPreset: Boolean = false
 
     abstract fun compare(track2: MediaTrack?): Int

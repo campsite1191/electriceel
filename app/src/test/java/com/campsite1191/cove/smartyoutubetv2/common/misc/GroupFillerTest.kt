@@ -1,9 +1,9 @@
 package com.campsite1191.cove.manager
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.content.Context
 import com.campsite1191.cove.config.prefs.KeywordFilterData
+import com.campsite1191.cove.coroutines.TestSubject
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.di.KeywordFilterDataEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
@@ -12,7 +12,6 @@ import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.SimpleMediaItem
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
-import com.campsite1191.cove.coroutines.TestSubject
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import kotlinx.coroutines.ExperimentalCoroutinesApi

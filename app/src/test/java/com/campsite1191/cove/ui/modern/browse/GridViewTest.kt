@@ -1,11 +1,11 @@
 package com.campsite1191.cove.ui.modern.browse
 
 import android.app.Activity
-import com.campsite1191.cove.ui.main.MainApplication
+import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
-import com.campsite1191.cove.R
+import com.campsite1191.cove.ui.main.MainApplication
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

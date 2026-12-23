@@ -1,15 +1,15 @@
 package com.campsite1191.cove.presenter.service
 
 import android.util.Log
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
-import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.HiddenVideosData
 import com.campsite1191.cove.config.prefs.HomeRowsData
-import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.youtubeapi.service.ServiceProfileData
+import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper
+import com.campsite1191.cove.util.Utils
 import java.util.function.Function
 import javax.inject.Inject
 import javax.inject.Singleton

@@ -1,19 +1,18 @@
 package com.campsite1191.cove.media.youtubeapi.service.internal
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.util.Log
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.models.auth.info.AccountInt
 import com.campsite1191.cove.media.googlecommon.service.oauth.YouTubeAccount
 import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService.OnAccountChange
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.misc.WeakHashSet
-import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.auth.V2.AuthService
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.misc.WeakHashSet
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import kotlinx.coroutines.flow.Flow
 
 class YouTubeAccountManager private constructor(signInService: YouTubeSignInService) {
@@ -131,7 +130,6 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
                 val token = getAuthService().getAccessTokenWait(userCodeResult.getDeviceCode())
 
                 persistRefreshToken(token.getRefreshToken())
-
             } catch (e: InterruptedException) {
                 // NOP
             }
@@ -271,7 +269,7 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
             setAccountManagerData(Helpers.mergeArray(*mAccounts.toTypedArray()))
         }
 
-        //notifyListeners();
+        // notifyListeners();
     }
 
     private fun setAccountManagerData(data: String?) {

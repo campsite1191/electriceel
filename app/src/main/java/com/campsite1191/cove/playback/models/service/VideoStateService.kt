@@ -2,11 +2,11 @@ package com.campsite1191.cove.playback.models.service
 
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
+import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.util.helpers.Helpers
 import java.nio.charset.StandardCharsets.UTF_8
 import java.util.ArrayList
 import java.util.Collections
@@ -24,13 +24,16 @@ import javax.inject.Singleton
 @Singleton
 class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : ProfileChangeListener {
     private val mMaxSize: Int
+
     // Don't store state inside Video object.
     // As one video might correspond to multiple Video objects.
-    //private final Map<String, State> mStates = Helpers.createLRUMap(MAX_PERSISTENT_STATE_SIZE);
+    // private final Map<String, State> mStates = Helpers.createLRUMap(MAX_PERSISTENT_STATE_SIZE);
     private val mStates: MutableList<State>
     private var mIsHistoryBroken = false
+
     // The history is written off the main thread, one write at a time, in order
     private val mPersistExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+
     // Reading the history waits for a write of it to finish
     private val mFileLock = Any()
     private val mPersistStateInt = Runnable { persistStateInt() }

@@ -1,29 +1,35 @@
 package com.campsite1191.cove.media.youtubeapi.aislist
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import androidx.test.platform.app.InstrumentationRegistry
+import co.infinum.retromock.meta.Mock
+import co.infinum.retromock.meta.MockResponse
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
+import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseApi
+import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
+import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getShelves
+import com.campsite1191.cove.media.youtubeapi.browse.v2.mock.HomeApiMock2
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
-import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getShelves
-import com.campsite1191.cove.media.youtubeapi.browse.v2.mock.HomeApiMock2
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.BrowseMediaGroupTV
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.MediaGroupOptions
+import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.SearchSectionMediaGroup
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.ShelfSectionMediaGroup
+import com.campsite1191.cove.media.youtubeapi.next.v2.WatchNextApi
 import com.campsite1191.cove.media.youtubeapi.next.v2.WatchNextService
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResult
 import com.campsite1191.cove.media.youtubeapi.next.v2.mock.MockUtils
 import com.campsite1191.cove.media.youtubeapi.next.v2.mock.WatchNextApiMock3
-import co.infinum.retromock.meta.Mock
-import co.infinum.retromock.meta.MockResponse
-import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseApi
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
+import com.campsite1191.cove.media.youtubeapi.search.v2.SearchApi
+import com.campsite1191.cove.media.youtubeapi.search.v2.gen.SearchResult
+import com.campsite1191.cove.media.youtubeapi.search.v2.gen.getSections
+import com.campsite1191.cove.util.prefs.GlobalPreferences
+import kotlinx.serialization.encodeToString
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -34,16 +40,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowLog
-import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.SearchSectionMediaGroup
-import com.campsite1191.cove.media.youtubeapi.next.v2.WatchNextApi
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResult
-import com.campsite1191.cove.media.youtubeapi.search.v2.SearchApi
-import com.campsite1191.cove.media.youtubeapi.search.v2.gen.SearchResult
-import com.campsite1191.cove.media.youtubeapi.search.v2.gen.getSections
-import kotlinx.serialization.encodeToString
 import retrofit2.Call
-import retrofit2.http.Header
 import retrofit2.http.Body
+import retrofit2.http.Header
 import retrofit2.http.Headers
 import retrofit2.http.POST
 
@@ -209,7 +208,7 @@ class AiSListTest {
     }
 }
 
-internal interface CollaborationWatchNextApiMock: WatchNextApi {
+internal interface CollaborationWatchNextApiMock : WatchNextApi {
     @Mock
     @MockResponse(body = "next/v2/2026.10.05_collaboration.json")
     @Headers("Content-Type: application/json")
@@ -223,7 +222,7 @@ internal interface CollaborationWatchNextApiMock: WatchNextApi {
     override fun getWatchNextResult(@Body watchNextQuery: InnertubeRequest, @Header("X-Goog-Visitor-Id") visitorId: String): Call<WatchNextResult?>
 }
 
-internal interface SingleOwnerWatchNextApiMock: WatchNextApi {
+internal interface SingleOwnerWatchNextApiMock : WatchNextApi {
     @Mock
     @MockResponse(body = "next/v2/2026.10.05_single_owner.json")
     @Headers("Content-Type: application/json")
@@ -237,7 +236,7 @@ internal interface SingleOwnerWatchNextApiMock: WatchNextApi {
     override fun getWatchNextResult(@Body watchNextQuery: InnertubeRequest, @Header("X-Goog-Visitor-Id") visitorId: String): Call<WatchNextResult?>
 }
 
-internal interface SearchLockupsApiMock: SearchApi {
+internal interface SearchLockupsApiMock : SearchApi {
     @Mock
     @MockResponse(body = "search/2026.10.05_search_lockups.json")
     @Headers("Content-Type: application/json")
@@ -245,7 +244,7 @@ internal interface SearchLockupsApiMock: SearchApi {
     override fun getSearchResult(@Body searchQuery: InnertubeRequest): Call<SearchResult?>
 }
 
-internal interface SubscriptionsApiMock: BrowseApi {
+internal interface SubscriptionsApiMock : BrowseApi {
     @Mock
     @MockResponse(body = "browse/tv/2026.02.21_subscriptions.json")
     @Headers("Content-Type: application/json")

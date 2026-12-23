@@ -24,9 +24,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.widget.TextViewCompat
-import com.campsite1191.cove.util.DialogLook
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.common.ColorScheme
+import com.campsite1191.cove.util.DialogLook
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.roundToInt

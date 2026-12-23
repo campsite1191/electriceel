@@ -1,13 +1,13 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.V2
 
+import java.util.concurrent.Callable
+import java.util.concurrent.FutureTask
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.util.concurrent.Callable
-import java.util.concurrent.FutureTask
 
 /**
  * A fetch with no translation languages kept waits for this run's check of them a second at most: they're only for the subtitle menu,

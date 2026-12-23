@@ -5,17 +5,17 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.sabr.manifest.SegmentBase.MultiSegmentBase
 import com.campsite1191.cove.media.sabr.manifest.SegmentBase.SegmentTimelineElement
+import java.util.ArrayList
+import java.util.RandomAccess
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mockito.`when`
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.`when`
 import org.robolectric.annotation.Config
-import java.util.ArrayList
-import java.util.RandomAccess
 
 /**
  * A live stream's segments over its 48 h window: one element built per segment was ~86k per format at 2 s segments, built in the open

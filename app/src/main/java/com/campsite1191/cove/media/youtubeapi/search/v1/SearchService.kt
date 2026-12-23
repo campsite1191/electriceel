@@ -60,7 +60,7 @@ open class SearchService {
         val localeManager = LocaleManager.instance()
         val country: String? = localeManager.getCountry()
         // fix empty popular searches (country and language should match or use only country)
-        //language = localeManager.getLanguage();
+        // language = localeManager.getLanguage();
 
         return getSearchTags(searchText, null, country, language)
     }
@@ -78,7 +78,6 @@ open class SearchService {
         val searchTags: SearchTags? = RetrofitHelper.get(wrapper)
 
         return searchTags?.getSearchTags()
-
     }
 
     open fun clearSearchHistory() {

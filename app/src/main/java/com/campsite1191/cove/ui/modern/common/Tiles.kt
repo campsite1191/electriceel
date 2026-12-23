@@ -1,8 +1,8 @@
 package com.campsite1191.cove.ui.modern.common
 
 import android.content.Context
-import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 /**

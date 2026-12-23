@@ -1,21 +1,16 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.V2
 
-import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
-
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.os.SystemClock
 import android.text.TextUtils
 import android.util.Log
 import androidx.annotation.VisibleForTesting
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import com.campsite1191.cove.media.youtubeapi.innertube.initialresponse.InitialResponseService
 import com.campsite1191.cove.media.youtubeapi.innertube.ytcfg.YtCfgService
 import com.campsite1191.cove.media.youtubeapi.service.internal.FormatInfoWrapper
@@ -28,6 +23,9 @@ import com.campsite1191.cove.media.youtubeapi.videoinfo.models.TranslationLangua
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfoHls
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfoReel
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import java.net.ConnectException
 import java.util.concurrent.Callable
 import java.util.concurrent.FutureTask
@@ -244,11 +242,9 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
      * @param answers of the clients asked, null for one whose request got none
      */
 
-
     /**
      * Its request takes the web poToken (see VideoInfoApiHelper, PoTokenGate#getPoToken): INITIAL's doesn't (see getVideoInfo)
      */
-
 
     private fun interface InfoTester {
         fun test(info: VideoInfo): Boolean
@@ -275,7 +271,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
     private fun firstInfoWith(videoId: String, clickTrackingParams: String?, infoTester: InfoTester,
                               answers: MutableMap<AppClient, VideoInfo?>, webPoTokenFailure: WebPoTokenFailure): VideoInfo? {
         val types = getVideoInfoTypes()
-        //val beginType = getDefaultClient()
+        // val beginType = getDefaultClient()
         val beginType = getFirstClient(videoId, types)
 
         for (type in getAskOrder(videoId, types, beginType)) {
@@ -533,7 +529,6 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
     /**
      * "WEB:1796264039279,…" (see MediaServiceData#getAttestationWalls): the ones whose time has passed, or of no client, left out
      */
-
 
     private fun toAttempt(client: AppClient, result: VideoInfo?, accepted: Boolean): Attempt {
         if (accepted) {
@@ -1230,6 +1225,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         private val TV_CLIENT = AppClient.TV_DOWNGRADED
         private val WEB_CLIENT = AppClient.WEB_EMBED
         private var sInstance: VideoInfoService? = null
+
         // TODO: TV clients are broken because of recently introduced '-tcl' player variant (different nParam and nSignature)
         // The default order. The one chosen in the settings is the one used (see getVideoInfoTypes)
         private val VIDEO_INFO_TYPE_LIST = arrayOf(
@@ -1244,16 +1240,16 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             AppClient.TV_DOWNGRADED, // works with old UAs like old Cobalt and old Xbox (non-tcl players)
             AppClient.WEB, // Fix video clip blocked in current location
             AppClient.WEB_EMBED, // Restricted (18+) videos (not working)
-            //AppClient.ANDROID_REEL, // doesn't require pot and cipher (hangs on all engines)
+            // AppClient.ANDROID_REEL, // doesn't require pot and cipher (hangs on all engines)
             AppClient.WEB_SAFARI,
             AppClient.IOS,
             AppClient.GEO, // Fix video clip blocked in current location
             AppClient.MWEB, // single audio language
-            //AppClient.TV_LEGACY,
-            //AppClient.TV_EMBED, // single audio language
+            // AppClient.TV_LEGACY,
+            // AppClient.TV_EMBED, // single audio language
             AppClient.ANDROID_VR // doesn't require pot and cipher (often hangs?)
-            //AppClient.TV_SIMPLY, // hangs?
-            //AppClient.ANDROID_SDK_LESS // doesn't require pot (hangs on Cronet!)
+            // AppClient.TV_SIMPLY, // hangs?
+            // AppClient.ANDROID_SDK_LESS // doesn't require pot (hangs on Cronet!)
         )
 
         /**

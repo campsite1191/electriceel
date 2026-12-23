@@ -1,14 +1,14 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc
 
+import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.FAILURE_NO_INTEGRITY_TOKEN
+import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenException
+import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.grack.nanojson.JsonObject
 import com.grack.nanojson.JsonParser
 import com.grack.nanojson.JsonWriter
-import com.campsite1191.cove.util.okhttp.OkHttpManager
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.FAILURE_NO_INTEGRITY_TOKEN
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenException
+import java.util.regex.Pattern
 import okio.ByteString.Companion.decodeBase64
 import okio.ByteString.Companion.toByteString
-import java.util.regex.Pattern
 
 /**
  * Parses the raw challenge data obtained from the Create endpoint and returns an object that can be
@@ -25,7 +25,7 @@ internal fun parseChallengeData(rawChallengeData: String): String {
         // would be accessed, leading to a crash.
         // This was introduced when porting the challenge parsing from JS to
         // Kotlin.
-        //scrambled.getArray(1)
+        // scrambled.getArray(1)
         scrambled.getArray(0)
     }
 
@@ -173,7 +173,7 @@ private fun quoteJson(value: String): String =
                 else -> {
                     if (char.code < 0x20) {
                         // Securely escape raw control chars to match RFC spec
-                        //append("\\u%04x".format(char.code))
+                        // append("\\u%04x".format(char.code))
                         append("\\u00")
                         // Fast hex conversion for values 0-31 without allocations
                         append("0123456789abcdef"[char.code ushr 4])

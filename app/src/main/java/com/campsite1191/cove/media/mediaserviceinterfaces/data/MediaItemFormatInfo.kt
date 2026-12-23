@@ -1,9 +1,8 @@
 package com.campsite1191.cove.media.mediaserviceinterfaces.data
 
-
-import kotlinx.coroutines.flow.Flow
 import java.io.InputStream
 import kotlin.math.abs
+import kotlinx.coroutines.flow.Flow
 
 interface MediaItemFormatInfo : FormatInfoProvision {
     val adaptiveFormats: List<MediaFormat>?

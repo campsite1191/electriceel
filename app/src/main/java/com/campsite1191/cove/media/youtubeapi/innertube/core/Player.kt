@@ -1,10 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.innertube.core
 
+import android.util.Log
 import com.campsite1191.cove.media.googlecommon.common.api.FileApi
 import com.campsite1191.cove.media.googlecommon.common.api.FileContent
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
-import com.campsite1191.cove.util.helpers.Helpers
-import android.util.Log
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
@@ -17,15 +16,16 @@ import com.campsite1191.cove.media.youtubeapi.innertube.utils.URLS
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.getRandomUserAgent
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.getStringBetweenStrings
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.youtubeapi.videoinfo.FormatUrlRefusedException
+import com.campsite1191.cove.media.youtubeapi.videoinfo.SabrLiveHead
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.DashInfoApi
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.DashInfo
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.DashInfoContent
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.DashInfoHeaders
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.DashInfoSabr
-import com.campsite1191.cove.media.youtubeapi.videoinfo.FormatUrlRefusedException
-import com.campsite1191.cove.media.youtubeapi.videoinfo.SabrLiveHead
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.DashInfoUrl
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoUrlHolder
+import com.campsite1191.cove.util.helpers.Helpers
 import java.io.InterruptedIOException
 
 internal class Player private constructor(
@@ -52,10 +52,10 @@ internal class Player private constructor(
         }
 
         formatInfo.setVisitorCookie(MediaServiceData.instance().getVisitorCookie())
-        //formatInfo.setClient(getClient())
+        // formatInfo.setClient(getClient())
     }
 
-    //////////////// DECIPHER //////////////////
+    // ////////////// DECIPHER //////////////////
 
     private fun decipherFormats(formatInfo: MediaItemFormatInfoImpl) {
         val adaptiveFormats: List<MediaFormatImpl>? = formatInfo.adaptiveFormats
@@ -71,7 +71,7 @@ internal class Player private constructor(
         urlHolders.add(formatInfo.sabrUrlHolder)
 
         val result: Pair<List<String?>?, List<String?>?>? =
-            appService.bulkSigExtract(formatInfo.clientInfo,extractNParams(urlHolders), extractSParams(urlHolders))
+            appService.bulkSigExtract(formatInfo.clientInfo, extractNParams(urlHolders), extractSParams(urlHolders))
 
         if (result != null) {
             val nParams = result.first
@@ -91,7 +91,7 @@ internal class Player private constructor(
     private fun extractSParams(urlHolders: List<VideoUrlHolder>): List<String?> = urlHolders.map { it.getSParam() }
 
     private fun extractNParams(urlHolders: List<VideoUrlHolder>): List<String?> = urlHolders.map { it.getNParam() } // All throttled strings has same values
-    
+
     private fun applyNParams(urlHolders: List<VideoUrlHolder>, nParams: List<String?>?) {
         if (nParams == null || nParams.isEmpty()) {
             return
@@ -104,7 +104,7 @@ internal class Player private constructor(
             urlHolders[i].setNParam(nParams[if (sameSize) i else 0])
         }
     }
-    
+
     private fun applySignatures(urlHolders: List<VideoUrlHolder>, signatures: List<String?>?) {
         if (signatures == null) {
             return
@@ -138,7 +138,7 @@ internal class Player private constructor(
             }
         }
     }
-    
+
     private fun applySessionPoToken(urlHolders: List<VideoUrlHolder>, poToken: String?) {
         if (poToken == null) {
             return
@@ -149,7 +149,7 @@ internal class Player private constructor(
         }
     }
 
-    //////////// DASH INFO ///////////////
+    // ////////// DASH INFO ///////////////
 
     private fun getDashInfo(formatInfo: MediaItemFormatInfoImpl): DashInfo? {
         if (formatInfo.adaptiveFormats.isNullOrEmpty()) {
@@ -262,7 +262,7 @@ internal class Player private constructor(
         }
 
         // Range doesn't work???
-        //return RetrofitHelper.getHeaders(mFileApi.getHeaders(url + SMALL_RANGE));
+        // return RetrofitHelper.getHeaders(mFileApi.getHeaders(url + SMALL_RANGE));
         val response = RetrofitHelper.getResponse(fileApi.getHeaders(url))
 
         if (response?.code() == 403) {
@@ -271,7 +271,7 @@ internal class Player private constructor(
 
         return DashInfoHeaders(response?.headers())
     }
-    
+
     private fun getDashInfoContent(url: String?): DashInfoContent? {
         if (url == null) {
             return null
@@ -279,7 +279,7 @@ internal class Player private constructor(
 
         return RetrofitHelper.get(dashInfoApi.getDashInfoContent(url))
     }
-    
+
     companion object {
         /**
          * The SABR live head's tries: the first cut sooner (see VideoInfoServiceBase#SABR_HEAD_FIRST_TRY_MS)
@@ -289,7 +289,7 @@ internal class Player private constructor(
         fun create(poToken: String?, playerId: String?): Player {
             val realPLayerId = playerId ?: getPlayerId()
             val playerUrl = realPLayerId?.let { getPlayerUrl(it) }
-            //val js = getPlayerJs(playerUrl)
+            // val js = getPlayerJs(playerUrl)
 
             return Player(playerUrl)
         }
@@ -303,12 +303,11 @@ internal class Player private constructor(
 
         fun getPlayerJs(playerUrl: String): FileContent? {
             val fileApi = RetrofitHelper.create(FileApi::class.java)
-            return RetrofitHelper.get(
-                fileApi.getContent(mapOf("User-Agent" to getRandomUserAgent(DeviceCategory.DESKTOP)), playerUrl))
+            return RetrofitHelper.get(fileApi.getContent(mapOf("User-Agent" to getRandomUserAgent(DeviceCategory.DESKTOP)), playerUrl))
         }
 
         fun getPlayerUrl(playerId: String): String {
-            return "${URLS.YT_BASE}/s/player/${playerId}/player_ias.vflset/en_US/base.js"
+            return "${URLS.YT_BASE}/s/player/$playerId/player_ias.vflset/en_US/base.js"
         }
     }
 }

@@ -1,7 +1,7 @@
 package com.campsite1191.cove.ui.modern.playback
 
-import com.campsite1191.cove.config.prefs.PlayerButtons
 import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.PlayerButtons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

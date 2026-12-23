@@ -9,18 +9,18 @@ import com.campsite1191.cove.media.sabr.protos.videostreaming.LiveMetadata
 import com.campsite1191.cove.media.sabr.protos.videostreaming.SabrRedirect
 import com.campsite1191.cove.media.sabr.protos.videostreaming.VideoPlaybackAbrRequest
 import com.campsite1191.cove.media.youtubeapi.videoinfo.SabrLiveHead
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.EOFException
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mockito.`when`
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.`when`
 import org.robolectric.annotation.Config
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
-import java.io.EOFException
 
 /**
  * A live stream's head over SABR, for one whose formats have no URLs: the player's first request, and the live metadata its response

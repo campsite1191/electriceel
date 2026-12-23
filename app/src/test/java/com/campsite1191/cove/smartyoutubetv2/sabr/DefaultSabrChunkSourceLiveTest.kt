@@ -29,14 +29,14 @@ import com.campsite1191.cove.media.sabr.manifest.UrlTemplate
 import com.campsite1191.cove.media.sabr.protos.videostreaming.BufferedRange
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
 import com.campsite1191.cove.media.sabr.protos.videostreaming.VideoPlaybackAbrRequest
+import java.io.IOException
+import java.io.InterruptedIOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import java.io.IOException
-import java.io.InterruptedIOException
 
 /**
  * A live stream over SABR: its timeline starts at its start segment's media time (as the DASH live manifest's), and at its head the

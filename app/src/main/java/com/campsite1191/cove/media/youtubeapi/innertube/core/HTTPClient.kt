@@ -4,7 +4,6 @@ import android.net.Uri
 import androidx.core.net.toUri
 import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
-import com.campsite1191.cove.util.querystringparser.UrlEncodedQueryString
 import com.campsite1191.cove.media.youtubeapi.app.ReloadPlaybackGate
 import com.campsite1191.cove.media.youtubeapi.innertube.models.InnertubeContext
 import com.campsite1191.cove.media.youtubeapi.innertube.models.PlayerResult
@@ -12,14 +11,15 @@ import com.campsite1191.cove.media.youtubeapi.innertube.utils.CLIENTS
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.CLIENT_NAME_IDS
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.SUPPORTED_CLIENTS
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.URLS
+import com.campsite1191.cove.util.querystringparser.UrlEncodedQueryString
+import kotlin.collections.get
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.HeaderMap
 import retrofit2.http.POST
 import retrofit2.http.Url
-import kotlin.collections.get
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
 
 @WithJson
 private interface InnertubePlayerApi {
@@ -45,7 +45,7 @@ internal class HTTPClient(val session: Session) {
 
         setupCommonHeaders(requestHeaders, session, url.toUri())
 
-        //val isInnertubeReq = baseURL == innertubeUrl || baseURL == URLS.YT_UPLOAD
+        // val isInnertubeReq = baseURL == innertubeUrl || baseURL == URLS.YT_UPLOAD
 
         var requestBody: RequestInitBody? = null
         var isWebKids: Boolean? = false
@@ -85,7 +85,7 @@ internal class HTTPClient(val session: Session) {
 
         // TODO: not implemented
         // Authenticate (NOTE: YouTube Kids does not support regular bearer tokens)
-        //if (session.logged_in && is_innertube_req && !is_web_kids) {
+        // if (session.logged_in && is_innertube_req && !is_web_kids) {
         //    const oauth = session.oauth;
         //
         //    if (oauth.oauth2_tokens) {
@@ -110,7 +110,7 @@ internal class HTTPClient(val session: Session) {
         //
         //        request_headers.set('Cookie', cookie);
         //    }
-        //}
+        // }
 
         if (requestBody == null)
             return null
@@ -172,7 +172,6 @@ internal class HTTPClient(val session: Session) {
         )
     }
 
-
     private fun adjustContext(ctx: InnertubeContext, client: String?) {
         if (client == null) return
 
@@ -228,7 +227,7 @@ internal class HTTPClient(val session: Session) {
                 ctx.client.clientFormFactor = "SMALL_FORM_FACTOR"
                 ctx.client.clientName = CLIENTS.ANDROID.NAME
             }
-            
+
             "ANDROID_VR" -> {
                 ctx.client.androidSdkVersion = CLIENTS.ANDROID_VR.SDK_VERSION
                 ctx.client.osName = CLIENTS.ANDROID_VR.OS_NAME
@@ -262,7 +261,6 @@ internal class HTTPClient(val session: Session) {
 
             "TV_SIMPLY" -> {
                 ctx.client.clientVersion = CLIENTS.TV_SIMPLY.VERSION
-
             }
         }
     }
@@ -292,15 +290,16 @@ internal class RequestInitBody(
         @Transient val videoId: String = ""
     ) {
         // MOD: sabr-shaka-example error: this parameter prevented playback from starting
-        //val adPlaybackContext: AdPlaybackContext = AdPlaybackContext()
+        // val adPlaybackContext: AdPlaybackContext = AdPlaybackContext()
         val contentPlaybackContext: ContentPlaybackContext = ContentPlaybackContext(session)
+
         // Token from SABR ReloadPlayerResponse. Null values are omitted.
         val reloadPlaybackContext: ReloadPlaybackContext? =
             ReloadPlaybackGate.getToken(videoId)?.let { ReloadPlaybackContext(ReloadPlaybackParams(it)) }
 
-        //class AdPlaybackContext {
+        // class AdPlaybackContext {
         //    val pyv: Boolean = true
-        //}
+        // }
 
         @Serializable
         class ContentPlaybackContext(@Transient val session: Session? = null) {

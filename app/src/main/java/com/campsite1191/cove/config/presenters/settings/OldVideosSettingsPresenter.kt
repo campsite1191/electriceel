@@ -1,8 +1,11 @@
 package com.campsite1191.cove.config.presenters.settings
 
 import android.content.Context
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.OldVideosData
+import com.campsite1191.cove.config.prefs.SectionFilterData
+import com.campsite1191.cove.manager.OldVideoFilter
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
@@ -10,9 +13,6 @@ import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.service.SidebarService
-import com.campsite1191.cove.manager.OldVideoFilter
-import com.campsite1191.cove.config.prefs.OldVideosData
-import com.campsite1191.cove.config.prefs.SectionFilterData
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton

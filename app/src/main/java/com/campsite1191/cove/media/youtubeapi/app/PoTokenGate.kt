@@ -2,8 +2,8 @@ package com.campsite1191.cove.media.youtubeapi.app
 
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.youtubeapi.app.potoken.PoTokenService
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.WebPoTokenProvider
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.TvPoTokenProvider
+import com.campsite1191.cove.media.youtubeapi.app.potokennp2.WebPoTokenProvider
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenResult
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.describePoTokenFailure
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.isNetworkFailure
@@ -34,6 +34,7 @@ internal object PoTokenGate {
     const val MADE_ACCOUNT_SWITCH = "account switch"
     const val MADE_VIDEO_FAILED = "video failed"
     const val MADE_RESET = "reset"
+
     /**
      * How a fetch's poToken was got, last in the detail of its stage (see getPoToken). The one in use isn't timed: a client's attempt
      * that needs one and has no stage of it sent the one in use.
@@ -41,39 +42,47 @@ internal object PoTokenGate {
     const val TAKEN_MADE = "made"
     const val TAKEN_KEPT = "kept"
     const val TAKEN_REFRESHED = "refreshed"
+
     /**
      * Made by another call: e.g. the one started ahead of the fetch, or the warm-up's. Waited for, when its stage took time.
      */
     const val TAKEN_FROM_ANOTHER = "from another call"
+
     /**
      * The server rejected this run's TV token (see rejectPoToken): the request goes without one
      */
     const val TAKEN_REJECTED = "rejected"
+
     /**
      * None: "none: " and why (see describePoTokenFailure)
      */
     const val TAKEN_NONE = "none"
+
     /**
      * The video's fetch couldn't make one before: it isn't tried again for it
      */
     const val CAUSE_FAILED_FOR_VIDEO = "failed for this video"
     const val CAUSE_ANOTHER_FAILED = "another call's failed"
+
     /**
      * BotGuard couldn't reach its servers in the last attempts: the TV token isn't waited for (see TvPoTokenProvider#isCoolingDown)
      */
     const val CAUSE_CANT_CONNECT = "BotGuard can't connect"
+
     /**
      * A make failed on its network a while ago (see PoTokenBackoff): none is made till its backoff ends, the failure after it, e.g.
      * "backed off, TLS failed (www.google.com)"
      */
     const val CAUSE_BACKED_OFF = "backed off"
     private const val STAGE = "poToken"
+
     /**
      * Of each thread, the last poToken whose making failed on its connection (see timePoToken), till it's taken
      * (see takePoTokenConnectionFailure)
      */
     private val mConnectionFailure = ThreadLocal<Throwable>()
     private var mWebPoToken: PoTokenResult? = null
+
     /**
      * Set by the poToken made ahead of a fetch's request too, on its own thread (see isPoTokenToMake)
      */
@@ -82,17 +91,20 @@ internal object PoTokenGate {
     private var mCacheResetTimeMs: Long = -1
     private var mTvCacheResetTimeMs: Long = -1
     private const val CACHE_RESET_TIME_MS = 60_000
+
     /**
      * The server rejected the TV poToken (see rejectPoToken): the TV client goes on without one till the app restarts
      */
     @Volatile
     private var mTvPotRejected = false
+
     /**
      * The video whose fetch the TV poToken couldn't be made for: the fetch doesn't try again (e.g. for the decipher after the request),
      * the next video's does
      */
     @Volatile
     private var mTvPotFailedVideoId: String? = null
+
     /**
      * Why there's no TV poToken, when it's for another reason than none being made yet
      */
@@ -100,6 +112,7 @@ internal object PoTokenGate {
     private var mTvPotMissingReason: String? = null
     private val mTvBackoff = PoTokenBackoff()
     private val mWebBackoff = PoTokenBackoff()
+
     /**
      * A make that failed on its connection, not told to the app yet (see takeNetworkFailure)
      */

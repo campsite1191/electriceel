@@ -6,7 +6,6 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
-
 @Serializable(with = TrackingParam.JsonSerializer2::class)
 class TrackingParam {
     private var mService: String? = null
@@ -38,8 +37,7 @@ class TrackingParam {
     internal data class JsonWire(
             val key: String? = null,
             val value: String? = null
-    ) {
-    }
+    )
 
     internal object JsonSerializer2 : KSerializer<Param> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
@@ -67,8 +65,7 @@ class TrackingParam {
     internal data class JsonWire(
             val service: String? = null,
             val params: List<Param?>? = null
-    ) {
-    }
+    )
 
     internal object JsonSerializer2 : KSerializer<TrackingParam> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor

@@ -2,11 +2,11 @@ package com.campsite1191.cove.media.googlecommon.common.converters.querystring.c
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.googlecommon.common.converters.json.JSON_MEDIA_TYPE
+import java.lang.reflect.Type
 import okhttp3.ResponseBody
 import retrofit2.Converter
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
-import java.lang.reflect.Type
 
 class QueryStringConverterFactory private constructor(private val delegateFactory: Converter.Factory) : Converter.Factory() {
     override fun responseBodyConverter(

@@ -38,15 +38,15 @@ import androidx.preference.Preference
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.campsite1191.cove.R
-import com.campsite1191.cove.playback.models.ui.BusyState
 import com.campsite1191.cove.di.PlaybackEntryPoint
-import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.playback.models.ui.BusyState
 import com.campsite1191.cove.ui.dialogs.other.DependentListPreference
 import com.campsite1191.cove.ui.dialogs.other.RadioListPreference
 import com.campsite1191.cove.ui.dialogs.other.StringListPreference
 import com.campsite1191.cove.ui.mod.clickable.LineMovementMethod
 import com.campsite1191.cove.ui.mod.clickable.LinkifyCompat
 import com.campsite1191.cove.ui.mod.clickable.LinkifyCompat.LinkifyClickHandler
+import com.campsite1191.cove.util.Utils
 import java.util.HashSet
 
 open class LeanbackListPreferenceDialogFragment : Fragment() {
@@ -188,9 +188,9 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
             val messageView = view.findViewById<TextView>(android.R.id.message)
 
             // Modified. Make textView focusable and clickable.
-            //messageView.setAutoLinkMask(Linkify.WEB_URLS);
-            //messageView.setMovementMethod(LinkMovementMethod.getInstance()); // allow to move if no links in desc
-            //messageView.setLinksClickable(true); // NOTE: don't prevent click actions
+            // messageView.setAutoLinkMask(Linkify.WEB_URLS);
+            // messageView.setMovementMethod(LinkMovementMethod.getInstance()); // allow to move if no links in desc
+            // messageView.setLinksClickable(true); // NOTE: don't prevent click actions
 
             messageView.setFocusable(true)
             messageView.setVisibility(View.VISIBLE)
@@ -206,14 +206,14 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
 
                 override fun onUrlClick(link: String) {
                     // Can't handle all intents internally (e.g. channel url)
-                    //Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(link));
-                    //intent.setClass(context, SplashActivity.class);
+                    // Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(link));
+                    // intent.setClass(context, SplashActivity.class);
                     //
-                    //if (intent.resolveActivity(context.getPackageManager()) != null) {
+                    // if (intent.resolveActivity(context.getPackageManager()) != null) {
                     //    context.startActivity(intent);
-                    //} else {
+                    // } else {
                     //    Utils.showMultiChooser(context, Uri.parse(link));
-                    //}
+                    // }
 
                     Utils.openUrlInternally(context, Uri.parse(link))
                 }
@@ -247,7 +247,7 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
     }
 
     open fun onCreateAdapter(): RecyclerView.Adapter<ViewHolder> {
-        //final DialogPreference preference = getPreference();
+        // final DialogPreference preference = getPreference();
         return if (mMulti) {
             AdapterMulti(mEntries, mEntryValues, mInitialSelections)
         } else {

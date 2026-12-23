@@ -3,6 +3,7 @@ package com.campsite1191.cove.playback.exoplayer.other
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.Util
 import androidx.media3.extractor.text.Subtitle
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -11,7 +12,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.util.Locale
 
 /**
  * A translation put in step with the first subtitles. The translations are as YouTube pours them over the original's cues: its

@@ -16,6 +16,7 @@ class KeywordFilter {
     companion object {
         // Letters and digits, with an apostrophe inside ("don't"). The rest splits the words, e.g. "#shorts" is "shorts".
         private val WORD = Pattern.compile("[\\p{L}\\p{M}\\p{N}]+(?:'[\\p{L}\\p{M}\\p{N}]+)*")
+
         // Split the keywords of a list: commas (the full-width, ideographic and Arabic ones too), semicolons and lines.
         // A keyword never has one: it's words only (see normalize).
         private val KEYWORD_SEPARATOR = Pattern.compile("[,;\\r\\n\\uFF0C\\u3001\\uFF1B\\u060C\\u061B]")

@@ -1,9 +1,9 @@
 package com.campsite1191.cove.coroutines
 
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * The old PublishSubject: values pushed by the test reach its collector as it is on the thread they're pushed from, and it ends when

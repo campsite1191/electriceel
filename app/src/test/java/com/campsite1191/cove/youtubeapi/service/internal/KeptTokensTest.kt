@@ -1,9 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.service.internal
 
-import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
-
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.googlecommon.common.models.auth.AuthHeader
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import org.junit.After

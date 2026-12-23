@@ -10,7 +10,6 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 
-
 @Serializable(with = SearchTags.JsonSerializer::class)
 class SearchTags {
     private var mSearchQuery: String? = null

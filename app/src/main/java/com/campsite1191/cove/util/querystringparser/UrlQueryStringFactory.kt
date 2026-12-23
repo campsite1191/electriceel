@@ -20,7 +20,7 @@ open class UrlQueryStringFactory {
             return parse(Helpers.toString(urlContent))
         }
 
-        //public static UrlQueryString parse(String url) {
+        // public static UrlQueryString parse(String url) {
         //    UrlQueryString pathQueryString = PathQueryString.parse(url);
         //
         //    if (pathQueryString.isValid()) {
@@ -34,7 +34,7 @@ open class UrlQueryStringFactory {
         //    }
         //
         //    return NullQueryString.parse(url);
-        //}
+        // }
 
         @JvmStatic
         fun parse(url: String?): UrlQueryString {

@@ -1,11 +1,5 @@
 package com.campsite1191.cove.manager
 
-import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
-
-import com.campsite1191.cove.di.GeneralDataEntryPoint
-
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -23,24 +17,27 @@ import android.view.View
 import android.view.WindowManager
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.helpers.KeyHelpers
 import com.campsite1191.cove.R
-import com.campsite1191.cove.di.PlaybackEntryPoint
-import com.campsite1191.cove.di.ViewManagerEntryPoint
-import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
-import com.campsite1191.cove.di.AppPrefsEntryPoint
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
-import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.di.AppPrefsEntryPoint
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.PlaybackEntryPoint
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+import com.campsite1191.cove.di.ViewManagerEntryPoint
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.KeyHelpers
+import com.campsite1191.cove.view.ViewManager
 import java.util.ArrayList
 import java.util.Collections
 import java.util.WeakHashMap
-import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 open class MotherActivity : FragmentActivity() {
     private var mLastKeyDownTime: Long = 0
@@ -76,9 +73,9 @@ open class MotherActivity : FragmentActivity() {
         // Fixing: Only fullscreen opaque activities can request orientation (api 26)
         // NOTE: You should remove 'screenOrientation' from the manifest.
         // NOTE: Possible side effect: initDpi() won't work: "When you setRequestedOrientation() the view may be restarted"
-        //if (VERSION.SDK_INT != 26) {
+        // if (VERSION.SDK_INT != 26) {
         //    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
-        //}
+        // }
         super.onCreate(savedInstanceState)
 
         Log.d(TAG, String.format("Starting %s...", javaClass.simpleName))
@@ -101,17 +98,17 @@ open class MotherActivity : FragmentActivity() {
             setTheme(R.style.FitSystemWindows)
 
             // totally disabling the translucency or any color placed on the status bar and navigation bar
-            //if (Build.VERSION.SDK_INT >= 19) {
+            // if (Build.VERSION.SDK_INT >= 19) {
             //    Window w = getWindow();
             //    w.setFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
-            //}
+            // }
         }
 
         if (mIsOculusQuestFixEnabled && Build.VERSION.SDK_INT != 26) {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
         }
 
-        //Helpers.addFullscreenListener(this);
+        // Helpers.addFullscreenListener(this);
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -189,11 +186,11 @@ open class MotherActivity : FragmentActivity() {
 
     open fun finishReally() {
         try {
-            //if (VERSION.SDK_INT >= 21 && getViewManager().getTopView() != null) { // remain root activity in recents
+            // if (VERSION.SDK_INT >= 21 && getViewManager().getTopView() != null) { // remain root activity in recents
             //    super.finishAndRemoveTask();
-            //} else {
+            // } else {
             //    super.finish();
-            //}
+            // }
 
             // finishAndRemoveTask() must be used carefully for intermediate activities:
             // calling it right after starting a parent activity races with that
@@ -507,15 +504,15 @@ open class MotherActivity : FragmentActivity() {
         mEnableThrottleKeyDown = enable
     }
 
-    //@Override
-    //public void setTheme(int resid) {
+    // @Override
+    // public void setTheme(int resid) {
     //    super.setTheme(resid);
     //
     //    // No way to do this programmatically!
     //    if (!GeneralDataEntryPoint.from(this).isFullscreenModeEnabled()) {
     //        super.setTheme(R.style.FitSystemWindows);
     //    }
-    //}
+    // }
 
     protected open fun getViewManager(): ViewManager {
         return ViewManagerEntryPoint.from(this)

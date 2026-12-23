@@ -14,6 +14,7 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.helpers.FileHelpers
+import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -25,7 +26,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])
@@ -753,6 +753,7 @@ class VideoCategoryManagerTest {
         private const val PLAYER_VLOG_ID = "playerVlog" // People & Blogs, found by the player (no topics)
         private const val AI_ID = "ai" // Science & Technology with game footage: the gaming topic alone, no game genre
         private const val NO_TOPICS_ID = "noTopics" // Entertainment, YouTube found no topics
+
         // The bits of the category marks (see CategoryFilterData)
         private const val MUSIC = 0
         private const val GAMING = 1

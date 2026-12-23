@@ -1,13 +1,12 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.V2
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
-import com.campsite1191.cove.media.googlecommon.common.locale.LocaleManager
 import android.util.Log
-import com.campsite1191.cove.util.prefs.GlobalPreferences
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+import com.campsite1191.cove.media.googlecommon.common.locale.LocaleManager
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CacheService
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.TranslationLanguage
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json

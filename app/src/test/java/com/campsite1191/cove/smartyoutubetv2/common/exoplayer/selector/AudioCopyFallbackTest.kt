@@ -9,15 +9,13 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import com.campsite1191.cove.manager.AppDataSourceManager
 import com.campsite1191.cove.media.sabr.parser.models.SabrFormatMetadata
 import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack
-
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertSame
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertSame
 
 /**
  * A DRC or voice boost copy chosen, a video without it: the original of the same itag, whatever its bitrate (#57)
@@ -123,6 +121,7 @@ class AudioCopyFallbackTest {
         val OPUS_249: Format = audio("249", MimeTypes.AUDIO_OPUS, "opus", 50_000, false, false)
         val OPUS_250: Format = audio("250", MimeTypes.AUDIO_OPUS, "opus", 70_000, false, false)
         val OPUS_251: Format = audio("251", MimeTypes.AUDIO_OPUS, "opus", 160_000, false, false)
+
         // Above the bitrate of the settings format (160 kbps)
         val OPUS_251_HIGH: Format = audio("251", MimeTypes.AUDIO_OPUS, "opus", 180_000, false, false)
 

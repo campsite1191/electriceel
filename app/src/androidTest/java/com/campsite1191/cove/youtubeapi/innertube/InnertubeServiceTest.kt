@@ -1,17 +1,14 @@
 package com.campsite1191.cove.media.youtubeapi.innertube
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import androidx.test.platform.app.InstrumentationRegistry
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
-import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.innertube.core.HTTPClient
 import com.campsite1191.cove.media.youtubeapi.innertube.core.Player
 import com.campsite1191.cove.media.youtubeapi.innertube.core.RequestInit
 import com.campsite1191.cove.media.youtubeapi.innertube.core.RequestInitBody
 import com.campsite1191.cove.media.youtubeapi.innertube.core.Session
-import com.campsite1191.cove.media.youtubeapi.innertube.ytcfg.YtCfgApi
 import com.campsite1191.cove.media.youtubeapi.innertube.impl.MediaItemFormatInfoImpl
 import com.campsite1191.cove.media.youtubeapi.innertube.models.InnertubeContext
 import com.campsite1191.cove.media.youtubeapi.innertube.models.PlayerResult
@@ -19,6 +16,8 @@ import com.campsite1191.cove.media.youtubeapi.innertube.models.SessionArgs
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.getServerAbrStreamingUrl
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.getVideoPlaybackUstreamerConfig
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.traverseObj
+import com.campsite1191.cove.media.youtubeapi.innertube.ytcfg.YtCfgApi
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert

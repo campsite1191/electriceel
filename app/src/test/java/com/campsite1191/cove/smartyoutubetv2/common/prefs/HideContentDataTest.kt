@@ -6,7 +6,7 @@ import com.campsite1191.cove.di.HideContentDataEntryPoint
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.helpers.FileHelpers
-
+import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -17,8 +17,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-
-import java.io.File
 
 /**
  * The ones in use are in MediaServiceData, each account has its own copy

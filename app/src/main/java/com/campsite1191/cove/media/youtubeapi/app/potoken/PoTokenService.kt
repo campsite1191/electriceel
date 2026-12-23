@@ -1,18 +1,18 @@
 package com.campsite1191.cove.media.youtubeapi.app.potoken
 
-import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
+import com.campsite1191.cove.media.youtubeapi.app.AppService
+import java.nio.charset.Charset
+import kotlin.random.Random
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import java.nio.charset.Charset
-import kotlin.random.Random
 
 internal object PoTokenService {
     private const val REQUEST_KEY = "O43z0dpjhgX20SCx4KAo"
     private val appService = AppService.instance()
-    
+
     @Serializable
     data class Data(val integrityToken: String?,
                     val estimatedTtlSecs: Int?,
@@ -83,7 +83,7 @@ internal object PoTokenService {
         header[offset++] = ((timestamp ushr 24) and 0xFF).toByte()
         header[offset++] = ((timestamp ushr 16) and 0xFF).toByte()
         header[offset++] = ((timestamp ushr 8) and 0xFF).toByte()
-        header[offset]   = (timestamp and 0xFF).toByte()
+        header[offset] = (timestamp and 0xFF).toByte()
 
         val packet = ByteArray(2 + header.size + encodedIdentifier.size)
 

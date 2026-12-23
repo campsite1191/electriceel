@@ -16,13 +16,14 @@ import org.junit.Test
 class DashInfoApiTest : BaseVideoInfoApiTest() {
     private lateinit var mDashService: DashInfoApi
     private lateinit var mFileService: FileApi
+
     // Make response smaller
     private val SMALL_RANGE = "&range=0-200"
 
     @Before
     fun setUp() {
         // Fix temp video url ban
-        //Thread.sleep(3_000);
+        // Thread.sleep(3_000);
 
         initBase()
 
@@ -32,8 +33,8 @@ class DashInfoApiTest : BaseVideoInfoApiTest() {
         RetrofitOkHttpHelper.authHeaders.clear()
     }
 
-    //@Test
-    //fun testDashInfoNotEmpty() {
+    // @Test
+    // fun testDashInfoNotEmpty() {
     //    val videoInfo = getVideoInfo(TestHelpersV2.VIDEO_ID_LIVE)
     //
     //    val videoInfoService = VideoInfoService.instance()
@@ -41,7 +42,7 @@ class DashInfoApiTest : BaseVideoInfoApiTest() {
     //    assertTrue("Has start time", dashInfo.getStartTimeMs() != -1)
     //    assertTrue("Has start segment", dashInfo.getStartSegmentNum() != -1)
     //    assertTrue("Has segment duration", dashInfo.getSegmentDurationUs() > 0)
-    //}
+    // }
 
     @Ignore("Don't work anymore. Dash superseded by Sabr")
     @Test

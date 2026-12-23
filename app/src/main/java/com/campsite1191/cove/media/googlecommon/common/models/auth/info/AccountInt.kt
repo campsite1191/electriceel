@@ -1,13 +1,12 @@
 package com.campsite1191.cove.media.googlecommon.common.models.auth.info
 
+import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
+import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-
-import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
-import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 
 @Serializable(with = AccountInt.JsonSerializer2::class)
 class AccountInt {

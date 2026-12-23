@@ -65,7 +65,6 @@ private val json = Json {
 
 internal inline fun <reified T> toJsonString(obj: T): String = json.encodeToString(obj)
 
-
 /**
  * Generates a random string with the given length.
  *

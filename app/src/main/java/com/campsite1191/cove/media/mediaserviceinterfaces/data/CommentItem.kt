@@ -4,6 +4,7 @@ interface CommentItem {
     val id: String?
     val message: String?
     val authorName: String?
+
     /**
      * The author has YouTube's verified badge (the check after its name).
      */

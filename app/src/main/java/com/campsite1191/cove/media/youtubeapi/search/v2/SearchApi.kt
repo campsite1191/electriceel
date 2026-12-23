@@ -1,8 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.search.v2
 
-import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
-
 import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinuation
 import com.campsite1191.cove.media.youtubeapi.search.v2.gen.SearchResult
 import retrofit2.Call

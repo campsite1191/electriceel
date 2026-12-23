@@ -1,11 +1,11 @@
 package com.campsite1191.cove.media.googlecommon.common.js
 
+import java.util.regex.Pattern
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
-import java.util.regex.Pattern
 
 internal object JSInterpret {
     private val MATCHING_PARENS = mapOf('(' to ')', '{' to '}', '[' to ']')
@@ -100,9 +100,9 @@ internal object JSInterpret {
         val delimiter = delim ?: expr.firstOrNull()?.let { MATCHING_PARENS[it] }
         ?: throw IllegalStateException("No delimiter provided and expression is empty")
 
-        //val separated = separate(expr, delimiter, 1).toList()
+        // val separated = separate(expr, delimiter, 1).toList()
         val separated = separate2(expr, delimiter.toString(), 1).toList()
-        //val separated = separateOld(expr, delimiter.toString(), 1).toList()
+        // val separated = separateOld(expr, delimiter.toString(), 1).toList()
         if (separated.size < 2) {
             if (separated.size == 1) {
                 // No matched paren. Probably, we should delete the last paren.
@@ -111,7 +111,7 @@ internal object JSInterpret {
                 throw IllegalStateException("No terminating paren $delimiter in expression $expr")
             }
         }
-        //return separated[0].substring(1).trim() to separated[1].trim()
+        // return separated[0].substring(1).trim() to separated[1].trim()
         return separated[0].substring(1, separated[0].length - 1).trim() to separated[1].trim()
     }
 

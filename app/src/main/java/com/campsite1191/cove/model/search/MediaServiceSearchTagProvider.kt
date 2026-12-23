@@ -3,11 +3,11 @@ package com.campsite1191.cove.model.search
 import android.text.TextUtils
 import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.ContentService
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.model.search.vineyard.Tag
 import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import kotlinx.coroutines.Job
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import kotlinx.coroutines.Job
 
 class MediaServiceSearchTagProvider(private val mIgnoreEmptyQuery: Boolean) : SearchTagsProvider {
     private val mContentService: ContentService

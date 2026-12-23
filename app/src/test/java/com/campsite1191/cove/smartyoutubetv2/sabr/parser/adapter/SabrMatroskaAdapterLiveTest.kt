@@ -13,11 +13,11 @@ import com.campsite1191.cove.media.sabr.protos.videostreaming.FormatInitializati
 import com.campsite1191.cove.media.sabr.protos.videostreaming.MediaHeader
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
 import com.campsite1191.cove.media.sabr.protos.videostreaming.TimeRange
+import java.io.ByteArrayOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import java.io.ByteArrayOutputStream
 
 /**
  * A live WebM segment is a whole WebM file: its own EBML header and Segment. After a start or a seek the server answers with several:

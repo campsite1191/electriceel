@@ -72,9 +72,9 @@ open class SearchApiTestBase {
         val item = videoItem!!
         assertTrue("Search result item contains video or channel id", item.getVideoId() != null || item.getChannelId() != null)
         assertNotNull("Search result item contains title", item.getTitle())
-        //assertNotNull("Search result item contains channel id", videoItem.getChannelId()); // not exists in search result
+        // assertNotNull("Search result item contains channel id", videoItem.getChannelId()); // not exists in search result
         assertNotNull("Search result item contains view count", item.getViewCountText())
-        //assertNotNull("Search result item contains date", videoItem.getPublishedTime()); // not exists anymore
+        // assertNotNull("Search result item contains date", videoItem.getPublishedTime()); // not exists anymore
     }
 
     protected fun checkSearchResultMusicItem(videoItem: MusicItem?) {
@@ -83,7 +83,7 @@ open class SearchApiTestBase {
         val item = videoItem!!
         assertNotNull("Search result item contains video id", item.getVideoId())
         assertNotNull("Search result item contains title", item.getTitle())
-        //assertNotNull("Search result item contains channel id", videoItem.getChannelId()); // not exists in search result
+        // assertNotNull("Search result item contains channel id", videoItem.getChannelId()); // not exists in search result
         assertNotNull("Search result item contains view count", item.getViewCountText())
         assertNotNull("Search result item contains date", item.getPublishedText())
     }
@@ -94,7 +94,7 @@ open class SearchApiTestBase {
         val item = videoItem!!
         assertNotNull("Search result item contains video id", item.getVideoId())
         assertNotNull("Search result item contains title", item.getTitle())
-        //assertNotNull("Search result item contains channel id", videoItem.getChannelId()); // not exists in search result
+        // assertNotNull("Search result item contains channel id", videoItem.getChannelId()); // not exists in search result
         assertNotNull("Search result item contains view count", item.getViewCountText())
         assertNotNull("Search result item contains date", item.getPublishedDate())
     }

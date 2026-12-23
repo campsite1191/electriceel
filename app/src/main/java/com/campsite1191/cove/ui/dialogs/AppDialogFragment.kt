@@ -18,15 +18,12 @@ import androidx.preference.MultiSelectListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragment
 import androidx.preference.PreferenceScreen
-import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.R
+import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.view.AppDialogView
-import com.campsite1191.cove.manager.MotherActivity
-import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.dialogs.other.ChatPreference
 import com.campsite1191.cove.ui.dialogs.other.ChatPreferenceDialogFragment
 import com.campsite1191.cove.ui.dialogs.other.CommentsPreference
@@ -37,7 +34,10 @@ import com.campsite1191.cove.ui.dialogs.other.ReorderListPreferenceDialogFragmen
 import com.campsite1191.cove.ui.dialogs.other.StringListPreference
 import com.campsite1191.cove.ui.dialogs.other.StringListPreferenceDialogFragment
 import com.campsite1191.cove.ui.mod.leanback.preference.LeanbackListPreferenceDialogFragment
+import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.ViewUtil
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.view.AppDialogView
 import java.lang.ref.WeakReference
 import java.util.ArrayList
 
@@ -45,6 +45,7 @@ import java.util.ArrayList
 class AppDialogFragment : LeanbackSettingsFragment(), AppDialogView {
     private lateinit var presenter: AppDialogPresenter
     private lateinit var manager: AppPreferenceManager
+
     /**
      * The lists built (the one shown and the ones Back goes to): their states follow a settings change (see refreshStates)
      */
@@ -53,9 +54,11 @@ class AppDialogFragment : LeanbackSettingsFragment(), AppDialogView {
     override var isOverlay = false
     override var isPaused = false
     private var id = 0
+
     // The title (without its parent) of each list on the stack: the next one is titled "<Parent> - <Title>"
     private val baseTitles = ArrayList<CharSequence?>()
     private var isNestedTitles = false
+
     /**
      * Of the list opened right away, while it's made: the value of the row focused
      */
@@ -295,7 +298,7 @@ class AppDialogFragment : LeanbackSettingsFragment(), AppDialogView {
 
         // NOTE: Transparent CheckedList should be placed here (just in case you'll need it).
 
-        //return super.onPreferenceDisplayDialog(caller, pref);
+        // return super.onPreferenceDisplayDialog(caller, pref);
         return true
     }
 

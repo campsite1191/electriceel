@@ -2,17 +2,15 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import android.util.Log
-
-import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.di.HiddenVideoResolverEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.model.VideoGroup
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
-
 import kotlinx.coroutines.Job
-import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 /**
  * Applies the filters of now again to the cards already shown, in every row and on every screen (see VideoGroup.refilter), so a change

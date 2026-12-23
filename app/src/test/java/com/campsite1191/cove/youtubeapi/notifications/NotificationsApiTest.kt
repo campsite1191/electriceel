@@ -5,13 +5,13 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHel
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.notifications.gen.NotificationsResult
 import com.campsite1191.cove.media.youtubeapi.notifications.gen.getItems
+import org.junit.Assert.assertNotNull
 import org.junit.Before
+import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowLog
-import org.junit.Assert.assertNotNull
-import org.junit.Ignore
 
 @Ignore("Won't work with TV auth headers")
 @RunWith(RobolectricTestRunner::class)

@@ -153,7 +153,7 @@ internal class SabrSessionCoordinator(
      * @param refreshedSessionId of the session in use when the new one was asked for
      * @return whether the session was swapped in
      */
-    private fun onSessionRefreshed(refreshedSessionId: Int, session: SabrSession?): Boolean= synchronized(lock) {
+    private fun onSessionRefreshed(refreshedSessionId: Int, session: SabrSession?): Boolean = synchronized(lock) {
         if (refreshedSessionId != sessionId || sessionRefreshStartMs == -1L) {
             Log.w(TAG, "A new session came after the ask for it timed out, or after another one was swapped in")
             return false
@@ -227,7 +227,7 @@ internal class SabrSessionCoordinator(
      * @param renewedSessionId of the session in use when the renewal was asked for
      * @return whether the session was swapped in
      */
-    private fun onSessionRenewed(renewedSessionId: Int, session: SabrSession?): Boolean= synchronized(lock) {
+    private fun onSessionRenewed(renewedSessionId: Int, session: SabrSession?): Boolean = synchronized(lock) {
         sessionRenewalStartMs = -1
 
         if (renewedSessionId != sessionId) {
@@ -270,7 +270,6 @@ internal class SabrSessionCoordinator(
 
         return null
     }
-
 
     /**
      * How long ago the session in use was swapped in (see refreshSession), -1 for the stream's first one

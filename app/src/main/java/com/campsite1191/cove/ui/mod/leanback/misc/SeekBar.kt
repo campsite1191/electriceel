@@ -136,7 +136,7 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
         super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
         calculate()
-        //calculateSegments();
+        // calculateSegments();
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -311,7 +311,7 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private fun calculateSegments(segments: List<SeekBarSegment>?) {
         if (segments == null) {
             mSeekBarRectangles.clear()
-            //invalidate();
+            // invalidate();
             return
         }
 
@@ -321,8 +321,8 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         val viewHeight = height
         val verticalPadding = (viewHeight - barHeight) / 2
 
-        //val radius = if (isFocused) mActiveRadius else mBarHeight / 2
-        //val progressWidth = viewWidth - radius * 2
+        // val radius = if (isFocused) mActiveRadius else mBarHeight / 2
+        // val progressWidth = viewWidth - radius * 2
 
         for (segment in segments) {
             if (segment.endProgress < 0 || segment.startProgress < 0 || segment.startProgress >= 1) {
@@ -348,7 +348,7 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
             mSeekBarRectangles.add(rect)
         }
 
-        //invalidate();
+        // invalidate();
     }
 
     // Touch interceptor
@@ -456,9 +456,9 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
      * ancestors from stealing events in the drag.
      */
     private fun attemptClaimDrag() {
-        //if (mParent != null) {
+        // if (mParent != null) {
         //    mParent.requestDisallowInterceptTouchEvent(true);
-        //}
+        // }
     }
 
     /**

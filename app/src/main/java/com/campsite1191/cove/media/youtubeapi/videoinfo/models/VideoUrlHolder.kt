@@ -93,7 +93,7 @@ class VideoUrlHolder(private var url: String? = null,
     }
 
     fun setPoToken(poToken: String?) {
-        setParam(PARAM_POT, poToken);
+        setParam(PARAM_POT, poToken)
     }
 
     fun getLanguage(): String? {

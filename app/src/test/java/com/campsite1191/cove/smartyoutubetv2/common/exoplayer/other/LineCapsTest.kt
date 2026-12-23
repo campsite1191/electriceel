@@ -1,18 +1,16 @@
 package com.campsite1191.cove.playback.exoplayer.other
 
 import android.content.Context
-
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 
 /**
  * B9RHP23Z #1 lowered a 4K25 to 1440p on a 5.5 Mbps line; the process ended, and HAHBEMM7 #1 started a 4K60 on the same line 22 min

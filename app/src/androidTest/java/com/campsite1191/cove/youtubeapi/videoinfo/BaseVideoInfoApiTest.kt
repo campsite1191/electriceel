@@ -33,9 +33,9 @@ abstract class BaseVideoInfoApiTest {
 
     protected fun testThatLiveVideoContainsSpecificFields(result: VideoInfo) {
         assertNotNull("Result not null", result)
-        //assertNotNull("Contains dash url", result.getDashManifestUrl());
+        // assertNotNull("Contains dash url", result.getDashManifestUrl());
         // V2 doesn't contains legacy hls urls
-        //assertNotNull("Contains hls url", result.getHlsManifestUrl());
+        // assertNotNull("Contains hls url", result.getHlsManifestUrl());
 
         testThatVideoInfoContainsRequiredFields(result)
     }
@@ -67,7 +67,7 @@ abstract class BaseVideoInfoApiTest {
 
     protected fun testThatVideoInfoContainsRequiredFields(result: VideoInfo) {
         assertNotNull("Result not null", result)
-        //assertFalse("Video available externally", result.isEmbedRestricted());
+        // assertFalse("Video available externally", result.isEmbedRestricted());
         val formats = result.getAdaptiveFormats()!!
         assertTrue("Formats not empty", formats.size > 0)
         assertTrue("Contains fps", formats[0].getFps() != 0)

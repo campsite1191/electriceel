@@ -2,15 +2,15 @@ package com.campsite1191.cove.config.presenters.settings
 
 import android.content.Context
 import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.util.AppDialogUtil
-import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -43,8 +43,8 @@ class SubtitleSettingsPresenter @Inject constructor(
         settingsPresenter.appendSingleSwitch(AppDialogUtil.createCaptionStylesOption(context!!, false))
         settingsPresenter.appendSingleSwitch(AppDialogUtil.createMuteCensoredWordsOption(context!!))
         // Can't work properly. There is no robust language detection.
-        //appendSubtitleLanguageCategory(settingsPresenter);
-        //appendMoreSubtitlesSwitch(settingsPresenter);
+        // appendSubtitleLanguageCategory(settingsPresenter);
+        // appendMoreSubtitlesSwitch(settingsPresenter);
         appendSubtitleStyleCategory(settingsPresenter)
         appendSubtitleSizeCategory(settingsPresenter)
         appendSubtitlePositionCategory(settingsPresenter)

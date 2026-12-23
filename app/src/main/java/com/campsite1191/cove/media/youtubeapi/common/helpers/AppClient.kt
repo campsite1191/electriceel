@@ -2,10 +2,10 @@ package com.campsite1191.cove.media.youtubeapi.common.helpers
 
 import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.BotGuardIdentity
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.CLIENTS
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.CLIENT_NAME_IDS
+import com.campsite1191.cove.util.helpers.Helpers
 
 // Merge Shorts with Subscriptions: TV_APP_QUALITY_LIMITED_ANIMATION
 // Separate Shorts from Subscriptions: TV_APP_QUALITY_FULL_ANIMATION
@@ -53,27 +53,32 @@ enum class AppClient(
     override val clientName: String, override val clientVersion: String, val innerTubeName: String?, override val userAgent: String, val referer: String?,
     val clientScreen: String = CLIENT_SCREEN_WATCH, val params: String? = null,
     val clientDetails: InnertubeClientDetails? = null, val browseDetails: InnertubeBrowseDetails? = null
-): MediaItemFormatInfo.ClientInfo {
+) : MediaItemFormatInfo.ClientInfo {
     // Doesn't support 8AEB2AMB param if X-Goog-Pageid is set!
     TV(CLIENTS.TV.NAME, CLIENTS.TV.VERSION, CLIENT_NAME_IDS[CLIENTS.TV.NAME],
         userAgent = DefaultHeaders.USER_AGENT_TV, referer = CLIENTS.TV.REFERER, browseDetails = BROWSE_DETAILS_TV),
     TV_LEGACY(TV, browseDetails = BROWSE_DETAILS_TV_LEGACY),
     TV_EMBED(CLIENTS.TV_EMBEDDED.NAME, CLIENTS.TV_EMBEDDED.VERSION, CLIENT_NAME_IDS[CLIENTS.TV_EMBEDDED.NAME],
         userAgent = DefaultHeaders.USER_AGENT_TV, referer = CLIENTS.TV_EMBEDDED.REFERER, clientScreen = CLIENT_SCREEN_EMBED, browseDetails = BROWSE_DETAILS_TV),
+
     // Can't use authorization
     TV_SIMPLY(CLIENTS.TV_SIMPLY.NAME, CLIENTS.TV_SIMPLY.VERSION, CLIENT_NAME_IDS[CLIENTS.TV_SIMPLY.NAME],
         userAgent = DefaultHeaders.USER_AGENT_TV, referer = CLIENTS.TV_SIMPLY.REFERER, browseDetails = BROWSE_DETAILS_TV),
+
     // NOTE: TV KIDS not exists anymore. It has been merged with TV client!
     TV_KIDS(CLIENTS.TV_KIDS.NAME, CLIENTS.TV_KIDS.VERSION, null, userAgent = DefaultHeaders.USER_AGENT_TV,
         referer = CLIENTS.TV_KIDS.REFERER, browseDetails = BROWSE_DETAILS_TV),
     TV_DOWNGRADED(TV, clientVersion = CLIENTS.TV_DOWNGRADED.VERSION, userAgent = CLIENTS.TV_DOWNGRADED.USER_AGENT),
+
     // 8AEB2AMB - web client premium formats?
     // The web poToken's BotGuard run's identity (see BotGuardIdentity): its requests say what the token was made as
     WEB(CLIENTS.WEB.NAME, CLIENTS.WEB.VERSION, CLIENT_NAME_IDS[CLIENTS.WEB.NAME],
         userAgent = BotGuardIdentity.userAgent, referer = CLIENTS.WEB.REFERER),
+
     // Use WEB_EMBEDDED_PLAYER instead of WEB. Some videos have 403 error on WEB.
     WEB_EMBED(CLIENTS.WEB_EMBEDDED.NAME, CLIENTS.WEB_EMBEDDED.VERSION, CLIENT_NAME_IDS[CLIENTS.WEB_EMBEDDED.NAME],
         userAgent = DefaultHeaders.USER_AGENT_SAFARI, referer = CLIENTS.WEB_EMBEDDED.REFERER),
+
     // Request contains an invalid argument.
     WEB_CREATOR(CLIENTS.WEB_CREATOR.NAME, CLIENTS.WEB_CREATOR.VERSION, CLIENT_NAME_IDS[CLIENTS.WEB_CREATOR.NAME],
         userAgent = DefaultHeaders.USER_AGENT_WEB, referer = CLIENTS.WEB_CREATOR.REFERER),
@@ -96,12 +101,13 @@ enum class AppClient(
         userAgent = CLIENTS.VISIONOS.USER_AGENT!!, referer = null, clientDetails = VISIONOS_DETAILS),
     INITIAL(WEB),
     GEO(WEB),
+
     // Last, so the others keep their ordinals: the client in use is saved as one (see VideoInfoService#persistVideoInfoType)
     TV_SAMSUNG(CLIENTS.TV_SAMSUNG.NAME, CLIENTS.TV_SAMSUNG.VERSION, CLIENT_NAME_IDS[CLIENTS.TV_SAMSUNG.NAME],
         userAgent = CLIENTS.TV_SAMSUNG.USER_AGENT!!, referer = CLIENTS.TV_SAMSUNG.REFERER, browseDetails = BROWSE_DETAILS_TV);
 
     constructor(baseClient: AppClient, clientVersion: String? = null, userAgent: String? = null,
-                clientDetails: InnertubeClientDetails? = null, browseDetails: InnertubeBrowseDetails? = null):
+                clientDetails: InnertubeClientDetails? = null, browseDetails: InnertubeBrowseDetails? = null) :
             this(baseClient.clientName, clientVersion ?: baseClient.clientVersion, baseClient.innerTubeName,
         userAgent ?: baseClient.userAgent, baseClient.referer, baseClient.clientScreen, baseClient.params,
         clientDetails ?: baseClient.clientDetails, browseDetails ?: baseClient.browseDetails)
@@ -129,6 +135,7 @@ enum class AppClient(
     val isAuthSupported by lazy { Helpers.equalsAny(this, TV, TV_LEGACY, TV_EMBED, TV_KIDS, TV_DOWNGRADED, TV_SAMSUNG) } // NOTE: TV_SIMPLY doesn't support auth
     val isWebPotRequired by lazy { Helpers.equalsAny(this, WEB, MWEB, WEB_EMBED, WEB_SAFARI, INITIAL, GEO) }
     val isTvPotRequired by lazy { Helpers.equalsAny(this, TV, TV_SAMSUNG) }
+
     // TODO: remove after implement SABR
     val isPlaybackBroken by lazy { Helpers.equalsAny(this, INITIAL, WEB, WEB_CREATOR, WEB_MUSIC, WEB_SAFARI, ANDROID_VR, GEO, MWEB, WEB_EMBED, TV_EMBED, IOS) }
     val isReelClient by lazy { Helpers.equalsAny(this, ANDROID_REEL) }
@@ -138,8 +145,8 @@ enum class AppClient(
 
     private fun extractBrowserInfo(userAgent: String): Pair<String, String>? {
         // Include Shorts: "browserName":"Cobalt"
-        //val browserName = "Cobalt"
-        //val browserVersion = "22.lts.3.306369-gold"
+        // val browserName = "Cobalt"
+        // val browserVersion = "22.lts.3.306369-gold"
 
         for (name in listOf("SamsungBrowser", "LG Browser", "Cobalt", "Chrome", "Safari")) {
             val version = extractBrowserVersion(userAgent, name)
@@ -147,7 +154,7 @@ enum class AppClient(
                 return Pair(name, version)
         }
 
-        //return Pair(browserName, browserVersion)
+        // return Pair(browserName, browserVersion)
         return null
     }
 

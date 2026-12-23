@@ -1,18 +1,16 @@
 package com.campsite1191.cove.playback.exoplayer.other
 
 import android.content.Context
-
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 
 /**
  * Tunneling turned off for the run when its decoder froze the picture, and for good on a device where it did in two runs, till the

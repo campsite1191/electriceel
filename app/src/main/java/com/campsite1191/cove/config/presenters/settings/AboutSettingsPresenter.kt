@@ -1,8 +1,6 @@
 package com.campsite1191.cove.config.presenters.settings
 
 import android.content.Context
-import com.campsite1191.cove.util.helpers.AppInfoHelpers
-import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
@@ -12,6 +10,8 @@ import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.dialogs.ATVBridgePresenter
 import com.campsite1191.cove.presenter.dialogs.AmazonBridgePresenter
+import com.campsite1191.cove.util.helpers.AppInfoHelpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton

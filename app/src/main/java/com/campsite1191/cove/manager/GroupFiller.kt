@@ -2,6 +2,7 @@ package com.campsite1191.cove.manager
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.model.VideoGroup
+import java.util.WeakHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
@@ -11,11 +12,9 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-
-import java.util.WeakHashMap
-import kotlinx.coroutines.flow.map
 
 /**
  * Gives a group that lost its videos to Hide content its next pages until it has enough cards to fill the screen.<br></br>
@@ -93,6 +92,7 @@ class GroupFiller @Inject constructor(private val mDispatcher: CoroutineDispatch
     companion object {
         // Hide content might hide every video of an endless feed (e.g. Home)
         const val MAX_PAGES = 5
+
         // The longest the groups are held back, e.g. on a slow network. They get the rest after they're shown.
         const val MAX_HOLD_MS = 5_000L
     }

@@ -1,11 +1,5 @@
 package com.campsite1191.cove.playback.ui.other
 
-import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
-
-import com.campsite1191.cove.di.GeneralDataEntryPoint
-
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import android.content.Context
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
@@ -26,15 +20,14 @@ import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.transformations
 import coil3.transform.CircleCropTransformation
-import com.campsite1191.cove.util.helpers.KeyHelpers
-import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.PlayerButtons
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
-import com.campsite1191.cove.playback.ui.playerglue.tweaks.MaxControlsVideoPlayerGlue
-import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter
-import com.campsite1191.cove.ui.mod.leanback.widget.OnActionLongClickedListener
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.ui.actions.AFRAction
 import com.campsite1191.cove.playback.ui.actions.ActionHelpers
 import com.campsite1191.cove.playback.ui.actions.AudioOnlyAction
@@ -60,7 +53,11 @@ import com.campsite1191.cove.playback.ui.actions.TwoStateAction
 import com.campsite1191.cove.playback.ui.actions.VideoInfoAction
 import com.campsite1191.cove.playback.ui.actions.VideoLinksAction
 import com.campsite1191.cove.playback.ui.actions.VideoSpeedAction
+import com.campsite1191.cove.playback.ui.playerglue.tweaks.MaxControlsVideoPlayerGlue
+import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter
+import com.campsite1191.cove.ui.mod.leanback.widget.OnActionLongClickedListener
 import com.campsite1191.cove.util.ChannelAvatars
+import com.campsite1191.cove.util.helpers.KeyHelpers
 import java.util.concurrent.TimeUnit
 
 /**
@@ -152,8 +149,8 @@ open class VideoPlayerGlue(
         if (playerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_PREVIOUS.toLong())) {
             adapter.add(skipPreviousAction)
         }
-        //adapter.add(mRewindAction);
-        //adapter.add(mFastForwardAction);
+        // adapter.add(mRewindAction);
+        // adapter.add(mFastForwardAction);
         if (playerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_NEXT.toLong())) {
             adapter.add(skipNextAction)
         }
@@ -243,14 +240,6 @@ open class VideoPlayerGlue(
         return playerData.isGlobalClockEnabled() || playerData.isGlobalEndingTimeEnabled()
     }
 
-    override fun onCreateRowPresenter(): PlaybackRowPresenter {
-        val rowPresenter = super.onCreateRowPresenter()
-
-        (rowPresenter as PlaybackTransportRowPresenter).setOnActionLongClickedListener(this)
-
-        return rowPresenter
-    }
-
     override fun onActionClicked(action: Action) {
         if (!dispatchAction(action)) {
             // Super class handles play/pause and delegates to abstract methods next()/previous().
@@ -327,6 +316,9 @@ open class VideoPlayerGlue(
     fun getButtonState(buttonId: Int): Int {
         return actions[buttonId]?.getIndex() ?: 0
     }
+
+    /** The app-owned action with that id, shown or not (the shorts panel acts by id). */
+    protected fun getPlaybackAction(actionId: Int): PlaybackAction? = actions[actionId]
 
     fun setButtonState(buttonId: Int, buttonState: Int) {
         val action = actions[buttonId] ?: return
@@ -549,7 +541,7 @@ open class VideoPlayerGlue(
     }
 
     /** Mirrors the app-owned action into the classic row's bridge, then redraws it. */
-    private fun invalidatePlaybackAction(action: PlaybackAction?) {
+    protected open fun invalidatePlaybackAction(action: PlaybackAction?) {
         if (action != null) {
             val leanbackAction = leanbackActions[action.id]
             if (leanbackAction != null) {

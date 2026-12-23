@@ -3,12 +3,12 @@ package com.campsite1191.cove.ui.modern.dialogs
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.KeyEvent
-import com.campsite1191.cove.di.AppDialogEntryPoint
-import com.campsite1191.cove.view.AppDialogView
 import com.campsite1191.cove.R
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.ui.dialogs.AppDialogActivity
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.modern.common.EdgeFade
+import com.campsite1191.cove.view.AppDialogView
 
 /**
  * Dialogs of the modern interface: rendered as full pages when asked for, otherwise as the side panel.

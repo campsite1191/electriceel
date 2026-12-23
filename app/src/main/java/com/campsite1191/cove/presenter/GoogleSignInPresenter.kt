@@ -3,13 +3,13 @@ package com.campsite1191.cove.presenter
 import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.media.googleapi.oauth2.impl.GoogleSignInService
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.ErrorMessages
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Job
-import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 @Singleton
 class GoogleSignInPresenter @Inject constructor(

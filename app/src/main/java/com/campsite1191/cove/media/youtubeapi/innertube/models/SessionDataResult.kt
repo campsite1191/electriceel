@@ -10,7 +10,6 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 
-
 @Serializable(with = SessionDataResult.JsonSerializer::class)
 internal class SessionDataResult {
     var ytcfg: YtCfg? = null

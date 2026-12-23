@@ -24,16 +24,16 @@ import coil3.request.error
 import coil3.request.placeholder
 import coil3.request.transformations
 import coil3.transform.CircleCropTransformation
-import com.campsite1191.cove.model.BrowseSection
-import com.campsite1191.cove.ui.modern.common.sentenceCase
-import com.campsite1191.cove.util.ImageRefresh
-import com.campsite1191.cove.util.NetworkReturn
 import com.campsite1191.cove.R
+import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.ui.modern.browse.RailModel
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.modern.common.CoveIcons
 import com.campsite1191.cove.ui.modern.common.Rtl
 import com.campsite1191.cove.ui.modern.common.Theme
+import com.campsite1191.cove.ui.modern.common.sentenceCase
+import com.campsite1191.cove.util.ImageRefresh
+import com.campsite1191.cove.util.NetworkReturn
 import com.campsite1191.cove.util.ViewUtil
 import java.util.ArrayList
 import java.util.List
@@ -61,6 +61,7 @@ class NavRail(context: Context) : FrameLayout(context) {
     private var selectedId = -1
     private var expanded = false
     private var avatarUrl: String? = null
+
     // The avatar is shown (untinted), not the account icon in its place
     private var isAvatarShown = false
     private var isAvatarFailed = false

@@ -1,13 +1,13 @@
 package com.campsite1191.cove.presenter.service
 
 import android.content.Context
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.R
-import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.GeneralData
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Collections
 import java.util.function.Function

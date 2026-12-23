@@ -1,23 +1,21 @@
 package com.campsite1191.cove.playback.exoplayer.selector
 
 import androidx.media3.common.Format
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.TrackGroup
 import androidx.media3.exoplayer.source.TrackGroupArray
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection.Definition
-import androidx.media3.common.MimeTypes
 import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack
-
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertSame
 
 /**
  * FARAJV5R #4: after a SABR reload, the video's selection was made with tracks of the source before (two groups, vp9 and avc) in the
@@ -39,8 +37,7 @@ class StaleRendererSelectionTest {
         val avc = video("136", MimeTypes.VIDEO_H264, "avc1.4d401f")
         mManager.selectTrack(savedAvc())
 
-        val before = mManager.onSelectVideoTrack(
-            TrackGroupArray(TrackGroup(vp9), TrackGroup(avc)), DefaultTrackSelector.Parameters.DEFAULT)
+        val before = mManager.onSelectVideoTrack(TrackGroupArray(TrackGroup(vp9), TrackGroup(avc)), DefaultTrackSelector.Parameters.DEFAULT)
 
         assertNotNull(before)
         assertSame(avc, before!!.second.format)
@@ -64,8 +61,7 @@ class StaleRendererSelectionTest {
         mManager.selectTrack(savedAvc())
         mManager.onSelectVideoTrack(TrackGroupArray(TrackGroup(vp9), TrackGroup(avc)), DefaultTrackSelector.Parameters.DEFAULT)
 
-        val after = mManager.onSelectVideoTrack(
-            TrackGroupArray(TrackGroup(video("247", MimeTypes.VIDEO_VP9, "vp9"))), DefaultTrackSelector.Parameters.DEFAULT)
+        val after = mManager.onSelectVideoTrack(TrackGroupArray(TrackGroup(video("247", MimeTypes.VIDEO_VP9, "vp9"))), DefaultTrackSelector.Parameters.DEFAULT)
 
         assertNull(after)
     }

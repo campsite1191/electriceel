@@ -1,13 +1,12 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v1.models.grid
 
+import com.campsite1191.cove.media.youtubeapi.common.models.items.ItemWrapper
+import java.util.Collections
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-
-import com.campsite1191.cove.media.youtubeapi.common.models.items.ItemWrapper
-import java.util.Collections
 
 /**
  * Used in many places: history, subscribed content continuation and channel updates browsing

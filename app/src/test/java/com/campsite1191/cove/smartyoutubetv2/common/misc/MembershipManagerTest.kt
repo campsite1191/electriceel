@@ -12,6 +12,7 @@ import com.campsite1191.cove.di.MembersDataEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.util.Utils
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.Flow
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -24,7 +25,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
-import java.util.concurrent.TimeUnit
 
 /**
  * The account's memberships, read before the first members' cards are shown (see MembershipManager, MembersData.onMembershipsRead)
@@ -33,6 +33,7 @@ import java.util.concurrent.TimeUnit
 @Config(sdk = [31])
 class MembershipManagerTest {
     private val mContext: Context = RuntimeEnvironment.getApplication()
+
     // The channels each account is a member of
     private val mMemberships = HashMap<String, List<String>>()
     private val mReads = ArrayList<String>() // the account of each read

@@ -1,14 +1,13 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokencloud2
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import androidx.test.platform.app.InstrumentationRegistry
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertNotNull
@@ -71,8 +70,7 @@ internal class PoTokenCloudServiceTest {
     }
 
     private fun testPoTokenResponse(poToken: PoTokenResponse?) {
-        val mediaItemDetails: MediaItemFormatInfo = requireNotNull(
-            YouTubeServiceManager.instance().getMediaItemService().getFormatInfo(VIDEO_ID))
+        val mediaItemDetails: MediaItemFormatInfo = requireNotNull(YouTubeServiceManager.instance().getMediaItemService().getFormatInfo(VIDEO_ID))
 
         val url = requireNotNull(mediaItemDetails.adaptiveFormats)[0].url
 

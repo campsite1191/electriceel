@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider
 
 internal enum class JsChallengeType(val value: String) {
     N("n"),
-    SIG("sig");
+    SIG("sig")
 }
 
 internal data class JsChallengeRequest(

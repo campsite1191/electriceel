@@ -32,6 +32,7 @@ import com.campsite1191.cove.model.SimpleMediaItem
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.util.Utils
+import java.util.Collections
 import kotlinx.coroutines.flow.Flow
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -44,7 +45,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
-import java.util.Collections
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])

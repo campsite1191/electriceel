@@ -1,17 +1,16 @@
 package com.campsite1191.cove.media.youtubeapi.next.v2
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.os.SystemClock
-import com.campsite1191.cove.media.googlecommon.common.converters.json.JsonConverterFactory
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+import com.campsite1191.cove.media.googlecommon.common.converters.json.JsonConverterFactory
 import com.campsite1191.cove.media.googlecommon.common.helpers.NextExchanges
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
-import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import kotlinx.serialization.encodeToString
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -149,10 +148,8 @@ class NextRefusalProbesTest {
     @Test
     fun onlyA403WithAnHtmlPageIsARefusalAsAutomatedQueries() {
         assertTrue(NextRefusalProbes.isRefusedAsAutomated(refused()))
-        assertFalse(NextRefusalProbes.isRefusedAsAutomated(
-            retrofit2.Response.error<Any>(403, "{\"error\":{\"code\":403}}".toResponseBody("application/json".toMediaType()))))
-        assertFalse(NextRefusalProbes.isRefusedAsAutomated(
-            retrofit2.Response.error<Any>(429, SORRY.toResponseBody("text/html".toMediaType()))))
+        assertFalse(NextRefusalProbes.isRefusedAsAutomated(retrofit2.Response.error<Any>(403, "{\"error\":{\"code\":403}}".toResponseBody("application/json".toMediaType()))))
+        assertFalse(NextRefusalProbes.isRefusedAsAutomated(retrofit2.Response.error<Any>(429, SORRY.toResponseBody("text/html".toMediaType()))))
         assertFalse(NextRefusalProbes.isRefusedAsAutomated(retrofit2.Response.success(Any())))
         assertFalse(NextRefusalProbes.isRefusedAsAutomated(null))
 

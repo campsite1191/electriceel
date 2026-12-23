@@ -28,6 +28,8 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.helpers.FileHelpers
+import java.io.File
+import java.lang.reflect.Proxy
 import kotlinx.coroutines.flow.Flow
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -40,8 +42,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
-import java.io.File
-import java.lang.reflect.Proxy
 
 /**
  * The live streams that ended among the History cards, which come without the date (see StreamedManager)

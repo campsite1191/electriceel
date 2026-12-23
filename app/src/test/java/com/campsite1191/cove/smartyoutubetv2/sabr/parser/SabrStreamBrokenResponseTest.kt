@@ -13,13 +13,13 @@ import com.campsite1191.cove.media.sabr.parser.ump.UMPPartId
 import com.campsite1191.cove.media.sabr.protos.misc.FormatId
 import com.campsite1191.cove.media.sabr.protos.videostreaming.FormatInitializationMetadata
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
+import java.io.ByteArrayOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import java.io.ByteArrayOutputStream
 
 /**
  * A response whose bytes don't read as UMP parts: the errors say where in the response it went wrong (see BrokenResponseError), and a

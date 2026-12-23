@@ -4,22 +4,22 @@ import android.util.Base64
 import androidx.media3.common.C
 import androidx.media3.common.MimeTypes
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.google.protobuf.ByteString
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
 import com.campsite1191.cove.media.sabr.parser.SabrStream
 import com.campsite1191.cove.media.sabr.parser.models.SabrFormatMetadata
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientName
+import com.google.protobuf.ByteString
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mockito.`when`
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.`when`
 import org.robolectric.annotation.Config
-import java.util.Locale
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [31])

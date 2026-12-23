@@ -1,11 +1,11 @@
 package com.campsite1191.cove.playback.exoplayer.other
 
-import org.json.JSONArray
-import org.json.JSONException
-import org.json.JSONObject
 import java.util.regex.Pattern
 import kotlin.math.max
 import kotlin.math.min
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
 
 /**
  * Finds when the words YouTube's automatic captions censor are said, from the captions in json3 format.<br></br>

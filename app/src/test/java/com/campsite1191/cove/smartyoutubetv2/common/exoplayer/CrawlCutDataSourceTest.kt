@@ -16,6 +16,7 @@ import com.campsite1191.cove.media.sabr.SabrNextHost
 import com.campsite1191.cove.media.sabr.SabrSessionRenewal
 import com.campsite1191.cove.media.sabr.parser.SabrStream
 import com.campsite1191.cove.playback.exoplayer.other.CurrentLoad
+import java.io.IOException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -28,7 +29,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.IOException
 
 /**
  * P7RH14PQ Wr4er9npv5c: after 13m28s of 4K at 43.6 Mbps, one video response brought 1.29 MB in 43 s (240 kbps of a 6.0 Mbps format),

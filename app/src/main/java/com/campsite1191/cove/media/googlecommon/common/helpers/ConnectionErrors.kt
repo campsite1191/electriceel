@@ -1,8 +1,5 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
-import okhttp3.HttpUrl
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import org.chromium.net.NetworkException
 import java.io.InterruptedIOException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
@@ -10,6 +7,9 @@ import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import javax.net.ssl.SSLException
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import org.chromium.net.NetworkException
 
 /**
  * Whether a request failed on its connection: it didn't connect, its name didn't resolve, or its answer didn't come. Not an answer

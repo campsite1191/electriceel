@@ -2,10 +2,10 @@ package com.campsite1191.cove.presenter
 
 import android.content.Context
 import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.KeywordFilterData
+import com.campsite1191.cove.manager.KeywordFilter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.view.KeywordWordsView
-import com.campsite1191.cove.manager.KeywordFilter
-import com.campsite1191.cove.config.prefs.KeywordFilterData
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Collections
 import javax.inject.Inject

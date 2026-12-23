@@ -1,11 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.channelgroups.models
 
 import com.campsite1191.cove.media.googleapi.youtubedata3.impl.ItemMetadata
+import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.channelgroups.ChannelGroupServiceImpl
-import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
+import com.campsite1191.cove.util.helpers.Helpers
 
 private const val ITEM_DELIM = "&sgi;"
 private const val LIST_DELIM = "&sga;"
@@ -15,7 +15,7 @@ private const val SUBSCRIPTION_GROUP_PREFIX = "t-"
 private const val PLAYLIST_GROUP_PREFIX = "p-"
 
 internal data class ItemGroupImpl(
-    //private val id: String = Helpers.getRandomNumber(ChannelGroupServiceImpl.SUBSCRIPTION_GROUP_ID + 100, Integer.MAX_VALUE).toString(),
+    // private val id: String = Helpers.getRandomNumber(ChannelGroupServiceImpl.SUBSCRIPTION_GROUP_ID + 100, Integer.MAX_VALUE).toString(),
     override val id: String = ServiceHelper.generateRandomId(GROUP_ID_LENGTH),
     override val title: String,
     override val iconUrl: String? = null,
@@ -27,7 +27,7 @@ internal data class ItemGroupImpl(
      */
     val aliases: List<String> = emptyList(),
     var onChange: (ItemGroup) -> Unit = { ChannelGroupServiceImpl.persistData() }
-): ItemGroup {
+) : ItemGroup {
     /**
      * A copy, taken under the lock of the items: a group is edited on several threads (a video's metadata syncs the Subscriptions and
      * the Notifications, the Notifications' sync runs on its own, the subscribe and bell buttons), and the list itself would change

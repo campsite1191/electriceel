@@ -1,10 +1,10 @@
 package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common
 
-import com.campsite1191.cove.util.prefs.SharedPreferencesBase
 import com.campsite1191.cove.media.youtubeapi.app.AppService
+import com.campsite1191.cove.util.prefs.SharedPreferencesBase
 import java.lang.ref.WeakReference
 
-internal class CacheError(message: String, cause: Exception? = null): Exception(message, cause)
+internal class CacheError(message: String, cause: Exception? = null) : Exception(message, cause)
 
 internal data class CachedData(
     val code: String,
@@ -15,6 +15,7 @@ internal data class CachedData(
 internal object CacheService {
     private const val PREF_NAME = "yt_cache_service2"
     private const val KEY_DELIM = "%KEY%"
+
     /**
      * Between the keys of the values kept, oldest first (see storeKeepingLast): a key is a URL, which has no line breaks
      */
@@ -47,7 +48,7 @@ internal object CacheService {
             remove(prefs, order.removeAt(0))
         }
 
-        val fileName = "${section}/$kind-${Integer.toHexString(key.hashCode())}"
+        val fileName = "$section/$kind-${Integer.toHexString(key.hashCode())}"
         prefs.putString(getCodeKey(key), fileName)
         prefs.putString(getVersionKey(key), content.version)
         prefs.putString(getVariantKey(key), content.variant)
@@ -85,8 +86,8 @@ internal object CacheService {
         val prefs = getSharedPrefs(getPrefsName(section))
 
         prefs.clear() // free some RAM (one value per file)
-        //prefs.putString(getCodeKey(key), content.code)
-        val fileName = "${section}/${key.substringBefore(":")}"
+        // prefs.putString(getCodeKey(key), content.code)
+        val fileName = "$section/${key.substringBefore(":")}"
         prefs.putString(getCodeKey(key), fileName)
         prefs.putString(getVersionKey(key), content.version)
         prefs.putString(getVariantKey(key), content.variant)

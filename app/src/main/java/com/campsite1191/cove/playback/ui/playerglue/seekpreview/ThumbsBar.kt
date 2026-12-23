@@ -192,7 +192,7 @@ class ThumbsBar : LinearLayout {
      * Also there should be a hero thumb in the middle of the ThumbsBar,
      * the final result should be non-hero thumbs (after processing) + 1.
      *
-     * @param  widthInPixel measured width in pixel
+     * @param widthInPixel measured width in pixel
      * @return The number of thumbs
      */
     private fun calculateNumOfThumbs(widthInPixel: Int): Int {

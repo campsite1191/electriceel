@@ -1,6 +1,10 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.V2
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
+import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
+import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
+import com.campsite1191.cove.util.helpers.Helpers
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.nullable
@@ -8,11 +12,6 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonElement
-
-import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
-import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
-import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
-import com.campsite1191.cove.util.helpers.Helpers
 
 @Serializable(with = Metadata.JsonSerializer2::class)
 class Metadata {

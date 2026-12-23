@@ -10,7 +10,7 @@ import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.playback.models.service.VideoStateService.State
 import com.campsite1191.cove.util.Utils
-
+import java.util.ArrayList
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -20,8 +20,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-
-import java.util.ArrayList
 
 /**
  * Hide watched from Home or Subscriptions (see MediaServiceData.CONTENT_WATCHED_*) also hides the videos watched in the app.

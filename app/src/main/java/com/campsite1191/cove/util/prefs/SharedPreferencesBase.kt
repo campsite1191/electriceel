@@ -15,6 +15,7 @@ open class SharedPreferencesBase(
 ) {
     private val mPrefs: SharedPreferences
     private var mContext: Context? = null
+
     // Guarded by itself: some data is written off the main thread
     private val mDataHashes: MutableMap<String?, Int> = HashMap()
 
@@ -34,14 +35,14 @@ open class SharedPreferencesBase(
         }
 
         // XML preference defaults are not supported for custom-named SharedPreferences. Use explicit code-based initialization instead.
-        //if (defValResId != -1) {
+        // if (defValResId != -1) {
         //    try {
         //        PreferenceManager.setDefaultValues(context, prefName, Context.MODE_PRIVATE, defValResId, true);
         //    } catch (NoSuchMethodError e) {
         //        // NoSuchMethodError: No interface method putBoolean in class SharedPreferences$Editor (Android 7.0)
         //        e.printStackTrace();
         //    }
-        //}
+        // }
     }
 
     constructor(context: Context?, prefName: String?) : this(context, prefName, -1, false)
@@ -237,6 +238,7 @@ open class SharedPreferencesBase(
     companion object {
         private val TAG = SharedPreferencesBase::class.java.simpleName
         private const val PREF_MAX_SIZE_MB = 5L
+
         /**
          * The data set on this thread is written on another (see writeInBackground)
          */

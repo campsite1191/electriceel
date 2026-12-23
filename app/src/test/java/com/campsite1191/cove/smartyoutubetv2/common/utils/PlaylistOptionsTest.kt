@@ -7,7 +7,6 @@ import com.campsite1191.cove.di.MainUIDataEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.OptionItem
-
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

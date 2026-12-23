@@ -17,21 +17,21 @@ abstract class DashInfoBase : DashInfo {
 
     override fun getSegmentDurationUs(): Int {
         if (mSegmentDurationUs == -1) {
-            //mSegmentDurationMs = (int) (getStreamDurationMs() / getLastSegmentNum());
+            // mSegmentDurationMs = (int) (getStreamDurationMs() / getLastSegmentNum());
             mSegmentDurationUs = (getStreamDurationMs() / getLastSegmentNum().toFloat() * 1_000).toInt()
         }
 
         return mSegmentDurationUs
     }
 
-    //override fun getStartTimeMs(): Long {
+    // override fun getStartTimeMs(): Long {
     //    if (mStartTimeMs == -1) {
     //        int segmentCount = getLastSegmentNum() - getStartSegmentNum();
     //        mStartTimeMs = getLastSegmentTimeMs() - ((long) segmentCount * getSegmentDurationUs() / 1_000);
     //    }
     //
     //    return mStartTimeMs;
-    //}
+    // }
 
     override fun getStartTimeMs(): Long {
         // stream ahead of time fix (in case system time incorrect)

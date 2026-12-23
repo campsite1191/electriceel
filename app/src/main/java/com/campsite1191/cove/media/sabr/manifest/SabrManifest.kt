@@ -2,13 +2,12 @@ package com.campsite1191.cove.media.sabr.manifest
 
 import android.os.SystemClock
 import android.util.Base64
+import android.util.Log
 import androidx.annotation.VisibleForTesting
 import androidx.media3.common.C
 import androidx.media3.common.StreamKey
 import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.offline.FilterableManifest
-import com.google.protobuf.ByteString
-import android.util.Log
 import com.campsite1191.cove.media.sabr.parser.SabrStream
 import com.campsite1191.cove.media.sabr.parser.misc.EnabledTrackTypes
 import com.campsite1191.cove.media.sabr.parser.misc.Utils
@@ -21,6 +20,7 @@ import com.campsite1191.cove.media.sabr.protos.videostreaming.MediaHeader
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
 import com.campsite1191.cove.media.sabr.protos.videostreaming.TimeRange
 import com.campsite1191.cove.media.sabr.protos.videostreaming.VideoPlaybackAbrRequest
+import com.google.protobuf.ByteString
 import java.util.ArrayList
 import java.util.HashMap
 import java.util.concurrent.ConcurrentHashMap
@@ -100,7 +100,6 @@ open class SabrManifest(
         { isLive() },
         { session -> refreshSession(session.serverAbrStreamingUrl, session.videoPlaybackUstreamerConfig, session.poToken) }
     )
-
 
     /**
      * Of each track, its last request (see describeRequest): what one the server refused asked for (see SabrProtocolError#setRequest).
@@ -290,7 +289,6 @@ open class SabrManifest(
             sabrStream.setServerAbrStreamingUrl(url)
             sabrStream.setPoToken(poToken)
         }
-
 
         sessionCoordinator.onSessionSwappedIn()
         Log.d(TAG, String.format("New session swapped in: %s", url))
@@ -482,7 +480,6 @@ open class SabrManifest(
     fun getLastRequest(trackType: Int): String? {
         return lastRequests[trackType]
     }
-
 
     /**
      * Adds buffering information to the ABR request for all active formats.<br></br><br></br>

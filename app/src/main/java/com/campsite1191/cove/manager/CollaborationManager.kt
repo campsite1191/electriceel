@@ -2,12 +2,21 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import android.util.Log
-import com.campsite1191.cove.util.helpers.FileHelpers
+import com.campsite1191.cove.config.prefs.CollaborationsData
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
-import com.campsite1191.cove.config.prefs.CollaborationsData
-import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.util.helpers.FileHelpers
+import dagger.Lazy
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
+import java.util.Collections
+import java.util.LinkedHashMap
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -16,18 +25,9 @@ import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.onCompletion
-import java.io.File
-import java.util.Collections
-import java.util.LinkedHashMap
-import java.util.Locale
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import dagger.Lazy
-import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
-import javax.inject.Singleton
+import kotlinx.coroutines.flow.onCompletion
 
 /**
  * Tells a collaboration by the channel name on its card. TV shows one as a plain "X and Y", without the channels,
@@ -50,17 +50,19 @@ class CollaborationManager @Inject constructor(
         YouTubeServiceManager.instance().getContentService().getChannelNamesObserve(query)
     }
     private var mClock: Clock = Clock { System.currentTimeMillis() }
+
     // Name key -> what the search told. Access order, so the names unused the longest are dropped first.
-    private val mAnswers: MutableMap<String, Answer> = Collections.synchronizedMap(
-        object : LinkedHashMap<String, Answer>(16, 0.75f, true) {
+    private val mAnswers: MutableMap<String, Answer> = Collections.synchronizedMap(object : LinkedHashMap<String, Answer>(16, 0.75f, true) {
             override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Answer>): Boolean {
                 return size > CollaborationManager.MAX_NAMES
             }
         })
+
     // The search failed, don't repeat it this session
     private val mFailedNames: MutableSet<String> = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
     private val mRunningSearches = ConcurrentHashMap<String, Flow<Boolean>>()
     private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
     // Key -> the name, of the answers waiting to be searched again (see #recheck). Guards mIsRechecking too.
     private val mRecheckNames = LinkedHashMap<String, String>()
     private var mIsRechecking = false

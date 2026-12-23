@@ -5,47 +5,47 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.di.VideoActionEntryPoint
+import com.campsite1191.cove.di.VideoCategoryEntryPoint
+import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.manager.VideoClientPicks
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
-import com.campsite1191.cove.util.helpers.DateHelper
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
-import com.campsite1191.cove.R
+import com.campsite1191.cove.media.sabr.ValidatedNetwork
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.ClientAttempts
 import com.campsite1191.cove.model.Playlist
 import com.campsite1191.cove.model.SimpleMediaItem
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
+import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
 import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.playback.models.service.VideoStateService.State
-import com.campsite1191.cove.di.VideoActionEntryPoint
-import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
-import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.di.VideoCategoryEntryPoint
-import com.campsite1191.cove.manager.VideoClientPicks
-import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.ClientAttempts
-import com.campsite1191.cove.media.sabr.ValidatedNetwork
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.yield
-import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.util.helpers.DateHelper
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
 import java.util.Collections
 import java.util.HashMap
 import java.util.HashSet
 import java.util.Random
-import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.yield
 
 open class VideoLoaderController : BasePlayerController() {
     private val mPlaylist: Playlist
@@ -383,7 +383,7 @@ open class VideoLoaderController : BasePlayerController() {
         updateRepeatButton()
         resolveMusicCategory(video)
         // Can't set title at this point
-        //checkSleepTimer();
+        // checkSleepTimer();
     }
 
     override fun onPreviousClicked(): Boolean {
@@ -837,7 +837,7 @@ open class VideoLoaderController : BasePlayerController() {
         resetLiveClientSwitch(video)
         applyKnownClientPick(video)
         // Fix no progress on next video (the engine may still buffering a bit)
-        //getPlayer().showProgressBar(true);
+        // getPlayer().showProgressBar(true);
         Utils.post(mShowProgressBar)
         disposeActions()
         // Its own next video, or the same one fetched again (e.g. a reload dropped it, see FormatInfoWrapper#invalidateCache)
@@ -954,11 +954,11 @@ open class VideoLoaderController : BasePlayerController() {
             player.showOverlay(true)
             loadNextVideo(5_000)
 
-            //if (formatInfo.isUnknownError()) { // the bot error or the video not available
+            // if (formatInfo.isUnknownError()) { // the bot error or the video not available
             //    scheduleRebootAppTimer(5_000);
-            //} else { // 18+ video or the video is hidden/removed
+            // } else { // 18+ video or the video is hidden/removed
             //    scheduleNextVideoTimer(5_000);
-            //}
+            // }
         } else if (acceptAdaptiveFormats(formatInfo) && formatInfo.containsSabrFormats()) {
             Log.d(TAG, "Loading video in sabr format...")
             mFormatProtocol = PROTOCOL_SABR
@@ -1637,7 +1637,7 @@ open class VideoLoaderController : BasePlayerController() {
             // NOTE: Next clicked: instant playback even a mix
             // NOTE: Bypass PIP fullscreen on next caused by startView
             getMainController()?.onNewVideo(item)
-            //getPlayer().showOverlay(true);
+            // getPlayer().showOverlay(true);
         } else {
             VideoActionEntryPoint.from(getContext()).apply(item)
         }
@@ -1791,7 +1791,7 @@ open class VideoLoaderController : BasePlayerController() {
             }
             PlayerConstants.PLAYBACK_MODE_LIST -> {
                 // The end of the playlist
-                //restartPlaylistIfNeeded();
+                // restartPlaylistIfNeeded();
                 stopPlayback()
             }
             else -> Log.e(TAG, "Undetected repeat mode $playbackMode")
@@ -2168,7 +2168,7 @@ open class VideoLoaderController : BasePlayerController() {
         }
 
         // Live dash url doesn't work with None buffer
-        //if (formatInfo.isLive() && (getPlayerTweaksData().isDashUrlStreamsForced() || getPlayerData().getVideoBufferType() == PlayerData.BUFFER_NONE)) {
+        // if (formatInfo.isLive() && (getPlayerTweaksData().isDashUrlStreamsForced() || getPlayerData().getVideoBufferType() == PlayerData.BUFFER_NONE)) {
         if (formatInfo.isLive && getPlayerTweaksData().isDashUrlStreamsForced() && formatInfo.containsDashUrl()) {
             return false
         }
@@ -2542,7 +2542,6 @@ open class VideoLoaderController : BasePlayerController() {
 
         return if (index >= currentIndex) index + 1 else index
     }
-
 
         private val TAG = VideoLoaderController::class.java.simpleName
         private val sRandom = Random()

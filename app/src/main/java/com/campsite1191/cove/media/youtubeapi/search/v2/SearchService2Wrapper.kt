@@ -1,14 +1,13 @@
 package com.campsite1191.cove.media.youtubeapi.search.v2
 
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.search.SearchTagStorage
 import com.campsite1191.cove.media.youtubeapi.search.SearchTagStorage.clear
 import com.campsite1191.cove.media.youtubeapi.search.SearchTagStorage.saveTag
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 
-internal object SearchService2Wrapper: SearchService2() {
+internal object SearchService2Wrapper : SearchService2() {
     override fun getSearch(searchText: String?): List<MediaGroup>? {
         saveTagIfNeeded(searchText)
 

@@ -1,15 +1,15 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v2
 
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.*
-import com.campsite1191.cove.media.youtubeapi.browse.v2.mock.HomeApiMock
-import com.campsite1191.cove.media.youtubeapi.browse.v2.mock.HomeApiMock2
-import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.*
+import com.campsite1191.cove.media.youtubeapi.browse.v2.mock.HomeApiMock
+import com.campsite1191.cove.media.youtubeapi.browse.v2.mock.HomeApiMock2
 import com.campsite1191.cove.media.youtubeapi.browse.v2.mock.SubscriptionsApiMock
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackEndpoint
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackToken
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackToken2
@@ -17,8 +17,8 @@ import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.Kids
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.MediaGroupOptions
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.ShelfSectionMediaGroup
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinuation
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getItems
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getContinuationToken
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getItems
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getShelves
 import com.campsite1191.cove.media.youtubeapi.next.v2.mock.MockUtils
 import org.junit.Assert.assertNotNull

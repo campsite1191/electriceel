@@ -6,7 +6,6 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
-
 @Serializable(with = Playlist.JsonSerializer2::class)
 class Playlist {
     private var mTitle: String? = null
@@ -31,8 +30,7 @@ class Playlist {
             val playlistId: String? = null,
             val currentIndex: Int? = null,
             val totalVideos: Int? = null
-    ) {
-    }
+    )
 
     internal object JsonSerializer2 : KSerializer<Playlist> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor

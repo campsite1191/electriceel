@@ -1,10 +1,10 @@
 package com.campsite1191.cove.config.prefs
 
 import android.content.Context
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.common.PendingSave
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.LinkedHashMap
 import java.util.function.Function
@@ -441,35 +441,35 @@ class GeneralData @Inject constructor(
         val split = Helpers.splitData(data)
 
         backupZipName = Helpers.parseStr(split, 0)
-        //bootSectionId = Helpers.parseInt(split, 1, MediaGroup.TYPE_HOME);
-        //isSettingsSectionEnabled = Helpers.parseBoolean(split, 2, true);
+        // bootSectionId = Helpers.parseInt(split, 1, MediaGroup.TYPE_HOME);
+        // isSettingsSectionEnabled = Helpers.parseBoolean(split, 2, true);
         mAppExitShortcut = Helpers.parseInt(split, 3, EXIT_SINGLE_BACK)
         isReturnToLauncherEnabled = Helpers.parseBoolean(split, 4, false)
         backgroundShortcut = Helpers.parseInt(split, 5, BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK)
         oldPinnedItems = Helpers.parseList(split, 6) { value -> Video.fromString(value) }
         isHideShortsFromSubscriptionsEnabled = Helpers.parseBoolean(split, 7, false)
         fastForwardRewindAction = Helpers.parseInt(split, 8, ACTION_UNDEFINED)
-        //screenDimmingTimeoutMs = Helpers.parseInt(split, 9, 1);
+        // screenDimmingTimeoutMs = Helpers.parseInt(split, 9, 1);
         isBridgeCheckEnabled = Helpers.parseBoolean(split, 11, true)
         isOkButtonLongPressDisabled = Helpers.parseBoolean(split, 12, false)
         lastPlaylistId = Helpers.parseStr(split, 13)
-        //val selectedSections = Helpers.parseStr(split, 14)
+        // val selectedSections = Helpers.parseStr(split, 14)
         isHideUpcomingEnabled = Helpers.parseBoolean(split, 15, false)
         pageUpDownAction = Helpers.parseInt(split, 16, ACTION_UNDEFINED)
-        //isRemapPageUpToLikeEnabled = Helpers.parseBoolean(split, 17, false);
+        // isRemapPageUpToLikeEnabled = Helpers.parseBoolean(split, 17, false);
         channelUpDownAction = Helpers.parseInt(split, 18, ACTION_UNDEFINED)
-        //isRemapChannelUpToLikeEnabled = Helpers.parseBoolean(split, 19, false);
-        //isRemapPageUpToSpeedEnabled = Helpers.parseBoolean(split, 20, false);
-        //isRemapChannelUpToSpeedEnabled = Helpers.parseBoolean(split, 21, false);
-        //isRemapFastForwardToSpeedEnabled = Helpers.parseBoolean(split, 22, false);
-        //isRemapChannelUpToSearchEnabled = Helpers.parseBoolean(split, 23, false);
+        // isRemapChannelUpToLikeEnabled = Helpers.parseBoolean(split, 19, false);
+        // isRemapPageUpToSpeedEnabled = Helpers.parseBoolean(split, 20, false);
+        // isRemapChannelUpToSpeedEnabled = Helpers.parseBoolean(split, 21, false);
+        // isRemapFastForwardToSpeedEnabled = Helpers.parseBoolean(split, 22, false);
+        // isRemapChannelUpToSearchEnabled = Helpers.parseBoolean(split, 23, false);
         isHideShortsFromHomeEnabled = Helpers.parseBoolean(split, 24, false)
         isHideShortsFromHistoryEnabled = Helpers.parseBoolean(split, 25, false)
         isVPNEnabled = Helpers.parseBoolean(split, 27, false)
         lastPlaylistTitle = Helpers.parseStr(split, 28)
         playlistOrder = LinkedHashMap(Helpers.parseMap(split, 29, { value -> Helpers.parseStr(value) }, { value -> Helpers.parseInt(value) }))
         mIsGlobalClockEnabled = Helpers.parseBoolean(split, 31, true)
-        //timeFormat = Helpers.parseInt(split, 32, -1);
+        // timeFormat = Helpers.parseInt(split, 32, -1);
         mIsChildModeEnabled = Helpers.parseBoolean(split, 34, false)
         isHistoryEnabled = Helpers.parseBoolean(split, 35, true)
         // 36, 37: the screensaver's timeout and mode (removed, see FR-008)
@@ -477,7 +477,7 @@ class GeneralData @Inject constructor(
         versionCode = Helpers.parseInt(split, 39, -1)
         isSelectChannelSectionEnabled = Helpers.parseBoolean(split, 40, false)
         // StackOverflow on old devices?
-        //isOldHomeLookEnabled = Helpers.parseBoolean(split, 42, Build.VERSION.SDK_INT <= 19);
+        // isOldHomeLookEnabled = Helpers.parseBoolean(split, 42, Build.VERSION.SDK_INT <= 19);
         isOldUpdateNotificationsEnabled = Helpers.parseBoolean(split, 43, false)
         nextPreviousAction = Helpers.parseInt(split, 45, ACTION_UNDEFINED)
         isRemapPlayToOKEnabled = Helpers.parseBoolean(split, 46, false)
@@ -486,25 +486,25 @@ class GeneralData @Inject constructor(
         // selectedSubscriptionsItem was here
         isRemapNumbersToSpeedEnabled = Helpers.parseBoolean(split, 50, false)
         dpadUpDownAction = Helpers.parseInt(split, 51, ACTION_UNDEFINED)
-        //isRemapChannelUpToVolumeEnabled = Helpers.parseBoolean(split, 52, false);
-        //isRemapDpadUpToVolumeEnabled = Helpers.parseBoolean(split, 53, false);
+        // isRemapChannelUpToVolumeEnabled = Helpers.parseBoolean(split, 52, false);
+        // isRemapDpadUpToVolumeEnabled = Helpers.parseBoolean(split, 53, false);
         isRemapDpadLeftToVolumeEnabled = Helpers.parseBoolean(split, 54, false)
-        //isRemapNextToFastForwardEnabled = Helpers.parseBoolean(split, 55, false);
+        // isRemapNextToFastForwardEnabled = Helpers.parseBoolean(split, 55, false);
         isHideWatchedFromNotificationsEnabled = Helpers.parseBoolean(split, 56, false)
         changelog = Helpers.parseStrList(split, 57)
         mPlayerExitShortcut = Helpers.parseInt(split, 58, EXIT_SINGLE_BACK)
         // StackOverflow on old devices?
-        //isOldChannelLookEnabled = Helpers.parseBoolean(split, 59, Build.VERSION.SDK_INT <= 19);
+        // isOldChannelLookEnabled = Helpers.parseBoolean(split, 59, Build.VERSION.SDK_INT <= 19);
         isFullscreenModeEnabled = Helpers.parseBoolean(split, 60, true)
-        //isHideWatchedFromWatchLaterEnabled = Helpers.parseBoolean(split, 61, false);
+        // isHideWatchedFromWatchLaterEnabled = Helpers.parseBoolean(split, 61, false);
         isRememberPinnedPositionEnabled = Helpers.parseBoolean(split, 62, true)
         selectedItems = Helpers.parseMap(split, 63, { value -> Helpers.parseInt(value) }, { value -> Video.fromString(value) })
         isFirstUseTooltipEnabled = Helpers.parseBoolean(split, 64, true)
         isDeviceSpecificBackupEnabled = Helpers.parseBoolean(split, 65, false)
-        //isAutoBackupEnabled = Helpers.parseBoolean(split, 66, false);
-        //isRemapPageDownToSpeedEnabled = Helpers.parseBoolean(split, 67, false);
+        // isAutoBackupEnabled = Helpers.parseBoolean(split, 66, false);
+        // isRemapPageDownToSpeedEnabled = Helpers.parseBoolean(split, 67, false);
         mSearchExitShortcut = Helpers.parseInt(split, 68, EXIT_SINGLE_BACK)
-        //isRemapFastForwardToSpeedToggleEnabled = Helpers.parseBoolean(split, 71, false);
+        // isRemapFastForwardToSpeedToggleEnabled = Helpers.parseBoolean(split, 71, false);
         isRemapSToSpeedToggleEnabled = Helpers.parseBoolean(split, 72, true)
         changelogVersion = Helpers.parseStr(split, 73)
     }

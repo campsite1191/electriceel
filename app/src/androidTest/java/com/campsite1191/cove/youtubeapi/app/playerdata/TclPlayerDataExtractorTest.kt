@@ -1,17 +1,16 @@
 package com.campsite1191.cove.media.youtubeapi.app.playerdata
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.Manifest
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
-import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
-import com.campsite1191.cove.util.prefs.GlobalPreferences
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
+import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppConstants
 import com.campsite1191.cove.media.youtubeapi.videoinfo.BaseVideoInfoApiTest
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
@@ -23,7 +22,7 @@ import org.junit.Test
 
 private const val TCL_TIMESTAMP_LENGTH = 8
 
-class TclPlayerDataExtractorTest: BaseVideoInfoApiTest() {
+class TclPlayerDataExtractorTest : BaseVideoInfoApiTest() {
     @JvmField
     @Rule
     val internetPermissionRule: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.INTERNET)
@@ -63,7 +62,7 @@ class TclPlayerDataExtractorTest: BaseVideoInfoApiTest() {
         // The web one, as AppServiceCore#getPlayerDataExtractor(String) gives for no client
         WebPlayerDataExtractor(getPlayerUrl()).validate()
     }
-    
+
     @Test
     fun testNSigPlayerVersions() {
         getTestingUrls().forEach { testNSigPlayerUrl(it) }

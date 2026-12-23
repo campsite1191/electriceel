@@ -1,10 +1,9 @@
 package com.campsite1191.cove.ui.modern.playback
 
-import com.campsite1191.cove.R as CommonR
-
-import com.campsite1191.cove.playback.models.manager.PlayerConstants
-import com.campsite1191.cove.config.prefs.PlayerButtons
 import com.campsite1191.cove.R
+import com.campsite1191.cove.R as CommonR
+import com.campsite1191.cove.config.prefs.PlayerButtons
+import com.campsite1191.cove.playback.models.manager.PlayerConstants
 
 /**
  * Placement and icons of the player actions in the modern controls row.

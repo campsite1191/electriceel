@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.googlecommon.common.converters.json
 
-import okhttp3.MediaType.Companion.toMediaType
 import kotlinx.serialization.json.Json
+import okhttp3.MediaType.Companion.toMediaType
 
 internal val JSON_MEDIA_TYPE = "application/json; charset=UTF-8".toMediaType()
 

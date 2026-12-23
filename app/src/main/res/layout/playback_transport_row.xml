@@ -182,27 +182,5 @@
             android:focusable="true"
             android:focusableInTouchMode="true" />
 
-        <!-- Both docks share one parent: left/right navigation searches inside it -->
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/player_controls_height"
-            android:layout_marginTop="@dimen/player_seek_bottom"
-            android:clipChildren="false"
-            android:clipToPadding="false"
-            android:layoutDirection="ltr">
-
-            <FrameLayout
-                android:id="@+id/secondary_controls_dock"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:clipChildren="false" />
-
-            <FrameLayout
-                android:id="@+id/controls_dock"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_gravity="center_horizontal"
-                android:clipChildren="false" />
-        </FrameLayout>
     </com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowView>
 </com.campsite1191.cove.ui.modern.playback.TransportRowLayout>

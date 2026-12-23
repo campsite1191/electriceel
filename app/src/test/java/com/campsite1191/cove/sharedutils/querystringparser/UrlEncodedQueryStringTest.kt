@@ -10,10 +10,10 @@ import org.robolectric.RobolectricTestRunner
 class UrlEncodedQueryStringTest {
     @Test
     fun testThatQueryParsedCorrectly() {
-        //testUrl(TEST_URL_1)
+        // testUrl(TEST_URL_1)
         testUrl(TEST_URL_2)
         testUrl(TEST_URL_3)
-        //testUrl(TEST_URL_4)
+        // testUrl(TEST_URL_4)
     }
 
     private fun testUrl(url: String) {

@@ -1,7 +1,7 @@
 package com.campsite1191.cove.util
 
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.util.helpers.Helpers
 import java.util.regex.Pattern
 
 class ClickbaitRemover private constructor() {

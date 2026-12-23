@@ -1,14 +1,13 @@
 package com.campsite1191.cove.config.prefs
 
 import com.campsite1191.cove.di.AppPrefsEntryPoint
-
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import com.campsite1191.cove.di.PlayerClockDataEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.util.Utils
-
 import org.junit.After
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -16,9 +15,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
-
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])

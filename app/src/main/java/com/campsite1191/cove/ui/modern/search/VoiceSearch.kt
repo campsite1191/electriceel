@@ -7,10 +7,10 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.util.Log
-import com.campsite1191.cove.util.helpers.PermissionHelpers
 import com.campsite1191.cove.config.prefs.SearchData
 import com.campsite1191.cove.di.SearchDataEntryPoint
 import com.campsite1191.cove.util.MicPermission
+import com.campsite1191.cove.util.helpers.PermissionHelpers
 import net.gotev.speech.GoogleVoiceTypingDisabledException
 import net.gotev.speech.Speech
 import net.gotev.speech.SpeechDelegate

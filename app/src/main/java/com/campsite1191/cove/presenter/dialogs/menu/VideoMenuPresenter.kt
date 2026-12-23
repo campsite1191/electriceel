@@ -2,16 +2,34 @@ package com.campsite1191.cove.presenter.dialogs.menu
 
 import android.content.Context
 import android.util.Log
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.BlockedChannelData
+import com.campsite1191.cove.config.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.HiddenVideosData
+import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.config.presenters.settings.FilterExclusionSettingsPresenter
+import com.campsite1191.cove.config.presenters.settings.KeywordFilterSettingsPresenter
+import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
+import com.campsite1191.cove.di.BrowseEntryPoint
+import com.campsite1191.cove.di.ChannelUploadsEntryPoint
+import com.campsite1191.cove.di.HiddenVideosEntryPoint
+import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.PlaybackEntryPoint
+import com.campsite1191.cove.di.SubscriptionsEntryPoint
+import com.campsite1191.cove.di.WatchLaterEntryPoint
+import com.campsite1191.cove.manager.CollaborationManager
+import com.campsite1191.cove.manager.KeywordFilter
+import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.manager.NotInterestedManager
+import com.campsite1191.cove.manager.PlaylistOrderKeeper
+import com.campsite1191.cove.manager.PlaylistSearch
+import com.campsite1191.cove.manager.WatchLaterManager
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackEndpoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.R
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.Playlist
 import com.campsite1191.cove.model.Video
@@ -23,44 +41,26 @@ import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.playback.models.service.VideoStateService.State
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
-import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.ChannelPresenter
-import com.campsite1191.cove.di.PlaybackEntryPoint
-import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.presenter.dialogs.AiSListReportPresenter
 import com.campsite1191.cove.presenter.dialogs.CollaboratorsPresenter
 import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuManager
 import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuProvider
-import com.campsite1191.cove.config.presenters.settings.FilterExclusionSettingsPresenter
-import com.campsite1191.cove.config.presenters.settings.KeywordFilterSettingsPresenter
-import com.campsite1191.cove.view.ChannelUploadsView
-import com.campsite1191.cove.view.PlaybackView
-import com.campsite1191.cove.manager.CollaborationManager
-import com.campsite1191.cove.manager.KeywordFilter
-import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.manager.NotInterestedManager
-import com.campsite1191.cove.manager.PlaylistOrderKeeper
-import com.campsite1191.cove.manager.PlaylistSearch
-import com.campsite1191.cove.di.SubscriptionsEntryPoint
-import com.campsite1191.cove.manager.WatchLaterManager
-import com.campsite1191.cove.di.WatchLaterEntryPoint
-import com.campsite1191.cove.config.prefs.BlockedChannelData
-import com.campsite1191.cove.config.prefs.GeneralData
-import com.campsite1191.cove.config.prefs.HiddenVideosData
-import com.campsite1191.cove.di.HiddenVideosEntryPoint
-import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.SimpleEditDialog
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
+import com.campsite1191.cove.view.ChannelUploadsView
+import com.campsite1191.cove.view.PlaybackView
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.Job
 import java.lang.ref.WeakReference
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
-import com.campsite1191.cove.di.MainUIDataEntryPoint
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 
 @Singleton
 class VideoMenuPresenter @Inject constructor(
@@ -1414,7 +1414,7 @@ class VideoMenuPresenter @Inject constructor(
     private fun toggleSubscribe() {
         val video = video ?: return
 
-        //mVideo.isSynced = true; // default to subscribe
+        // mVideo.isSynced = true; // default to subscribe
 
         // Until synced we won't really know weather we subscribed to a channel.
         // Exclusion: channel item (can't be synced)
@@ -1650,4 +1650,3 @@ class VideoMenuPresenter @Inject constructor(
         }
     }
 }
-

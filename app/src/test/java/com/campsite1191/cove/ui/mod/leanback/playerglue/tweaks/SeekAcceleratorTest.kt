@@ -154,6 +154,7 @@ class SeekAcceleratorTest {
 
     companion object {
         private const val INTERVAL_MS = 10_000L
+
         /**
          * A held key repeats first after about half a second, then about twenty times a second
          */

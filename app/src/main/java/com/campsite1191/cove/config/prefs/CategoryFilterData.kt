@@ -1,10 +1,10 @@
 package com.campsite1191.cove.config.prefs
 
 import android.content.Context
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.R
-import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.di.HideContentDataEntryPoint
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 
 /**
  * Marks or hides the videos of Home in a category: music, gaming, sports, news or tech, by the category the uploader picked

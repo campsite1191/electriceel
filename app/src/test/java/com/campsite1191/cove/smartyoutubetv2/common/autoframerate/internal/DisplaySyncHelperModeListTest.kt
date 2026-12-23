@@ -5,6 +5,7 @@ import android.content.Context
 import android.view.Window
 import android.view.WindowManager
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode
+import java.util.function.Predicate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -17,7 +18,6 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.util.function.Predicate
 
 /**
  * Modes the display doesn't list (any more), and switches it lists but doesn't make

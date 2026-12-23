@@ -7,7 +7,6 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.GeneralData
-import dagger.hilt.android.AndroidEntryPoint
 import com.campsite1191.cove.ui.common.LeanbackActivity
 import com.campsite1191.cove.ui.common.keyhandler.DoubleBackManager2
 import com.campsite1191.cove.ui.modern.channel.ChannelFragment
@@ -21,9 +20,10 @@ import com.campsite1191.cove.ui.navigation.CHANNEL_UPLOADS_FRAGMENT_TAG
 import com.campsite1191.cove.ui.navigation.ChannelRoute
 import com.campsite1191.cove.ui.navigation.ChannelUploadsRoute
 import com.campsite1191.cove.ui.navigation.CoveNavHost
-import com.campsite1191.cove.ui.navigation.SearchRoute
 import com.campsite1191.cove.ui.navigation.SETTINGS_FRAGMENT_TAG
+import com.campsite1191.cove.ui.navigation.SearchRoute
 import com.campsite1191.cove.ui.navigation.SettingsRoute
+import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class BrowseActivity : LeanbackActivity() {

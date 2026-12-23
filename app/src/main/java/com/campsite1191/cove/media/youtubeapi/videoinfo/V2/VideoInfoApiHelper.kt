@@ -3,8 +3,8 @@ package com.campsite1191.cove.media.youtubeapi.videoinfo.V2
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.app.ReloadPlaybackGate
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
-import com.campsite1191.cove.media.youtubeapi.common.helpers.QueryBuilder
 import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
+import com.campsite1191.cove.media.youtubeapi.common.helpers.QueryBuilder
 
 class VideoInfoApiHelper {
     companion object {

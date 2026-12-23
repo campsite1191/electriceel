@@ -5,16 +5,16 @@ import android.util.Xml
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
-import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.mpdbuilder.YouTubeOtfSegmentParser.OtfSegment
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.ITagUtils
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.MediaFormatUtils
-import org.xmlpull.v1.XmlSerializer
+import com.campsite1191.cove.util.helpers.FileHelpers
 import java.io.IOException
 import java.io.InputStream
 import java.io.StringWriter
 import java.util.Locale
 import java.util.TreeSet
+import org.xmlpull.v1.XmlSerializer
 
 /**
  * Demos: https://github.com/Dash-Industry-Forum/dash-live-source-simulator/wiki/Test-URLs
@@ -348,7 +348,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
             return
         }
 
-        //fixOTF(mediaItem);
+        // fixOTF(mediaItem);
 
         var placeholder: MutableSet<MediaFormat>? = null
         val mimeType = MediaFormatUtils.extractMimeType(mediaItem)
@@ -653,12 +653,12 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
     }
 
     private fun writeOtfSegmentTemplate(item: MediaFormat) {
-        //<SegmentTemplate timescale="90000" media="&sq=$Number$" startNumber="0">
+        // <SegmentTemplate timescale="90000" media="&sq=$Number$" startNumber="0">
         //  <SegmentTimeline>
         //    <S t="0" d="180000" r="394"/>
         //    <S t="71100000" d="46800" r="0"/>
         //  </SegmentTimeline>
-        //</SegmentTemplate>
+        // </SegmentTemplate>
 
         val segments = mSegmentParser.parse(item.otfInitUrl)
 

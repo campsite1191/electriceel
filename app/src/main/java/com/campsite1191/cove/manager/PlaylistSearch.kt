@@ -3,9 +3,9 @@ package com.campsite1191.cove.manager
 import android.text.TextUtils
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
+import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
-import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
 import java.text.Normalizer
 import java.util.regex.Pattern
 

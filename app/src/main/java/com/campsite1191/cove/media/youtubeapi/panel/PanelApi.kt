@@ -1,9 +1,8 @@
 package com.campsite1191.cove.media.youtubeapi.panel
 
-import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
-
 import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
 import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import com.campsite1191.cove.media.youtubeapi.panel.gen.PanelResult
 import retrofit2.Call
 import retrofit2.http.Body

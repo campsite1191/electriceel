@@ -2,12 +2,12 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import android.os.Bundle
-import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.playback.models.service.VideoStateService
-import com.campsite1191.cove.playback.models.service.VideoStateService.State
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.VideoStateServiceEntryPoint
 import com.campsite1191.cove.di.ViewManagerEntryPoint
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.playback.models.service.VideoStateService
+import com.campsite1191.cove.playback.models.service.VideoStateService.State
 
 class CrashRestorer(context: Context?, savedState: Bundle?) {
     private var mSelectedHeaderIndex = -1

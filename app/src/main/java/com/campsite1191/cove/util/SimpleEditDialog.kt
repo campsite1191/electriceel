@@ -14,9 +14,9 @@ import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
+import com.campsite1191.cove.R
 import com.campsite1191.cove.util.helpers.KeyHelpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.R
 
 class SimpleEditDialog private constructor() {
     fun interface OnChange {
@@ -298,7 +298,7 @@ class SimpleEditDialog private constructor() {
                 dialogLook.apply(configDialog, contentView as ViewGroup)
             }
 
-            //editField.setNextFocusDownId(configDialog.getButton(AlertDialog.BUTTON_POSITIVE).getId()); // OK button
+            // editField.setNextFocusDownId(configDialog.getButton(AlertDialog.BUTTON_POSITIVE).getId()); // OK button
         }
 
         /**

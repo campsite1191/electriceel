@@ -23,6 +23,11 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.view.PlaybackView
+import java.lang.reflect.Field
+import java.lang.reflect.Method
+import java.lang.reflect.Proxy
+import java.time.Duration
+import java.util.ArrayList
 import kotlinx.coroutines.flow.Flow
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -35,11 +40,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.lang.reflect.Field
-import java.lang.reflect.Method
-import java.lang.reflect.Proxy
-import java.time.Duration
-import java.util.ArrayList
 
 private const val MUSIC_ID = "prefetchMusic"
 private const val MUSIC_NEXT_ID = "prefetchMusicNext"

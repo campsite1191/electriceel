@@ -2,46 +2,46 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import android.util.Log
+import com.campsite1191.cove.config.prefs.AiSListFilterData
+import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.AiSListData
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.VideoChannel
-import com.campsite1191.cove.util.helpers.FileHelpers
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
-import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.config.prefs.AiSListFilterData
-import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
-import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.asCoroutineDispatcher
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.asFlow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.flatMapConcat
-import kotlinx.coroutines.flow.flatMapMerge
-import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.take
-import kotlinx.coroutines.launch
-import java.util.concurrent.Executors
+import com.campsite1191.cove.util.helpers.FileHelpers
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.util.Collections
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
-import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.concurrent.Executors
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.flatMapMerge
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.launch
 
 /**
  * Hides videos from channels listed by AiSList (https://github.com/Override92/AiSList).<br></br>
@@ -93,6 +93,7 @@ class AiSListManager @Inject constructor(
     // The first download ended, well or not: the lists the cards are checked against are known
     private val mFirstLoadEnded = MutableSharedFlow<Boolean>(replay = 1)
     private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
     // The file is read before it's written: both run on one thread, in the order they're asked
     private val mFileDispatcher = FILE_DISPATCHER
 

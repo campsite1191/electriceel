@@ -14,6 +14,8 @@ import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.util.Utils
+import java.lang.reflect.InvocationHandler
+import java.lang.reflect.Proxy
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -25,14 +27,13 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.lang.reflect.InvocationHandler
-import java.lang.reflect.Proxy
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])
 class VideoMenuPresenterTest {
     private lateinit var mContext: Context
     private lateinit var mHiddenVideosData: HiddenVideosData
+
     // A card has a weak reference to its group: held until the test is done
     private val mGroups = ArrayList<VideoGroup>()
     private val mHiddenIds = ArrayList<String>()

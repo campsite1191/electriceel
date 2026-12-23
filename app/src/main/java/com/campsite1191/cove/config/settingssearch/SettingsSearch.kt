@@ -1,13 +1,13 @@
 package com.campsite1191.cove.config.settingssearch
 
 import android.text.TextUtils
-import org.apache.commons.text.similarity.DamerauLevenshteinDistance
-import org.apache.commons.text.similarity.SimilarityInput
 import java.text.Normalizer
 import java.util.Collections
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.regex.Pattern
+import org.apache.commons.text.similarity.DamerauLevenshteinDistance
+import org.apache.commons.text.similarity.SimilarityInput
 
 private const val TITLE_STARTS = 0
 private const val TITLE_HAS = 1

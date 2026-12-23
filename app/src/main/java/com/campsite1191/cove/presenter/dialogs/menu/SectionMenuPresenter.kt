@@ -1,30 +1,30 @@
 package com.campsite1191.cove.presenter.dialogs.menu
 
 import android.content.Context
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.di.BrowseEntryPoint
+import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.PlaybackEntryPoint
+import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.R
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.di.BrowseEntryPoint
-import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.MenuAction
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuManager
 import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuProvider
-import com.campsite1191.cove.view.SplashView
-import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.SimpleEditDialog
+import com.campsite1191.cove.util.helpers.MessageHelpers
+import com.campsite1191.cove.view.SplashView
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 @Singleton
 class SectionMenuPresenter @Inject constructor(
@@ -150,7 +150,7 @@ class SectionMenuPresenter @Inject constructor(
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.move_section_up)) {
-                //dialogPresenter.closeDialog();
+                // dialogPresenter.closeDialog();
                 BrowseEntryPoint.from(context).moveSectionUp(section)
             }
         )
@@ -163,7 +163,7 @@ class SectionMenuPresenter @Inject constructor(
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.move_section_down)) {
-                //dialogPresenter.closeDialog();
+                // dialogPresenter.closeDialog();
                 BrowseEntryPoint.from(context).moveSectionDown(section)
             }
         )
@@ -300,7 +300,7 @@ class SectionMenuPresenter @Inject constructor(
     }
 
     private fun disposeActions() {
-        //RxUtils.disposeActions(mPlaylistAction);
+        // RxUtils.disposeActions(mPlaylistAction);
     }
 
     override fun updateEnabledMenuItems() {

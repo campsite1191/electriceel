@@ -8,6 +8,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.helpers.Helpers
+import java.util.Collections
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,7 +20,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
-import java.util.Collections
 
 /**
  * Hide streams from Subscriptions of Hide content is part of Streamed or Live now (see AppPrefs.migrateHiddenStreams)

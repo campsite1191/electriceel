@@ -1,10 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.search.v1
 
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
-import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.search.SearchTagStorage
 import com.campsite1191.cove.media.youtubeapi.search.v1.models.SearchResult
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 
 class SearchServiceWrapper : SearchService() {
     override fun getSearch(searchText: String): SearchResult? {

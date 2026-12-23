@@ -1,19 +1,18 @@
 package com.campsite1191.cove.media.youtubeapi.playlistgroups
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.icu.text.CompactDecimalFormat
 import android.icu.text.RelativeDateTimeFormatter
+import android.util.Log
+import com.campsite1191.cove.R
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
-import android.util.Log
-import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.R
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemGroupImpl
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemImpl
 import com.campsite1191.cove.media.youtubeapi.videocategory.VideoCardDetails
 import com.campsite1191.cove.media.youtubeapi.videocategory.VideoCategoryService
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import java.util.Collections
 import java.util.Locale
 
@@ -30,15 +29,19 @@ internal object PlaylistItemInfo {
     private const val HOUR_MS = 60 * MINUTE_MS
     private const val DAY_MS = 24 * HOUR_MS
     private const val WEEK_MS = 7 * DAY_MS
+
     // As the ages on YouTube's cards read them (see RelativeDate): a month is 30 days
     private const val MONTH_MS = 30 * DAY_MS
     private const val YEAR_MS = 365 * DAY_MS
+
     // One player request per video: the ones past it wait for the next time the playlist is opened, so it opens in a few seconds
     private const val MAX_PLAYER_LOOKUPS = 50
+
     /**
      * Video ids, the ones of them the player may look up -> what's found
      */
     private var mLookup: (List<String>, Collection<String>) -> Map<String, VideoCardDetails> = VideoCategoryService::getVideoCardDetails
+
     /**
      * The videos looked up that have no date (e.g. deleted, private): not looked up again till the app starts again, else each
      * opening of the playlist would wait for them. A failed lookup isn't one: it's done again.

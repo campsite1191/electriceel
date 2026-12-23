@@ -2,14 +2,14 @@ package com.campsite1191.cove.config.presenters.settings
 
 import android.content.Context
 import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.AiSListFilterData
+import com.campsite1191.cove.manager.AiSListManager
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.manager.AiSListManager
-import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.util.Utils
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -263,6 +263,7 @@ class AiSListSettingsPresenter @Inject constructor(
             intArrayOf(R.string.aislist_report_as_anonymous, AiSListFilterData.REPORT_AS_ANONYMOUS),
             intArrayOf(R.string.aislist_report_as_account_name, AiSListFilterData.REPORT_AS_ACCOUNT_NAME)
         )
+
         // Also the colors of the Collaborations and Watch later labels (see SectionFilterSettingsPresenter)
         @JvmField
         val MARK_COLORS = arrayOf(

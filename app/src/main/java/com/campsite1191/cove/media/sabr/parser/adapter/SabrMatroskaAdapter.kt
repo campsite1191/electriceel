@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.sabr.parser.adapter
 
+import android.util.Log
 import androidx.media3.extractor.Extractor
 import androidx.media3.extractor.ExtractorInput
 import androidx.media3.extractor.ExtractorOutput
@@ -11,7 +12,6 @@ import com.campsite1191.cove.media.sabr.parser.exceptions.SabrBackoffError
 import com.campsite1191.cove.media.sabr.parser.exceptions.SabrProtocolError
 import com.campsite1191.cove.media.sabr.parser.exceptions.SabrReloadPlayerError
 import com.campsite1191.cove.media.sabr.parser.misc.SabrExtractorInput
-import android.util.Log
 import java.io.IOException
 
 /**

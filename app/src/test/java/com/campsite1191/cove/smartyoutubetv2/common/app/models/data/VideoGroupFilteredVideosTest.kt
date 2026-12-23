@@ -5,7 +5,6 @@ import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.util.Utils
-
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

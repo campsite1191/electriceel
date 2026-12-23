@@ -1,24 +1,19 @@
 package com.campsite1191.cove.config.prefs
 
 import com.campsite1191.cove.di.AppPrefsEntryPoint
-
 import com.campsite1191.cove.di.GeneralDataEntryPoint
-
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.util.Utils
-
+import java.util.function.Function
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-
-import java.util.function.Function
-
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 
 /**
  * The last playlist, the playlists' sort orders and the remembered positions follow the ids the groups and the playlists kept on

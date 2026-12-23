@@ -1,13 +1,12 @@
 package com.campsite1191.cove.media.youtubeapi.next.v1.models
 
+import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
+import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-
-import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
-import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 
 @Serializable(with = VideoMetadata.JsonSerializer2::class)
 class VideoMetadata {

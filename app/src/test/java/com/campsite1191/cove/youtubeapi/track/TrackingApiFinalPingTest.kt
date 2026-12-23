@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.track
 
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import org.junit.Assert.assertEquals

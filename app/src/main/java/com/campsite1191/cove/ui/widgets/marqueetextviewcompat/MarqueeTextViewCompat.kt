@@ -48,7 +48,7 @@ open class MarqueeTextViewCompat : TextView {
                 leftX -= frames * speed
             }
 
-            //invalidate();
+            // invalidate();
             postInvalidateOnAnimation()
             Choreographer.getInstance().postFrameCallback(this)
         }
@@ -95,7 +95,7 @@ open class MarqueeTextViewCompat : TextView {
 
     private fun init(attrs: AttributeSet?) {
         if (Build.VERSION.SDK_INT <= 19) {
-            //super.setHorizontallyScrolling(true); // Android 4: Broken grid layout fix
+            // super.setHorizontallyScrolling(true); // Android 4: Broken grid layout fix
             super.setEllipsize(TruncateAt.END)
             return
         }

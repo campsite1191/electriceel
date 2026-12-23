@@ -1,13 +1,21 @@
 package com.campsite1191.cove.playback.models.controllers
 
-import com.campsite1191.cove.di.GeneralDataEntryPoint
-
 import android.text.TextUtils
 import android.util.Log
 import android.util.Pair
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.GeneralData
+import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.di.BrowseProcessorManagerEntryPoint
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+import com.campsite1191.cove.di.PlaybackEntryPoint
+import com.campsite1191.cove.manager.BrowseProcessor
+import com.campsite1191.cove.manager.HiddenVideoResolver
+import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.manager.MembersVideos
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.NoAnswerException
 import com.campsite1191.cove.media.mediaserviceinterfaces.ContentService
@@ -15,31 +23,22 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ChapterItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.R
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.model.Playlist
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
-import com.campsite1191.cove.di.BrowseProcessorManagerEntryPoint
-import com.campsite1191.cove.di.PlaybackEntryPoint
-import com.campsite1191.cove.manager.BrowseProcessor
-import com.campsite1191.cove.manager.HiddenVideoResolver
-import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.manager.MembersVideos
-import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import kotlinx.coroutines.Job
-import java.io.IOException
-import kotlinx.coroutines.flow.flowOf
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
+import java.io.IOException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.flowOf
 
 open class SuggestionsController(
     private val hiddenVideoResolver: HiddenVideoResolver,
@@ -118,8 +117,8 @@ open class SuggestionsController(
         // Remote control fix. Slow network fix. Suggestions may still be loading.
         // This could lead to changing current video info (title, id etc) to wrong one.
         disposeActions()
-        //mCurrentGroup = video.getGroup(); // disable garbage collected
-        //appendNextSectionVideoIfNeeded(video); // ConcurrentModificationException error
+        // mCurrentGroup = video.getGroup(); // disable garbage collected
+        // appendNextSectionVideoIfNeeded(video); // ConcurrentModificationException error
     }
 
     /**
@@ -131,10 +130,10 @@ open class SuggestionsController(
     }
 
     // Could make negative impact on the video load time.
-    //@Override
-    //public void onSourceChanged(Video item) {
+    // @Override
+    // public void onSourceChanged(Video item) {
     //    loadSuggestions(item);
-    //}
+    // }
 
     override fun onEngineReleased() {
         disposeActions()
@@ -1161,11 +1160,11 @@ open class SuggestionsController(
     }
 
     private fun findNextSectionVideoIfNeeded(video: Video) {
-        //if (getPlayerData().getPlaybackMode() == PlayerConstants.PLAYBACK_MODE_SHUFFLE) {
+        // if (getPlayerData().getPlaybackMode() == PlayerConstants.PLAYBACK_MODE_SHUFFLE) {
         //    findRandomSectionVideo(video);
-        //} else {
+        // } else {
         //    findNextSectionVideo(video);
-        //}
+        // }
 
         findNextSectionVideo(video)
     }

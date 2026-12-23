@@ -9,12 +9,6 @@ import com.campsite1191.cove.util.okhttp.interceptors.RequestScopeInterceptor
 import com.campsite1191.cove.util.okhttp.interceptors.UnzippingInterceptor
 import com.campsite1191.cove.util.proxy.ProxySettings
 import com.localebro.okhttpprofiler.OkHttpProfilerInterceptor
-import okhttp3.CipherSuite
-import okhttp3.ConnectionPool
-import okhttp3.ConnectionSpec
-import okhttp3.OkHttpClient
-import okhttp3.TlsVersion
-import okhttp3.logging.HttpLoggingInterceptor
 import java.net.InetSocketAddress
 import java.net.Proxy
 import java.security.KeyStore
@@ -28,6 +22,12 @@ import javax.net.ssl.SSLSocketFactory
 import javax.net.ssl.TrustManager
 import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
+import okhttp3.CipherSuite
+import okhttp3.ConnectionPool
+import okhttp3.ConnectionSpec
+import okhttp3.OkHttpClient
+import okhttp3.TlsVersion
+import okhttp3.logging.HttpLoggingInterceptor
 
 internal class OkHttpCommons private constructor() {
     companion object {
@@ -55,7 +55,7 @@ internal class OkHttpCommons private constructor() {
             CipherSuite.TLS_CHACHA20_POLY1305_SHA256,
             CipherSuite.TLS_AES_128_CCM_SHA256,
             // Robolectric error (no such field). Constructing manually.
-            //CipherSuite.TLS_AES_256_CCM_8_SHA256,
+            // CipherSuite.TLS_AES_256_CCM_8_SHA256,
             CipherSuite.forJavaName("TLS_AES_256_CCM_8_SHA256"),
 
             CipherSuite.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
@@ -96,8 +96,8 @@ internal class OkHttpCommons private constructor() {
             // https://stackoverflow.com/questions/70873186/how-to-disable-connection-pooling-and-make-a-new-connection-for-each-request-in
             // https://stackoverflow.com/questions/63047533/connection-pool-okhttp
             // NOTE: SocketTimeoutException fix: setup connection pool with 0 (!) idle connections!
-            //okBuilder.connectionPool(new ConnectionPool(0, READ_TIMEOUT_MS, TimeUnit.MILLISECONDS));
-            //okBuilder.connectionPool(new ConnectionPool(10, 24, TimeUnit.HOURS)); // Video unavailable fix???
+            // okBuilder.connectionPool(new ConnectionPool(0, READ_TIMEOUT_MS, TimeUnit.MILLISECONDS));
+            // okBuilder.connectionPool(new ConnectionPool(10, 24, TimeUnit.HOURS)); // Video unavailable fix???
             okBuilder.connectionPool(ConnectionPool(20, 5L, TimeUnit.MINUTES)) // fix npe on pool dispose???
         }
 
@@ -138,9 +138,9 @@ internal class OkHttpCommons private constructor() {
         @JvmStatic
         @Suppress("DEPRECATION", "DEPRECATION_ERROR")
         private fun enableTls12OnPreLollipop(builder: OkHttpClient.Builder): OkHttpClient.Builder {
-            //if (Build.VERSION.SDK_INT >= 16 && Build.VERSION.SDK_INT < 22) {
+            // if (Build.VERSION.SDK_INT >= 16 && Build.VERSION.SDK_INT < 22) {
             //    return custom builder;
-            //}
+            // }
 
             try {
                 val sc = SSLContext.getInstance("TLSv1.2")
@@ -166,13 +166,12 @@ internal class OkHttpCommons private constructor() {
 
         @JvmStatic
         private fun enableTls12OnPreLollipop2(builder: OkHttpClient.Builder): OkHttpClient.Builder {
-            //if (Build.VERSION.SDK_INT >= 16 && Build.VERSION.SDK_INT < 22) {
+            // if (Build.VERSION.SDK_INT >= 16 && Build.VERSION.SDK_INT < 22) {
             //    return custom builder;
-            //}
+            // }
 
             try {
-                val trustManagerFactory = TrustManagerFactory.getInstance(
-                    TrustManagerFactory.getDefaultAlgorithm())
+                val trustManagerFactory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
                 trustManagerFactory.init(null as KeyStore?)
                 val trustManagers = trustManagerFactory.trustManagers
                 if (trustManagers.size != 1 || trustManagers[0] !is X509TrustManager) {
@@ -235,7 +234,7 @@ internal class OkHttpCommons private constructor() {
                 )
 
                 // Install the all-trusting trust manager
-                //final SSLContext sslContext = SSLContext.getInstance("SSL");
+                // final SSLContext sslContext = SSLContext.getInstance("SSL");
                 val sslContext = SSLContext.getInstance("TLSv1.2")
                 sslContext.init(null, trustAllCerts, SecureRandom())
                 // Create an ssl socket factory with our all-trusting manager
@@ -243,7 +242,7 @@ internal class OkHttpCommons private constructor() {
 
                 // OkHttp 4 can't extract the trust manager from a wrapped factory (OkHttpClient.build() fails)
                 builder.sslSocketFactory(sslSocketFactory, trustAllCerts[0] as X509TrustManager)
-                //builder.hostnameVerifier((hostname, session) -> true);
+                // builder.hostnameVerifier((hostname, session) -> true);
             } catch (e: Exception) {
                 Log.w(TAG, "Exception while configuring IgnoreSslCertificate: " + e, e)
             }
@@ -257,9 +256,9 @@ internal class OkHttpCommons private constructor() {
             configureToIgnoreCertificate(okBuilder)
             enableRequestScope(okBuilder)
             enableDecompression(okBuilder)
-            //enableRateLimiter(okBuilder)
+            // enableRateLimiter(okBuilder)
 
-            //disableCache(okBuilder);
+            // disableCache(okBuilder);
             debugSetup(okBuilder)
 
             return okBuilder
@@ -305,7 +304,7 @@ internal class OkHttpCommons private constructor() {
         @JvmStatic
         private fun enableDecompression(builder: OkHttpClient.Builder) {
             // Add gzip/deflate/br support
-            //builder.addInterceptor(BrotliInterceptor.INSTANCE);
+            // builder.addInterceptor(BrotliInterceptor.INSTANCE);
             builder.addInterceptor(UnzippingInterceptor())
         }
 
@@ -338,6 +337,5 @@ internal class OkHttpCommons private constructor() {
             logging.level = HttpLoggingInterceptor.Level.BODY
             okBuilder.addInterceptor(logging)
         }
-
     }
 }

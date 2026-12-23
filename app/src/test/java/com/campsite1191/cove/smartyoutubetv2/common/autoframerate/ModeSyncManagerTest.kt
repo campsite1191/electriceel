@@ -4,13 +4,12 @@ import android.app.Activity
 import android.view.Display
 import android.view.Window
 import android.view.WindowManager
-
 import com.campsite1191.cove.di.AutoFrameRateHelperEntryPoint
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode
 import com.campsite1191.cove.playback.autoframerate.internal.DisplaySyncHelper
 import com.campsite1191.cove.playback.autoframerate.internal.UhdHelper
-
+import java.lang.reflect.Constructor
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -25,8 +24,6 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.ShadowDisplay
 import org.robolectric.shadows.ShadowDisplayManager
-
-import java.lang.reflect.Constructor
 
 /**
  * The video's mode kept after the player by the app's other screens (see ModeSyncManager#keepMode)

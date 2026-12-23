@@ -2,8 +2,8 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import androidx.annotation.VisibleForTesting
-import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.di.MembersDataEntryPoint
+import com.campsite1191.cove.model.Video
 import java.util.Collections
 
 /**

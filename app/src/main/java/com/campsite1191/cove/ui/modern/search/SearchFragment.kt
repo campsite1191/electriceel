@@ -20,22 +20,22 @@ import android.widget.TextView
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.fragment.app.Fragment
-import com.campsite1191.cove.util.helpers.KeyHelpers
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.SearchData
+import com.campsite1191.cove.manager.CrashRestorer
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.model.search.MediaServiceSearchTagProvider
 import com.campsite1191.cove.model.search.vineyard.Tag
 import com.campsite1191.cove.presenter.SearchPresenter
-import com.campsite1191.cove.view.SearchView
-import com.campsite1191.cove.manager.CrashRestorer
-import com.campsite1191.cove.config.prefs.SearchData
-import com.campsite1191.cove.util.TypingCorrection
-import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.common.LeanbackActivity
 import com.campsite1191.cove.ui.modern.browse.ComposeRowsSection
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.modern.common.Spinner
 import com.campsite1191.cove.ui.modern.common.Theme
+import com.campsite1191.cove.util.TypingCorrection
+import com.campsite1191.cove.util.helpers.KeyHelpers
+import com.campsite1191.cove.view.SearchView
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.ArrayList
 import java.util.List
@@ -49,12 +49,14 @@ import kotlin.math.min
 @AndroidEntryPoint
 class SearchFragment : Fragment(), SearchView {
     @Inject lateinit var presenter: SearchPresenter
+
     @Inject lateinit var searchData: SearchData
     private var tagsProvider: MediaServiceSearchTagProvider? = null
     private lateinit var crashRestorer: CrashRestorer
     private lateinit var page: View
     private lateinit var field: EditText
     private lateinit var suggestionsView: LinearLayout
+
     /**
      * The previous searches or suggestions loaded for the query, shown as far as they fit (see showSuggestions)
      */
@@ -69,11 +71,13 @@ class SearchFragment : Fragment(), SearchView {
     private lateinit var filters: View
     private var focusResultsPending = false
     private var isFragmentCreated = false
+
     /**
      * Voice asked for before the screen is in front (the mic of the top bar, instant voice search): it starts on resume
      */
     private var voicePending = false
     private val focusListener = ViewTreeObserver.OnGlobalFocusChangeListener { _, newFocus -> onFocusMoved(newFocus) }
+
     /**
      * Search setting "Show keyboard automatically": the keyboard is shown once the window has the focus
      */

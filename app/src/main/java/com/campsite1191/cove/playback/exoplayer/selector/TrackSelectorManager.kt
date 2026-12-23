@@ -1,12 +1,9 @@
 package com.campsite1191.cove.playback.exoplayer.selector
 
-import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
-
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import android.content.Context
 import android.os.Build
 import android.text.TextUtils
+import android.util.Log
 import android.util.Pair
 import androidx.media3.common.Format
 import androidx.media3.common.TrackGroup
@@ -17,15 +14,16 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector.SelectionOv
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection.Definition
 import androidx.media3.exoplayer.trackselection.MappingTrackSelector
 import androidx.media3.exoplayer.trackselection.MappingTrackSelector.MappedTrackInfo
-import com.campsite1191.cove.util.helpers.Helpers
-import android.util.Log
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
 import com.campsite1191.cove.playback.exoplayer.selector.RestoreTrackSelector.TrackSelectorCallback
 import com.campsite1191.cove.playback.exoplayer.selector.track.AudioTrack
 import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack
 import com.campsite1191.cove.playback.exoplayer.selector.track.VideoTrack
-import com.campsite1191.cove.config.prefs.PlayerData
-import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.util.helpers.Helpers
 import java.util.TreeSet
 
 /**

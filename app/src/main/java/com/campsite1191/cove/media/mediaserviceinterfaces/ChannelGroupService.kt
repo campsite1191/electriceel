@@ -3,8 +3,8 @@ package com.campsite1191.cove.media.mediaserviceinterfaces
 import android.net.Uri
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
-import kotlinx.coroutines.flow.Flow
 import java.io.File
+import kotlinx.coroutines.flow.Flow
 
 interface ChannelGroupService {
     fun getChannelGroups(): List<ItemGroup>

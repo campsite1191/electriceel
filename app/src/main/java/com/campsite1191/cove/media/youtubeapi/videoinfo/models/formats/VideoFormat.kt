@@ -1,16 +1,15 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats
 
+import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
+import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.ITagUtils
+import com.campsite1191.cove.media.youtubeapi.videoinfo.models.CaptionTrack
+import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoUrlHolder
+import com.campsite1191.cove.util.helpers.Helpers
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-
-import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.ITagUtils
-import com.campsite1191.cove.media.youtubeapi.videoinfo.models.CaptionTrack
-import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoUrlHolder
 
 @Serializable(with = VideoFormat.JsonSerializer2::class)
 open class VideoFormat {

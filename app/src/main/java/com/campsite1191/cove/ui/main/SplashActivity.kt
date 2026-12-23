@@ -2,19 +2,21 @@ package com.campsite1191.cove.ui.main
 
 import android.content.Intent
 import android.os.Bundle
+import com.campsite1191.cove.manager.MotherActivity
+import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
 import com.campsite1191.cove.presenter.SplashPresenter
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.SplashView
 import com.campsite1191.cove.view.ViewManager
-import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
-import com.campsite1191.cove.manager.MotherActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class SplashActivity : MotherActivity(), SplashView {
     override var newIntent: Intent? = null
+
     @Inject lateinit var presenter: SplashPresenter
+
     @Inject lateinit var viewManagerService: ViewManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,7 +34,7 @@ class SplashActivity : MotherActivity(), SplashView {
         presenter.view = this
         presenter.onViewInitialized()
 
-        //finish();
+        // finish();
     }
 
     override fun isRecreatedOnThemeOrLocaleChange(): Boolean {

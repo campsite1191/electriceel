@@ -4,13 +4,11 @@ import androidx.media3.common.Format
 import androidx.media3.common.Metadata
 import androidx.media3.common.MimeTypes
 import com.campsite1191.cove.media.sabr.parser.models.SabrFormatMetadata
-
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-
-import org.junit.Assert.assertTrue
 
 /**
  * The video selection policy ranking (see VideoTrack#compareByPolicy): real height, frame rate, HDR format,

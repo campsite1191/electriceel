@@ -1,9 +1,8 @@
 package com.campsite1191.cove.playback.autoframerate
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.app.Activity
 import com.campsite1191.cove.di.AutoFrameRateHelperEntryPoint
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode
 import com.campsite1191.cove.playback.autoframerate.internal.UhdHelper
 import com.campsite1191.cove.util.prefs.GlobalPreferences

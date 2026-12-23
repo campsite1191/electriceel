@@ -1,9 +1,9 @@
 package com.campsite1191.cove.browse.adapter
 
 import android.text.TextUtils
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
+import com.campsite1191.cove.util.helpers.Helpers
 import java.util.ArrayList
 import java.util.Comparator
 

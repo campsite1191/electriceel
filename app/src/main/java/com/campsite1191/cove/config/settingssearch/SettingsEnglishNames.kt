@@ -4,8 +4,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.util.Log
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
+import com.campsite1191.cove.util.coroutines.Coroutines
 import java.lang.reflect.Modifier
 import java.util.ArrayList
 import java.util.Collections

@@ -1,7 +1,5 @@
 package com.campsite1191.cove.ui.widgets.browse
 
-import com.campsite1191.cove.di.GeneralDataEntryPoint
-
 import android.app.Activity
 import android.content.Context
 import android.graphics.Color
@@ -23,37 +21,38 @@ import coil3.request.ImageRequest
 import coil3.request.transformations
 import coil3.transform.CircleCropTransformation
 import com.campsite1191.cove.R
-import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import com.campsite1191.cove.model.BrowseSection
-import com.campsite1191.cove.di.BrowseEntryPoint
-import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint
-import com.campsite1191.cove.di.AiSListFilterDataEntryPoint
-import com.campsite1191.cove.di.PlaybackEntryPoint
-import com.campsite1191.cove.di.AccountSelectionEntryPoint
-import com.campsite1191.cove.di.QuickTogglePresenterEntryPoint
-import com.campsite1191.cove.di.AccountSettingsPresenterEntryPoint
-import com.campsite1191.cove.view.PlaybackView
-import com.campsite1191.cove.di.ViewManagerEntryPoint
-import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.di.MediaServiceEntryPoint
-import com.campsite1191.cove.manager.MediaServiceManager.AccountChangeListener
 import com.campsite1191.cove.config.prefs.AiSListFilterData
-import com.campsite1191.cove.di.CollaborationsDataEntryPoint
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
+import com.campsite1191.cove.di.AccountSelectionEntryPoint
+import com.campsite1191.cove.di.AccountSettingsPresenterEntryPoint
+import com.campsite1191.cove.di.AiSListFilterDataEntryPoint
+import com.campsite1191.cove.di.BrowseEntryPoint
+import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint
+import com.campsite1191.cove.di.CollaborationsDataEntryPoint
+import com.campsite1191.cove.di.GeneralDataEntryPoint
 import com.campsite1191.cove.di.HideContentDataEntryPoint
+import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.MediaServiceEntryPoint
 import com.campsite1191.cove.di.OldVideosDataEntryPoint
 import com.campsite1191.cove.di.OpenedVideosDataEntryPoint
+import com.campsite1191.cove.di.PlaybackEntryPoint
+import com.campsite1191.cove.di.QuickTogglePresenterEntryPoint
 import com.campsite1191.cove.di.StreamedDataEntryPoint
+import com.campsite1191.cove.di.ViewManagerEntryPoint
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint
-import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
-import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.manager.MediaServiceManager.AccountChangeListener
+import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
+import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.playback.ui.playerglue.tooltips.TooltipCompatHandler
 import com.campsite1191.cove.ui.widgets.search.LongClickSearchOrbView
 import com.campsite1191.cove.ui.widgets.time.CornerClocksUpdater
 import com.campsite1191.cove.ui.widgets.time.setTitleClocksContent
+import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.ViewUtil
-import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.view.PlaybackView
 
 /**
  * View that supports dpad navigation between children<br></br>
@@ -292,7 +291,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
         updateGlobalClock()
 
         Utils.postDelayed({ updateAccountIcon() }, 1_000) // give a time to engine to fetch an updated icon url
-        //updateAccountIcon();
+        // updateAccountIcon();
         updateQuickToggleIcon()
     }
 
@@ -342,7 +341,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
         if (current != null && current.avatarImageUrl != null) {
             loadIcon(accountView, current.avatarImageUrl!!, false)
             val accountName = current.name ?: current.email
-            //TooltipCompatHandler.setTooltipText(mAccountView, Utils.updateTooltip(getContext(), accountName));
+            // TooltipCompatHandler.setTooltipText(mAccountView, Utils.updateTooltip(getContext(), accountName));
             TooltipCompatHandler.setTooltipText(accountView, accountName)
         } else {
             val orbColors = accountView.getOrbColors()

@@ -2,33 +2,29 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import android.util.Log
-
-import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
-import javax.inject.Singleton
-
+import com.campsite1191.cove.config.prefs.CategoryFilterData
+import com.campsite1191.cove.di.CategoryFilterDataEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.VideoCategory
-import com.campsite1191.cove.util.helpers.FileHelpers
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.config.prefs.CategoryFilterData
-import com.campsite1191.cove.di.CategoryFilterDataEntryPoint
-import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
-
+import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.concatMapEager
+import com.campsite1191.cove.util.helpers.FileHelpers
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.util.Collections
-
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapConcat
-import kotlinx.coroutines.flow.zip
-import com.campsite1191.cove.util.coroutines.Coroutines.concatMapEager
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.flow.zip
 
 /**
  * Marks or hides music, gaming, sports, news and tech videos in Home, each as its filter is set (see CategoryFilterData).
@@ -47,6 +43,7 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
     private val mContext: Context = context
     private val mItemService: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
     private val mCategoriesFile: File = File(FileHelpers.getFilesDir(context), CATEGORIES_FILE)
+
     // Access order, so the least recently seen video is dropped first
     private val mCategoryById: MutableMap<String, VideoCategory> =
         object : LinkedHashMap<String, VideoCategory>(16, 0.75f, true) {
@@ -54,6 +51,7 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
                 return size > MAX_CATEGORIES
             }
         }
+
     // Videos known without topics whose topic lookup was tried this session (e.g. the key is out of quota), not to repeat it on every load
     private val mTopicLookupTried: MutableSet<String> = HashSet()
     private val mSaveCategories: Runnable = Runnable { Coroutines.runAsync(Runnable { saveCategories() }) }
@@ -545,17 +543,21 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
         private const val MUSIC_CATEGORY = "Music"
         private const val MUSIC_TOPIC = "Music"
         private const val GAMING_CATEGORY = "Gaming"
+
         // CATEGORIES, VIDEO_TOPICS and TOPICS go by the index of the filter (see CategoryFilterData).
         // The category YouTube gives the video (always in English).
         private val CATEGORIES = arrayOf(MUSIC_CATEGORY, GAMING_CATEGORY, "Sports", "News & Politics", "Science & Technology")
+
         // The parent topics of the Data API (Wikipedia page names), every sub-genre carries them too (e.g. Electronic_music + Music)
         private val VIDEO_TOPICS = arrayOf(MUSIC_TOPIC, "Video_game_culture", "Sport", "Politics", "Technology")
+
         // The sub-genres of Video_game_culture. A video about something else with game footage gets the parent alone
         // (e.g. an AI video: Science & Technology, Video_game_culture).
         private val GAME_GENRE_TOPICS = listOf(
             "Action_game", "Action-adventure_game", "Casual_game", "Music_video_game", "Puzzle_video_game",
             "Racing_video_game", "Role-playing_video_game", "Simulation_video_game", "Sports_game", "Strategy_video_game"
         )
+
         // The topic of a row (none for tech)
         private val TOPICS = intArrayOf(
             MediaGroup.TOPIC_MUSIC, MediaGroup.TOPIC_GAMING, MediaGroup.TOPIC_SPORTS, MediaGroup.TOPIC_NEWS, MediaGroup.TOPIC_NONE

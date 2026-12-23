@@ -1,5 +1,6 @@
 package com.campsite1191.cove.config.settingssearch
 
+import java.util.HashMap
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -8,8 +9,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-
-import java.util.HashMap
 
 /**
  * The search on settings made here: the words in any order, typos, the place, English names

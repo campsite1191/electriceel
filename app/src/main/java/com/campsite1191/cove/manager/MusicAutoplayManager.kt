@@ -1,10 +1,10 @@
 package com.campsite1191.cove.manager
 
 import android.content.Context
-import com.campsite1191.cove.di.VideoCategoryEntryPoint
-import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.MusicAutoplayData
 import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.di.VideoCategoryEntryPoint
+import com.campsite1191.cove.model.Video
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton

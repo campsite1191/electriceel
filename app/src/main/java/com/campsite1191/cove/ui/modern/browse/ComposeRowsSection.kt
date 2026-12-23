@@ -12,14 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.runtime.remember
-import com.campsite1191.cove.ui.modern.common.sentenceCase
-import com.campsite1191.cove.ui.modern.compose.videoKeys
-import java.util.IdentityHashMap
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -36,16 +30,22 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import com.campsite1191.cove.R
+import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
-import com.campsite1191.cove.R
-import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.ui.modern.common.Tiles
-import com.campsite1191.cove.ui.modern.compose.VideoCard
+import com.campsite1191.cove.ui.modern.common.sentenceCase
 import com.campsite1191.cove.ui.modern.compose.CoveTheme
+import com.campsite1191.cove.ui.modern.compose.VideoCard
+import com.campsite1191.cove.ui.modern.compose.videoKeys
 import com.campsite1191.cove.ui.modern.widgets.VideoCardView as LegacyCard
 import com.campsite1191.cove.util.RowContinuation
+import java.util.IdentityHashMap
+import kotlin.math.ceil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -56,7 +56,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlin.math.ceil
 
 /**
  * One shelf of the rows section, as Compose renders it: an immutable snapshot of the adapter's videos.

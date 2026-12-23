@@ -1,9 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.runtime
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import androidx.test.platform.app.InstrumentationRegistry
-import com.campsite1191.cove.util.prefs.GlobalPreferences
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.impl.V8ChallengeProvider
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.ChallengeInput
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.ChallengeOutput
@@ -12,6 +10,7 @@ import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChalleng
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChallengeResponse
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChallengeType
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

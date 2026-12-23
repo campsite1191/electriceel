@@ -2,27 +2,27 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import android.util.Log
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.util.helpers.FileHelpers
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.StreamedData
-import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.helpers.FileHelpers
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
-import kotlinx.coroutines.flow.MutableSharedFlow
-import java.io.File
 
 /**
  * Finds the live streams that ended among the History cards, for the Streamed setting (see StreamedData).
@@ -39,12 +39,14 @@ class StreamedManager @Inject constructor(
 ) {
     private val mVideosFile: File
     private var mLookup: Lookup
+
     // Video id -> it's a live stream that ended. Access order, so the least recently seen video is dropped first.
     private val mIsStreamedById: MutableMap<String, Boolean> = object : LinkedHashMap<String, Boolean>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>?): Boolean {
             return size > MAX_VIDEOS
         }
     }
+
     // The videos saved on disk are known
     private val mRestored = MutableSharedFlow<Boolean>(replay = 1)
     private val mSaveVideos: Runnable = Runnable { Coroutines.runAsync(Runnable { saveVideos() }) }

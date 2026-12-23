@@ -1,11 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.service.data
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.ITagUtils
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.AdaptiveVideoFormat
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.RegularVideoFormat
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.VideoFormat
+import com.campsite1191.cove.util.helpers.Helpers
 
 class YouTubeMediaFormat : MediaFormat {
     private var mIndex: String? = null

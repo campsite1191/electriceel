@@ -64,8 +64,7 @@ class ErrorMessagesTest {
         assertEquals("timed out (www.youtube.com)", ErrorMessages.describe(IllegalStateException(
             "java.net.SocketTimeoutException: timeout, request to https://www.youtube.com/youtubei/v1/browse",
             SocketTimeoutException("timeout"))))
-        assertEquals("TLS failed (www.google.com)", ErrorMessages.describe(IllegalStateException(
-            "Interrupted OkHttp request to https://www.google.com/js/th/botguard.js", SSLHandshakeException("trust anchor"))))
+        assertEquals("TLS failed (www.google.com)", ErrorMessages.describe(IllegalStateException("Interrupted OkHttp request to https://www.google.com/js/th/botguard.js", SSLHandshakeException("trust anchor"))))
         assertEquals("refused (www.youtube.com)", ErrorMessages.describe(NoAnswerException("refused (www.youtube.com)")))
     }
 

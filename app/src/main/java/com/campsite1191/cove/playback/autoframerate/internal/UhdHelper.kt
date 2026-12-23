@@ -114,7 +114,7 @@ open class UhdHelper(appContext: Context) {
                 INTERSTITIAL_TIMEOUT_MSG -> {
                     if (!isInterstitialFadeReceived) {
                         Log.w(TAG, "Didn't received any broadcast for interstitial text fade till time out, starting the mode change.")
-                        isInterstitialFadeReceived = true //So we don't do another.
+                        isInterstitialFadeReceived = true // So we don't do another.
                         initModeChange(requestedModeId)
                     }
                 }
@@ -251,7 +251,7 @@ open class UhdHelper(appContext: Context) {
                 Log.e(TAG, "ERROR on device to get the display")
                 return null
             }
-            //assuming the 1st display is the actual display.
+            // assuming the 1st display is the actual display.
             return displays[0]
         }
 
@@ -317,14 +317,14 @@ open class UhdHelper(appContext: Context) {
 
         val supportedDevice = DisplaySyncHelper.supportsDisplayModeChange()
 
-        //Some basic failure conditions that need handling
+        // Some basic failure conditions that need handling
         if (!supportedDevice) {
             Log.i(TAG, "Attempt to set preferred Display mode on an unsupported device: $deviceName")
-            //send and cleanup
+            // send and cleanup
             workHandler.sendMessage(workHandler.obtainMessage(SEND_CALLBACK_WITH_SUPPLIED_RESULT, 1, 1, null))
             return
         } else if (!DisplaySyncHelper.isAmazonFireTVDevice()) {
-            //We cannot not show interstitial for Non-Amazon Fire TV devices
+            // We cannot not show interstitial for Non-Amazon Fire TV devices
             allowOverlayDisplay = false
         }
         val currentMode = getCurrentMode()
@@ -334,11 +334,11 @@ open class UhdHelper(appContext: Context) {
                 // The display is already in it: a mode left on the window from before mustn't take it elsewhere later
                 updatePreferredDisplayModeId(targetWindow, modeId)
             }
-            //send and cleanup receivers/callback listeners
+            // send and cleanup receivers/callback listeners
             workHandler.sendMessage(workHandler.obtainMessage(SEND_CALLBACK_WITH_SUPPLIED_RESULT, 1, 1, currentMode))
             return
         }
-        //Check if the modeId given is even supported by the system.
+        // Check if the modeId given is even supported by the system.
         val supportedModes = this.supportedModes
         var isRequestedModeSupported = false
         var isRequestedModeUhd = false
@@ -353,14 +353,14 @@ open class UhdHelper(appContext: Context) {
         }
         if (!isRequestedModeSupported) {
             Log.e(TAG, "Requested mode id not among the supported Mode Id.")
-            //send and cleanup receivers/callback listeners
+            // send and cleanup receivers/callback listeners
             workHandler.sendMessage(workHandler.obtainMessage(SEND_CALLBACK_WITH_SUPPLIED_RESULT, 1, 1, null))
             return
         }
 
-        //We are now going to do setMode call and will do callback for it.
+        // We are now going to do setMode call and will do callback for it.
         isSetModeInProgress.set(true)
-        //Let the handler know what modeId onDisplayChanged callback event to look for
+        // Let the handler know what modeId onDisplayChanged callback event to look for
         workHandler.setExpectedMode(modeId, requestedMode)
         // FIX: exported: the broadcast is Amazon's system app's, another app's. Not exported, Android 13+ dropped it, and each UHD switch
         // waited out the overlay's 2 s (see INTERSTITIAL_TIMEOUT_MSG).
@@ -392,7 +392,7 @@ open class UhdHelper(appContext: Context) {
         this.targetWindow = WeakReference(targetWindow)
         showInterstitial = allowOverlayDisplay && isRequestedModeUhd
 
-        //Also check if flag is available, otherwise fail and return
+        // Also check if flag is available, otherwise fail and return
         if (showInterstitial) {
             isInterstitialFadeReceived = false
             showOptimizingOverlay()
@@ -1019,7 +1019,7 @@ open class UhdHelper(appContext: Context) {
             if (displays.isEmpty()) {
                 return null
             }
-            //assuming the 1st display is the actual display.
+            // assuming the 1st display is the actual display.
             return displays[0]
         }
     }

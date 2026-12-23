@@ -2,20 +2,20 @@ package com.campsite1191.cove.media.youtubeapi.channelgroups.importing.newpipe
 
 import android.net.Uri
 import com.campsite1191.cove.media.googleapi.youtubedata3.YouTubeDataServiceInt
+import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
+import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.YouTubeInfoExtractor
 import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.GroupImportService
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemGroupImpl
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemImpl
-import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
-import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.YouTubeInfoExtractor
+import java.io.File
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
-import java.io.File
 
-internal object NewPipeService: GroupImportService {
+internal object NewPipeService : GroupImportService {
     // Ignore app_version and the other undeclared keys, and accept a loose syntax
     private val json = Json {
         isLenient = true

@@ -1,7 +1,7 @@
 package com.campsite1191.cove.manager
 
-import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
+import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper
 import javax.inject.Inject
 import javax.inject.Singleton
 

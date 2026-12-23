@@ -8,7 +8,6 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.NotificationState
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.browse.v1.models.sections.Chip
 import com.campsite1191.cove.media.youtubeapi.common.models.items.VideoItem
 import com.campsite1191.cove.media.youtubeapi.next.v1.models.ButtonStates
@@ -16,6 +15,7 @@ import com.campsite1191.cove.media.youtubeapi.next.v1.models.SuggestedSection
 import com.campsite1191.cove.media.youtubeapi.next.v1.models.VideoMetadata
 import com.campsite1191.cove.media.youtubeapi.next.v1.models.VideoOwner
 import com.campsite1191.cove.media.youtubeapi.next.v1.result.WatchNextResult
+import com.campsite1191.cove.util.helpers.Helpers
 
 class YouTubeMediaItemMetadata : MediaItemMetadata {
     companion object {

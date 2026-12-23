@@ -13,10 +13,10 @@ import coil3.request.placeholder
 import coil3.size.Scale
 import coil3.toBitmap
 import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.util.ImageRefresh
-import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.ui.modern.common.Theme
 import com.campsite1191.cove.ui.modern.widgets.VideoCardView
+import com.campsite1191.cove.util.ImageRefresh
+import com.campsite1191.cove.util.Utils
 
 /**
  * Thumbnail of a Compose modern card. Loads through Coil with the same fallbacks, size buckets, image

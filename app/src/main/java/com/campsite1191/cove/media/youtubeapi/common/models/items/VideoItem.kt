@@ -1,6 +1,10 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.items
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
+import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
+import com.campsite1191.cove.media.youtubeapi.common.models.V2.MetadataBadge
+import com.campsite1191.cove.util.helpers.Helpers
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.nullable
@@ -8,11 +12,6 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonElement
-
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
-import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
-import com.campsite1191.cove.media.youtubeapi.common.models.V2.MetadataBadge
 
 /**
  * Root element: gridVideoRenderer/pivotVideoRenderer
@@ -121,6 +120,7 @@ class VideoItem {
     /**
      * Mostly it's a 4K label
      */
+
     /**
      * Not the members' badge: the card has its own label for it (see #getMembersLabel)
      */

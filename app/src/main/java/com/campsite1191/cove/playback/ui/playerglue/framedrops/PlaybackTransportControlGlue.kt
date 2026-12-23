@@ -16,8 +16,6 @@
 
 package com.campsite1191.cove.playback.ui.playerglue.framedrops
 
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import android.content.Context
 import android.os.Handler
 import android.os.Message
@@ -37,6 +35,7 @@ import androidx.leanback.widget.PlaybackSeekUi
 import androidx.leanback.widget.PlaybackTransportRowPresenter
 import androidx.leanback.widget.RowPresenter
 import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.di.PlayerDataEntryPoint
 import com.campsite1191.cove.playback.ui.other.Media3PlayerAdapter
 import java.lang.ref.WeakReference
 

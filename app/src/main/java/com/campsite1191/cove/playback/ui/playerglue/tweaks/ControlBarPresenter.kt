@@ -21,8 +21,8 @@ import android.view.ViewGroup
 import androidx.leanback.widget.Action
 import androidx.leanback.widget.ObjectAdapter
 import androidx.leanback.widget.Presenter
-import com.campsite1191.cove.playback.ui.playerglue.tooltips.ControlButtonPresenterSelector
 import com.campsite1191.cove.R as AppR
+import com.campsite1191.cove.playback.ui.playerglue.tooltips.ControlButtonPresenterSelector
 
 /**
  * A presenter that assumes a LinearLayout container for a series
@@ -139,7 +139,7 @@ open class ControlBarPresenter(private var layoutResourceId: Int) : Presenter() 
 
         open fun getChildMarginFromCenter(context: Context, numControls: Int): Int {
             // Includes margin between icons plus two times half the icon width.
-            //return getChildMarginDefault(context) + getControlIconWidth(context);
+            // return getChildMarginDefault(context) + getControlIconWidth(context);
 
             // TODO: modified
             // Decrease margin between player's buttons
@@ -201,7 +201,6 @@ open class ControlBarPresenter(private var layoutResourceId: Int) : Presenter() 
         open fun getDisplayedAdapter(): ObjectAdapter? {
             return mAdapter
         }
-
     }
 
     /**

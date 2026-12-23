@@ -1,21 +1,20 @@
 package com.campsite1191.cove.media.youtubeapi.next.v2
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import androidx.test.platform.app.InstrumentationRegistry
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
-import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResult
 import com.campsite1191.cove.media.youtubeapi.next.v2.mock.MockUtils
 import com.campsite1191.cove.media.youtubeapi.next.v2.mock.WatchNextApiMock
 import com.campsite1191.cove.media.youtubeapi.next.v2.mock.WatchNextApiMock2
 import com.campsite1191.cove.media.youtubeapi.next.v2.mock.WatchNextApiMock3
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -32,6 +31,7 @@ class WatchNextApiTest {
     private lateinit var mApiMock2: WatchNextApiMock2
     private lateinit var mApiMock3: WatchNextApiMock3
     private lateinit var mWatchNextService: WatchNextService
+
     @Before
     fun setUp() {
         // fix issue: No password supplied for PKCS#12 KeyStore
@@ -123,7 +123,7 @@ class WatchNextApiTest {
 
     @Test
     fun testThatMetadataContainsRequiredFields() {
-        val metadata = getMediaItemMetadataUnsigned();
+        val metadata = getMediaItemMetadataUnsigned()
 
         testBaseFields(metadata)
     }
@@ -156,7 +156,7 @@ class WatchNextApiTest {
     private fun testBaseFields(metadata: MediaItemMetadata?) {
         assertNotNull("Contains title", metadata?.title)
         assertNotNull("Contains desc", metadata?.secondTitle)
-        //assertNotNull("Contains desc alt", metadata?.secondTitleAlt)
+        // assertNotNull("Contains desc alt", metadata?.secondTitleAlt)
         assertNotNull("Contains desc full", metadata?.description)
         assertNotNull("Contains video id", metadata?.videoId)
         assertNotNull("Contains view count", metadata?.viewCount)

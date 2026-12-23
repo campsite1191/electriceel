@@ -2,20 +2,20 @@ package com.campsite1191.cove.playback.models.controllers
 
 import android.util.Log
 import androidx.annotation.Nullable
+import com.campsite1191.cove.config.prefs.EndScreenData
+import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
+import com.campsite1191.cove.di.EndScreenDataEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.BasePlayerController
-import com.campsite1191.cove.view.PlaybackView
-import com.campsite1191.cove.config.prefs.EndScreenData
-import com.campsite1191.cove.di.EndScreenDataEntryPoint
-import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.util.Utils
-import kotlinx.coroutines.Job
-import java.util.concurrent.TimeUnit
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.view.PlaybackView
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Job
 
 /**
  * Shows the end screen the creator put over the last seconds of a video (YouTube's end screen), if enabled (see EndScreenData).<br/>

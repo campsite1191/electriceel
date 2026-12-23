@@ -1,28 +1,28 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.os.SystemClock
-import com.google.net.cronet.okhttptransport.CronetInterceptor
-import com.campsite1191.cove.util.cronet.CronetManager
 import android.util.Log
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+import com.campsite1191.cove.media.youtubeapi.app.AppService
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppConstants
+import com.campsite1191.cove.util.cronet.CronetManager
 import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.util.proxy.ProxySettings
-import com.campsite1191.cove.media.youtubeapi.common.helpers.AppConstants
-import com.campsite1191.cove.media.youtubeapi.app.AppService
+import com.google.net.cronet.okhttptransport.CronetInterceptor
+import java.util.Collections
+import java.util.concurrent.Callable
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import okhttp3.Headers
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.util.Collections
-import java.util.concurrent.Callable
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.CopyOnWriteArrayList
 
 internal object RetrofitOkHttpHelper {
     private val TAG = RetrofitOkHttpHelper::class.java.simpleName
+
     // Added and removed from many threads at once (e.g. the parallel category lookups). A plain list got corrupted,
     // and every request after that failed in the interceptor (ArrayIndexOutOfBoundsException in ArrayList.remove).
     private val authSkipList: MutableSet<Request> = Collections.newSetFromMap(ConcurrentHashMap<Request, Boolean>())

@@ -1,18 +1,16 @@
 package com.campsite1191.cove.playback.exoplayer.other
 
 import android.content.Context
-
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 
 /**
  * MR5Y9GWG #1: an HKC 720p TV dropped frames on AVC 1080p60 for the seventh time in two days, five hours after the lowering before it,

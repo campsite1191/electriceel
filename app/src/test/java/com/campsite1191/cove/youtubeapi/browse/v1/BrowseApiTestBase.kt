@@ -73,12 +73,12 @@ open class BrowseApiTestBase {
         assertNotNull("Id not null", videoId)
         assertTrue("Time not null or live: $videoId", videoItem.getPublishedDate() != null || videoItem.isLive())
         assertTrue("Length not null or live: $videoId", videoItem.getLengthText() != null || videoItem.isLive())
-        //assertNotNull("Channel not null: " + videoId, videoItem.getChannelId());
+        // assertNotNull("Channel not null: " + videoId, videoItem.getChannelId());
         assertNotNull("User not null: $videoId", videoItem.getUserName())
         assertNotNull("Thumbs not null: $videoId", videoItem.getThumbnails())
 
         // Absent in Subscribe section
-        //assertNotNull("Views not null: " + videoId, videoItem.getViewCountText());
+        // assertNotNull("Views not null: " + videoId, videoItem.getViewCountText());
     }
 
     protected fun testFields(musicItem: MusicItem) {
@@ -92,6 +92,6 @@ open class BrowseApiTestBase {
         assertNotNull("Thumbs not null: $videoId", musicItem.getThumbnails())
 
         // Absent in Recommended section
-        //assertNotNull("Channel not null: " + videoId, musicItem.getChannelId());
+        // assertNotNull("Channel not null: " + videoId, musicItem.getChannelId());
     }
 }

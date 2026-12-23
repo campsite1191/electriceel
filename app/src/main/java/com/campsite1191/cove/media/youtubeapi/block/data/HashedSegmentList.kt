@@ -9,7 +9,6 @@ import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 
-
 /**
  * The answer to a hashed skipSegments request: every video whose id hash begins with the prefix
  */

@@ -1,21 +1,21 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v2
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
-import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getContinuationToken
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinuation
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getContinuationToken
 import com.campsite1191.cove.media.youtubeapi.next.v2.mock.MockUtils
+import com.campsite1191.cove.util.TestHelpers
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.atomic.AtomicInteger
 import okhttp3.Request
-import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import okio.Timeout
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.ConcurrentLinkedQueue
-import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Subscriptions that go back in time: a page read with a continuation of a given time (see SubscriptionsCursor) ends
@@ -27,12 +27,13 @@ internal class TimeWalkingSubscriptionsApi(
     private val firstTime: Long,
     private val stepS: Long,
     private val ignoresMovedTimes: Boolean = false
-): BrowseApi by MockUtils.mockWithJson(InstantSubscriptionsApiMock::class.java) {
+) : BrowseApi by MockUtils.mockWithJson(InstantSubscriptionsApiMock::class.java) {
     private val mFirstPageJson = TestHelpers.readResource("browse/tv/2025.08.22_subscriptions.json")
     private val mNextPageJson = TestHelpers.readResource("browse/tv/2025.08.22_subscriptions_continuation.json")
     private val mFirstPageKey = APP_JSON.decodeFromString<BrowseResultTV>(mFirstPageJson).getContinuationToken()!!
     private val mNextPageKey = APP_JSON.decodeFromString<WatchNextResultContinuation>(mNextPageJson).getContinuationToken()!!
     val continuations = AtomicInteger()
+
     /**
      * The times of the continuations read
      */
@@ -62,7 +63,7 @@ internal class TimeWalkingSubscriptionsApi(
 /**
  * Answers with the given body at once
  */
-internal class FixedCall<T>(private val body: T): Call<T> {
+internal class FixedCall<T>(private val body: T) : Call<T> {
     override fun execute(): Response<T> = Response.success(body)
     override fun enqueue(callback: Callback<T>) = callback.onResponse(this, execute())
     override fun isExecuted(): Boolean = false

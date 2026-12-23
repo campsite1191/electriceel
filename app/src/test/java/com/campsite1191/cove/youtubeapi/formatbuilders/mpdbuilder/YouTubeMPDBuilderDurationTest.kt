@@ -1,11 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.formatbuilders.mpdbuilder
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
+import java.lang.reflect.Proxy
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.lang.reflect.Proxy
 
 /**
  * The manifest's length is the media's, to the ms: its whole seconds (lengthSeconds) are past the end (9lKpEOEbr0U: 1972 of

@@ -3,11 +3,11 @@ package com.campsite1191.cove.config.prefs
 import android.content.Context
 import android.os.Build.VERSION
 import android.text.TextUtils
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.common.PendingSave
-import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Collections
 import javax.inject.Inject
@@ -669,7 +669,7 @@ class PlayerTweaksData @Inject constructor(
         isButtonLongClickEnabled = Helpers.parseBoolean(split, 24, true)
         isLongSpeedListEnabled = Helpers.parseBoolean(split, 25, true)
         mPlayerDataSource = Helpers.parseInt(split, 26, Utils.getFasterDataSource())
-        //mPlayerDataSource = Helpers.parseInt(split, 26, PLAYER_DATA_SOURCE_DEFAULT);
+        // mPlayerDataSource = Helpers.parseInt(split, 26, PLAYER_DATA_SOURCE_DEFAULT);
         unlockAllFormats = Helpers.parseBoolean(split, 27, false)
         isDashUrlStreamsForced = Helpers.parseBoolean(split, 28, false)
         // Frame drop fix #1 was there.
@@ -685,7 +685,7 @@ class PlayerTweaksData @Inject constructor(
         isPlayerAutoVolumeEnabled = Helpers.parseBoolean(split, 40, true)
         isSyncRowButtonIndexEnabled = Helpers.parseBoolean(split, 41, true)
         isUnsafeAudioFormatsEnabled = Helpers.parseBoolean(split, 42, true)
-        //isHighBitrateFormatsEnabled = Helpers.parseBoolean(split, 43, false);
+        // isHighBitrateFormatsEnabled = Helpers.parseBoolean(split, 43, false);
         isLoopShortsEnabled = Helpers.parseBoolean(split, 44, true)
         isQuickSkipShortsEnabled = Helpers.parseBoolean(split, 45, true)
         isRememberPositionOfLiveVideosEnabled = Helpers.parseBoolean(split, 46, true)
@@ -697,7 +697,7 @@ class PlayerTweaksData @Inject constructor(
         isQuickSkipVideosEnabled = Helpers.parseBoolean(split, 50, false)
         isNetworkErrorFixingDisabled = Helpers.parseBoolean(split, 51, true)
         mIsCommentsPlacedLeft = Helpers.parseBoolean(split, 52, false)
-        //isPersistentAntiBotFixEnabled = Helpers.parseBoolean(split, 53, false);
+        // isPersistentAntiBotFixEnabled = Helpers.parseBoolean(split, 53, false);
         isAudioFocusEnabled = Helpers.parseBoolean(split, 54, false)
         isDontResizeVideoToFitDialogEnabled = Helpers.parseBoolean(split, 55, false)
         isSuggestionsHorizontallyScrolled = Helpers.parseBoolean(split, 56, false)
@@ -826,7 +826,7 @@ class PlayerTweaksData @Inject constructor(
         @JvmField
         val PLAYER_BUTTON_SEARCH = 1 shl 1
 
-        //public static final int PLAYER_BUTTON_SCREEN_OFF = 1 << 3;
+        // public static final int PLAYER_BUTTON_SCREEN_OFF = 1 << 3;
         @JvmField
         val PLAYER_BUTTON_PLAYBACK_QUEUE = 1 shl 4
 

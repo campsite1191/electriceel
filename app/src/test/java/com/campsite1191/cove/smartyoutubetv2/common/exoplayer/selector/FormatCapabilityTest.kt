@@ -3,19 +3,16 @@ package com.campsite1191.cove.playback.exoplayer.selector
 import android.media.MediaCodecInfo.CodecCapabilities
 import android.media.MediaCodecInfo.CodecProfileLevel
 import android.media.MediaFormat
-
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
-
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.MediaCodecInfoBuilder.CodecCapabilitiesBuilder
-
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 
 /**
  * Media3's decoder capability checks: profile/level from the codec string and size/rate, hardware flag from MediaCodecInfo rather

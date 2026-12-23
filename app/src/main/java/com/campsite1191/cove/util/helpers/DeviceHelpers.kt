@@ -11,10 +11,8 @@ import android.provider.Settings
 import android.util.TypedValue
 import android.view.KeyEvent
 import android.webkit.CookieManager
-
 import androidx.annotation.Dimension
 import androidx.annotation.NonNull
-
 import java.util.Locale
 
 class DeviceHelpers private constructor() {
@@ -26,13 +24,17 @@ class DeviceHelpers private constructor() {
         private var isTV: Boolean? = null
         private var isFireTV: Boolean? = null
         private var sMaxHeapMemoryMB = -1
+
         // volatile: filled on a background thread at the start too (see prefetchCodecCapabilities), each one once with its final value
         @Volatile
         private var sIsVP9Supported: Boolean? = null
+
         @Volatile
         private var sIsAV1Supported: Boolean? = null
+
         @Volatile
         private var sVP9MaxHeight = 0
+
         @Volatile
         private var sAV1MaxHeight = 0
         private var sCachedRamSize = -1L
@@ -47,6 +49,7 @@ class DeviceHelpers private constructor() {
         const val MEDIA_TUNNELING_DEVICE_BLACKLIST_VERSION = 994
 
         // region: devices not supporting media tunneling / media tunneling blacklist
+
         /**
          * <p>Formuler Z8 Pro, Z8, CC, Z Alpha, Z+ Neo.</p>
          * <p>Blacklist reason: black screen</p>
@@ -54,30 +57,35 @@ class DeviceHelpers private constructor() {
          */
         private val HI3798MV200 = Build.VERSION.SDK_INT == 24
                 && Build.DEVICE.equals("Hi3798MV200")
+
         /**
          * <p>Zephir TS43UHD-2.</p>
          * <p>Blacklist reason: black screen</p>
          */
         private val CVT_MT5886_EU_1G = Build.VERSION.SDK_INT == 24
                 && Build.DEVICE.equals("cvt_mt5886_eu_1g")
+
         /**
          * Hilife TV.
          * <p>Blacklist reason: black screen</p>
          */
         private val REALTEKATV = Build.VERSION.SDK_INT == 25
                 && Build.DEVICE.equals("RealtekATV")
+
         /**
          * <p>Phillips 4K (O)LED TV.</p>
          * Supports custom ROMs with different API levels
          */
         private val PH7M_EU_5596 = Build.VERSION.SDK_INT >= 26
                 && Build.DEVICE.equals("PH7M_EU_5596")
+
         /**
          * <p>Philips QM16XE.</p>
          * <p>Blacklist reason: black screen</p>
          */
         private val QM16XE_U = Build.VERSION.SDK_INT == 23
                 && Build.DEVICE.equals("QM16XE_U")
+
         /**
          * <p>Sony Bravia VH1.</p>
          * <p>Processor: MT5895</p>
@@ -85,6 +93,7 @@ class DeviceHelpers private constructor() {
          */
         private val BRAVIA_VH1 = Build.VERSION.SDK_INT == 29
                 && Build.DEVICE.equals("BRAVIA_VH1")
+
         /**
          * <p>Sony Bravia VH2.</p>
          * <p>Blacklist reason: fullscreen crash; this includes model A90J as reported in
@@ -93,6 +102,7 @@ class DeviceHelpers private constructor() {
          */
         private val BRAVIA_VH2 = Build.VERSION.SDK_INT == 29
                 && Build.DEVICE.equals("BRAVIA_VH2")
+
         /**
          * <p>Sony Bravia Android TV platform 2.</p>
          * Uses a MediaTek MT5891 (MT5596) SoC.
@@ -100,6 +110,7 @@ class DeviceHelpers private constructor() {
          *     https://github.com/CiNcH83/bravia_atv2</a>
          */
         private val BRAVIA_ATV2 = Build.DEVICE.equals("BRAVIA_ATV2")
+
         /**
          * <p>Sony Bravia Android TV platform 3 4K.</p>
          * <p>Uses ARM MT5891 and a {@link #BRAVIA_ATV2} motherboard.</p>
@@ -108,11 +119,13 @@ class DeviceHelpers private constructor() {
          *     https://browser.geekbench.com/v4/cpu/9101105</a>
          */
         private val BRAVIA_ATV3_4K = Build.DEVICE.equals("BRAVIA_ATV3_4K")
+
         /**
          * <p>Panasonic 4KTV-JUP.</p>
          * <p>Blacklist reason: fullscreen crash</p>
          */
         private val TX_50JXW834 = Build.DEVICE.equals("TX_50JXW834")
+
         /**
          * <p>Bouygtel4K / Bouygues Telecom Bbox 4K.</p>
          * <p>Blacklist reason: black screen; reported at

@@ -1,11 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common
 
-import com.eclipsesource.v8.V8
-import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.media.youtubeapi.app.AppService
+import com.campsite1191.cove.util.helpers.FileHelpers
+import com.eclipsesource.v8.V8
 import java.io.File
 
-internal class ScriptLoaderError(message: String, cause: Exception? = null): Exception(message, cause)
+internal class ScriptLoaderError(message: String, cause: Exception? = null) : Exception(message, cause)
 
 internal fun loadScript(filename: String, errorMsg: String? = null): String {
     val context = try {

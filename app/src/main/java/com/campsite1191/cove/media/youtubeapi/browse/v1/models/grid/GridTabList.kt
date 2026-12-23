@@ -1,12 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v1.models.grid
 
+import java.util.Collections
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-
-import java.util.Collections
 
 @Serializable(with = GridTabList.JsonSerializer2::class)
 class GridTabList {

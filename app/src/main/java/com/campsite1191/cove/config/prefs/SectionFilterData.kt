@@ -1,10 +1,10 @@
 package com.campsite1191.cove.config.prefs
 
 import android.content.Context
+import com.campsite1191.cove.config.prefs.common.DataSaverBase
+import com.campsite1191.cove.manager.OldVideoFilter
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.manager.OldVideoFilter
-import com.campsite1191.cove.config.prefs.common.DataSaverBase
 
 /**
  * A filter that shows, marks or hides its videos, each section as picked for it (e.g. CollaborationsData, WatchLaterData).<br></br>

@@ -1,9 +1,5 @@
 package com.campsite1191.cove.playback.exoplayer.other
 
-import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
-
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import android.content.Context
 import android.os.Build
 import androidx.media3.common.AudioAttributes
@@ -15,10 +11,12 @@ import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.upstream.DefaultAllocator
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
-import com.campsite1191.cove.util.helpers.DeviceHelpers
-import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+import com.campsite1191.cove.playback.models.manager.PlayerConstants
+import com.campsite1191.cove.util.helpers.DeviceHelpers
 import kotlin.math.max
 import kotlin.math.min
 
@@ -56,7 +54,7 @@ class PlayerFactory(context: Context) {
         val loadControl = createLoadControl()
 
         // HDR fix?
-        //trackSelector.setParameters(trackSelector.buildUponParameters().setTunnelingAudioSessionId(C.generateAudioSessionIdV21(context)));
+        // trackSelector.setParameters(trackSelector.buildUponParameters().setTunnelingAudioSessionId(C.generateAudioSessionIdV21(context)));
 
         // Media3's stuck-playback detector (a StuckPlayerException arrives as a player error): its 600 s defaults
         // would never fire in a viewing session. A minute buffering, a frozen position while "playing", or two
@@ -82,13 +80,13 @@ class PlayerFactory(context: Context) {
             .build()
         // On only during a seek gesture (see ScrubbingMode)
         ScrubbingMode.configure(newPlayer)
-        //enableAudioFocus(player);
+        // enableAudioFocus(player);
 
         // Lead to numbered errors
-        //player.setRepeatMode(Player.REPEAT_MODE_ONE);
+        // player.setRepeatMode(Player.REPEAT_MODE_ONE);
 
         // Fix still image while audio is playing (happens after format change or exit from sleep)
-        //player.setPlayWhenReady(true);
+        // player.setPlayWhenReady(true);
 
         applyPlaybackFixes(newPlayer)
 
@@ -125,10 +123,10 @@ class PlayerFactory(context: Context) {
         val baseBuilder = DefaultLoadControl.Builder()
 
         // Default values
-        //DefaultLoadControl.DEFAULT_MIN_BUFFER_MS // 15_000
-        //DefaultLoadControl.DEFAULT_MAX_BUFFER_MS // 50_000
-        //DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS // 2_500
-        //DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS // 5_000
+        // DefaultLoadControl.DEFAULT_MIN_BUFFER_MS // 15_000
+        // DefaultLoadControl.DEFAULT_MAX_BUFFER_MS // 50_000
+        // DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS // 2_500
+        // DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS // 5_000
 
         // Default values
         var minBufferMs = 30_000
@@ -145,7 +143,7 @@ class PlayerFactory(context: Context) {
                 minBufferMs = 50_000
                 maxBufferMs = 100_000
                 // Infinite buffer works awfully on live streams. Constant stuttering.
-                //maxBufferMs = 36_000_000; // technical infinity, recommended here a very high number, the max will be based on setTargetBufferBytes() value
+                // maxBufferMs = 36_000_000; // technical infinity, recommended here a very high number, the max will be based on setTargetBufferBytes() value
                 applyByteLimit(baseBuilder)
             }
             PlayerConstants.BUFFER_HIGH -> {
@@ -154,16 +152,16 @@ class PlayerFactory(context: Context) {
                 applyByteLimit(baseBuilder)
             }
             PlayerConstants.BUFFER_MEDIUM -> {
-                //minBufferMs = 30_000;
-                //maxBufferMs = 30_000;
+                // minBufferMs = 30_000;
+                // maxBufferMs = 30_000;
                 // As HIGHEST: the time alone would let a 4K60 video hold more than the heap has room for
                 applyByteLimit(baseBuilder)
             }
             PlayerConstants.BUFFER_LOW -> {
                 minBufferMs = 5_000 // LIVE fix
                 maxBufferMs = 5_000 // LIVE fix
-                //bufferForPlaybackMs = 1_000;
-                //bufferForPlaybackAfterRebufferMs = 1_000;
+                // bufferForPlaybackMs = 1_000;
+                // bufferForPlaybackAfterRebufferMs = 1_000;
             }
         }
 
@@ -219,7 +217,7 @@ class PlayerFactory(context: Context) {
     private fun applyPlaybackFixes(player: ExoPlayer) {
         // Try to fix decoder error on Nvidia Shield 2019.
         // Init resources as early as possible.
-        //player.setForegroundMode(true);
+        // player.setForegroundMode(true);
         // NOTE: Avoid using seekParameters. ContentBlock hangs because of constant skipping to the segment start.
         // ContentBlock hangs on the last segment: https://www.youtube.com/watch?v=pYymRbfjKv8
 

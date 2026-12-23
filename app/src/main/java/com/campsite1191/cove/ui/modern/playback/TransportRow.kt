@@ -1,7 +1,5 @@
 package com.campsite1191.cove.ui.modern.playback
 
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -59,20 +57,21 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.media3.common.Player
+import androidx.media3.ui.compose.indicators.TimeText
 import androidx.media3.ui.compose.state.ProgressStateWithTickInterval
 import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
-import androidx.media3.ui.compose.indicators.TimeText
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import com.campsite1191.cove.util.helpers.DateHelper
-import com.campsite1191.cove.R as CommonR
-import com.campsite1191.cove.playback.models.ui.SeekBarSegment
-import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.R
+import com.campsite1191.cove.R as CommonR
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.ui.modern.compose.CoveTheme
 import com.campsite1191.cove.ui.modern.compose.Palette
 import com.campsite1191.cove.ui.modern.compose.rememberPalette
+import com.campsite1191.cove.util.helpers.DateHelper
 
 /**
  * What the Compose transport row shows, fed by [ModernPlaybackFragment] and the player glue:

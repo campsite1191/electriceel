@@ -1,9 +1,9 @@
 package com.campsite1191.cove.ui.webbrowser
 
 import android.os.Bundle
-import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.common.LeanbackActivity
+import com.campsite1191.cove.util.helpers.MessageHelpers
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint

@@ -11,7 +11,6 @@ import androidx.media3.common.MimeTypes
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.sabr.manifest.SegmentBase.SegmentList
 import com.campsite1191.cove.media.sabr.manifest.SegmentBase.SegmentTemplate
 import com.campsite1191.cove.media.sabr.manifest.SegmentBase.SegmentTimelineElement
@@ -22,6 +21,7 @@ import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.Cl
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.mpdbuilder.MediaFormatComparator
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.ITagUtils
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.MediaFormatUtils
+import com.campsite1191.cove.util.helpers.Helpers
 import java.util.ArrayList
 import java.util.HashMap
 import java.util.HashSet
@@ -388,7 +388,6 @@ open class SabrManifestBuilder {
 
         val initialization = parseRangedUrl(format.sourceUrl, format.init)
 
-
         return SingleSegmentBase(
             initialization, timescale, presentationTimeOffset, indexStart,
             indexLength
@@ -502,7 +501,7 @@ open class SabrManifestBuilder {
 
         val format =
             buildFormat(
-                //id,
+                // id,
                 // use vssId as id to make it unique
                 sub.vssId,
                 label,
@@ -663,7 +662,6 @@ open class SabrManifestBuilder {
         if (!MediaFormatUtils.isDash(mediaItem)) {
             return
         }
-
 
         var placeholder: MutableSet<MediaFormat>? = null
         val mimeType = MediaFormatUtils.extractMimeType(mediaItem)

@@ -1,13 +1,12 @@
 package com.campsite1191.cove.media.youtubeapi.next.infocards
 
+import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
+import com.campsite1191.cove.util.helpers.Helpers
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-
-import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
-import com.campsite1191.cove.util.helpers.Helpers
 
 /**
  * The teaser of an info card and when it shows ($.cards.cardCollectionRenderer.cards[*].cardRenderer). What it opens is apart, in the

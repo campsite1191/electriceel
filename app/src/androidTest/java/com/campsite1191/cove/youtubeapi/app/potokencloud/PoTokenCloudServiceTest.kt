@@ -1,11 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokencloud
 
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.media.youtubeapi.app.potoken.PoTokenService
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.youtubeapi.app.potoken.PoTokenService
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.util.helpers.Helpers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertNotNull
@@ -33,10 +33,10 @@ internal class PoTokenCloudServiceTest {
         testPoTokenResponse(getPoToken())
     }
 
-    //@Test
-    //fun testPoTokenOnVideoUrlAlt() {
+    // @Test
+    // fun testPoTokenOnVideoUrlAlt() {
     //    testPoTokenResponse(getPoTokenAlt())
-    //}
+    // }
 
     @Ignore("server is down")
     @Test
@@ -75,7 +75,7 @@ internal class PoTokenCloudServiceTest {
         return@runBlocking poToken
     }
 
-    //private fun getPoTokenAlt(): PoTokenResponse? = runBlocking {
+    // private fun getPoTokenAlt(): PoTokenResponse? = runBlocking {
     //    var poToken: PoTokenResponse? = null
     //
     //    val times = 1
@@ -91,7 +91,7 @@ internal class PoTokenCloudServiceTest {
     //    assertNotNull("PoToken is not empty", poToken?.poToken)
     //
     //    return@runBlocking poToken
-    //}
+    // }
 
     private fun getPoTokenPart(): PoTokenResponse? = runBlocking {
         var poToken: PoTokenResponse? = null
@@ -126,8 +126,7 @@ internal class PoTokenCloudServiceTest {
     }
 
     private fun testPoTokenResponse(poToken: PoTokenResponse?) {
-        val mediaItemDetails: MediaItemFormatInfo = requireNotNull(
-            YouTubeServiceManager.instance().getMediaItemService().getFormatInfo(TestHelpers.VIDEO_ID_MUSIC_2))
+        val mediaItemDetails: MediaItemFormatInfo = requireNotNull(YouTubeServiceManager.instance().getMediaItemService().getFormatInfo(TestHelpers.VIDEO_ID_MUSIC_2))
 
         val url = requireNotNull(mediaItemDetails.adaptiveFormats)[0].url
 

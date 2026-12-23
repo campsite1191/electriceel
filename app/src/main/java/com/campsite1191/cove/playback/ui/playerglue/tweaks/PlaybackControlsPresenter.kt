@@ -30,8 +30,8 @@ import androidx.leanback.widget.Action
 import androidx.leanback.widget.ObjectAdapter
 import androidx.leanback.widget.PlaybackControlsRow
 import androidx.leanback.widget.Presenter
-import com.campsite1191.cove.playback.ui.playerglue.MathUtil
 import com.campsite1191.cove.R as AppR
+import com.campsite1191.cove.playback.ui.playerglue.MathUtil
 
 /**
  * A presenter for a control bar that supports "more actions",
@@ -168,7 +168,7 @@ class PlaybackControlsPresenter(layoutResourceId: Int) : ControlBarPresenter(lay
                 mTotalTimeInMs = totalTimeMs
                 formatTime(totalTimeMs / 1000, mTotalTimeStringBuilder)
                 mTotalTime.text = mTotalTimeStringBuilder.toString()
-                mProgressBar.max = Int.MAX_VALUE //current progress will be a fraction of this
+                mProgressBar.max = Int.MAX_VALUE // current progress will be a fraction of this
             }
         }
 

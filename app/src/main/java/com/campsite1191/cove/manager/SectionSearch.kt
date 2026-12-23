@@ -2,7 +2,6 @@ package com.campsite1191.cove.manager
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.model.Video
-
 import java.util.ArrayList
 
 /**
@@ -15,6 +14,7 @@ import java.util.ArrayList
 class SectionSearch {
     private val mVideos = ArrayList<Video>()
     private val mSearchTexts = ArrayList<String>()
+
     // The last page read, the next one is read from it. Null before the first.
     private var mLastPage: MediaGroup? = null
     private var mIsComplete = false

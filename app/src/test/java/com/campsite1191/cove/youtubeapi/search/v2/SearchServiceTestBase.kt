@@ -82,16 +82,16 @@ internal open class SearchServiceTestBase {
         Assert.assertNotNull("Search result item not null", videoItem)
         Assert.assertTrue("Search result item contains video or channel id", videoItem?.getVideoId() != null || videoItem?.getChannelId() != null)
         Assert.assertNotNull("Search result item contains title", videoItem?.getTitle())
-        //assertNotNull("Search result item contains channel id", videoItem.getChannelId()); // not exists in search result
+        // assertNotNull("Search result item contains channel id", videoItem.getChannelId()); // not exists in search result
         Assert.assertNotNull("Search result item contains view count", videoItem?.getViewCountText())
-        //assertNotNull("Search result item contains date", videoItem.getPublishedTime()); // not exists anymore
+        // assertNotNull("Search result item contains date", videoItem.getPublishedTime()); // not exists anymore
     }
 
     protected fun checkSearchResultMusicItem(videoItem: MusicItem?) {
         Assert.assertNotNull("Search result item not null", videoItem)
         Assert.assertNotNull("Search result item contains video id", videoItem?.getVideoId())
         Assert.assertNotNull("Search result item contains title", videoItem?.getTitle())
-        //assertNotNull("Search result item contains channel id", videoItem.getChannelId()); // not exists in search result
+        // assertNotNull("Search result item contains channel id", videoItem.getChannelId()); // not exists in search result
         Assert.assertNotNull("Search result item contains view count", videoItem?.getViewsCountText())
         Assert.assertNotNull("Search result item contains date", videoItem?.getViewsAndPublished())
     }
@@ -100,7 +100,7 @@ internal open class SearchServiceTestBase {
         Assert.assertNotNull("Search result item not null", videoItem)
         Assert.assertNotNull("Search result item contains video id", videoItem?.getVideoId())
         Assert.assertNotNull("Search result item contains title", videoItem?.getTitle())
-        //assertNotNull("Search result item contains channel id", videoItem.getChannelId()); // not exists in search result
+        // assertNotNull("Search result item contains channel id", videoItem.getChannelId()); // not exists in search result
         Assert.assertNotNull("Search result item contains view count", videoItem?.viewCountText)
         Assert.assertNotNull("Search result item contains date", videoItem?.publishedTimeText)
     }

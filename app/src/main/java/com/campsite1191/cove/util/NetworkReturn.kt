@@ -48,6 +48,7 @@ class NetworkReturn private constructor() {
         private val sListeners: MutableList<Listener> = ArrayList()
         private var sManager: ConnectivityManager? = null
         private var sCallback: Callback? = null
+
         // The default network as last known (null: none), and whether it reaches the internet
         private var sNetwork: Network? = null
         private var sIsValidated = false

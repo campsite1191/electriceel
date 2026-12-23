@@ -3,6 +3,9 @@ package com.campsite1191.cove.ui.modern.browse
 import android.content.Context
 import android.view.View
 import android.widget.FrameLayout
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -13,10 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
-import com.campsite1191.cove.ui.modern.compose.CoveTheme
-import com.campsite1191.cove.ui.modern.compose.videoKeys
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -32,19 +31,20 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import com.campsite1191.cove.R
+import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
+import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
-import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
-import com.campsite1191.cove.R
-import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.ui.modern.common.Theme
 import com.campsite1191.cove.ui.modern.common.Tiles
+import com.campsite1191.cove.ui.modern.compose.CoveTheme
 import com.campsite1191.cove.ui.modern.compose.VideoCard
 import com.campsite1191.cove.ui.modern.compose.rememberPalette
+import com.campsite1191.cove.ui.modern.compose.videoKeys
 import com.campsite1191.cove.ui.modern.widgets.VideoCardView as LegacyCard
 import com.campsite1191.cove.util.ViewUtil
 import kotlinx.coroutines.CoroutineScope
@@ -514,4 +514,3 @@ private fun GridContent(section: GridView) {
         }
     }
 }
-

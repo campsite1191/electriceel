@@ -1,14 +1,14 @@
 package com.campsite1191.cove.playback.exoplayer
 
 import android.net.Uri
-
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException
 import androidx.media3.datasource.TransferListener
-
 import com.campsite1191.cove.media.sabr.SabrChunkSource
-
+import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -17,10 +17,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-
-import java.io.IOException
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 
 /**
  * A DASH init chunk that doesn't answer soon is asked for again on another connection, the first answer read (F0SVV9N8: 4 s waits
@@ -190,9 +186,13 @@ class HedgedDataSourceTest {
         private val release: CountDownLatch?
     ) : DataSource {
         val closed = CountDownLatch(1)
+
         @Volatile var opens = 0
+
         @Volatile var reads = 0
+
         @Volatile var listeners = 0
+
         @Volatile var isClosed = false
 
         override fun addTransferListener(transferListener: TransferListener) {

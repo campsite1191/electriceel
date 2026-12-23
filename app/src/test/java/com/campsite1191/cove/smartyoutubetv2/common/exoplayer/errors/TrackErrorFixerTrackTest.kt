@@ -9,6 +9,7 @@ import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException
 import androidx.media3.exoplayer.source.MediaLoadData
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorManager
 import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack
+import java.util.Collections
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -20,7 +21,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.util.Collections
 
 /**
  * K067TC3S #7–#18: 429s of SABR requests and of subtitles were all "other", since only a DASH segment's URL names its mime type.

@@ -48,6 +48,7 @@ internal class SeekAccelerator(private val clock: Clock) {
     companion object {
         private const val SPEED_INCREASE_PERIOD_MS = 1000L
         private const val SPEED_INCREASE_FACTOR = 1.5
+
         /**
          * A key held for more than a minute stops here: a position plus or minus the step never overflows
          */

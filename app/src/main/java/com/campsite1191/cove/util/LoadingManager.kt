@@ -4,15 +4,15 @@ import android.app.Activity
 import android.content.Context
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.di.ChannelEntryPoint
+import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.SearchEntryPoint
-import com.campsite1191.cove.di.ChannelUploadsEntryPoint
+import com.campsite1191.cove.di.ViewManagerEntryPoint
 import com.campsite1191.cove.view.BrowseView
 import com.campsite1191.cove.view.ChannelUploadsView
 import com.campsite1191.cove.view.ChannelView
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.SearchView
-import com.campsite1191.cove.di.ViewManagerEntryPoint
 
 class LoadingManager private constructor() {
     companion object {

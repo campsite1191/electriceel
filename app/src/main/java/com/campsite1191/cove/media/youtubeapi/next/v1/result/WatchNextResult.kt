@@ -1,14 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.next.v1.result
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
-import kotlinx.serialization.KSerializer
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.builtins.nullable
-import kotlinx.serialization.descriptors.SerialDescriptor
-import kotlinx.serialization.encoding.Decoder
-import kotlinx.serialization.encoding.Encoder
-import kotlinx.serialization.json.JsonElement
-
 import com.campsite1191.cove.media.youtubeapi.common.models.items.ItemWrapper
 import com.campsite1191.cove.media.youtubeapi.common.models.items.VideoItem
 import com.campsite1191.cove.media.youtubeapi.next.v1.models.ButtonStates
@@ -17,6 +9,13 @@ import com.campsite1191.cove.media.youtubeapi.next.v1.models.Playlist
 import com.campsite1191.cove.media.youtubeapi.next.v1.models.SuggestedSection
 import com.campsite1191.cove.media.youtubeapi.next.v1.models.VideoMetadata
 import com.campsite1191.cove.media.youtubeapi.next.v1.models.VideoOwner
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.nullable
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonElement
 
 @Serializable(with = WatchNextResult.JsonSerializer2::class)
 class WatchNextResult {

@@ -17,39 +17,15 @@ import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException
 import androidx.media3.exoplayer.mediacodec.MediaCodecRenderer.DecoderInitializationException
-import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
-import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.playback.models.BasePlayerController
-import com.campsite1191.cove.playback.models.listener.PlayerEngineEventListener
-import com.campsite1191.cove.playback.models.manager.PlayerConstants
-import com.campsite1191.cove.playback.exoplayer.CrawlCutDataSource
-import com.campsite1191.cove.playback.exoplayer.errors.DecoderErrorFallback
-import com.campsite1191.cove.playback.exoplayer.errors.SabrDefaultLoadErrorHandlingPolicy
-import com.campsite1191.cove.playback.exoplayer.other.DisplaySizeDrops
-import com.campsite1191.cove.playback.exoplayer.renderer.DebugInfoMediaCodecVideoRenderer
-import com.campsite1191.cove.playback.exoplayer.other.FrameDropCodecs
-import com.campsite1191.cove.playback.exoplayer.other.LineCaps
-import com.campsite1191.cove.playback.exoplayer.other.SoundCodecs
-import com.campsite1191.cove.playback.exoplayer.other.TunnelingFallback
-import com.campsite1191.cove.playback.exoplayer.selector.ExoFormatItem
-import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
-import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
-import com.campsite1191.cove.playback.exoplayer.selector.track.SubtitleTrack
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.manager.BufferingDetector
 import com.campsite1191.cove.manager.BufferingDetector.OnLongBuffering
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.MembersVideos
-import com.campsite1191.cove.config.prefs.PlayerData
-import com.campsite1191.cove.config.prefs.PlayerTweaksData
-import com.campsite1191.cove.util.ErrorMessages
-import com.campsite1191.cove.util.NetworkEngineFallback
-import com.campsite1191.cove.util.NetworkReturn
-import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.media.sabr.parser.exceptions.BrokenResponseError
 import com.campsite1191.cove.media.sabr.parser.exceptions.PoTokenError
 import com.campsite1191.cove.media.sabr.parser.exceptions.SabrBackoffError
@@ -60,16 +36,40 @@ import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.ClientAttempts
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.Job
-import org.json.JSONArray
-import org.json.JSONObject
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.playback.exoplayer.CrawlCutDataSource
+import com.campsite1191.cove.playback.exoplayer.errors.DecoderErrorFallback
+import com.campsite1191.cove.playback.exoplayer.errors.SabrDefaultLoadErrorHandlingPolicy
+import com.campsite1191.cove.playback.exoplayer.other.DisplaySizeDrops
+import com.campsite1191.cove.playback.exoplayer.other.FrameDropCodecs
+import com.campsite1191.cove.playback.exoplayer.other.LineCaps
+import com.campsite1191.cove.playback.exoplayer.other.SoundCodecs
+import com.campsite1191.cove.playback.exoplayer.other.TunnelingFallback
+import com.campsite1191.cove.playback.exoplayer.renderer.DebugInfoMediaCodecVideoRenderer
+import com.campsite1191.cove.playback.exoplayer.selector.ExoFormatItem
+import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
+import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
+import com.campsite1191.cove.playback.exoplayer.selector.track.SubtitleTrack
+import com.campsite1191.cove.playback.models.BasePlayerController
+import com.campsite1191.cove.playback.models.listener.PlayerEngineEventListener
+import com.campsite1191.cove.playback.models.manager.PlayerConstants
+import com.campsite1191.cove.util.ErrorMessages
+import com.campsite1191.cove.util.NetworkEngineFallback
+import com.campsite1191.cove.util.NetworkReturn
+import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
 import java.io.EOFException
 import java.io.IOException
 import java.util.Locale
 import java.util.regex.Matcher
 import java.util.regex.Pattern
-import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import org.json.JSONArray
+import org.json.JSONObject
 
 open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
     private val mBufferingDetector = BufferingDetector(this)
@@ -580,7 +580,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      */
     private fun addSourceErrorDetails(failure: PlaybackIssue, @Nullable error: Throwable?) {
         try {
-
             val player = getPlayer()
             if (player != null) {
                 val positionMs = player.getPositionMs()
@@ -1876,7 +1875,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         if (player != null) {
             mPlayStartPositionMs = player.getPositionMs()
         }
-
     }
 
     override fun onSeekPositionChanged(positionMs: Long) {
@@ -3359,6 +3357,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      *
      * @param playedClient the client a video played on lately (see getPlayedClient), null for none
      */
+
     /**
      * The client another video played on last, if it began to within PLAYED_CLIENT_MS: null for none. Not the video's own: one that
      * played and is refused now (e.g. its reload's fetch, an hour on) was refused for the session, not for what it is.
@@ -3858,7 +3857,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * @return the wait before the engine is restarted
      */
     private fun applyDeviceAudioRefusal(failure: PlaybackIssue): Long {
-
         if (!mIsAudioRefusedByDevice) {
             mIsAudioRefusedByDevice = true
             MessageHelpers.showLongMessage(getContext(), R.string.msg_device_refuses_audio)
@@ -4987,7 +4985,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
 
         val picked = mVideoLoaderController?.pickNextClientForVideo() ?: return false
 
-
         return true
     }
 
@@ -5021,7 +5018,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         }
 
         val picked = mVideoLoaderController?.pickNextClientForVideo() ?: return false
-
 
         return true
     }

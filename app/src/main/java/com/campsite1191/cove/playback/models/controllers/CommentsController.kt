@@ -4,13 +4,10 @@ import android.content.Context
 import android.util.Log
 import android.util.Pair
 import androidx.annotation.Nullable
+import com.campsite1191.cove.R
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.playback.models.ui.AbstractCommentsReceiver
@@ -19,8 +16,11 @@ import com.campsite1191.cove.playback.models.ui.CommentsReceiver.Backup
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.Utils
-import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
+import kotlinx.coroutines.Job
 
 class CommentsController : BasePlayerController {
     private var mCommentsAction: Job? = null
@@ -258,7 +258,7 @@ class CommentsController : BasePlayerController {
         val appDialogPresenter = getAppDialogPresenter()
 
         appDialogPresenter.appendCommentsCategory(title, getCommentCountText(), UiOptionItem.from(title, receiver))
-        //appDialogPresenter.enableTransparent(true);
+        // appDialogPresenter.enableTransparent(true);
         appDialogPresenter.showDialog()
     }
 

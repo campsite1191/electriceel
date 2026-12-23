@@ -1,22 +1,18 @@
 package com.campsite1191.cove.config.prefs
 
-import com.campsite1191.cove.di.AppPrefsEntryPoint
-
 import android.text.TextUtils
-
+import com.campsite1191.cove.di.AppPrefsEntryPoint
 import com.campsite1191.cove.presenter.service.SidebarServiceTesting
 import com.campsite1191.cove.util.Utils
-
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 
 /**
  * The sidebar set up before signing in: the account picked from None that has no sidebar of its own yet starts from it, once.

@@ -1,7 +1,5 @@
 package com.campsite1191.cove.ui.widgets.chat
 
-import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
-
 import android.content.Context
 import android.util.AttributeSet
 import android.view.Gravity
@@ -10,8 +8,9 @@ import android.widget.FrameLayout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
-import com.campsite1191.cove.playback.models.ui.ChatReceiver
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+import com.campsite1191.cove.playback.models.ui.ChatReceiver
 import com.campsite1191.cove.ui.modern.chat.ChatListState
 import com.campsite1191.cove.ui.modern.chat.ChatMessageList
 import com.campsite1191.cove.ui.modern.compose.CoveTheme

@@ -7,9 +7,7 @@ import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.playback.models.service.VideoStateService.State
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.view.PlaybackView
-
 import java.lang.reflect.Proxy
-
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

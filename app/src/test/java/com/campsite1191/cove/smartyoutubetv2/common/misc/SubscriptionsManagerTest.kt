@@ -6,6 +6,7 @@ import com.campsite1191.cove.coroutines.TestSubject
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.util.Utils
+import java.util.Collections
 import kotlinx.coroutines.flow.Flow
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -19,7 +20,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
-import java.util.Collections
 
 /**
  * The subscribed channels of the signed-in account, read before the first cards that need them are shown (see SubscriptionsManager)
@@ -28,6 +28,7 @@ import java.util.Collections
 @Config(sdk = [31])
 class SubscriptionsManagerTest {
     private val mContext: Context = RuntimeEnvironment.getApplication()
+
     // The subscriptions of each account: the name of each channel by its id
     private val mSubscriptions = HashMap<String, Map<String, String?>>()
     private val mReads = ArrayList<String>() // the account of each read

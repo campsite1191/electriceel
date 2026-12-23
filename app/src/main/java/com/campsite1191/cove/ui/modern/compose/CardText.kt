@@ -8,6 +8,7 @@ import android.text.TextUtils
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import androidx.annotation.Nullable
+import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.di.AiSListFilterDataEntryPoint
 import com.campsite1191.cove.di.CategoryFilterDataEntryPoint
@@ -20,7 +21,6 @@ import com.campsite1191.cove.di.TopChannelsDataEntryPoint
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.util.CompactInfo
-import com.campsite1191.cove.R
 import java.util.Locale
 
 /**

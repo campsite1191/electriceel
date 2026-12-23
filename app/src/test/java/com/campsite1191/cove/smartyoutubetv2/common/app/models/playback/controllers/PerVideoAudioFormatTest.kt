@@ -10,6 +10,7 @@ import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.view.PlaybackView
+import java.lang.reflect.Proxy
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -22,7 +23,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.lang.reflect.Proxy
 
 private val OPUS_DRC: FormatItem = audio("251", "opus", 160_000, true)
 private val AAC: FormatItem = audio("140", "mp4a.40.2", 128_000, false)

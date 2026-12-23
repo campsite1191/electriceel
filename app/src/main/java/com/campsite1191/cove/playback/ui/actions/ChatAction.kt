@@ -1,8 +1,8 @@
 package com.campsite1191.cove.playback.ui.actions
 
 import android.content.Context
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.util.helpers.Helpers
 
 /**
  * An action for displaying chat/comments.

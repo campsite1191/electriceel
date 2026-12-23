@@ -1,12 +1,12 @@
 package com.campsite1191.cove.media.youtubeapi.channelgroups.models
 
 import com.campsite1191.cove.media.googleapi.youtubedata3.impl.ItemMetadata
+import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
+import com.campsite1191.cove.media.youtubeapi.videocategory.VideoCategoryService
 import com.campsite1191.cove.util.helpers.DateHelper
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
-import com.campsite1191.cove.media.youtubeapi.videocategory.VideoCategoryService
 
 private const val ITEM_DELIM = "&ci;"
 private const val VIDEO_THUMBNAIL_URL = "https://i.ytimg.com/vi/%s/hqdefault.jpg"
@@ -28,7 +28,7 @@ internal data class ItemImpl @JvmOverloads constructor(
      * The channel's name, for the card along with the age. Null when it isn't known: the card shows [subtitle] then.
      */
     val author: String? = null,
-): Item {
+) : Item {
     /**
      * A video kept without an image (e.g. added to a playlist of this device from the player, or a link of a playlists file) has the
      * thumbnail it has now, there as long as the video is (as the app's cards fall back to, see CardImageUrls). Its playlist's card in

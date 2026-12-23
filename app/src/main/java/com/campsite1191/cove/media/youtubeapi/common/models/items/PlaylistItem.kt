@@ -1,12 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.items
 
+import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-
-import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 
 // root element: pivotPlaylistRenderer (e.g. Album)
 @Serializable(with = PlaylistItem.JsonSerializer2::class)

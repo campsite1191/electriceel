@@ -3,13 +3,13 @@ package com.campsite1191.cove.media.youtubeapi.innertube.initialresponse
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.js.JSInterpret
-import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.innertube.models.PlayerResult
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo
+import com.campsite1191.cove.util.okhttp.OkHttpManager
+import java.util.regex.Pattern
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromString
-import java.util.regex.Pattern
 
 internal object InitialResponseService {
     private val YT_INITIAL_PLAYER_RESPONSE_RE: Pattern = Pattern.compile("""ytInitialPlayerResponse\s*=""")

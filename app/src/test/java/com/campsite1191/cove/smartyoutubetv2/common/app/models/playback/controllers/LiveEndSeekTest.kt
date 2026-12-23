@@ -8,6 +8,7 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.view.PlaybackView
+import java.lang.reflect.Proxy
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -16,7 +17,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.lang.reflect.Proxy
 
 /**
  * 9:25 of the stream since it began: the end of its window, as a SABR live stream's is by the clock (PlaybackFragment#getDurationMs)

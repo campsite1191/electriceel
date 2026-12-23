@@ -4,9 +4,9 @@ import android.content.Context
 import android.text.TextUtils
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
+import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.function.Function
 import javax.inject.Inject

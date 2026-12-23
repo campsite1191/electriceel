@@ -16,8 +16,8 @@ import coil3.load
 import coil3.request.CachePolicy
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.ui.widgets.embedplayer.EmbedPlayerView
+import com.campsite1191.cove.util.Utils
 import java.lang.ref.WeakReference
 
 class ComplexImageView : RelativeLayout {
@@ -232,10 +232,10 @@ class ComplexImageView : RelativeLayout {
     private fun setPreviewDimensions(width: Int, height: Int) {
         previewWidth = width
         previewHeight = height
-        //ViewGroup.LayoutParams lp = mPreviewImage.getLayoutParams();
-        //lp.width = width;
-        //lp.height = height;
-        //mPreviewImage.setLayoutParams(lp);
+        // ViewGroup.LayoutParams lp = mPreviewImage.getLayoutParams();
+        // lp.width = width;
+        // lp.height = height;
+        // mPreviewImage.setLayoutParams(lp);
     }
 
     private val video: Video?

@@ -1,12 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.feedback.models
 
+import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-
-import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
 
 @Serializable(with = FeedbackResponse.JsonSerializer2::class)
 class FeedbackResponse {

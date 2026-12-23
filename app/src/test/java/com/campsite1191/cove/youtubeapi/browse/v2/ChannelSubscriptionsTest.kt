@@ -1,14 +1,15 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v2
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import co.infinum.retromock.meta.Mock
 import co.infinum.retromock.meta.MockBehavior
 import co.infinum.retromock.meta.MockResponse
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
-import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getItems
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
+import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getChannelId
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getVideoId
@@ -17,9 +18,8 @@ import com.campsite1191.cove.media.youtubeapi.common.models.gen.isUpcoming
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinuation
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getItems
 import com.campsite1191.cove.media.youtubeapi.next.v2.mock.MockUtils
-import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
-import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
-import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
+import com.campsite1191.cove.util.prefs.GlobalPreferences
+import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -32,7 +32,6 @@ import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.Headers
 import retrofit2.http.POST
-import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * The videos of some channels among the Subscriptions (see BrowseService2.getSubscriptions): three weeks of them, read in
@@ -210,7 +209,7 @@ class ChannelSubscriptionsTest {
 /**
  * Counts the pages read after the first one
  */
-internal class CountingBrowseApi(val api: BrowseApi): BrowseApi by api {
+internal class CountingBrowseApi(val api: BrowseApi) : BrowseApi by api {
     val continuations = AtomicInteger()
 
     override fun getContinuationResultTV(continuationQuery: InnertubeRequest): Call<WatchNextResultContinuation?> {
@@ -222,7 +221,7 @@ internal class CountingBrowseApi(val api: BrowseApi): BrowseApi by api {
 /**
  * Without the delay of a mock, as many pages are read
  */
-internal interface InstantSubscriptionsApiMock: BrowseApi {
+internal interface InstantSubscriptionsApiMock : BrowseApi {
     @Mock
     @MockBehavior(durationMillis = 0, durationDeviation = 0)
     @MockResponse(body = "browse/tv/2025.08.22_subscriptions.json")

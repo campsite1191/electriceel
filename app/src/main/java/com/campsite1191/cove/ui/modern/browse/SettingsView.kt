@@ -8,19 +8,19 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.ui.settingscards.SettingsSearchBar
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.model.SettingsGroup
 import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
-import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
-import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.common.CoveIcons
 import com.campsite1191.cove.ui.modern.common.SearchColumns
 import com.campsite1191.cove.ui.modern.common.Theme
 import com.campsite1191.cove.ui.modern.common.sentenceCase
 import com.campsite1191.cove.ui.modern.dialogs.DialogActivity
-import com.campsite1191.cove.config.ui.settingscards.SettingsSearchBar
 
 /**
  * Settings page: title, list of categories on the start side, preview of the focused category on the end side.<br></br>

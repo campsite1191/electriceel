@@ -1,17 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.service.internal
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.net.Uri
 import android.os.SystemClock
+import android.util.Log
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.util.cronet.CronetHostWarmUp
-import android.util.Log
-import com.campsite1191.cove.util.okhttp.OkHttpManager
-import com.campsite1191.cove.util.okhttp.RequestScope
-import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.app.ReloadPlaybackGate
@@ -25,24 +19,33 @@ import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.ClientAttempts.Attemp
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoService
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.WarmUps
-import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.cronet.CronetHostWarmUp
+import com.campsite1191.cove.util.okhttp.OkHttpManager
+import com.campsite1191.cove.util.okhttp.RequestScope
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.Job
 
 internal object FormatInfoWrapper {
     private val TAG = FormatInfoWrapper::class.java.simpleName
+
     /**
      * Its attempt, among the legacy clients' (see ClientAttempts)
      */
     private const val INNERTUBE_CLIENT = "INNERTUBE"
+
     /**
      * The detail of the cached mark of a fetch that took the formats fetched ahead (see prefetchFormatInfo)
      */
     const val PREFETCHED = "prefetched"
     private val mCache = FormatInfoCache()
+
     /**
      * Of the cache, when the fetch running began (see FormatInfoCache#put). The fetches run one at a time, under the lock.
      */
     private var mFetchClears = 0
+
     /**
      * What the fetch of the formats fetched ahead left (see prefetchFormatInfo): the one in use when they are taken
      */
@@ -71,12 +74,14 @@ internal object FormatInfoWrapper {
     private val mLegacyProvider: (String, String?) -> MediaItemFormatInfo? =
         { videoId, clickTrackingParams -> getFormatInfoLegacy(videoId, clickTrackingParams) }
     private val lock = Any()
+
     /**
      * The steps of the warm-up (see warmUp), as a fetch's stages that wait for them say (see warmUpDetail)
      */
     const val WARM_UP_LANGUAGES = "translation languages"
     const val WARM_UP_POTOKEN = "poToken"
     const val WARM_UP_PLAYER_DATA = "player data"
+
     /**
      * How a step of the warm-up ended (see WarmUps): the languages checked, the player data's n-function loaded or not, a poToken got or
      * none (else the class of what it threw)
@@ -86,19 +91,23 @@ internal object FormatInfoWrapper {
     private const val WARM_UP_NOT_READY = "not ready"
     private const val WARM_UP_GOT = "got"
     private const val WARM_UP_NONE = "none"
+
     /**
      * One warm-up at a time
      */
     private val mIsWarmingUp = AtomicBoolean()
+
     /**
      * Asked for while one ran (see warmUpAgain)
      */
     private val mIsWarmUpAgain = AtomicBoolean()
+
     /**
      * The warm-up's step running now, null for none
      */
     @Volatile
     private var mWarmUpStep: String? = null
+
     /**
      * Started ahead of a fetch's stages that wait for them, one of each at a time (see startAhead)
      */
@@ -106,71 +115,86 @@ internal object FormatInfoWrapper {
     private val mPlayerDataAhead = AtomicBoolean()
     private val mPoTokenRefresh = AtomicBoolean()
     private val mPlayerDataRefresh = AtomicBoolean()
+
     /**
      * The detail of a fetch's lock wait while the player data's refresh holds the lock (see refreshPlayerDataLater)
      */
     const val LOCK_PLAYER_DATA_REFRESH = "player data refresh"
+
     /**
      * The detail of a fetch's lock wait while the next video's formats are fetched ahead (see prefetchFormatInfo), with its id
      */
     const val LOCK_PREFETCH = "next video's prefetch"
+
     /**
      * The detail of a fetch's lock wait while a focused card's formats are fetched ahead (see prefetchFormatInfo), with its id: HQ5FT4V7's
      * clicks waited 1.0-2.0 s on "next video's prefetch" of their own card, which no autoplay had asked for
      */
     const val LOCK_FOCUS_PREFETCH = "focused card's prefetch"
+
     /**
      * The detail of a fetch's lock wait while another video's formats are fetched (see getFormatInfo), with its id: e.g. a video opened
      * before, or a stream reminder's check
      */
     const val LOCK_FETCH = "fetch"
+
     /**
      * The detail of a fetch's lock wait while the new poToken is swapped in (see refreshPoTokenLater)
      */
     private const val LOCK_POTOKEN_SWAP = "poToken swap"
+
     /**
      * What holds the fetches' lock, null for nothing: what a fetch's lock wait waits for (see withLock, getLockHolder)
      */
     @Volatile
     private var mLockHolder: String? = null
+
     /**
      * When the holder took the lock, in the time of SystemClock#elapsedRealtime
      */
     @Volatile
     private var mLockTakenMs: Long = -1
+
     /**
      * Of the task the holder runs in, null for none: cancelled, nobody waits for what it fetches (see getLockHolder)
      */
     @Volatile
     private var mLockHolderScope: RequestScope? = null
+
     /**
      * Of the holder's fields (see setLockHolder), apart from the fetches' lock: a fetch that waits for that one reads them
      */
     private val mHolderLock = Any()
+
     /**
      * After a fetch, the poToken that expires soon is made again this much later: its WebView runs on the main thread, so it's made
      * once the video plays, not while it starts (see refreshPoTokenLater)
      */
     private const val REFRESH_DELAY_MS = 15_000L
+
     /**
      * A fetch waits this long for another video's fetch from before the start, then has it cancelled (see yieldLock)
      */
     private const val OTHER_FETCH_WAIT_MS = 1_500L
+
     /**
      * The video's own prefetch running this long is stuck: its fetch has it cancelled, and gets the formats itself (see yieldLock). A
      * fetch takes 0.5-5 s; one waited for that much longer is given up anyway.
      */
     private const val OWN_PREFETCH_STUCK_MS = 10_000L
+
     /**
      * Of a video start the app tells is running (see setStartInProgress), when it began, in the time of SystemClock#elapsedRealtime;
      * -1 for none. Under mStartLock.
      */
     private var mStartBeganMs = -1L
+
     /**
      * A poToken refresh fell due while a start ran: it runs once the start ends (see refreshPoTokenUnlessStarting). Under mStartLock.
      */
     private var mIsPoTokenRefreshPostponed = false
     private val mStartLock = Any()
+
     /**
      * A start told as running for longer is taken as ended, its end not told: a refresh it postponed doesn't wait for it any more. A
      * start is given up at 15 s, one that never plays at 60 s.
@@ -979,7 +1003,7 @@ internal object FormatInfoWrapper {
     }
 
     private fun getFormatInfoInnertube(videoId: String, clickTrackingParams: String?): MediaItemFormatInfo? {
-        //videoId = "K04WmBtVsOs"; // the testing video: Memories of Memories
+        // videoId = "K04WmBtVsOs"; // the testing video: Memories of Memories
 
         val cachedFormatInfo: MediaItemFormatInfo? = getCachedFormatInfo(videoId)
 

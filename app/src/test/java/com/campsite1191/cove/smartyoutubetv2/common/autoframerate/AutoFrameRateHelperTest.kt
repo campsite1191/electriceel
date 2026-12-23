@@ -1,28 +1,24 @@
 package com.campsite1191.cove.playback.autoframerate
 
+import android.view.Display
+import com.campsite1191.cove.di.AutoFrameRateHelperEntryPoint
+import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder
+import com.campsite1191.cove.playback.autoframerate.internal.UhdHelper
+import com.campsite1191.cove.playback.exoplayer.selector.ExoFormatItem
+import java.lang.reflect.Constructor
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-
-import android.view.Display
-
-import com.campsite1191.cove.di.AutoFrameRateHelperEntryPoint
-import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder
-import com.campsite1191.cove.playback.autoframerate.internal.UhdHelper
-import com.campsite1191.cove.playback.exoplayer.selector.ExoFormatItem
-
-import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.shadows.ShadowDisplayManager
-
-import java.lang.reflect.Constructor
 
 /**
  * What the controller asks the helper of the display (see AutoFrameRateController#isPlayedEvenly, #getModesSignature)

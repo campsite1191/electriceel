@@ -114,9 +114,9 @@ class V8Runtime private constructor() {
         @JvmStatic
         fun unhold() {
             // NOTE: using 'release' produces 'Invalid V8 thread access: the locker has been released!'
-            //if (sInstance != null) {
+            // if (sInstance != null) {
             //    sInstance.mRuntime.release();
-            //}
+            // }
             sInstance = null
         }
     }

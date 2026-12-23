@@ -6,7 +6,6 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
-
 @Serializable(with = PlaylistsResult.JsonSerializer2::class)
 class PlaylistsResult {
     private var mPlaylists: List<PlaylistInfoItem>? = null

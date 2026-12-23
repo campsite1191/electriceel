@@ -19,13 +19,13 @@ import android.widget.ListView
 import android.widget.TextView
 import androidx.core.util.Consumer
 import com.campsite1191.cove.R
-import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.config.settingssearch.SettingEntry
 import com.campsite1191.cove.config.settingssearch.SettingsCatalog
 import com.campsite1191.cove.config.settingssearch.SettingsSearch
 import com.campsite1191.cove.config.settingssearch.SettingsSearchHistory
 import com.campsite1191.cove.di.SettingsSearchHistoryEntryPoint
 import com.campsite1191.cove.util.TypingCorrection
+import com.campsite1191.cove.util.helpers.MessageHelpers
 import java.util.ArrayList
 
 /**
@@ -52,6 +52,7 @@ class SettingsSearchBar private constructor(
     private val mHistoryButton: View
     private val mHistoryAdapter: HistoryAdapter
     private val mSearchHistory: SettingsSearchHistory
+
     /**
      * Between the title's text and the bar under it
      */

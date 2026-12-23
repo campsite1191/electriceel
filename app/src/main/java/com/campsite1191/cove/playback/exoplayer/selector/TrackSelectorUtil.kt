@@ -17,10 +17,10 @@ import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil.DecoderQueryException
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.playback.exoplayer.selector.track.SubtitleTrack
 import com.campsite1191.cove.media.sabr.manifest.VideoColorInfo
 import com.campsite1191.cove.media.sabr.parser.models.SabrFormatMetadata
+import com.campsite1191.cove.playback.exoplayer.selector.track.SubtitleTrack
+import com.campsite1191.cove.util.helpers.Helpers
 import java.util.Locale
 import kotlin.math.abs
 
@@ -49,8 +49,10 @@ object TrackSelectorUtil {
     // (the numbers: the constants are Android 7's and 10's)
     private val VP9_HDR_PROFILES = intArrayOf(0x4, 0x1000, 0x4000)
     private val AV1_HDR_PROFILES = intArrayOf(0x2, 0x1000, 0x2000)
+
     // HEVCProfileMain10, HEVCProfileMain10HDR10, HEVCProfileMain10HDR10Plus
     private val HEVC_HDR_PROFILES = intArrayOf(0x2, 0x1000, 0x2000)
+
     // HEVCProfileMain, HEVCProfileMain10, HEVCProfileMain10HDR10, HEVCProfileMain10HDR10Plus
     private val HEVC_PROFILES = intArrayOf(0x1, 0x2, 0x1000, 0x2000)
     private var isVP9HdrDecodableCache: Boolean? = null
@@ -1024,8 +1026,8 @@ object TrackSelectorUtil {
         }
 
         // Make resolution calculation of the vertical videos more closer to the official app.
-        //boolean isUltraWide = (float) width/height >= 2.1; // maybe 2.3???
-        //int originHeight = isUltraWide ? getHeightByWidth(width) : getOriginHeight(Math.min(height, width));
+        // boolean isUltraWide = (float) width/height >= 2.1; // maybe 2.3???
+        // int originHeight = isUltraWide ? getHeightByWidth(width) : getOriginHeight(Math.min(height, width));
         val isUltraWide = width / height.toFloat() >= 2 // maybe 2.1
         return if (isUltraWide) getHeightByWidth(width) else getOriginHeight(height)
     }

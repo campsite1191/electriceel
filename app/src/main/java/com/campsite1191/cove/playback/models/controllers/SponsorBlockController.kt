@@ -3,27 +3,27 @@ package com.campsite1191.cove.playback.models.controllers
 import android.util.Log
 import androidx.annotation.NonNull
 import androidx.core.content.ContextCompat
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.SponsorBlockData
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.SponsorSegment
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.R
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
-import com.campsite1191.cove.config.prefs.SponsorBlockData
 import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flatMapConcat
-import kotlinx.coroutines.Job
-import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.flow.emptyFlow
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapConcat
 
 class SponsorBlockController : BasePlayerController() {
     private lateinit var mMediaItemService: MediaItemService
@@ -206,7 +206,7 @@ class SponsorBlockController : BasePlayerController() {
         Coroutines.disposeActions(mSegmentsAction)
 
         // Note, removes all segments at once
-        //getPlayer().setSeekBarSegments(null); // reset colors
+        // getPlayer().setSeekBarSegments(null); // reset colors
 
         // Reset previously found segment (fix no dialog popup)
         mLastSkipPosMs = 0

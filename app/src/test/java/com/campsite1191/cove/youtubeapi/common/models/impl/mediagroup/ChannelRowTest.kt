@@ -1,14 +1,8 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
-import kotlinx.serialization.json.decodeFromJsonElement
-
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getShelves
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getType
@@ -17,6 +11,11 @@ import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinu
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getItemWrappers
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getShelves
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.isChannelRow
+import com.campsite1191.cove.util.TestHelpers
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -113,6 +112,7 @@ class ChannelRowTest {
         const val TOP_CHANNELS = 2 // 7 round channel tiles
         const val HOME_EN = "browse/tv/2025.07.30_home.json" // Recommended, Shorts
         const val HOME_RU = "browse/tv/2025.04.06_home.json"
+
         // Signed out, 2 items per row
         const val GAMING = "browse/tv/2026.10.04_gaming.json"
         const val PIVOT = "next/v2/next_2023.11.25.json"

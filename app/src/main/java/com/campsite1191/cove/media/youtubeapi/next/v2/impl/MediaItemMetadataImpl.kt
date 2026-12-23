@@ -1,20 +1,20 @@
 package com.campsite1191.cove.media.youtubeapi.next.v2.impl
 
+import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
+import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.*
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ChapterItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.NotificationState
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
-import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
+import com.campsite1191.cove.media.youtubeapi.actions.ActionsServiceWrapper
+import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getShelfItems
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.*
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResult
+import com.campsite1191.cove.media.youtubeapi.common.models.impl.NotificationStateImpl
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.SuggestionsGroup
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.NextMediaItem
-import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.ShuffleMediaItem
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.*
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getShelfItems
-import com.campsite1191.cove.media.youtubeapi.common.models.impl.NotificationStateImpl
-import com.campsite1191.cove.media.youtubeapi.actions.ActionsServiceWrapper
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResult
 
 internal data class MediaItemMetadataImpl(private val watchNextResult: WatchNextResult,
                                  private val suggestionsResult: WatchNextResult? = null) : MediaItemMetadata {
@@ -39,6 +39,7 @@ internal data class MediaItemMetadataImpl(private val watchNextResult: WatchNext
     private val collaboratorPanel by lazy {
         watchNextResult.getCollaboratorPanel()
     }
+
     /**
      * One per channel of a collaboration, in the order of the byline. The video of one channel has no such panel.
      */
@@ -63,6 +64,7 @@ internal data class MediaItemMetadataImpl(private val watchNextResult: WatchNext
     val channelHandle: String? by lazy {
         videoOwner?.navigationEndpoint?.getChannelHandle()
     }
+
     /**
      * The owner's handle or, for a collaboration, whose owner links to no channel, each collaborator's
      */
@@ -77,6 +79,7 @@ internal data class MediaItemMetadataImpl(private val watchNextResult: WatchNext
     private val notificationPreference by lazy {
         videoOwner?.getNotificationPreference()
     }
+
     /**
      * The bell of the channel on the account, among All, Personalized and None. Null when unknown, e.g. not subscribed.
      */
@@ -136,6 +139,7 @@ internal data class MediaItemMetadataImpl(private val watchNextResult: WatchNext
             collaborationByline ?: videoAuthor, albumName, viewCountText, publishedTime
         )
     }
+
     /**
      * A collaboration's channels, as the byline shows them (e.g. "X and Y"). The author is the uploader alone.
      */
@@ -158,7 +162,7 @@ internal data class MediaItemMetadataImpl(private val watchNextResult: WatchNext
                 }
                 // Unnamed sections have space in names " ". Remove spaces to improve further parsing
                 setTitle(title?.trim())
-            }}
+            } }
         if (list?.isNotEmpty() == true)
             list
         else
@@ -175,7 +179,7 @@ internal data class MediaItemMetadataImpl(private val watchNextResult: WatchNext
         videoMetadata?.getViewCountText() ?: videoMetadata?.getLongViewCountText()
     }
 
-    private val publishedTime by lazy {  // absolute date (e.g 1 september 2019)
+    private val publishedTime by lazy { // absolute date (e.g 1 september 2019)
         videoMetadata?.getPublishedTime() ?: descriptionPanel?.getPublishDate()
     }
 
@@ -193,7 +197,7 @@ internal data class MediaItemMetadataImpl(private val watchNextResult: WatchNext
 
     private val playlistInfoItem by lazy {
         watchNextResult.getPlaylistInfo()?.let {
-            object: PlaylistInfo {
+            object : PlaylistInfo {
                 override val title: String? get() = it.title
                 override val playlistId: String? get() = it.playlistId
                 override val isSelected: Boolean get() = false
@@ -205,7 +209,7 @@ internal data class MediaItemMetadataImpl(private val watchNextResult: WatchNext
 
     private val chapterList by lazy {
         watchNextResult.getChapters()?.map {
-            object: ChapterItem {
+            object : ChapterItem {
                 override val title: String? get() = it?.getTitle()
                 override val startTimeMs: Long get() = it?.getStartTimeMs() ?: -1
                 override val cardImageUrl: String? get() = it?.getThumbnailUrl()

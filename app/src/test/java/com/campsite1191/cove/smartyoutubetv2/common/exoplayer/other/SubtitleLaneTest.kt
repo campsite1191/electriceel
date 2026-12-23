@@ -1,7 +1,6 @@
 package com.campsite1191.cove.playback.exoplayer.other
 
 import androidx.media3.common.text.Cue
-
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

@@ -88,6 +88,7 @@ interface MediaGroup {
         const val TYPE_SETTINGS = 11
         const val TYPE_CHANNEL_UPLOADS = 12
         const val TYPE_KIDS_HOME = 13
+
         // 14 was Trending, which YouTube removed. Not reused: the sidebar of an older version keeps it.
         const val TYPE_SHORTS = 15
         const val TYPE_NOTIFICATIONS = 16
@@ -99,6 +100,7 @@ interface MediaGroup {
         const val TYPE_BLOCKED_CHANNELS = 22
         const val TYPE_BLOCKED_AI_CHANNELS = 23
         const val TYPE_WATCH_LATER = 24
+
         // The videos hidden with the app's Hide, kept on the device (Electric Eel's Unhide section). Not YouTube's.
         const val TYPE_HIDDEN_VIDEOS = 25
 

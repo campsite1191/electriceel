@@ -6,6 +6,8 @@ import androidx.media3.common.C
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.TransferListener
+import java.io.IOException
+import java.net.SocketTimeoutException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,8 +18,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.IOException
-import java.net.SocketTimeoutException
 
 /**
  * The media's read timeout, fitted to the path (see AdaptiveReadTimeout). 8NH2G7GE: a 57 s start, four answers cut at 4.0 s where the

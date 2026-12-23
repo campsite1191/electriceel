@@ -22,7 +22,6 @@ class GoogleSignInService private constructor() : SignInService {
             emitter.emit(signInCode)
 
             mAccountManager.waitUserCodeConfirmation()
-
         }
     }
 

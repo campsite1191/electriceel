@@ -1,15 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
-import kotlinx.serialization.json.decodeFromJsonElement
-
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.Shelf
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getShelves
@@ -17,6 +9,13 @@ import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isLive
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isStation
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.util.TestHelpers
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -169,9 +168,11 @@ class StationFilterTest {
         const val LIVE_TILE_ID = "Dxi1CRQMQZo"
         const val STATION_ID = "GTMq2uK9pjA"
         const val VIDEO_LOCKUP_ID = "VJPhmau5Vgk"
+
         // The live streams playlist of a channel: its two tiles with the "STATION" badge, in its order
         const val CHANNEL_LIVE = "browse/tv/2026.11.01_channel_live.json"
         val CHANNEL_LIVE_STATIONS = listOf("SzXRVyrazYs", "56llPN9tS88")
+
         // Signed in TV responses: the rows of Home, some of mixes and playlists, none with a station
         const val HOME_ROWS = "browse/tv/2026.10.12_home_rows.json"
     }

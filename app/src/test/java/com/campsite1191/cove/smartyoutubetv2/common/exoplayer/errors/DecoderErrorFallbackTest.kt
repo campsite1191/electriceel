@@ -3,14 +3,12 @@ package com.campsite1191.cove.playback.exoplayer.errors
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
-
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])

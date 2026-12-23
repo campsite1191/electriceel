@@ -6,7 +6,6 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
-
 @Serializable(with = Segment.JsonSerializer2::class)
 class Segment {
     private var mCategory: String? = null
@@ -35,8 +34,7 @@ class Segment {
             val actionType: String? = null,
             val segment: List<Float?>? = null,
             val UUID: String? = null
-    ) {
-    }
+    )
 
     internal object JsonSerializer2 : KSerializer<Segment> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor

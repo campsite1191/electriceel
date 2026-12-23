@@ -1,9 +1,8 @@
 package com.campsite1191.cove.manager
 
 import android.os.Looper
-
 import com.campsite1191.cove.util.Utils
-
+import java.time.Duration
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -11,8 +10,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-
-import java.time.Duration
 
 /**
  * The long stall: 20 s of buffering in all within a minute (see BufferingDetector)

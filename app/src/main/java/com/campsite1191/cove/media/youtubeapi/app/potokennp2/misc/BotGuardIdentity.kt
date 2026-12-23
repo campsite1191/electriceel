@@ -1,12 +1,12 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc
 
 import android.os.Build
+import android.util.Log
 import android.webkit.WebSettings
 import android.webkit.WebView
 import androidx.webkit.UserAgentMetadata
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
-import android.util.Log
 
 /**
  * Who the web poToken's BotGuard run and the WEB client say they are: the WebView as it is (its own engine, "wv", Chrome version),
@@ -29,6 +29,7 @@ internal object BotGuardIdentity {
     private const val DEVICE = "Android $ANDROID_VERSION; $MODEL Build/RQ1A.210105.003"
     private const val TEMPLATE =
         "Mozilla/5.0 (Linux; $DEVICE; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/%s Mobile Safari/537.36"
+
     /**
      * Without the WebView package's version (e.g. before Android 8)
      */

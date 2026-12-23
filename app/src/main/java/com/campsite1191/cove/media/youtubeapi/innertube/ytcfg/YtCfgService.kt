@@ -13,6 +13,7 @@ import kotlinx.serialization.json.jsonObject
 internal object YtCfgService {
     private val api = RetrofitHelper.create(YtCfgApi::class.java)
     private var cachedEncryptedHostFlags: String? = null
+
     /**
      * The visitor of the embed page the cached encryptedHostFlags are from: they're valid only with it. A /player request whose
      * X-Goog-Visitor-Id is another one is answered "This video is unavailable": WEB_EMBED's was the app's own visitor, and it answered

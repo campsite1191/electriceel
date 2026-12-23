@@ -1,25 +1,22 @@
 package com.campsite1191.cove.playback.exoplayer.selector
 
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import androidx.media3.common.Format
 import androidx.media3.common.Metadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.TrackGroup
 import androidx.media3.exoplayer.source.TrackGroupArray
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import com.campsite1191.cove.di.PlayerDataEntryPoint
 import com.campsite1191.cove.media.sabr.parser.models.SabrFormatMetadata
 import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack
-
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertSame
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertSame
 
 /**
  * Audio language "Original" (saved as "") has to find the original among the dubs, even when no track is labelled original.

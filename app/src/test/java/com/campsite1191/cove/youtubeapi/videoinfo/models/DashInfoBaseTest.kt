@@ -1,10 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
-import org.junit.Test
-
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Test
 
 class DashInfoBaseTest {
     /**

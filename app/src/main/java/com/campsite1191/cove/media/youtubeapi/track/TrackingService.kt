@@ -2,9 +2,9 @@ package com.campsite1191.cove.media.youtubeapi.track
 
 import android.util.Log
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.track.models.WatchTimeEmptyResult
+import com.campsite1191.cove.util.helpers.Helpers
 import retrofit2.Call
 
 class TrackingService private constructor() {
@@ -41,7 +41,7 @@ class TrackingService private constructor() {
         val isVideoAlmostWatched = lengthSec - positionSec < getEndThresholdSec(lengthSec)
 
         if (isVideoAlmostWatched) {
-            //positionSec = lengthSec;
+            // positionSec = lengthSec;
             createWatchRecordShort(videoId, clientPlaybackNonce, eventId, visitorMonitoringData, ofParam)
             updateWatchTimeShort(videoId, lengthSec, lengthSec, lengthSec, clientPlaybackNonce, eventId, visitorMonitoringData, ofParam)
             return
@@ -50,7 +50,7 @@ class TrackingService private constructor() {
         if (needNewRecord(videoId)) {
             createWatchRecordLong(videoId, lengthSec, oldPositionSec, clientPlaybackNonce, eventId, visitorMonitoringData, ofParam)
         }
-        //createWatchRecordLong(videoId, lengthSec, oldPositionSec, clientPlaybackNonce, eventId, visitorMonitoringData, ofParam);
+        // createWatchRecordLong(videoId, lengthSec, oldPositionSec, clientPlaybackNonce, eventId, visitorMonitoringData, ofParam);
         updateWatchTimeLong(videoId, lengthSec, oldPositionSec, positionSec, clientPlaybackNonce, eventId, visitorMonitoringData, ofParam)
     }
 

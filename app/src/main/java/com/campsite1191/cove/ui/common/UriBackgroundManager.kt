@@ -15,8 +15,8 @@ import coil3.request.ImageRequest
 import coil3.size.Scale
 import coil3.toBitmap
 import com.campsite1191.cove.R
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.util.helpers.Helpers
 
 class UriBackgroundManager(private val activity: Activity) {
     private var backgroundURI: Uri? = null
@@ -26,6 +26,7 @@ class UriBackgroundManager(private val activity: Activity) {
     private var backgroundManager: BackgroundManager? = null
     private val handler = Handler()
     private var backgroundColor = -1
+
     /**
      * The last background's load (see #showBackground), stopped when the activity goes (see #onDestroy)
      */

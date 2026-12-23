@@ -8,6 +8,9 @@ import android.os.Looper
 import android.view.Display
 import android.view.Window
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode
+import java.lang.reflect.InvocationHandler
+import java.lang.reflect.Proxy
+import java.time.Duration
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -27,9 +30,6 @@ import org.robolectric.shadows.ShadowApplication
 import org.robolectric.shadows.ShadowBuild
 import org.robolectric.shadows.ShadowDisplay
 import org.robolectric.shadows.ShadowDisplayManager
-import java.lang.reflect.InvocationHandler
-import java.lang.reflect.Proxy
-import java.time.Duration
 
 /**
  * The switch the window asks for (see UhdHelper#setPreferredDisplayModeId): given to the window, Amazon's overlay, and the display

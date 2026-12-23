@@ -1,7 +1,5 @@
 package com.campsite1191.cove.ui.dialogs.other
 
-import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
-
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.LayoutInflater
@@ -11,22 +9,23 @@ import android.widget.TextView
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.preference.DialogPreference
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import androidx.preference.DialogPreference
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentItem
-import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.playback.models.ui.CommentsReceiver
 import com.campsite1191.cove.playback.models.ui.CommentsReceiver.Backup
-import com.campsite1191.cove.config.prefs.PlayerTweaksData
-import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.mod.leanback.preference.LeanbackPreferenceDialogFragment
 import com.campsite1191.cove.ui.modern.chat.ChatListState
 import com.campsite1191.cove.ui.modern.chat.createChatListState
 import com.campsite1191.cove.ui.modern.chat.setChatListContent
 import com.campsite1191.cove.ui.widgets.chat.ChatItemMessage
 import com.campsite1191.cove.util.ViewUtil
+import com.campsite1191.cove.util.helpers.MessageHelpers
 
 class CommentsPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
     private var isTransparent = false

@@ -2,8 +2,8 @@ package com.campsite1191.cove.playback.exoplayer.selector.track
 
 import androidx.media3.common.C
 import androidx.media3.common.Format
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.TranslatedCaptionTrack
+import com.campsite1191.cove.util.helpers.Helpers
 import java.util.regex.Pattern
 
 class SubtitleTrack(rendererIndex: Int) : MediaTrack(rendererIndex) {

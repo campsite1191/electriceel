@@ -1,10 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.service.internal
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.util.Base64
-import com.campsite1191.cove.media.googlecommon.common.models.auth.AuthHeader
 import android.util.Log
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+import com.campsite1191.cove.media.googlecommon.common.models.auth.AuthHeader
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import java.security.MessageDigest
 import kotlinx.serialization.Serializable

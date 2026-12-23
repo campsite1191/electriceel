@@ -1,11 +1,19 @@
 package com.campsite1191.cove.manager
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
-
+import com.campsite1191.cove.config.prefs.AccountsData
+import com.campsite1191.cove.config.prefs.AppPrefs
+import com.campsite1191.cove.config.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.di.ChannelEntryPoint
+import com.campsite1191.cove.di.ChannelUploadsEntryPoint
+import com.campsite1191.cove.di.ChildModeEntryPoint
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.MediaServiceEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.ContentService
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.NotificationsService
@@ -18,40 +26,28 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.NotificationState
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.service.VideoStateService
-import com.campsite1191.cove.di.ChannelEntryPoint
-import com.campsite1191.cove.di.ChannelUploadsEntryPoint
-import com.campsite1191.cove.di.ChildModeEntryPoint
-import com.campsite1191.cove.di.MediaServiceEntryPoint
-import dagger.Lazy
-import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
-import javax.inject.Singleton
-import com.campsite1191.cove.config.prefs.AccountsData
-import com.campsite1191.cove.config.prefs.AppPrefs
-import com.campsite1191.cove.config.prefs.GeneralData
-import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.util.LoadingManager
 import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flatMapConcat
-import kotlinx.coroutines.Job
-
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
+import com.campsite1191.cove.util.prefs.GlobalPreferences
+import dagger.Lazy
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
-import com.campsite1191.cove.di.GeneralDataEntryPoint
-import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 @Singleton
 class MediaServiceManager @Inject constructor(
@@ -535,9 +531,9 @@ class MediaServiceManager @Inject constructor(
                     }
 
                     // BUG: YT not marked Watch later as selected
-                    //if (watchLater.isSelected() == isAdd) {
+                    // if (watchLater.isSelected() == isAdd) {
                     //    return
-                    //}
+                    // }
 
                     val editObserve: Flow<Unit> = if (isAdd) {
                         mItemService.addToPlaylistObserve(watchLater.playlistId, video.videoId)

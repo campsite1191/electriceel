@@ -1,8 +1,5 @@
 package com.campsite1191.cove.playback.models.controllers
 
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-import com.campsite1191.cove.di.AutoFrameRateHelperEntryPoint
-
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
@@ -12,14 +9,12 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.R
-import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.playback.models.BasePlayerController
-import com.campsite1191.cove.playback.models.ui.OptionCategory
-import com.campsite1191.cove.playback.models.ui.OptionItem
-import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.di.AutoFrameRateHelperEntryPoint
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.autoframerate.AutoFrameRateHelper
 import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
 import com.campsite1191.cove.playback.autoframerate.VideoFrameRateHint
@@ -28,9 +23,13 @@ import com.campsite1191.cove.playback.autoframerate.internal.DisplaySyncHelper.A
 import com.campsite1191.cove.playback.autoframerate.internal.UhdHelper
 import com.campsite1191.cove.playback.exoplayer.other.FrameRateMeter
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
-import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.playback.models.BasePlayerController
+import com.campsite1191.cove.playback.models.ui.OptionCategory
+import com.campsite1191.cove.playback.models.ui.OptionItem
+import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.util.TvQuickActions
 import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.util.helpers.Helpers
 import java.util.ArrayList
 import java.util.Arrays
 import java.util.Collections
@@ -361,7 +360,7 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
 
         // Sometimes AFR is not working on activity startup. Trying to fix with delay.
         applyAfrDelayed()
-        //applyAfr();
+        // applyAfr();
     }
 
     /**
@@ -534,7 +533,7 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
             newMode?.refreshRate
         )
         Log.d(TAG, message)
-        //MessageHelpers.showLongMessage(getActivity(), message);
+        // MessageHelpers.showLongMessage(getActivity(), message);
         if (isPlayerShown() && !getPlayerData().isVideoOff) {
             maybePausePlayback()
             if (isHoldPause()) {
@@ -566,10 +565,8 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
         // Two of a mode skip it (see DisplaySyncHelper#FAILED_SWITCHES_TO_SKIP). FIX: none, the display has one mode (see
         // DisplaySyncHelper#syncDisplayMode): nothing failed, and it was told as "Failed: mode unknown" for each video.
         if (newMode != null) {
-
         } else {
             val currentMode = getCurrentMode()
-
         }
 
         mRequestedMode = null
@@ -605,7 +602,6 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
         // FIX: the AFR applied again (e.g. the quality dialog closed) with the display still in the mode switched to for the video: no
         // switch needed then, but "No switch: ... matches" took the place of the switch made
         if (mSwitchedMode == null || !UhdHelper.isSameMode(mSwitchedMode, getCurrentMode())) {
-
         }
 
         mRequestedMode = null
@@ -1513,7 +1509,6 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
     fun isListedRefreshRate(refreshRate: Float, ratesMilli: List<Int>): Boolean =
         UhdHelper.isListedRate(refreshRate, ratesMilli)
 
-
     @JvmStatic
     fun createAutoFrameRateCategory(context: Context, playerData: PlayerData): OptionCategory =
         createAutoFrameRateCategory(context, playerData, {}, {}, {}, {}, {})
@@ -1764,7 +1759,6 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
             AUTO_FRAME_RATE_MODES_ID, OptionCategory.TYPE_LONG_TEXT, title, UiOptionItem.from(result.toString())
         )
     }
-
 
         private val TAG = AutoFrameRateController::class.java.simpleName
         private const val AUTO_FRAME_RATE_DELAY_MS = 500L

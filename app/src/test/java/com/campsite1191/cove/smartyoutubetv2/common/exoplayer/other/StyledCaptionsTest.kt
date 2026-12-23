@@ -13,6 +13,7 @@ import androidx.media3.extractor.text.SubtitleDecoder
 import androidx.media3.extractor.text.SubtitleInputBuffer
 import androidx.media3.extractor.text.SubtitleOutputBuffer
 import com.campsite1191.cove.util.helpers.Helpers
+import java.util.Collections
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -21,7 +22,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.util.Collections
 
 /**
  * Captions in the colors, italics and places their author gave them (issue #95). The cues are YouTube's, as it served them on

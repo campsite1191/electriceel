@@ -23,7 +23,7 @@ internal abstract class JsChallengeProvider {
                 validateRequest(request)
                 validatedRequests.add(request)
             } catch (e: JsChallengeProviderRejectedRequest) {
-                yield(JsChallengeProviderResponse(request=request, error=e))
+                yield(JsChallengeProviderResponse(request = request, error = e))
             }
         }
         yieldAll(realBulkSolve(validatedRequests))

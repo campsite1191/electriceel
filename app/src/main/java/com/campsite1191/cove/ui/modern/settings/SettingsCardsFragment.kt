@@ -12,17 +12,17 @@ import android.widget.TextView
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.fragment.app.Fragment
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.ui.settingscards.SettingsSearchBar
 import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
-import com.campsite1191.cove.ui.modern.common.sentenceCase
-import com.campsite1191.cove.view.SettingsCardsView
-import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.common.CoveIcons
 import com.campsite1191.cove.ui.modern.common.SearchColumns
 import com.campsite1191.cove.ui.modern.common.Theme
+import com.campsite1191.cove.ui.modern.common.sentenceCase
 import com.campsite1191.cove.ui.modern.dialogs.DialogActivity
-import com.campsite1191.cove.config.ui.settingscards.SettingsSearchBar
+import com.campsite1191.cove.view.SettingsCardsView
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.ArrayList
 import javax.inject.Inject
@@ -35,6 +35,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class SettingsCardsFragment : Fragment(), SettingsCardsView {
     @Inject lateinit var presenter: SettingsCardsPresenter
+
     @Inject lateinit var appDialogPresenter: AppDialogPresenter
     private var searchBar: SettingsSearchBar? = null
     private val items = ArrayList<SettingsItem>()

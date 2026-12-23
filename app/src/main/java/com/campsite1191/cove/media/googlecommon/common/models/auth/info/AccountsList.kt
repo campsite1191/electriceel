@@ -6,7 +6,6 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
-
 @Serializable(with = AccountsList.JsonSerializer2::class)
 class AccountsList {
     private var mAccounts: List<AccountInt>? = null

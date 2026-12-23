@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.videocategory
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
-
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

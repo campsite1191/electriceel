@@ -1,5 +1,7 @@
 package com.campsite1191.cove.util.okhttp.interceptors
 
+import java.io.IOException
+import java.util.zip.Inflater
 import okhttp3.Headers
 import okhttp3.Interceptor
 import okhttp3.MediaType
@@ -14,8 +16,6 @@ import okio.InflaterSource
 import okio.buffer
 import okio.source
 import org.brotli.dec.BrotliInputStream
-import java.io.IOException
-import java.util.zip.Inflater
 
 open class UnzippingInterceptor : Interceptor {
     @Throws(IOException::class)
@@ -37,10 +37,10 @@ open class UnzippingInterceptor : Interceptor {
             return response
         }
 
-        //check if we have gzip response
+        // check if we have gzip response
         val contentEncoding = response.headers["Content-Encoding"]
 
-        //this is used to decompress gzipped responses
+        // this is used to decompress gzipped responses
         if (contentEncoding != null && contentEncoding == "gzip") {
             val contentLength = -1L
             val responseBody = GzipSource(body.source())

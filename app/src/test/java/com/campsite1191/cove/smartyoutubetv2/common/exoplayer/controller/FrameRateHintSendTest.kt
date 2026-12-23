@@ -3,21 +3,18 @@ package com.campsite1191.cove.playback.exoplayer.controller
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import com.campsite1191.cove.playback.autoframerate.VideoFrameRateHint
-import com.campsite1191.cove.playback.models.listener.PlayerEventListener
 import com.campsite1191.cove.playback.exoplayer.renderer.DebugInfoMediaCodecVideoRenderer
-
+import com.campsite1191.cove.playback.models.listener.PlayerEventListener
+import java.lang.reflect.Proxy
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicInteger
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-
-import java.lang.reflect.Proxy
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.atomic.AtomicInteger
-
-import org.junit.Assert.assertEquals
 
 /**
  * The surface's frame rate hint is sent to the playback thread once a change: the same hint again (e.g. the AFR applied again) isn't

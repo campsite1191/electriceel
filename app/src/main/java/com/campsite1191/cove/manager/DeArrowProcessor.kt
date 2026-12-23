@@ -1,15 +1,15 @@
 package com.campsite1191.cove.manager
 
 import android.util.Log
-import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.config.prefs.DeArrowData
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
-import kotlinx.coroutines.Job
+import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
+import com.campsite1191.cove.model.VideoGroup
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Job
 
 /**
  * Replaces the cards' titles and thumbnails with DeArrow's. One instance for the app: the settings it reads are the

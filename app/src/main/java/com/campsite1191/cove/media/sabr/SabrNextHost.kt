@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.sabr
 
-
 /**
  * Moves a SABR stream to its next host (see SabrManifest#maybeUseNextCdn) for a request of it that had no answer, not even its headers,
  * and that a data source sends again before the engine's timeouts (the app's SabrInitRetryDataSource). Given to the data source by the

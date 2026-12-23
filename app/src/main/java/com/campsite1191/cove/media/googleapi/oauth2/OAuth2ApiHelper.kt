@@ -8,7 +8,7 @@ internal object OAuth2ApiHelper {
     const val GRANT_TYPE = "urn:ietf:params:oauth:grant-type:device_code"
     const val GRANT_TYPE_REFRESH = "refresh_token"
 
-    //const val DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.file"
+    // const val DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.file"
     const val DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file"
     const val YOUTUBE_SCOPE = "https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/youtube.readonly"
     const val SIGN_IN_DATA_SCOPE = "email openid profile"

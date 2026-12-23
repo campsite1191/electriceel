@@ -1,38 +1,38 @@
 package com.campsite1191.cove.manager
 
-import com.campsite1191.cove.di.MediaServiceEntryPoint
 import android.content.Context
 import android.util.Log
 import androidx.annotation.VisibleForTesting
-import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
-import javax.inject.Singleton
+import com.campsite1191.cove.di.MediaServiceEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.util.helpers.FileHelpers
-import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
-import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapConcat
-import kotlinx.coroutines.flow.take
-import kotlinx.coroutines.withTimeoutOrNull
+import com.campsite1191.cove.util.helpers.FileHelpers
+import com.campsite1191.cove.util.helpers.Helpers
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.util.Collections
 import java.util.HashMap
 import java.util.HashSet
 import java.util.concurrent.ConcurrentHashMap
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Knows the channels the signed-in account is subscribed to, by id and by name, for the filters of the channels (see ChannelGroupFilter):

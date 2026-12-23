@@ -10,10 +10,10 @@ import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.TransferListener
 import androidx.media3.exoplayer.upstream.Loader
-import com.campsite1191.cove.playback.exoplayer.other.CurrentLoad
 import com.campsite1191.cove.media.sabr.GoogleVideoHosts
 import com.campsite1191.cove.media.sabr.SabrChunkSource
 import com.campsite1191.cove.media.sabr.SabrNextHost
+import com.campsite1191.cove.playback.exoplayer.other.CurrentLoad
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.util.concurrent.Executors
@@ -335,6 +335,7 @@ class SabrInitRetryDataSource private constructor(
         val peekBuffer = ByteArray(PEEK_BYTES)
         var peekLength = 0
         var peekError: IOException? = null
+
         @Volatile
         private var isOpened = false
         private var ended = false

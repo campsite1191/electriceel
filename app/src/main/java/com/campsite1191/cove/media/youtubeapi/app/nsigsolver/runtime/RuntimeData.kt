@@ -4,7 +4,7 @@ import java.security.MessageDigest
 
 internal enum class ScriptType(val value: String) {
     LIB("lib"),
-    CORE("core");
+    CORE("core")
 }
 
 internal enum class ScriptVariant(val value: String) {
@@ -13,7 +13,7 @@ internal enum class ScriptVariant(val value: String) {
     UNMINIFIED("unminified"),
     DENO_NPM("deno_npm"),
     BUN_NPM("bun_npm"),
-    V8_NPM("v8_npm");
+    V8_NPM("v8_npm")
 }
 
 internal enum class ScriptSource(val value: String) {
@@ -21,7 +21,7 @@ internal enum class ScriptSource(val value: String) {
     BINARY("binary"),
     CACHE("cache"),
     WEB("web"),
-    BUILTIN("builtin");
+    BUILTIN("builtin")
 }
 
 internal data class Script(
@@ -38,6 +38,6 @@ internal data class Script(
     }
 
     override fun toString(): String {
-        return "<Script ${type.value} v${version} (source: ${source.value}) variant=${variant.value} size=${code.length} hash=${hash.take(7)}...>"
+        return "<Script ${type.value} v$version (source: ${source.value}) variant=${variant.value} size=${code.length} hash=${hash.take(7)}...>"
     }
 }

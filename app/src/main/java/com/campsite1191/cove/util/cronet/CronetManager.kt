@@ -1,8 +1,8 @@
 package com.campsite1191.cove.util.cronet
 
 import android.content.Context
-import androidx.annotation.OptIn
 import android.util.Log
+import androidx.annotation.OptIn
 import java.io.File
 import java.util.concurrent.Executors
 import org.chromium.net.CronetEngine
@@ -13,28 +13,35 @@ import org.chromium.net.impl.NativeCronetProvider
 
 object CronetManager {
     private val TAG = CronetManager::class.java.simpleName
+
     /**
      * In the app's no-backup dir: Cronet's own data, its host cache among it (see newBuilder). Not in its cache dir: the app empties
      * that on each exit with Back (ViewManager#clearCaches), and the cache kept across runs would never reach the next.
      */
     private const val STORAGE_DIR = "cronet"
+
     /**
      * A new lookup of a name whose cached answer expired that takes longer is answered from the cache (see newDnsOptions). One the
      * system's cache answers takes a few ms.
      */
     private const val STALE_DNS_FRESH_LOOKUP_MS = 100L
+
     /**
      * At most this long past its expiry, a cached answer is taken (see newDnsOptions)
      */
     private const val STALE_DNS_MAX_EXPIRED_MS = 24 * 60 * 60 * 1_000L
+
     /**
      * Of the engine's making: one thread makes it, the others wait for it (see warmUp)
      */
     private val lock = Any()
+
     @Volatile
     private var engine: CronetEngine? = null
+
     // Under the lock
     private var isWarmUpStarted = false
+
     @Volatile
     private var requestFinishedListener: RequestFinishedListener? = null
 
@@ -103,10 +110,10 @@ object CronetManager {
      */
     private fun makeEngine(context: Context): CronetEngine? {
         if (engine == null) {
-            //val wrapper = CronetEngineWrapper(context)
-            //engine = wrapper.cronetEngine
+            // val wrapper = CronetEngineWrapper(context)
+            // engine = wrapper.cronetEngine
 
-            //engine = CronetEngine.Builder(context)
+            // engine = CronetEngine.Builder(context)
             //    .enableQuic(true)
             //    .enableHttp2(true)
             //    .enableBrotli(true)
@@ -117,8 +124,8 @@ object CronetManager {
                 // NOTE: the caching is mainly intended to fix the bot guard check errors (e.g. auto-translated subtitles).
                 // NOTE: Cronet QUIC/HTTP cache is not suitable here. Use ExoPlayer CacheDataSource for media/subtitle caching instead.
                 // More info: https://github.com/yuliskov/SharedModules/pull/11
-                //val cacheDir = File(context.cacheDir, "StCronet")
-                //cacheDir.mkdirs()
+                // val cacheDir = File(context.cacheDir, "StCronet")
+                // cacheDir.mkdirs()
 
                 val built = try {
                     newBuilder(context, true).build()
@@ -154,12 +161,12 @@ object CronetManager {
             .enableQuic(true)
             .enableHttp2(true)
             .enableBrotli(true)
-            //.setStoragePath(cacheDir.absolutePath) // cache dir
-            //.enableHttpCache(CronetEngine.Builder.HTTP_CACHE_DISK_NO_HTTP, 2 * 1024 * 1024) // cache size
-            //.addQuicHint("youtube.com", 80, 80)
+            // .setStoragePath(cacheDir.absolutePath) // cache dir
+            // .enableHttpCache(CronetEngine.Builder.HTTP_CACHE_DISK_NO_HTTP, 2 * 1024 * 1024) // cache size
+            // .addQuicHint("youtube.com", 80, 80)
 
         // Do these tweaks have negative side effects? (StaleDNS is on, see newDnsOptions)
-        //if (builder is ExperimentalCronetEngine.Builder) {
+        // if (builder is ExperimentalCronetEngine.Builder) {
         //    val experimentalOptions = """
         //        {
         //            "AsyncResolver": {
@@ -178,7 +185,7 @@ object CronetManager {
         //    """.trimIndent()
         //
         //    builder.setExperimentalOptions(experimentalOptions)
-        //}
+        // }
 
         if (!withHostCache) {
             return builder

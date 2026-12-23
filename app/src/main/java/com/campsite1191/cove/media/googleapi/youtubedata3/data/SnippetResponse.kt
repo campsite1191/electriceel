@@ -50,15 +50,18 @@ internal data class SnippetWrapper(
             val description: String? = null
         )
     }
+
     @Serializable
     data class TopicDetails(
         val topicCategories: List<String?>? = null // e.g. https://en.wikipedia.org/wiki/Music
     )
+
     @Serializable
     data class ContentDetails(
         val duration: String? = null, // PT2H4M4S
         val itemCount: Int? = null // for playlists
     )
+
     @Serializable
     data class Statistics(
         val viewCount: String? = null // a number in a string, e.g. "1234567"

@@ -10,7 +10,6 @@ import android.system.OsConstants
 import android.text.TextUtils
 import android.util.Log
 import androidx.core.content.FileProvider
-import org.apache.commons.io.IOUtils
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.Closeable
@@ -25,6 +24,7 @@ import java.io.InputStreamReader
 import java.io.SequenceInputStream
 import java.nio.charset.Charset
 import java.util.Arrays
+import org.apache.commons.io.IOUtils
 
 open class FileHelpers {
     private class FilesDir(val mApp: Context, val mDir: File)

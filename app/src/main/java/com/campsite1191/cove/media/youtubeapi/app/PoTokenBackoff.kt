@@ -14,17 +14,20 @@ import android.os.SystemClock
 internal class PoTokenBackoff(private val clock: () -> Long = { SystemClock.elapsedRealtime() }) {
     @Volatile
     private var untilMs = -1L
+
     /**
      * In a row, since a token was last made
      */
     @Volatile
     private var failures = 0
+
     /**
      * The failure it backs off for, e.g. "TLS failed (www.google.com)", null when it doesn't
      */
     @Volatile
     var cause: String? = null
         private set
+
     /**
      * What the make that it backs off for failed with, null when it doesn't
      */

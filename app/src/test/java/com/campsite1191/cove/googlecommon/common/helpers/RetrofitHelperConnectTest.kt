@@ -1,5 +1,9 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
+import java.io.IOException
+import java.lang.reflect.Proxy
+import java.net.ConnectException
+import java.net.SocketTimeoutException
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.ResponseBody
@@ -12,10 +16,6 @@ import org.junit.Before
 import org.junit.Test
 import retrofit2.Call
 import retrofit2.Response
-import java.io.IOException
-import java.lang.reflect.Proxy
-import java.net.ConnectException
-import java.net.SocketTimeoutException
 
 /**
  * A request that couldn't connect gets no response from getResponse, as one with no answer: the refusal is kept for the client's

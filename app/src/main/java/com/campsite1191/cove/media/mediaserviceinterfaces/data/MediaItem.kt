@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.mediaserviceinterfaces.data
 
-
 interface MediaItem {
     val type: Int
 

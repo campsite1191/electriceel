@@ -1,47 +1,45 @@
 package com.campsite1191.cove.presenter.base
 
-import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
-
-import com.campsite1191.cove.di.GeneralDataEntryPoint
-
 import android.app.Activity
 import android.content.Context
 import android.view.View
 import androidx.fragment.app.Fragment
+import com.campsite1191.cove.config.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
+import com.campsite1191.cove.config.prefs.SearchData
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.MediaServiceEntryPoint
+import com.campsite1191.cove.di.PlaybackEntryPoint
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+import com.campsite1191.cove.di.SearchDataEntryPoint
+import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
+import com.campsite1191.cove.di.SidebarServiceEntryPoint
+import com.campsite1191.cove.di.ViewManagerEntryPoint
+import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.manager.TickleManager
 import com.campsite1191.cove.media.mediaserviceinterfaces.CommentsService
 import com.campsite1191.cove.media.mediaserviceinterfaces.ContentService
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.NotificationsService
 import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.model.Playlist
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.PlaybackPresenter
-import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.presenter.interfaces.Presenter
 import com.campsite1191.cove.presenter.service.SidebarService
+import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.view.BrowseView
 import com.campsite1191.cove.view.ChannelUploadsView
 import com.campsite1191.cove.view.ChannelView
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.SearchView
 import com.campsite1191.cove.view.ViewManager
-import com.campsite1191.cove.di.ViewManagerEntryPoint
-import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.di.MediaServiceEntryPoint
-import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
-import com.campsite1191.cove.di.SidebarServiceEntryPoint
-import com.campsite1191.cove.manager.TickleManager
-import com.campsite1191.cove.config.prefs.GeneralData
-import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.config.prefs.PlayerTweaksData
-import com.campsite1191.cove.config.prefs.SearchData
-import com.campsite1191.cove.di.SearchDataEntryPoint
-import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import java.lang.ref.WeakReference
 import java.util.Collections
-import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
     private var viewRef = WeakReference<T>(null)
@@ -112,8 +110,8 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
     override fun onViewDestroyed() {
         // Multiple views with same presenter fix?
         // View stays in RAM after has been destroyed. Is it a bug?
-        //mView = new WeakReference<>(null);
-        //mActivity = new WeakReference<>(null);
+        // mView = new WeakReference<>(null);
+        // mActivity = new WeakReference<>(null);
     }
 
     override fun onViewPaused() {
@@ -134,7 +132,7 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
             onFiltersApplied(context?.let { ShownVideoFilterEntryPoint.from(it).apply() } ?: emptyList())
         }
 
-        //showBootDialogs();
+        // showBootDialogs();
     }
 
     override fun onFinish() {

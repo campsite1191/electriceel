@@ -3,6 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.app.potokennp2.generators
 import android.content.Context
 import android.hardware.display.DisplayManager
 import android.util.DisplayMetrics
+import android.util.Log
 import android.view.Display
 import android.view.View
 import android.webkit.ConsoleMessage
@@ -15,18 +16,16 @@ import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
-import android.util.Log
-import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.BadWebViewException
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.BotGuardRequestException
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenException
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenGenerator
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.RendererGoneException
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.buildExceptionForJsError
+import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.checkNotInBackground
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.destroyBotGuard
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.downloadInterpreter
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.evaluateJavascriptLegacy
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.checkNotInBackground
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.hasThermalServiceBug
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.hasUsbServiceBug
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.onRendererGone
@@ -38,12 +37,13 @@ import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.runOnMainThrea
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.stringToU8
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.u8ToBase64
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import com.campsite1191.cove.util.okhttp.OkHttpManager
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import java.util.regex.Pattern
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * V2 version of https://github.com/Brainicism/bgutil-ytdlp-pot-provider generator with my changes that fix request hanging.
@@ -62,18 +62,22 @@ internal class TvPoTokenWebView4 private constructor(
 ) : PoTokenGenerator {
     private val webView = WebView(context)
     private val poTokenEmitters = mutableListOf<Pair<String, (String) -> Unit>>()
+
     @Volatile
     var initError: Throwable? = null
     override var expirationMs: Long = -1
         private set
+
     /**
      * Its renderer died: the WebView can only be destroyed (see destroyBotGuard). Of the main thread, like close.
      */
     private var isRendererGone = false
+
     /**
      * Closed by an error, then by its owner: once
      */
     private var isClosed = false
+
     /**
      * The BotGuard request going on, e.g. "interpreter www.google.com" (see botGuardRequest), null for none: one still going when the
      * generator's time runs out is what it waited for (see newPoTokenGenerator)
@@ -155,7 +159,7 @@ internal class TvPoTokenWebView4 private constructor(
                 WebSettingsCompat.setSafeBrowsingEnabled(settings, enabled)
             } catch (e: AbstractMethodError) { // Sometimes happens on Android 8/9
                 e.printStackTrace()
-                //getAdapter(settings).setSafeBrowsingEnabled(enabled); // try alt approach from WebSettingsCompat
+                // getAdapter(settings).setSafeBrowsingEnabled(enabled); // try alt approach from WebSettingsCompat
             }
         }
     }
@@ -474,6 +478,7 @@ internal class TvPoTokenWebView4 private constructor(
     //endregion
 
     //region Handling multiple emitters
+
     /**
      * Adds the ([identifier], [emitter]) pair to the [poTokenEmitters] list. This makes it so that
      * multiple poToken requests can be generated invparallel, and the results will be notified to
@@ -512,6 +517,7 @@ internal class TvPoTokenWebView4 private constructor(
     //endregion
 
     //region Utils
+
     /**
      * Makes a POST request to [url] with the given [data] by setting the correct headers. Calls
      * [onInitializationErrorCloseAndCancel] in case of any network errors and also if the response
@@ -637,9 +643,11 @@ internal class TvPoTokenWebView4 private constructor(
 
     companion object : PoTokenGenerator.Factory {
         private val TAG = TvPoTokenWebView4::class.simpleName
+
         // Public API key used by BotGuard, which has been got by looking at BotGuard requests
         private const val GOOGLE_API_KEY = "AIzaSyDyT5W0Jh49F30Pqqtyfdf7pDLFKLJoAnw" // NOSONAR
         private const val REQUEST_KEY = "O43z0dpjhgX20SCx4KAo"
+
         /**
          * BotGuard runs as, and its requests send, the TV client's own user agent: the one its player requests and its streams send.
          * Run as a Mac desktop one (Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36(KHTML, like Gecko)), BotGuard
@@ -650,6 +658,7 @@ internal class TvPoTokenWebView4 private constructor(
         internal val USER_AGENT: String = DefaultHeaders.APP_USER_AGENT
         private const val JS_INTERFACE = "PoTokenWebView"
         private const val BASE_URL = "https://jnn-pa.googleapis.com"
+
         /**
          * BotGuard's requests, in the order they're made (see botGuardRequest): the challenge (from /att/get, else from the homepage),
          * the interpreter's script it names, and the integrity token once BotGuard ran
@@ -658,6 +667,7 @@ internal class TvPoTokenWebView4 private constructor(
         private const val STEP_HOMEPAGE = "homepage"
         private const val STEP_INTERPRETER = "interpreter"
         private const val STEP_GENERATE_IT = "GenerateIT"
+
         /**
          * Of the generator getting ready: BotGuard's requests and its run
          */
@@ -722,7 +732,7 @@ internal class TvPoTokenWebView4 private constructor(
                     potWvRef.get()?.close()
                 }
 
-                val timeout = PoTokenException("${TAG}: failed to initialize within the specified time")
+                val timeout = PoTokenException("$TAG: failed to initialize within the specified time")
                 // A BotGuard request still going: no answer came in the generator's time, as on a connection that times out (N888ND4C:
                 // three starts waited the 20 s for it)
                 val request = potWv?.request

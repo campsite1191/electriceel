@@ -1,11 +1,5 @@
 package com.campsite1191.cove.util
 
-import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
-
-import com.campsite1191.cove.di.GeneralDataEntryPoint
-
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import android.annotation.TargetApi
 import android.content.Context
 import android.os.Build
@@ -13,12 +7,33 @@ import android.text.TextUtils
 import android.util.Log
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
+import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.di.CaptionStylesDataEntryPoint
+import com.campsite1191.cove.di.CensoredWordsDataEntryPoint
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.MediaServiceEntryPoint
+import com.campsite1191.cove.di.MusicAutoplayManagerEntryPoint
+import com.campsite1191.cove.di.PlaybackEntryPoint
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+import com.campsite1191.cove.di.PlaylistOrderKeeperEntryPoint
+import com.campsite1191.cove.di.SentenceSubtitlesDataEntryPoint
+import com.campsite1191.cove.di.SponsorBlockDataEntryPoint
+import com.campsite1191.cove.di.ViewManagerEntryPoint
+import com.campsite1191.cove.di.WatchLaterEntryPoint
+import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.manager.WatchLaterManager
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.R
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.media.youtubeapi.playlist.impl.YouTubePlaylistInfo
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeMediaItemService
 import com.campsite1191.cove.model.Playlist
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.model.SimpleMediaItem
@@ -28,34 +43,16 @@ import com.campsite1191.cove.playback.models.manager.PlayerManager
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
-import com.campsite1191.cove.di.ViewManagerEntryPoint
-import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.di.MediaServiceEntryPoint
-import com.campsite1191.cove.di.MusicAutoplayManagerEntryPoint
-import com.campsite1191.cove.di.PlaylistOrderKeeperEntryPoint
-import com.campsite1191.cove.manager.WatchLaterManager
-import com.campsite1191.cove.di.WatchLaterEntryPoint
-import com.campsite1191.cove.di.CaptionStylesDataEntryPoint
-import com.campsite1191.cove.di.CensoredWordsDataEntryPoint
-import com.campsite1191.cove.di.SentenceSubtitlesDataEntryPoint
-import com.campsite1191.cove.config.prefs.GeneralData
-import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.config.prefs.PlayerData
-import com.campsite1191.cove.config.prefs.PlayerTweaksData
-import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
-import com.campsite1191.cove.media.youtubeapi.playlist.impl.YouTubePlaylistInfo
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeMediaItemService
-import kotlinx.coroutines.flow.Flow
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
 import java.util.Collections
 import java.util.LinkedHashMap
 import java.util.Locale
-import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
-import com.campsite1191.cove.di.MainUIDataEntryPoint
-import com.campsite1191.cove.di.SponsorBlockDataEntryPoint
+import kotlinx.coroutines.flow.Flow
 
 class AppDialogUtil private constructor() {
     fun interface OnVideoClick {
@@ -408,7 +405,7 @@ class AppDialogUtil private constructor() {
         @JvmStatic
         fun createAudioVolumeCategory(context: Context, onSetCallback: Runnable): OptionCategory {
             val playerData = PlayerDataEntryPoint.from(context)
-            //val playerTweaksData = PlayerTweaksDataEntryPoint.from(context)
+            // val playerTweaksData = PlayerTweaksDataEntryPoint.from(context)
             val title = context.getString(R.string.player_volume)
 
             val options: MutableList<OptionItem> = ArrayList()
@@ -420,7 +417,7 @@ class AppDialogUtil private constructor() {
                         String.format("%s%%", scalePercent),
                         { _ ->
                             playerData.setPlayerVolume(scale)
-                            //playerTweaksData.setPlayerAutoVolumeEnabled(scalePercent == 100);
+                            // playerTweaksData.setPlayerAutoVolumeEnabled(scalePercent == 100);
 
                             if (scalePercent > 100) {
                                 MessageHelpers.showLongMessage(context, R.string.volume_boost_warning)
@@ -634,7 +631,7 @@ class AppDialogUtil private constructor() {
                         speed.toString(),
                         { _ ->
                             if (playbackController != null) {
-                                //playerData.setSpeed(playbackController.getVideo().channelId, speed);
+                                // playerData.setSpeed(playbackController.getVideo().channelId, speed);
                                 playbackController.setSpeed(speed)
                             } else {
                                 playerData.setSpeed(speed)
@@ -1172,7 +1169,7 @@ class AppDialogUtil private constructor() {
             for (video in playlist.getAll()) {
                 val title = video.getTitle()
                 val author = video.getAuthor()
-                //options.add(0, UiOptionItem.from( // Add to start (recent videos on top)
+                // options.add(0, UiOptionItem.from( // Add to start (recent videos on top)
                 options.add(
                     UiOptionItem.from( // Add to end (like on mobile client)
                         String.format("%s - %s", title ?: "...", author ?: "..."),

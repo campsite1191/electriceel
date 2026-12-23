@@ -6,7 +6,6 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
-
 @Serializable(with = AdaptiveVideoFormat.JsonSerializer2::class)
 open class AdaptiveVideoFormat : VideoFormat() {
 @Serializable(with = Range.JsonSerializer2::class)
@@ -27,8 +26,7 @@ open class AdaptiveVideoFormat : VideoFormat() {
     internal data class JsonWire(
             val start: String? = null,
             val end: String? = null
-    ) {
-    }
+    )
 
     internal object JsonSerializer2 : KSerializer<Range> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor

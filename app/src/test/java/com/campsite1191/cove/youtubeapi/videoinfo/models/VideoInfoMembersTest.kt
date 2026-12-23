@@ -1,13 +1,13 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
 import com.campsite1191.cove.TestJson
+import java.io.InputStream
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.io.InputStream
 
 /**
  * A members' video the account can't watch is told by the offer of the player response, which isn't translated, unlike its reason

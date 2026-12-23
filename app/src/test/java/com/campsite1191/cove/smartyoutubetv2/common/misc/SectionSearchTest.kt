@@ -6,9 +6,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
 import com.campsite1191.cove.model.SimpleMediaItem
 import com.campsite1191.cove.model.Video
-
 import java.lang.reflect.Proxy
-
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

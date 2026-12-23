@@ -1,14 +1,14 @@
 package com.campsite1191.cove.media.youtubeapi.comments.impl
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentItem
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.comments.gen.CommentItemWrapper
 import com.campsite1191.cove.media.youtubeapi.comments.gen.getContinuationKey
 import com.campsite1191.cove.media.youtubeapi.comments.gen.getContinuationLabel
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getOptimalResThumbnailUrl
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getText
+import com.campsite1191.cove.util.helpers.Helpers
 
-internal data class CommentItemImpl(val commentItemWrapper: CommentItemWrapper): CommentItem {
+internal data class CommentItemImpl(val commentItemWrapper: CommentItemWrapper) : CommentItem {
     private val commentRenderer by lazy {
         commentItemWrapper.commentThreadRenderer?.comment?.commentRenderer
     }

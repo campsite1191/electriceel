@@ -1,8 +1,8 @@
 package com.campsite1191.cove.config.prefs
 
 import android.content.Context
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
+import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -118,7 +118,7 @@ class SearchData @Inject constructor(
             isFocusOnResultsEnabled = Helpers.parseBoolean(split, 2, true)
             isKeyboardAutoShowEnabled = Helpers.parseBoolean(split, 3, true)
             isTempBackgroundModeEnabled = Helpers.parseBoolean(split, 4, false)
-            //mIsAltSpeechRecognizerEnabled
+            // mIsAltSpeechRecognizerEnabled
             speechRecognizerType = Helpers.parseInt(split, 6, SPEECH_RECOGNIZER_SYSTEM)
             // None of the engines (e.g. kept by another version): the default one, which the settings then show as chosen.
             // Otherwise no engine is chosen there and the search falls back to the keyboard.

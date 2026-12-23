@@ -1,7 +1,6 @@
 package com.campsite1191.cove.manager
 
 import com.campsite1191.cove.util.helpers.Helpers
-
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File

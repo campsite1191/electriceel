@@ -1,7 +1,5 @@
 package com.campsite1191.cove.ui.modern.compose
 
-import com.campsite1191.cove.R as CommonR
-
 import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
@@ -31,8 +29,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -66,19 +62,22 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.viewinterop.AndroidView
-import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.playback.models.controllers.VideoLoaderController
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import com.campsite1191.cove.R
+import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.util.ClickbaitRemover
-import com.campsite1191.cove.R
+import com.campsite1191.cove.di.AiSListFilterDataEntryPoint
+import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.playback.models.controllers.VideoLoaderController
 import com.campsite1191.cove.ui.modern.common.Theme
 import com.campsite1191.cove.ui.modern.widgets.CardMetadata
 import com.campsite1191.cove.ui.modern.widgets.VideoCardView as LegacyCard
 import com.campsite1191.cove.ui.widgets.embedplayer.EmbedPlayerView
+import com.campsite1191.cove.util.ClickbaitRemover
 import kotlinx.coroutines.delay
-import com.campsite1191.cove.di.MainUIDataEntryPoint
-import com.campsite1191.cove.di.AiSListFilterDataEntryPoint
 
 private const val PREVIEW_START_DELAY_MS = 2_000L
 private const val PREVIEW_STOP_DELAY_MS = 500L

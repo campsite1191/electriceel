@@ -8,10 +8,8 @@ import androidx.preference.MultiSelectListPreference
 import androidx.preference.Preference
 import androidx.preference.SwitchPreference
 import androidx.preference.TwoStatePreference
-import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
-import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.ui.dialogs.other.ButtonPreference
 import com.campsite1191.cove.ui.dialogs.other.ChatPreference
 import com.campsite1191.cove.ui.dialogs.other.CommentsPreference
@@ -20,6 +18,8 @@ import com.campsite1191.cove.ui.dialogs.other.FixedLinesSwitchPreference
 import com.campsite1191.cove.ui.dialogs.other.RadioListPreference
 import com.campsite1191.cove.ui.dialogs.other.ReorderListPreference
 import com.campsite1191.cove.ui.dialogs.other.StringListPreference
+import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.util.helpers.MessageHelpers
 import java.util.ArrayList
 import java.util.Collections
 import java.util.HashMap
@@ -32,12 +32,16 @@ class AppPreferenceManager @JvmOverloads constructor(
 ) {
     // A switch or a radio option -> the preferences that are enabled only while it's on (see OptionItem.setRequired)
     private val dependents = HashMap<OptionItem, MutableList<Preference>>()
+
     // A preference -> the items it requires, any one of them enables it
     private val requirements = HashMap<Preference, Array<OptionItem>>()
+
     // The current value of a list under its title
     private val showValues: Boolean
+
     // The preferences whose summary is their value, not a summary of their own
     private val valueSummaries = HashSet<Preference>()
+
     /**
      * The preference built for each category, to show its items' states again (see refreshStates)
      */

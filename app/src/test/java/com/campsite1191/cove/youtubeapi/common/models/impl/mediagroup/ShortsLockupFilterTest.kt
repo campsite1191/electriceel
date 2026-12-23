@@ -1,25 +1,25 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
-import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
-import kotlinx.serialization.json.decodeFromJsonElement
-
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import androidx.test.platform.app.InstrumentationRegistry
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonArray
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.util.TestHelpers
-import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.aislist.SearchLockupsApiMock
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.Shelf
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 import com.campsite1191.cove.media.youtubeapi.next.v2.mock.MockUtils
 import com.campsite1191.cove.media.youtubeapi.search.v2.gen.getSections
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.util.TestHelpers
+import com.campsite1191.cove.util.prefs.GlobalPreferences
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonArray
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -27,8 +27,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
-import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 
 /**
  * Hide shorts removes the shorts TV gives as lockups (issue #68)
@@ -106,6 +104,7 @@ class ShortsLockupFilterTest {
         const val LANDSCAPE_SHORT_ID = "wE3LAFh5KVE"
         const val PORTRAIT_SHORT_ID = "L0wa-yh2iSk"
         const val VIDEO_ID = "rAaeBgOmDY8"
+
         // The lockups of type LOCKUP_CONTENT_TYPE_SHORT in search/2026.10.05_search_lockups.json
         const val SEARCH_SHORTS = 52
     }

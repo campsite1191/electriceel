@@ -1,23 +1,39 @@
 package com.campsite1191.cove.ui.main
 
-import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
-
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import android.app.Application
 import android.content.ComponentCallbacks2
 import android.content.Context
-import dagger.hilt.android.HiltAndroidApp
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
 import coil3.imageLoader
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
+import com.campsite1191.cove.browse.ui.keywords.KeywordWordsActivity
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
+import com.campsite1191.cove.di.BrowseEntryPoint
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
+import com.campsite1191.cove.di.WatchLaterEntryPoint
+import com.campsite1191.cove.model.BrowseSection
+import com.campsite1191.cove.playback.exoplayer.PlayerMediaSourceFactory
+import com.campsite1191.cove.playback.models.manager.PlayerConstants
+import com.campsite1191.cove.ui.modern.browse.BrowseActivity
+import com.campsite1191.cove.ui.modern.channel.ChannelActivity
+import com.campsite1191.cove.ui.modern.channel.ChannelUploadsActivity
+import com.campsite1191.cove.ui.modern.dialogs.DialogActivity
+import com.campsite1191.cove.ui.modern.dialogs.ModernDialogLook
+import com.campsite1191.cove.ui.modern.playback.ModernPlaybackActivity
+import com.campsite1191.cove.ui.modern.search.SearchActivity
+import com.campsite1191.cove.ui.modern.settings.SettingsCardsActivity
+import com.campsite1191.cove.ui.modern.signin.SignInActivity
+import com.campsite1191.cove.ui.webbrowser.WebBrowserActivity
+import com.campsite1191.cove.util.ImageRefresh
+import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.model.BrowseSection
-import com.campsite1191.cove.di.BrowseEntryPoint
-import com.campsite1191.cove.di.WatchLaterEntryPoint
+import com.campsite1191.cove.util.proxy.ProxySettings
 import com.campsite1191.cove.view.AppDialogView
 import com.campsite1191.cove.view.BrowseView
 import com.campsite1191.cove.view.ChannelUploadsView
@@ -30,26 +46,8 @@ import com.campsite1191.cove.view.SignInView
 import com.campsite1191.cove.view.SplashView
 import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.view.WebBrowserView
+import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
-import com.campsite1191.cove.playback.exoplayer.PlayerMediaSourceFactory
-import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
-import com.campsite1191.cove.playback.models.manager.PlayerConstants
-import com.campsite1191.cove.config.prefs.PlayerData
-import com.campsite1191.cove.config.prefs.PlayerTweaksData
-import com.campsite1191.cove.util.ImageRefresh
-import com.campsite1191.cove.util.SimpleEditDialog
-import com.campsite1191.cove.util.proxy.ProxySettings
-import com.campsite1191.cove.browse.ui.keywords.KeywordWordsActivity
-import com.campsite1191.cove.ui.modern.browse.BrowseActivity
-import com.campsite1191.cove.ui.modern.channel.ChannelActivity
-import com.campsite1191.cove.ui.modern.channel.ChannelUploadsActivity
-import com.campsite1191.cove.ui.modern.dialogs.DialogActivity
-import com.campsite1191.cove.ui.modern.dialogs.ModernDialogLook
-import com.campsite1191.cove.ui.modern.playback.ModernPlaybackActivity
-import com.campsite1191.cove.ui.modern.search.SearchActivity
-import com.campsite1191.cove.ui.modern.settings.SettingsCardsActivity
-import com.campsite1191.cove.ui.modern.signin.SignInActivity
-import com.campsite1191.cove.ui.webbrowser.WebBrowserActivity
 
 @HiltAndroidApp
 class MainApplication : Application(), SingletonImageLoader.Factory {
@@ -129,7 +127,7 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
             }
 
             applyCrashFixes(e)
-            //e = wrapWithAdditionalInfo(e);
+            // e = wrapWithAdditionalInfo(e);
 
             defaultHandler.uncaughtException(t, e)
         }
@@ -206,10 +204,10 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
             System.setProperty("http.keepAlive", "false")
             // fix ipv6 infinite video buffering???
             // Better to remove this fix at all. Users complain about infinite loading.
-            //System.setProperty("java.net.preferIPv6Addresses", "true");
+            // System.setProperty("java.net.preferIPv6Addresses", "true");
             // Another IPv6 fix (no effect)
             // https://stackoverflow.com/questions/1920623/sometimes-httpurlconnection-getinputstream-executes-too-slowly
-            //System.setProperty("java.net.preferIPv4Stack" , "true");
+            // System.setProperty("java.net.preferIPv4Stack" , "true");
         }
     }
 }

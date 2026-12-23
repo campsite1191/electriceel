@@ -1,59 +1,57 @@
 package com.campsite1191.cove.model
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
-import com.campsite1191.cove.di.FilterExclusionDataEntryPoint
-import com.campsite1191.cove.di.GeneralDataEntryPoint
-import com.campsite1191.cove.di.VideoStateServiceEntryPoint
-
 import android.content.Context
 import android.util.Log
 import androidx.annotation.Nullable
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.ChapterItem
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.playback.models.service.VideoStateService
-import com.campsite1191.cove.playback.models.service.VideoStateService.State
-import com.campsite1191.cove.manager.AiSListManager
+import com.campsite1191.cove.config.prefs.AiSListFilterData
+import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
+import com.campsite1191.cove.config.prefs.FilterExclusionData
+import com.campsite1191.cove.config.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.HiddenVideosData
+import com.campsite1191.cove.config.prefs.HomeRowsData.Row
+import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.di.AiSListEntryPoint
+import com.campsite1191.cove.di.BlockedChannelDataEntryPoint
 import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint
 import com.campsite1191.cove.di.ChannelGroupFilterEntryPoint
 import com.campsite1191.cove.di.ChildModeEntryPoint
 import com.campsite1191.cove.di.CollaborationManagerEntryPoint
+import com.campsite1191.cove.di.ExploreTopicsDataEntryPoint
+import com.campsite1191.cove.di.FilterExclusionDataEntryPoint
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.di.HiddenVideoResolverEntryPoint
 import com.campsite1191.cove.di.HiddenVideosEntryPoint
+import com.campsite1191.cove.di.KeywordFilterDataEntryPoint
+import com.campsite1191.cove.di.MembersDataEntryPoint
+import com.campsite1191.cove.di.NotInterestedManagerEntryPoint
+import com.campsite1191.cove.di.OpenedVideosDataEntryPoint
+import com.campsite1191.cove.di.ShortsDateManagerEntryPoint
+import com.campsite1191.cove.di.ShowsDataEntryPoint
+import com.campsite1191.cove.di.StreamedDataEntryPoint
 import com.campsite1191.cove.di.StreamedManagerEntryPoint
+import com.campsite1191.cove.di.TopChannelsDataEntryPoint
 import com.campsite1191.cove.di.VideoCategoryEntryPoint
+import com.campsite1191.cove.di.VideoStateServiceEntryPoint
 import com.campsite1191.cove.di.WatchLaterEntryPoint
+import com.campsite1191.cove.manager.AiSListManager
 import com.campsite1191.cove.manager.CollaborationManager
 import com.campsite1191.cove.manager.DuplicateFilter
 import com.campsite1191.cove.manager.KeywordFilter
 import com.campsite1191.cove.manager.MembersVideos
-import com.campsite1191.cove.di.NotInterestedManagerEntryPoint
 import com.campsite1191.cove.manager.OldVideoFilter
-import com.campsite1191.cove.di.ShortsDateManagerEntryPoint
 import com.campsite1191.cove.manager.WatchLaterManager
-import com.campsite1191.cove.config.prefs.AiSListFilterData
-import com.campsite1191.cove.di.BlockedChannelDataEntryPoint
-import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
-import com.campsite1191.cove.di.ExploreTopicsDataEntryPoint
-import com.campsite1191.cove.config.prefs.FilterExclusionData
-import com.campsite1191.cove.config.prefs.GeneralData
-import com.campsite1191.cove.config.prefs.HiddenVideosData
-import com.campsite1191.cove.config.prefs.HomeRowsData.Row
-import com.campsite1191.cove.di.KeywordFilterDataEntryPoint
-import com.campsite1191.cove.di.MembersDataEntryPoint
-import com.campsite1191.cove.di.OpenedVideosDataEntryPoint
-import com.campsite1191.cove.config.prefs.SectionFilterData
-import com.campsite1191.cove.di.ShowsDataEntryPoint
-import com.campsite1191.cove.di.StreamedDataEntryPoint
-import com.campsite1191.cove.di.TopChannelsDataEntryPoint
-import com.campsite1191.cove.util.CompactInfo
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.ChapterItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.youtubeapi.service.internal.ContentFilter
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.playback.models.service.VideoStateService
+import com.campsite1191.cove.playback.models.service.VideoStateService.State
+import com.campsite1191.cove.util.CompactInfo
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import java.util.Collections
 import java.util.ConcurrentModificationException
 import java.util.IdentityHashMap
@@ -128,9 +126,9 @@ class VideoGroup {
     fun setTitle(title: String?) {
         this.title = title
 
-        //if (!TextUtils.isEmpty(title) && (mId == 0 || mId == hashCode())) {
+        // if (!TextUtils.isEmpty(title) && (mId == 0 || mId == hashCode())) {
         //    mId = title.hashCode();
-        //}
+        // }
     }
 
     fun getId(): Int = id
@@ -1532,7 +1530,7 @@ class VideoGroup {
             videoGroup.mMediaGroup = mediaGroup
             videoGroup.title = mediaGroup?.title ?: section?.getTitle()
             // Fix duplicated rows e.g. Shorts
-            //videoGroup.mId = !TextUtils.isEmpty(videoGroup.mTitle) ? videoGroup.mTitle.hashCode() : videoGroup.hashCode();
+            // videoGroup.mId = !TextUtils.isEmpty(videoGroup.mTitle) ? videoGroup.mTitle.hashCode() : videoGroup.hashCode();
             videoGroup.id = videoGroup.hashCode()
             videoGroup.mDuplicateFilter = duplicateFilter
 

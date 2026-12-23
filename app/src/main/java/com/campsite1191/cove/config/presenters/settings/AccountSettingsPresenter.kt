@@ -3,25 +3,25 @@ package com.campsite1191.cove.config.presenters.settings
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.text.TextUtils
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.AccountsData
+import com.campsite1191.cove.config.prefs.AppPrefs
+import com.campsite1191.cove.di.AccountSelectionEntryPoint
+import com.campsite1191.cove.di.BrowseEntryPoint
+import com.campsite1191.cove.di.YTSignInEntryPoint
+import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.di.BrowseEntryPoint
-import com.campsite1191.cove.di.YTSignInEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.di.AccountSelectionEntryPoint
-import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.config.prefs.AccountsData
-import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.IconFetcher
 import com.campsite1191.cove.util.PasswordDialog
 import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -264,7 +264,7 @@ class AccountSettingsPresenter @Inject constructor(
         ) { newValue ->
             accountsData.setAccountPassword(newValue)
             BrowseEntryPoint.from(context).updateSections()
-            //onSuccess.run();
+            // onSuccess.run();
             true
         }
     }
@@ -285,7 +285,7 @@ class AccountSettingsPresenter @Inject constructor(
             if (Utils.passwordMatch(password, newValue)) {
                 accountsData.setAccountPassword(null)
                 BrowseEntryPoint.from(context).updateSections()
-                //onSuccess.run();
+                // onSuccess.run();
                 true
             } else {
                 false
@@ -308,7 +308,7 @@ class AccountSettingsPresenter @Inject constructor(
             if (Utils.passwordMatch(password, newValue)) {
                 accountsData.setPasswordAccepted(true)
                 BrowseEntryPoint.from(context).updateSections()
-                //onSuccess.run();
+                // onSuccess.run();
                 true
             } else {
                 false

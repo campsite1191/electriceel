@@ -17,7 +17,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-internal abstract class JsRuntimeChalBaseJCP: JsChallengeProvider() {
+internal abstract class JsRuntimeChalBaseJCP : JsChallengeProvider() {
     private val tag = JsRuntimeChalBaseJCP::class.simpleName
     protected val cacheSection = "challenge-solver"
 
@@ -51,8 +51,7 @@ internal abstract class JsRuntimeChalBaseJCP: JsChallengeProvider() {
 
             for ((request, responseData) in groupedRequests.zip(output.responses)) {
                 if (responseData.type == "error") {
-                    yield(JsChallengeProviderResponse(
-                        request, null, JsChallengeProviderError(responseData.error ?: "Unknown solver output error")))
+                    yield(JsChallengeProviderResponse(request, null, JsChallengeProviderError(responseData.error ?: "Unknown solver output error")))
                 } else {
                     yield(JsChallengeProviderResponse(
                         request, JsChallengeResponse(request.type, ChallengeOutput(responseData.data))
@@ -114,7 +113,7 @@ internal abstract class JsRuntimeChalBaseJCP: JsChallengeProvider() {
     protected fun toJsonRequests(requests: List<JsChallengeRequest>): List<JsonChallengeRequest> = requests.map { request ->
         JsonChallengeRequest(
             // TODO: i despise nsig name
-            //type = if (request.type.value == "n") "nsig" else request.type.value,
+            // type = if (request.type.value == "n") "nsig" else request.type.value,
             type = request.type.value,
             challenges = request.input.challenges
         )
@@ -226,8 +225,8 @@ internal abstract class JsRuntimeChalBaseJCP: JsChallengeProvider() {
     private fun webReleaseSource(scriptType: ScriptType): Script? {
         val fileName = minScriptFilenames[scriptType] ?: return null
         val url = "https://github.com/$repository/releases/download/$scriptVersion/$fileName"
-        val code = ie.downloadWebpageWithRetries(url, "[${tag}] Failed to download challenge solver ${scriptType.value} script")
-        Log.d(tag, "[${tag}] Downloading challenge solver ${scriptType.value} script from $url")
+        val code = ie.downloadWebpageWithRetries(url, "[$tag] Failed to download challenge solver ${scriptType.value} script")
+        Log.d(tag, "[$tag] Downloading challenge solver ${scriptType.value} script from $url")
         ie.cache.store(cacheSection, scriptType.value, CachedData(code))
         return Script(scriptType, ScriptVariant.MINIFIED, ScriptSource.WEB, scriptVersion, code)
     }

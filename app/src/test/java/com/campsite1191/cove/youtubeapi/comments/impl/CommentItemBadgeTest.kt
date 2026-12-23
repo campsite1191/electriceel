@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.comments.impl
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
-
 import com.campsite1191.cove.media.youtubeapi.comments.gen.CommentItemWrapper
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

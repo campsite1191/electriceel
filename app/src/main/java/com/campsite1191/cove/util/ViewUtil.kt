@@ -25,19 +25,19 @@ import androidx.leanback.widget.HorizontalGridView
 import androidx.leanback.widget.ListRow
 import androidx.leanback.widget.VerticalGridView
 import coil3.transition.CrossfadeDrawable
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.R
 import com.campsite1191.cove.browse.adapter.LeanbackVideoGroupAdapter
 import com.campsite1191.cove.ui.widgets.marqueetextview.MarqueeTextView
 import com.campsite1191.cove.ui.widgets.marqueetextviewcompat.MarqueeTextViewCompat
 import com.campsite1191.cove.ui.widgets.speedmarquee.SpeedMarquee
+import com.campsite1191.cove.util.helpers.Helpers
 
 object ViewUtil {
     /**
      * Focused card zoom factor
      */
     const val FOCUS_ZOOM_FACTOR = FocusHighlight.ZOOM_FACTOR_SMALL
-    //const val FOCUS_ZOOM_FACTOR = FocusHighlight.ZOOM_FACTOR_NONE
+    // const val FOCUS_ZOOM_FACTOR = FocusHighlight.ZOOM_FACTOR_NONE
 
     /**
      * Dim focused card?
@@ -110,7 +110,7 @@ object ViewUtil {
                 textView.setHorizontallyScrolling(true)
 
                 // App dialog title fix.
-                //textView.setSelected(true);
+                // textView.setSelected(true);
 
                 applyMarqueeRtlParams(textView, true)
             }
@@ -122,10 +122,10 @@ object ViewUtil {
         if (!Helpers.isTextRTL(textView.text)) {
             // TextView may be reused from rtl context. Do reset.
             // NOTE: don't enable commented options because Setting item's text won't be centered.
-            //textView.setTextAlignment(View.TEXT_ALIGNMENT_GRAVITY);
+            // textView.setTextAlignment(View.TEXT_ALIGNMENT_GRAVITY);
             textView.textDirection = View.TEXT_DIRECTION_LTR
             textView.layoutDirection = View.LAYOUT_DIRECTION_LTR
-            //textView.setGravity(Gravity.TOP | Gravity.START);
+            // textView.setGravity(Gravity.TOP | Gravity.START);
             return
         }
 

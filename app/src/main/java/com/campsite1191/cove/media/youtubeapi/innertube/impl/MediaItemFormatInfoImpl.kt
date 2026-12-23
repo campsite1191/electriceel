@@ -1,15 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.innertube.impl
 
+import android.util.Log
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemStoryboard
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
-import com.campsite1191.cove.util.helpers.Helpers
-import android.util.Log
-import com.campsite1191.cove.util.querystringparser.UrlQueryString
-import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
@@ -40,12 +36,16 @@ import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaItemStory
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.DashInfo
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoUrlHolder
-import kotlinx.coroutines.flow.Flow
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.querystringparser.UrlQueryString
+import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
 import java.io.InputStream
 import java.util.regex.Pattern
 import kotlin.math.pow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 private const val PARAM_EVENT_ID = "ei"
 private const val PARAM_VM = "vm"
@@ -60,11 +60,12 @@ private const val STATUS_AGE_CHECK_REQUIRED = "AGE_CHECK_REQUIRED"
 private const val STATUS_AGE_VERIFICATION_REQUIRED = "AGE_VERIFICATION_REQUIRED"
 private const val STATUS_CONTENT_CHECK_REQUIRED = "CONTENT_CHECK_REQUIRED"
 
-internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResult): MediaItemFormatInfo {
+internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResult) : MediaItemFormatInfo {
     private val TAG = MediaItemFormatInfoImpl::class.simpleName
     private val durationPattern1 = Pattern.compile("dur=([^&]*)")
     private val durationPattern2 = Pattern.compile("/dur/([^/]*)")
     val sabrUrlHolder by lazy { VideoUrlHolder(playerResult.getServerAbrStreamingUrl()) }
+
     /**
      * On this device's clock: its streams' lifetime counts from here (see getStreamsExpireTimeMs)
      */
@@ -240,7 +241,7 @@ internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResu
 
     override val volumeLevel: Float get() {
         var result = 1.0f // the live loudness
-        
+
         if (_loudnessDb != 0f) {
             // Original tv web: Math.min(1, 10 ** (-loudnessDb / 20))
             // -5db...5db (0.7...1.4) Base formula: normalLevel*10^(-db/20)
@@ -248,7 +249,7 @@ internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResu
             var normalLevel = 10.0.pow((_loudnessDb / 20.0f).toDouble()).toFloat()
             if (normalLevel > 1.95) { // don't normalize?
                 // System of a Down - Lonely Day
-                //normalLevel = 1.0f;
+                // normalLevel = 1.0f;
                 normalLevel = 1.5f
             }
             // Calculate the result as subtract of the video volume and the max volume
@@ -425,7 +426,7 @@ internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResu
         val result = Helpers.runMultiMatcher(url, durationPattern1, durationPattern2)
 
         if (result == null) {
-            //throw new IllegalStateException("Videos in the list doesn't have a duration. Content: " + mMP4Videos);
+            // throw new IllegalStateException("Videos in the list doesn't have a duration. Content: " + mMP4Videos);
             Log.e(TAG, "Videos in the list doesn't have a duration. Content: $videos")
         }
 
@@ -491,5 +492,4 @@ internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResu
             _ofParam = queryString.get(PARAM_OF)
         }
     }
-
 }

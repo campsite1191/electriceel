@@ -1,14 +1,15 @@
 package com.campsite1191.cove.media.youtubeapi.next.v2
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import androidx.test.platform.app.InstrumentationRegistry
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
-import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.aislist.CollaborationWatchNextApiMock
 import com.campsite1191.cove.media.youtubeapi.aislist.SingleOwnerWatchNextApiMock
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 import com.campsite1191.cove.media.youtubeapi.next.v2.impl.MediaItemMetadataImpl
 import com.campsite1191.cove.media.youtubeapi.next.v2.mock.MockUtils
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -17,8 +18,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowLog
-import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
-import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 
 /**
  * The channels of a collaboration, from the watch-next result (no request: the results are recorded ones)

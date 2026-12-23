@@ -1,19 +1,19 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v2
 
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.*
-import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.getParams
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.*
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackToken
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackToken2
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getParams
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getTitle
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isLive
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.MediaGroupOptions
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getItems
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getContinuationToken
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getItems
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -91,7 +91,7 @@ class BrowseApiUnsignedTest {
         }
 
         if (tab != null) {
-            //assertNotNull("Section contains title", tab.getTitle())
+            // assertNotNull("Section contains title", tab.getTitle())
             assertNotNull("Section contains items", tab.getItems()?.firstOrNull())
         }
 
@@ -227,7 +227,7 @@ class BrowseApiUnsignedTest {
         val result = getChannelHome(TestHelpers.CHANNEL_ID_2)
 
         val firstShelve = result?.getNestedShelves()?.get(0)
-        //assertNotNull("Contains title", firstShelve?.getTitle())
+        // assertNotNull("Contains title", firstShelve?.getTitle())
         assertNotNull("Contains nested items", firstShelve?.getItems())
     }
 
@@ -278,7 +278,7 @@ class BrowseApiUnsignedTest {
         val videos = getChannelPlaylist(channelId)
 
         assertNotNull("Not empty", videos?.getItems())
-        //assertNotNull("Has title", videos?.getTitle())
+        // assertNotNull("Has title", videos?.getTitle())
     }
 
     @Test
@@ -315,7 +315,7 @@ class BrowseApiUnsignedTest {
         assertNotNull("Contains title", details?.getTitle())
         assertNotNull("Contains subtitle", details?.getSubtitle())
         assertNotNull("Contains continuation", details?.getContinuationToken())
-        //assertNotNull("Contains feedback", details?.getFeedbackTokens()?.firstOrNull())
+        // assertNotNull("Contains feedback", details?.getFeedbackTokens()?.firstOrNull())
     }
 
     private fun testReelWatchEndpoint(firstEntry: ReelWatchEndpoint?) {
@@ -327,7 +327,7 @@ class BrowseApiUnsignedTest {
         // Not present
         assertNotNull("Contains title", details?.getTitle())
         assertNotNull("Contains subtitle", details?.getSubtitle())
-        //assertNotNull("Contains feedback", details?.getFeedbackTokens()?.firstOrNull())
+        // assertNotNull("Contains feedback", details?.getFeedbackTokens()?.firstOrNull())
     }
 
     private fun checkContinuationWeb(token: String?, checkNextToken: Boolean = false) {

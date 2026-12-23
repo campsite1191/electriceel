@@ -1,8 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.service
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.util.Log
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.models.auth.AccessToken
 import com.campsite1191.cove.media.googlecommon.common.models.auth.AuthHeader
@@ -10,15 +9,15 @@ import com.campsite1191.cove.media.googlecommon.common.models.auth.info.AccountI
 import com.campsite1191.cove.media.googlecommon.service.oauth.YouTubeAccount
 import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.auth.V2.AuthService
 import com.campsite1191.cove.media.youtubeapi.service.internal.KeptTokens
 import com.campsite1191.cove.media.youtubeapi.service.internal.YouTubeAccountManager
-import kotlinx.coroutines.flow.Flow
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import java.util.LinkedHashMap
 import java.util.concurrent.Callable
+import kotlinx.coroutines.flow.Flow
 
 class YouTubeSignInService private constructor() : SignInService {
     companion object {

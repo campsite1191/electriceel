@@ -2,7 +2,6 @@ package com.campsite1191.cove.media.youtubeapi.search.v1
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
 import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
-
 import com.campsite1191.cove.media.youtubeapi.search.v1.models.SearchResult
 import com.campsite1191.cove.media.youtubeapi.search.v1.models.SearchResultContinuation
 import com.campsite1191.cove.media.youtubeapi.search.v1.models.SearchTags

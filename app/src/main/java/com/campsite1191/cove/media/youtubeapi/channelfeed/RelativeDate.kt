@@ -9,9 +9,11 @@ internal object RelativeDate {
     private const val MINUTE_MS = 60 * SECOND_MS
     private const val HOUR_MS = 60 * MINUTE_MS
     private const val DAY_MS = 24 * HOUR_MS
+
     // The same as Hide old videos: a month is 30 days
     private val UNIT_MS = mapOf("second" to SECOND_MS, "minute" to MINUTE_MS, "hour" to HOUR_MS, "day" to DAY_MS, "week" to 7 * DAY_MS,
         "month" to 30 * DAY_MS, "year" to 365 * DAY_MS)
+
     // YouTube might put a no-break space between the words
     private val AGE = Regex("(\\d{1,4})[\\s\\u00A0]+(second|minute|hour|day|week|month|year)s?[\\s\\u00A0]+ago", RegexOption.IGNORE_CASE)
 

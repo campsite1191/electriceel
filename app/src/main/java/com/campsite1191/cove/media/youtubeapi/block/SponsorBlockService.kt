@@ -1,16 +1,15 @@
 package com.campsite1191.cove.media.youtubeapi.block
 
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
-import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.block.data.HashedSegmentList
 import com.campsite1191.cove.media.youtubeapi.block.data.SegmentList
-import retrofit2.Call
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.security.NoSuchAlgorithmException
+import retrofit2.Call
 
 class SponsorBlockService private constructor() {
     private val mSponsorBlockApi: SponsorBlockApi = RetrofitHelper.create(SponsorBlockApi::class.java)

@@ -1,17 +1,15 @@
 package com.campsite1191.cove.media.youtubeapi.actions
 
-import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
-
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_DISLIKE
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_INDIFFERENT
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_LIKE
-import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResult
 import com.campsite1191.cove.media.youtubeapi.next.v2.impl.MediaItemMetadataImpl
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServicePrefs
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before

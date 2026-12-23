@@ -1,18 +1,17 @@
 package com.campsite1191.cove.ui.widgets.chat
 
-import com.campsite1191.cove.R as CommonR
-
 import android.content.Context
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.TextUtils
+import com.campsite1191.cove.R
+import com.campsite1191.cove.R as CommonR
+import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ChatItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentItem
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.R
-import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
+import com.campsite1191.cove.util.helpers.Helpers
 import java.util.Date
 
 class ChatItemMessage {

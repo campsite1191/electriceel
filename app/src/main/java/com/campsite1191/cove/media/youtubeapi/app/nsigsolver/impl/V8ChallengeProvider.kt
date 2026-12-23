@@ -1,11 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.impl
 
 import android.os.SystemClock
-import com.eclipsesource.v8.V8
-import com.eclipsesource.v8.V8ScriptExecutionException
-import com.eclipsesource.v8.V8Value
 import android.util.Log
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.loadScript
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.withLock
@@ -19,9 +15,13 @@ import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.runtime.ScriptVaria
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.runtime.SolverOutput
 import com.campsite1191.cove.media.youtubeapi.app.playerdata.PlayerDownload
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.eclipsesource.v8.V8
+import com.eclipsesource.v8.V8ScriptExecutionException
+import com.eclipsesource.v8.V8Value
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * The web player's n/sig solver (yt-dlp ejs). The runtime is kept between the solves, with the solver's libraries and the player's
@@ -31,25 +31,30 @@ import java.util.concurrent.atomic.AtomicBoolean
  * The runtime is locked to a thread for each use only (see withLock), under v8Lock: solves come from any thread (a fetch's, the
  * warm-up's, the subtitles').
  */
-internal object V8ChallengeProvider: JsRuntimeChalBaseJCP() {
+internal object V8ChallengeProvider : JsRuntimeChalBaseJCP() {
     private val tag = V8ChallengeProvider::class.simpleName
     private val v8NpmLibFilename = listOf("${libPrefix}polyfill.js", "${libPrefix}meriyah-6.1.4.min.js", "${libPrefix}astring-1.9.0.min.js")
+
     @Volatile
     private var v8Runtime: V8? = null
+
     /**
      * Of the player whose solvers the runtime has, null when it has none. Under v8Lock.
      */
     private var loadedPlayerUrl: String? = null
     private val v8Lock = Any()
+
     /**
      * When a solve last ran, in the time of SystemClock#elapsedRealtime. Under v8Lock.
      */
     private var lastUsedMs = 0L
+
     /**
      * Let go when no solve ran this long (see releaseLater)
      */
     private const val RELEASE_IDLE_MS = 30 * 60 * 1_000L
     private val isReleaseScheduled = AtomicBoolean()
+
     /**
      * A web decipher's stages, in the fetch that waits for it (see FetchStages), as the TV player's load has (see TclChallengeProvider):
      * the runtime made with the solver's libraries, the player's source preprocessed by them (its download is a stage of its own, see
@@ -60,21 +65,25 @@ internal object V8ChallengeProvider: JsRuntimeChalBaseJCP() {
     const val STAGE_PREPROCESS = TclChallengeProvider.STAGE_PREPROCESS
     const val STAGE_PLAYER_LOAD = "player load"
     const val STAGE_SOLVE = "solve"
+
     /**
      * Where the player loaded was preprocessed: before (the cache), or just now
      */
     const val LOADED_FROM_CACHE = TclChallengeProvider.LOADED_FROM_CACHE
     const val LOADED_FROM_PREPROCESSED = TclChallengeProvider.LOADED_FROM_PREPROCESSED
     private const val FAILED = "failed"
+
     /**
      * Preprocessed players kept: the new one, and the one that stood in for it (see loadPlayer)
      */
     private const val KEPT_PLAYERS = 2
+
     /**
      * Of the runtime: where a player's source, and its preprocessed one, are put for a script, not in it (see runV8With)
      */
     private const val SOURCE_GLOBAL = "webPlayerSource"
     private const val PREPROCESSED_GLOBAL = "webPreprocessedPlayer"
+
     /**
      * The player's solvers are made from the loaded one for each solve, as each solve's own runtime made them (see jsc, main), and its
      * requests answered as jsc answers them

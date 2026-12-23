@@ -51,13 +51,13 @@ class VideoInfoApiSignedTest : BaseVideoInfoApiTest() {
     fun testThatClientsHaveNonEmptyResponses() {
         val workingClients = ArrayList<String>()
         for (client in AppClient.entries) {
-            //if (client.isPlaybackBroken()) {
+            // if (client.isPlaybackBroken()) {
             //    continue
-            //}
+            // }
 
             val result = getVideoInfo(client, TestHelpers.VIDEO_ID_CARTOON)
-            //assertNotNull("Result not null for client " + client.name(), result);
-            //assertFalse("Result is playable for client " + client.name(), result.isUnplayable());
+            // assertNotNull("Result not null for client " + client.name(), result);
+            // assertFalse("Result is playable for client " + client.name(), result.isUnplayable());
             if (result != null && !result.isUnplayable()) {
                 testThatVideoInfoContainsRequiredFields(result)
                 workingClients.add(client.name)

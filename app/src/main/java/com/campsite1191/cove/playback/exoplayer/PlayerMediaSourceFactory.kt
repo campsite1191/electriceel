@@ -1,7 +1,5 @@
 package com.campsite1191.cove.playback.exoplayer
 
-import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
-
 import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
@@ -36,11 +34,16 @@ import androidx.media3.exoplayer.source.MediaParserExtractorAdapter
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.util.cronet.CronetManager
-import com.campsite1191.cove.util.helpers.FileHelpers
-import com.campsite1191.cove.util.okhttp.OkHttpManager
+import com.campsite1191.cove.media.sabr.DefaultSabrChunkSource
+import com.campsite1191.cove.media.sabr.SabrChunkSource
+import com.campsite1191.cove.media.sabr.SabrMediaSource
+import com.campsite1191.cove.media.sabr.manifest.SabrManifest
+import com.campsite1191.cove.media.sabr.manifest.SabrManifestBuilder
+import com.campsite1191.cove.media.sabr.parser.misc.SabrExtractorInput
 import com.campsite1191.cove.playback.exoplayer.dash.YouTubeDashManifestFactory
 import com.campsite1191.cove.playback.exoplayer.errors.DashDefaultLoadErrorHandlingPolicy
 import com.campsite1191.cove.playback.exoplayer.errors.SabrDefaultLoadErrorHandlingPolicy
@@ -48,16 +51,12 @@ import com.campsite1191.cove.playback.exoplayer.errors.TrackErrorFixer
 import com.campsite1191.cove.playback.exoplayer.other.CancelableCalls
 import com.campsite1191.cove.playback.exoplayer.other.SabrLiveHeadFetcher
 import com.campsite1191.cove.playback.exoplayer.other.SabrSessionRefresher
-import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.util.NetworkEngineFallback
 import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.util.cronet.CronetManager
+import com.campsite1191.cove.util.helpers.FileHelpers
+import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.campsite1191.cove.util.proxy.ProxySettings
-import com.campsite1191.cove.media.sabr.DefaultSabrChunkSource
-import com.campsite1191.cove.media.sabr.SabrChunkSource
-import com.campsite1191.cove.media.sabr.SabrMediaSource
-import com.campsite1191.cove.media.sabr.manifest.SabrManifest
-import com.campsite1191.cove.media.sabr.manifest.SabrManifestBuilder
-import com.campsite1191.cove.media.sabr.parser.misc.SabrExtractorInput
 import java.io.IOException
 import java.io.InputStream
 import java.util.concurrent.Executors
@@ -113,7 +112,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
     fun fromUrlList(urlList: List<String>): MediaSource {
         val mediaSources = Array(urlList.size) { i -> buildMediaSource(Uri.parse(urlList[i]), null) }
 
-        //return mediaSources.length == 1 ? mediaSources[0] : new ConcatenatingMediaSource(mediaSources); // or playlist
+        // return mediaSources.length == 1 ? mediaSources[0] : new ConcatenatingMediaSource(mediaSources); // or playlist
         return mediaSources[0] // item with max resolution
     }
 
@@ -617,39 +616,39 @@ class PlayerMediaSourceFactory(appContext: Context) {
         private fun addCommonHeaders(dataSourceFactory: HttpDataSource.Factory) {
             // Doesn't work
             // Trying to fix 429 error (too many requests)
-            //String authorization = RetrofitOkHttpHelper.getAuthHeaders().get("Authorization");
+            // String authorization = RetrofitOkHttpHelper.getAuthHeaders().get("Authorization");
             //
-            //if (authorization != null) {
+            // if (authorization != null) {
             //    dataSourceFactory.getDefaultRequestProperties().set("Authorization", authorization);
-            //}
+            // }
 
-            //HeaderManager headerManager = new HeaderManager(context);
-            //HashMap<String, String> headers = headerManager.getHeaders();
+            // HeaderManager headerManager = new HeaderManager(context);
+            // HashMap<String, String> headers = headerManager.getHeaders();
 
             // NOTE: "Accept-Encoding" should not be set manually (gzip is added by default).
 
-            //for (String header : headers.keySet()) {
+            // for (String header : headers.keySet()) {
             //    if (EXO_HEADERS.contains(header)) {
             //        dataSourceFactory.getDefaultRequestProperties().set(header, headers.get(header));
             //    }
-            //}
+            // }
 
             // Emulate browser request
-            //dataSourceFactory.getDefaultRequestProperties().set("accept", "*/*");
-            //dataSourceFactory.getDefaultRequestProperties().set("accept-encoding", "identity"); // Next won't work: gzip, deflate, br
-            //dataSourceFactory.getDefaultRequestProperties().set("accept-language", "en-US,en;q=0.9");
-            //dataSourceFactory.getDefaultRequestProperties().set("dnt", "1");
-            //dataSourceFactory.getDefaultRequestProperties().set("origin", "https://www.youtube.com");
-            //dataSourceFactory.getDefaultRequestProperties().set("referer", "https://www.youtube.com/");
-            //dataSourceFactory.getDefaultRequestProperties().set("sec-fetch-dest", "empty");
-            //dataSourceFactory.getDefaultRequestProperties().set("sec-fetch-mode", "cors");
-            //dataSourceFactory.getDefaultRequestProperties().set("sec-fetch-site", "cross-site");
+            // dataSourceFactory.getDefaultRequestProperties().set("accept", "*/*");
+            // dataSourceFactory.getDefaultRequestProperties().set("accept-encoding", "identity"); // Next won't work: gzip, deflate, br
+            // dataSourceFactory.getDefaultRequestProperties().set("accept-language", "en-US,en;q=0.9");
+            // dataSourceFactory.getDefaultRequestProperties().set("dnt", "1");
+            // dataSourceFactory.getDefaultRequestProperties().set("origin", "https://www.youtube.com");
+            // dataSourceFactory.getDefaultRequestProperties().set("referer", "https://www.youtube.com/");
+            // dataSourceFactory.getDefaultRequestProperties().set("sec-fetch-dest", "empty");
+            // dataSourceFactory.getDefaultRequestProperties().set("sec-fetch-mode", "cors");
+            // dataSourceFactory.getDefaultRequestProperties().set("sec-fetch-site", "cross-site");
 
             // WARN: Compression won't work with legacy streams.
             // "Accept-Encoding" should not be set manually (gzip is added by default).
             // Otherwise you should do decompression yourself.
             // Source: https://stackoverflow.com/questions/18898959/httpurlconnection-not-decompressing-gzip/42346308#42346308
-            //dataSourceFactory.getDefaultRequestProperties().set("Accept-Encoding", AppConstants.ACCEPT_ENCODING_DEFAULT);
+            // dataSourceFactory.getDefaultRequestProperties().set("Accept-Encoding", AppConstants.ACCEPT_ENCODING_DEFAULT);
         }
 
         init {

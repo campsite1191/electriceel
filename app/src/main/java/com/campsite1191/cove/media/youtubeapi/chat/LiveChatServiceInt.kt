@@ -1,12 +1,12 @@
 package com.campsite1191.cove.media.youtubeapi.chat
 
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.ChatItem
 import android.util.Log
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.ChatItem
 import com.campsite1191.cove.media.youtubeapi.chat.gen.LiveChatResult
 import com.campsite1191.cove.media.youtubeapi.chat.gen.getActions
 import com.campsite1191.cove.media.youtubeapi.chat.gen.getContinuation
 import com.campsite1191.cove.media.youtubeapi.chat.impl.ChatItemImpl
-import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
 

@@ -148,8 +148,7 @@ class PatternsCompat private constructor() {
             "|(?:zara|zip|zone|zuerich|z[amw]))"
 
         @JvmField
-        val IP_ADDRESS: Pattern = Pattern.compile(
-            "((25[0-5]|2[0-4][0-9]|[0-1][0-9]{2}|[1-9][0-9]|[1-9])\\.(25[0-5]|2[0-4]" +
+        val IP_ADDRESS: Pattern = Pattern.compile("((25[0-5]|2[0-4][0-9]|[0-1][0-9]{2}|[1-9][0-9]|[1-9])\\.(25[0-5]|2[0-4]" +
             "[0-9]|[0-1][0-9]{2}|[1-9][0-9]|[1-9]|0)\\.(25[0-5]|2[0-4][0-9]|[0-1]" +
             "[0-9]{2}|[1-9][0-9]|[1-9]|0)\\.(25[0-5]|2[0-4][0-9]|[0-1][0-9]{2}" +
             "|[1-9][0-9]|[0-9]))")
@@ -197,7 +196,7 @@ class PatternsCompat private constructor() {
          */
         private val PUNYCODE_TLD = "xn\\-\\-[\\w\\-]{0,58}\\w"
 
-        private val TLD = "(" + PUNYCODE_TLD + "|" + "[" + TLD_CHAR + "]{2,63}" +")"
+        private val TLD = "(" + PUNYCODE_TLD + "|" + "[" + TLD_CHAR + "]{2,63}" + ")"
 
         private val HOST_NAME = "(" + IRI_LABEL + "\\.)+" + TLD
 
@@ -256,7 +255,7 @@ class PatternsCompat private constructor() {
         /**
          * Regular expression that matches domain names without a TLD
          */
-        private val RELAXED_DOMAIN_NAME = "(?:" + "(?:" + IRI_LABEL + "(?:\\.(?=\\S))" +"?)+" + "|" + IP_ADDRESS + ")"
+        private val RELAXED_DOMAIN_NAME = "(?:" + "(?:" + IRI_LABEL + "(?:\\.(?=\\S))" + "?)+" + "|" + IP_ADDRESS + ")"
 
         /**
          * Regular expression to match strings that do not start with a supported protocol. The TLDs
@@ -297,8 +296,7 @@ class PatternsCompat private constructor() {
          */
         @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP_PREFIX)
         @JvmField
-        val AUTOLINK_WEB_URL: Pattern = Pattern.compile(
-            "(" + WEB_URL_WITH_PROTOCOL + "|" + WEB_URL_WITHOUT_PROTOCOL + ")")
+        val AUTOLINK_WEB_URL: Pattern = Pattern.compile("(" + WEB_URL_WITH_PROTOCOL + "|" + WEB_URL_WITHOUT_PROTOCOL + ")")
 
         /**
          * Regular expression for valid email characters. Does not include some of the valid characters

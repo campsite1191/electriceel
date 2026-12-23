@@ -1,14 +1,13 @@
 package com.campsite1191.cove.ui.modern.browse
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
-import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.model.VideoGroup
-import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
 import com.campsite1191.cove.browse.ui.video.HiddenRows
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
+import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.util.ViewUtil
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import java.util.regex.Pattern
 
 /**

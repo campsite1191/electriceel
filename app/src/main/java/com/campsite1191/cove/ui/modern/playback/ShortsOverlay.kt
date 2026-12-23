@@ -22,8 +22,8 @@ import coil3.dispose
 import coil3.load
 import coil3.request.transformations
 import coil3.transform.CircleCropTransformation
-import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.R
+import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.util.ChannelAvatars
 import java.util.Locale
@@ -51,6 +51,7 @@ class ShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : FrameLay
     private lateinit var state: ImageView
     private lateinit var time: TextView
     private var progress = 0f
+
     // A load started for an earlier video doesn't replace the avatar of the next one
     private var channelIconRequest = 0
 

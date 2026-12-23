@@ -5,6 +5,7 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 internal class PoTokenException(message: String) : RuntimeException(message)
 
 // to be thrown if the WebView provided by the system is broken
+
 /**
  * @param cause what failed, e.g. what a method the page's script calls threw (see PoTokenWebView#keepInitError)
  */

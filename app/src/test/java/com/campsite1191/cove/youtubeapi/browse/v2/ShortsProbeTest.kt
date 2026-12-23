@@ -1,21 +1,19 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v2
 
-import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
-import kotlinx.serialization.json.decodeFromJsonElement
-
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import androidx.test.platform.app.InstrumentationRegistry
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonArray
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.util.TestHelpers
-import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.Shelf
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.FeedPart
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.MediaGroupOptions
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.ShelfSectionMediaGroup
+import com.campsite1191.cove.util.TestHelpers
+import com.campsite1191.cove.util.prefs.GlobalPreferences
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonArray
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
@@ -183,6 +181,7 @@ class ShortsProbeTest {
         const val LANDSCAPE_SHORT_ID = "wE3LAFh5KVE"
         const val PORTRAIT_SHORT_ID = "L0wa-yh2iSk"
         const val VIDEO_ID = "rAaeBgOmDY8"
+
         // The video's length in the file, and the one of the short that showed among the videos
         const val LONG_LENGTH = "32:12"
         const val SHORT_LENGTH = "0:25"

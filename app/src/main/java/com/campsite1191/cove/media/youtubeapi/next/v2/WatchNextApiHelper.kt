@@ -1,9 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.next.v2
 
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import com.campsite1191.cove.media.youtubeapi.common.helpers.PostDataType
 import com.campsite1191.cove.media.youtubeapi.common.helpers.QueryBuilder
-import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 
 internal object WatchNextApiHelper {
     fun getWatchNextQuery(client: AppClient, videoId: String): InnertubeRequest {

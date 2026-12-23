@@ -7,6 +7,12 @@ import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppConstants
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import java.util.Collections
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,12 +22,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.util.Collections
-import java.util.Locale
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 class AppServiceCoreCachedTest {
@@ -596,42 +596,51 @@ class AppServiceCoreCachedTest {
     private class TestCore : AppServiceCoreCached() {
         @Volatile
         var youTubePlayerUrl: String? = PLAYER_A
+
         @Volatile
         var appInfoFetches = 0
         val loaded: MutableList<String> = Collections.synchronizedList(mutableListOf())
         val preprocessedAhead: MutableList<String> = Collections.synchronizedList(mutableListOf())
         val extractors: MutableMap<String, FakeExtractor> = ConcurrentHashMap()
         val invalid: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
         /**
          * The players whose source can't be downloaded: not valid, for want of it
          */
         val missing: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
         /**
          * A web player's load waits for it, when set; told when it starts
          */
         @Volatile
         var webLoadRelease: CountDownLatch? = null
         val webLoadStarted = CountDownLatch(1)
+
         /**
          * A TV player's load waits for it, when set; told when it starts
          */
         @Volatile
         var tvLoadRelease: CountDownLatch? = null
         val tvLoadStarted = CountDownLatch(1)
+
         /**
          * Of each player, its signature timestamp: one of long ago for none
          */
         val timestamps: MutableMap<String, String> = ConcurrentHashMap()
+
         /**
          * The players whose n-function is there to load without a preprocess
          */
         val preprocessed: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
         @Volatile
         var lastWorkingTclPlayerUrl: String? = null
+
         /**
          * Started in the background, run by the test
          */
         val background: MutableList<Runnable> = Collections.synchronizedList(mutableListOf())
+
         @Volatile
         var refreshRequests = 0
 
@@ -711,6 +720,7 @@ class AppServiceCoreCachedTest {
     /**
      * The signature timestamp of a player built that many days ago (see AppServiceCoreCached#getPlayerAgeDays)
      */
+
     /**
      * The fetch's player stand-in stages (see AppServiceCoreCached#getStandIn), their details
      */
@@ -736,6 +746,7 @@ class AppServiceCoreCachedTest {
     private companion object {
         const val VIDEO_ID = "dQw4w9WgXcQ"
         const val NONCE = "cpn"
+
         /**
          * Of a player built long ago (2024-10-04)
          */

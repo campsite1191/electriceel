@@ -3,6 +3,7 @@ package com.campsite1191.cove.browse.adapter
 import android.app.Application
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
+import java.util.ArrayList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -10,7 +11,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.ConscryptMode
-import java.util.ArrayList
 
 /**
  * A grid's next page is added to the group it already shows (see VideoGroup.from(VideoGroup, MediaGroup)): only its new videos are

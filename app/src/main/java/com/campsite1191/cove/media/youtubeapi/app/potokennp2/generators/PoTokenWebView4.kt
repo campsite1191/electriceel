@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokennp2.generators
 
 import android.content.Context
+import android.util.Log
 import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
@@ -10,8 +11,6 @@ import androidx.annotation.MainThread
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
-import android.util.Log
-import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.BadWebViewException
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenException
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenGenerator
@@ -31,6 +30,7 @@ import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.runOnMainThrea
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.stringToU8
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.u8ToBase64
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.util.okhttp.OkHttpManager
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.regex.Pattern
@@ -46,14 +46,17 @@ internal class PoTokenWebView4 private constructor(
 ) : PoTokenGenerator {
     private val webView = WebView(context)
     private val poTokenEmitters = mutableListOf<Pair<String, (String) -> Unit>>()
+
     @Volatile
     private var initError: Throwable? = null
     override var expirationMs: Long = -1
         private set
+
     /**
      * Its renderer died: the WebView can only be destroyed (see destroyBotGuard). Of the main thread, like close.
      */
     private var isRendererGone = false
+
     /**
      * Closed by an error, then by its owner: once
      */
@@ -113,7 +116,7 @@ internal class PoTokenWebView4 private constructor(
                 WebSettingsCompat.setSafeBrowsingEnabled(settings, enabled)
             } catch (e: AbstractMethodError) { // Sometimes happens on Android 8/9
                 e.printStackTrace()
-                //getAdapter(settings).setSafeBrowsingEnabled(enabled); // try alt approach from WebSettingsCompat
+                // getAdapter(settings).setSafeBrowsingEnabled(enabled); // try alt approach from WebSettingsCompat
             }
         }
     }
@@ -416,6 +419,7 @@ internal class PoTokenWebView4 private constructor(
     //endregion
 
     //region Handling multiple emitters
+
     /**
      * Adds the ([identifier], [emitter]) pair to the [poTokenEmitters] list. This makes it so that
      * multiple poToken requests can be generated invparallel, and the results will be notified to
@@ -454,6 +458,7 @@ internal class PoTokenWebView4 private constructor(
     //endregion
 
     //region Utils
+
     /**
      * Makes a POST request to [url] with the given [data] by setting the correct headers. Calls
      * [onInitializationErrorCloseAndCancel] in case of any network errors and also if the response
@@ -547,9 +552,11 @@ internal class PoTokenWebView4 private constructor(
 
     companion object : PoTokenGenerator.Factory {
         private val TAG = PoTokenWebView4::class.simpleName
+
         // Public API key used by BotGuard, which has been got by looking at BotGuard requests
         private const val GOOGLE_API_KEY = "AIzaSyDyT5W0Jh49F30Pqqtyfdf7pDLFKLJoAnw" // NOSONAR
         private const val REQUEST_KEY = "O43z0dpjhgX20SCx4KAo"
+
         /**
          * The WebView as it is, named as a Shield (see BotGuardIdentity): the WebView, the homepage and GenerateIT requests say the same
          */
@@ -587,7 +594,7 @@ internal class PoTokenWebView4 private constructor(
 
             initError?.let { throw it }
             potWv.initError?.let { throw it }
-            if (!completed) throw PoTokenException("${TAG}: failed to initialize within the specified time")
+            if (!completed) throw PoTokenException("$TAG: failed to initialize within the specified time")
 
             return potWv
         }

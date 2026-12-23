@@ -28,6 +28,7 @@ open class ControlBar : LinearLayout {
 
     private var childMarginFromCenter = 0
     private var onChildFocusedListener: OnChildFocusedListener? = null
+
     // Can't set to static. Because we have two control bars.
     private var lastFocusIndex = -1
     private var isSharedFocusEnabled = true

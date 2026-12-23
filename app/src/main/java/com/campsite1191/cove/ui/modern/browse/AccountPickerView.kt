@@ -1,7 +1,5 @@
 package com.campsite1191.cove.ui.modern.browse
 
-import com.campsite1191.cove.R as CommonR
-
 import android.content.Context
 import android.graphics.Canvas
 import android.util.AttributeSet
@@ -19,12 +17,13 @@ import coil3.request.error
 import coil3.request.placeholder
 import coil3.request.transformations
 import coil3.transform.CircleCropTransformation
-import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import com.campsite1191.cove.util.ImageRefresh
-import com.campsite1191.cove.util.NetworkReturn
 import com.campsite1191.cove.R
+import com.campsite1191.cove.R as CommonR
+import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.modern.widgets.RingFrame
+import com.campsite1191.cove.util.ImageRefresh
+import com.campsite1191.cove.util.NetworkReturn
 import com.campsite1191.cove.util.ViewUtil
 
 /**

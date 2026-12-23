@@ -1,12 +1,9 @@
 package com.campsite1191.cove.playback.exoplayer.controller
 
-import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
-
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import android.content.Context
 import android.os.Build
 import android.os.SystemClock
+import android.util.Log
 import android.view.Surface
 import android.view.SurfaceView
 import android.view.TextureView
@@ -31,14 +28,19 @@ import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.extractor.text.Subtitle
-import android.util.Log
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.BuildConfig
 import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.sabr.SabrInitParts
+import com.campsite1191.cove.media.sabr.SabrMediaSource
+import com.campsite1191.cove.media.sabr.SabrSegmentTimes
+import com.campsite1191.cove.media.sabr.manifest.SabrManifest
+import com.campsite1191.cove.media.sabr.manifest.SabrManifestBuilder
 import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.playback.models.controllers.LiveEdge
-import com.campsite1191.cove.playback.models.listener.PlayerEventListener
 import com.campsite1191.cove.playback.autoframerate.VideoFrameRateHint
 import com.campsite1191.cove.playback.exoplayer.CrawlCutDataSource
 import com.campsite1191.cove.playback.exoplayer.ExoUtils
@@ -62,21 +64,17 @@ import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorManager
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
 import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack
 import com.campsite1191.cove.playback.exoplayer.selector.track.VideoTrack
-import com.campsite1191.cove.config.prefs.PlayerData
-import com.campsite1191.cove.config.prefs.PlayerTweaksData
+import com.campsite1191.cove.playback.models.controllers.LiveEdge
+import com.campsite1191.cove.playback.models.listener.PlayerEventListener
 import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.media.sabr.SabrInitParts
-import com.campsite1191.cove.media.sabr.SabrMediaSource
-import com.campsite1191.cove.media.sabr.SabrSegmentTimes
-import com.campsite1191.cove.media.sabr.manifest.SabrManifest
-import com.campsite1191.cove.media.sabr.manifest.SabrManifestBuilder
-import org.json.JSONArray
+import com.campsite1191.cove.util.helpers.Helpers
 import java.io.IOException
 import java.io.InputStream
 import java.lang.ref.WeakReference
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import org.json.JSONArray
 
 class ExoPlayerController(appContext: Context, private val eventListener: PlayerEventListener) :
     Player.Listener {
@@ -118,6 +116,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
      * The player's, for its tunneling (see #applyTunnelingForSpeed), null before it's set
      */
     private var trackSelector: DefaultTrackSelector? = null
+
     /**
      * A seek's discontinuity came, its end not told yet (see #onSeekProcessed). Main thread only.
      */
@@ -236,7 +235,6 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
                     liveSegmentsGone.onLoaded(false)
                 }
             }
-
         }
 
         /**
@@ -741,7 +739,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         releasePlayer()
         playerView = null
         // Don't destroy it (needed inside the bridge)!
-        //eventListener = null;
+        // eventListener = null;
     }
 
     fun setPlayer(player: ExoPlayer) {
@@ -953,7 +951,6 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
             if (formatItem != selectedFormatItem) {
                 trackSelectorManager.selectTrack(track)
                 eventListener.onTrackSelected(formatItem)
-
             }
         }
     }
@@ -1021,8 +1018,8 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         setQualityInfo(trackFormatter.getQualityLabel())
 
         // Manage audio focus. E.g. use Spotify when audio is disabled. (NOT NEEDED!!!)
-        //MediaTrack audioTrack = mTrackSelectorManager.getAudioTrack();
-        //PlayerFactory.enableAudioFocus(mPlayer, audioTrack != null && !audioTrack.isEmpty());
+        // MediaTrack audioTrack = mTrackSelectorManager.getAudioTrack();
+        // PlayerFactory.enableAudioFocus(mPlayer, audioTrack != null && !audioTrack.isEmpty());
     }
 
     private fun notifyOnVideoLoad() {
@@ -1058,7 +1055,6 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         if (BuildConfig.DEBUG) {
             Log.d(TAG, "onPlayerStateChanged: " + TrackSelectorUtil.stateToString(playbackState))
         }
-
 
         if (isSeekPending && (playbackState == Player.STATE_READY || playbackState == Player.STATE_ENDED)) {
             onSeekProcessed()
@@ -1365,4 +1361,3 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
             responseCode == 429 || responseCode == 500 || responseCode == 502 || responseCode == 503 || responseCode == 504
     }
 }
-

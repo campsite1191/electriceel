@@ -160,7 +160,7 @@ abstract class Representation protected constructor(
         }
 
         override fun getIndex(): SabrSegmentIndex? {
-            //return this
+            // return this
             return null
         }
 

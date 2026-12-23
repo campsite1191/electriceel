@@ -3,9 +3,8 @@ package com.campsite1191.cove.media.youtubeapi.app.potokennp2
 import android.content.Context
 import android.net.ConnectivityManager
 import android.os.SystemClock
-import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
 import android.util.Log
-import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenException
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenGenerator
@@ -18,6 +17,7 @@ import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.runOnMainThrea
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.runOnMainThreadSync
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.service.internal.KeptTokens
+import com.campsite1191.cove.util.coroutines.Coroutines
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.FutureTask
 import java.util.concurrent.atomic.AtomicBoolean
@@ -32,15 +32,18 @@ internal object TvPoTokenProvider {
     private val TAG = TvPoTokenProvider::class.simpleName
     private val lock = Any()
     private const val FORCE_ATT_CHALLENGE = true
+
     /**
      * A token this close to expiring is made again in the background while it's still used (see refreshPoToken): a start then doesn't
      * wait for one being made. At most half its life, for one that lives short.
      */
     private const val REFRESH_BEFORE_MS = 60 * 60 * 1_000L
+
     /**
      * A refresh that failed isn't tried again sooner (e.g. GenerateIT is down): each try runs BotGuard, on the main thread mostly
      */
     private const val REFRESH_RETRY_MS = 10 * 60 * 1_000L
+
     /**
      * Attempts in a row whose BotGuard requests couldn't reach their servers (see isBotGuardUnreachable): the network doesn't carry them,
      * and the fetches stop waiting for the token for COOLDOWN_MS (see isCoolingDown). EV8S1ENN and N888ND4C, CN paths that reach
@@ -49,11 +52,13 @@ internal object TvPoTokenProvider {
      * TvPoTokenWebView4#keepInitError), so nothing stopped the attempts.
      */
     internal const val COOLDOWN_CONNECTION_FAILURES = 2
+
     /**
      * Of the cooldown (see COOLDOWN_CONNECTION_FAILURES), as a refresh that failed isn't tried again sooner (see REFRESH_RETRY_MS). Then
      * the token is made in the background (see retryAfterCooldown).
      */
     internal const val COOLDOWN_MS = 10 * 60 * 1_000L
+
     /**
      * A token longer than this came from a BotGuard run it didn't trust: SABR's server holds one as pending attestation on some videos,
      * a minute of media then none (51AQC7FS, BQ0MY38T). A trusted one is 120 characters: run as a Mac user agent, BotGuard made
@@ -61,52 +66,64 @@ internal object TvPoTokenProvider {
      * TvPoTokenWebView4#USER_AGENT). Made again (see mintTrusted), and not kept.
      */
     internal const val MAX_TRUSTED_POT_LENGTH = 120
+
     /**
      * Of a token, at most: the first, then again while BotGuard doesn't trust it. Each runs BotGuard, seconds.
      */
     internal const val MAX_MINT_ATTEMPTS = 3
+
     @Volatile
     private var refreshFailedMs: Long = -1
+
     /**
      * Of reset, and of the clearing before one is made: a token being made when it's reset isn't kept (see useUnlessReset)
      */
     private val resets = AtomicInteger()
+
     /**
      * Read without the lock too: a valid one is taken while the next one is made (see getPoToken)
      */
     @Volatile
     private var result: PoTokenResult? = null
+
     /**
      * The last one made again in the background (see refreshPoToken): the result is it till another one is made
      */
     @Volatile
     private var refreshedResult: PoTokenResult? = null
+
     @Volatile
     private var expirationMs: Long = -1
+
     /**
      * When the token was made, -1 when that isn't known (one kept by a run before)
      */
     @Volatile
     private var issuedMs: Long = -1
+
     /**
      * Of the attempts to make the poToken, the ones that ended, made or not: a call that waited for one takes its result rather than
      * making another (e.g. the fetch's, while the one started ahead of it runs)
      */
     @Volatile
     private var endedAttempts = 0
+
     /**
      * The token kept by a run before may be taken (see KeptTokens), till this run resets the token
      */
     @Volatile
     private var mayTakeKept = true
+
     /**
      * Of the attempts' ends (see onAttemptEnded)
      */
     private val cooldownLock = Any()
+
     /**
      * Attempts in a row whose BotGuard couldn't reach its servers (see COOLDOWN_CONNECTION_FAILURES). Under cooldownLock.
      */
     private var connectionFailures = 0
+
     /**
      * While BotGuard can't reach its servers (see isCoolingDown), when the token is made again in the background (see
      * retryAfterCooldown), in the time of SystemClock#elapsedRealtime (a clock set back meanwhile, e.g. by the network's time, doesn't
@@ -114,12 +131,14 @@ internal object TvPoTokenProvider {
      */
     @Volatile
     private var cooldownRetryAtMs = -1L
+
     /**
      * Why BotGuard can't reach its servers, while it can't: e.g. "TLS failed, interpreter www.google.com" (see describePoTokenFailure)
      */
     @Volatile
     var cooldownCause: String? = null
         private set
+
     /**
      * The token being made after the cooldown (see retryAfterCooldown): one at a time
      */
@@ -140,22 +159,27 @@ internal object TvPoTokenProvider {
          * Made by the call: BotGuard ran
          */
         MADE,
+
         /**
          * Kept by a run before (see KeptTokens)
          */
         KEPT,
+
         /**
          * Valid when the call asked, made before it by another call
          */
         VALID,
+
         /**
          * Valid when the call asked, made again in the background (see refreshPoToken)
          */
         REFRESHED,
+
         /**
          * The call waited for another one's attempt (e.g. the one started ahead of a fetch) and took what that got, made or not
          */
         WAITED,
+
         /**
          * None made, see Taken#cause
          */

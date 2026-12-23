@@ -2,14 +2,14 @@ package com.campsite1191.cove.config.presenters.settings
 
 import android.content.Context
 import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.CategoryFilterData
+import com.campsite1191.cove.manager.VideoCategoryManager
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.manager.VideoCategoryManager
-import com.campsite1191.cove.config.prefs.CategoryFilterData
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton

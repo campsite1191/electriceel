@@ -6,7 +6,6 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
-
 @Serializable(with = Guide.JsonSerializer2::class)
 class Guide {
     private var mItems: List<GuideItem>? = null

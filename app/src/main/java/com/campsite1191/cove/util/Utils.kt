@@ -1,13 +1,5 @@
 package com.campsite1191.cove.util
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
-import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
-
-import com.campsite1191.cove.di.GeneralDataEntryPoint
-
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityManager
@@ -60,6 +52,35 @@ import androidx.annotation.VisibleForTesting
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.AiSListFilterData
+import com.campsite1191.cove.config.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
+import com.campsite1191.cove.di.AiSListFilterDataEntryPoint
+import com.campsite1191.cove.di.BlockedChannelDataEntryPoint
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+import com.campsite1191.cove.di.HiddenPrefsEntryPoint
+import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.PlaybackEntryPoint
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+import com.campsite1191.cove.di.SplashEntryPoint
+import com.campsite1191.cove.di.VideoStateServiceEntryPoint
+import com.campsite1191.cove.di.ViewManagerEntryPoint
+import com.campsite1191.cove.di.WebBrowserEntryPoint
+import com.campsite1191.cove.manager.AppDataSourceManager
+import com.campsite1191.cove.manager.MotherActivity
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
+import com.campsite1191.cove.playback.exoplayer.selector.FormatItem.VideoPreset
+import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
+import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack
+import com.campsite1191.cove.playback.models.manager.PlayerConstants
+import com.campsite1191.cove.playback.models.manager.PlayerManager
+import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.util.cronet.CronetManager
 import com.campsite1191.cove.util.helpers.AppInfoHelpers
 import com.campsite1191.cove.util.helpers.DeviceHelpers
@@ -68,30 +89,7 @@ import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.util.misc.WeakHashSet
 import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.R
-import com.campsite1191.cove.playback.models.manager.PlayerConstants
-import com.campsite1191.cove.playback.models.manager.PlayerManager
-import com.campsite1191.cove.playback.models.service.VideoStateService
-import com.campsite1191.cove.di.PlaybackEntryPoint
-import com.campsite1191.cove.di.VideoStateServiceEntryPoint
-import com.campsite1191.cove.di.SplashEntryPoint
-import com.campsite1191.cove.di.WebBrowserEntryPoint
 import com.campsite1191.cove.view.PlaybackView
-import com.campsite1191.cove.di.ViewManagerEntryPoint
-import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
-import com.campsite1191.cove.playback.exoplayer.selector.FormatItem.VideoPreset
-import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
-import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack
-import com.campsite1191.cove.manager.AppDataSourceManager
-import com.campsite1191.cove.manager.MotherActivity
-import com.campsite1191.cove.config.prefs.AiSListFilterData
-import com.campsite1191.cove.di.BlockedChannelDataEntryPoint
-import com.campsite1191.cove.di.AiSListFilterDataEntryPoint
-import com.campsite1191.cove.config.prefs.GeneralData
-import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.config.prefs.PlayerData
-import com.campsite1191.cove.config.prefs.PlayerTweaksData
-import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import java.io.IOException
 import java.util.UUID
 import okhttp3.Call
@@ -99,8 +97,6 @@ import okhttp3.Callback
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
-import com.campsite1191.cove.di.MainUIDataEntryPoint
-import com.campsite1191.cove.di.HiddenPrefsEntryPoint
 
 class Utils {
     fun interface ChainProcessor<T> {
@@ -169,14 +165,14 @@ class Utils {
             val intent = Intent(Intent.ACTION_VIEW)
             intent.setData(url)
             intent.setPackage(context.packageName)
-            //intent.setClass(context, ViewManagerEntryPoint.from(context).getActivity(SplashView.class));
+            // intent.setClass(context, ViewManagerEntryPoint.from(context).getActivity(SplashView.class));
             val packageManager = context.packageManager
             if (intent.resolveActivity(packageManager) != null) {
                 val splashPresenter = SplashEntryPoint.from(context)
                 // The removed instance(context) accessor also kept the caller's context for the presenter's dialogs
                 splashPresenter.context = context
                 splashPresenter.applyNewIntent(intent)
-                //context.startActivity(intent);
+                // context.startActivity(intent);
             } else {
                 // Fallback to the chooser dialog
                 showMultiChooser(context, url)
@@ -1028,9 +1024,9 @@ class Utils {
 
             // There's a bug. The player hangs at the black screen.
             // opus and others audio codecs require hardware acceleration
-            //if (mediaTrack instanceof AudioTrack && !mediaTrack.isMP4ACodec() && !Helpers.isVP9Supported()) {
+            // if (mediaTrack instanceof AudioTrack && !mediaTrack.isMP4ACodec() && !Helpers.isVP9Supported()) {
             //    return false;
-            //}
+            // }
 
             return true
         }
@@ -1210,6 +1206,7 @@ class Utils {
             }
 
             var uuid: UUID? = null
+
             @SuppressLint("HardwareIds")
             val androidId = Secure.getString(
                 context.contentResolver, Secure.ANDROID_ID

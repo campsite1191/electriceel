@@ -7,6 +7,7 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Looper
 import android.widget.ImageView
 import com.campsite1191.cove.ui.modern.common.ColorScheme
+import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -18,7 +19,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.ConscryptMode
-import java.time.Duration
 
 /**
  * The mic of the voice search: in the accent and throbbing while it listens, at exactly its size when it stops

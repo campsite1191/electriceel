@@ -2,18 +2,7 @@ package com.campsite1191.cove.presenter.dialogs
 
 import android.content.Context
 import androidx.annotation.VisibleForTesting
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.R
-import com.campsite1191.cove.model.BrowseSection
-import com.campsite1191.cove.model.VideoGroup
-import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AiSListEntryPoint
-import com.campsite1191.cove.di.AppDialogEntryPoint
-import com.campsite1191.cove.di.BrowseEntryPoint
-import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.manager.OldVideoFilter
-import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
 import com.campsite1191.cove.config.prefs.CollaborationsData
@@ -25,7 +14,18 @@ import com.campsite1191.cove.config.prefs.OpenedVideosData
 import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.config.prefs.StreamedData
 import com.campsite1191.cove.config.prefs.WatchLaterData
+import com.campsite1191.cove.di.AiSListEntryPoint
+import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.di.BrowseEntryPoint
+import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
+import com.campsite1191.cove.manager.OldVideoFilter
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.model.BrowseSection
+import com.campsite1191.cove.model.VideoGroup
+import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.presenter.base.BasePresenter
+import com.campsite1191.cove.util.helpers.MessageHelpers
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton

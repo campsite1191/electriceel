@@ -1,8 +1,8 @@
 package com.campsite1191.cove.config.prefs
 
 import android.content.Context
-import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.config.prefs.common.DataSaverBase
+import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton

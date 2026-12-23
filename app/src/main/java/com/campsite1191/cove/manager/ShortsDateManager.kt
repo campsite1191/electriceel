@@ -3,28 +3,28 @@ package com.campsite1191.cove.manager
 import android.content.Context
 import android.text.TextUtils
 import android.util.Log
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.util.helpers.FileHelpers
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
-import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.di.MainUIDataEntryPoint
-import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flatMapConcat
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.take
-import kotlinx.coroutines.flow.MutableSharedFlow
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.helpers.FileHelpers
+import com.campsite1191.cove.util.helpers.Helpers
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.util.regex.Pattern
-import kotlinx.coroutines.flow.flowOf
-import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.take
 
 /**
  * Shows when the shorts were published, with the Dates on shorts card option (see MainUIData).<br/>
@@ -38,12 +38,14 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
     private val mContext: Context = context
     private val mDatesFile: File
     private var mLookup: Lookup
+
     // Access order, so the least recently seen video is dropped first
     private val mDateById: MutableMap<String, Long> = object : LinkedHashMap<String, Long>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean {
             return size > MAX_DATES
         }
     }
+
     // The dates saved on disk are known
     private val mRestored = MutableSharedFlow<Boolean>(replay = 1)
     private val mSaveDates: Runnable = Runnable { Coroutines.runAsync(Runnable { saveDates() }) }
@@ -263,11 +265,13 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
         private const val MAX_DATES = 5_000
         private const val SAVE_DELAY_MS = 10_000L
         private val DELIM = " " + Video.TERTIARY_TEXT_DELIM + " "
+
         // The marks that wrap mixed RTL and LTR text (see ServiceHelper.createInfo)
         private val BIDI_MARKS = Pattern.compile("[\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]")
         private const val MINUTE_MS = 60 * 1_000L
         private const val HOUR_MS = 60 * MINUTE_MS
         private const val DAY_MS = 24 * HOUR_MS
+
         // The same as OldVideoFilter's
         private const val DAYS_IN_WEEK = 7
         private const val DAYS_IN_MONTH = 30

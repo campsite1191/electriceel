@@ -8,6 +8,7 @@ import com.campsite1191.cove.playback.exoplayer.selector.ExoFormatItem
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.playback.models.ui.BusyState
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import java.lang.reflect.Proxy
 import kotlinx.coroutines.flow.Flow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,7 +19,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.lang.reflect.Proxy
 
 private const val VIDEO_ID = "UyZ2OXwtpI0"
 

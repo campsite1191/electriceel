@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common
 
 import kotlinx.coroutines.runBlocking
 
-internal object YouTubeInfoExtractor: InfoExtractor() {
+internal object YouTubeInfoExtractor : InfoExtractor() {
     val cache: CacheService = CacheService
 
     /**

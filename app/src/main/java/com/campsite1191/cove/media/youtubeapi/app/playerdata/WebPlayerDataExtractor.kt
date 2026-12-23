@@ -1,16 +1,16 @@
 package com.campsite1191.cove.media.youtubeapi.app.playerdata
 
-import com.eclipsesource.v8.V8ScriptExecutionException
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.YouTubeInfoExtractor
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.impl.V8ChallengeProvider
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.ChallengeInput
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChallengeRequest
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChallengeType
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.util.helpers.Helpers
+import com.eclipsesource.v8.V8ScriptExecutionException
 
-internal class WebPlayerDataExtractor(override val playerUrl: String): PlayerDataExtractor {
+internal class WebPlayerDataExtractor(override val playerUrl: String) : PlayerDataExtractor {
     private val tag = WebPlayerDataExtractor::class.java.simpleName
     private val data
         get() = MediaServiceData.instance()
@@ -18,6 +18,7 @@ internal class WebPlayerDataExtractor(override val playerUrl: String): PlayerDat
     private var sFuncCode: Boolean = false
     private var cpnCode: String? = null
     private var signatureTimestamp: String? = null
+
     /**
      * A download of its source failed: its own, or its solver's (see isPlayerMissing)
      */
@@ -29,7 +30,7 @@ internal class WebPlayerDataExtractor(override val playerUrl: String): PlayerDat
         // tv url: https://www.youtube.com/s/player/69b31e11/tv-player-es6-tce.vflset/tv-player-es6-tce.js
         // web url: https://www.youtube.com/s/player/e12fbea4/player_ias_tce.vflset/en_US/base.js
         playerUrl
-            //.replace("-tcl", "") // (403 fix, incompatible nParam, e.g. /tv-player-es6-tcl.vflset/tv-player-es6-tcl.js)
+            // .replace("-tcl", "") // (403 fix, incompatible nParam, e.g. /tv-player-es6-tcl.vflset/tv-player-es6-tcl.js)
     }
 
     init {
@@ -177,8 +178,7 @@ internal class WebPlayerDataExtractor(override val playerUrl: String): PlayerDat
         try {
             val nParam = "5cNpZqIJ7ixNqU68Y7S"
             val sigParam = "NJAJEij0EwRgIhAI0KExTgjfPk-MPM9MAdzyyPRt=BM8-XO5tm5hlMCSVpAiEAv7eP3CURqZNSPow8BXXAoazVoXgeMP7gH9BdylHCwgw=gwzz"
-            val result = V8ChallengeProvider.bulkSolve(
-                listOf(
+            val result = V8ChallengeProvider.bulkSolve(listOf(
                     JsChallengeRequest(JsChallengeType.N, ChallengeInput(fixedPlayerUrl, listOf(nParam))),
                     JsChallengeRequest(JsChallengeType.SIG, ChallengeInput(fixedPlayerUrl, listOf(sigParam))),
                 ))

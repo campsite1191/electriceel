@@ -26,6 +26,7 @@ import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.view.ChannelUploadsView
+import javax.inject.Provider
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import org.junit.After
@@ -43,7 +44,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
 import org.robolectric.shadows.ShadowToast
-import javax.inject.Provider
 
 /**
  * Search inside the playlist shown (#156): its results in place of its cards, Back brings them back. The playlist is read whole once.

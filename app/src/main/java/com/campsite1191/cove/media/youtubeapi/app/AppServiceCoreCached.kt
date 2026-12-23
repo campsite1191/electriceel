@@ -3,8 +3,6 @@ package com.campsite1191.cove.media.youtubeapi.app
 import android.util.Log
 import androidx.annotation.VisibleForTesting
 import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.app.models.AppInfo
 import com.campsite1191.cove.media.youtubeapi.app.models.ClientData
 import com.campsite1191.cove.media.youtubeapi.app.models.cached.AppInfoCached
@@ -15,6 +13,8 @@ import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppConstants
 import com.campsite1191.cove.media.youtubeapi.service.internal.FormatInfoWrapper
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.helpers.Helpers
 import java.util.Locale
 
 internal open class AppServiceCoreCached : AppServiceCore() {
@@ -24,12 +24,16 @@ internal open class AppServiceCoreCached : AppServiceCore() {
     @Volatile
     private var mAppInfo: AppInfoCached? = null
     private var mClientData: ClientDataCached? = null
+
     @Volatile
     private var mWebPlayerDataExtractor: PlayerDataExtractor? = null
+
     @Volatile
     private var mTclPlayerDataExtractor: PlayerDataExtractor? = null
+
     @Volatile
     private var mAppInfoUpdateTimeMs: Long = 0
+
     @Volatile
     private var mRefreshFailedMs: Long = -1
 
@@ -274,7 +278,7 @@ internal open class AppServiceCoreCached : AppServiceCore() {
                 playerUrl,
                 if (check(appInfo)) appInfo!!.getPlayerUrl() else null,
                 AppConstants.playerUrls[0]
-            )        }
+            ) }
     }
 
     override fun getClientData(clientUrl: String?): ClientData? {

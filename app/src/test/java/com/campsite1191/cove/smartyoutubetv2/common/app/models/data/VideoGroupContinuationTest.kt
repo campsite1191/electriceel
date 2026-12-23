@@ -2,14 +2,12 @@ package com.campsite1191.cove.model
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 
 /**
  * The button at the end of the rows of Home is a channel without an image. A row left with it alone is empty: it isn't shown

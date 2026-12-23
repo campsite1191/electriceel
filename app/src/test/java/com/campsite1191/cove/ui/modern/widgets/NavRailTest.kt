@@ -1,7 +1,6 @@
 package com.campsite1191.cove.ui.modern.widgets
 
 import android.app.Activity
-import com.campsite1191.cove.ui.main.MainApplication
 import android.os.Looper
 import android.os.SystemClock
 import android.view.InputDevice
@@ -9,9 +8,10 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import com.campsite1191.cove.R
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.model.BrowseSection
-import com.campsite1191.cove.R
+import com.campsite1191.cove.ui.main.MainApplication
 import com.campsite1191.cove.ui.modern.browse.RailModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

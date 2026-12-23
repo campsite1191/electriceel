@@ -1,7 +1,5 @@
 package com.campsite1191.cove.ui.widgets.time
 
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -19,13 +17,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import com.campsite1191.cove.util.helpers.DateHelper
-import com.campsite1191.cove.di.PlaybackEntryPoint
-import com.campsite1191.cove.view.PlaybackView
-import com.campsite1191.cove.manager.TickleManager
+import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
-import com.campsite1191.cove.R
+import com.campsite1191.cove.di.PlaybackEntryPoint
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+import com.campsite1191.cove.manager.TickleManager
+import com.campsite1191.cove.util.helpers.DateHelper
+import com.campsite1191.cove.view.PlaybackView
 
 /**
  * Corner clocks stacked: the time over the ending time, both full white; the ending is

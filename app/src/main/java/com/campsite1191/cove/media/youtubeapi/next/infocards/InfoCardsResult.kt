@@ -1,12 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.next.infocards
 
+import android.util.Log
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-
-import android.util.Log
 
 /**
  * The info cards of the web client's watch next response. Their teasers and what they open come apart: the teasers with their times

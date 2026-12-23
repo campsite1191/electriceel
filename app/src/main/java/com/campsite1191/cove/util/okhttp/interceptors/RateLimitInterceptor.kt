@@ -1,9 +1,9 @@
 package com.campsite1191.cove.util.okhttp.interceptors
 
 import android.util.Log
+import java.io.IOException
 import okhttp3.Interceptor
 import okhttp3.Response
-import java.io.IOException
 
 open class RateLimitInterceptor : Interceptor {
     @Throws(IOException::class)

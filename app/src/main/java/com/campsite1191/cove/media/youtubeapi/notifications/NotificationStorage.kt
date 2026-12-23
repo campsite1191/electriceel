@@ -1,48 +1,54 @@
 package com.campsite1191.cove.media.youtubeapi.notifications
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2Wrapper
 import com.campsite1191.cove.media.youtubeapi.channelgroups.ChannelGroupServiceImpl
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemImpl
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServicePrefs
+import com.campsite1191.cove.util.helpers.Helpers
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import java.util.concurrent.Future
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import java.util.concurrent.ExecutionException
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
-import java.util.concurrent.Future
 
-internal object NotificationStorage: MediaServicePrefs.ProfileChangeListener {
+internal object NotificationStorage : MediaServicePrefs.ProfileChangeListener {
     const val NOTIFICATION_DATA = "notification_data"
+
     /**
      * The index of All among the bell states All, Personalized and None (see NotificationStateImpl.index)
      */
     const val STATE_ALL = 0
+
     /**
      * A channel page read without a bell, e.g. not subscribed or laid out differently
      */
     private const val STATE_UNKNOWN = -1
     private const val MIN_LIKE_COUNT = 5
+
     /**
      * When the bells of the subscribed channels were last read from the account (see syncWithAccount)
      */
     private const val NOTIFICATION_SYNC_TIME = "notification_sync_time"
     private const val SYNC_PERIOD_MS = 24 * 60 * 60 * 1_000L
+
     /**
      * A channel page each: about 40 KB compressed
      */
     private const val SYNC_PARALLEL_REQUESTS = 4
+
     /**
      * Its own thread: leaving the Notifications doesn't stop it
      */
     private val mSyncExecutor: ExecutorService by lazy { Executors.newSingleThreadExecutor() }
     private var mSync: Future<*>? = null
+
     /**
      * Changes with the account, so that a sync started for another one isn't kept
      */

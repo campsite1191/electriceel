@@ -1,33 +1,36 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokennp2
 
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenResult
-import com.campsite1191.cove.util.helpers.DeviceHelpers
 import android.util.Log
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.app.AppService
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.generators.PoTokenWebView
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.BadWebViewException
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenException
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenGenerator
+import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenResult
+import com.campsite1191.cove.media.youtubeapi.app.potokennp2.generators.PoTokenWebView
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.runOnMainThreadSync
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.visitor.VisitorService
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.helpers.DeviceHelpers
 
 internal object WebPoTokenProvider {
     val TAG = WebPoTokenProvider::class.simpleName
     private val webViewSupported by lazy { DeviceHelpers.isWebViewSupported() }
+
     @Volatile
     private var webViewBadImpl = false // whether the system has a bad WebView implementation
 
     private object WebPoTokenGenLock
     private var webPoTokenVisitorData: String? = null
     private var webPoTokenStreamingPot: String? = null
+
     @Volatile
     private var webPoTokenGenerator: PoTokenGenerator? = null
+
     @Volatile
     private var expirationMs: Long = -1
-    
+
     var poTokenFactory: PoTokenGenerator.Factory? = null
-    
+
     fun getPoToken(videoId: String): PoTokenResult? {
         if (!isPotSupported()) {
             return null
@@ -76,7 +79,7 @@ internal object WebPoTokenProvider {
 
                 if (shouldRecreate) {
                     // MOD: my visitor data
-                    //webPoTokenVisitorData = AppService.instance().getVisitorData()
+                    // webPoTokenVisitorData = AppService.instance().getVisitorData()
                     webPoTokenVisitorData = VisitorService.getVisitorData()
 
                     // close the current webPoTokenGenerator on the main thread

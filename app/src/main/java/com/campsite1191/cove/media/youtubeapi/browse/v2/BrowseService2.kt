@@ -1,39 +1,40 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v2
 
+import android.util.Log
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
+import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.*
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
-import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.*
-import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
-import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getCurrentStateIndex
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getPlaylistId
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.isLoggedIn
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getVideoId
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isLive
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.isLoggedIn
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isUpcoming
+import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.*
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.BaseMediaItem
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.ShortsMediaItem
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.WrapperMediaItem
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getItems
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getContinuationToken
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getItems
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getShelves
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
-import android.util.Log
-import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicInteger
 
 private val TAG = BrowseService2::class.java.simpleName
 private const val PLAYLIST_MAX_PAGES = 500 // 15 videos a page on TV. A playlist holds 5000 at most.
+
 // The pages of a playlist read at the same time (see readPlaylistPagesAtOnce): 1864 videos in 4.8 s rather than 26 s, a few more
 // would crowd the requests of the rows being shown meanwhile (e.g. Home while Watch later is read, see WatchLaterManager)
 private const val PLAYLIST_PAGES_AT_ONCE = 6
@@ -41,30 +42,32 @@ private const val CHANNEL_ID_PREFIX = "UC"
 private const val SHORTS_PLAYLIST_PREFIX = "UUSH" // the uploads playlist of a channel is "UU", its shorts "UUSH"
 private const val VIDEOS_PLAYLIST_PREFIX = "UULF" // its videos, without the shorts and the live streams
 private const val LIVE_PLAYLIST_PREFIX = "UULV" // its live streams: on air, upcoming and ended
+
 // The Subscriptions read for some channels (see getSubscriptions). About 15 videos a page on TV, 0.4 s each.
 private const val CHANNEL_ITEMS_MAX_AGE_S = 21 * 24 * 60 * 60L
 private const val CHANNEL_ITEMS_PARTS = 4 // of time, read at once
 private const val CHANNEL_ITEMS_MAX_PAGES = 40 // a part, or all of them when read one after another: three weeks of 126 channels
 private const val KNOWN_MAX_PAGES = 10 // looking for the ones read before: past them, all of them are read again
 private const val NEWEST_VIDEO_COUNT = 5 // a few, as one can be deleted
+
 // The pages of History read at once while a row of it has no card (see getHistoryRows): about 150 videos, 4 s more at most
 private const val HISTORY_ROWS_MAX_PAGES = 10
 
 internal open class BrowseService2 {
     private var mBrowseApi = RetrofitHelper.create(BrowseApi::class.java)
 
-    //fun getHome(): List<MediaGroup?>? {
+    // fun getHome(): List<MediaGroup?>? {
     //    val home = getBrowseRows(BrowseApiHelper.getHomeQueryWeb(), MediaGroup.TYPE_HOME)
     //    return if (home?.size ?: 0 < 5) listOfNotNull(home, getRecommended()).flatten() else home
-    //}
+    // }
 
     fun getHome(): Pair<List<MediaGroup?>?, String?>? {
-        //val rows = getBrowseRows(BrowseApiHelper.getHomeQueryWeb(), MediaGroup.TYPE_HOME)
+        // val rows = getBrowseRows(BrowseApiHelper.getHomeQueryWeb(), MediaGroup.TYPE_HOME)
         //
-        //if (rows?.all { it?.isEmpty == true } != false) // in anonymous mode WEB home page is empty
+        // if (rows?.all { it?.isEmpty == true } != false) // in anonymous mode WEB home page is empty
         //    return getBrowseRowsTV(BrowseApiHelper.getHomeQueryTV(), MediaGroup.TYPE_HOME)
         //
-        //return Pair(rows, null)
+        // return Pair(rows, null)
 
         return getBrowseRowsTV(BrowseApiHelper::getHomeQuery, MediaGroup.TYPE_HOME)
     }
@@ -464,8 +467,7 @@ internal open class BrowseService2 {
     fun getHistoryRows(): List<MediaGroup>? {
         val videosOptions = MediaGroupOptions.create(MediaGroup.TYPE_HISTORY, FeedPart.VIDEOS)
         val shortsOptions = MediaGroupOptions.create(MediaGroup.TYPE_HISTORY, FeedPart.SHORTS)
-        val firstPage = RetrofitHelper.get(
-            mBrowseApi.getBrowseResultTV(BrowseApiHelper.getMyHistoryQuery(videosOptions.clientTV))) ?: return null
+        val firstPage = RetrofitHelper.get(mBrowseApi.getBrowseResultTV(BrowseApiHelper.getMyHistoryQuery(videosOptions.clientTV))) ?: return null
 
         var items: List<ItemWrapper?>? = firstPage.getItems()
         var key: String? = firstPage.getContinuationToken()
@@ -481,8 +483,7 @@ internal open class BrowseService2 {
         // False when there's no next page, or it isn't read (e.g. the load is cancelled)
         fun readNextPage(): Boolean {
             val nextKey = key ?: return false
-            val page = RetrofitHelper.get(
-                mBrowseApi.getContinuationResultTV(BrowseApiHelper.getContinuationQuery(videosOptions.clientTV, nextKey))) ?: return false
+            val page = RetrofitHelper.get(mBrowseApi.getContinuationResultTV(BrowseApiHelper.getContinuationQuery(videosOptions.clientTV, nextKey))) ?: return false
             // Read as the next pages of the rows are (see WatchNexContinuationMediaGroup of continueGroupTV)
             val lastShelf = page.getShelves()?.lastOrNull()
 
@@ -518,8 +519,7 @@ internal open class BrowseService2 {
      */
     fun getHistoryShorts(): MediaGroup? {
         val shortsOptions = MediaGroupOptions.create(MediaGroup.TYPE_HISTORY, FeedPart.SHORTS)
-        val firstPage = RetrofitHelper.get(
-            mBrowseApi.getBrowseResultTV(BrowseApiHelper.getMyHistoryQuery(shortsOptions.clientTV))) ?: return null
+        val firstPage = RetrofitHelper.get(mBrowseApi.getBrowseResultTV(BrowseApiHelper.getMyHistoryQuery(shortsOptions.clientTV))) ?: return null
         val pageIds = firstPage.getItems().orEmpty().mapNotNull { it?.getVideoId() }
         val kept = HistoryShortsCache.get()
         val keptShorts = kept?.let { getKeptHistoryShorts(it, firstPage, shortsOptions) }
@@ -653,7 +653,7 @@ internal open class BrowseService2 {
             BrowseMediaGroupTV(it, options)
         }
 
-        //return RetrofitHelper.get(result)?.let {
+        // return RetrofitHelper.get(result)?.let {
         //    if (it.getItems()?.firstOrNull { it?.getPlaylistId().equals(BrowseApiHelper.WATCH_LATER_PLAYLIST) } != null) {
         //        BrowseMediaGroupTV(it, options)
         //    } else { // No Watch Later (moved to the dedicated subsection)
@@ -666,7 +666,7 @@ internal open class BrowseService2 {
         //            BrowseMediaGroupTV(outer, options, watchLater?.let { outer.getItems()?.toMutableList()?.apply { add(0, it) } })
         //        }
         //    }
-        //}
+        // }
     }
 
     /**
@@ -1154,11 +1154,11 @@ internal open class BrowseService2 {
             }
         }
 
-        //if (result.isEmpty()) {
+        // if (result.isEmpty()) {
         //    getChannelResult(AppClient.WEB_REMIX, channelId)?.let {
         //        if (it.getTitle() != null) result.add(BrowseMediaGroup(it, MediaGroupOptions.createOptions(MediaGroup.TYPE_CHANNEL_UPLOADS)))
         //    }
-        //}
+        // }
 
         return result.ifEmpty { null }
     }

@@ -73,15 +73,15 @@ class AppServiceTest {
         }
     }
 
-    //@Ignore("Removed in the newer versions")
-    //@Test
-    //fun testCipherExtractor() {
+    // @Ignore("Removed in the newer versions")
+    // @Test
+    // fun testCipherExtractor() {
     //    for (url in AppConstants.playerUrls) {
     //        val dataExtractor = PlayerDataExtractor(url)
     //
     //        assertNotNull("Cipher found for url: " + url, dataExtractor.extractCipher())
     //    }
-    //}
+    // }
 
     @Test
     fun testPlaybackNonce() {

@@ -1,8 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.innertube.models
 
-import kotlinx.serialization.Serializable
-
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ResponseContext
+import kotlinx.serialization.Serializable
 
 @Serializable
 internal data class InnertubeConfigResult(

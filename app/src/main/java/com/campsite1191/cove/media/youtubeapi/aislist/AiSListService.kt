@@ -1,14 +1,15 @@
 package com.campsite1191.cove.media.youtubeapi.aislist
 
+import android.util.Log
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.AiSListData
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.AiSListReport
 import com.campsite1191.cove.util.helpers.FileHelpers
-import android.util.Log
 import com.campsite1191.cove.util.prefs.GlobalPreferences
+import java.io.File
+import java.util.Locale
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -17,8 +18,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.ResponseBody
 import retrofit2.Call
-import java.io.File
-import java.util.Locale
 
 internal object AiSListService {
     private val TAG = AiSListService::class.java.simpleName
@@ -30,6 +29,7 @@ internal object AiSListService {
     private const val MAX_MESSAGE_BYTES = 64 * 1024
     private const val MAX_MESSAGE_LENGTH = 200 // a toast
     private val mAiSListApi = RetrofitHelper.create(AiSListApi::class.java)
+
     // Lenient: an error page isn't JSON but must not fail the report either
     private val json = Json { isLenient = true }
 

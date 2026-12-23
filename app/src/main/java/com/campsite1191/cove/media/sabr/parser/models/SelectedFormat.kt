@@ -15,10 +15,13 @@ open class SelectedFormat(
 ) {
     @JvmField
     var sequenceLmt: Long = -1
+
     @JvmField
     var currentSegment: Segment? = null
+
     @JvmField
     var initSegment: Segment? = null
+
     @JvmField
     val consumedRanges: MutableList<ConsumedRange> = ArrayList()
 }

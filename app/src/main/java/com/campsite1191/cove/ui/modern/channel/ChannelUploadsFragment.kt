@@ -15,17 +15,17 @@ import android.widget.TextView
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.fragment.app.Fragment
+import com.campsite1191.cove.R
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.ChannelUploadsPresenter
-import com.campsite1191.cove.view.ChannelUploadsView
-import com.campsite1191.cove.util.SimpleEditDialog
-import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.browse.GridView
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.modern.common.KindToggle
 import com.campsite1191.cove.ui.modern.common.Spinner
 import com.campsite1191.cove.ui.modern.search.VoiceMic
 import com.campsite1191.cove.ui.modern.search.VoiceSearch
+import com.campsite1191.cove.util.SimpleEditDialog
+import com.campsite1191.cove.view.ChannelUploadsView
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -42,6 +42,7 @@ class ChannelUploadsFragment : Fragment(), ChannelUploadsView {
     private var progress: View? = null
     private var searchGroup: View? = null
     private var searchBox: TextView? = null
+
     // The Videos/Shorts toggle of a playlist (see setKind), and the kind of the cards of the grid
     private var kindToggle: ImageView? = null
     private var isShortsGrid = false

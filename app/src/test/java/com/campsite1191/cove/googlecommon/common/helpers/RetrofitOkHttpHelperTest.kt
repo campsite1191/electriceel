@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
+import java.util.concurrent.Callable
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -7,7 +8,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.util.concurrent.Callable
 
 @RunWith(RobolectricTestRunner::class)
 class RetrofitOkHttpHelperTest {

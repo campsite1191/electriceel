@@ -2,21 +2,21 @@ package com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup
 
 import android.content.Context
 import android.net.Uri
-import com.campsite1191.cove.media.mediaserviceinterfaces.ChannelGroupService
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.manager.SubscriptionsManager
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.HomeRowsData
+import com.campsite1191.cove.manager.SubscriptionsManager
+import com.campsite1191.cove.media.mediaserviceinterfaces.ChannelGroupService
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
 import com.campsite1191.cove.media.youtubeapi.service.ServiceProfileData
+import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.onEach
 import java.util.ConcurrentModificationException
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.onEach
 
 @Singleton
 class ChannelGroupServiceWrapper @Inject constructor(
@@ -186,5 +186,4 @@ class ChannelGroupServiceWrapper @Inject constructor(
             onGroupsChanged()
         }
     }
-
 }

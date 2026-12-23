@@ -31,25 +31,25 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.compose.SURFACE_TYPE_SURFACE_VIEW
 import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import androidx.recyclerview.widget.RecyclerView
+import com.campsite1191.cove.R
+import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
+import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.controllers.VideoLoaderController
-import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter
-import com.campsite1191.cove.util.RowContinuation
-import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
-import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
-import com.campsite1191.cove.R
+import com.campsite1191.cove.playback.ui.PlaybackFragment
+import com.campsite1191.cove.playback.ui.other.Media3PlayerAdapter
+import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue
+import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue.OnActionClickedListener
 import com.campsite1191.cove.presenter.CardHold
+import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter
 import com.campsite1191.cove.ui.mod.leanback.misc.SeekBar
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.modern.common.Spinner
 import com.campsite1191.cove.ui.modern.common.Theme
 import com.campsite1191.cove.ui.modern.widgets.CardPresenter
-import com.campsite1191.cove.playback.ui.PlaybackFragment
-import com.campsite1191.cove.playback.ui.other.Media3PlayerAdapter
-import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue
-import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue.OnActionClickedListener
+import com.campsite1191.cove.util.RowContinuation
+import com.campsite1191.cove.util.Utils
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlin.math.max
@@ -99,13 +99,16 @@ class ModernPlaybackFragment : PlaybackFragment() {
     private var suggestionsFocused = false
     private var focusedSuggestionRow = -1
     private var pendingSuggestionFocusVideo: Video? = null
+
     // The focus was asked for but hasn't landed yet: the row index is the suggestions' already
     private var isSuggestionsPending = false
+
     /**
      * The controls just appeared: the base row presenter moves the focus to the progress bar, the reference keeps it on play/pause.
      */
     private var focusPlayOnShow = false
     private val endFocusPlayOnShow = Runnable { focusPlayOnShow = false }
+
     /**
      * After the Short's first frame, once its start is likely over: a start going on isn't fetched ahead of (see
      * VideoLoaderController#prefetchFocused)
@@ -1076,10 +1079,6 @@ class ModernPlaybackFragment : PlaybackFragment() {
         hideView(root, R.id.top_edge)
         hideView(root, R.id.time_info)
         hideView(root, R.id.playback_progress)
-        // The transport bar (previous, play/pause, next): the Compose row has play/pause
-        hideView(root, R.id.controls_dock)
-        // The action pills: the Compose row shows them (see TransportRow), the bar stays bound but hidden
-        hideView(root, R.id.secondary_controls_dock)
     }
 
     /**
@@ -1230,14 +1229,14 @@ class ModernPlaybackFragment : PlaybackFragment() {
         }
 
         view.setTag(R.id.action_group, true)
-        view.setBarHeight( resources.getDimensionPixelSize(R.dimen.player_bar_height))
-        view.setActiveBarHeight( resources.getDimensionPixelSize(R.dimen.player_bar_active_height))
-        view.setActiveRadius( resources.getDimensionPixelSize(R.dimen.player_knob_radius))
-        view.setTrackColor( ContextCompat.getColor(requireContext(), R.color.white_30))
+        view.setBarHeight(resources.getDimensionPixelSize(R.dimen.player_bar_height))
+        view.setActiveBarHeight(resources.getDimensionPixelSize(R.dimen.player_bar_active_height))
+        view.setActiveRadius(resources.getDimensionPixelSize(R.dimen.player_knob_radius))
+        view.setTrackColor(ContextCompat.getColor(requireContext(), R.color.white_30))
         // The played part in the color of the scheme (as the classic player), focused or not: the focus shows as the taller
         // bar and its knob
         val accent = ColorScheme.accent(requireContext())
-        view.setProgressColor( accent)
+        view.setProgressColor(accent)
         // The knob stays white (the SeekBar default): accent on the accent segment would vanish
     }
 

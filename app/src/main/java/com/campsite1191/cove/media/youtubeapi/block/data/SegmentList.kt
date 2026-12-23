@@ -9,7 +9,6 @@ import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 
-
 @Serializable(with = SegmentList.JsonSerializer::class)
 class SegmentList {
     private var mSegments: List<Segment>? = null

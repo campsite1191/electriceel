@@ -39,8 +39,8 @@ class TrackingApiTest {
         RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.getAuthorization()
     }
 
-    //@Test
-    //fun testCreateWatchRecord() {
+    // @Test
+    // fun testCreateWatchRecord() {
     //    val response = createWatchRecord(TestHelpers.VIDEO_ID_SIMPLE)
     //
     //    assertTrue("Create watch record response successful", response.isSuccessful())
@@ -49,7 +49,7 @@ class TrackingApiTest {
     //    val newVideoId = history.getVideoItems().get(0).getVideoId()
     //
     //    assertEquals("History updated", TestHelpers.VIDEO_ID_SIMPLE, newVideoId)
-    //}
+    // }
 
     @Test
     fun testUpdateWatchTime() {
@@ -82,9 +82,9 @@ class TrackingApiTest {
         val item = historyItem!!
         assertEquals("History updated", videoIdSimple, item.getVideoId())
 
-        //val watchNextResult = mWatchNextServiceSigned.getWatchNextResult(videoIdSimple, sAuthorization)
+        // val watchNextResult = mWatchNextServiceSigned.getWatchNextResult(videoIdSimple, sAuthorization)
         //
-        //val percentWatched = watchNextResult.getVideoMetadata().getPercentWatched()
+        // val percentWatched = watchNextResult.getVideoMetadata().getPercentWatched()
 
         val percentWatched = item.getPercentWatched()
 
@@ -92,16 +92,15 @@ class TrackingApiTest {
     }
 
     private fun createWatchRecord(videoId: String, playbackNonce: String?): Response<WatchTimeEmptyResult> {
-        //val playbackNonce = mAppService.getClientPlaybackNonce()
+        // val playbackNonce = mAppService.getClientPlaybackNonce()
         val videoInfo = mVideoInfoService.getVideoInfo(videoId, null)!!
 
-        val wrapper = mTrackingApi.createWatchRecordShort(
-            videoId, playbackNonce, videoInfo.getEventId(), videoInfo.getVisitorMonitoringData(), videoInfo.getOfParam())
+        val wrapper = mTrackingApi.createWatchRecordShort(videoId, playbackNonce, videoInfo.getEventId(), videoInfo.getVisitorMonitoringData(), videoInfo.getOfParam())
 
         return wrapper.execute()
     }
 
-    //private fun createWatchRecord(videoId: String, positionSec: Float): Response<WatchTimeEmptyResult> {
+    // private fun createWatchRecord(videoId: String, positionSec: Float): Response<WatchTimeEmptyResult> {
     //    val playbackNonce = mAppService.getClientPlaybackNonce()
     //    val videoInfo = mVideoInfoServiceSigned.getVideoInfo(videoId, sAuthorization)
     //
@@ -111,10 +110,10 @@ class TrackingApiTest {
     //    )
     //
     //    return wrapper.execute()
-    //}
+    // }
 
     private fun createWatchRecord(videoId: String, positionSec: Float, playbackNonce: String?): Response<WatchTimeEmptyResult> {
-        //val playbackNonce = mAppService.getClientPlaybackNonce()
+        // val playbackNonce = mAppService.getClientPlaybackNonce()
         val videoInfo = mVideoInfoService.getAuthVideoInfo(videoId, null)!!
 
         val wrapper = mTrackingApi.createWatchRecord(
@@ -125,7 +124,7 @@ class TrackingApiTest {
     }
 
     private fun updateWatchTime(videoId: String, positionSec: Float, playbackNonce: String?): Response<WatchTimeEmptyResult> {
-        //val playbackNonce = mAppService.getClientPlaybackNonce()
+        // val playbackNonce = mAppService.getClientPlaybackNonce()
         val videoInfo = mVideoInfoService.getAuthVideoInfo(videoId, null)!!
 
         val wrapper = mTrackingApi.updateWatchTime(
@@ -136,11 +135,10 @@ class TrackingApiTest {
     }
 
     private fun updateWatchTimeAlt(videoId: String, positionSec: Float, playbackNonce: String?): Response<WatchTimeEmptyResult> {
-        //val playbackNonce = mAppService.getClientPlaybackNonce()
+        // val playbackNonce = mAppService.getClientPlaybackNonce()
         val videoInfo = mVideoInfoService.getVideoInfo(videoId, null)!!
 
-        val wrapper = mTrackingApi.updateWatchTimeShort(
-            videoId, positionSec, positionSec, playbackNonce, videoInfo.getEventId(), videoInfo.getVisitorMonitoringData(), videoInfo.getOfParam())
+        val wrapper = mTrackingApi.updateWatchTimeShort(videoId, positionSec, positionSec, playbackNonce, videoInfo.getEventId(), videoInfo.getVisitorMonitoringData(), videoInfo.getOfParam())
 
         return wrapper.execute()
     }

@@ -1,10 +1,10 @@
 package com.campsite1191.cove
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.JsonConverterFactory
-import okhttp3.ResponseBody.Companion.toResponseBody
-import retrofit2.Retrofit
 import java.io.ByteArrayInputStream
 import java.io.InputStream
+import okhttp3.ResponseBody.Companion.toResponseBody
+import retrofit2.Retrofit
 
 /** Decodes the JSON test fixtures through the production JSON converter. */
 object TestJson {

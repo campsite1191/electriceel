@@ -1,13 +1,12 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.content.Context
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+import com.campsite1191.cove.media.googlecommon.common.converters.FieldNullable
 import com.campsite1191.cove.util.helpers.AppInfoHelpers
 import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.util.helpers.PermissionHelpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.media.googlecommon.common.converters.FieldNullable
 import java.io.File
 import java.io.InputStream
 import java.lang.reflect.Field
@@ -92,10 +91,10 @@ object ReflectionHelper {
         FileHelpers.streamToFile(content, destination)
 
         // NOTE: Send file from crashlytics is useless. All strings are truncated!
-        //FirebaseCrashlytics crashlytics = FirebaseCrashlytics.getInstance();
-        //crashlytics.log(fileName + ": " + Helpers.toString(content));
-        //crashlytics.recordException(new Exception(fileName));
-        //crashlytics.sendUnsentReports();
+        // FirebaseCrashlytics crashlytics = FirebaseCrashlytics.getInstance();
+        // crashlytics.log(fileName + ": " + Helpers.toString(content));
+        // crashlytics.recordException(new Exception(fileName));
+        // crashlytics.sendUnsentReports();
     }
 
     @JvmStatic

@@ -1,9 +1,5 @@
 package com.campsite1191.cove.playback.exoplayer.renderer
 
-import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
-
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import android.content.Context
 import android.os.Build
 import android.os.Handler
@@ -18,10 +14,12 @@ import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.text.TextOutput
 import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
 import androidx.media3.exoplayer.video.VideoRendererEventListener
-import com.campsite1191.cove.playback.exoplayer.other.SentenceSubtitles
-import com.campsite1191.cove.playback.exoplayer.selector.SoftwareMediaCodecSelector
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+import com.campsite1191.cove.playback.exoplayer.other.SentenceSubtitles
+import com.campsite1191.cove.playback.exoplayer.selector.SoftwareMediaCodecSelector
 
 /**
  * The app's renderers: the audio delay and sync fixes, the frame-drop fixes of the TV boxes, and the

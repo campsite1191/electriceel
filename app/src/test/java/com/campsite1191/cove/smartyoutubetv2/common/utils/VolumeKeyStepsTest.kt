@@ -1,12 +1,12 @@
 package com.campsite1191.cove.util
 
+import java.util.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.util.Random
 
 /**
  * Each volume key press (e.g. D-pad up/down mapped to the volume) changes the stream's volume, in the key's direction (see

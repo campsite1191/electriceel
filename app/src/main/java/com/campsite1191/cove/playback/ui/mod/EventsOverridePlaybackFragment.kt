@@ -5,8 +5,8 @@ import android.view.InputEvent
 import android.view.KeyEvent
 import android.view.View
 import androidx.leanback.widget.BaseGridView
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.playback.ui.mod.surface.SurfacePlaybackFragment
+import com.campsite1191.cove.util.helpers.Helpers
 
 /**
  *  Every successfully handled event invokes [androidx.leanback.app.PlaybackSupportFragment.tickle] that makes ui to appear.
@@ -31,7 +31,7 @@ open class EventsOverridePlaybackFragment : SurfacePlaybackFragment() {
 
     private fun onInterceptInputEvent(event: InputEvent): Boolean {
         val controlsHidden = !isControlsOverlayVisible
-        //if (DEBUG) Log.v(TAG, "onInterceptInputEvent hidden " + controlsHidden + " " + event);
+        // if (DEBUG) Log.v(TAG, "onInterceptInputEvent hidden " + controlsHidden + " " + event);
         var consumeEvent = false
         var keyCode = KeyEvent.KEYCODE_UNKNOWN
         var keyAction = 0
@@ -66,9 +66,9 @@ open class EventsOverridePlaybackFragment : SurfacePlaybackFragment() {
                 // bring up the controls.
 
                 // MOD: show ui and apply key immediately
-                //if (controlsHidden) {
+                // if (controlsHidden) {
                 //    consumeEvent = true;
-                //}
+                // }
 
                 if (keyAction == KeyEvent.ACTION_DOWN) {
                     tickle()

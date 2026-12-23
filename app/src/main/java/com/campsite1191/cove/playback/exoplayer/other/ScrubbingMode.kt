@@ -1,10 +1,10 @@
 package com.campsite1191.cove.playback.exoplayer.other
 
+import android.util.Log
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.ScrubbingModeParameters
-import android.util.Log
 
 /**
  * Media3's scrubbing mode, on only while a seek gesture lasts: the decoder steps through seeks

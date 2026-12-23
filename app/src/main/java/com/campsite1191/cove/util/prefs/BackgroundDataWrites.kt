@@ -24,10 +24,12 @@ internal class BackgroundDataWrites private constructor() {
 
     companion object {
         private val TAG = BackgroundDataWrites::class.java.simpleName
+
         /**
          * The data still to write of each file, by its path. Guarded by itself.
          */
         private val sPending: MutableMap<String, Pending> = HashMap()
+
         /**
          * Held while a file is written, by its path. Guarded by itself.
          */

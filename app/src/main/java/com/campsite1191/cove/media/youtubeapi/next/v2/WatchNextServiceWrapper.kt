@@ -10,7 +10,7 @@ import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaItem
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaItemMetadata
 
-internal object WatchNextServiceWrapper: WatchNextService() {
+internal object WatchNextServiceWrapper : WatchNextService() {
     override fun getMetadata(videoId: String?, playlistId: String?, playlistIndex: Int, playlistParams: String?): MediaItemMetadata? {
         // The playlists kept on the device are the selected account's: not another's (see YouTubeSignInService.callAs)
         if (!YouTubeSignInService.instance().isSelectedAccountCall) {

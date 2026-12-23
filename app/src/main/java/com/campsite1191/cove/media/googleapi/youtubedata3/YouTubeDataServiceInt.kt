@@ -1,9 +1,9 @@
 package com.campsite1191.cove.media.googleapi.youtubedata3
 
-import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googleapi.youtubedata3.data.SnippetResponse
 import com.campsite1191.cove.media.googleapi.youtubedata3.impl.ItemMetadata
 import com.campsite1191.cove.media.googleapi.youtubedata3.impl.ItemMetadataImpl
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import retrofit2.Call
 
 internal object YouTubeDataServiceInt {

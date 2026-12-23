@@ -1,12 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.search.v1.models
 
+import com.campsite1191.cove.media.youtubeapi.common.models.items.ItemWrapper
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-
-import com.campsite1191.cove.media.youtubeapi.common.models.items.ItemWrapper
 
 @Serializable(with = SearchResultContinuation.JsonSerializer2::class)
 class SearchResultContinuation {

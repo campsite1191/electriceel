@@ -5,16 +5,38 @@ import android.text.TextUtils
 import android.util.Log
 import android.util.Pair
 import androidx.annotation.Nullable
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.AccountsData
+import com.campsite1191.cove.config.prefs.BlockedChannelData
+import com.campsite1191.cove.config.prefs.DuplicatesData
+import com.campsite1191.cove.config.prefs.HiddenVideosData
+import com.campsite1191.cove.config.prefs.HomeRowsData
+import com.campsite1191.cove.config.prefs.HomeRowsData.Row
+import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.SectionFilterData
+import com.campsite1191.cove.di.ChannelEntryPoint
+import com.campsite1191.cove.di.ChannelUploadsEntryPoint
+import com.campsite1191.cove.manager.AiSListManager
+import com.campsite1191.cove.manager.AppDataSourceManager
+import com.campsite1191.cove.manager.BlockedChannelResolver
+import com.campsite1191.cove.manager.BrowseProcessor
+import com.campsite1191.cove.manager.BrowseProcessorManager
+import com.campsite1191.cove.manager.DuplicateFilter
+import com.campsite1191.cove.manager.HiddenVideoResolver
+import com.campsite1191.cove.manager.HomeRowOrderer
+import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.manager.MediaServiceManager.AccountChangeListener
+import com.campsite1191.cove.manager.PlaylistOrderKeeper
+import com.campsite1191.cove.manager.PlaylistSearch
+import com.campsite1191.cove.manager.SectionSearch
+import com.campsite1191.cove.manager.VideoCategoryManager
+import com.campsite1191.cove.manager.WatchLaterManager
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import com.campsite1191.cove.di.ChannelEntryPoint
-import com.campsite1191.cove.di.ChannelUploadsEntryPoint
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.R
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeMediaItemService
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.Playlist
 import com.campsite1191.cove.model.SettingsGroup
@@ -39,41 +61,14 @@ import com.campsite1191.cove.presenter.interfaces.SectionPresenter
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
 import com.campsite1191.cove.presenter.service.GroupReferences
 import com.campsite1191.cove.presenter.service.SidebarService
-import com.campsite1191.cove.view.BrowseView
-import com.campsite1191.cove.manager.AiSListManager
-import com.campsite1191.cove.manager.AppDataSourceManager
-import com.campsite1191.cove.manager.BlockedChannelResolver
-import com.campsite1191.cove.manager.BrowseProcessor
-import com.campsite1191.cove.manager.BrowseProcessorManager
-import com.campsite1191.cove.manager.DuplicateFilter
-import com.campsite1191.cove.manager.HiddenVideoResolver
-import com.campsite1191.cove.manager.HomeRowOrderer
-import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.manager.MediaServiceManager.AccountChangeListener
-import com.campsite1191.cove.manager.PlaylistOrderKeeper
-import com.campsite1191.cove.manager.PlaylistSearch
-import com.campsite1191.cove.manager.SectionSearch
-import com.campsite1191.cove.manager.VideoCategoryManager
-import com.campsite1191.cove.manager.WatchLaterManager
-import com.campsite1191.cove.config.prefs.AccountsData
-import com.campsite1191.cove.config.prefs.BlockedChannelData
-import com.campsite1191.cove.config.prefs.DuplicatesData
-import com.campsite1191.cove.config.prefs.HiddenVideosData
-import com.campsite1191.cove.config.prefs.HomeRowsData
-import com.campsite1191.cove.config.prefs.HomeRowsData.Row
-import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeMediaItemService
-import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.flatMapConcat
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
+import com.campsite1191.cove.view.BrowseView
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.ArrayList
 import java.util.Collections
 import java.util.HashMap
@@ -83,14 +78,19 @@ import java.util.Locale
 import java.util.concurrent.Callable
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.flow
-import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
-import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Provider
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 
 @Singleton
 class BrowsePresenter @Inject constructor(
@@ -1906,11 +1906,11 @@ class BrowsePresenter @Inject constructor(
     private fun continueGroupObserve(group: VideoGroup): Flow<MediaGroup> {
         val mediaGroup = group.getMediaGroup()
 
-        //if (mediaGroup.getType() == MediaGroup.TYPE_SUGGESTIONS) { // Pinned playlist
+        // if (mediaGroup.getType() == MediaGroup.TYPE_SUGGESTIONS) { // Pinned playlist
         //    continuation = mItemService.continueGroupObserve(mediaGroup);
-        //} else {
+        // } else {
         //    continuation = getContentService().continueGroupObserve(mediaGroup);
-        //}
+        // }
 
         return mHiddenVideoResolver.resolveGroup(
             mVideoCategoryManager.resolveGroup(getContentService().continueGroupObserve(mediaGroup))!!,
@@ -2128,7 +2128,7 @@ class BrowsePresenter @Inject constructor(
                 "FORMULA 1" // Sports (FORMULA 1 BRITISH GRAND PRIX)
             ) || Helpers.equalsAny(
                 value.title,
-                //context!!.getString(R.string.news_row_name),
+                // context!!.getString(R.string.news_row_name),
                 context!!.getString(R.string.breaking_news_row_name),
                 context!!.getString(R.string.covid_news_row_name)
             ))

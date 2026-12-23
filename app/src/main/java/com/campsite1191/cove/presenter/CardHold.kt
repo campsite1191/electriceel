@@ -19,8 +19,10 @@ import java.util.HashSet
 class CardHold {
     private val handler = Handler(Looper.getMainLooper())
     private val batchByView = HashMap<View, Batch>()
+
     // The views bound in this pass (e.g. a layout) join it
     private var openBatch: Batch? = null
+
     // The batches not shown yet, the open one too (see runWhenShown)
     private var unshownBatches = 0
     private val onShown = ArrayList<Runnable>()
@@ -112,6 +114,7 @@ class CardHold {
         private val views = ArrayList<View>()
         private val pending = HashSet<View>()
         private var closed = false
+
         // A card is held: the views of the batch are hidden
         private var isHidden = false
         private var isShown = false

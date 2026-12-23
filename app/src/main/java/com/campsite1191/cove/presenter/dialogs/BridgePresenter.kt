@@ -1,7 +1,5 @@
 package com.campsite1191.cove.presenter.dialogs
 
-import com.campsite1191.cove.di.GeneralDataEntryPoint
-
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -9,15 +7,16 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.PackageManager.NameNotFoundException
 import android.util.Log
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.GeneralData
+import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+import com.campsite1191.cove.manager.MotherActivity
+import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.presenter.base.BasePresenter
+import com.campsite1191.cove.util.LoadingManager
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.R
-import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
-import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.manager.MotherActivity
-import com.campsite1191.cove.config.prefs.GeneralData
-import com.campsite1191.cove.util.LoadingManager
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -56,7 +55,7 @@ abstract class BridgePresenter(context: Context) : BasePresenter<Void>(context),
         )
         settingsPresenter.appendSingleButton(updateCheckOption)
 
-        //settingsPresenter.setOnFinish(getOnFinish());
+        // settingsPresenter.setOnFinish(getOnFinish());
         settingsPresenter.showDialog(context.getString(R.string.enable_voice_search))
     }
 

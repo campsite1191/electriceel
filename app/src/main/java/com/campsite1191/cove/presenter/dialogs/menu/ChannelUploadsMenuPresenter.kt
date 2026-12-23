@@ -1,10 +1,14 @@
 package com.campsite1191.cove.presenter.dialogs.menu
 
 import android.content.Context
-import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.di.ChannelEntryPoint
+import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.SubscriptionsEntryPoint
+import com.campsite1191.cove.manager.ChannelUploadsResolver
+import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
@@ -13,16 +17,12 @@ import com.campsite1191.cove.presenter.dialogs.CollaboratorsPresenter
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuManager
 import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.ChannelGroupMenuProvider
-import com.campsite1191.cove.manager.ChannelUploadsResolver
-import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.di.ChannelEntryPoint
-import com.campsite1191.cove.di.SubscriptionsEntryPoint
-import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.helpers.MessageHelpers
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Job
-import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 @Singleton
 class ChannelUploadsMenuPresenter @Inject constructor(
@@ -61,7 +61,7 @@ class ChannelUploadsMenuPresenter @Inject constructor(
 
     private fun prepareAndShowDialog() {
         // Doesn't need this since this is the main action.
-        //appendOpenChannelUploadsButton();
+        // appendOpenChannelUploadsButton();
         appendOpenChannelButton()
         appendUnsubscribeButton()
         appendMarkAsWatched()

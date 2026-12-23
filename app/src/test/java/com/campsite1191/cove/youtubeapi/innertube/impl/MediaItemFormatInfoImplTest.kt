@@ -1,10 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.innertube.impl
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
-
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
-import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.innertube.models.PlayerResult
+import com.campsite1191.cove.util.TestHelpers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

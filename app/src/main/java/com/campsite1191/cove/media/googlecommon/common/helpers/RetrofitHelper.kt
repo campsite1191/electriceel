@@ -1,24 +1,24 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
 import android.util.Log
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
-import com.campsite1191.cove.media.googlecommon.common.converters.json.SkippedLineConverterFactory
-import com.campsite1191.cove.media.googlecommon.common.converters.json.WithSkippedLine
 import com.campsite1191.cove.media.googlecommon.common.converters.json.JsonConverterFactory
+import com.campsite1191.cove.media.googlecommon.common.converters.json.SkippedLineConverterFactory
 import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
-import kotlinx.serialization.SerializationException
-import kotlinx.serialization.decodeFromString
+import com.campsite1191.cove.media.googlecommon.common.converters.json.WithSkippedLine
 import com.campsite1191.cove.media.googlecommon.common.converters.querystring.WithQueryString
 import com.campsite1191.cove.media.googlecommon.common.converters.querystring.converter.QueryStringConverterFactory
 import com.campsite1191.cove.media.googlecommon.common.converters.regexp.WithRegExp
 import com.campsite1191.cove.media.googlecommon.common.converters.regexp.converter.RegExpConverterFactory
 import com.campsite1191.cove.media.googlecommon.common.models.gen.AuthErrorResponse
 import com.campsite1191.cove.media.googlecommon.common.models.gen.ErrorResponse
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.helpers.Helpers
 import java.io.IOException
 import java.net.ConnectException
 import java.util.ArrayList
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.decodeFromString
 import okhttp3.Headers
 import okhttp3.HttpUrl
 import okhttp3.Request
@@ -69,13 +69,13 @@ object RetrofitHelper {
 
     private fun <T> withRegExp(clazz: Class<T>): T = buildRetrofit(RegExpConverterFactory.create()).create(clazz)
 
-    //public static <T> T get(Call<T> wrapper) {
+    // public static <T> T get(Call<T> wrapper) {
     //    Response<T> response = getResponse(wrapper);
     //
     //    //handleResponseErrors(response);
     //
     //    return response != null ? response.body() : null;
-    //}
+    // }
 
     @JvmStatic
     fun <T> get(wrapper: Call<T>?): T? = get(wrapper, true)

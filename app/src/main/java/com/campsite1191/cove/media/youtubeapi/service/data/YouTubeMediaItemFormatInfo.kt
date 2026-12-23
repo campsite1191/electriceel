@@ -6,9 +6,6 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemStoryboard
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.coroutines.Coroutines
-import kotlinx.coroutines.flow.Flow
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
@@ -16,8 +13,11 @@ import com.campsite1191.cove.media.youtubeapi.formatbuilders.hlsbuilder.YouTubeU
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.mpdbuilder.YouTubeMPDBuilder
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.storyboard.YouTubeStoryParser
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.helpers.Helpers
 import java.io.InputStream
 import java.util.regex.Pattern
+import kotlinx.coroutines.flow.Flow
 
 class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
     companion object {
@@ -296,7 +296,7 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
             var normalLevel = Math.pow(10.0, (mLoudnessDb / 20.0f).toDouble()).toFloat()
             if (normalLevel > 1.95) { // don't normalize?
                 // System of a Down - Lonely Day
-                //normalLevel = 1.0f;
+                // normalLevel = 1.0f;
                 normalLevel = 1.5f
             }
             // Calculate the result as subtract of the video volume and the max volume
@@ -495,7 +495,7 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
         val result = Helpers.runMultiMatcher(url, durationPattern1, durationPattern2)
 
         if (result == null) {
-            //throw new IllegalStateException("Videos in the list doesn't have a duration. Content: " + mMP4Videos);
+            // throw new IllegalStateException("Videos in the list doesn't have a duration. Content: " + mMP4Videos);
             Log.e(TAG, "Videos in the list doesn't have a duration. Content: $videos")
         }
 
@@ -510,9 +510,9 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
             if (mediaItem.url != null) {
                 // exo: fix 404 code
                 mediaItem.setUrl(mediaItem.url + "&sq=7")
-                //mediaItem.setInit("0-740");
-                //mediaItem.setIndex("741-2296");
-                //mediaItem.setClen("105557711");
+                // mediaItem.setInit("0-740");
+                // mediaItem.setIndex("741-2296");
+                // mediaItem.setClen("105557711");
             }
         }
     }

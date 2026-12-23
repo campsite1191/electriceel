@@ -1,8 +1,7 @@
 package com.campsite1191.cove.util
 
-import org.junit.Test
-
 import org.junit.Assert.assertEquals
+import org.junit.Test
 
 class CardImageUrlsTest {
     private companion object {

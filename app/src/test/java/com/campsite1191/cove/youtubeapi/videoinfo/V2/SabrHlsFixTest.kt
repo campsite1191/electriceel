@@ -5,17 +5,14 @@ import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages.Stage
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoDetails
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.AdaptiveVideoFormat
-
-import org.junit.After
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-
 import java.util.Collections
-
+import org.junit.After
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /**
  * The high bitrate formats come in the iOS client's HLS manifest, which the player plays only merged with DASH formats: with SABR
@@ -56,8 +53,7 @@ class SabrHlsFixTest {
     }
 
     private fun applyFixesIfNeeded(info: VideoInfo) {
-        val method = VideoInfoService::class.java.getDeclaredMethod(
-            "applyFixesIfNeeded", VideoInfo::class.java, String::class.java, String::class.java)
+        val method = VideoInfoService::class.java.getDeclaredMethod("applyFixesIfNeeded", VideoInfo::class.java, String::class.java, String::class.java)
         method.isAccessible = true
         method.invoke(VideoInfoService.instance(), info, VIDEO_ID, null)
     }

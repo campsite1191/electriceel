@@ -53,7 +53,7 @@ class WebBrowserFragment : Fragment(), WebBrowserView {
         webSettings.javaScriptEnabled = true
 
         // No caching
-        //webSettings.setAppCacheEnabled(false);
+        // webSettings.setAppCacheEnabled(false);
         webSettings.cacheMode = WebSettings.LOAD_NO_CACHE
     }
 

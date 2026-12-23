@@ -10,11 +10,11 @@ import com.campsite1191.cove.media.sabr.protos.misc.FormatId
 import com.campsite1191.cove.media.sabr.protos.videostreaming.FormatInitializationMetadata
 import com.campsite1191.cove.media.sabr.protos.videostreaming.MediaHeader
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
+import java.io.ByteArrayOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import java.io.ByteArrayOutputStream
 
 /**
  * Where a response's first segment began (see SabrStream#getFirstSegmentStartMs), for the app's "first chunk … from" (SabrSegmentTimes).

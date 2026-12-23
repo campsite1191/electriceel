@@ -99,6 +99,7 @@ class LiveDashManifestParser : DashManifestParser() {
 
         @Suppress("UNCHECKED_CAST")
         val oldMediaSegments = Helpers.getField(oldSegmentList, "mediaSegments") as MutableList<RangedUri>
+
         @Suppress("UNCHECKED_CAST")
         val newMediaSegments = Helpers.getField(newSegmentList, "mediaSegments") as List<RangedUri>
 

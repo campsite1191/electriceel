@@ -1,8 +1,8 @@
 package com.campsite1191.cove.media.mediaserviceinterfaces
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import kotlinx.coroutines.flow.Flow
 import java.util.concurrent.Callable
+import kotlinx.coroutines.flow.Flow
 
 interface SignInService {
     fun interface OnAccountChange {
@@ -26,6 +26,7 @@ interface SignInService {
     fun <T> callAs(account: Account?, callable: Callable<T>): T
 
     // Flow interfaces
+
     /**
      * Trying to login using 2-factor authentication
      * @return user code, user should apply this code on service web page (e.g. <a href="https://yt.be/activate">https://yt.be/activate</a>)

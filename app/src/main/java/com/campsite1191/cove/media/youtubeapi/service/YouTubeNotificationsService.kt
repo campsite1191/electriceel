@@ -4,12 +4,12 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.NotificationsService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.NotificationState
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.notifications.NotificationsServiceInt
 import com.campsite1191.cove.media.youtubeapi.notifications.NotificationsServiceIntWrapper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import kotlinx.coroutines.flow.Flow
 
-internal object YouTubeNotificationsService: NotificationsService {
+internal object YouTubeNotificationsService : NotificationsService {
     override fun getNotificationItems(): MediaGroup? {
         checkSigned()
 

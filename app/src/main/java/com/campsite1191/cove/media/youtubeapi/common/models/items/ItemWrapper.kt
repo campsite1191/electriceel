@@ -1,12 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.items
 
+import com.campsite1191.cove.media.youtubeapi.common.models.V2.TileItem
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-
-import com.campsite1191.cove.media.youtubeapi.common.models.V2.TileItem
 
 @Serializable(with = ItemWrapper.JsonSerializer2::class)
 class ItemWrapper {
@@ -56,8 +55,7 @@ class ItemWrapper {
             val gridPlaylistRenderer: PlaylistItem? = null,
             val pivotPlaylistRenderer: PlaylistItem? = null,
             val compactPlaylistRenderer: PlaylistItem? = null
-    ) {
-    }
+    )
 
     internal object JsonSerializer2 : KSerializer<ItemWrapper> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor

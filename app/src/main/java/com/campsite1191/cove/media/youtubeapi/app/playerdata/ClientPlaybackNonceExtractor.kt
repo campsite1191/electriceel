@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.playerdata
 
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.googlecommon.common.js.V8Runtime
+import com.campsite1191.cove.util.helpers.Helpers
 import java.util.regex.Pattern
 
 internal object ClientPlaybackNonceExtractor {
@@ -17,6 +17,7 @@ internal object ClientPlaybackNonceExtractor {
      */
     private val mClientPlaybackNonceFunctionV1: Pattern = Pattern.compile(";function [$\\w]+\\([\\w]?\\)\\{if\\(window\\.crypto&&window\\.crypto\\.getRandomValues[\\S\\s]*?" +
             "function [$\\w]+\\(\\)\\{for\\(var .*[\\w]\\.push\\(\".*\"\\.charAt\\(.*\\)\\);return [\\w]\\.join\\(\"\"\\)\\}")
+
     /**
      * Return Client Playback Nonce (CPN) function that used in tracking as string.<br/>
      * A nonce is a unique value chosen by an entity in a protocol, and it is used to protect that entity against attacks which fall under the very large umbrella of "replay".<br/>

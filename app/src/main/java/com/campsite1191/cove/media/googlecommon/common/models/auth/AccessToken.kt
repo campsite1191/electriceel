@@ -6,7 +6,6 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
-
 /**
  * https://developers.google.com/identity/protocols/oauth2/limited-input-device#access-granted
  */
@@ -41,8 +40,7 @@ class AccessToken : ErrorResponse() {
             val refresh_token: String? = null,
             val scope: String? = null,
             val token_type: String? = null
-    ) {
-    }
+    )
 
     internal object JsonSerializer2 : KSerializer<AccessToken> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor

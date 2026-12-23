@@ -24,7 +24,7 @@ class DashInfoUrl : DashInfo {
     /**
      * Period start="PT14185.270S"
      */
-    //@RegExp("Period start=\"PT(.*?)S\"")
+    // @RegExp("Period start=\"PT(.*?)S\"")
     private var mPeriodStartSec: String? = null // start segment in seconds
 
     /**
@@ -54,7 +54,7 @@ class DashInfoUrl : DashInfo {
     /**
      * yt:segmentIngestTime="2022-09-25T11:40:58.028"
      */
-    //@RegExp("yt:segmentIngestTime=\"(.*?)\"")
+    // @RegExp("yt:segmentIngestTime=\"(.*?)\"")
     private var mSegmentIngestTime: String? = null // start of period???
 
     private var mStartTimeMs = -1L
@@ -181,7 +181,7 @@ class DashInfoUrl : DashInfo {
 
             if (startSegmentNum > 0) {
                 mStartSegmentNum = startSegmentNum
-                //mStartTimeMs = getPeriodStartTimeMs() - (getSequenceStartNumber() * getMinimumUpdatePeriodMs());
+                // mStartTimeMs = getPeriodStartTimeMs() - (getSequenceStartNumber() * getMinimumUpdatePeriodMs());
                 mStartTimeMs = getPeriodStartTimeMs() - additionalDurationMs
             } else {
                 mStartSegmentNum = 0

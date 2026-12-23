@@ -1,10 +1,10 @@
 package com.campsite1191.cove.browse.adapter
 
 import androidx.annotation.Nullable
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.misc.WeakHashSet
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.misc.WeakHashSet
 import java.util.Collections
 import java.util.IdentityHashMap
 import java.util.concurrent.CopyOnWriteArrayList
@@ -27,8 +27,10 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
 
     private val observers = CopyOnWriteArrayList<Observer>()
     private val videoItems = ArrayList<Video>()
+
     // CopyOnWriteArrayList to fix Fatal Exception: java.lang.ArrayIndexOutOfBoundsException: length=10; index=-1
     private val videoGroups = CopyOnWriteArrayList<VideoGroup>() // keep groups from being garbage collected
+
     /**
      * The cards taken out here for good (e.g. removed from a playlist): the next page of their group doesn't bring them back, whether
      * the group still has them or YouTube gives them again (see getNotShown, isRemoved). A few, as many as the user removed.

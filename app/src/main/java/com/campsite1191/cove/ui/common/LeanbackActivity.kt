@@ -5,13 +5,13 @@ import android.os.Bundle
 import android.util.Log
 import android.view.KeyEvent
 import android.view.WindowManager
-import com.campsite1191.cove.di.SearchEntryPoint
-import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
-import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.config.prefs.GeneralData
-import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.ui.common.keyhandler.DoubleBackManager2
+import com.campsite1191.cove.di.SearchEntryPoint
+import com.campsite1191.cove.manager.MotherActivity
+import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
 import com.campsite1191.cove.playback.ui.PlaybackActivity
+import com.campsite1191.cove.ui.common.keyhandler.DoubleBackManager2
+import com.campsite1191.cove.util.Utils
 
 /**
  * This parent class contains common methods that run in every activity such as search.
@@ -150,8 +150,10 @@ abstract class LeanbackActivity : MotherActivity() {
 
     private companion object {
         private val TAG = LeanbackActivity::class.java.simpleName
+
         // A normal resume has the focus within ~0.6s (after a dialog closes), a key waits 5s before an ANR
         private const val WINDOW_FOCUS_CHECK_MS = 1_000L
+
         // Several frames, so the window gets laid out unfocusable before it's made focusable again
         private const val UNFOCUSABLE_MS = 100L
     }

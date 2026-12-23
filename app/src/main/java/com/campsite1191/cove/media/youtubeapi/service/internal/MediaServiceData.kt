@@ -1,22 +1,21 @@
 package com.campsite1191.cove.media.youtubeapi.service.internal
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.content.Context
 import android.util.Log
-import com.campsite1191.cove.util.helpers.AppInfoHelpers
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.util.prefs.SharedPreferencesBase
-import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.app.models.cached.AppInfoCached
 import com.campsite1191.cove.media.youtubeapi.app.models.cached.ClientDataCached
 import com.campsite1191.cove.media.youtubeapi.app.playerdata.PlayerExtractorCache
 import com.campsite1191.cove.media.youtubeapi.app.potokencloud.PoTokenResponse
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoService
-import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.helpers.AppInfoHelpers
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.prefs.GlobalPreferences
+import com.campsite1191.cove.util.prefs.SharedPreferencesBase
 import java.util.UUID
+import kotlinx.coroutines.Job
 
 class MediaServiceData private constructor() {
     companion object {
@@ -32,6 +31,7 @@ class MediaServiceData private constructor() {
         const val CONTENT_WATCHED_SUBSCRIPTIONS = 1 shl 2
         const val CONTENT_SHORTS_HOME = 1 shl 3
         const val CONTENT_SHORTS_SEARCH = 1 shl 4
+
         // 1 << 5 was Watched in Watch later, which the Remove watched videos of the Watch later section replaced. Not reused: settings saved before keep it.
         const val CONTENT_SHORTS_SUBSCRIPTIONS = 1 shl 6
 
@@ -520,22 +520,22 @@ class MediaServiceData private constructor() {
         // null for ScreenItem
         mScreenId = Helpers.parseStr(split, 1)
         mDeviceId = Helpers.parseStr(split, 2)
-        //String lastPlayerUrl = AppConstants.playerUrls.get(0); // fallback url for nfunc extractor
+        // String lastPlayerUrl = AppConstants.playerUrls.get(0); // fallback url for nfunc extractor
         mOldAppVersion = Helpers.parseStr(split, 3)
         mVideoInfoType = Helpers.parseInt(split, 4, -1)
-        //mSkipAuth = Helpers.parseBoolean(split, 5);
+        // mSkipAuth = Helpers.parseBoolean(split, 5);
         // entries here moved to the cache
         mEnabledFormats = Helpers.parseInt(split, 11, FORMATS_ADAPTIVE)
         // null
         mPoToken = Helpers.parseItem(split, 14) { PoTokenResponse.fromString(it!!) }
         mAppInfo = Helpers.parseItem(split, 15) { AppInfoCached.fromString(it) }
-        //mPlayerData = Helpers.parseItem(split, 16, PlayerDataCached::fromString);
+        // mPlayerData = Helpers.parseItem(split, 16, PlayerDataCached::fromString);
         mClientData = Helpers.parseItem(split, 17) { ClientDataCached.fromString(it) }
         mHiddenContent = Helpers.parseInt(split, 18, CONTENT_HIDDEN_DEFAULT)
         mIsMoreSubtitlesUnlocked = Helpers.parseBoolean(split, 19)
-        //mIsPremiumFixEnabled = Helpers.parseBoolean(split, 20);
+        // mIsPremiumFixEnabled = Helpers.parseBoolean(split, 20);
         mVisitorCookie = Helpers.parseStr(split, 21)
-        //mIsLegacyUIEnabled = Helpers.parseBoolean(split, 23);
+        // mIsLegacyUIEnabled = Helpers.parseBoolean(split, 23);
         mFailedAppInfo = Helpers.parseItem(split, 24) { AppInfoCached.fromString(it) }
         mIsLegacyUIEnabled = Helpers.parseBoolean(split, 25)
         mDataApiKey = Helpers.parseStr(split, 26)

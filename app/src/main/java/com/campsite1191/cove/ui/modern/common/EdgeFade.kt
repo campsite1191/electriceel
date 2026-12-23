@@ -22,6 +22,7 @@ class EdgeFade(private val length: Int) : RecyclerView.ItemDecoration() {
     private val paint = Paint().apply {
         xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT)
     }
+
     // The edges the shaders were made for
     private var shaderTop = -1
     private var shaderBottom = -1

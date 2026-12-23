@@ -7,17 +7,16 @@ import androidx.leanback.media.PlayerAdapter
 import androidx.leanback.widget.Action
 import androidx.leanback.widget.ArrayObjectAdapter
 import androidx.leanback.widget.ItemAlignmentFacet
-import androidx.leanback.widget.ObjectAdapter
 import androidx.leanback.widget.PlaybackRowPresenter
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.PlayerButtons
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.playback.ui.actions.PlaybackAction
-import com.campsite1191.cove.config.prefs.PlayerButtons
-import com.campsite1191.cove.R
+import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue
+import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue.OnActionClickedListener
 import com.campsite1191.cove.playback.ui.playerglue.tooltips.ControlButtonPresenterSelector
 import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter
 import com.campsite1191.cove.ui.modern.common.ColorScheme
-import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue
-import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue.OnActionClickedListener
 
 /**
  * Player glue of the modern interface: single controls row with modern layouts.
@@ -41,27 +40,7 @@ class ModernVideoPlayerGlue(
 
     private var qualityInfo: String? = null
     private var seekSegments: List<SeekBarSegment> = emptyList()
-    private var secondaryAdapter: ArrayObjectAdapter? = null
     private var modernActions: List<PlaybackAction> = emptyList()
-
-    /** The pills are a snapshot of the controls row: re-render them whenever its adapter changes. */
-    private val pillsObserver = object : ObjectAdapter.DataObserver() {
-        override fun onChanged() {
-            publishPills()
-        }
-
-        override fun onItemRangeChanged(positionStart: Int, itemCount: Int) {
-            publishPills()
-        }
-
-        override fun onItemRangeInserted(positionStart: Int, itemCount: Int) {
-            publishPills()
-        }
-
-        override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) {
-            publishPills()
-        }
-    }
 
     override fun onCreateControlButtonPresenterSelector(): ControlButtonPresenterSelector {
         return ControlButtonPresenterSelector(false)
@@ -71,7 +50,7 @@ class ModernVideoPlayerGlue(
         val presenter = super.onCreateRowPresenter()
 
         if (presenter is PlaybackTransportRowPresenter) {
-            presenter.setLayouts(R.layout.playback_transport_row, R.layout.modern_control_bar)
+            presenter.setLayout(R.layout.playback_transport_row)
             val facet = ItemAlignmentFacet()
             val def = ItemAlignmentFacet.ItemAlignmentDef()
             def.setItemAlignmentOffset(context.resources.getDimensionPixelSize(R.dimen.player_suggestions_top))
@@ -80,42 +59,23 @@ class ModernVideoPlayerGlue(
             presenter.setFacet(ItemAlignmentFacet::class.java, facet)
             presenter.setProgressColor(ColorScheme.accent(context))
             presenter.setSecondaryProgressColor(ContextCompat.getColor(context, R.color.white_30))
-            presenter.setMaxSecondaryControls(Int.MAX_VALUE)
         }
 
         return presenter
     }
 
     /**
-     * Click an action of the controls row by id (used by the shorts panel).
-     * @return false if the action isn't in the row
+     * Click an action by id (used by the shorts panel).
+     * @return false if the action isn't known
      */
     fun performAction(actionId: Int): Boolean {
-        val action = findAction(actionId) ?: return false
-        onActionClicked(action)
+        val action = getPlaybackAction(actionId) ?: return false
+        onPlaybackActionClicked(action)
         return true
     }
 
     fun isActionActive(actionId: Int): Boolean {
-        val action = findAction(actionId)
-        return action != null && PlayerControlButtonPresenterSelector.isActive(action)
-    }
-
-    private fun findAction(actionId: Int): Action? {
-        val row = getControlsRow() ?: return null
-
-        for (adapter in arrayOf(row.getPrimaryActionsAdapter(), row.getSecondaryActionsAdapter())) {
-            if (adapter is ArrayObjectAdapter) {
-                for (i in 0 until adapter.size()) {
-                    val action = adapter.get(i) as? Action ?: continue
-                    if (action.id == actionId.toLong()) {
-                        return action
-                    }
-                }
-            }
-        }
-
-        return null
+        return (getPlaybackAction(actionId)?.getIndex() ?: 0) > 0
     }
 
     override fun onCreatePrimaryActions(adapter: ArrayObjectAdapter) {
@@ -130,20 +90,12 @@ class ModernVideoPlayerGlue(
     }
 
     override fun onCreateSecondaryActions(adapter: ArrayObjectAdapter) {
-        // The app-owned actions are what the Compose pills show; the classic row still gets their bridges
+        // The app-owned actions are what the Compose pills show: the Leanback action bar is not bound
         modernActions = getShownPlaybackActions(PlayerButtons.PLAYER_MODERN)
-        adapter.addAll(adapter.size(), getShownActions(PlayerButtons.PLAYER_MODERN))
-
-        if (secondaryAdapter !== adapter) {
-            secondaryAdapter?.unregisterObserver(pillsObserver)
-            secondaryAdapter = adapter
-            adapter.registerObserver(pillsObserver)
-        }
-
         publishPills()
     }
 
-    /** The same actions, icons, labels and order the controls row adapter holds. */
+    /** The shown actions, with the labels, icons and groups the pills draw. */
     private fun publishPills() {
         val state = transportState ?: return
         val pills = ArrayList<TransportPill>(modernActions.size)
@@ -166,6 +118,12 @@ class ModernVideoPlayerGlue(
         }
 
         state.pills = pills
+    }
+
+    override fun invalidatePlaybackAction(action: PlaybackAction?) {
+        super.invalidatePlaybackAction(action)
+        // The pills draw the action's own state (icon, label), so they follow every change
+        publishPills()
     }
 
     override fun setQualityInfo(info: String?) {

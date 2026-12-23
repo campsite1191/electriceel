@@ -8,7 +8,6 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseApiHelper
 import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2Wrapper
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemGroupImpl
@@ -22,6 +21,7 @@ import com.campsite1191.cove.media.youtubeapi.playlistgroups.PlaylistItemInfo
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServicePrefs
+import com.campsite1191.cove.util.helpers.Helpers
 import java.util.Collections
 
 class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaServicePrefs.ProfileChangeListener {

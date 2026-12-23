@@ -12,12 +12,12 @@ import coil3.size.Size
 import coil3.toBitmap
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemStoryboard
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.Job
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 
 class StoryboardManager(private val context: Context) {
     fun interface Callback {
@@ -134,7 +134,7 @@ class StoryboardManager(private val context: Context) {
             realPosMS, size.width, size.height, size.rowCount, size.colCount, size.durationEachMS
         )
 
-        //Log.d(TAG, "Loading preview. Position: %s, groupNum: %s, groupDurationMS: %s, groupSize", currentPosition, groupNum, mStoryboard.getGroupDurationMS(), size);
+        // Log.d(TAG, "Loading preview. Position: %s, groupNum: %s, groupDurationMS: %s, groupSize", currentPosition, groupNum, mStoryboard.getGroupDurationMS(), size);
 
         context.imageLoader.enqueue(
             ImageRequest.Builder(context)
@@ -145,7 +145,7 @@ class StoryboardManager(private val context: Context) {
                 .memoryCachePolicy(CachePolicy.DISABLED)
                 .target(
                     onSuccess = { image ->
-                        //Log.d(TAG, "onPreviewLoaded: image hashCode: %s", resource.hashCode());
+                        // Log.d(TAG, "onPreviewLoaded: image hashCode: %s", resource.hashCode());
                         callback.onBitmapLoaded(image.toBitmap())
                     }
                 )

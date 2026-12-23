@@ -8,8 +8,8 @@ import android.widget.ProgressBar
 import androidx.core.content.ContextCompat
 import androidx.leanback.app.BrowseFragment
 import androidx.leanback.app.VerticalGridFragment
-import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.R
+import com.campsite1191.cove.util.Utils
 
 /**
  * Manager for showing/hiding progress bar widget. This class lets user specify an initial

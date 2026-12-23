@@ -16,8 +16,6 @@
 
 package com.campsite1191.cove.playback.ui.playerglue.framedrops
 
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.text.TextUtils
@@ -37,6 +35,7 @@ import androidx.leanback.widget.PlaybackRowPresenter
 import androidx.leanback.widget.PlaybackTransportRowPresenter
 import androidx.leanback.widget.Presenter
 import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.di.PlayerDataEntryPoint
 import com.campsite1191.cove.playback.ui.playerglue.tooltips.ControlButtonPresenterSelector
 
 /**

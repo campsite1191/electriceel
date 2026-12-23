@@ -1,30 +1,30 @@
 package com.campsite1191.cove.manager
 
-import com.campsite1191.cove.di.MediaServiceEntryPoint
 import android.content.Context
 import android.util.Log
 import androidx.annotation.VisibleForTesting
-import dagger.Lazy
-import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
-import javax.inject.Singleton
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.config.prefs.MembersData
 import com.campsite1191.cove.config.prefs.SectionFilterData
+import com.campsite1191.cove.di.MediaServiceEntryPoint
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
+import dagger.Lazy
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.concurrent.ConcurrentHashMap
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
-import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Reads the channels the signed-in account is a member of, for the Member videos setting: any membership shows the members' videos and
@@ -189,6 +189,7 @@ class MembershipManager @Inject constructor(
     companion object {
         private val TAG = MembershipManager::class.java.simpleName
         private const val RETRY_PERIOD_MS = 60 * 1_000L
+
         // A single request (the TV guide): the cards aren't held longer than a slow one takes
         private const val MAX_HOLD_MS = 5_000L
     }

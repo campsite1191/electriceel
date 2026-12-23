@@ -1,6 +1,8 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.V2
 
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages.Stage
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicLong
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -9,8 +11,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.atomic.AtomicLong
 
 class FetchStagesTest {
     private val mNow = AtomicLong(1_000)

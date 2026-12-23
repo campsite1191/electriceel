@@ -8,10 +8,13 @@ import java.util.ArrayList
 open class FormatSelector {
     @JvmField
     val displayName: String
+
     @JvmField
     val formatIds: MutableList<FormatId> = ArrayList()
+
     @JvmField
     val formats: MutableList<Format> = ArrayList()
+
     @JvmField
     val discardMedia: Boolean
 

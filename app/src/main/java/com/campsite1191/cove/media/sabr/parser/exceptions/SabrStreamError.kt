@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.sabr.parser.exceptions
 
-
 open class SabrStreamError : RuntimeException {
     /**
      * The media server that said it (e.g. rr3---sn-4g5e6nzl.googlevideo.com), set where its chunk failed (see

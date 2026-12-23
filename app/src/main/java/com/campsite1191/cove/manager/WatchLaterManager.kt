@@ -1,43 +1,40 @@
 package com.campsite1191.cove.manager
 
-import com.campsite1191.cove.di.MediaServiceEntryPoint
 import android.content.Context
 import android.util.Log
-import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
-import javax.inject.Singleton
-
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import com.campsite1191.cove.util.helpers.FileHelpers
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
-import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.config.prefs.WatchLaterData
-import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.di.MediaServiceEntryPoint
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.model.VideoGroup
+import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
+import com.campsite1191.cove.util.helpers.FileHelpers
+import com.campsite1191.cove.util.helpers.Helpers
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
-
-import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapConcat
-import kotlinx.coroutines.flow.take
-import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Knows the videos in the signed-in account's Watch later, to mark or hide them in the sections picked in the
@@ -57,16 +54,20 @@ class WatchLaterManager @Inject constructor(
     private val mIdsFile: File
     private var mLoader: Loader
     private var mAccountSource: AccountSource
+
     @Volatile
     private var mSnapshot: Snapshot? = null // null while no list is known
     private val mRunningLoads = ConcurrentHashMap<String, Flow<Boolean>>() // by account
     private val mLoadStartTimes: MutableMap<String, Long> = ConcurrentHashMap() // by account
+
     // Added (true) or removed while a load runs: the list it reads might be older
     private val mPendingEdits: MutableMap<String, Boolean> = ConcurrentHashMap()
+
     // The accounts whose running load might read the list as it was before YouTube changed it (see reload)
     private val mStaleLoads: MutableSet<String> = ConcurrentHashMap.newKeySet<String>()
     private var mFailedAccount: String? = null
     private var mFailedTimeMs: Long = 0
+
     // The list saved on disk is known
     private val mRestored = MutableSharedFlow<Boolean>(replay = 1)
     private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -447,6 +448,7 @@ class WatchLaterManager @Inject constructor(
         private const val REFRESH_PERIOD_MS = 15 * 60 * 1_000L
         private const val RETRY_PERIOD_MS = 60 * 1_000L
         private const val SAVE_DELAY_MS = 10_000L
+
         // A long list (5000 videos at most) takes a minute to read. The cards aren't held that long.
         private const val MAX_HOLD_MS = 10_000L
 

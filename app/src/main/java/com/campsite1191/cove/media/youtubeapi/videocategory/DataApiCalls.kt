@@ -15,35 +15,43 @@ object DataApiCalls {
      * The category and topics of videos: Home's category filters and Music autoplay (see VideoCategoryService#getCategories, #getTopics)
      */
     const val PURPOSE_TOPICS = "topics"
+
     /**
      * The publish dates of videos (see VideoCategoryService#getPublishedDates)
      */
     const val PURPOSE_DATES = "dates"
+
     /**
      * What a card tells of videos: the channel's name, the view count and the date (see VideoCategoryService#getVideoCardDetails)
      */
     const val PURPOSE_CARD_DETAILS = "card_details"
+
     /**
      * The channels of videos, then those channels' handles and names (see VideoCategoryService#getVideoChannels)
      */
     const val PURPOSE_VIDEO_CHANNELS = "video_channels"
     const val PURPOSE_CHANNEL_HANDLES = "channel_handles"
+
     /**
      * The key checked as the user entered it (see VideoCategoryService#checkKey)
      */
     const val PURPOSE_KEY_CHECK = "key_check"
+
     /**
      * The server answered 2xx
      */
     const val RESULT_OK = "ok"
+
     /**
      * The server answered with an error: see code, reason and error
      */
     const val RESULT_HTTP_ERROR = "http_error"
+
     /**
      * No answer: see error
      */
     const val RESULT_FAILED = "failed"
+
     /**
      * Dropped before its answer: the lookup stopped waiting for it (see VideoCategoryService#getDataApiItems)
      */

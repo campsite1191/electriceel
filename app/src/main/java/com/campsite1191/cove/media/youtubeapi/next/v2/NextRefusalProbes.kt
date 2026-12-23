@@ -5,9 +5,9 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.NextExchanges
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.util.coroutines.Coroutines
+import java.util.concurrent.atomic.AtomicLong
 import retrofit2.Call
 import retrofit2.Response
-import java.util.concurrent.atomic.AtomicLong
 
 /**
  * A video's /next refused as automated queries, asked again three ways at once to tell what is refused, each recorded with its

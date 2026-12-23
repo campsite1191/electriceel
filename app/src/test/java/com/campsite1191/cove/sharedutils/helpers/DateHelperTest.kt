@@ -1,11 +1,11 @@
 package com.campsite1191.cove.util.helpers
 
+import java.util.Calendar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.util.Calendar
 
 @RunWith(RobolectricTestRunner::class)
 class DateHelperTest {

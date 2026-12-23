@@ -7,24 +7,24 @@ import androidx.annotation.VisibleForTesting
 import androidx.media3.common.util.Util
 import androidx.media3.extractor.text.Subtitle
 import androidx.media3.extractor.text.SubtitleDecoderException
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.SecondSubtitlesData
+import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
+import com.campsite1191.cove.di.SecondSubtitlesDataEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.playback.models.BasePlayerController
-import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.playback.exoplayer.other.SecondSubtitles
 import com.campsite1191.cove.playback.exoplayer.other.SubtitleAligner
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
-import com.campsite1191.cove.config.prefs.SecondSubtitlesData
-import com.campsite1191.cove.di.SecondSubtitlesDataEntryPoint
-import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
+import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.util.ErrorMessages
-import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
+import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
+import com.campsite1191.cove.view.PlaybackView
 import java.io.IOException
 import java.text.Collator
 import java.util.ArrayList
@@ -32,7 +32,7 @@ import java.util.Collections
 import java.util.LinkedHashMap
 import java.util.Locale
 import java.util.regex.Pattern
-import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import kotlinx.coroutines.Job
 
 /**
  * Second subtitles, in another language, shown under the subtitles the player shows (see SecondSubtitles, SecondSubtitlesData):

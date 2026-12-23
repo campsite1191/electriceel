@@ -11,15 +11,15 @@ import android.view.View
 import android.view.WindowManager
 import androidx.annotation.Nullable
 import androidx.recyclerview.widget.RecyclerView
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.model.VideoGroup
-import com.campsite1191.cove.di.ViewManagerEntryPoint
-import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.R
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
+import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.ViewManagerEntryPoint
+import com.campsite1191.cove.model.VideoGroup
+import com.campsite1191.cove.util.helpers.Helpers
 import java.util.HashMap
 import java.util.WeakHashMap
-import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 object GridFragmentHelper {
     private val cardDimensPx = HashMap<Int, Pair<Int, Int>>()

@@ -1,12 +1,11 @@
 package com.campsite1191.cove.playback.models.controllers
 
 import android.app.Activity
-
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.R
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.manager.PlayerUI
-
+import java.lang.reflect.Proxy
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -15,8 +14,6 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowToast
-
-import java.lang.reflect.Proxy
 
 /**
  * What the comments button does between a new video and its metadata

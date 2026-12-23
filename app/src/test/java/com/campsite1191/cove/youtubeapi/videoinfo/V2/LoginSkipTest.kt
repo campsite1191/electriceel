@@ -3,9 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.videoinfo.V2
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo
-
 import java.time.Duration
-
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

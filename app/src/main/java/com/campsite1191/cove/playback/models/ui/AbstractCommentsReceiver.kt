@@ -1,9 +1,9 @@
 package com.campsite1191.cove.playback.models.ui
 
 import android.content.Context
+import com.campsite1191.cove.R
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentItem
-import com.campsite1191.cove.R
 
 abstract class AbstractCommentsReceiver(context: Context?) : CommentsReceiver {
     private val mContext: Context? = context?.applicationContext // Mem leak fix (holds PlaybackActivity)

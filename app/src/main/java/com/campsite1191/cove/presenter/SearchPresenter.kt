@@ -2,37 +2,37 @@ package com.campsite1191.cove.presenter
 
 import android.content.Context
 import android.util.Log
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.SearchOptions
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.AccountsData
+import com.campsite1191.cove.config.prefs.SearchData
+import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.di.PlaybackEntryPoint
+import com.campsite1191.cove.manager.BrowseProcessor
+import com.campsite1191.cove.manager.BrowseProcessorManager
+import com.campsite1191.cove.manager.HiddenVideoResolver
+import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.SearchOptions
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
-import com.campsite1191.cove.playback.models.ui.OptionItem
-import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.model.search.MediaServiceSearchTagProvider
 import com.campsite1191.cove.model.search.vineyard.Tag
+import com.campsite1191.cove.playback.models.ui.OptionItem
+import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.dialogs.VideoActionPresenter
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
-import com.campsite1191.cove.view.SearchView
-import com.campsite1191.cove.manager.BrowseProcessor
-import com.campsite1191.cove.manager.BrowseProcessorManager
-import com.campsite1191.cove.manager.HiddenVideoResolver
-import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.config.prefs.AccountsData
-import com.campsite1191.cove.config.prefs.SearchData
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.SimpleEditDialog
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.view.SearchView
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.Job
 import java.util.ArrayList
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
-import com.campsite1191.cove.di.PlaybackEntryPoint
-import com.campsite1191.cove.di.AppDialogEntryPoint
+import kotlinx.coroutines.Job
 
 @Singleton
 class SearchPresenter @Inject constructor(

@@ -1,17 +1,18 @@
 package com.campsite1191.cove.media.youtubeapi.notifications
 
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2
 import com.campsite1191.cove.media.youtubeapi.browse.v2.InstantSubscriptionsApiMock
 import com.campsite1191.cove.media.youtubeapi.browse.v2.TimeWalkingSubscriptionsApi
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getItems
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getChannelId
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getItems
 import com.campsite1191.cove.media.youtubeapi.next.v2.mock.MockUtils
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServicePrefs
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,8 +21,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
-import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 
 /**
  * The Notifications kept between visits, so that only the newer ones are read (see NotificationFeed). The first page of the
@@ -141,6 +140,7 @@ class NotificationFeedTest {
     private companion object {
         const val DAY_S = 24 * 60 * 60L
         const val FIRST_TIME = 1_760_000_000L
+
         /**
          * Three weeks of pages of half a day, in four parts (see ChannelSubscriptionsTest)
          */

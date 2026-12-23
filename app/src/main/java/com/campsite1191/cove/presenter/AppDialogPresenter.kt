@@ -9,8 +9,8 @@ import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.view.AppDialogView
 import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.view.AppDialogView
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.ArrayList
 import java.util.HashSet

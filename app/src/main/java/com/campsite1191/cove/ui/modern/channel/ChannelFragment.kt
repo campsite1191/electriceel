@@ -18,26 +18,26 @@ import androidx.annotation.Nullable
 import androidx.fragment.app.Fragment
 import coil3.dispose
 import coil3.load
-import coil3.request.transformations
 import coil3.request.ErrorResult
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
+import coil3.request.transformations
 import coil3.transform.CircleCropTransformation
-import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.manager.CrashRestorer
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter
-import com.campsite1191.cove.view.ChannelView
-import com.campsite1191.cove.manager.CrashRestorer
-import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.util.SimpleEditDialog
-import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.browse.RowsView
 import com.campsite1191.cove.ui.modern.common.Spinner
 import com.campsite1191.cove.ui.modern.common.Theme
 import com.campsite1191.cove.ui.modern.search.VoiceMic
 import com.campsite1191.cove.ui.modern.search.VoiceSearch
+import com.campsite1191.cove.util.SimpleEditDialog
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.view.ChannelView
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlin.math.ceil
@@ -52,7 +52,9 @@ import kotlin.math.max
 class ChannelFragment : Fragment(), ChannelView {
     @Inject lateinit var mainUIData: MainUIData
     private lateinit var actions: LinearLayout
+
     @Inject lateinit var presenter: ChannelPresenter
+
     @Inject lateinit var videoMenuPresenter: VideoMenuPresenter
     private lateinit var crashRestorer: CrashRestorer
     private lateinit var page: View
@@ -74,6 +76,7 @@ class ChannelFragment : Fragment(), ChannelView {
     private var firstVideo: Video? = null
     private var artUrl: String? = null
     private var avatarUrl: String? = null
+
     // What the page waits for, so it shows complete at once (see showPageIfLoaded): its rows, its art, its avatar, the images of its
     // first cards
     private var isLoading = false
@@ -81,8 +84,10 @@ class ChannelFragment : Fragment(), ChannelView {
     private var isAvatarLoading = false
     private var isCardsLoading = false
     private var isPageShown = true
+
     // The art is in: it shows with the page (see showPage)
     private var hasArt = false
+
     // The page the waits are for, not one of a channel opened before (see clear)
     private var pageId = 0
     private var cardsWait: ViewTreeObserver.OnPreDrawListener? = null

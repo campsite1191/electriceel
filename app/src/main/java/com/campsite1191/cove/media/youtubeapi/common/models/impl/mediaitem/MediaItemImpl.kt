@@ -1,19 +1,19 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem
 
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.*
-import com.campsite1191.cove.media.youtubeapi.common.models.gen.*
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackEndpoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
+import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.*
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.*
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.*
-import com.campsite1191.cove.media.youtubeapi.panel.PanelService
 import com.campsite1191.cove.media.youtubeapi.notifications.gen.*
+import com.campsite1191.cove.media.youtubeapi.panel.PanelService
+import com.campsite1191.cove.util.helpers.Helpers
 
 /**
  * @param itemWrapper as it came (e.g. to be kept between the runs, see BaseMediaGroup.getKeptItemWrappers)
  */
-internal open class WrapperMediaItem(internal val itemWrapper: ItemWrapper): BaseMediaItem() {
+internal open class WrapperMediaItem(internal val itemWrapper: ItemWrapper) : BaseMediaItem() {
     override val typeItem by lazy { itemWrapper.getType() }
     override val videoIdItem by lazy { itemWrapper.getVideoId() }
     override val titleItem by lazy { itemWrapper.getTitle() }
@@ -67,7 +67,8 @@ internal open class WrapperMediaItem(internal val itemWrapper: ItemWrapper): Bas
     override val percentWatchedItem by lazy { itemWrapper.getPercentWatched() }
     override val startTimeSecondsItem by lazy { itemWrapper.getStartTimeSeconds() }
     override val searchQueryItem by lazy { itemWrapper.getQuery() }
-    //override val playlistParamsItem by lazy { itemWrapper.getParams() }
+
+    // override val playlistParamsItem by lazy { itemWrapper.getParams() }
     val descriptionText by lazy { itemWrapper.getDescriptionText() }
 }
 
@@ -75,11 +76,11 @@ internal open class WrapperMediaItem(internal val itemWrapper: ItemWrapper): Bas
  * A video whose tile has no feedback of its own (e.g. of Kids): the one of its Home context menu ("Not interested"), which
  * YouTube gives for any video (see PanelService.getHomeFeedbackEndpoint). Not a playlist: its video id is the first video's.
  */
-internal class HomeFeedbackMediaItem(itemWrapper: ItemWrapper): WrapperMediaItem(itemWrapper) {
+internal class HomeFeedbackMediaItem(itemWrapper: ItemWrapper) : WrapperMediaItem(itemWrapper) {
     override val feedbackEndpointItem by lazy { videoId?.takeIf { type == MediaItem.TYPE_VIDEO }?.let { PanelService.getHomeFeedbackEndpoint(it) } }
 }
 
-internal class NextMediaItem(private val nextVideoItem: NextVideoItem): BaseMediaItem() {
+internal class NextMediaItem(private val nextVideoItem: NextVideoItem) : BaseMediaItem() {
     override val videoIdItem by lazy { nextVideoItem.getVideoId() }
     override val channelIdItem: String? = null
     override val titleItem by lazy { nextVideoItem.getTitle() }
@@ -91,7 +92,7 @@ internal class NextMediaItem(private val nextVideoItem: NextVideoItem): BaseMedi
     override val playlistParamsItem by lazy { nextVideoItem.getParams() }
 }
 
-internal class ShuffleMediaItem(private val navigationEndpointItem: NavigationEndpointItem): BaseMediaItem() {
+internal class ShuffleMediaItem(private val navigationEndpointItem: NavigationEndpointItem) : BaseMediaItem() {
     override val videoIdItem by lazy { navigationEndpointItem.getVideoId() }
     override val channelIdItem: String? = null
     override val titleItem by lazy { navigationEndpointItem.getTitle() }
@@ -99,7 +100,7 @@ internal class ShuffleMediaItem(private val navigationEndpointItem: NavigationEn
     override val playlistParamsItem by lazy { navigationEndpointItem.getParams() }
 }
 
-internal class GuideMediaItem(private val guideItem: GuideItem): BaseMediaItem() {
+internal class GuideMediaItem(private val guideItem: GuideItem) : BaseMediaItem() {
     override val titleItem by lazy { guideItem.getTitle() }
     override val channelIdItem by lazy { guideItem.getBrowseId() }
     override val cardThumbImageUrl by lazy { guideItem.getThumbnails()?.getOptimalResThumbnailUrl() }
@@ -112,12 +113,14 @@ internal class GuideMediaItem(private val guideItem: GuideItem): BaseMediaItem()
  * @param withChannelId with the id of the channel the tab filters the Subscriptions by. Not for the Channels section: its cards open
  * the tab (the reload page key), and a channel id would make them channels.
  */
-internal class TabMediaItem(private val tabItem: TabRenderer, private val groupType: Int, private val withChannelId: Boolean = false): BaseMediaItem() {
+internal class TabMediaItem(private val tabItem: TabRenderer, private val groupType: Int, private val withChannelId: Boolean = false) : BaseMediaItem() {
     override val titleItem by lazy { tabItem.getTitle() }
     override val reloadPageKeyItem by lazy { tabItem.getReloadToken() }
-    //override val channelIdItem by lazy { tabItem.getBrowseId() }
+
+    // override val channelIdItem by lazy { tabItem.getBrowseId() }
     override val channelIdItem by lazy { if (withChannelId) tabItem.getSubscribedChannelId() else null }
-    //override val playlistParamsItem by lazy { tabItem.getBrowseParams() }
+
+    // override val playlistParamsItem by lazy { tabItem.getBrowseParams() }
     override val cardThumbImageUrl by lazy { tabItem.getThumbnails()?.getOptimalResThumbnailUrl() }
     override val backgroundThumbImageUrl by lazy { tabItem.getThumbnails()?.getHighResThumbnailUrl() }
     override val hasNewContentItem by lazy { tabItem.hasNewContent() }
@@ -125,7 +128,7 @@ internal class TabMediaItem(private val tabItem: TabRenderer, private val groupT
     override val typeItem = groupType
 }
 
-internal class ShortsMediaItem(private val reel: ReelWatchEndpoint?, private val reelDetails: ReelResult): BaseMediaItem() {
+internal class ShortsMediaItem(private val reel: ReelWatchEndpoint?, private val reelDetails: ReelResult) : BaseMediaItem() {
     override val videoIdItem by lazy { reel?.getVideoId() ?: reelDetails.getVideoId() }
     override val cardThumbImageUrl by lazy { getThumbnails()?.getOptimalResThumbnailUrl() }
     override val backgroundThumbImageUrl by lazy { getThumbnails()?.getHighResThumbnailUrl() }
@@ -138,7 +141,7 @@ internal class ShortsMediaItem(private val reel: ReelWatchEndpoint?, private val
     private fun getThumbnails() = reel?.getThumbnails() ?: reelDetails.getThumbnails()
 }
 
-internal class NotificationMediaItem(private val item: NotificationItem): BaseMediaItem() {
+internal class NotificationMediaItem(private val item: NotificationItem) : BaseMediaItem() {
     override val videoIdItem by lazy { item.getVideoId() }
     override val cardThumbImageUrl by lazy { item.getThumbnails()?.getOptimalResThumbnailUrl() }
     override val backgroundThumbImageUrl by lazy { item.getThumbnails()?.getHighResThumbnailUrl() }

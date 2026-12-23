@@ -1,23 +1,23 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v2
 
+import android.util.Log
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import android.util.Log
+import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.BaseMediaItem
 import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.campsite1191.cove.util.okhttp.RequestScope
-import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.BaseMediaItem
-import okhttp3.Call
-import okhttp3.Callback
-import okhttp3.Dispatcher
-import okhttp3.Request
-import okhttp3.Response
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.Dispatcher
+import okhttp3.Request
+import okhttp3.Response
 
 /**
  * Asks YouTube whether a video is a short, for the ones its tiles don't mark: www.youtube.com/shorts/<id> answers 200 for a short and
@@ -32,16 +32,20 @@ import java.util.concurrent.atomic.AtomicReference
 internal object ShortsProbe {
     private val TAG = ShortsProbe::class.java.simpleName
     private const val HOST = "www.youtube.com"
+
     // The longest a short can be
     private const val SHORT_MAX_MS = 3 * 60_000L
     private const val PROBES_AT_ONCE = 6
     private const val PROBE_TIMEOUT_MS = 4_000L
     private const val KEPT_MAX = 2_000
+
     // At most per call: a search reads a playlist whole (up to 5000 videos), and a playlist of short videos would wait for each
     // of them. The ones past it stay as their tiles have them, as without an answer.
     private const val ASKED_MAX = 60
+
     // As a desktop browser: an Android one is sent to m.youtube.com first, which says nothing
     private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+
     // Consent given, as VisitorApi's: in the EU a page is sent to consent.youtube.com without it, which says nothing
     private const val CONSENT_COOKIE = "SOCS=CAE="
 
@@ -49,6 +53,7 @@ internal object ShortsProbe {
     private val kept = object : LinkedHashMap<String, Boolean>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>?) = size > KEPT_MAX
     }
+
     // Its own: the probes don't take the turns of the app's other calls to the host
     private val dispatcher by lazy { Dispatcher().apply { maxRequests = PROBES_AT_ONCE; maxRequestsPerHost = PROBES_AT_ONCE } }
 

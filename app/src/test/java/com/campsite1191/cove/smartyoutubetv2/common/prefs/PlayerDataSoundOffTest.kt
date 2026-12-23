@@ -1,16 +1,16 @@
 package com.campsite1191.cove.config.prefs
 
 import com.campsite1191.cove.di.AppPrefsEntryPoint
-
 import com.campsite1191.cove.di.PlayerDataEntryPoint
-
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.playback.exoplayer.selector.ExoFormatItem
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorManager
 import com.campsite1191.cove.util.Utils
-
+import com.campsite1191.cove.util.helpers.Helpers
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,10 +18,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
-
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 
 /**
  * Sound off is saved on its own: the audio format chosen in the settings stays

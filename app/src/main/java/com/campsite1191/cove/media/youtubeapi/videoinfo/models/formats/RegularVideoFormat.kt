@@ -6,7 +6,6 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
-
 @Serializable(with = RegularVideoFormat.JsonSerializer2::class)
 class RegularVideoFormat : VideoFormat() {
     private var mAudioQuality: String? = null

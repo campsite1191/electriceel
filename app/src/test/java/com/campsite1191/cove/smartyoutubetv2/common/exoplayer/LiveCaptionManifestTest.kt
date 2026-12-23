@@ -10,6 +10,8 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
 import com.campsite1191.cove.playback.exoplayer.dash.YouTubeDashManifestFactory
+import java.lang.reflect.Method
+import java.lang.reflect.Proxy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -17,8 +19,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.lang.reflect.Method
-import java.lang.reflect.Proxy
 
 /**
  * A live stream's captions are text/mp4 formats beside its audio and video (issue yuliskov/SmartTube#5681)

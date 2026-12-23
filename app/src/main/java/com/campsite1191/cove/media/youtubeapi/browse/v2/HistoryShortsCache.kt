@@ -1,10 +1,8 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v2
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.util.Log
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
-import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CacheService
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
@@ -12,6 +10,7 @@ import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackToken
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackToken2
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getVideoId
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
@@ -29,6 +28,7 @@ internal object HistoryShortsCache {
     private val TAG = HistoryShortsCache::class.java.simpleName
     private const val SECTION = "history-shorts"
     private const val KEY = "shorts"
+
     // More than that: they're looked for again rather than kept growing with each short watched
     const val MAX_SHORTS = 200
 
@@ -50,6 +50,7 @@ internal object HistoryShortsCache {
     // One for all the functions, the static ones of Java's calls too
     private val lock = Any()
     private var entry: Entry? = null
+
     // The account of the entry. Null: none read yet.
     private var profile: String? = null
 

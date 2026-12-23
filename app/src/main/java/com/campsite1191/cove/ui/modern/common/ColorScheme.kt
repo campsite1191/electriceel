@@ -1,7 +1,5 @@
 package com.campsite1191.cove.ui.modern.common
 
-import com.campsite1191.cove.R as CommonR
-
 import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
@@ -16,8 +14,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.DrawableCompat
-import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.R
+import com.campsite1191.cove.R as CommonR
+import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 /**

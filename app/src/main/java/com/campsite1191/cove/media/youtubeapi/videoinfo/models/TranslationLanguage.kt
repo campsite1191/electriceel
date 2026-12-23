@@ -1,12 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
+import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-
-import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
 
 @Serializable(with = TranslationLanguage.JsonSerializer2::class)
 class TranslationLanguage {
@@ -36,8 +35,7 @@ class TranslationLanguage {
     internal data class JsonWire(
             val languageCode: String? = null,
             val languageName: TextItem? = null
-    ) {
-    }
+    )
 
     internal object JsonSerializer2 : KSerializer<TranslationLanguage> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor

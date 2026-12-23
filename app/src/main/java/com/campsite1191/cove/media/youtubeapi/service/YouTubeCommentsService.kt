@@ -2,11 +2,11 @@ package com.campsite1191.cove.media.youtubeapi.service
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.CommentsService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentGroup
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.comments.CommentsServiceInt
+import com.campsite1191.cove.util.coroutines.Coroutines
 import kotlinx.coroutines.flow.Flow
 
-internal object YouTubeCommentsService: CommentsService {
+internal object YouTubeCommentsService : CommentsService {
     private fun getComments(key: String?): CommentGroup? {
         return key?.let { CommentsServiceInt.getComments(key) }
     }

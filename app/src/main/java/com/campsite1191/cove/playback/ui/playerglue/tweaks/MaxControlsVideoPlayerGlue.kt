@@ -1,7 +1,5 @@
 package com.campsite1191.cove.playback.ui.playerglue.tweaks
 
-import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
-
 import android.content.Context
 import android.view.View
 import android.widget.LinearLayout
@@ -11,21 +9,22 @@ import androidx.leanback.widget.AbstractDetailsDescriptionPresenter
 import androidx.leanback.widget.PlaybackControlsRow
 import androidx.leanback.widget.PlaybackRowPresenter
 import androidx.leanback.widget.RowPresenter
-import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
 import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.playback.models.controllers.LiveEdge
-import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.playback.exoplayer.controller.PlayerView
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
-import com.campsite1191.cove.config.prefs.PlayerTweaksData
+import com.campsite1191.cove.playback.models.controllers.LiveEdge
+import com.campsite1191.cove.playback.models.ui.SeekBarSegment
+import com.campsite1191.cove.playback.ui.mod.surface.SurfacePlaybackFragmentGlueHost
 import com.campsite1191.cove.playback.ui.playerglue.framedrops.PlaybackBaseControlGlue
 import com.campsite1191.cove.playback.ui.playerglue.framedrops.PlaybackTransportControlGlue
 import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter.LiveClickListener
 import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter.SeekUiListener
 import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter.TopEdgeFocusListener
 import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter.ViewHolder
-import com.campsite1191.cove.playback.ui.mod.surface.SurfacePlaybackFragmentGlueHost
+import com.campsite1191.cove.util.helpers.Helpers
 import java.lang.ref.WeakReference
 
 abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
@@ -46,14 +45,14 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
                     descriptionViewHolder = WeakReference(viewHolder)
 
                     fixClippedTitle(viewHolder)
-                    //fixOverlappedTitle(viewHolder);
+                    // fixOverlappedTitle(viewHolder);
                     fixThumbOverlapping(viewHolder)
 
                     val glue = obj as PlaybackBaseControlGlue<*>
                     viewHolder.title.text = glue.title
                     viewHolder.subtitle.text = glue.subtitle
                     // MOD: add extra title line
-                    //viewHolder.getBody().setText(glue.getBody());
+                    // viewHolder.getBody().setText(glue.getBody());
                 }
 
                 private fun fixOverlappedTitle(viewHolder: ViewHolder) {
@@ -99,9 +98,9 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
                 viewHolder.setLiveState(liveState)
                 // Don't uncomment
                 // Reset to defaults
-                //viewHolder.setSeekPreviewTitle(null);
+                // viewHolder.setSeekPreviewTitle(null);
                 // Don't uncomment
-                //viewHolder.setSeekBarSegments(null);
+                // viewHolder.setSeekBarSegments(null);
             }
 
             override fun onUnbindRowViewHolder(vh: RowPresenter.ViewHolder) {

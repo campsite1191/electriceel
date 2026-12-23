@@ -48,7 +48,7 @@ open class UrlEncodedQueryString private constructor(url: String?) : UrlQueryStr
                     .replace("#", "")
             )
         } catch (e: URISyntaxException) {
-            //throw new RuntimeException(e);
+            // throw new RuntimeException(e);
         }
 
         return null

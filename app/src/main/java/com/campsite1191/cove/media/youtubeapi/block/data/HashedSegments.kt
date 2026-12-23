@@ -6,7 +6,6 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
-
 /**
  * One video of a hashed skipSegments answer: the full SHA-256 of its id, and its segments
  */
@@ -24,8 +23,7 @@ class HashedSegments {
     internal data class JsonWire(
             val videoID: String? = null,
             val segments: List<Segment?>? = null
-    ) {
-    }
+    )
 
     internal object JsonSerializer2 : KSerializer<HashedSegments> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor

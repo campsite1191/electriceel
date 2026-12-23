@@ -1,16 +1,15 @@
 package com.campsite1191.cove.media.youtubeapi.next.infocards
 
+import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
+import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
+import com.campsite1191.cove.media.youtubeapi.videoinfo.models.EndScreenElement
+import com.campsite1191.cove.util.helpers.Helpers
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-
-import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
-import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.media.youtubeapi.videoinfo.models.EndScreenElement
 
 /**
  * The card an info card opens: structuredDescriptionVideoLockupRenderer (a video), structuredDescriptionChannelLockupRenderer (a

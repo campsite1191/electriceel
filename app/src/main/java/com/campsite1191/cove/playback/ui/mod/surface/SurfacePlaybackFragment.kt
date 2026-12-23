@@ -1,7 +1,5 @@
 package com.campsite1191.cove.playback.ui.mod.surface
 
-import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
-
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -13,11 +11,12 @@ import androidx.leanback.app.PlaybackSupportFragment
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.AspectRatioFrameLayout.ResizeMode
 import androidx.media3.ui.SubtitleView
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.playback.models.manager.PlayerEngine
-import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+import com.campsite1191.cove.playback.models.manager.PlayerEngine
 import com.campsite1191.cove.util.ViewUtil
+import com.campsite1191.cove.util.helpers.Helpers
 
 /**
  * Subclass of [PlaybackSupportFragment] that is responsible for providing a [SurfaceView]

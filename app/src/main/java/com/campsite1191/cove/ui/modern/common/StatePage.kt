@@ -1,7 +1,5 @@
 package com.campsite1191.cove.ui.modern.common
 
-import com.campsite1191.cove.R as CommonR
-
 import android.content.Context
 import android.text.TextUtils
 import android.view.LayoutInflater
@@ -10,13 +8,14 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
+import com.campsite1191.cove.R
+import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.model.errors.CategoryEmptyError
 import com.campsite1191.cove.model.errors.ErrorFragmentData
 import com.campsite1191.cove.model.errors.SignInError
 import com.campsite1191.cove.model.errors.UpdateFoundData
-import com.campsite1191.cove.util.ErrorMessages
-import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.common.UpdateChangelog
+import com.campsite1191.cove.util.ErrorMessages
 
 /**
  * Empty, error and sign in states of a page, built from the error data of the presenters.

@@ -18,28 +18,7 @@ import androidx.annotation.Nullable
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.model.BrowseSection
-import com.campsite1191.cove.model.SettingsGroup
-import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.model.VideoGroup
-import com.campsite1191.cove.model.errors.ErrorFragmentData
-import com.campsite1191.cove.presenter.BrowsePresenter
-import com.campsite1191.cove.di.PlaybackEntryPoint
-import com.campsite1191.cove.presenter.SplashPresenter
-import com.campsite1191.cove.presenter.SearchPresenter
-import com.campsite1191.cove.presenter.YTSignInPresenter
-import com.campsite1191.cove.di.AccountSelectionEntryPoint
-import com.campsite1191.cove.presenter.dialogs.QuickTogglePresenter
-import com.campsite1191.cove.config.presenters.settings.AccountSettingsPresenter
-import com.campsite1191.cove.view.BrowseView
-import com.campsite1191.cove.view.PlaybackView
-import com.campsite1191.cove.view.ViewManager
-import com.campsite1191.cove.manager.CrashRestorer
-import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.manager.MediaServiceManager.AccountChangeListener
+import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
 import com.campsite1191.cove.config.prefs.CollaborationsData
@@ -51,9 +30,24 @@ import com.campsite1191.cove.config.prefs.OpenedVideosData
 import com.campsite1191.cove.config.prefs.StreamedData
 import com.campsite1191.cove.config.prefs.WatchLaterData
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
-import com.campsite1191.cove.util.SimpleEditDialog
-import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.R
+import com.campsite1191.cove.config.presenters.settings.AccountSettingsPresenter
+import com.campsite1191.cove.di.AccountSelectionEntryPoint
+import com.campsite1191.cove.di.PlaybackEntryPoint
+import com.campsite1191.cove.manager.CrashRestorer
+import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.manager.MediaServiceManager.AccountChangeListener
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
+import com.campsite1191.cove.model.BrowseSection
+import com.campsite1191.cove.model.SettingsGroup
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.model.VideoGroup
+import com.campsite1191.cove.model.errors.ErrorFragmentData
+import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.presenter.SearchPresenter
+import com.campsite1191.cove.presenter.SplashPresenter
+import com.campsite1191.cove.presenter.YTSignInPresenter
+import com.campsite1191.cove.presenter.dialogs.QuickTogglePresenter
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.modern.common.Rtl
 import com.campsite1191.cove.ui.modern.common.Spinner
@@ -61,11 +55,17 @@ import com.campsite1191.cove.ui.modern.common.StatePage
 import com.campsite1191.cove.ui.modern.common.Theme
 import com.campsite1191.cove.ui.modern.compose.ShellController
 import com.campsite1191.cove.ui.modern.compose.ShellHost
-import com.campsite1191.cove.ui.modern.compose.ShellState
 import com.campsite1191.cove.ui.modern.compose.ShellSection
+import com.campsite1191.cove.ui.modern.compose.ShellState
 import com.campsite1191.cove.ui.modern.compose.setBrowseShellContent
 import com.campsite1191.cove.ui.modern.search.VoiceSearch
 import com.campsite1191.cove.ui.widgets.time.CornerClocksUpdater
+import com.campsite1191.cove.util.SimpleEditDialog
+import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.view.BrowseView
+import com.campsite1191.cove.view.PlaybackView
+import com.campsite1191.cove.view.ViewManager
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.ArrayList
 import javax.inject.Inject
@@ -78,24 +78,41 @@ import kotlin.math.min
 @AndroidEntryPoint
 class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener {
     @Inject lateinit var mainUIData: MainUIData
+
     @Inject lateinit var generalData: GeneralData
+
     @Inject lateinit var searchPresenter: SearchPresenter
+
     @Inject lateinit var splashPresenter: SplashPresenter
+
     @Inject lateinit var mediaServiceManager: MediaServiceManager
     private val railModel = RailModel()
     private val handler = Handler(Looper.getMainLooper())
+
     @Inject lateinit var presenter: BrowsePresenter
+
     @Inject lateinit var ytSignInPresenter: YTSignInPresenter
+
     @Inject lateinit var quickTogglePresenter: QuickTogglePresenter
+
     @Inject lateinit var accountSettingsPresenter: AccountSettingsPresenter
+
     @Inject lateinit var viewManager: ViewManager
+
     @Inject lateinit var channelGroupFilterData: ChannelGroupFilterData
+
     @Inject lateinit var watchLaterData: WatchLaterData
+
     @Inject lateinit var collaborationsData: CollaborationsData
+
     @Inject lateinit var oldVideosData: OldVideosData
+
     @Inject lateinit var openedVideosData: OpenedVideosData
+
     @Inject lateinit var streamedData: StreamedData
+
     @Inject lateinit var hideContentData: HideContentData
+
     @Inject lateinit var aiSListFilterData: AiSListFilterData
     private lateinit var shellView: ComposeView
     private lateinit var shellController: ShellController
@@ -105,6 +122,7 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
     private var progress: View? = null
     private var section: Section? = null
     private var errorView: View? = null
+
     /**
      * Page with a list showing the state of its shown item in place of the videos.
      */
@@ -112,6 +130,7 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
     private var accountPicker: AccountPickerView? = null
     private lateinit var voice: VoiceSearch
     private val updateAccount = Runnable { updateAccount() }
+
     // A field: the data classes hold their listeners weakly
     private val onQuickToggleChange = OnDataChange { updateQuickToggle() }
     private lateinit var crashRestorer: CrashRestorer

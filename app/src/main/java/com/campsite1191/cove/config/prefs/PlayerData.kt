@@ -6,23 +6,23 @@ import android.os.Build.VERSION
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.media3.ui.CaptionStyleCompat
-import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
-import javax.inject.Singleton
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.R
-import com.campsite1191.cove.playback.models.manager.PlayerConstants
+import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
+import com.campsite1191.cove.config.prefs.common.DataChangeBase
+import com.campsite1191.cove.config.prefs.common.PendingSave
 import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
 import com.campsite1191.cove.playback.exoplayer.other.SubtitleManager.SubtitleStyle
 import com.campsite1191.cove.playback.exoplayer.selector.ExoFormatItem
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack
-import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
-import com.campsite1191.cove.config.prefs.common.DataChangeBase
-import com.campsite1191.cove.config.prefs.common.PendingSave
+import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.util.helpers.Helpers
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Collections
 import java.util.Locale
+import javax.inject.Inject
+import javax.inject.Singleton
 
 @Singleton
 class PlayerData @Inject constructor(

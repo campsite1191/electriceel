@@ -1,11 +1,10 @@
 package com.campsite1191.cove.media.youtubeapi.videocategory
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.util.Log
-import com.campsite1191.cove.util.prefs.GlobalPreferences
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CacheService
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 
 /**
  * The publish dates of videos, kept between the runs: they never change, so a video is looked up once
@@ -19,6 +18,7 @@ internal object PublishedDates {
     private const val VERSION = "1"
     private const val MAX_DATES = 5_000
     private const val NO_DATE = 0L // the video has none (e.g. private): not looked up again this run, not kept
+
     // Access order, so the least recently used one is dropped first
     private val mDateById = object : LinkedHashMap<String, Long>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean = size > MAX_DATES

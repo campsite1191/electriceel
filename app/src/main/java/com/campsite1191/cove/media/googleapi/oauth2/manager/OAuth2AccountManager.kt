@@ -1,17 +1,16 @@
 package com.campsite1191.cove.media.googleapi.oauth2.manager
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.util.Log
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googleapi.oauth2.OAuth2Service
 import com.campsite1191.cove.media.googlecommon.common.models.auth.AccessToken
 import com.campsite1191.cove.media.googlecommon.common.models.auth.UserCode
 import com.campsite1191.cove.media.googlecommon.service.oauth.YouTubeAccount
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.SignInCode
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.util.coroutines.Coroutines
 import java.util.concurrent.CopyOnWriteArrayList
 
 class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
@@ -111,26 +110,26 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
         val tempAccount = YouTubeAccount.fromToken(refreshToken)
         addAccount(tempAccount)
 
-        //// Use initial account to create auth header
-        //checkAuth()
+        // // Use initial account to create auth header
+        // checkAuth()
         //
-        //// Remove initial account (with only refresh key)
-        //removeAccount(tempAccount)
+        // // Remove initial account (with only refresh key)
+        // removeAccount(tempAccount)
         //
-        //List<AccountInt> accountsInt = mOAuth2Service.getAccounts(); // runs under auth header from above
+        // List<AccountInt> accountsInt = mOAuth2Service.getAccounts(); // runs under auth header from above
         //
-        //if (accountsInt != null) {
+        // if (accountsInt != null) {
         //    for (AccountInt accountInt : accountsInt) {
         //        AccountImpl account = AccountImpl.from(accountInt);
         //        account.setRefreshToken(refreshToken);
         //        addAccount(account);
         //    }
-        //}
+        // }
         //
-        //fixSelectedAccount()
+        // fixSelectedAccount()
         //
-        //// Apply merged tokens
-        //checkAuth()
+        // // Apply merged tokens
+        // checkAuth()
 
         Log.d(TAG, "Success. Refresh token stored successfully in registry")
     }

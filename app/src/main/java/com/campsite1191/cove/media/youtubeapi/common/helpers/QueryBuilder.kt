@@ -1,9 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.common.helpers
 
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.googlecommon.common.locale.LocaleManager
+import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.innertube.ytcfg.YtCfgService
+import com.campsite1191.cove.util.helpers.Helpers
 
 internal enum class PostDataType { Player, Browse }
 
@@ -79,7 +79,7 @@ internal class QueryBuilder(private val client: AppClient) {
             // Newer TV -tcl player variants use 8 digits timestamp, usually with 001 suffix, and dedicated nParam/nSig generation.
             // E.g. web: 20522 vs tv: 20522001
             // NOTE: wrong timestamp format yield 'page should be reloaded' error (this happens on the TV variant at least)
-            //if (signatureTimestamp == null || signatureTimestamp == -1)
+            // if (signatureTimestamp == null || signatureTimestamp == -1)
             //    signatureTimestamp = Helpers.parseInt(appService.signatureTimestamp?.let {
             //        if (client.isTVClient && it.length == 5) it + "001" else it
             //    }) // get it somewhere else?

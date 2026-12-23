@@ -61,13 +61,16 @@ internal class SabrTimeline(
             presentationStartTimeMs,
             windowStartTimeMs,
             0,
-            /* isSeekable= */ true,
+            /* isSeekable= */
+            true,
             isDynamic,
             null,
             windowDefaultStartPositionUs,
             windowDurationUs,
-            /* firstPeriodIndex= */ 0,
-            /* lastPeriodIndex= */ getPeriodCount() - 1,
+            /* firstPeriodIndex= */
+            0,
+            /* lastPeriodIndex= */
+            getPeriodCount() - 1,
             offsetInFirstPeriodUs
         )
     }

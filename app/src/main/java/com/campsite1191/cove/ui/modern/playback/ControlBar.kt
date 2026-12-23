@@ -40,6 +40,7 @@ class ControlBar @JvmOverloads constructor(
     private val compactButtonSize: Int
     private val transportWidth: Int
     private val labelsEnabled: Boolean
+
     /**
      * The social group is laid out after the left group, in the start pill (else before the other group, in the end pill).
      */

@@ -1,11 +1,8 @@
 package com.campsite1191.cove.media.youtubeapi.playlist
 
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2Wrapper
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemGroupImpl
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemImpl
@@ -14,6 +11,9 @@ import com.campsite1191.cove.media.youtubeapi.playlistgroups.PlaylistItemInfo
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaItem
 import com.campsite1191.cove.media.youtubeapi.videocategory.VideoCardDetails
 import com.campsite1191.cove.media.youtubeapi.videocategory.VideoCategoryService
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.prefs.GlobalPreferences
+import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -22,7 +22,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import java.util.Locale
 
 private const val MINUTE_MS = 60 * 1_000L
 private const val HOUR_MS = 60 * MINUTE_MS

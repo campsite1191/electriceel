@@ -99,8 +99,8 @@ class BrowseApiUnsignedTest : BrowseApiTestBase() {
         val nextPageKey = firstSection.getNextPageKey()
         assertNotNull("Next page key not null", nextPageKey)
 
-        //String visitorId = browseResult.getVisitorData();
-        //assertNotNull("Next page key not null", visitorId);
+        // String visitorId = browseResult.getVisitorData();
+        // assertNotNull("Next page key not null", visitorId);
 
         val next = mService.continueSection(BrowseApiHelper.getContinuationQuery(nextPageKey))
         val execute = next.execute()
@@ -128,8 +128,8 @@ class BrowseApiUnsignedTest : BrowseApiTestBase() {
         val nextPageKey = firstNotEmptyTab(browseResult1!!)!!.getSections()!![0].getNextPageKey()
         assertNotNull("Next page key not null", nextPageKey)
 
-        //String visitorId = browseResult1.getVisitorData();
-        //assertNotNull("Next page key not null", visitorId);
+        // String visitorId = browseResult1.getVisitorData();
+        // assertNotNull("Next page key not null", visitorId);
 
         val next = mService.continueSection(BrowseApiHelper.getContinuationQuery(nextPageKey))
         val execute = next.execute()
@@ -275,7 +275,7 @@ class BrowseApiUnsignedTest : BrowseApiTestBase() {
 
         val result = browseResult!!
         assertTrue("Next section result: item list not empty", result.getItemWrappers() != null)
-        //assertNotNull("Next key not empty", browseResult2.getNextPageKey());
+        // assertNotNull("Next key not empty", browseResult2.getNextPageKey());
         assertTrue("Next section result: item list > 2", result.getItemWrappers()!!.size > 2)
     }
 
@@ -284,7 +284,7 @@ class BrowseApiUnsignedTest : BrowseApiTestBase() {
 
         val result = browseResult!!
         assertNotNull("Tabbed result: media item list not empty", result.getSections())
-        //assertNotNull("Next key not empty", browseResult2.getNextPageKey());
+        // assertNotNull("Next key not empty", browseResult2.getNextPageKey());
         val section = result.getSections()!![0]
         assertNotNull("Tabbed result: media item list not empty", section.getItemWrappers())
     }

@@ -1,9 +1,14 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.os.SystemClock
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.util.prefs.GlobalPreferences
+import java.io.InterruptedIOException
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.Proxy
+import java.net.Socket
+import java.net.SocketTimeoutException
 import okhttp3.Connection
 import okhttp3.EventListener
 import okhttp3.Handshake
@@ -26,12 +31,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import java.io.InterruptedIOException
-import java.net.InetAddress
-import java.net.InetSocketAddress
-import java.net.Proxy
-import java.net.Socket
-import java.net.SocketTimeoutException
 
 /**
  * Each /next as it went: NBFFQG45's got HTTP 403 after 8-9.7 s, and its report couldn't say whether the server held them, whether a 401

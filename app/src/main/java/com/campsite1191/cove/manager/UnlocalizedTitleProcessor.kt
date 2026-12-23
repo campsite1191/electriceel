@@ -3,19 +3,19 @@ package com.campsite1191.cove.manager
 import android.content.Context
 import android.util.Log
 import android.util.Pair
-import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
+import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.model.VideoGroup
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.util.helpers.Helpers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.Job
-import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
-import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 class UnlocalizedTitleProcessor(context: Context, onItemReady: BrowseProcessor.OnItemReady) : OnDataChange, BrowseProcessor {
     private val TAG = UnlocalizedTitleProcessor::class.java.simpleName

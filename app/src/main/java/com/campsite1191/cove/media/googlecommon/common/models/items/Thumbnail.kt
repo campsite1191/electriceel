@@ -1,12 +1,11 @@
 package com.campsite1191.cove.media.googlecommon.common.models.items
 
+import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-
-import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 
 @Serializable(with = Thumbnail.JsonSerializer2::class)
 class Thumbnail {
@@ -38,8 +37,7 @@ class Thumbnail {
             val url: String? = null,
             val width: Int? = null,
             val height: Int? = null
-    ) {
-    }
+    )
 
     internal object JsonSerializer2 : KSerializer<Thumbnail> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor

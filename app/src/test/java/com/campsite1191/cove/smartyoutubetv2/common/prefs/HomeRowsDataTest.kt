@@ -350,8 +350,7 @@ class HomeRowsDataTest {
      */
     @Test
     fun rowsSavedBeforeChannelGroupsAreRead() {
-        getPrefs().setProfileData(HomeRowsData.HOME_ROWS_DATA, Helpers.mergeData(Helpers.mergeList(listOf(
-                Helpers.mergeObj(3, 0, "UCfirst", "First"), Helpers.mergeObj(2, 0, null, null), Helpers.mergeObj(0, 0, null, null)))))
+        getPrefs().setProfileData(HomeRowsData.HOME_ROWS_DATA, Helpers.mergeData(Helpers.mergeList(listOf(Helpers.mergeObj(3, 0, "UCfirst", "First"), Helpers.mergeObj(2, 0, null, null), Helpers.mergeObj(0, 0, null, null)))))
         getData().onProfileChanged()
 
         assertEquals(listOf(Row.channel("UCfirst", null), Row.subscriptions(), Row.youTube()), getData().getRows())

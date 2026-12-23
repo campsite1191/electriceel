@@ -1,40 +1,39 @@
 package com.campsite1191.cove.presenter.dialogs.menu
 
-import com.campsite1191.cove.di.GeneralDataEntryPoint
-
 import android.content.Context
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.di.AccountSelectionEntryPoint
+import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.di.BrowseEntryPoint
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+import com.campsite1191.cove.di.HomeRowsDataEntryPoint
+import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.WatchLaterEntryPoint
+import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.manager.WatchLaterManager
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.R
+import com.campsite1191.cove.media.youtubeapi.playlist.LocalPlaylistException
+import com.campsite1191.cove.media.youtubeapi.playlist.PlaylistMergeResult
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeMediaItemService
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.SimpleMediaItem
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.OptionCallback
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.di.BrowseEntryPoint
-import com.campsite1191.cove.di.WatchLaterEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.di.AccountSelectionEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
-import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.manager.WatchLaterManager
-import com.campsite1191.cove.config.prefs.GeneralData
-import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.SimpleEditDialog
-import com.campsite1191.cove.media.youtubeapi.playlist.LocalPlaylistException
-import com.campsite1191.cove.media.youtubeapi.playlist.PlaylistMergeResult
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeMediaItemService
-import com.campsite1191.cove.di.MainUIDataEntryPoint
-import com.campsite1191.cove.di.HomeRowsDataEntryPoint
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
 
 abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context) {
     private val serviceManager: MediaServiceManager = getServiceManager()

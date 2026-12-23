@@ -1,11 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem
 
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackEndpoint
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
+import com.campsite1191.cove.util.helpers.Helpers
 import kotlin.math.abs
 
 open class BaseMediaItem : MediaItem {
@@ -35,6 +35,7 @@ open class BaseMediaItem : MediaItem {
     private var isSecondTitleSet = false
 
     private val _id by lazy { hashCode() }
+
     // TODO: time conversion doesn't take into account locale specific delimiters
     private val durationMsItem by lazy { ServiceHelper.timeTextToMillis(lengthText ?: badgeTextItem) }
 
@@ -77,7 +78,7 @@ open class BaseMediaItem : MediaItem {
     protected open val searchQueryItem: String? = null
 
     protected companion object {
-        //var sId: Int = 0
+        // var sId: Int = 0
         fun fromString(spec: String?): MediaItem? {
             if (spec == null) {
                 return null
@@ -351,7 +352,7 @@ open class BaseMediaItem : MediaItem {
     }
 
     override fun hashCode(): Int {
-        //return Helpers.hashCode(videoId, playlistId, channelId, reloadPageKey)
+        // return Helpers.hashCode(videoId, playlistId, channelId, reloadPageKey)
         val hashCodeAny = YouTubeHelper.hashCodeAny(this)
         return if (hashCodeAny != -1) hashCodeAny else super.hashCode()
     }

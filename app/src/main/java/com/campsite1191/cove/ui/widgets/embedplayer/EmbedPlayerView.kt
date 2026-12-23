@@ -9,25 +9,25 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.extractor.text.Subtitle
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import com.campsite1191.cove.di.PlaybackEntryPoint
+import com.campsite1191.cove.di.ViewManagerEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
-import com.campsite1191.cove.playback.models.ui.ChatReceiver
-import com.campsite1191.cove.playback.models.ui.SeekBarSegment
-import com.campsite1191.cove.presenter.PlaybackPresenter
-import com.campsite1191.cove.di.PlaybackEntryPoint
-import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.view.PlaybackView
-import com.campsite1191.cove.di.ViewManagerEntryPoint
 import com.campsite1191.cove.playback.exoplayer.controller.ExoPlayerController
 import com.campsite1191.cove.playback.exoplayer.other.CensoredWords.Range
 import com.campsite1191.cove.playback.exoplayer.other.PlayerFactory
 import com.campsite1191.cove.playback.exoplayer.renderer.TvRenderersFactory
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.playback.exoplayer.selector.RestoreTrackSelector
+import com.campsite1191.cove.playback.models.ui.ChatReceiver
+import com.campsite1191.cove.playback.models.ui.SeekBarSegment
+import com.campsite1191.cove.presenter.PlaybackPresenter
+import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.view.PlaybackView
 import java.io.InputStream
 import kotlin.math.abs
 
@@ -409,7 +409,7 @@ class EmbedPlayerView : PlayerView, PlaybackView {
         val player = playerInitializer!!.createPlayer(context, renderersFactory, trackSelector)
         exoPlayer = player
         player.setPlayWhenReady(true)
-        //mPlayer.setRepeatMode(Player.REPEAT_MODE_ONE);
+        // mPlayer.setRepeatMode(Player.REPEAT_MODE_ONE);
 
         exoPlayerController!!.setPlayer(player)
         // Its frames as counted: a tunneled decoder that doesn't report each one isn't a frozen picture (see isRenderedCountKnown)

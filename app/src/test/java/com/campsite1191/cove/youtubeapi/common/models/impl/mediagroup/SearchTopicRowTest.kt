@@ -1,20 +1,19 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
-
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getShelves
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.ShelfRenderer
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinuation
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getShelves
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.isSearchTopicRow
+import com.campsite1191.cove.util.TestHelpers
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -71,8 +70,7 @@ class SearchTopicRowTest {
         val rows = section["contents"]!!.jsonArray.toMutableList()
         val topic = rows[TOPICS].items()[0]
         rows[VIDEOS] = rows[VIDEOS].jsonObject.withItems(JsonArray(rows[VIDEOS].items() + topic))
-        val updated = JsonObject(json + ("continuationContents" to JsonObject(continuation + (
-            "sectionListContinuation" to JsonObject(section + ("contents" to JsonArray(rows)))))))
+        val updated = JsonObject(json + ("continuationContents" to JsonObject(continuation + ("sectionListContinuation" to JsonObject(section + ("contents" to JsonArray(rows)))))))
 
         val row = continuationRows(updated.toString())[VIDEOS]
 
@@ -92,8 +90,7 @@ class SearchTopicRowTest {
         val shelf = this["shelfRenderer"]!!.jsonObject
         val content = shelf["content"]!!.jsonObject
         val horizontal = content["horizontalListRenderer"]!!.jsonObject
-        return JsonObject(this + ("shelfRenderer" to JsonObject(shelf + (
-            "content" to JsonObject(content + ("horizontalListRenderer" to JsonObject(horizontal + ("items" to items))))))))
+        return JsonObject(this + ("shelfRenderer" to JsonObject(shelf + ("content" to JsonObject(content + ("horizontalListRenderer" to JsonObject(horizontal + ("items" to items))))))))
     }
 
     private fun continuationRows(json: String) = APP_JSON.decodeFromString<WatchNextResultContinuation>(json).getShelves()!!
@@ -110,6 +107,7 @@ class SearchTopicRowTest {
         const val CHANNELS_CONTINUATION = "browse/tv/2025.07.30_home_continuation.json" // Top channels you watch
         const val HOME_EN = "browse/tv/2025.07.30_home.json" // Recommended, Shorts
         const val HOME_RU = "browse/tv/2025.04.06_home.json"
+
         // Signed out, 2 items per row
         const val GAMING = "browse/tv/2026.10.04_gaming.json"
     }

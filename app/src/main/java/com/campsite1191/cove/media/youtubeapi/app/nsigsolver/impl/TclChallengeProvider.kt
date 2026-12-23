@@ -1,20 +1,20 @@
 package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.impl
 
-import com.eclipsesource.v8.V8
-import com.eclipsesource.v8.V8Value
 import android.util.Log
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CacheService
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.loadScript
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.withLock
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
-import kotlinx.serialization.SerializationException
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
+import com.eclipsesource.v8.V8
+import com.eclipsesource.v8.V8Value
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicReference
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 /**
  * Solves the n-parameter challenge for TCL-flavored players (tv-player-*-tcl.vflset), whose
@@ -39,38 +39,46 @@ internal object TclChallengeProvider {
         "${libPrefix}astring-1.9.0.min.js",
         "${libPrefix}tcl.solver.js"
     )
+
     @Volatile
     private var v8Runtime: V8? = null
+
     /**
      * Of the player whose n-function the runtime has, null when it has none
      */
     @Volatile
     private var loadedPlayerUrl: String? = null
+
     /**
      * Of the loaded player, preprocessed from its source. It's cached once it solves.
      */
     private var pendingPreprocessed: String? = null
+
     /**
      * A challenge reached a function pruned from the preprocessed player (see tcl.solver.js, pruneExtract): the players preprocessed
      * from now on, in this run, are whole. The one that was pruned is preprocessed again at once (see solveSync).
      */
     @Volatile
     private var isPruningOff = false
+
     /**
      * The error the solver's last run gave, null for none (see runSolver). Read under v8Lock, as it's set.
      */
     private var lastSolverError: String? = null
     private val v8Lock = Any()
+
     /**
      * One player preprocessed ahead at a time (see preprocessAhead)
      */
     private val aheadLock = Any()
+
     /**
      * A player preprocessed ahead of its load (see preprocessAhead): its url and its preprocessed one, taken by its load. Not in the
      * cache till a solve went by it, as one just preprocessed isn't: the cache has one player, the one in use's.
      */
     private val aheadPlayer = AtomicReference<Pair<String, String>?>()
     private const val cacheSection = "tcl-challenge-solver"
+
     /**
      * A player's load, in the stages of the fetch that waits for it (see FetchStages): the runtime made with the solver's scripts, the
      * player's source preprocessed by them (its download is a stage of its own, see PlayerDownload), and its n-function made from that
@@ -78,6 +86,7 @@ internal object TclChallengeProvider {
     const val STAGE_V8_START = "V8 start"
     const val STAGE_PREPROCESS = "player preprocess"
     const val STAGE_N_FUNCTION_LOAD = "n-function load"
+
     /**
      * Where the n-function loaded was preprocessed: before (the cache), or just now
      */
@@ -85,23 +94,28 @@ internal object TclChallengeProvider {
     const val LOADED_FROM_PREPROCESSED = "preprocessed"
     const val LOADED_FROM_AHEAD = "preprocessed ahead"
     private const val FAILED = "failed"
+
     /**
      * Preprocessed players kept: the new one, and the one that stood in for it (see storePreprocessed)
      */
     private const val KEPT_PLAYERS = 2
+
     /**
      * Thrown by a function pruned from the preprocessed player, should a challenge reach it (see tcl.solver.js, PRUNED_MARK)
      */
     private const val PRUNED_MARK = "tcl-pruned"
+
     /**
      * Set by a function pruned as it throws: a throw caught in the player leaves only this (see tcl.solver.js, PRUNED_GLOBAL)
      */
     private const val PRUNED_GLOBAL = "tclPrunedReached"
+
     /**
      * Of the runtime: where a player's source, and its preprocessed one, are put for a script, not in it (see runV8With)
      */
     private const val SOURCE_GLOBAL = "tclPlayerSource"
     private const val PREPROCESSED_GLOBAL = "tclPreprocessedPlayer"
+
     /**
      * Of what the solver scripts make of a player: one preprocessed under another version (e.g. before the app was updated) is
      * preprocessed again. Changed by hand, and only by a change of the scripts that leaves what they made before unusable (see
@@ -109,6 +123,7 @@ internal object TclChallengeProvider {
      * The sha1 of the scripts it was till 2026-11-22, unchanged since 2026-10-17: the players cached by the versions before keep loading.
      */
     private const val solverVersion = "992072fc2ff7835a1a6258a974bce5847b83becd"
+
     /**
      * Each solve makes a new n-function from the loaded player, like the solves that had a runtime of their own
      */

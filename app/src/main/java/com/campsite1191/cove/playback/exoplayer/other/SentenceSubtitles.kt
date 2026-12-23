@@ -19,12 +19,12 @@ import androidx.media3.extractor.text.SubtitleDecoder
 import androidx.media3.extractor.text.SubtitleDecoderException
 import androidx.media3.extractor.text.SubtitleInputBuffer
 import androidx.media3.extractor.text.SubtitleOutputBuffer
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.config.prefs.SentenceSubtitlesData
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.di.SentenceSubtitlesDataEntryPoint
 import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.helpers.Helpers
 
 /**
  * Subtitles one sentence at a time, if enabled (see SentenceSubtitlesData, Sentences): the decoders of the player's text renderer

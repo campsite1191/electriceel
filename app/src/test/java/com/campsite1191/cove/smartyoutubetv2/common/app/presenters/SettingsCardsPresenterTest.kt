@@ -2,20 +2,16 @@ package com.campsite1191.cove.presenter
 
 import android.app.Activity
 import android.content.Context
-
 import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.view.SettingsCardsView
-
+import java.util.ArrayList
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-
-import java.util.ArrayList
-
-import org.junit.Assert.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])

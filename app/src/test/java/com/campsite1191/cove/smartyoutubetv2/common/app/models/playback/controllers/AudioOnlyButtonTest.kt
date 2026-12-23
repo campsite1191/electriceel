@@ -10,6 +10,7 @@ import com.campsite1191.cove.playback.models.listener.PlayerEventListener
 import com.campsite1191.cove.playback.models.manager.PlayerUI
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.view.PlaybackView
+import java.lang.reflect.Proxy
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,7 +21,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.lang.reflect.Proxy
 
 /**
  * The audio only button of the player turns the video track off for every video, till it's pressed again: the format chosen in the

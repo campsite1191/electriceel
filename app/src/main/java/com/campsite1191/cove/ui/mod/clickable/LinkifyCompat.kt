@@ -139,9 +139,9 @@ object LinkifyCompat {
         pruneOverlaps(links, text)
 
         // MOD: force enable scrolling even there's no links in text
-        //if (links.size() == 0 && timeLinks.size() == 0) {
+        // if (links.size() == 0 && timeLinks.size() == 0) {
         //    return false;
-        //}
+        // }
 
         for (link in links) {
             if (link.frameworkAddedSpan == null) {
@@ -411,7 +411,7 @@ object LinkifyCompat {
 
     private fun shouldAddLinksFallbackToFramework(): Boolean {
         // MOD: use custom realization always
-        //return Build.VERSION.SDK_INT >= 28;
+        // return Build.VERSION.SDK_INT >= 28;
         return false
     }
 

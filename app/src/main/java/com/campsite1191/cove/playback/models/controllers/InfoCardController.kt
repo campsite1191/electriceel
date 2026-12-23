@@ -3,20 +3,20 @@ package com.campsite1191.cove.playback.models.controllers
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.Nullable
+import com.campsite1191.cove.config.prefs.InfoCardData
+import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
+import com.campsite1191.cove.di.InfoCardDataEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.BasePlayerController
-import com.campsite1191.cove.view.PlaybackView
-import com.campsite1191.cove.config.prefs.InfoCardData
-import com.campsite1191.cove.di.InfoCardDataEntryPoint
-import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.util.Utils
-import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.view.PlaybackView
 import java.util.HashSet
 import java.util.concurrent.TimeUnit
-import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import kotlinx.coroutines.Job
 
 /**
  * Shows the cards a creator puts partway through a video (YouTube's info cards), if enabled (see InfoCardData): each one's teaser,

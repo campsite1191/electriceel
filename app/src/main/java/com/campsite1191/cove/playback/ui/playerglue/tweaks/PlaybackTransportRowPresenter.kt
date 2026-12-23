@@ -15,10 +15,6 @@
  */
 package com.campsite1191.cove.playback.ui.playerglue.tweaks
 
-import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
-
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -40,8 +36,6 @@ import androidx.annotation.ColorInt
 import androidx.core.content.ContextCompat
 import androidx.leanback.R
 import androidx.leanback.widget.AbstractDetailsDescriptionPresenter
-import androidx.leanback.widget.Action
-import androidx.leanback.widget.ObjectAdapter
 import androidx.leanback.widget.OnActionClickedListener
 import androidx.leanback.widget.PlaybackControlsRow
 import androidx.leanback.widget.PlaybackRowPresenter
@@ -49,24 +43,18 @@ import androidx.leanback.widget.PlaybackSeekDataProvider
 import androidx.leanback.widget.PlaybackSeekUi
 import androidx.leanback.widget.Presenter
 import androidx.leanback.widget.RowPresenter
-import com.campsite1191.cove.util.helpers.DateHelper
-import com.campsite1191.cove.playback.models.ui.SeekBarSegment
-import com.campsite1191.cove.playback.ui.actions.LeanbackPlaybackAction
+import com.campsite1191.cove.R as AppR
+import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.config.prefs.PlayerData
-import com.campsite1191.cove.config.prefs.PlayerTweaksData
-import com.campsite1191.cove.ui.mod.leanback.misc.SeekBar
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.playback.ui.playerglue.seekpreview.ThumbsBar
-import com.campsite1191.cove.playback.ui.playerglue.tooltips.ControlButtonPresenterSelector
-import com.campsite1191.cove.playback.ui.playerglue.tweaks.ControlBarPresenter.OnControlClickedListener
-import com.campsite1191.cove.playback.ui.playerglue.tweaks.ControlBarPresenter.OnControlLongClickedListener
-import com.campsite1191.cove.playback.ui.playerglue.tweaks.ControlBarPresenter.OnControlSelectedListener
-import com.campsite1191.cove.ui.mod.leanback.widget.OnActionLongClickedListener
+import com.campsite1191.cove.ui.mod.leanback.misc.SeekBar
+import com.campsite1191.cove.util.helpers.DateHelper
 import java.lang.ref.WeakReference
 import java.util.Arrays
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import com.campsite1191.cove.R as AppR
-import com.campsite1191.cove.R as CommonR
 
 /**
  * A PlaybackTransportRowPresenter renders a [PlaybackControlsRow] to display a
@@ -79,10 +67,6 @@ import com.campsite1191.cove.R as CommonR
  * detailed description ViewHolder from [ViewHolder.getDescriptionViewHolder].
  */
 open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
-    open class BoundData : PlaybackControlsPresenter.BoundData() {
-        lateinit var mRowViewHolder: ViewHolder
-    }
-
     interface TopEdgeFocusListener {
         fun onTopEdgeFocused()
     }
@@ -105,15 +89,13 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
     /**
      * A ViewHolder for the PlaybackControlsRow supporting seek UI.
      */
-    inner open class ViewHolder(
+    open inner class ViewHolder(
         rootView: View,
         descriptionPresenter: Presenter?
     ) : PlaybackRowPresenter.ViewHolder(rootView), PlaybackSeekUi {
         val mDescriptionViewHolder: Presenter.ViewHolder?
         val mImageView: ImageView
         val mDescriptionDock: ViewGroup
-        val mControlsDock: ViewGroup
-        val mSecondaryControlsDock: ViewGroup
 
         /**
          * The total time label's own padding before the room of the live indicator's focus (see setLiveButton)
@@ -161,12 +143,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         var mIsPlayerPlaying = true
         var mSecondaryProgressInMs = 0L
         val mTempBuilder = StringBuilder()
-        lateinit var mControlsVh: ControlBarPresenter.ViewHolder
-        lateinit var mSecondaryControlsVh: ControlBarPresenter.ViewHolder
-        val mControlsBoundData = BoundData()
-        val mSecondaryBoundData = BoundData()
-        var mSelectedViewHolder: Presenter.ViewHolder? = null
-        var mSelectedItem: Any? = null
         var mPlayPauseAction: PlaybackControlsRow.PlayPauseAction? = null
         var mThumbHeroIndex = -1
 
@@ -181,8 +157,10 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
 
         // MOD: update quality info
         private var mTopEdgeFocusListener: WeakReference<TopEdgeFocusListener>? = null
+
         // MOD: the seek bar and its preview alone hide after their own timeout (#177)
         private var mSeekUiListener: WeakReference<SeekUiListener>? = null
+
         // MOD: the live indicator is a button to the live position (#135)
         private var mLiveClickListener: WeakReference<LiveClickListener>? = null
 
@@ -225,12 +203,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
 
         init {
             mPlayerData = PlayerDataEntryPoint.from(rootView.context)
-            // MOD: switch between navigation modes
-            val tweaksData = PlayerTweaksDataEntryPoint.from(rootView.context)
-            this@PlaybackTransportRowPresenter.mPlaybackControlsPresenter
-                .setSharedFocusEnabled(tweaksData.isSyncRowButtonIndexEnabled())
-            this@PlaybackTransportRowPresenter.mSecondaryControlsPresenter
-                .setSharedFocusEnabled(tweaksData.isSyncRowButtonIndexEnabled())
             mImageView = rootView.findViewById(R.id.image)
             mDescriptionDock = rootView.findViewById(R.id.description_dock)
             mCurrentTime = rootView.findViewById(R.id.current_time)
@@ -318,7 +290,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                             }
                             return true
                         }
-                        //case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: // MOD: act as OK? (handled somewhere else, inside player glue)
+                        // case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: // MOD: act as OK? (handled somewhere else, inside player glue)
                         KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
                             if (!mInSeek) {
                                 return false // use pause toggle handler
@@ -368,9 +340,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                     return true
                 }
             })
-            mProgressBar.setMax(Integer.MAX_VALUE) //current progress will be a fraction of this
-            mControlsDock = rootView.findViewById(R.id.controls_dock)
-            mSecondaryControlsDock = rootView.findViewById(R.id.secondary_controls_dock)
+            mProgressBar.setMax(Integer.MAX_VALUE) // current progress will be a fraction of this
             mDescriptionViewHolder = descriptionPresenter?.onCreateViewHolder(mDescriptionDock)
             if (mDescriptionViewHolder != null) {
                 mDescriptionDock.addView(mDescriptionViewHolder.view)
@@ -674,7 +644,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             mSeekDataProvider?.reset()
             mThumbHeroIndex = -1
             // MOD: always show storyboard
-            //mThumbsBar.clearThumbBitmaps();
+            // mThumbsBar.clearThumbBitmaps();
             mSeekDataProvider = null
             mPositions = null
             mPositionsLength = 0
@@ -706,11 +676,9 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
 
             when (mode) {
                 CONTROLS_MODE_FULL -> {
-                    mControlsVh.view.visibility = View.VISIBLE
-                    mSecondaryControlsVh.view.visibility = View.VISIBLE
                     mDescriptionViewHolder!!.view.visibility = View.VISIBLE
                     mAdditionalInfo?.visibility = View.VISIBLE
-                    //mTimeInfo.setVisibility(View.VISIBLE);
+                    // mTimeInfo.setVisibility(View.VISIBLE);
                     // Don't set to GONE or carousel will crash (can't properly calculate length)
                     mThumbsBarWrapper.visibility = View.INVISIBLE
                     // MOD: fix old preview image on seek start
@@ -718,12 +686,9 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                 }
 
                 CONTROLS_MODE_COMPACT -> {
-                    mControlsVh.view.visibility = View.GONE
-                    // MOD: use GONE to move previews closer to seek bar
-                    mSecondaryControlsVh.view.visibility = View.GONE
                     mDescriptionViewHolder!!.view.visibility = View.GONE
                     mAdditionalInfo?.visibility = View.GONE
-                    //mTimeInfo.setVisibility(View.GONE);
+                    // mTimeInfo.setVisibility(View.GONE);
                     mThumbsBarWrapper.visibility = View.VISIBLE
                 }
             }
@@ -738,30 +703,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             if (!isSelected) {
                 return
             }
-            val listener = onItemViewSelectedListener ?: return
-            val selectedViewHolder = mSelectedViewHolder
-            if (selectedViewHolder == null) {
-                listener.onItemSelected(null, null, this, row)
-            } else {
-                listener.onItemSelected(selectedViewHolder, mSelectedItem, this, row)
-            }
-        }
-
-        fun getPresenter(primary: Boolean): Presenter? {
-            val controlsRow = row as PlaybackControlsRow
-            val adapter: ObjectAdapter? = if (primary) {
-                controlsRow.primaryActionsAdapter
-            } else {
-                controlsRow.secondaryActionsAdapter
-            }
-            if (adapter == null) {
-                return null
-            }
-            val selector = adapter.presenterSelector
-            if (selector is ControlButtonPresenterSelector) {
-                return selector.getSecondaryPresenter()
-            }
-            return adapter.getPresenter(if (adapter.size() > 0) adapter.get(0) else null)
+            onItemViewSelectedListener?.onItemSelected(null, null, this, row)
         }
 
         /**
@@ -1108,100 +1050,20 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
     var mProgressColorSet = false
     var mSecondaryProgressColorSet = false
     var mDescriptionPresenter: Presenter? = null
-    val mPlaybackControlsPresenter: ControlBarPresenter
-    val mSecondaryControlsPresenter: ControlBarPresenter
     var mOnActionClickedListener: OnActionClickedListener? = null
-    var mOnActionLongClickedListener: OnActionLongClickedListener? = null
-
-    private val mOnControlSelectedListener: OnControlSelectedListener =
-        object : OnControlSelectedListener {
-            override fun onControlSelected(
-                controlViewHolder: Presenter.ViewHolder?,
-                item: Any?,
-                data: ControlBarPresenter.BoundData?
-            ) {
-                val vh = (data as BoundData).mRowViewHolder
-                if (vh.mSelectedViewHolder != controlViewHolder || vh.mSelectedItem != item) {
-                    vh.mSelectedViewHolder = controlViewHolder
-                    vh.mSelectedItem = item
-                    vh.dispatchItemSelection()
-                }
-            }
-        }
-
-    private val mOnControlClickedListener: OnControlClickedListener =
-        object : OnControlClickedListener {
-            override fun onControlClicked(
-                controlViewHolder: Presenter.ViewHolder?,
-                item: Any?,
-                data: ControlBarPresenter.BoundData?
-            ) {
-                val vh = (data as BoundData).mRowViewHolder
-                vh.onItemViewClickedListener?.onItemClicked(
-                    controlViewHolder, item, vh, vh.row
-                )
-                val listener = mOnActionClickedListener
-                if (listener != null && item is Action) {
-                    listener.onActionClicked(item)
-                }
-            }
-        }
-
-    private val mOnControlLongClickedListener: OnControlLongClickedListener =
-        object : OnControlLongClickedListener {
-            override fun onControlLongClicked(
-                controlViewHolder: Presenter.ViewHolder?,
-                item: Any?,
-                data: ControlBarPresenter.BoundData?
-            ): Boolean {
-                val listener = mOnActionLongClickedListener
-                if (listener != null && item is LeanbackPlaybackAction) {
-                    // The row holds Leanback actions: hand the listener the app-owned action
-                    // behind the bridge.
-                    return listener.onActionLongClicked(item.delegate)
-                }
-
-                // Unbridged Leanback actions (the classically native ones) have no app-owned
-                // counterpart and no app-owned long-click handling, so they stay ignored.
-                return false
-            }
-        }
 
     private var mRowLayoutId = AppR.layout.lb_playback_transport_controls_row
 
     init {
         setHeaderPresenter(null)
         setSelectEffectEnabled(false)
-
-        mPlaybackControlsPresenter = ControlBarPresenter(AppR.layout.lb_control_bar)
-        mPlaybackControlsPresenter.setDefaultFocusToMiddle(false)
-        mPlaybackControlsPresenter.setFocusRecovery(true)
-        mSecondaryControlsPresenter = ControlBarPresenter(AppR.layout.lb_control_bar)
-        mSecondaryControlsPresenter.setDefaultFocusToMiddle(false)
-        mSecondaryControlsPresenter.setFocusRecovery(true)
-
-        mPlaybackControlsPresenter.setOnControlSelectedListener(mOnControlSelectedListener)
-        mSecondaryControlsPresenter.setOnControlSelectedListener(mOnControlSelectedListener)
-        mPlaybackControlsPresenter.setOnControlClickedListener(mOnControlClickedListener)
-        mSecondaryControlsPresenter.setOnControlClickedListener(mOnControlClickedListener)
-        mPlaybackControlsPresenter.setOnControlLongClickedListener(mOnControlLongClickedListener)
-        mSecondaryControlsPresenter.setOnControlLongClickedListener(mOnControlLongClickedListener)
     }
 
     /**
-     * Replace the row and control bar layouts. Views are bound by id, so a layout must keep the original ids.
+     * Replace the row layout. Views are bound by id, so a layout must keep the original ids.
      */
-    fun setLayouts(rowLayoutId: Int, controlBarLayoutId: Int) {
+    fun setLayout(rowLayoutId: Int) {
         mRowLayoutId = rowLayoutId
-        mPlaybackControlsPresenter.setLayoutResourceId(controlBarLayoutId)
-        mSecondaryControlsPresenter.setLayoutResourceId(controlBarLayoutId)
-    }
-
-    /**
-     * Max number of controls of the secondary bar (default 12).
-     */
-    fun setMaxSecondaryControls(maxControls: Int) {
-        mSecondaryControlsPresenter.setMaxControls(maxControls)
     }
 
     /**
@@ -1212,21 +1074,14 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
     }
 
     /**
-     * Sets the listener for [Action] click events.
+     * Sets the listener for action click events.
      */
     fun setOnActionClickedListener(listener: OnActionClickedListener?) {
         mOnActionClickedListener = listener
     }
 
     /**
-     * MOD: Sets the listener for [Action] long click events.
-     */
-    fun setOnActionLongClickedListener(listener: OnActionLongClickedListener?) {
-        mOnActionLongClickedListener = listener
-    }
-
-    /**
-     * Returns the listener for [Action] click events.
+     * Returns the listener for action click events.
      */
     fun getOnActionClickedListener(): OnActionClickedListener? {
         return mOnActionClickedListener
@@ -1287,8 +1142,8 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         }
 
         // MOD: reset player focus
-        //vh.mControlsVh.mControlBar.resetFocus();
-        //vh.mSecondaryControlsVh.mControlBar.resetFocus();
+        // vh.mControlsVh.mControlBar.resetFocus();
+        // vh.mSecondaryControlsVh.mControlBar.resetFocus();
     }
 
     override fun createRowViewHolder(parent: ViewGroup): RowPresenter.ViewHolder {
@@ -1299,27 +1154,21 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
     }
 
     private fun initRow(vh: ViewHolder) {
-        vh.mControlsVh = mPlaybackControlsPresenter
-            .onCreateViewHolder(vh.mControlsDock) as ControlBarPresenter.ViewHolder
         vh.mProgressBar.setProgressColor(
             if (mProgressColorSet) {
                 mProgressColor
             } else {
-                getDefaultProgressColor(vh.mControlsDock.context)
+                getDefaultProgressColor(vh.mProgressBar.context)
             }
         )
         vh.mProgressBar.setSecondaryProgressColor(
             if (mSecondaryProgressColorSet) {
                 mSecondaryProgressColor
             } else {
-                getDefaultSecondaryProgressColor(vh.mControlsDock.context)
+                getDefaultSecondaryProgressColor(vh.mProgressBar.context)
             }
         )
-        vh.mControlsDock.addView(vh.mControlsVh.view)
 
-        vh.mSecondaryControlsVh = mSecondaryControlsPresenter
-            .onCreateViewHolder(vh.mSecondaryControlsDock) as ControlBarPresenter.ViewHolder
-        vh.mSecondaryControlsDock.addView(vh.mSecondaryControlsVh.view)
         vh.view.findViewById<PlaybackTransportRowView>(R.id.transport_row)
             .setOnUnhandledKeyListener(object : PlaybackTransportRowView.OnUnhandledKeyListener {
                 override fun onUnhandledKey(event: KeyEvent): Boolean {
@@ -1357,19 +1206,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         }
         vh.mImageView.setImageDrawable(row.imageDrawable)
 
-        vh.mControlsBoundData.adapter = row.primaryActionsAdapter
-        vh.mControlsBoundData.presenter = vh.getPresenter(true)
-        vh.mControlsBoundData.mRowViewHolder = vh
-        mPlaybackControlsPresenter.onBindViewHolder(vh.mControlsVh, vh.mControlsBoundData)
-
-        vh.mSecondaryBoundData.adapter = row.secondaryActionsAdapter
-        vh.mSecondaryBoundData.presenter = vh.getPresenter(false)
-        vh.mSecondaryBoundData.mRowViewHolder = vh
-        mSecondaryControlsPresenter.onBindViewHolder(
-            vh.mSecondaryControlsVh,
-            vh.mSecondaryBoundData
-        )
-
         vh.setTotalTime(row.duration)
         vh.setCurrentPosition(row.currentPosition)
         vh.setBufferedPosition(row.bufferedPosition)
@@ -1384,8 +1220,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         if (descriptionViewHolder != null) {
             mDescriptionPresenter?.onUnbindViewHolder(descriptionViewHolder)
         }
-        mPlaybackControlsPresenter.onUnbindViewHolder(vh.mControlsVh)
-        mSecondaryControlsPresenter.onUnbindViewHolder(vh.mSecondaryControlsVh)
         if (row != null) {
             row.setOnPlaybackProgressChangedListener(null)
         }

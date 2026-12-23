@@ -7,15 +7,15 @@ import android.util.Log
 import android.view.KeyEvent
 import androidx.fragment.app.Fragment
 import com.campsite1191.cove.R
-import com.campsite1191.cove.util.helpers.KeyHelpers
+import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
+import com.campsite1191.cove.manager.MotherActivity
+import com.campsite1191.cove.playback.ui.PlaybackActivity
+import com.campsite1191.cove.util.helpers.KeyHelpers
 import com.campsite1191.cove.view.AppDialogView
 import com.campsite1191.cove.view.PlaybackView
-import com.campsite1191.cove.manager.MotherActivity
-import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.playback.ui.PlaybackActivity
-import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 open class AppDialogActivity : MotherActivity() {
     private var fragment: AppDialogView? = null
@@ -59,9 +59,9 @@ open class AppDialogActivity : MotherActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        //if (KeyHelpers.isConfirmKey(event.getKeyCode()) && !event.isLongPress()) {
+        // if (KeyHelpers.isConfirmKey(event.getKeyCode()) && !event.isLongPress()) {
         //    return true;
-        //}
+        // }
 
         if (handleNavigation(event)) {
             return true

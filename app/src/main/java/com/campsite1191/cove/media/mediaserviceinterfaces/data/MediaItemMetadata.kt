@@ -5,6 +5,7 @@ interface MediaItemMetadata {
     val secondTitle: CharSequence?
     val description: String?
     val author: String?
+
     /**
      * The author has YouTube's verified badge (the check after its name).
      */

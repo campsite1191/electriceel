@@ -1,11 +1,8 @@
 package com.campsite1191.cove.media.sabr.parser
 
+import android.util.Log
 import androidx.media3.datasource.HttpDataSource.HttpDataSourceException
 import androidx.media3.extractor.ExtractorInput
-import com.google.protobuf.InvalidProtocolBufferException
-import com.campsite1191.cove.util.helpers.Helpers
-import android.util.Log
-import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
 import com.campsite1191.cove.media.sabr.parser.exceptions.BrokenPartError
 import com.campsite1191.cove.media.sabr.parser.exceptions.BrokenResponseError
 import com.campsite1191.cove.media.sabr.parser.exceptions.SabrProtocolError
@@ -43,6 +40,9 @@ import com.campsite1191.cove.media.sabr.protos.videostreaming.SabrSeek
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamProtectionStatus
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
+import com.google.protobuf.InvalidProtocolBufferException
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
@@ -254,6 +254,7 @@ class SabrStream(
      * 22:1": each part's id and size, a media header with its segment's itag and number ("init" for an init segment), and the media parts
      * in a row as their count and bytes. Null for another request's response.
      */
+
     /**
      * A live stream's media headers have no duration: it's estimated from the target duration (see SabrProcessor#processMediaHeader).
      * Known from the format info before the first response, whose live metadata says it too.
@@ -697,7 +698,6 @@ class SabrStream(
                 }
                 part.skip() // an essential part to continue reading
             }
-
         }
     }
 
@@ -773,7 +773,7 @@ class SabrStream(
             UMPPartId.SABR_CONTEXT_UPDATE,
             UMPPartId.SABR_CONTEXT_SENDING_POLICY,
             UMPPartId.RELOAD_PLAYER_RESPONSE
-            //UMPPartId.SNACKBAR_MESSAGE // ???
+            // UMPPartId.SNACKBAR_MESSAGE // ???
         )
         private val IGNORED_PARTS = intArrayOf(
             UMPPartId.REQUEST_IDENTIFIER,

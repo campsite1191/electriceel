@@ -1,8 +1,8 @@
 package com.campsite1191.cove.playback.exoplayer.selector.track
 
 import androidx.media3.common.Format
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
+import com.campsite1191.cove.util.helpers.Helpers
 
 class VideoTrack(rendererIndex: Int) : MediaTrack(rendererIndex) {
     override fun inBounds(track2: MediaTrack?): Int {

@@ -7,8 +7,8 @@ import android.text.TextUtils
 import android.util.Log
 import android.view.Window
 import androidx.annotation.VisibleForTesting
-import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode
 import com.campsite1191.cove.di.AppPrefsEntryPoint
+import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode
 import java.util.TreeSet
 import java.util.function.Predicate
 import kotlin.math.abs
@@ -146,9 +146,9 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
             }
 
             // Strict match
-            //if (Math.abs(width - videoWidth) < 100) {
+            // if (Math.abs(width - videoWidth) < 100) {
             //    newModes.add(mode);
-            //}
+            // }
         }
 
         if (newModes.isEmpty()) {
@@ -1104,7 +1104,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
         fun supportsDisplayModeChange(): Boolean {
             var supportedDevice = true
 
-            //We fail for following conditions
+            // We fail for following conditions
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
                 supportedDevice = false
             } else {

@@ -2,7 +2,6 @@ package com.campsite1191.cove.media.youtubeapi.innertube.impl
 
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.ITagUtils
 import com.campsite1191.cove.media.youtubeapi.innertube.models.StreamingFormat
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.getIndexRange
@@ -12,8 +11,9 @@ import com.campsite1191.cove.media.youtubeapi.innertube.utils.isBroken
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.isOtf
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.CaptionTrack
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoUrlHolder
+import com.campsite1191.cove.util.helpers.Helpers
 
-internal data class MediaFormatImpl(private val streamingFormat: StreamingFormat): MediaFormat {
+internal data class MediaFormatImpl(private val streamingFormat: StreamingFormat) : MediaFormat {
     val urlHolder by lazy { VideoUrlHolder(streamingFormat.url, streamingFormat.cipher, streamingFormat.signatureCipher) }
     private val _formatType by lazy {
         if (streamingFormat.hasRange() && streamingFormat.isBroken()) MediaFormat.FORMAT_TYPE_SABR

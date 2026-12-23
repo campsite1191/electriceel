@@ -176,6 +176,7 @@ class BufferingDetector(callback: OnLongBuffering) {
     companion object {
         private const val BUFFERING_WINDOW_MS = 60_000L
         private const val BUFFERING_DURATION_MS = 20_000L
+
         /**
          * A start that hangs where a wait doesn't help (see OnLongBuffering#isStartHung) is acted on from this far into its loading, checked
          * every HUNG_START_CHECK_MS till the long buffering's time. DMSTNYZ2 #1, WJC1078J #1: one track's first segment came and the other's
@@ -185,6 +186,7 @@ class BufferingDetector(callback: OnLongBuffering) {
         @JvmField
         val HUNG_START_MS = 10_000L
         private const val HUNG_START_CHECK_MS = 2_000L
+
         /**
          * A stall of a video that played whose loads can't keep up (see OnLongBuffering#isStallHopeless) is acted on from this far into it,
          * checked every HUNG_START_CHECK_MS till the long buffering's time. 0A4V80D1 #1: a 4K60 at 35.6 Mbps of a 50 Mbps need stalled 21.7 s
@@ -193,6 +195,7 @@ class BufferingDetector(callback: OnLongBuffering) {
         @VisibleForTesting
         @JvmField
         val HOPELESS_STALL_MS = 10_000L
+
         /**
          * A start that showed a frame, then seeks to its keyframe (a resume's, see ErrorFixerController#onSeekEnd), has at least this long
          * left before its long buffering: YBVDMEDF #14, the 20 s ran out 0.3 s after the first frame, during that seek, and the reload played

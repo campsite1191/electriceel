@@ -21,15 +21,15 @@ import androidx.media3.extractor.text.SubtitleDecoder
 import androidx.media3.extractor.text.SubtitleInputBuffer
 import androidx.media3.extractor.text.SubtitleOutputBuffer
 import com.campsite1191.cove.media.sabr.chunk.ChunkExtractorWrapper
+import java.io.ByteArrayOutputStream
+import java.io.EOFException
+import java.nio.charset.Charset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.ByteArrayOutputStream
-import java.io.EOFException
-import java.nio.charset.Charset
 
 /**
  * A live stream's caption segment (itag 387) is an mp4 whose sample entry says tx3g, its one sample a WebVTT document with cue

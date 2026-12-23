@@ -45,7 +45,7 @@ open class AppInfoHelpers {
             if (packageInfo != null) {
                 return packageInfo.versionCode
                 // modern version
-                //return (int) PackageInfoCompat.getLongVersionCode(packageInfo);
+                // return (int) PackageInfoCompat.getLongVersionCode(packageInfo);
             }
 
             return -1

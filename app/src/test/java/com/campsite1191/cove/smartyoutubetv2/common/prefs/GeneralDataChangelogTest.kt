@@ -1,21 +1,17 @@
 package com.campsite1191.cove.config.prefs
 
 import com.campsite1191.cove.di.AppPrefsEntryPoint
-
 import com.campsite1191.cove.di.GeneralDataEntryPoint
-
 import com.campsite1191.cove.util.Utils
-
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 
 /**
  * The changelog the in-app updater saved is shown with the version it's of only (see Settings - About)

@@ -20,13 +20,13 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.leanback.R as LbR
 import androidx.leanback.widget.Action
 import androidx.leanback.widget.PlaybackControlsRow
 import androidx.leanback.widget.Presenter
 import androidx.leanback.widget.PresenterSelector
 import com.campsite1191.cove.playback.ui.actions.LeanbackPlaybackAction
 import com.campsite1191.cove.playback.ui.actions.PaddingAction
-import androidx.leanback.R as LbR
 
 /**
  * Displays primary and secondary controls for a [PlaybackControlsRow].

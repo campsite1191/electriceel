@@ -2,7 +2,6 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import android.content.SharedPreferences
-
 import androidx.annotation.VisibleForTesting
 
 /**

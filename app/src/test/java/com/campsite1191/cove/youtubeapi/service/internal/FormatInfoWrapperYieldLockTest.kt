@@ -2,8 +2,12 @@ package com.campsite1191.cove.media.youtubeapi.service.internal
 
 import android.os.Looper
 import android.os.SystemClock
-import com.campsite1191.cove.util.okhttp.RequestScope
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.util.okhttp.RequestScope
+import java.time.Duration
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -12,10 +16,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowSystemClock
-import java.time.Duration
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
 
 /**
  * A fetch that waits for the lock doesn't wait for another video's prefetch, nor long for another video's fetch from before the start

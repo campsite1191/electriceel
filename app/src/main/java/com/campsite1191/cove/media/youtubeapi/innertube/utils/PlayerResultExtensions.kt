@@ -1,15 +1,15 @@
 package com.campsite1191.cove.media.youtubeapi.innertube.utils
 
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.querystringparser.UrlQueryString
-import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.TextItem
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getText
 import com.campsite1191.cove.media.youtubeapi.innertube.models.CaptionTrack
 import com.campsite1191.cove.media.youtubeapi.innertube.models.PlayerResult
 import com.campsite1191.cove.media.youtubeapi.innertube.models.StreamingFormat
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.CaptionTrack.CaptionFormat
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.querystringparser.UrlQueryString
+import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
 
 internal fun PlayerResult.getVideoPlaybackUstreamerConfig() = playerConfig?.mediaCommonConfig?.mediaUstreamerRequestConfig?.videoPlaybackUstreamerConfig
 internal fun PlayerResult.getServerAbrStreamingUrl() = streamingData?.serverAbrStreamingUrl
@@ -62,6 +62,7 @@ internal fun PlayerResult.getMergeCaptionTracks(): List<CaptionTrack>? {
 
     return resultTracks
 }
+
 /**
  * We need auto sub because the lang param doesn't contain country name (e.g. en instead of en-US)
  *
@@ -151,7 +152,6 @@ internal fun StreamingFormat.getInitRange() = initRange?.toRangeString()
 internal fun StreamingFormat.isOtf() = type == FORMAT_STREAM_TYPE_OTF
 
 internal fun StreamingFormat.Range.toRangeString() = if (start == null || end == null) "" else "$start-$end"
-
 
 const val TRANSLATE_MARKER = "*"
 private const val TYPE_ASR = "asr"

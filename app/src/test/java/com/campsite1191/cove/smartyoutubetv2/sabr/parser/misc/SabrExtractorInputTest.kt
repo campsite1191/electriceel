@@ -16,6 +16,7 @@ import com.campsite1191.cove.media.sabr.protos.videostreaming.SabrError
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamProtectionStatus
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamProtectionStatus.Status
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
+import java.io.ByteArrayOutputStream
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -23,7 +24,6 @@ import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import java.io.ByteArrayOutputStream
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [31])

@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.V2
 
+import java.util.concurrent.atomic.AtomicLong
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -7,7 +8,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.util.concurrent.atomic.AtomicLong
 
 /**
  * K067TC3S, MqrcTLfOLKo: the run's first video loaded a new player itself, and nothing said whether the warm-up had run. Each run of

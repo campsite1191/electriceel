@@ -9,11 +9,11 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.util.Log
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.helpers.PermissionHelpers
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.KeywordFilterData
+import com.campsite1191.cove.manager.KeywordFilter
+import com.campsite1191.cove.manager.MotherActivity
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
@@ -23,20 +23,20 @@ import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.BrowsePresenter
 import com.campsite1191.cove.presenter.KeywordWordsPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.manager.KeywordFilter
-import com.campsite1191.cove.manager.MotherActivity
-import com.campsite1191.cove.config.prefs.KeywordFilterData
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.helpers.MessageHelpers
+import com.campsite1191.cove.util.helpers.PermissionHelpers
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.Job
 import java.util.Collections
 import java.util.LinkedHashSet
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 
@@ -407,10 +407,12 @@ class KeywordFilterSettingsPresenter @Inject constructor(
 
     companion object {
         private const val TAG = "KeywordFilterSettingsPresenter"
+
         // A grid feed (e.g. Subscriptions) gets more pages until it has this many videos. Rows (e.g. Home) come whole.
         private const val FEED_MIN_VIDEOS = 100
         private const val FEED_MAX_PAGES = 5
         private const val VOICE_MAX_RESULTS = 5
+
         // One at a time. The menu that started them might be gone when they finish.
         @SuppressLint("StaticFieldLeak") // made with the application context
         private var sRecognizer: SpeechRecognizer? = null

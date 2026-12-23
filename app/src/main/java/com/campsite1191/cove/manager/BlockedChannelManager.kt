@@ -2,18 +2,22 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import android.util.Log
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
+import com.campsite1191.cove.config.prefs.BlockedChannelData
 import com.campsite1191.cove.di.AiSListEntryPoint
-import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.Lazy
-import javax.inject.Inject
-import javax.inject.Singleton
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
-import com.campsite1191.cove.config.prefs.BlockedChannelData
 import com.campsite1191.cove.util.ErrorMessages
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
+import dagger.Lazy
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.ArrayList
+import java.util.LinkedHashMap
+import java.util.LinkedHashSet
+import java.util.concurrent.ConcurrentHashMap
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -22,14 +26,10 @@ import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.flow.onEach
-import java.util.ArrayList
-import java.util.LinkedHashMap
-import java.util.LinkedHashSet
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.onEach
 
 /**
  * Finds the channel of the cards that come with its name alone (most of Home's), so that a channel blocked with its id is matched

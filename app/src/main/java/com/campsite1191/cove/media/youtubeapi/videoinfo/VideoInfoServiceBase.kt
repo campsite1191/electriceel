@@ -4,7 +4,6 @@ import android.os.SystemClock
 import android.util.Log
 import com.campsite1191.cove.media.googlecommon.common.api.FileApi
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.MediaFormatUtils
@@ -21,6 +20,7 @@ import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoUrlHolder
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.AdaptiveVideoFormat
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.VideoFormat
+import com.campsite1191.cove.util.helpers.Helpers
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.URI
@@ -30,6 +30,7 @@ import retrofit2.Response
 abstract class VideoInfoServiceBase protected constructor() {
     private val mDashInfoApi: DashInfoApi
     private val mFileApi: FileApi
+
     @JvmField
     protected val mAppService: AppService
 
@@ -253,7 +254,7 @@ abstract class VideoInfoServiceBase protected constructor() {
         }
 
         // Range doesn't work???
-        //return RetrofitHelper.getHeaders(mFileApi.getHeaders(url + SMALL_RANGE));
+        // return RetrofitHelper.getHeaders(mFileApi.getHeaders(url + SMALL_RANGE));
         val response = RetrofitHelper.getResponse(mFileApi.getHeaders(url))
 
         if (response != null && response.code() == HTTP_FORBIDDEN) {

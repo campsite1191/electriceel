@@ -4,7 +4,6 @@ import com.campsite1191.cove.manager.ChannelUploadsResolver.Result
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.model.SimpleMediaItem
 import com.campsite1191.cove.model.Video
-
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame

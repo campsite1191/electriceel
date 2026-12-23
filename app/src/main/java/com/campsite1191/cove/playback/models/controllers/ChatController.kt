@@ -1,11 +1,12 @@
 package com.campsite1191.cove.playback.models.controllers
 
 import android.util.Log
+import com.campsite1191.cove.R
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.LiveChatService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ChatItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.R
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.playback.models.manager.PlayerUI
@@ -13,10 +14,9 @@ import com.campsite1191.cove.playback.models.ui.ChatReceiver
 import com.campsite1191.cove.playback.models.ui.ChatReceiverImpl
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import kotlinx.coroutines.Job
 
 class ChatController : BasePlayerController() {
     private lateinit var mChatService: LiveChatService

@@ -1,21 +1,20 @@
 package com.campsite1191.cove.config.prefs
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.content.Context
 import android.text.TextUtils
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+import com.campsite1191.cove.di.MediaServiceEntryPoint
+import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.manager.MediaServiceManager.AccountChangeListener
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
+import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.misc.WeakHashSet
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.util.prefs.SharedPreferencesBase
-import com.campsite1191.cove.presenter.service.SidebarService
-import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.manager.MediaServiceManager.AccountChangeListener
-import com.campsite1191.cove.di.MediaServiceEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.util.LinkedHashMap

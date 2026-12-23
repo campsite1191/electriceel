@@ -1,14 +1,14 @@
 package com.campsite1191.cove.util.okhttp
 
 import android.util.Log
+import java.io.IOException
+import java.util.HashMap
 import okhttp3.Headers.Companion.toHeaders
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
-import java.io.IOException
-import java.util.HashMap
 
 open class OkHttpManager private constructor(enableProfiler: Boolean) {
     private val mEnableProfiler: Boolean = enableProfiler

@@ -1,9 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.channelgroups.importing.grayjay
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.grayjay.gen.GrayJayGroup
 import com.campsite1191.cove.util.TestHelpers
 import kotlinx.serialization.SerializationException
-import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.grayjay.gen.GrayJayGroup
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test

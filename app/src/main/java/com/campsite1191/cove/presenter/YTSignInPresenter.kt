@@ -3,14 +3,14 @@ package com.campsite1191.cove.presenter
 import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.presenter.dialogs.AccountSelectionPresenter
+import com.campsite1191.cove.util.ErrorMessages
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Job
-import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 @Singleton
 class YTSignInPresenter @Inject constructor(
@@ -71,7 +71,7 @@ class YTSignInPresenter @Inject constructor(
         private const val TAG = "YTSignInPresenter"
         const val SIGN_IN_URL = "https://yt.be/activate" // 18+, no search history
         private const val QR_SIGN_IN_URL = "https://youtube.com/qr/activate/"
-        //private static final String SIGN_IN_URL = "https://youtube.com/tv/activate"; // 18+, no search history
-        //private static final String SIGN_IN_URL = "https://youtube.com/activate"; // age restricted, supports search history
+        // private static final String SIGN_IN_URL = "https://youtube.com/tv/activate"; // 18+, no search history
+        // private static final String SIGN_IN_URL = "https://youtube.com/activate"; // age restricted, supports search history
     }
 }

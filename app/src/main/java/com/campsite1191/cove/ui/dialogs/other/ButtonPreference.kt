@@ -16,8 +16,8 @@ import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.transformations
 import coil3.transform.CircleCropTransformation
-import com.campsite1191.cove.playback.models.ui.BusyState
 import com.campsite1191.cove.R
+import com.campsite1191.cove.playback.models.ui.BusyState
 
 /**
  * A button's row: a description of several lines (e.g. a line per server checked) shows each of them, the row as tall as they need.
@@ -27,10 +27,12 @@ import com.campsite1191.cove.R
 class ButtonPreference(context: Context) : Preference(context) {
     private var hasAvatar = false
     private var busyState: BusyState? = null
+
     /**
      * Held here: the state holds it weakly (see BusyState#addListener)
      */
     private val onBusyChange = Runnable { showBusy() }
+
     /**
      * The spinner of the row last bound to this button: shown or hidden in place as the work starts and ends, the row not bound
      * again (which would fade it out and in)

@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.googleapi.youtubedata3.impl
 
 import com.campsite1191.cove.media.googleapi.youtubedata3.data.*
 
-internal class ItemMetadataImpl(private val snippetWrapper: SnippetWrapper): ItemMetadata {
+internal class ItemMetadataImpl(private val snippetWrapper: SnippetWrapper) : ItemMetadata {
      override val title: String? by lazy { snippetWrapper.getTitle() }
      override val cardImageUrl: String? by lazy { snippetWrapper.getThumbnailUrl() }
      override val channelId: String? by lazy { snippetWrapper.getChannelId() }

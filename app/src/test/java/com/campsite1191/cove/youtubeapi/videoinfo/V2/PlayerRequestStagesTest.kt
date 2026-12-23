@@ -3,18 +3,15 @@ package com.campsite1191.cove.media.youtubeapi.videoinfo.V2
 import com.campsite1191.cove.TestJson
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages.Stage
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo
-
+import java.util.concurrent.atomic.AtomicLong
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-
-import java.util.concurrent.atomic.AtomicLong
-
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
 
 /**
  * A player request's time was the server's, the network's and the parse's in one: a 0.4-3.1 s TV player request couldn't be told apart
@@ -98,6 +95,7 @@ class PlayerRequestStagesTest {
 
     private companion object {
         const val VIDEO_ID = "requestStages1"
+
         /**
          * About 2.5 KB: its body's stage says "3 KB"
          */

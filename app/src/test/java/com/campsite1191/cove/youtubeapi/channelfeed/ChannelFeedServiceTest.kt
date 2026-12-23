@@ -1,12 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.channelfeed
 
-import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.util.TestHelpers
-import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseApi
 import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2
 import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2Wrapper
@@ -15,11 +12,17 @@ import com.campsite1191.cove.media.youtubeapi.browse.v2.InstantSubscriptionsApiM
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResult
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getItems
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import com.campsite1191.cove.media.youtubeapi.next.v2.mock.MockUtils
 import com.campsite1191.cove.media.youtubeapi.videocategory.PublishedDates
 import com.campsite1191.cove.media.youtubeapi.videocategory.VideoCategoryService
+import com.campsite1191.cove.util.TestHelpers
+import com.campsite1191.cove.util.prefs.GlobalPreferences
+import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 import okhttp3.Request
-import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Timeout
 import org.junit.After
@@ -35,10 +38,6 @@ import org.robolectric.RuntimeEnvironment
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
-import java.io.IOException
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * The videos of some channels in one grid (see ChannelFeedService). The playlists are the ones the TV client gave on 2026-11-01:
@@ -199,17 +198,19 @@ class ChannelFeedServiceTest {
     /**
      * The playlists of the channels from the files. Another channel has none (404).
      */
-    private class PlaylistsApi: BrowseApi by MockUtils.mockWithJson(InstantSubscriptionsApiMock::class.java) {
+    private class PlaylistsApi : BrowseApi by MockUtils.mockWithJson(InstantSubscriptionsApiMock::class.java) {
         private val mFiles = mapOf(
             videosPlaylist(CHANNEL_MKBHD) to "browse/tv/2026.11.01_channel_videos.json",
             videosPlaylist(CHANNEL_SNL) to "browse/tv/2026.11.01_channel_videos2.json",
             livePlaylist(CHANNEL_LOFI) to "browse/tv/2026.11.01_channel_live.json"
         )
+
         /**
          * Playlist -> how many of its next reads fail
          */
         val failures = ConcurrentHashMap<String, Int>()
         val reads = ConcurrentHashMap<String, AtomicInteger>()
+
         @Volatile
         var isOffline = false
 
@@ -263,15 +264,15 @@ class ChannelFeedServiceTest {
         }
     }
 
-    private class NotFoundCall<T>: TestCall<T>() {
+    private class NotFoundCall<T> : TestCall<T>() {
         override fun execute(): Response<T> = Response.error(404, "{\"error\":{\"code\":404}}".toResponseBody())
     }
 
-    private class FailedCall<T>: TestCall<T>() {
+    private class FailedCall<T> : TestCall<T>() {
         override fun execute(): Response<T> = throw IOException("No network")
     }
 
-    private abstract class TestCall<T>: Call<T> {
+    private abstract class TestCall<T> : Call<T> {
         override fun enqueue(callback: Callback<T>) = callback.onResponse(this, execute())
         override fun isExecuted(): Boolean = false
         override fun cancel() {}

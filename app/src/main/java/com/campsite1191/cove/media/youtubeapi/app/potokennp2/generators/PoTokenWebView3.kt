@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokennp2.generators
 
 import android.content.Context
+import android.util.Log
 import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
@@ -9,8 +10,6 @@ import android.webkit.WebView
 import androidx.annotation.MainThread
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
-import android.util.Log
-import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.BadWebViewException
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenException
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenGenerator
@@ -25,13 +24,14 @@ import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.runOnMainThrea
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.stringToU8
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.u8ToBase64
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.util.okhttp.OkHttpManager
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
  * The same as PoTokenWebView2 but with the below fix.
- * 
- * Using "https://www.youtube.com/api/jnn/v1/GenerateIT" instead of  
+ *
+ * Using "https://www.youtube.com/api/jnn/v1/GenerateIT" instead of
  * "$BASE_URL/\$rpc/google.internal.waa.v1.Waa/GenerateIT" because the first one often hangs.
  */
 internal class PoTokenWebView3 private constructor(
@@ -85,7 +85,7 @@ internal class PoTokenWebView3 private constructor(
                 WebSettingsCompat.setSafeBrowsingEnabled(settings, enabled)
             } catch (e: AbstractMethodError) { // Sometimes happens on Android 8/9
                 e.printStackTrace()
-                //getAdapter(settings).setSafeBrowsingEnabled(enabled); // try alt approach from WebSettingsCompat
+                // getAdapter(settings).setSafeBrowsingEnabled(enabled); // try alt approach from WebSettingsCompat
             }
         }
     }
@@ -285,6 +285,7 @@ internal class PoTokenWebView3 private constructor(
     //endregion
 
     //region Handling multiple emitters
+
     /**
      * Adds the ([identifier], [emitter]) pair to the [poTokenEmitters] list. This makes it so that
      * multiple poToken requests can be generated invparallel, and the results will be notified to
@@ -323,6 +324,7 @@ internal class PoTokenWebView3 private constructor(
     //endregion
 
     //region Utils
+
     /**
      * Makes a POST request to [url] with the given [data] by setting the correct headers. Calls
      * [onInitializationErrorCloseAndCancel] in case of any network errors and also if the response
@@ -397,11 +399,13 @@ internal class PoTokenWebView3 private constructor(
 
     companion object : PoTokenGenerator.Factory {
         private val TAG = PoTokenWebView3::class.simpleName
+
         // Public API key used by BotGuard, which has been got by looking at BotGuard requests
         private const val GOOGLE_API_KEY = "AIzaSyDyT5W0Jh49F30Pqqtyfdf7pDLFKLJoAnw" // NOSONAR
         private const val REQUEST_KEY = "O43z0dpjhgX20SCx4KAo"
         private const val USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36(KHTML, like Gecko)"
-        //private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
+
+        // private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
         //    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.3"
         private const val JS_INTERFACE = "PoTokenWebView"
         private const val BASE_URL = "https://jnn-pa.googleapis.com"
@@ -435,7 +439,7 @@ internal class PoTokenWebView3 private constructor(
 
             initError?.let { throw it }
             potWv.initError?.let { throw it }
-            if (!completed) throw PoTokenException("${TAG}: failed to initialize within the specified time")
+            if (!completed) throw PoTokenException("$TAG: failed to initialize within the specified time")
 
             return potWv
         }

@@ -1,6 +1,7 @@
 package com.campsite1191.cove.playback.autoframerate.internal
 
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode
+import java.util.function.Predicate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -12,7 +13,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.util.function.Predicate
 
 // As displays report them: calculated, e.g. 48000/1001
 private val MODE_23_976 = mode(1, 24_000f / 1_001f)

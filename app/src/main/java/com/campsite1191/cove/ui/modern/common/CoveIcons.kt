@@ -1,11 +1,10 @@
 package com.campsite1191.cove.ui.modern.common
 
-import com.campsite1191.cove.R as CommonR
-
 import androidx.annotation.DrawableRes
+import com.campsite1191.cove.R
+import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.R
 
 /**
  * Navigation icons of the modern interface (Material Symbols Rounded).

@@ -1,7 +1,5 @@
 package com.campsite1191.cove.playback.exoplayer.other
 
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -17,11 +15,12 @@ import androidx.media3.common.text.CueGroup
 import androidx.media3.exoplayer.text.TextOutput
 import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.SubtitleView
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.PlayerData
-import com.campsite1191.cove.di.CaptionStylesDataEntryPoint
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
+import com.campsite1191.cove.di.CaptionStylesDataEntryPoint
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+import com.campsite1191.cove.util.helpers.Helpers
 
 class SubtitleManager(view: SubtitleView) : TextOutput, OnDataChange {
     private val subtitleView: SubtitleView = view

@@ -20,7 +20,9 @@ import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.view.PlaybackView
-
+import java.lang.reflect.Proxy
+import java.util.ArrayList
+import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -37,10 +39,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
-
-import java.lang.reflect.Proxy
-import java.util.ArrayList
-import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])
@@ -1892,8 +1890,7 @@ class AutoFrameRateControllerTest {
         }
 
         private fun displayMode(id: Int, width: Int, height: Int, refreshRate: Float): android.view.Display.Mode {
-            val constructor = android.view.Display.Mode::class.java.getDeclaredConstructor(
-                    Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, Float::class.javaPrimitiveType)
+            val constructor = android.view.Display.Mode::class.java.getDeclaredConstructor(Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, Float::class.javaPrimitiveType)
             constructor.isAccessible = true
             return constructor.newInstance(id, width, height, refreshRate)
         }

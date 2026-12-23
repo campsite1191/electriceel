@@ -35,8 +35,7 @@ internal object PanelService {
             return mCachedToken?.tokens
         }
 
-        val panelResultWrapper = mPanelApi.getPanel(
-            PanelApiHelper.getPanelQuery(panelId, params))
+        val panelResultWrapper = mPanelApi.getPanel(PanelApiHelper.getPanelQuery(panelId, params))
 
         val panelResult = RetrofitHelper.get(panelResultWrapper)
 

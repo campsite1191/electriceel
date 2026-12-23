@@ -1,13 +1,13 @@
 package com.campsite1191.cove.media.youtubeapi.notifications
 
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.NotificationState
 import com.campsite1191.cove.media.youtubeapi.actions.ActionsServiceWrapper
 import com.campsite1191.cove.media.youtubeapi.channelgroups.ChannelGroupServiceImpl
-import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.NotificationsMediaGroup
-import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.NotificationStateImpl
+import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.NotificationsMediaGroup
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.NotificationMediaItem
 
 internal open class NotificationsServiceInt {
@@ -29,9 +29,9 @@ internal open class NotificationsServiceInt {
         if (notificationState is NotificationStateImpl) {
             notificationState.setSelected()
 
-            //if (!notificationState.isSubscribed) {
+            // if (!notificationState.isSubscribed) {
             //    ActionsService.instance().subscribe(notificationState.channelId, notificationState.params)
-            //}
+            // }
 
             // Fix bug when notification cannot be modified. Only a channel not subscribed now: the bell of a subscribed one is
             // changed as it is. Not the state of the video's info, as the channel can be unsubscribed since (see ActionsServiceWrapper).

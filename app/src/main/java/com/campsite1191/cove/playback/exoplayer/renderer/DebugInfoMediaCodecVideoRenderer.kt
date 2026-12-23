@@ -40,15 +40,20 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
 
     private var mKeyframeListener: KeyframeListener? = null
     private var mIsSetOutputSurfaceWorkaroundEnabled = false
+
     // Read by the main thread
     @Volatile
     private var mSurfaceFrameRate = 0f
+
     @Volatile
     private var mSurfaceFrameRateStrategy = 0
+
     @Volatile
     private var mIsSurfaceFrameRateFailed = false
+
     @Volatile
     private var mStreamFrameRate = 0f
+
     /**
      * Of the frames decoded only to reach the position (e.g. a resume's, from the keyframe before it), since the renderer was enabled
      * or its position reset: how many, and when the first was ([SystemClock.elapsedRealtime], -1 for none). Read by the main
@@ -56,21 +61,26 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
      */
     @Volatile
     private var mSkippedToPosition = 0
+
     @Volatile
     private var mSkipStartMs = -1L
+
     /**
      * A frame at or past the position came out of the decoder since the renderer was enabled or its position reset: it got there (see
      * #hasReachedPosition). Read by the main thread.
      */
     @Volatile
     private var mHasReachedPosition = false
+
     // Playback thread, read by the main one
     @Volatile
     private var mIsTunneling = false
     private var mDecoderName: String? = null
+
     // Read by the main thread
     @Volatile
     private var mIsRenderedCountKnown = true
+
     /**
      * In the renderer's time ([C.TIME_UNSET] for none): the position it was last rendered at, the last sample given to the decoder
      * since its codec was flushed, and the last frame a tunneled decoder said it showed since the renderer was enabled, with when it
@@ -79,32 +89,40 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
      */
     @Volatile
     private var mPositionUs = C.TIME_UNSET
+
     @Volatile
     private var mLastQueuedUs = C.TIME_UNSET
+
     @Volatile
     private var mLastShownUs = C.TIME_UNSET
+
     @Volatile
     private var mLastShownAtMs = -1L
+
     /**
      * [C.TIME_UNSET] for none: the position it was last sent to (a seek, or where it was enabled), in the renderer's time, and,
      * tunneled, that less the first sample given to the decoder since: how far before it the keyframe the decoder goes from is. Set on
      * the playback thread, the second read by the main one too (see [#getTunneledFrames]).
      */
     private var mResetPositionUs = C.TIME_UNSET
+
     @Volatile
     private var mKeyframeBehindUs = C.TIME_UNSET
+
     /**
      * As it was last rendered: how far past the position the video track's samples are loaded (see [#getBufferedAheadUs]). Set
      * on the playback thread, read by the main one.
      */
     @Volatile
     private var mBufferedAheadUs = C.TIME_UNSET
+
     /**
      * Of the frame decoded and held for its time (see #processOutputBuffer): how far ahead of the position it was, and when that was
      * ([SystemClock.elapsedRealtime]); [C.TIME_UNSET] for none. Set on the playback thread, read by the main one.
      */
     @Volatile
     private var mHeldFrameEarlyUs = C.TIME_UNSET
+
     @Volatile
     private var mHeldFrameAtMs = -1L
 

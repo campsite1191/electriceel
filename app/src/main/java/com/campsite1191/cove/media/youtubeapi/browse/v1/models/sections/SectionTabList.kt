@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v1.models.sections
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+import java.util.ArrayList
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.nullable
@@ -8,8 +9,6 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonElement
-
-import java.util.ArrayList
 
 @Serializable(with = SectionTabList.JsonSerializer2::class)
 class SectionTabList {

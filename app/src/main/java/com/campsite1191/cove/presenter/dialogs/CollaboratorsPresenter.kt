@@ -2,12 +2,13 @@ package com.campsite1191.cove.presenter.dialogs
 
 import android.content.Context
 import android.text.TextUtils
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.BlockedChannelData
+import com.campsite1191.cove.manager.BlockedChannelManager
+import com.campsite1191.cove.manager.SubscriptionsManager
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.OptionCallback
 import com.campsite1191.cove.playback.models.ui.OptionItem
@@ -15,9 +16,8 @@ import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.BrowsePresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.manager.BlockedChannelManager
-import com.campsite1191.cove.manager.SubscriptionsManager
-import com.campsite1191.cove.config.prefs.BlockedChannelData
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.helpers.MessageHelpers
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Provider

@@ -3,13 +3,13 @@ package com.campsite1191.cove.util.okhttp
 import com.campsite1191.cove.config.prefs.ProxyConfig
 import com.campsite1191.cove.config.prefs.ProxyType
 import com.campsite1191.cove.util.proxy.ProxySettings
+import java.net.Authenticator as JavaAuthenticator
+import java.net.PasswordAuthentication
 import okhttp3.Authenticator
 import okhttp3.Credentials
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.Route
-import java.net.Authenticator as JavaAuthenticator
-import java.net.PasswordAuthentication
 
 /**
  * The login of the app's HTTP proxy (see [ProxyConfig]). OkHttp doesn't ask java.net.Authenticator for an HTTP proxy's login, so a

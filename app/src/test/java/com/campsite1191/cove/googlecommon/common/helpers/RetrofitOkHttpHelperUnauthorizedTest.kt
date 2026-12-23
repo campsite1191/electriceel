@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType

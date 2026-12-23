@@ -1,8 +1,8 @@
 package com.campsite1191.cove.media.mediaserviceinterfaces.data
 
+import java.lang.reflect.Proxy
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.lang.reflect.Proxy
 
 /**
  * A video's length to the ms. Its whole seconds (lengthSeconds) are rounded, past the media's end (9lKpEOEbr0U: 1972 of
@@ -11,8 +11,7 @@ import java.lang.reflect.Proxy
 class MediaItemFormatInfoTest {
     @Test
     fun theLongestFormatIsTheLength() {
-        assertEquals(1_971_792L, MediaItemFormatInfo.getMediaDurationMs(
-                listOf(format(1_971_719), format(1_971_792), format(1_971_741)), "1972"))
+        assertEquals(1_971_792L, MediaItemFormatInfo.getMediaDurationMs(listOf(format(1_971_719), format(1_971_792), format(1_971_741)), "1972"))
     }
 
     /**

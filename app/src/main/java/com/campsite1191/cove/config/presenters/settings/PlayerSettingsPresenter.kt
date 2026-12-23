@@ -3,20 +3,7 @@ package com.campsite1191.cove.config.presenters.settings
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Pair
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.R
-import com.campsite1191.cove.model.SettingsPanel
-import com.campsite1191.cove.model.SettingsRows
-import com.campsite1191.cove.playback.models.ui.OptionCategory
-import com.campsite1191.cove.playback.models.ui.OptionItem
-import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
-import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.presenter.service.SidebarService
-import com.campsite1191.cove.playback.exoplayer.other.TunnelingFallback
-import com.campsite1191.cove.manager.VideoCategoryManager
 import com.campsite1191.cove.config.prefs.EndScreenData
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.InfoCardData
@@ -26,9 +13,22 @@ import com.campsite1191.cove.config.prefs.PlayerClockData
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.config.prefs.SearchData
+import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.manager.VideoCategoryManager
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.model.SettingsPanel
+import com.campsite1191.cove.model.SettingsRows
+import com.campsite1191.cove.playback.exoplayer.other.TunnelingFallback
+import com.campsite1191.cove.playback.models.ui.OptionCategory
+import com.campsite1191.cove.playback.models.ui.OptionItem
+import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.presenter.base.BasePresenter
+import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.text.NumberFormat
 import java.util.Locale
@@ -1077,7 +1077,7 @@ class PlayerSettingsPresenter @Inject constructor(
         pairs.add(Pair("1.11111:1 (16:10 display)", 1.11111f))
         pairs.add(Pair("1.3333:1 (4:3 display)", 1.3333f))
         // There is no display with exact 21:9 proportion???
-        //pairs.add(new Pair<>("0.7619:1 (21:9 display)", 0.7619f));
+        // pairs.add(new Pair<>("0.7619:1 (21:9 display)", 0.7619f));
         pairs.add(Pair("0.75:1 (64:27 display)", 0.75f))
         pairs.add(Pair("0.7442:1 (43:18 display)", 0.7442f))
         pairs.add(Pair("0.7407:1 (12:5 display)", 0.7407f))
@@ -1220,18 +1220,18 @@ class PlayerSettingsPresenter @Inject constructor(
             )
         )
 
-        //options.add(UiOptionItem.from(getContext().getString(R.string.app_corner_clock),
+        // options.add(UiOptionItem.from(getContext().getString(R.string.app_corner_clock),
         //        option -> {
         //            mGeneralData.enableGlobalClock(option.isSelected());
         //            mRestartApp = true;
         //        },
         //        mGeneralData.isGlobalClockEnabled()));
         //
-        //options.add(UiOptionItem.from(getContext().getString(R.string.player_corner_clock),
+        // options.add(UiOptionItem.from(getContext().getString(R.string.player_corner_clock),
         //        option -> mPlayerData.enableGlobalClock(option.isSelected()),
         //        mPlayerData.isGlobalClockEnabled()));
         //
-        //options.add(UiOptionItem.from(getContext().getString(R.string.player_corner_ending_time),
+        // options.add(UiOptionItem.from(getContext().getString(R.string.player_corner_ending_time),
         //        option -> mPlayerData.enableGlobalEndingTime(option.isSelected()),
         //        mPlayerData.isGlobalEndingTimeEnabled()));
 
@@ -1277,7 +1277,7 @@ class PlayerSettingsPresenter @Inject constructor(
         )
 
         // See: Utils.updateTooltip
-        //options.add(UiOptionItem.from(getContext().getString(R.string.player_show_tooltips) + ": " + getContext().getString(R.string.long_press_for_options),
+        // options.add(UiOptionItem.from(getContext().getString(R.string.player_show_tooltips) + ": " + getContext().getString(R.string.long_press_for_options),
         //        option -> {
         //            mGeneralData.enableFirstUseTooltip(option.isSelected());
         //            mRestartApp = true;
@@ -1375,17 +1375,17 @@ class PlayerSettingsPresenter @Inject constructor(
         )
 
         // Disabled inside RetrofitHelper
-        //options.add(UiOptionItem.from("Prefer IPv4 DNS",
+        // options.add(UiOptionItem.from("Prefer IPv4 DNS",
         //        option -> GlobalPreferences.instance(getContext()).preferIPv4Dns(option.isSelected()),
         //        GlobalPreferences.instance(getContext()).isIPv4DnsPreferred()));
         //
-        //options.add(UiOptionItem.from("Enable DNS over HTTPS",
+        // options.add(UiOptionItem.from("Enable DNS over HTTPS",
         //        option -> GlobalPreferences.instance(getContext()).enableDnsOverHttps(option.isSelected()),
         //        GlobalPreferences.instance(getContext()).isDnsOverHttpsEnabled()));
 
         // Need to be enabled on older version of ExoPlayer (e.g. 2.10.6).
         // It's because there's no tweaks for modern devices.
-        //options.add(UiOptionItem.from("Enable set output surface workaround",
+        // options.add(UiOptionItem.from("Enable set output surface workaround",
         //        option -> mPlayerTweaksData.enableSetOutputSurfaceWorkaround(option.isSelected()),
         //        mPlayerTweaksData.isSetOutputSurfaceWorkaroundEnabled()));
 

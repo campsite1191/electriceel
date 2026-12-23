@@ -38,7 +38,7 @@ class AuthApiTest {
     }
 
     // Fail
-    //@Test
+    // @Test
     fun testThatUserIsAuthenticated() {
         val wrapper: Call<AccessToken> = mService.updateAccessToken(REFRESH_TOKEN, CLIENT_ID, CLIENT_SECRET, GRANT_TYPE)
 

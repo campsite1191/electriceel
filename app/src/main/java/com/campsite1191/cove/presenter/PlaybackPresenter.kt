@@ -2,6 +2,8 @@ package com.campsite1191.cove.presenter
 
 import android.app.Activity
 import android.content.Context
+import com.campsite1191.cove.manager.HiddenVideoResolver
+import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
@@ -9,6 +11,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatIn
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.model.Playlist
 import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.playback.models.controllers.AutoFrameRateController
 import com.campsite1191.cove.playback.models.controllers.CensoredWordsController
@@ -29,13 +32,10 @@ import com.campsite1191.cove.playback.models.listener.PlayerEventListener
 import com.campsite1191.cove.playback.models.listener.ViewEventListener
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter
-import com.campsite1191.cove.view.PlaybackView
-import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
-import com.campsite1191.cove.manager.HiddenVideoResolver
-import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.Utils.ChainProcessor
 import com.campsite1191.cove.util.Utils.Processor
+import com.campsite1191.cove.view.PlaybackView
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.lang.ref.WeakReference
 import java.util.concurrent.CopyOnWriteArrayList
@@ -125,7 +125,7 @@ class PlaybackPresenter @Inject constructor(
             // NOTE: don't release after init check because this depends on timings
             view.finishReally()
             this.view = null
-            //getController(VideoStateController.class).saveState();
+            // getController(VideoStateController.class).saveState();
         }
 
         onNewVideo(video)
@@ -142,7 +142,7 @@ class PlaybackPresenter @Inject constructor(
 
         return view != null &&
             view.isEngineBlocked() &&
-            //view.getBackgroundMode() != PlayerEngine.BACKGROUND_MODE_DEFAULT &&
+            // view.getBackgroundMode() != PlayerEngine.BACKGROUND_MODE_DEFAULT &&
             view.isEngineInitialized() &&
             !getViewManager().isPlayerInForeground() &&
             context is Activity && Utils.checkActivity(context) // Check that activity is not in Finishing state
@@ -156,9 +156,9 @@ class PlaybackPresenter @Inject constructor(
 
     fun isEngineInitialized(): Boolean = view != null && view!!.isEngineInitialized()
 
-    //public int getBackgroundMode() {
+    // public int getBackgroundMode() {
     //    return getView() != null ? getView().getBackgroundMode() : -1;
-    //}
+    // }
 
     fun forceFinish() {
         view?.finishReally()

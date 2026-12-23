@@ -2,17 +2,17 @@ package com.campsite1191.cove.media.youtubeapi.browse.v2.mock
 
 import co.infinum.retromock.meta.Mock
 import co.infinum.retromock.meta.MockResponse
+import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
 import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseApi
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
-import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinuation
 import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinuation
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.Headers
 import retrofit2.http.POST
 
-internal interface HomeApiMock2: BrowseApi {
+internal interface HomeApiMock2 : BrowseApi {
     @Mock
     @MockResponse(body = "browse/tv/2025.07.30_home.json")
     @Headers(

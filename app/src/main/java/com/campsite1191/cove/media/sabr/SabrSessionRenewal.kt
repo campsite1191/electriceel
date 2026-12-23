@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.sabr
 
-
 /**
  * Asks for a new session of a SABR stream whose requests crawl on host after host (see SabrManifest#requestSessionRenewal), and tells
  * which session a request was made with. Given to the data source by the chunk source whose requests it makes (see

@@ -5,21 +5,21 @@ import com.campsite1191.cove.media.googleapi.youtubedata3.YouTubeDataServiceInt
 import com.campsite1191.cove.media.mediaserviceinterfaces.ChannelGroupService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.grayjay.GrayJayService
 import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.newpipe.NewPipeService
 import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.pockettube.PocketTubeService
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemGroupImpl
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemImpl
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServicePrefs
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.helpers.Helpers
 import java.io.File
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 
-internal object ChannelGroupServiceImpl: MediaServicePrefs.ProfileChangeListener,
+internal object ChannelGroupServiceImpl : MediaServicePrefs.ProfileChangeListener,
     ChannelGroupService {
     private const val SUBSCRIPTIONS_GROUP_ID: String = "1000"
     private const val SUBSCRIPTIONS_GROUP_NAME: String = "Subscriptions"
@@ -29,6 +29,7 @@ internal object ChannelGroupServiceImpl: MediaServicePrefs.ProfileChangeListener
     private val mImportServices = listOf(PocketTubeService, GrayJayService, NewPipeService)
     private lateinit var mChannelGroups: MutableList<ItemGroup>
     private var mPersistAction: Job? = null
+
     /**
      * One write of the groups at a time (see persistDataReal), apart from the lock of the groups
      */
@@ -91,13 +92,13 @@ internal object ChannelGroupServiceImpl: MediaServicePrefs.ProfileChangeListener
         return null
     }
 
-    //fun backupSubscribedChannels(subscribedChannels: MediaGroup) {
+    // fun backupSubscribedChannels(subscribedChannels: MediaGroup) {
     //    val items = subscribedChannels.mediaItems?.map {
     //        ItemImpl(it.channelId, it.title, it.cardImageUrl, it.videoId, it.secondTitle)
     //    } ?: return
     //    val group = ItemGroupImpl(SUBSCRIPTION_GROUP_ID, SUBSCRIPTION_GROUP_NAME, null, items.toMutableList())
     //    addChannelGroup(group)
-    //}
+    // }
 
     fun getSubscribedChannelGroup(): ItemGroup {
         return findOrInitGroup(SUBSCRIPTIONS_GROUP_ID, SUBSCRIPTIONS_GROUP_NAME)
@@ -197,10 +198,10 @@ internal object ChannelGroupServiceImpl: MediaServicePrefs.ProfileChangeListener
         val result = mutableListOf<ItemGroup>()
 
         groups.forEach {
-            //val idx = mChannelGroups?.indexOf(it) ?: -1
+            // val idx = mChannelGroups?.indexOf(it) ?: -1
             val contains = Helpers.containsIf(mChannelGroups) { item -> item.title == it.title }
             if (contains) { // already exists
-                //mChannelGroups?.add(ChannelGroupImpl(title = "${it.title} 2", iconUrl = it.iconUrl, channels = it.channels))
+                // mChannelGroups?.add(ChannelGroupImpl(title = "${it.title} 2", iconUrl = it.iconUrl, channels = it.channels))
                 return@forEach
             }
 

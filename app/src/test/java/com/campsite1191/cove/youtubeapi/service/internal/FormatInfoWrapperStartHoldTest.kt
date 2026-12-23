@@ -1,7 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.service.internal
 
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import android.os.Looper
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import java.time.Duration
+import java.util.concurrent.atomic.AtomicBoolean
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -9,10 +11,8 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.shadows.ShadowSystemClock
 import org.robolectric.Shadows.shadowOf
-import java.time.Duration
-import java.util.concurrent.atomic.AtomicBoolean
+import org.robolectric.shadows.ShadowSystemClock
 
 /**
  * The TV poToken's refresh builds BotGuard's WebView on the main thread: due 15 s after a warm-up, it fired 4.2 s into a 10 s start, its

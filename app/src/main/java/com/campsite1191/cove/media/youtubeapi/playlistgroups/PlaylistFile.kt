@@ -4,17 +4,18 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemGroupImpl
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemImpl
+import java.io.File
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.io.File
 
 private const val FORMAT = "electriceel-playlists"
 private const val VERSION = 1
 private const val MAX_FILE_BYTES = 20L * 1024 * 1024 // 7500 videos of Liked videos are about 3 MB
 private val VIDEO_ID = Regex("^[A-Za-z0-9_-]{11}$")
+
 // watch?v=, youtu.be/, shorts/, live/, embed/
 private val VIDEO_ID_IN_LINK = Regex("(?:[?&]v=|youtu\\.be/|/shorts/|/live/|/embed/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])")
 

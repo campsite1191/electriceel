@@ -2,22 +2,25 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import android.util.Log
+import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
+import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.MembersData
+import com.campsite1191.cove.config.prefs.SectionFilterData
+import com.campsite1191.cove.di.AiSListEntryPoint
+import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
+import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.SubscriptionsEntryPoint
+import com.campsite1191.cove.di.VideoCategoryEntryPoint
+import com.campsite1191.cove.di.WatchLaterEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
-import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
-import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.config.prefs.SectionFilterData
-import com.campsite1191.cove.config.prefs.MembersData
-import com.campsite1191.cove.di.AiSListEntryPoint
-import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
-import com.campsite1191.cove.di.SubscriptionsEntryPoint
-import com.campsite1191.cove.di.VideoCategoryEntryPoint
-import com.campsite1191.cove.di.WatchLaterEntryPoint
+import com.campsite1191.cove.util.coroutines.Coroutines.concatMapEager
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.IdentityHashMap
 import javax.inject.Inject
 import javax.inject.Provider
 import javax.inject.Singleton
@@ -34,9 +37,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import com.campsite1191.cove.util.coroutines.Coroutines.concatMapEager
-import java.util.IdentityHashMap
-import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 /**
  * Holds each emission until what hides its videos after a lookup is known: the channel handles of AiSList,
@@ -66,9 +66,11 @@ class HiddenVideoResolver @Inject constructor(
 ) {
     companion object {
         private val TAG: String = HiddenVideoResolver::class.java.simpleName
+
         // The lookups of an emission start while the one before is still held, they come out in their order.
         // More at once would crowd the requests of the rows being filled (see GroupFiller).
         const val MAX_RESOLVING_EMISSIONS = 2
+
         // What the filters look up for a group (see getLookups)
         private const val LOOKUP_AISLIST = 1
         private const val LOOKUP_COLLABORATIONS = 1 shl 1

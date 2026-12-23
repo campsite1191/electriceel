@@ -6,7 +6,6 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
-
 @Serializable(with = VideoInfoReel.JsonSerializer2::class)
 class VideoInfoReel {
     private var mVideoInfo: VideoInfo? = null
@@ -18,8 +17,7 @@ class VideoInfoReel {
     @Serializable
     internal data class JsonWire(
             val playerResponse: VideoInfo? = null
-    ) {
-    }
+    )
 
     internal object JsonSerializer2 : KSerializer<VideoInfoReel> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor

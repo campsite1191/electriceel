@@ -16,7 +16,7 @@ import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaItem
 import java.text.Collator
 
-internal object BrowseService2Wrapper: BrowseService2() {
+internal object BrowseService2Wrapper : BrowseService2() {
     override fun getSubscriptions(): MediaGroup? {
         val subscriptions = super.getSubscriptions()
 
@@ -123,7 +123,7 @@ internal object BrowseService2Wrapper: BrowseService2() {
                     setCardImageUrl(group.items?.firstOrNull()?.iconUrl ?: group.iconUrl)
                     setPlaylistId(group.id)
                     setChannelId(group.id)
-                    //reloadPageKey = group.getId()
+                    // reloadPageKey = group.getId()
                     setBadgeText(group.badge ?: "${group.items.size} videos")
                 })
             }

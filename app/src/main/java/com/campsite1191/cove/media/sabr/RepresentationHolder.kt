@@ -17,7 +17,8 @@ class RepresentationHolder internal constructor(
     @JvmField internal val extractorWrapper: ChunkExtractorWrapper?
 ) {
 
-    /* package */ internal constructor(
+    /* package */
+    internal constructor(
         periodDurationUs: Long,
         trackType: Int,
         representation: Representation,
@@ -29,7 +30,8 @@ class RepresentationHolder internal constructor(
     )
 
     @CheckResult
-    /* package */ internal open fun copyWithNewRepresentation(
+    /* package */
+    internal open fun copyWithNewRepresentation(
         newPeriodDurationUs: Long, newRepresentation: Representation
     ): RepresentationHolder {
         return RepresentationHolder(newPeriodDurationUs, newRepresentation, extractorWrapper)

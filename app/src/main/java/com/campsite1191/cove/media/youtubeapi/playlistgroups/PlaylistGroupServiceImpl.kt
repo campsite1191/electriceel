@@ -3,10 +3,10 @@ package com.campsite1191.cove.media.youtubeapi.playlistgroups
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemGroupImpl
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServicePrefs
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.helpers.Helpers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.map
 
@@ -14,12 +14,15 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
     const val PLAYLIST_GROUP_DATA = "playlist_group_data"
     private lateinit var mPlaylists: MutableList<ItemGroup>
     private var mPersistAction: Job? = null
+
     /**
      * One write of the playlists at a time (see persistDataReal), apart from the lock of the playlists
      */
     private val mWriteLock = Any()
+
     @JvmField
     var cachedItem: MediaItem? = null
+
     /**
      * A playlist kept on this device by an id from before its id came from its title: a number or 12 random characters
      * (see ServiceHelper.generateRandomId). A YouTube playlist's (a copy of one was keyed by it) never is: it's longer, e.g. PL

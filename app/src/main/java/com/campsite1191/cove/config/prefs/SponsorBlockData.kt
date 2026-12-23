@@ -1,13 +1,12 @@
 package com.campsite1191.cove.config.prefs
 
-
 import android.content.Context
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.SponsorSegment
+import com.campsite1191.cove.playback.models.controllers.SponsorBlockController.SegmentAction
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.R
-import com.campsite1191.cove.playback.models.controllers.SponsorBlockController.SegmentAction
-import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Collections
 import java.util.LinkedHashSet

@@ -2,10 +2,10 @@ package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.AdaptiveVideoFormat
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.RegularVideoFormat
+import java.lang.reflect.Field
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.lang.reflect.Field
 
 /**
  * A live stream's answer the player can't play from (see VideoInfoService#firstPlayable): another client is tried for it

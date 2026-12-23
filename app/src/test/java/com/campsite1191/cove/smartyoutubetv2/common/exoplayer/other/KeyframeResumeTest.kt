@@ -1,11 +1,10 @@
 package com.campsite1191.cove.playback.exoplayer.other
 
-import org.junit.Before
-import org.junit.Test
-
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
 
 /**
  * A resume goes back to the keyframe before its position only when the decoder would take longer to get there than going back costs

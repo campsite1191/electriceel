@@ -1,12 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
-
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultKids
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getSections
 import com.campsite1191.cove.media.youtubeapi.panel.PanelApiHelper
+import com.campsite1191.cove.util.TestHelpers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

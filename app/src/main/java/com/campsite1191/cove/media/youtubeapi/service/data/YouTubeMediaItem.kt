@@ -5,7 +5,6 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackEndpoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.browse.v1.models.grid.GridTab
 import com.campsite1191.cove.media.youtubeapi.common.models.V2.TileItem
 import com.campsite1191.cove.media.youtubeapi.common.models.items.ChannelItem
@@ -15,6 +14,7 @@ import com.campsite1191.cove.media.youtubeapi.common.models.items.PlaylistItem
 import com.campsite1191.cove.media.youtubeapi.common.models.items.RadioItem
 import com.campsite1191.cove.media.youtubeapi.common.models.items.VideoItem
 import com.campsite1191.cove.media.youtubeapi.next.v1.models.NextVideo
+import com.campsite1191.cove.util.helpers.Helpers
 
 class YouTubeMediaItem : MediaItem {
     private var mId: Int = 0
@@ -265,7 +265,7 @@ class YouTubeMediaItem : MediaItem {
     }
 
     override fun hashCode(): Int {
-        //return Helpers.hashCode(mVideoId, mPlaylistId, mChannelId, mReloadPageKey);
+        // return Helpers.hashCode(mVideoId, mPlaylistId, mChannelId, mReloadPageKey);
         val hashCodeAny = YouTubeHelper.hashCodeAny(this)
         return if (hashCodeAny != -1) hashCodeAny else super.hashCode()
     }
@@ -495,7 +495,7 @@ class YouTubeMediaItem : MediaItem {
         }
 
         private fun addCommonProps(video: YouTubeMediaItem) {
-            //video.mId = createId(video);
+            // video.mId = createId(video);
             video.mContentType = "video/mp4"
             video.mWidth = 1280
             video.mHeight = 720

@@ -53,10 +53,10 @@ class TooltipCompatHandler private constructor(
         clearAnchorPos()
 
         // MOD: listener already added in ControlBarPresenter
-        //anchor.setOnLongClickListener(this);
+        // anchor.setOnLongClickListener(this);
 
         // Invisible controls bar can react on mouse pointer
-        //anchor.setOnHoverListener(this);
+        // anchor.setOnHoverListener(this);
 
         anchor.setOnFocusChangeListener(this)
     }
@@ -231,11 +231,11 @@ class TooltipCompatHandler private constructor(
             }
 
             // MOD: listener already added in ControlBarPresenter
-            //view.setOnLongClickListener(null);
-            //view.setLongClickable(false);
+            // view.setOnLongClickListener(null);
+            // view.setLongClickable(false);
 
             // Invisible controls bar can react on mouse pointer
-            //view.setOnHoverListener(null);
+            // view.setOnHoverListener(null);
 
             view.setOnFocusChangeListener(null)
 

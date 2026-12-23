@@ -1,9 +1,9 @@
 package com.campsite1191.cove.config.prefs
 
 import android.content.Context
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.manager.KeywordFilter
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
+import com.campsite1191.cove.manager.KeywordFilter
+import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Collections
 import java.util.TreeSet

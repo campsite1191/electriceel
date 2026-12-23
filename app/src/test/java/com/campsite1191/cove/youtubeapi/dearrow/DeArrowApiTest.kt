@@ -14,6 +14,7 @@ class DeArrowApiTest {
         private const val VIDEO_ID = "0e3GPea1Tyg" // Mr. Beast
     }
     private var mService: DeArrowApi? = null
+
     @Before
     fun setUp() {
         // fix issue: No password supplied for PKCS#12 KeyStore

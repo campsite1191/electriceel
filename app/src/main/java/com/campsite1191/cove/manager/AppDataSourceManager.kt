@@ -1,55 +1,48 @@
 package com.campsite1191.cove.manager
 
 import android.content.Context
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.R
-import com.campsite1191.cove.model.SettingsItem
-import com.campsite1191.cove.model.SettingsPanel
-import com.campsite1191.cove.model.SettingsRows
-import com.campsite1191.cove.di.AccountSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.AboutSettingsPresenterEntryPoint
+import com.campsite1191.cove.di.AccountSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.ContentFilteringSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.MainUISectionSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.PlayerSectionSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.SearchSectionSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.SystemSectionSettingsPresenterEntryPoint
+import com.campsite1191.cove.model.SettingsItem
+import com.campsite1191.cove.model.SettingsPanel
+import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.exoplayer.selector.ExoFormatItem
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem.VideoPreset
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorManager
 import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.util.helpers.Helpers
 
 class AppDataSourceManager private constructor() {
     fun getSettingItems(context: Context): List<SettingsItem> {
         val settingItems: MutableList<SettingsItem> = ArrayList()
 
-        settingItems.add(SettingsItem(
-            context.getString(R.string.settings_accounts), Runnable { AccountSettingsPresenterEntryPoint.from(context).show() }, R.drawable.settings_account))
+        settingItems.add(SettingsItem(context.getString(R.string.settings_accounts), Runnable { AccountSettingsPresenterEntryPoint.from(context).show() }, R.drawable.settings_account))
         val systemSectionSettingsPresenter = SystemSectionSettingsPresenterEntryPoint.from(context)
-        settingItems.add(SettingsItem(
-            context.getString(R.string.settings_system), Runnable { systemSectionSettingsPresenter.show() }, R.drawable.settings_app)
+        settingItems.add(SettingsItem(context.getString(R.string.settings_system), Runnable { systemSectionSettingsPresenter.show() }, R.drawable.settings_app)
             .setCards(systemSectionSettingsPresenter))
         val mainUISectionSettingsPresenter = MainUISectionSettingsPresenterEntryPoint.from(context)
-        settingItems.add(SettingsItem(
-            context.getString(R.string.settings_main_ui), Runnable { mainUISectionSettingsPresenter.show() }, R.drawable.settings_main_ui)
+        settingItems.add(SettingsItem(context.getString(R.string.settings_main_ui), Runnable { mainUISectionSettingsPresenter.show() }, R.drawable.settings_main_ui)
             .setCards(mainUISectionSettingsPresenter))
         val contentFilteringSettingsPresenter = ContentFilteringSettingsPresenterEntryPoint.from(context)
-        settingItems.add(SettingsItem(
-            context.getString(R.string.settings_content_filtering), Runnable { contentFilteringSettingsPresenter.show() }, R.drawable.settings_content_filtering)
+        settingItems.add(SettingsItem(context.getString(R.string.settings_content_filtering), Runnable { contentFilteringSettingsPresenter.show() }, R.drawable.settings_content_filtering)
             .setCards(contentFilteringSettingsPresenter))
         val playerSectionSettingsPresenter = PlayerSectionSettingsPresenterEntryPoint.from(context)
-        settingItems.add(SettingsItem(
-            context.getString(R.string.settings_player), Runnable { playerSectionSettingsPresenter.show() }, R.drawable.settings_player)
+        settingItems.add(SettingsItem(context.getString(R.string.settings_player), Runnable { playerSectionSettingsPresenter.show() }, R.drawable.settings_player)
             .setCards(playerSectionSettingsPresenter))
         val searchSectionSettingsPresenter = SearchSectionSettingsPresenterEntryPoint.from(context)
-        settingItems.add(SettingsItem(
-            context.getString(R.string.settings_search), Runnable { searchSectionSettingsPresenter.show() }, R.drawable.settings_search)
+        settingItems.add(SettingsItem(context.getString(R.string.settings_search), Runnable { searchSectionSettingsPresenter.show() }, R.drawable.settings_search)
             .setCards(searchSectionSettingsPresenter))
 
         if (Helpers.equalsAny(context.packageName, *Utils.KNOWN_PACKAGES)) {
             val aboutSettingsPresenter = AboutSettingsPresenterEntryPoint.from(context)
-            settingItems.add(SettingsItem(
-                context.getString(R.string.settings_about), Runnable { aboutSettingsPresenter.show() }, R.drawable.settings_about)
+            settingItems.add(SettingsItem(context.getString(R.string.settings_about), Runnable { aboutSettingsPresenter.show() }, R.drawable.settings_about)
                 .setPanel(object : SettingsPanel {
                     override fun appendRows(rows: SettingsRows) {
                         aboutSettingsPresenter.appendRows(rows)
@@ -123,7 +116,7 @@ class AppDataSourceManager private constructor() {
                 VideoPreset("(8K) 4320p    60fps    av01", "7680,4320,60,av01"),
                 VideoPreset("(8K) 4320p    30fps    av01+hdr", "7680,4320,30,av01.hdr"),
                 VideoPreset("(8K) 4320p    60fps    av01+hdr", "7680,4320,60,av01.hdr")
-                //VideoPreset("Adaptive", null)
+                // VideoPreset("Adaptive", null)
             )
 
             return presets

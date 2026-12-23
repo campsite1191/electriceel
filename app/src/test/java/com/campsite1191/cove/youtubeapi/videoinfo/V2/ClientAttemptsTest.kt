@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.V2
 
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.ClientAttempts.Attempt
+import java.net.SocketTimeoutException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -10,7 +11,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
-import java.net.SocketTimeoutException
 
 class ClientAttemptsTest {
     @Before

@@ -6,7 +6,6 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
-
 /**
  * A badge of a card's line (metadataBadgeRenderer), e.g. "4K", "New" or "Members only"
  */
@@ -50,8 +49,7 @@ class MetadataBadge {
     internal data class JsonWire(
             val style: String? = null,
             val label: String? = null
-    ) {
-    }
+    )
 
     internal object JsonSerializer2 : KSerializer<MetadataBadge> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor

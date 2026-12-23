@@ -2,25 +2,25 @@ package com.campsite1191.cove.playback.models.controllers
 
 import android.util.Log
 import androidx.annotation.Nullable
+import com.campsite1191.cove.config.prefs.CensoredWordsData
+import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
+import com.campsite1191.cove.di.CensoredWordsDataEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.okhttp.OkHttpManager
-import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.playback.models.BasePlayerController
-import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.playback.exoplayer.other.CensoredWords
 import com.campsite1191.cove.playback.exoplayer.other.CensoredWords.Range
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
-import com.campsite1191.cove.config.prefs.CensoredWordsData
-import com.campsite1191.cove.di.CensoredWordsDataEntryPoint
-import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
-import kotlinx.coroutines.Job
-import java.io.IOException
+import com.campsite1191.cove.playback.models.BasePlayerController
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.okhttp.OkHttpManager
+import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
+import com.campsite1191.cove.view.PlaybackView
+import java.io.IOException
+import kotlinx.coroutines.Job
 
 /**
  * Mutes the words YouTube's automatic captions censor, if enabled (see CensoredWordsData).<br/>

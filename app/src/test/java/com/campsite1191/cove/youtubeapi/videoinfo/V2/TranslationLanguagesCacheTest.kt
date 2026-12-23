@@ -1,12 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.V2
 
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import com.campsite1191.cove.media.googlecommon.common.locale.LocaleManager
-import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CacheService
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.TranslationLanguage
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

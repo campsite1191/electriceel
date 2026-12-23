@@ -1,19 +1,16 @@
 package com.campsite1191.cove.manager
 
 import com.campsite1191.cove.manager.DescriptionTimestamps.Timestamp
-
-import org.junit.Test
-
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
+import org.junit.Test
 
 class DescriptionTimestampsTest {
     @Test
     fun tracklist() {
-        val timestamps = DescriptionTimestamps.parse(
-            "Tracklist:\n0:00 Intro\n4:05 Second song\n1:02:03 Last song\n\nThanks for watching", 2 * HOUR_MS)
+        val timestamps = DescriptionTimestamps.parse("Tracklist:\n0:00 Intro\n4:05 Second song\n1:02:03 Last song\n\nThanks for watching", 2 * HOUR_MS)
 
         assertEquals(3, timestamps.size)
         assertTimestamp(0, "0:00 Intro", timestamps[0])

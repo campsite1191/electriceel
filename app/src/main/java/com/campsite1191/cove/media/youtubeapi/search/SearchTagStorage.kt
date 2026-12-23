@@ -1,9 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.search
 
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServicePrefs
+import com.campsite1191.cove.util.helpers.Helpers
 
-internal object SearchTagStorage: MediaServicePrefs.ProfileChangeListener {
+internal object SearchTagStorage : MediaServicePrefs.ProfileChangeListener {
     const val SEARCH_TAG_DATA = "search_tag_data"
     private val _tags: MutableList<String> = Helpers.createSafeLRUList(50)
 

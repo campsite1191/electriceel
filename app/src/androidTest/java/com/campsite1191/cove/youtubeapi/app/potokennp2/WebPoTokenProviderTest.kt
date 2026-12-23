@@ -1,14 +1,13 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokennp2
 
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import androidx.test.platform.app.InstrumentationRegistry
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
-import com.campsite1191.cove.util.prefs.GlobalPreferences
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.generators.PoTokenWebView3
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.generators.PoTokenWebView4
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
@@ -102,8 +101,7 @@ class WebPoTokenProviderTest {
     private fun assertPoTokenResponse() {
         val videoIdMusic = TestHelpers.VIDEO_ID_MUSIC_2
 
-        val mediaItemDetails: MediaItemFormatInfo = requireNotNull(
-            YouTubeServiceManager.instance().getMediaItemService().getFormatInfo(videoIdMusic))
+        val mediaItemDetails: MediaItemFormatInfo = requireNotNull(YouTubeServiceManager.instance().getMediaItemService().getFormatInfo(videoIdMusic))
 
         val url = requireNotNull(mediaItemDetails.adaptiveFormats)[0].url ?: mediaItemDetails.serverAbrStreamingUrl
 

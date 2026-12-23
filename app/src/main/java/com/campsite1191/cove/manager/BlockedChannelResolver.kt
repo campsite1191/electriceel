@@ -2,39 +2,39 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import android.util.Log
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.util.helpers.FileHelpers
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
 import com.campsite1191.cove.config.prefs.BlockedChannelData
+import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.helpers.FileHelpers
+import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
+import java.util.Locale
+import java.util.concurrent.Executors
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.abs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
-import com.campsite1191.cove.util.coroutines.Coroutines
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.concurrent.Executors
-import java.io.File
-import java.util.Locale
-import kotlin.math.abs
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 
 /**
  * Gives every blocked channel its id and its avatar (see BlockedChannelData).<br></br>
@@ -69,28 +69,36 @@ class BlockedChannelResolver @Inject constructor(
         }
     private var mVideoLookup: VideoLookup =
         VideoLookup { videoId -> BlockedChannelManagerEntryPoint.from(mContext).lookUpChannelId(videoId) }
+
     // Channel id -> its avatar (its url null when the search didn't find the channel)
     private val mAvatars = HashMap<String, Avatar>()
+
     // The name (see toKey) of a channel blocked without its id -> the video it was blocked from
     private val mPendingVideoIds = HashMap<String?, String?>()
+
     // The name (see toKey) of a channel blocked without its id -> what the last search for it found
     private val mChecks = HashMap<String?, Check>()
+
     // The videos looked up since the start: again at the next one, the name is searched meanwhile
     private val mTriedVideoIds = HashSet<String?>()
     private val mListeners = ArrayList<Runnable>()
+
     // Re-blocked by the name before the file was read: its status of before isn't restored
     private val mClearedKeys = HashSet<String>()
     private val mResolve = Runnable { resolve() }
     private val mSave = Runnable { save() }
     private var mIsRestored = false
     private var mResolveWhenRestored = false
+
     // Giving a channel its id: the list's change is its own (read by the list's listener, maybe on the storage sync's thread)
     @Volatile
     private var mIsApplying = false
+
     // The Blocked channels section was shown: the avatars are looked up too
     private var mWantsAvatars = false
     private var mIsResolving = false
     private var mResolveAgain = false
+
     // Of the pass running: more lookups wait for the next one, and a request was answered (the network works)
     private var mHasMore = false
     private var mIsAnswered = false
@@ -577,6 +585,7 @@ class BlockedChannelResolver @Inject constructor(
         private const val LOOKUPS_FILE = "blocked_channels/lookups.tsv"
         private const val AVATAR_LINE = "avatar"
         private const val PENDING_LINE = "pending"
+
         // The statuses of the searches before the renamed channels were found ("status" lines) are dropped: searched again at once
         private const val STATUS_LINE = "check"
         private const val DAY_MS = 24 * 60 * 60 * 1_000L
@@ -587,6 +596,7 @@ class BlockedChannelResolver @Inject constructor(
         private const val SAVE_DELAY_MS = 2_000L
         private const val MAX_PARALLEL_LOOKUPS = 2
         private const val MAX_LOOKUPS_PER_PASS = 20
+
         // Of a name a renamed channel had (see isCloseName): a shorter one with a letter more or less is another word
         private const val MIN_RENAMED_LENGTH = 5
 

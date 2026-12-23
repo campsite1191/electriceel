@@ -3,18 +3,15 @@ package com.campsite1191.cove.playback.exoplayer.selector
 import android.media.MediaCodecInfo.CodecCapabilities
 import android.media.MediaCodecInfo.CodecProfileLevel
 import android.media.MediaFormat
-
-import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
 import androidx.media3.common.MimeTypes
-
+import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.MediaCodecInfoBuilder.CodecCapabilitiesBuilder
-
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 
 /**
  * Whether the HDR formats are shown: a hardware decoder lists VP9 profile 2 or AV1 Main 10 (see
@@ -64,10 +61,8 @@ class HdrDecodableTest {
 
     @Test
     fun hardwareVP9Profile2_hdr() {
-        assertTrue(TrackSelectorUtil.isVP9HdrDecodable(listOf(
-            decoder("c2.amlogic.vp9.decoder", MimeTypes.VIDEO_VP9, profile(CodecProfileLevel.VP9Profile2, VP9_LEVEL_51)))))
-        assertTrue(TrackSelectorUtil.isVP9HdrDecodable(listOf(
-            decoder("c2.amlogic.vp9.decoder", MimeTypes.VIDEO_VP9, profile(CodecProfileLevel.VP9Profile2HDR, VP9_LEVEL_51)))))
+        assertTrue(TrackSelectorUtil.isVP9HdrDecodable(listOf(decoder("c2.amlogic.vp9.decoder", MimeTypes.VIDEO_VP9, profile(CodecProfileLevel.VP9Profile2, VP9_LEVEL_51)))))
+        assertTrue(TrackSelectorUtil.isVP9HdrDecodable(listOf(decoder("c2.amlogic.vp9.decoder", MimeTypes.VIDEO_VP9, profile(CodecProfileLevel.VP9Profile2HDR, VP9_LEVEL_51)))))
     }
 
     /**
@@ -97,7 +92,6 @@ class HdrDecodableTest {
         assertFalse(TrackSelectorUtil.isAV1HdrDecodable(listOf(
             decoder("c2.amlogic.av1.decoder", MimeTypes.VIDEO_AV1, profile(CodecProfileLevel.AV1ProfileMain8, AV1_LEVEL_51)),
             decoder("c2.android.av1.decoder", MimeTypes.VIDEO_AV1, profile(CodecProfileLevel.AV1ProfileMain10, AV1_LEVEL_51)))))
-        assertTrue(TrackSelectorUtil.isAV1HdrDecodable(listOf(
-            decoder("c2.amlogic.av1.decoder", MimeTypes.VIDEO_AV1, profile(CodecProfileLevel.AV1ProfileMain10HDR10, AV1_LEVEL_51)))))
+        assertTrue(TrackSelectorUtil.isAV1HdrDecodable(listOf(decoder("c2.amlogic.av1.decoder", MimeTypes.VIDEO_AV1, profile(CodecProfileLevel.AV1ProfileMain10HDR10, AV1_LEVEL_51)))))
     }
 }

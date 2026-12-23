@@ -1,8 +1,6 @@
 package com.campsite1191.cove.util.helpers
 
 import android.os.Build
-
-
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.Date

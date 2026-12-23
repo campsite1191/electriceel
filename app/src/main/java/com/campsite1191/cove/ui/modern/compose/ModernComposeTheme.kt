@@ -1,13 +1,12 @@
 package com.campsite1191.cove.ui.modern.compose
 
-import com.campsite1191.cove.R as CommonR
-
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import com.campsite1191.cove.R
+import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 
 /**

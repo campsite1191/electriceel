@@ -6,6 +6,7 @@ import com.campsite1191.cove.di.GeneralDataEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.util.Utils
+import java.util.function.Function
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,7 +17,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.util.function.Function
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])

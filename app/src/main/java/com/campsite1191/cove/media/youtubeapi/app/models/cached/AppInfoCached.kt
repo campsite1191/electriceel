@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.models.cached
 
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.app.models.AppInfo
+import com.campsite1191.cove.util.helpers.Helpers
 
 class AppInfoCached private constructor(
     private val mPlayerUrl: String?,

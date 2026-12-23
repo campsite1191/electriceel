@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.service
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import java.lang.reflect.Proxy
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
@@ -9,7 +10,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.lang.reflect.Proxy
 
 /**
  * A section's rows are read page after page for as long as the server gives a next one (see

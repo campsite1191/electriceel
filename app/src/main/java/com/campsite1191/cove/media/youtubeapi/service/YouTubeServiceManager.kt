@@ -10,7 +10,6 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.NotificationsService
 import com.campsite1191.cove.media.mediaserviceinterfaces.ServiceManager
 import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.app.ReloadPlaybackGate
@@ -19,6 +18,7 @@ import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.service.internal.FormatInfoWrapper
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoService
+import com.campsite1191.cove.util.coroutines.Coroutines
 import kotlinx.coroutines.Job
 
 class YouTubeServiceManager private constructor() : ServiceManager {
@@ -103,7 +103,7 @@ class YouTubeServiceManager private constructor() : ServiceManager {
         LocaleManager.unhold()
         getYouTubeSignInService().invalidateCache() // sections infinite loading fix (request timed out fix)
         getAppService().invalidateCache()
-        //AppService.instance().invalidateVisitorData();
+        // AppService.instance().invalidateVisitorData();
         FormatInfoWrapper.invalidateCache()
         FormatInfoWrapper.resetFormat()
     }

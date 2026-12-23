@@ -11,7 +11,7 @@ open class MediaSeekSabrPart(
     // Lets the consumer know the media sequence for a format may change
     enum class Reason {
         UNKNOWN,
-        SERVER_SEEK,         // SABR_SEEK from server
-        CONSUMED_SEEK        // Seeking as next fragment is already buffered
+        SERVER_SEEK, // SABR_SEEK from server
+        CONSUMED_SEEK // Seeking as next fragment is already buffered
     }
 }

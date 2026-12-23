@@ -3,7 +3,7 @@ package com.campsite1191.cove.util
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
-
+import java.util.Calendar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -13,8 +13,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-
-import java.util.Calendar
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])

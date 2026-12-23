@@ -8,6 +8,13 @@ import androidx.media3.datasource.TransferListener
 import com.campsite1191.cove.media.sabr.GoogleVideoHosts
 import com.campsite1191.cove.media.sabr.SabrChunkSource
 import com.campsite1191.cove.media.sabr.SabrNextHost
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.InterruptedIOException
+import java.util.Collections
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -20,13 +27,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.ByteArrayOutputStream
-import java.io.IOException
-import java.io.InterruptedIOException
-import java.util.Collections
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * A SABR init request's first try is answered once its first bytes come, not its headers: 98JSRGK2 H99ONpx4W68 had its headers in 13 ms
@@ -585,6 +585,4 @@ class SabrInitRetryDataSourceTest {
             return mError
         }
     }
-
-
 }

@@ -210,7 +210,7 @@ class BrowseApiSignedTest : BrowseApiTestBase() {
         assertTrue("Guide contains items", guide.getItems()!!.size > 5)
 
         // No SUGGEST param in the result (probably a bug!!!)
-        //assertNotNull("Guide contains suggest token", guide.getSuggestToken());
+        // assertNotNull("Guide contains suggest token", guide.getSuggestToken());
     }
 
     @Ignore("Old api")
@@ -269,7 +269,7 @@ class BrowseApiSignedTest : BrowseApiTestBase() {
 
         val result = browseResult!!
         assertNotNull("Video list not empty", result.getItemWrappers())
-        //assertNotNull("Next key not empty", browseResult.getNextPageKey());
+        // assertNotNull("Next key not empty", browseResult.getNextPageKey());
         assertTrue("Video list > 2", result.getItemWrappers()!!.size > 2)
     }
 

@@ -2,27 +2,24 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import android.util.Log
-import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
-import javax.inject.Singleton
-
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.GeneralData
-import com.campsite1191.cove.util.LoadingManager
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-
+import com.campsite1191.cove.util.LoadingManager
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Collections
 import java.util.HashSet
-
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.map
-import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import kotlinx.coroutines.flow.onCompletion
 
 /**
  * Keeps Child mode to the channels the account is subscribed to: another channel doesn't open (e.g. from the featured
@@ -43,6 +40,7 @@ class ChildModeManager @Inject constructor(
     private var mAccountSource: AccountSource = AccountSource {
         WatchLaterManager.getAccountKey(mMediaServiceManager.getSelectedAccount())
     }
+
     @Volatile
     private var mSnapshot: Snapshot? = null // null while no list is known
     private var mCheckAction: Job? = null
@@ -168,6 +166,7 @@ class ChildModeManager @Inject constructor(
         private const val TAG = "ChildModeManager"
         private const val REFRESH_PERIOD_MS = 5 * 60 * 1_000L
         private const val RETRY_PERIOD_MS = 30 * 1_000L
+
         // A channel id, or a handle from a link (see IntentExtractor.extractChannelId). Not a playlist opened as a channel ("VL" + its id).
         private const val CHANNEL_ID_PREFIX = "UC"
         private const val HANDLE_PREFIX = "@"

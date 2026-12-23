@@ -32,10 +32,8 @@ class HighBitrateFormatTest {
 
     @Test
     fun premiumQualityLabel_marked() {
-        assertTrue(TrackSelectorUtil.isHighBitrateFormat(
-            video("248", MimeTypes.VIDEO_VP9, "vp9").buildUpon().setLabel("1080p Premium").build()))
-        assertFalse(TrackSelectorUtil.isHighBitrateFormat(
-            video("248", MimeTypes.VIDEO_VP9, "vp9").buildUpon().setLabel("1080p").build()))
+        assertTrue(TrackSelectorUtil.isHighBitrateFormat(video("248", MimeTypes.VIDEO_VP9, "vp9").buildUpon().setLabel("1080p Premium").build()))
+        assertFalse(TrackSelectorUtil.isHighBitrateFormat(video("248", MimeTypes.VIDEO_VP9, "vp9").buildUpon().setLabel("1080p").build()))
     }
 
     @Test

@@ -1,10 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.notifications
 
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
-import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.channelgroups.ChannelGroupServiceImpl
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemImpl
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

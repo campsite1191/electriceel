@@ -10,33 +10,36 @@ import com.campsite1191.cove.media.youtubeapi.common.models.gen.getVideoId
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.ItemsMediaGroup
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.MediaGroupOptions
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServicePrefs
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import java.util.concurrent.Future
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
-import java.util.concurrent.Future
 
 /**
  * The videos of the channels with the bell on All, kept between visits so that only the newer ones are read
  * (see BrowseService2.getSubscriptions). All of them are read again when a channel is added, and in the background once
  * they're old, as their texts (e.g. "1 day ago") and view counts get old.
  */
-internal object NotificationFeed: MediaServicePrefs.ProfileChangeListener {
+internal object NotificationFeed : MediaServicePrefs.ProfileChangeListener {
     const val NOTIFICATION_FEED = "notification_feed"
     private const val FULL_READ_PERIOD_MS = 6 * 60 * 60 * 1_000L
+
     /**
      * Its own thread: leaving the Notifications doesn't stop it
      */
     private val mRefreshExecutor: ExecutorService by lazy { Executors.newSingleThreadExecutor() }
     private var mRefresh: Future<*>? = null
     private var mBrowseService: BrowseService2 = BrowseService2Wrapper
+
     /**
      * The one of the account, once restored
      */
     @Volatile
     private var mFeed: Feed? = null
+
     /**
      * Changes with the account, so that a read for another one isn't kept
      */

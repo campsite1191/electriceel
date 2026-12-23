@@ -1,9 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokencloud
 
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
+import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.util.helpers.Helpers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 
@@ -76,7 +76,7 @@ internal object PoTokenCloudService {
         MediaServiceData.instance().poToken = null
     }
 
-    //private suspend fun getPoTokenResponsePart(): PoTokenResponse? {
+    // private suspend fun getPoTokenResponsePart(): PoTokenResponse? {
     //    var poToken: PoTokenResponse? = null
     //
     //    for (i in 0 until RETRY_TIMES) {
@@ -102,5 +102,5 @@ internal object PoTokenCloudService {
     //    }
     //
     //    return poToken
-    //}
+    // }
 }

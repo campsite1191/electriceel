@@ -1,9 +1,8 @@
 package com.campsite1191.cove.ui.modern.common
 
-import com.campsite1191.cove.R as CommonR
-
 import android.widget.ImageView
 import com.campsite1191.cove.R
+import com.campsite1191.cove.R as CommonR
 
 /**
  * The Videos/Shorts toggle (modern_kind_toggle): the kind a grid shows, its videos or its shorts, by its icon.

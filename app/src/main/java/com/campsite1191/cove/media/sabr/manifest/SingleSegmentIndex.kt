@@ -20,7 +20,8 @@ import com.campsite1191.cove.media.sabr.SabrSegmentIndex
 /**
  * A {@link SabrSegmentIndex} that defines a single segment.
  */
-/* package */ internal class SingleSegmentIndex(
+/* package */
+internal class SingleSegmentIndex(
     private val uri: RangedUri
 ) : SabrSegmentIndex {
     override fun getSegmentNum(timeUs: Long, periodDurationUs: Long): Long {

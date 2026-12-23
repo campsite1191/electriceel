@@ -1,7 +1,5 @@
 package com.campsite1191.cove.ui.modern.playback
 
-import com.campsite1191.cove.R as CommonR
-
 import android.content.res.ColorStateList
 import android.content.res.Resources
 import android.view.View
@@ -12,6 +10,7 @@ import androidx.leanback.widget.Action
 import androidx.leanback.widget.PlaybackControlsRow
 import androidx.leanback.widget.Presenter
 import com.campsite1191.cove.R
+import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.playback.ui.playerglue.tooltips.ControlButtonPresenterSelector
 
 /** The channel avatar of an unfocused button: dimmed with its pill, still recognizable. */

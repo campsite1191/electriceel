@@ -32,21 +32,21 @@ import androidx.core.widget.ImageViewCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.campsite1191.cove.ui.modern.common.sentenceCase
-import com.campsite1191.cove.util.helpers.MessageHelpers
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.ui.settingscards.SettingsSearchBar
+import com.campsite1191.cove.di.SettingsCardsEntryPoint
 import com.campsite1191.cove.playback.models.ui.BusyState
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.di.SettingsCardsEntryPoint
-import com.campsite1191.cove.view.AppDialogView
-import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.modern.common.Rtl
 import com.campsite1191.cove.ui.modern.common.SearchColumns
 import com.campsite1191.cove.ui.modern.common.Theme
+import com.campsite1191.cove.ui.modern.common.sentenceCase
 import com.campsite1191.cove.ui.modern.widgets.OptionRow
-import com.campsite1191.cove.config.ui.settingscards.SettingsSearchBar
+import com.campsite1191.cove.util.helpers.MessageHelpers
+import com.campsite1191.cove.view.AppDialogView
 import java.util.Arrays
 import java.util.Collections
 import java.util.HashMap
@@ -69,27 +69,32 @@ class DialogPageView(
 ) : FrameLayout(activity), AppDialogView {
     private val pages = ArrayList<Page>()
     private val titleView: TextView
+
     /**
      * The title's size as laid out: it's made smaller only to fit (see fitTitle)
      */
     private val titleSize: Float
+
     /**
      * The start column (a page's menus, see isMenus): under the search bar, as far under it as on a one line title's page
      */
     private val startColumn = ArrayList<View>()
     private val startColumnTop: Int
+
     /**
      * The end column (its long text, the divider; its rows, see fitOptions): beside the search bar, the start column's, from
      * its top
      */
     private val endColumn = ArrayList<View>()
     private val endColumnTop: Int
+
     /**
      * A page's rows when they're all menus (see isMenus)
      */
     private val menus: RowsView
     private val menusSpacing = RowSpacing()
     private val menusAdapter = RowAdapter(true)
+
     /**
      * Beside a page's menus: the focused one's title and value, as the focused card's on a settings screen (modern_settings_preview)
      */
@@ -97,6 +102,7 @@ class DialogPageView(
     private val menuPreviewCircle: View
     private val menuPreviewTitle: TextView
     private val menuPreviewDescription: TextView
+
     /**
      * The page's rows
      */
@@ -104,21 +110,26 @@ class DialogPageView(
     private val optionsSpacing = RowSpacing()
     private val preview: View
     private val divider: View
+
     /**
      * A long text's page: its text, scrolled with Up and Down, in place of the rows
      */
     private val text: ScrollView
     private val textContent: TextView
     private val optionsAdapter = RowAdapter(false)
+
     // Radio lists keep their selection here: the items themselves are never unselected (no callbacks)
     private val radioSelection = HashMap<OptionCategory, OptionItem>()
+
     // Reorder lists in their order as moved, and the item picked up to move (see ReorderListPreferenceDialogFragment)
     private val reorderItems = HashMap<OptionCategory, List<OptionItem>>()
+
     /**
      * Held here: the states of the buttons' work hold it weakly (see BusyState#addListener)
      */
     private val onBusyChange = Runnable { onBusyChange() }
     private var reorderPicked: OptionItem? = null
+
     /**
      * The search bar of the settings screens, under the title (see SettingsSearchBar): while the page is on the window
      */
@@ -129,6 +140,7 @@ class DialogPageView(
 
     override val isPaused: Boolean
         get() = paused
+
     /**
      * The page's options are color scheme tiles (see #isSwatchList, #fitOptions)
      */
@@ -196,14 +208,17 @@ class DialogPageView(
          * null for none. Taken once.
          */
         var focusedItem: OptionItem? = null
+
         /**
          * Its row focused as it was left (see saveFocus), -1 for none yet
          */
         var focused = -1
+
         /**
          * The top of that row in its column as it was left (see saveFocus), NO_TOP for none: shown again on the same pixels
          */
         var focusedTop = NO_TOP
+
         /**
          * Its rows are menus only, in the start column (see isMenus), as last shown
          */
@@ -213,14 +228,17 @@ class DialogPageView(
     private class Row {
         var title: CharSequence? = null
         var summary: CharSequence? = null
+
         /**
          * Opens something (a list's page, a menu, a QR code): its chevron
          */
         var opens = false
+
         /**
          * An icon (e.g. the radio item's check, the chevron), 0 for none. A switch or a checkbox is drawn from the role instead.
          */
         var indicator = 0
+
         /**
          * Null if the row isn't a switch, a checkbox or a radio item.
          */
@@ -228,34 +246,42 @@ class DialogPageView(
         var role = OptionRow.ROLE_NONE
         var onClick: Runnable? = null
         var category: OptionCategory? = null
+
         /**
          * Its item: the one of a single switch or button, a list's choice. Null for a list's row.
          */
         var item: OptionItem? = null
+
         /**
          * Only a line of text (see OptionItem#isNote): it can't be focused or chosen
          */
         var note = false
+
         /**
          * A color scheme shown as a tile of its colors (OptionItem#getSwatchId), -1: a row
          */
         var swatchId = -1
+
         /**
          * A heading of the rows under it (see OptionItem#isLabel): a note, in bold
          */
         var label = false
+
         /**
          * A line between two groups of rows (see OptionItem#isSeparator): a note without text
          */
         var separator = false
+
         /**
          * Greyed out, can't be chosen (see OptionItem#isEnabled, OptionItem#getDisabledBy), as in the side panel
          */
         var disabled = false
+
         /**
          * Of the item of a reorder list picked up: moves it a row up (-1) or down (1). Null for the others.
          */
         var onMove: IntConsumer? = null
+
         /**
          * A button's work running (see OptionItem#getBusyState, e.g. Check for updates), or a radio choice tentative while it runs
          * (e.g. "Subtitles disabled" while subtitles are looked for): a spinner in the place of its icon, or of its check
@@ -1762,14 +1788,17 @@ class DialogPageView(
 
     private companion object {
         private const val TITLE_SEPARATOR = " - "
+
         /**
          * Of a greyed out row, as the side panel's (see LeanbackListPreferenceDialogFragment)
          */
         private const val DISABLED_ALPHA = 0.4f
+
         /**
          * No top saved for a page's focused row (see Page#focusedTop)
          */
         private const val NO_TOP = Int.MIN_VALUE
+
         /**
          * The color scheme tiles: in a row of the list of options (see #isSwatchList)
          */

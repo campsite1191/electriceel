@@ -31,6 +31,11 @@ import com.campsite1191.cove.media.sabr.protos.videostreaming.LiveMetadata
 import com.campsite1191.cove.media.sabr.protos.videostreaming.MediaHeader
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
 import com.campsite1191.cove.media.sabr.protos.videostreaming.VideoPlaybackAbrRequest
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.util.ArrayList
+import java.util.Collections
+import java.util.List
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -39,11 +44,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import java.io.ByteArrayOutputStream
-import java.io.IOException
-import java.util.ArrayList
-import java.util.Collections
-import java.util.List
 
 /**
  * A live stream with 1 s segments: an edge answers a request for a segment it hasn't cached in about a second, so the next segments are
@@ -380,6 +380,7 @@ class SabrLivePrefetcherTest {
 
     private class RecordingDataSource(private val response: ByteArray?) : DataSource {
         @Volatile var opened = 0
+
         @Volatile var dataSpec: DataSpec? = null
         private var position = 0
 

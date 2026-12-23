@@ -1,13 +1,13 @@
 package com.campsite1191.cove.media.youtubeapi.app.playerdata
 
-import com.eclipsesource.v8.V8ScriptExecutionException
-import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
-import com.campsite1191.cove.util.helpers.Helpers
 import android.util.Log
+import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.YouTubeInfoExtractor
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.impl.TclChallengeProvider
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.impl.V8ChallengeProvider
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.util.helpers.Helpers
+import com.eclipsesource.v8.V8ScriptExecutionException
 
 private const val TCL_URL = "/tv-player-ias-tcl.vflset/tv-player-ias-tcl.js"
 
@@ -35,7 +35,7 @@ private fun toTclPlayerUrl(playerUrl: String): String {
  * generic (yt-dlp ejs) [V8ChallengeProvider]. The TCL player isn't required decipher/sig
  * function, so signature extraction is never supported by it.
  */
-internal class TclPlayerDataExtractor(override val playerUrl: String): PlayerDataExtractor {
+internal class TclPlayerDataExtractor(override val playerUrl: String) : PlayerDataExtractor {
     private val tag = TclPlayerDataExtractor::class.java.simpleName
     private val data
         get() = MediaServiceData.instance()
@@ -44,11 +44,13 @@ internal class TclPlayerDataExtractor(override val playerUrl: String): PlayerDat
     private var signatureTimestamp: String? = null
     private val fixedPlayerUrl by lazy { toTclPlayerUrl(playerUrl) }
     private var loadedPlayerCode: String? = null
+
     /**
      * The last download of its source failed (see isPlayerMissing)
      */
     @Volatile
     private var isMissing = false
+
     // Fetched when it's first needed, once, and shared between validation (checkSigData) and real extraction —
     // TclChallengeProvider needs the raw player source, unless it has the player preprocessed.
     // One that couldn't be got is downloaded again when it's next needed: `lazy` kept the null for good, so one interrupted download

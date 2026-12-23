@@ -1,20 +1,20 @@
 package com.campsite1191.cove.ui.modern.dialogs
 
 import android.app.Activity
-import android.graphics.drawable.ColorDrawable
 import android.content.res.ColorStateList
-import com.campsite1191.cove.ui.main.MainApplication
+import android.graphics.drawable.ColorDrawable
 import android.os.Looper
 import android.text.TextUtils
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.models.ui.OptionCallback
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.R
+import com.campsite1191.cove.ui.main.MainApplication
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

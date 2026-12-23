@@ -1008,7 +1008,7 @@ class Helpers {
         @JvmStatic
         fun getInstalledPackages(context: Context?): List<ApplicationInfo> {
             val pm = context!!.packageManager
-            //get a list of installed apps.
+            // get a list of installed apps.
             return pm.getInstalledApplications(PackageManager.GET_META_DATA)
         }
 
@@ -1625,7 +1625,7 @@ class Helpers {
         fun <T, K> mergeMap(map: Map<T, K>?): String {
             val pairs = ArrayList<String>()
             for (pair in map!!.entries) {
-                //pairs.add(String.format("%s|%s", pair.getKey(), pair.getValue()));
+                // pairs.add(String.format("%s|%s", pair.getKey(), pair.getValue()));
                 pairs.add(merge(PAIR_DELIM, pair.key, pair.value))
             }
 
@@ -2134,6 +2134,7 @@ class Helpers {
         fun <T> removeDuplicates(list: Collection<T>?) {
             try {
                 val set: Set<T> = LinkedHashSet(list)
+
                 @Suppress("UNCHECKED_CAST")
                 val mutableList = list as MutableCollection<T>
                 mutableList.clear()

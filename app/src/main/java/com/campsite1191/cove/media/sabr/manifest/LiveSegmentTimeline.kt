@@ -20,4 +20,3 @@ internal class LiveSegmentTimeline(
     override val size: Int
         get() = count
 }
-

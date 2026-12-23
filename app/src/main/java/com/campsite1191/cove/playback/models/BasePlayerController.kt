@@ -1,15 +1,31 @@
 package com.campsite1191.cove.playback.models
 
-import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
-
-import com.campsite1191.cove.di.GeneralDataEntryPoint
-
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import android.app.Activity
 import android.content.Context
 import android.view.Gravity
 import androidx.annotation.Nullable
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
+import com.campsite1191.cove.config.prefs.SearchData
+import com.campsite1191.cove.config.prefs.SponsorBlockData
+import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.MediaServiceEntryPoint
+import com.campsite1191.cove.di.MusicAutoplayManagerEntryPoint
+import com.campsite1191.cove.di.PlaybackEntryPoint
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+import com.campsite1191.cove.di.SearchDataEntryPoint
+import com.campsite1191.cove.di.SearchEntryPoint
+import com.campsite1191.cove.di.SponsorBlockDataEntryPoint
+import com.campsite1191.cove.di.VideoStateServiceEntryPoint
+import com.campsite1191.cove.di.ViewManagerEntryPoint
+import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.manager.MusicAutoplayManager
 import com.campsite1191.cove.media.mediaserviceinterfaces.CommentsService
 import com.campsite1191.cove.media.mediaserviceinterfaces.ContentService
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
@@ -19,37 +35,18 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
-import com.campsite1191.cove.R
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.playback.models.listener.PlayerEventListener
 import com.campsite1191.cove.playback.models.service.VideoStateService
-import com.campsite1191.cove.di.VideoStateServiceEntryPoint
-import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.PlaybackPresenter
 import com.campsite1191.cove.presenter.SearchPresenter
-import com.campsite1191.cove.di.PlaybackEntryPoint
-import com.campsite1191.cove.di.SearchEntryPoint
+import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.ViewManager
-import com.campsite1191.cove.di.ViewManagerEntryPoint
-import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
-import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.manager.MusicAutoplayManager
-import com.campsite1191.cove.di.MediaServiceEntryPoint
-import com.campsite1191.cove.di.MusicAutoplayManagerEntryPoint
-import com.campsite1191.cove.config.prefs.GeneralData
-import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.config.prefs.PlayerData
-import com.campsite1191.cove.config.prefs.PlayerTweaksData
-import com.campsite1191.cove.config.prefs.SearchData
-import com.campsite1191.cove.di.SearchDataEntryPoint
-import com.campsite1191.cove.config.prefs.SponsorBlockData
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
-import com.campsite1191.cove.di.MainUIDataEntryPoint
-import com.campsite1191.cove.di.SponsorBlockDataEntryPoint
 
 abstract class BasePlayerController : PlayerEventListener {
     private var mMainController: PlaybackPresenter? = null

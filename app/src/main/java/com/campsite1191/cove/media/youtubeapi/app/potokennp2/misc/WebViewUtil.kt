@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.util.Log
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebView
@@ -14,7 +15,6 @@ import android.webkit.WebViewClient
 import androidx.annotation.Keep
 import androidx.annotation.MainThread
 import androidx.annotation.RequiresApi
-import android.util.Log
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit

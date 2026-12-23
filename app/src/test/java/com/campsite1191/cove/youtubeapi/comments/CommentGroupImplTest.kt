@@ -18,8 +18,7 @@ import org.junit.Test
 class CommentGroupImplTest {
     @Test
     fun anAnswerWithCommentsLacksNothing() {
-        assertNull(group(listOf(CommentItemWrapper(CommentItemWrapper.CommentThreadRenderer(
-            CommentItemWrapper.CommentThreadRenderer.Comment(renderer())), null))).emptyReason)
+        assertNull(group(listOf(CommentItemWrapper(CommentItemWrapper.CommentThreadRenderer(CommentItemWrapper.CommentThreadRenderer.Comment(renderer())), null))).emptyReason)
     }
 
     @Test

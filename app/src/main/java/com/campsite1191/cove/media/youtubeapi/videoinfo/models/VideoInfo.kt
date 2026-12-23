@@ -1,20 +1,19 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
+import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
+import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
+import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.AdaptiveVideoFormat
+import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.RegularVideoFormat
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
+import java.util.Locale
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-
-import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
-import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
-import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
-import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
-import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.AdaptiveVideoFormat
-import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.RegularVideoFormat
-import java.util.Locale
 
 @Serializable(with = VideoInfo.JsonSerializer2::class)
 class VideoInfo {
@@ -310,7 +309,7 @@ class VideoInfo {
         return mAdaptiveFormats != null && mAdaptiveFormats!!.isNotEmpty() && mAdaptiveFormats!![0].isBroken()
     }
 
-    //public fun hasExtendedHlsFormats(): Boolean {
+    // public fun hasExtendedHlsFormats(): Boolean {
     //    if (!isLive() && getHlsManifestUrl() != null && isAdaptiveFullHD()) {
     //        long uploadTimeMs = DateHelper.toUnixTimeMs(getUploadDate());
     //        // Extended formats may not work during 3 days after publication
@@ -318,7 +317,7 @@ class VideoInfo {
     //    }
     //
     //    return false;
-    //}
+    // }
 
     fun hasExtendedHlsFormats(): Boolean {
         // Need upload date check?

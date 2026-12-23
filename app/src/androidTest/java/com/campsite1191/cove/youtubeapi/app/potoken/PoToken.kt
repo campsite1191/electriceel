@@ -1,13 +1,13 @@
 package com.campsite1191.cove.media.youtubeapi.app.potoken
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
+import com.campsite1191.cove.media.googlecommon.common.js.V8Runtime
+import com.campsite1191.cove.util.TestHelpers
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import com.campsite1191.cove.util.TestHelpers
-import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
-import com.campsite1191.cove.media.googlecommon.common.js.V8Runtime
 
 internal class PoToken {
     data class Arguments(val privateScript: String?,
@@ -64,7 +64,7 @@ internal class PoToken {
      */
     private fun invokeBotGuard(privateScript: String?, program: String?, globalName: String?, bgConfig: BotGuardConfig): BotGuardResult? {
         val script = listOf(
-            //DOM_WRAPPER.trimIndent(),
+            // DOM_WRAPPER.trimIndent(),
 
             TestHelpers.readResource("potoken/jsdom_browserify.js"),
             "var mydom = new jsdom.JSDOM(); window = mydom.window; document = mydom.window.document; " +
@@ -72,10 +72,10 @@ internal class PoToken {
                     "removeEventListener = function(type, listener, options) {document.removeEventListener(type, listener, options);};" +
                     "dispatchEvent = function(event) {document.dispatchEvent(event);};",
 
-            //"var setTimeout = () => {}; var clearInterval = () => {}; var setInterval = () => {}; var clearTimeout = () => {};",
-            //TestHelpers.readResource("potoken/domino_browserify.js"),
-            //"var window1 = domino.createWindow('<h1>Hello world</h1>', 'http://example.com'); var window = window1.window; var document = window1.document; var addEventListener = window.addEventListener;",
-            //"var window1 = domino.createWindow('<h1>Hello world</h1>', 'http://example.com'); Object.assign(this, window1);",
+            // "var setTimeout = () => {}; var clearInterval = () => {}; var setInterval = () => {}; var clearTimeout = () => {};",
+            // TestHelpers.readResource("potoken/domino_browserify.js"),
+            // "var window1 = domino.createWindow('<h1>Hello world</h1>', 'http://example.com'); var window = window1.window; var document = window1.document; var addEventListener = window.addEventListener;",
+            // "var window1 = domino.createWindow('<h1>Hello world</h1>', 'http://example.com'); Object.assign(this, window1);",
 
             requireNotNull(privateScript),
             """
@@ -107,7 +107,7 @@ internal class PoToken {
         )
 
         val result = V8Runtime.instance().evaluate(script) ?: return null
-        //val result = V8Runtime.instance().evaluate(script.joinToString(""))
+        // val result = V8Runtime.instance().evaluate(script.joinToString(""))
 
         val (postProcessFunction, payload) = result.split(RESULT_DELIM)
 

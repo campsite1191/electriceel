@@ -1,14 +1,12 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
-import org.junit.After
-import org.junit.Test
-
 import java.lang.reflect.Field
-
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
+import org.junit.Test
 
 /**
  * A caption track's URL is built once per format: its translations (one per language, ~156 per video) each ask for it

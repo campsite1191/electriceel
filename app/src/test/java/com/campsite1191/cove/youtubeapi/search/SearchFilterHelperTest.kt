@@ -1,13 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.search
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.SearchOptions
-
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 
 /**
  * The params must match what YouTube's search filter menu sends. The single filters are the strings the app sent before

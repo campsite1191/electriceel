@@ -1,12 +1,12 @@
 package com.campsite1191.cove.media.youtubeapi.search.v2
 
 import android.net.Uri
+import android.util.Log
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.locale.LocaleManager
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.SearchOptions
-import android.util.Log
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getChannelName
@@ -18,8 +18,8 @@ import com.campsite1191.cove.media.youtubeapi.search.SearchApiHelper
 import com.campsite1191.cove.media.youtubeapi.search.v2.gen.SearchResult
 import com.campsite1191.cove.media.youtubeapi.search.v2.gen.SearchTags
 import com.campsite1191.cove.media.youtubeapi.search.v2.gen.getSections
-import retrofit2.Call
 import java.util.concurrent.ConcurrentHashMap
+import retrofit2.Call
 
 private val TAG = SearchService2::class.simpleName
 
@@ -27,6 +27,7 @@ internal open class SearchService2 {
     private val mSearchApi: SearchApi = RetrofitHelper.create(SearchApi::class.java)
     private val mSearchApi2: SearchApi2 = RetrofitHelper.create(SearchApi2::class.java)
     private val mAppService = AppService.instance()
+
     // The delete links of the account's own searches, by tag, from the suggestions loaded so far
     private val mDeleteUrls = ConcurrentHashMap<String, String>()
 
@@ -41,7 +42,6 @@ internal open class SearchService2 {
         // dispatching, so reusing the same instance makes the anonymous retry throw
         // IllegalStateException("Already executed.") instead of falling back. clone() gives a fresh one.
         val searchResult = RetrofitHelper.get(wrapper) ?: RetrofitHelper.get(wrapper.clone(), false)
-
 
         if (searchResult == null) {
             Log.e(TAG, String.format("Empty search result for text %s", searchText))
@@ -115,7 +115,7 @@ internal open class SearchService2 {
         country = localeManager.getCountry()
 
         // fix empty popular searches (country and language should match or use only country)
-        //language = localeManager.getLanguage();
+        // language = localeManager.getLanguage();
         return getSearchTags(searchText, null, country, language)
     }
 

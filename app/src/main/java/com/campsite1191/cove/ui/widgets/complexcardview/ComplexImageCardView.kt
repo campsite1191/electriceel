@@ -43,6 +43,7 @@ open class ComplexImageCardView : FrameLayout {
     private var contentIsHidden = false
     private var savedOutlineProvider: ViewOutlineProvider? = null
     private var cardType = CARD_TYPE_INFO_UNDER
+
     // The measured size of the main region: the info area is as wide as it
     private var mainMeasuredWidth = 0
     private var mainMeasuredHeight = 0

@@ -1,17 +1,16 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
-import kotlinx.serialization.KSerializer
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.descriptors.SerialDescriptor
-import kotlinx.serialization.encoding.Decoder
-import kotlinx.serialization.encoding.Encoder
-
 import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
 import com.campsite1191.cove.util.helpers.Helpers
 import java.io.UnsupportedEncodingException
 import java.net.URLDecoder
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 /**
  * A card of the end screen in the player response ($.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer).<br></br>
@@ -21,10 +20,12 @@ import java.net.URLDecoder
 class EndScreenElement : EndScreenItem {
     companion object {
         private const val STYLE_PLAYLIST = "PLAYLIST"
+
         // A playlist page, opened as a channel ("VL" + the playlist's id)
         private const val PLAYLIST_BROWSE_PREFIX = "VL"
         private const val REDIRECT_URL = "youtube.com/redirect"
         private const val REDIRECT_TARGET_PARAM = "q="
+
         // A card is up to a third of the screen wide: an image this wide is sharp on a 1080p screen
         private const val MIN_IMAGE_WIDTH = 640
 

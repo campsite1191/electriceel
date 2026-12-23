@@ -31,6 +31,10 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.view.PlaybackView
+import java.lang.reflect.Proxy
+import java.net.SocketTimeoutException
+import java.time.Duration
+import java.util.ArrayList
 import kotlinx.coroutines.flow.Flow
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -46,10 +50,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 import org.robolectric.shadows.ShadowToast
-import java.lang.reflect.Proxy
-import java.net.SocketTimeoutException
-import java.time.Duration
-import java.util.ArrayList
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])

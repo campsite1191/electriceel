@@ -26,6 +26,7 @@ internal class SabrSampleDeduplicator(private val sabrStream: SabrStream) {
     private class Segment {
         var itag: Int = -1
         var sequenceNumber: Long = -1
+
         /** The chunk that queued each sample of the segment, by sample time */
         val queuedSamples: MutableMap<Long, Chunk> = HashMap()
         var resentBy: Chunk? = null

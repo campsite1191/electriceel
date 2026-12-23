@@ -3,16 +3,21 @@ package com.campsite1191.cove.manager
 import android.content.Context
 import android.util.Log
 import androidx.annotation.VisibleForTesting
+import com.campsite1191.cove.di.ChannelUploadsEntryPoint
+import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.di.ChannelUploadsEntryPoint
-import com.campsite1191.cove.di.SubscriptionsEntryPoint
-import com.campsite1191.cove.util.LoadingManager
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.util.LoadingManager
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.util.helpers.Helpers
+import java.util.ArrayList
+import java.util.HashSet
+import java.util.LinkedHashMap
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -22,16 +27,11 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.Job
-import java.util.ArrayList
-import java.util.HashSet
-import java.util.LinkedHashMap
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.take
-import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import kotlinx.coroutines.flow.toList
 
 /**
  * The channel of a card of the Channels section (see Video.belongsToChannelUploads), for its Open channel and Unsubscribe. The card

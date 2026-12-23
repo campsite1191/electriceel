@@ -1,6 +1,7 @@
 package com.campsite1191.cove.playback.exoplayer.selector
 
 import android.content.Context
+import android.util.Log
 import android.util.Pair
 import androidx.media3.common.C
 import androidx.media3.exoplayer.ExoPlaybackException
@@ -9,7 +10,6 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection.Definition
 import androidx.media3.exoplayer.trackselection.MappingTrackSelector
 import androidx.media3.exoplayer.trackselection.MappingTrackSelector.MappedTrackInfo
-import android.util.Log
 import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack
 
 /**

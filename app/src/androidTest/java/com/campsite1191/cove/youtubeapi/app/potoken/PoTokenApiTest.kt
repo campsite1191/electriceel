@@ -1,8 +1,8 @@
 package com.campsite1191.cove.media.youtubeapi.app.potoken
 
-import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.js.V8Runtime
+import com.campsite1191.cove.util.TestHelpers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -75,7 +75,7 @@ class PoTokenApiTest {
         val script = listOf(
             "window = {}; window.document = {};",
             scriptContent,
-            "var vm = trayride; vm.a('${program}', () => {}, true, undefined, () => {}).toString();"
+            "var vm = trayride; vm.a('$program', () => {}, true, undefined, () => {}).toString();"
         )
 
         val result = V8Runtime.instance().evaluate(script.joinToString(""))

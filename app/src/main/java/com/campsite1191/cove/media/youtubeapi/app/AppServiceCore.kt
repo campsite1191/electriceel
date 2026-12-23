@@ -27,9 +27,9 @@ internal open class AppServiceCore {
         val response: Response<AppInfo>? = RetrofitHelper.getResponse(wrapper)
 
         if (response != null) {
-            //val visitorInfoCookie = RetrofitHelper.getCookie(response, AppConstants.VISITOR_INFO_COOKIE)
-            //val visitorPrivacyCookie = RetrofitHelper.getCookie(response, AppConstants.VISITOR_PRIVACY_COOKIE)
-            //getData().setVisitorCookie(Helpers.join("; ", visitorInfoCookie, visitorPrivacyCookie))
+            // val visitorInfoCookie = RetrofitHelper.getCookie(response, AppConstants.VISITOR_INFO_COOKIE)
+            // val visitorPrivacyCookie = RetrofitHelper.getCookie(response, AppConstants.VISITOR_PRIVACY_COOKIE)
+            // getData().setVisitorCookie(Helpers.join("; ", visitorInfoCookie, visitorPrivacyCookie))
             getData().setVisitorCookie(RetrofitHelper.getCookies(response))
             result = response.body()
         }

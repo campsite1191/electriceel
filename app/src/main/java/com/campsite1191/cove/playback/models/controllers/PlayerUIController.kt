@@ -6,6 +6,19 @@ import android.util.Log
 import android.view.KeyEvent
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
+import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.di.AutoFrameRateSettingsPresenterEntryPoint
+import com.campsite1191.cove.di.ChannelEntryPoint
+import com.campsite1191.cove.di.ChildModeEntryPoint
+import com.campsite1191.cove.di.CollaboratorsPresenterEntryPoint
+import com.campsite1191.cove.di.PlayerClockDataEntryPoint
+import com.campsite1191.cove.di.SecondSubtitlesDataEntryPoint
+import com.campsite1191.cove.di.SubscriptionsEntryPoint
+import com.campsite1191.cove.di.VideoMenuPresenterEntryPoint
+import com.campsite1191.cove.manager.DescriptionTimestamps
+import com.campsite1191.cove.manager.DescriptionVideoLinks
+import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.Collaborator
@@ -15,13 +28,13 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatIn
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.helpers.KeyHelpers
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.R
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
+import com.campsite1191.cove.playback.exoplayer.other.StyledCaptions
+import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
+import com.campsite1191.cove.playback.exoplayer.selector.track.SubtitleTrack
 import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.playback.models.manager.PlayerUI
@@ -30,36 +43,23 @@ import com.campsite1191.cove.playback.models.ui.OptionCallback
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.ChannelEntryPoint
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.presenter.SearchPresenter
 import com.campsite1191.cove.presenter.dialogs.CollaboratorsPresenter
-import com.campsite1191.cove.di.CollaboratorsPresenterEntryPoint
-import com.campsite1191.cove.di.VideoMenuPresenterEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
-import com.campsite1191.cove.di.AutoFrameRateSettingsPresenterEntryPoint
-import com.campsite1191.cove.playback.exoplayer.other.StyledCaptions
-import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
-import com.campsite1191.cove.playback.exoplayer.selector.track.SubtitleTrack
-import com.campsite1191.cove.di.ChildModeEntryPoint
-import com.campsite1191.cove.manager.DescriptionTimestamps
-import com.campsite1191.cove.manager.DescriptionVideoLinks
-import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.di.SubscriptionsEntryPoint
-import com.campsite1191.cove.di.PlayerClockDataEntryPoint
-import com.campsite1191.cove.config.prefs.PlayerData
-import com.campsite1191.cove.di.SecondSubtitlesDataEntryPoint
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.KeyHelpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
 import java.util.Collections
 import java.util.Locale
 import java.util.regex.Pattern
-import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 
 open class PlayerUIController : BasePlayerController() {
     private val mHandler: Handler
@@ -628,7 +628,6 @@ open class PlayerUIController : BasePlayerController() {
         if (isEmbedPlayer()) {
             return
         }
-
     }
 
     override fun onVideoLoaded(item: Video?) {

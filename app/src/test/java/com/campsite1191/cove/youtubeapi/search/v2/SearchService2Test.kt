@@ -39,14 +39,12 @@ internal class SearchService2Test : SearchServiceTestBase() {
 
     @Test
     fun testThatSearchResultIsValid() {
-        var wrapper = mSearchApi.getSearchResult(
-            SearchApiHelper.getSearchQuery(SEARCH_TEXT), TestHelpers.getAuthorization())
+        var wrapper = mSearchApi.getSearchResult(SearchApiHelper.getSearchQuery(SEARCH_TEXT), TestHelpers.getAuthorization())
         var searchResult = RetrofitHelper.get(wrapper)
 
         checkSearchResult(searchResult)
 
-        wrapper = mSearchApi.getSearchResult(
-            SearchApiHelper.getSearchQuery(SEARCH_TEXT_SPECIAL_CHAR), TestHelpers.getAuthorization())
+        wrapper = mSearchApi.getSearchResult(SearchApiHelper.getSearchQuery(SEARCH_TEXT_SPECIAL_CHAR), TestHelpers.getAuthorization())
         searchResult = RetrofitHelper.get(wrapper)
 
         checkSearchResult(searchResult)
@@ -54,14 +52,12 @@ internal class SearchService2Test : SearchServiceTestBase() {
 
     @Test
     fun testThatContinuationResultIsValid() {
-        val wrapper = mSearchApi.getSearchResult(
-            SearchApiHelper.getSearchQuery(SEARCH_TEXT), TestHelpers.getAuthorization())
+        val wrapper = mSearchApi.getSearchResult(SearchApiHelper.getSearchQuery(SEARCH_TEXT), TestHelpers.getAuthorization())
         val result = RetrofitHelper.get(wrapper)
         checkSearchResult(result)
 
         val nextPageKey = result!!.getNextPageKey()
-        val wrapper2 = mSearchApi.continueSearchResult(
-            SearchApiHelper.getContinuationQuery(nextPageKey))
+        val wrapper2 = mSearchApi.continueSearchResult(SearchApiHelper.getContinuationQuery(nextPageKey))
         val result2 = RetrofitHelper.get(wrapper2)
         checkSearchResultContinuation(result2)
     }

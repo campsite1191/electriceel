@@ -12,7 +12,7 @@ internal open class NotificationStateImpl(
     val channelId: String?,
     val params: String?,
     val isSubscribed: Boolean
-): NotificationState {
+) : NotificationState {
     private var _selected: Boolean? = null
     lateinit var allStates: List<NotificationStateImpl>
 

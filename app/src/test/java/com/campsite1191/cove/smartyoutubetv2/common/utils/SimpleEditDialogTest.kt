@@ -1,15 +1,13 @@
 package com.campsite1191.cove.util
 
 import android.widget.EditText
-
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-
-import org.junit.Assert.assertEquals
 
 /**
  * An IPv4 address's field: the keyboard's number pad, and an address typed on it whole. A pasted text in one line.

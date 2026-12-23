@@ -39,7 +39,7 @@ class CategoryEmptyError(private val mContext: Context, @Nullable private val mE
                 val className = mError.javaClass.simpleName
                 // Why and from which host first: the stack trace named a host only when a message had its URL
                 result = String.format("%s\n%s: %s", ErrorMessages.describe(mError), className, Utils.getStackTraceAsString(mError))
-                //result = mError.getMessage();
+                // result = mError.getMessage();
             }
             return result
         }

@@ -1,14 +1,14 @@
 package com.campsite1191.cove.presenter.dialogs
 
 import android.content.Context
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
+import com.campsite1191.cove.di.SearchEntryPoint
+import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.presenter.PlaybackPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.util.LoadingManager
+import com.campsite1191.cove.util.helpers.MessageHelpers
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton

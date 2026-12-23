@@ -6,7 +6,6 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
-
 @Serializable(with = ErrorResponse.JsonSerializer2::class)
 open class ErrorResponse {
     protected var mError: String? = null
@@ -21,8 +20,7 @@ open class ErrorResponse {
     internal data class JsonWire(
             val error: String? = null,
             val error_description: String? = null
-    ) {
-    }
+    )
 
     internal object JsonSerializer2 : KSerializer<ErrorResponse> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor

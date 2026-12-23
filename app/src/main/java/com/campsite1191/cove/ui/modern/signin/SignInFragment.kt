@@ -1,7 +1,5 @@
 package com.campsite1191.cove.ui.modern.signin
 
-import com.campsite1191.cove.R as CommonR
-
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.LayoutInflater
@@ -20,10 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.tv.material3.LocalContentColor
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
-import com.campsite1191.cove.ui.modern.compose.CoveTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -53,13 +47,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.tv.material3.LocalContentColor
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import com.campsite1191.cove.R
+import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.presenter.SignInPresenter
 import com.campsite1191.cove.presenter.YTSignInPresenter
-import com.campsite1191.cove.view.SignInView
+import com.campsite1191.cove.ui.modern.compose.CoveTheme
+import com.campsite1191.cove.ui.modern.compose.rememberPalette
 import com.campsite1191.cove.util.QrCodeEncoder
 import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.R
-import com.campsite1191.cove.ui.modern.compose.rememberPalette
+import com.campsite1191.cove.view.SignInView
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers

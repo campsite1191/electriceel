@@ -4,7 +4,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.NotificationState
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.NotificationStateImpl
 
-internal object NotificationsServiceIntWrapper: NotificationsServiceInt() {
+internal object NotificationsServiceIntWrapper : NotificationsServiceInt() {
     override fun getItems(): MediaGroup? {
         return try {
             super.getItems()

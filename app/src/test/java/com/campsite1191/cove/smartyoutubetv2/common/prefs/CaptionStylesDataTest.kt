@@ -1,16 +1,14 @@
 package com.campsite1191.cove.config.prefs
 
-import com.campsite1191.cove.di.AppPrefsEntryPoint
-
-import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import android.content.Context
 import android.view.accessibility.CaptioningManager
-
+import com.campsite1191.cove.di.AppPrefsEntryPoint
 import com.campsite1191.cove.di.CaptionStylesDataEntryPoint
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.util.Utils
-
 import org.junit.After
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -19,9 +17,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
-
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 
 /**
  * Off in general but on for captions that have colors, italics or places of their own, or while Android's captions are on, until

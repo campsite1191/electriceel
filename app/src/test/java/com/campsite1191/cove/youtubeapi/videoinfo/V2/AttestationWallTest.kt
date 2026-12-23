@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.V2
 
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
-
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

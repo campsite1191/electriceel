@@ -11,8 +11,6 @@ import coil3.decode.DataSource
 import coil3.disk.DiskCache
 import coil3.imageLoader
 import com.campsite1191.cove.util.okhttp.OkHttpCommons
-import okhttp3.OkHttpClient
-import okhttp3.Request
 import java.io.IOException
 import java.nio.charset.Charset
 import java.util.Collections
@@ -20,6 +18,8 @@ import java.util.HashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import okhttp3.OkHttpClient
+import okhttp3.Request
 
 /**
  * Checks that an image of Coil's caches is still the one at its url, as a browser does: one that changed there (e.g. a thumbnail its

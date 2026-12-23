@@ -2,6 +2,12 @@ package com.campsite1191.cove.misc
 
 import android.util.Log
 import com.campsite1191.cove.util.helpers.Helpers
+import java.io.IOException
+import java.net.Authenticator
+import java.net.InetSocketAddress
+import java.net.PasswordAuthentication
+import java.net.Proxy
+import java.util.concurrent.CountDownLatch
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.OkHttpClient
@@ -10,12 +16,6 @@ import okhttp3.Response
 import org.junit.Assert.fail
 import org.junit.Ignore
 import org.junit.Test
-import java.io.IOException
-import java.net.Authenticator
-import java.net.InetSocketAddress
-import java.net.PasswordAuthentication
-import java.net.Proxy
-import java.util.concurrent.CountDownLatch
 
 class OkHttpManagerTest {
     @Ignore("Wrong credentials")
@@ -64,7 +64,7 @@ class OkHttpManagerTest {
         }
 
         builder.proxy(Proxy(proxyType, InetSocketAddress(host, Helpers.parseInt(port))))
-        //builder.proxyAuthenticator(proxyAuthenticator);
+        // builder.proxyAuthenticator(proxyAuthenticator);
     }
 
     private companion object {

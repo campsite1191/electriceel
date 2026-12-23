@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.sabr.parser.exceptions
 
-
 /**
  * The bytes of a SABR response don't read as what they should: a part whose id or size no part has, or one that isn't the protobuf
  * its id says. The response is broken or was read out of step, not a connection that failed (that is the data source's own exception

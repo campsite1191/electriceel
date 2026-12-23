@@ -2,13 +2,13 @@ package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.*
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.WrapperMediaItem
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.*
 import java.util.*
 
-internal data class SuggestionsGroup(val shelf: ShelfRenderer): MediaGroup {
+internal data class SuggestionsGroup(val shelf: ShelfRenderer) : MediaGroup {
     private var shelves: List<ShelfRenderer>? = null
-    constructor(shelves: List<ShelfRenderer>): this(shelves.last()) {
+    constructor(shelves: List<ShelfRenderer>) : this(shelves.last()) {
         this.shelves = shelves
     }
     private var _titleItem: String? = null
@@ -25,7 +25,7 @@ internal data class SuggestionsGroup(val shelf: ShelfRenderer): MediaGroup {
     private val nextPageKeyVal by lazy { shelf.getContinuationToken() }
 
     override val type: Int get() {
-        return MediaGroup.TYPE_SUGGESTIONS;
+        return MediaGroup.TYPE_SUGGESTIONS
     }
 
     override val mediaItems: List<MediaItem?>? get() {

@@ -1,6 +1,5 @@
 package com.campsite1191.cove.ui.modern.common
 
-import com.campsite1191.cove.ui.main.MainApplication
 import android.content.Context
 import android.content.res.Resources
 import android.util.TypedValue
@@ -10,6 +9,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import com.campsite1191.cove.R
+import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.ui.main.MainApplication
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -24,7 +25,6 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.ConscryptMode
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLog
-import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 /**
  * Every color scheme has its modern looks (overlays, dialog) and they differ from each other

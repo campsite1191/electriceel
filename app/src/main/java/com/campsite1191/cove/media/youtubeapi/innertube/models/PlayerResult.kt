@@ -1,9 +1,8 @@
 package com.campsite1191.cove.media.youtubeapi.innertube.models
 
-import kotlinx.serialization.Serializable
-
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.TextItem
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ThumbnailItem
+import kotlinx.serialization.Serializable
 
 @Serializable
 internal data class PlayerResult(
@@ -37,12 +36,14 @@ internal data class PlayerResult(
             data class PlayerLegacyDesktopYpcTrailerRenderer(
                 val trailerVideoId: String? = null
             )
+
             @Serializable
             data class PlayerErrorMessageRenderer(
                 val subreason: TextItem? = null
             )
         }
     }
+
     @Serializable
     data class PlayerConfig(
         val mediaCommonConfig: MediaCommonConfig? = null,
@@ -57,11 +58,13 @@ internal data class PlayerResult(
                 val videoPlaybackUstreamerConfig: String? = null
             )
         }
+
         @Serializable
         data class AudioConfig(
             val loudnessDb: Float? = null
         )
     }
+
     @Serializable
     data class Captions(
         val playerCaptionsTracklistRenderer: PlayerCaptionsTracklistRenderer? = null
@@ -72,6 +75,7 @@ internal data class PlayerResult(
             val translationLanguages: List<TranslationLanguage>? = null
         )
     }
+
     @Serializable
     data class Storyboards(
         val playerStoryboardSpecRenderer: StoryboardSpecRenderer? = null,
@@ -82,6 +86,7 @@ internal data class PlayerResult(
             val spec: String? = null
         )
     }
+
     @Serializable
     data class Microformat(
         val playerMicroformatRenderer: PlayerMicroformatRenderer? = null
@@ -97,6 +102,7 @@ internal data class PlayerResult(
             )
         }
     }
+
     @Serializable
     data class PaidContentOverlay(
         val paidContentOverlayRenderer: PaidContentOverlayRenderer? = null
@@ -106,6 +112,7 @@ internal data class PlayerResult(
             val text: TextItem? = null
         )
     }
+
     @Serializable
     data class PlaybackTracking(
         val videostatsPlaybackUrl: VideostatsUrl? = null,

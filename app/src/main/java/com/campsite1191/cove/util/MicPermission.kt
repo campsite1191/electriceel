@@ -9,10 +9,10 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
 import androidx.core.app.ActivityCompat
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.helpers.PermissionHelpers
 import com.campsite1191.cove.R
 import com.campsite1191.cove.manager.MotherActivity
+import com.campsite1191.cove.util.helpers.MessageHelpers
+import com.campsite1191.cove.util.helpers.PermissionHelpers
 
 /**
  * The microphone for voice input, asked for each time it's missing: "Ask every time" in the system settings gives it for one

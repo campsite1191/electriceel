@@ -6,7 +6,6 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
-
 /**
  * Manual: https://developers.google.com/identity/protocols/oauth2/limited-input-device#success-response
  */
@@ -60,8 +59,7 @@ class UserCode {
             val expires_in: Int? = null,
             val interval: Int? = null,
             val verification_url: String? = null
-    ) {
-    }
+    )
 
     internal object JsonSerializer2 : KSerializer<UserCode> {
         override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor

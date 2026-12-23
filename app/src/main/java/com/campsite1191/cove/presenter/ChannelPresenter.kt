@@ -2,11 +2,15 @@ package com.campsite1191.cove.presenter
 
 import android.content.Context
 import android.util.Log
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
+import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.di.ChildModeEntryPoint
+import com.campsite1191.cove.di.HiddenVideoResolverEntryPoint
+import com.campsite1191.cove.di.SubscriptionsEntryPoint
+import com.campsite1191.cove.manager.BrowseProcessor
+import com.campsite1191.cove.manager.BrowseProcessorManager
+import com.campsite1191.cove.manager.ChannelUploadsResolver
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.ui.OptionItem
@@ -17,22 +21,18 @@ import com.campsite1191.cove.presenter.dialogs.VideoActionPresenter
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
-import com.campsite1191.cove.view.ChannelView
-import com.campsite1191.cove.manager.BrowseProcessor
-import com.campsite1191.cove.manager.BrowseProcessorManager
-import com.campsite1191.cove.manager.ChannelUploadsResolver
-import com.campsite1191.cove.di.ChildModeEntryPoint
-import com.campsite1191.cove.di.HiddenVideoResolverEntryPoint
-import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.util.LoadingManager
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.Job
-import java.util.ArrayList
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
-import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
+import com.campsite1191.cove.view.ChannelView
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.ArrayList
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 
 @Singleton
 class ChannelPresenter @Inject constructor(
@@ -393,7 +393,7 @@ class ChannelPresenter @Inject constructor(
                     val tempIdx = idx
                     options.add(
                         UiOptionItem.from(group.title) { _ ->
-                            //dialogPresenter.closeDialog();
+                            // dialogPresenter.closeDialog();
                             val continuation = getContentService().continueGroupObserve(group)
                             continuation.subscribe { mediaGroup ->
                                 if (view == null) {
@@ -405,7 +405,7 @@ class ChannelPresenter @Inject constructor(
                                 replace.setPosition(0)
                                 replace.setAction(VideoGroup.ACTION_REPLACE)
                                 view!!.update(replace)
-                                //getView().setPosition(1);
+                                // getView().setPosition(1);
                                 mSortIdx = tempIdx
                             }
                         }
@@ -485,7 +485,7 @@ class ChannelPresenter @Inject constructor(
             view!!.clear()
             updateRows(obtainChannelObservable(channelId))
             // Fix double results. Prevent from doing the same in onViewInitialized()
-            //mChannelId = null;
+            // mChannelId = null;
         }
 
         startChannelView(channelId)

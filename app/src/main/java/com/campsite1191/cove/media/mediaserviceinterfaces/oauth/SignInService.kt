@@ -12,6 +12,7 @@ interface SignInService {
     fun setOnChange(onChange: Runnable?)
 
     // Flow interfaces
+
     /**
      * Trying to login using 2-factor authentication
      * @return user code, user should apply this code on service web page (e.g. https://www.youtube.com/activate)

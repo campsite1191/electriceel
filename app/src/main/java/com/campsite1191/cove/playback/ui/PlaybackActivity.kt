@@ -7,17 +7,17 @@ import android.util.Log
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
-import com.campsite1191.cove.playback.models.manager.PlayerConstants
-import com.campsite1191.cove.presenter.AppDialogPresenter
-import javax.inject.Inject
-import com.campsite1191.cove.view.PlaybackView
+import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
-import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.R
+import com.campsite1191.cove.playback.models.manager.PlayerConstants
+import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.ui.common.LeanbackActivity
+import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.view.PlaybackView
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 /**
  * Loads PlaybackFragment and delegates input from a game controller.
@@ -28,6 +28,7 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 open class PlaybackActivity : LeanbackActivity() {
     @Inject lateinit var appDialogPresenter: AppDialogPresenter
+
     @Inject lateinit var mPlayerTweaksData: PlayerTweaksData
 
     override fun getPlayerTweaksData(): PlayerTweaksData = mPlayerTweaksData
@@ -155,9 +156,9 @@ open class PlaybackActivity : LeanbackActivity() {
     override fun finish() {
         Log.d(TAG, "Finishing activity...")
 
-        //if (isBackgroundBackEnabled()) {
+        // if (isBackgroundBackEnabled()) {
         //    mPlaybackFragment.blockEngine(true);
-        //}
+        // }
 
         // NOTE: When exiting PIP mode onPause is called immediately after onResume
 
@@ -171,7 +172,7 @@ open class PlaybackActivity : LeanbackActivity() {
             getViewManager().startParentView(this)
         } else {
             if (getPlayerTweaksData().isKeepFinishedActivityEnabled()) {
-                //moveTaskToBack(true); // Don't do this or you'll have problems when player overlaps other apps (e.g. casting)
+                // moveTaskToBack(true); // Don't do this or you'll have problems when player overlaps other apps (e.g. casting)
                 getViewManager().startParentView(this)
 
                 // Player with TextureView keeps running in background because onStop() fired with huge delay (~5sec).
@@ -250,7 +251,7 @@ open class PlaybackActivity : LeanbackActivity() {
                     // Ensure to continue a playback
                     playbackFragment!!.blockEngine(true)
                     getViewManager().blockTop(this)
-                    //getViewManager().enableMoveToBack(true);
+                    // getViewManager().enableMoveToBack(true);
                 }
             }
         }
@@ -268,10 +269,10 @@ open class PlaybackActivity : LeanbackActivity() {
         return getPlayerData().getBackgroundMode() == PlayerConstants.BACKGROUND_MODE_SOUND || isEngineBlocked()
     }
 
-    //private boolean isBackgroundBackEnabled() {
+    // private boolean isBackgroundBackEnabled() {
     //    return getGeneralData().getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK ||
     //            getGeneralData().getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK;
-    //}
+    // }
 
     override fun isThemedBehindPanel(): Boolean {
         // The video stays visible under the open settings: the new theme once they're closed

@@ -2,7 +2,6 @@ package com.campsite1191.cove.config.prefs
 
 import android.content.Context
 import android.content.SharedPreferences
-
 import com.campsite1191.cove.di.AppPrefsEntryPoint
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
@@ -11,7 +10,6 @@ import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorManager
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.helpers.Helpers
-
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

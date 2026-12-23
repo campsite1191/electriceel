@@ -54,11 +54,8 @@ class YouTubeMediaItemFormatInfoTest {
      */
     @Test
     fun onlyItsOwnParametersCount() {
-        assertEquals(-1L, YouTubeMediaItemFormatInfo.getStreamsLifetimeMs(
-            "https://x.googlevideo.com/videoplayback?noexpire=1762756396&met=1762734796"))
-        assertEquals(-1L, YouTubeMediaItemFormatInfo.getStreamsLifetimeMs(
-            "https://x.googlevideo.com/videoplayback?expire=1762734796&met=1762756396"))
-        assertEquals(-1L, YouTubeMediaItemFormatInfo.getStreamsLifetimeMs(
-            "https://x.googlevideo.com/videoplayback?expire=99999999999999999999999&met=1762734796"))
+        assertEquals(-1L, YouTubeMediaItemFormatInfo.getStreamsLifetimeMs("https://x.googlevideo.com/videoplayback?noexpire=1762756396&met=1762734796"))
+        assertEquals(-1L, YouTubeMediaItemFormatInfo.getStreamsLifetimeMs("https://x.googlevideo.com/videoplayback?expire=1762734796&met=1762756396"))
+        assertEquals(-1L, YouTubeMediaItemFormatInfo.getStreamsLifetimeMs("https://x.googlevideo.com/videoplayback?expire=99999999999999999999999&met=1762734796"))
     }
 }

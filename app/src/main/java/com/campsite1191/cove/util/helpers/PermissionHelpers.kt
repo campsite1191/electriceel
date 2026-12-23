@@ -10,7 +10,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Build.VERSION
 import android.provider.Settings
-
 import androidx.annotation.Nullable
 import androidx.core.app.ActivityCompat
 
@@ -57,7 +56,7 @@ open class PermissionHelpers {
         @JvmStatic
         fun verifyOverlayPermissions(context: Context?) {
             if (Build.VERSION.SDK_INT >= 29 && !Settings.canDrawOverlays(context) && context is Activity) {
-                //requestPermissions(context, PERMISSIONS_OVERLAY, REQUEST_OVERLAY);
+                // requestPermissions(context, PERMISSIONS_OVERLAY, REQUEST_OVERLAY);
                 val intent = Intent(
                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                     Uri.parse("package:" + context.applicationContext.packageName)

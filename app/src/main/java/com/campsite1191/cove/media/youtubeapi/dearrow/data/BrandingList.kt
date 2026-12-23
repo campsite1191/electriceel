@@ -17,6 +17,7 @@ internal data class BrandingList(
             val locked: Boolean? = null,
             val UUID: String? = null
         )
+
         @Serializable
         data class Thumbnail(
             val timestamp: Float? = null,

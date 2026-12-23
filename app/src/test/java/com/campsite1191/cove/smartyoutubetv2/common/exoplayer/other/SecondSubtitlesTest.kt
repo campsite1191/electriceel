@@ -13,9 +13,7 @@ import androidx.media3.exoplayer.source.SampleStream
 import androidx.media3.exoplayer.text.TextRenderer
 import androidx.media3.extractor.text.Subtitle
 import androidx.media3.extractor.text.SubtitleDecoderException
-
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue

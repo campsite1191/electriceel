@@ -2,7 +2,6 @@ package com.campsite1191.cove.playback.exoplayer.other
 
 import android.content.Context
 import android.content.SharedPreferences
-
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

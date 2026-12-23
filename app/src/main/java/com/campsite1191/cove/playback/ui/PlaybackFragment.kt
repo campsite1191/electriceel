@@ -53,23 +53,23 @@ import androidx.media3.extractor.text.Subtitle
 import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
-import com.google.common.util.concurrent.Futures
-import com.google.common.util.concurrent.ListenableFuture
+import com.campsite1191.cove.R
+import com.campsite1191.cove.browse.adapter.LeanbackVideoGroupAdapter
+import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
+import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
+import com.campsite1191.cove.config.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.PlayerClockData
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.helpers.MessageHelpers
+import com.campsite1191.cove.media.service.PlaybackMediaSessionService
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
-import com.campsite1191.cove.playback.models.manager.PlayerUI
-import com.campsite1191.cove.playback.models.ui.ChatReceiver
-import com.campsite1191.cove.playback.models.ui.SeekBarSegment
-import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.presenter.PlaybackPresenter
-import com.campsite1191.cove.view.PlaybackView
-import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 import com.campsite1191.cove.playback.autoframerate.VideoFrameRateHint
 import com.campsite1191.cove.playback.exoplayer.controller.ExoPlayerController
 import com.campsite1191.cove.playback.exoplayer.other.CensoredWords.Range
@@ -78,39 +78,40 @@ import com.campsite1191.cove.playback.exoplayer.other.SubtitleManager
 import com.campsite1191.cove.playback.exoplayer.renderer.TvRenderersFactory
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.playback.exoplayer.selector.RestoreTrackSelector
-import com.campsite1191.cove.config.prefs.GeneralData
-import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.config.prefs.PlayerClockData
-import com.campsite1191.cove.config.prefs.PlayerData
-import com.campsite1191.cove.config.prefs.PlayerTweaksData
-import com.campsite1191.cove.util.CompactInfo
-import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.R
-import com.campsite1191.cove.browse.adapter.LeanbackVideoGroupAdapter
-import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
-import com.campsite1191.cove.presenter.CardHold
-import com.campsite1191.cove.presenter.CustomListRowPresenter
-import com.campsite1191.cove.presenter.base.LongClickable
-import com.campsite1191.cove.presenter.base.OnItemLongPressedListener
-import com.campsite1191.cove.media.service.PlaybackMediaSessionService
-import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
-import com.campsite1191.cove.ui.common.LeanbackActivity
-import com.campsite1191.cove.ui.common.UriBackgroundManager
-import com.campsite1191.cove.ui.mod.leanback.misc.ProgressBarManager
-import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter
+import com.campsite1191.cove.playback.models.manager.PlayerUI
+import com.campsite1191.cove.playback.models.ui.ChatReceiver
+import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.playback.ui.mod.SeekModePlaybackFragment
 import com.campsite1191.cove.playback.ui.mod.surface.SurfacePlaybackFragmentGlueHost
 import com.campsite1191.cove.playback.ui.other.Media3PlayerAdapter
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue.OnActionClickedListener
+import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter
 import com.campsite1191.cove.playback.ui.previewtimebar.StoryboardSeekDataProvider
+import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.presenter.CardHold
+import com.campsite1191.cove.presenter.CustomListRowPresenter
+import com.campsite1191.cove.presenter.PlaybackPresenter
+import com.campsite1191.cove.presenter.base.LongClickable
+import com.campsite1191.cove.presenter.base.OnItemLongPressedListener
+import com.campsite1191.cove.ui.common.LeanbackActivity
+import com.campsite1191.cove.ui.common.UriBackgroundManager
+import com.campsite1191.cove.ui.mod.leanback.misc.ProgressBarManager
+import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 import com.campsite1191.cove.ui.widgets.chat.LiveChatView
 import com.campsite1191.cove.ui.widgets.endscreen.EndScreenView
 import com.campsite1191.cove.ui.widgets.infocard.InfoCardView
 import com.campsite1191.cove.ui.widgets.time.CornerClocksUpdater
 import com.campsite1191.cove.ui.widgets.time.setCornerClocksContent
+import com.campsite1191.cove.util.CompactInfo
 import com.campsite1191.cove.util.RowContinuation
+import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.ViewUtil
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
+import com.campsite1191.cove.view.PlaybackView
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.InputStream
 import java.util.Collections
@@ -119,7 +120,6 @@ import java.util.HashSet
 import java.util.WeakHashMap
 import java.util.regex.Pattern
 import javax.inject.Inject
-import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 /**
  * Plays selected video, loads playlist and related videos, and delegates playback to
@@ -216,14 +216,19 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
     @Inject
     lateinit var playbackPresenter: PlaybackPresenter
+
     @Inject
     lateinit var appDialogPresenter: AppDialogPresenter
+
     @Inject
     lateinit var mPlayerData: PlayerData
+
     @Inject
     lateinit var generalData: GeneralData
+
     @Inject
     lateinit var mPlayerTweaksData: PlayerTweaksData
+
     @Inject
     lateinit var playerClockData: PlayerClockData
     private var rowsAdapter: ArrayObjectAdapter? = null
@@ -233,6 +238,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     private var chaptersPresenter: Presenter? = null
     private lateinit var videoGroupAdapters: HashMap<Int, VideoGroupObjectAdapter>
     private val rowContinuation = RowContinuation()
+
     /**
      * The grids that lay out one item past their ends already (see [ViewUtil.preloadNextItem]): the rows list is the same
      * one across engine restarts
@@ -403,7 +409,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
         showHideWidgets(true) // PIP mode fix
         blockEngine(false) // reset bg mode
-        //PlayerFactory.enableAudioFocus(mPlayer, true); // Restore focus after PIP
+        // PlayerFactory.enableAudioFocus(mPlayer, true); // Restore focus after PIP
     }
 
     override fun onPause() {
@@ -417,7 +423,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         }
 
         showHideWidgets(false) // PIP mode fix
-        //PlayerFactory.enableAudioFocus(mPlayer, false); // Disable focus in PIP
+        // PlayerFactory.enableAudioFocus(mPlayer, false); // Disable focus in PIP
     }
 
     fun onDispatchKeyEvent(event: KeyEvent) {
@@ -602,7 +608,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
         releasePlayer()
         // Improve memory usage??? Player may hangs on a second after close
-        //Runtime.getRuntime().gc();
+        // Runtime.getRuntime().gc();
         initializePlayer()
     }
 
@@ -674,7 +680,6 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         }
         val playerGlue = playerGlue
         if (playerGlue != null) {
-            (playerGlue.getPlaybackRowPresenter() as PlaybackTransportRowPresenter).setOnActionLongClickedListener(null)
             (playerGlue.getPlaybackRowPresenter() as PlaybackTransportRowPresenter).setOnActionClickedListener(null)
             playerGlue.getPlayerAdapter().onDetachedFromHost()
             playerGlue.setHost(null)
@@ -702,7 +707,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
             createSubtitleManager()
         }
 
-        //createDebugManager();
+        // createDebugManager();
 
         createMediaSession()
 
@@ -826,7 +831,6 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
             })
         }
     }
-
 
     override fun onDestroyView() {
         super.onDestroyView()
@@ -986,7 +990,6 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
                     if (System.currentTimeMillis() - getPlayerData().getAfrSwitchTimeMs() < 5_000) {
                         return 0
                     }
-
                 }
 
                 // A seek's target isn't told to this callback, so neither its refusal nor its telling can be by position.
@@ -1145,9 +1148,9 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
                 updatePlayerBackground()
 
                 // Don't select the pending item here because multiple items will be focused.
-                //if (selected) {
+                // if (selected) {
                 //    focusPendingSuggestedItem();
-                //}
+                // }
             }
         }
         rowPresenter.enableImageHold(imageHold)
@@ -1422,7 +1425,6 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
         return author != null && Helpers.equals(part, author)
     }
-
 
     /**
      * The icons of the metadata line (views, subscribers, like, dislike, comments): the same vectors as the
@@ -1973,7 +1975,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     override fun setSeekPreviewTitle(title: String?) {
         playerGlue?.setSeekPreviewTitle(title) // seeking ui
         // NOTE: setBody re-renders ui on change
-        //mPlayerGlue.setBody(title); // full ui
+        // mPlayerGlue.setBody(title); // full ui
     }
 
     override fun setNextTitle(nextVideo: Video?) {
@@ -2272,7 +2274,6 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
             if (liveChat != null) {
                 liveChat.setVisibility(if (show) View.VISIBLE else View.GONE)
             }
-
         }
 
         if (show) {

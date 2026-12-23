@@ -1,13 +1,14 @@
 package com.campsite1191.cove.media.youtubeapi.videocategory
 
+import android.util.Log
 import com.campsite1191.cove.media.googleapi.youtubedata3.YouTubeDataApi
 import com.campsite1191.cove.media.googleapi.youtubedata3.data.SnippetResponse
 import com.campsite1191.cove.media.googleapi.youtubedata3.data.SnippetWrapper
 import com.campsite1191.cove.media.googleapi.youtubedata3.data.getCategoryId
 import com.campsite1191.cove.media.googleapi.youtubedata3.data.getChannelTitle
 import com.campsite1191.cove.media.googleapi.youtubedata3.data.getChannelUrl
-import com.campsite1191.cove.media.googleapi.youtubedata3.data.getTitle
 import com.campsite1191.cove.media.googleapi.youtubedata3.data.getPublishedAt
+import com.campsite1191.cove.media.googleapi.youtubedata3.data.getTitle
 import com.campsite1191.cove.media.googleapi.youtubedata3.data.getTopics
 import com.campsite1191.cove.media.googleapi.youtubedata3.data.getViewCount
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
@@ -15,16 +16,11 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.VideoCategory
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.VideoChannel
-import android.util.Log
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.QueryBuilder
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.media.youtubeapi.videocategory.VideoCategoryResult.PlayerMicroformatRenderer
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
-import okhttp3.HttpUrl
-import retrofit2.Call
 import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
 import java.text.SimpleDateFormat
@@ -34,6 +30,10 @@ import java.util.TimeZone
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import okhttp3.HttpUrl
+import retrofit2.Call
 
 /**
  * The categories of videos (e.g. "Music") and, with the user's own Data API key, their topics.
@@ -59,8 +59,10 @@ internal object VideoCategoryService {
     private val QUOTA_REASONS = listOf("quotaExceeded", "dailyLimitExceeded")
     private const val NO_DATE = 0L // the video has no date (e.g. private)
     private val EMPTY_MICROFORMAT = PlayerMicroformatRenderer(null, null, null)
+
     // The offset that ends a date, e.g. "-07:00" ("Z" is UTC)
     private val DATE_OFFSET = Regex("([+-])(\\d{2}):?(\\d{2})$")
+
     // The Data API gives the category id, the player its name (in English)
     private val CATEGORY_NAMES = mapOf(
         "1" to "Film & Animation", "2" to "Autos & Vehicles", "10" to "Music", "15" to "Pets & Animals", "17" to "Sports",
@@ -73,9 +75,11 @@ internal object VideoCategoryService {
     private val mVideoCategoryApi = RetrofitHelper.create(VideoCategoryApi::class.java)
     private val mYouTubeDataApi = RetrofitHelper.create(YouTubeDataApi::class.java)
     private val mExecutor = Executors.newFixedThreadPool(MAX_PARALLEL_REQUESTS)
+
     // The key that failed (e.g. out of quota) isn't tried again until then
     @Volatile
     private var mFailedKey: String? = null
+
     @Volatile
     private var mRetryKeyAfterMs = 0L
 

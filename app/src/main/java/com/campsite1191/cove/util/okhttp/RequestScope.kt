@@ -1,7 +1,7 @@
 package com.campsite1191.cove.util.okhttp
 
-import okhttp3.Call
 import java.util.ArrayList
+import okhttp3.Call
 
 /**
  * The calls one task makes on its thread (see RequestScopeInterceptor), so cancelling the task cancels them.<br></br>

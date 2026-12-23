@@ -1,15 +1,15 @@
 package com.campsite1191.cove.playback.models.controllers
 
 import com.campsite1191.cove.R
+import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.util.AppDialogUtil
-import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import java.util.LinkedHashMap
 
 open class HQDialogController : BasePlayerController() {
@@ -25,7 +25,7 @@ open class HQDialogController : BasePlayerController() {
     }
 
     override fun onViewResumed() {
-        //updateBackgroundPlayback();
+        // updateBackgroundPlayback();
     }
 
     override fun onButtonClicked(buttonId: Int, buttonState: Int) {
@@ -44,7 +44,7 @@ open class HQDialogController : BasePlayerController() {
         addVideoBufferCategory()
         addAudioDelayCategory()
         addPitchEffectCategory()
-        //addBackgroundPlaybackCategory();
+        // addBackgroundPlaybackCategory();
 
         appendOptions(mCategoriesInt)
         appendOptions(mCategories)
@@ -238,7 +238,7 @@ open class HQDialogController : BasePlayerController() {
     }
 
     private fun onDialogHide() {
-        //updateBackgroundPlayback();
+        // updateBackgroundPlayback();
 
         for (listener in mHideListeners) {
             listener.run()
@@ -249,20 +249,20 @@ open class HQDialogController : BasePlayerController() {
         mCategoriesInt.clear()
     }
 
-    //private void updateBackgroundPlayback() {
+    // private void updateBackgroundPlayback() {
     //    ViewManager.instance(getContext()).blockTop(null);
     //
     //    if (getPlayer() != null) {
     //        getPlayer().setBackgroundMode(getPlayerData().getBackgroundMode());
     //    }
-    //}
+    // }
 
-    //private void addBackgroundPlaybackCategory() {
+    // private void addBackgroundPlaybackCategory() {
     //    OptionCategory category =
     //            AppDialogUtil.createBackgroundPlaybackCategory(getContext(), getPlayerData(), GeneralData.instance(getContext()), this::updateBackgroundPlayback);
     //
     //    addCategoryInt(category);
-    //}
+    // }
 
     private fun removeCategoryInt(id: Int) {
         mCategoriesInt.remove(id)

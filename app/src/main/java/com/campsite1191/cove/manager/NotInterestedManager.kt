@@ -3,15 +3,14 @@ package com.campsite1191.cove.manager
 import android.content.Context
 import com.campsite1191.cove.di.MediaServiceEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
-import javax.inject.Singleton
-
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * The videos marked "Not interested" and the channels marked "Don't recommend channel" in the app.<br/>
@@ -24,6 +23,7 @@ class NotInterestedManager @Inject constructor(@ApplicationContext private val m
     // Read in the background while the groups are created
     private val mVideoIds: MutableSet<String> = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
     private val mChannels = CopyOnWriteArrayList<Channel>()
+
     @Volatile
     private var mAccount: String? = null // the one they were marked with
     private var mAccountSource: AccountSource = AccountSource {

@@ -2,6 +2,13 @@ package com.campsite1191.cove.media.googlecommon.common.helpers
 
 import android.os.SystemClock
 import android.util.Log
+import java.io.IOException
+import java.io.InterruptedIOException
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.Proxy
+import java.net.SocketTimeoutException
+import java.util.concurrent.Callable
 import okhttp3.Call
 import okhttp3.Connection
 import okhttp3.EventListener
@@ -10,13 +17,6 @@ import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody
-import java.io.IOException
-import java.io.InterruptedIOException
-import java.net.InetAddress
-import java.net.InetSocketAddress
-import java.net.Proxy
-import java.net.SocketTimeoutException
-import java.util.concurrent.Callable
 
 /**
  * YouTube's /next requests (a video's metadata, its suggestions' continuations, its comments, its info cards), each as it went: when
@@ -33,45 +33,55 @@ object NextExchanges {
      * What a /next was made for (see withPurpose): a video's metadata, which says what plays next (see WatchNextService#getMetadata)
      */
     const val PURPOSE_METADATA = "metadata"
+
     /**
      * A video's metadata asked again without the account, its /next refused as automated queries (see WatchNextService#getWatchNext)
      */
     const val PURPOSE_METADATA_SIGNED_OUT = "metadata_signed_out"
+
     /**
      * A video's owners' channels (see WatchNextService#getChannelHandles)
      */
     const val PURPOSE_CHANNEL_HANDLES = "channel_handles"
+
     /**
      * More of the suggestions under a video (see WatchNextService#continueGroup)
      */
     const val PURPOSE_SUGGESTIONS = "suggestions"
     const val PURPOSE_INFO_CARDS = "info_cards"
+
     /**
      * A page of a video's comments, or of a comment's replies (see CommentsServiceInt#getComments)
      */
     const val PURPOSE_COMMENTS = "comments"
+
     /**
      * The comment's page read for its like button's params (see CommentsServiceInt#toggleLike)
      */
     const val PURPOSE_COMMENT_LIKE = "comment_like"
+
     /**
      * A video's /next refused as automated queries, asked again unchanged: the control of the two below, asked at the same time
      * (see NextRefusalProbes)
      */
     const val PURPOSE_PROBE_SAME = "probe_same"
+
     /**
      * The refused one asked again with the client's name and version in headers, as the TV /player is
      */
     const val PURPOSE_PROBE_CLIENT_HEADERS = "probe_client_headers"
+
     /**
      * The refused one asked again without the account
      */
     const val PURPOSE_PROBE_SIGNED_OUT = "probe_signed_out"
+
     /**
      * Made with no purpose told
      */
     const val PURPOSE_OTHER = "other"
     private const val PATH = "/youtubei/v1/next"
+
     /**
      * Of a failed answer's body, at most: an HTML page's text may come after its head, and the app keeps a page's whole text
      */
@@ -98,47 +108,56 @@ object NextExchanges {
          */
         var ms = -1L
             internal set
+
         /**
          * The server's answer, of the last try (see unauthorizedMs): -1 for none
          */
         var code = -1
             internal set
+
         /**
          * Till the answer's headers came, from its beginning
          */
         var headersMs = -1L
             internal set
+
         /**
          * From the request sent to the answer beginning: the server's time and the network's round trip. A server that holds a
          * request before it answers takes it here.
          */
         var waitMs = -1L
             internal set
+
         /**
          * Its body, from its first byte to its last
          */
         var bodyMs = -1L
             internal set
+
         /**
          * The body as it came over the network (compressed), -1 when not read to its end
          */
         var bytes = -1L
             internal set
+
         /**
          * E.g. "h2", "http/1.1"
          */
         var protocol: String? = null
             internal set
+
         /**
          * Its media type, e.g. "application/json", "text/html"
          */
         var contentType: String? = null
             internal set
+
         /**
          * Its connection was one made before: null when it got none (failed before)
          */
         var isReused: Boolean? = null
             internal set
+
         /**
          * Of a connection made for it: the address lookup, the connection with its TLS, and its TLS
          */
@@ -148,12 +167,14 @@ object NextExchanges {
             internal set
         var tlsMs = -1L
             internal set
+
         /**
          * When a 401 came first, from its beginning: its token was made again and it was tried once more (see
          * RetrofitOkHttpHelper#UnauthorizedHandler)
          */
         var unauthorizedMs = -1L
             internal set
+
         /**
          * How long making the new token took after a 401, and whether one was made: none, the 401 is the answer
          */
@@ -161,17 +182,20 @@ object NextExchanges {
             internal set
         var isTokenMade = false
             internal set
+
         /**
          * The start of a failed answer's body (up to 16 KB), as it came: e.g. the server's error, or a page in place of the answer.
          * Null for none.
          */
         var errorBody: String? = null
             internal set
+
         /**
          * Why no answer came, the request's URL in its message (see RetrofitHelper#getResponse). Null for none.
          */
         var error: Throwable? = null
             internal set
+
         /**
          * Dropped before its answer: its call was cancelled, or its thread interrupted (the load disposed)
          */
@@ -181,10 +205,12 @@ object NextExchanges {
 
     @Volatile
     private var listener: Listener? = null
+
     /**
      * The purpose and video told for the requests on this thread (see withPurpose)
      */
     private val told = ThreadLocal<Array<String?>>()
+
     /**
      * The one the request on this thread makes (see begin, end)
      */

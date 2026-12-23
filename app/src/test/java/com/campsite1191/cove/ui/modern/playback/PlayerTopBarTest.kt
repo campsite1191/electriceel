@@ -1,6 +1,5 @@
 package com.campsite1191.cove.ui.modern.playback
 
-import com.campsite1191.cove.ui.main.MainApplication
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -17,6 +16,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.ui.PlaybackFragment
+import com.campsite1191.cove.ui.main.MainApplication
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,7 +29,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.ConscryptMode
 import org.robolectric.annotation.GraphicsMode
-import kotlin.math.abs
 
 /**
  * The metadata line's icons: a narrow outlined glyph (views' play arrow) must draw at the cap height

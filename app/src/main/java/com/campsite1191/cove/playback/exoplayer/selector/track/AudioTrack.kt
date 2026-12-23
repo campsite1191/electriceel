@@ -1,7 +1,7 @@
 package com.campsite1191.cove.playback.exoplayer.selector.track
 
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
+import com.campsite1191.cove.util.helpers.Helpers
 
 class AudioTrack(rendererIndex: Int) : MediaTrack(rendererIndex) {
     override fun inBounds(track2: MediaTrack?): Int {

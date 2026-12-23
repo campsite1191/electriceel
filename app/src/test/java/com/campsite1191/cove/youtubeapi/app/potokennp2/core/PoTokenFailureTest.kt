@@ -1,15 +1,15 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokennp2.core
 
-import org.chromium.net.NetworkException
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.concurrent.ExecutionException
 import javax.net.ssl.SSLHandshakeException
+import org.chromium.net.NetworkException
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
 class PoTokenFailureTest {
     /**
@@ -62,8 +62,7 @@ class PoTokenFailureTest {
         assertEquals("http_403, challenge www.youtube.com",
             describePoTokenFailure(BotGuardRequestException("challenge www.youtube.com", PoTokenException("Invalid response code: 403"))))
         // Wrapped as the provider gets it from the generator's task
-        assertEquals("TLS failed, interpreter www.google.com", describePoTokenFailure(ExecutionException(
-            BotGuardRequestException("interpreter www.google.com", SSLHandshakeException(TRUST_ANCHOR)))))
+        assertEquals("TLS failed, interpreter www.google.com", describePoTokenFailure(ExecutionException(BotGuardRequestException("interpreter www.google.com", SSLHandshakeException(TRUST_ANCHOR)))))
     }
 
     /**
