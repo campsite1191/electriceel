@@ -92,7 +92,6 @@ class ShellState {
     var backgroundVideoTitle by mutableStateOf<String?>(null)
     var kindToggleVisible by mutableStateOf(false)
     var kindToggleShorts by mutableStateOf(false)
-    var micListening by mutableStateOf(false)
 }
 
 /**
@@ -105,7 +104,6 @@ interface ShellHost {
     fun onAccountClicked()
     fun onAccountLongClicked()
     fun onSearchClicked()
-    fun onMicClicked()
     fun onQuickToggleClicked()
     fun onBackgroundVideoClicked()
     fun onKindToggleClicked()
@@ -115,11 +113,11 @@ interface ShellHost {
 
 /**
  * Imperative hooks of the shell for the View layer: focus the rail/selected section and the
- * search box, and tell whether the rail has the focus.
+ * top bar, and tell whether the rail has the focus.
  */
 class ShellController {
     internal val sectionRequesters = mutableMapOf<Int, FocusRequester>()
-    internal var searchRequester: FocusRequester? = null
+    internal var topBarRequester: FocusRequester? = null
     internal var contentRequester: FocusRequester? = null
     internal var railFocused = false
 
@@ -132,9 +130,9 @@ class ShellController {
         }
     }
 
-    fun focusSearch() {
+    fun focusTopBar() {
         try {
-            searchRequester?.requestFocus()
+            topBarRequester?.requestFocus()
         } catch (e: IllegalStateException) {
             // Not attached yet
         }
@@ -263,7 +261,11 @@ fun BrowseShell(
                                 true
                             }
                             Key.DirectionUp -> {
-                                controller.focusSearch()
+                                if (state.searchGroupVisible &&
+                                    (state.kindToggleVisible || state.quickToggleVisible || state.backgroundVideoTitle != null)
+                                ) {
+                                    controller.focusTopBar()
+                                }
                                 true
                             }
                             else -> false
@@ -319,12 +321,18 @@ private fun TopBar(
     onFocusedPill: Color,
     surface10: Color,
 ) {
-    var micFocused by remember { mutableStateOf(false) }
-    var searchFocused by remember { mutableStateOf(false) }
-    val searchRequester = remember { FocusRequester() }
+    val firstRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) {
-        controller.searchRequester = searchRequester
+        controller.topBarRequester = firstRequester
     }
+
+    // The first shown control takes the focus of the up key from the content
+    val kindVisible = state.kindToggleVisible
+    val quickVisible = state.quickToggleVisible
+    val backgroundTitle = state.backgroundVideoTitle
+    val kindFirst = kindVisible
+    val quickFirst = !kindVisible && quickVisible
+    val backgroundFirst = !kindVisible && !quickVisible && backgroundTitle != null
 
     Box(Modifier.fillMaxWidth().padding(top = Tokens.TopBar.top)) {
         Row(
@@ -336,92 +344,7 @@ private fun TopBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Tokens.Control.gap),
         ) {
-            if (state.searchEnabled) {
-                // Mic: 36dp circle, 9dp padding (18dp glyph), surface10 / focused pill / accent while listening
-                Box(
-                    modifier = Modifier
-                        .size(Tokens.Control.height)
-                        .clip(CircleShape)
-                        .background(
-                            when {
-                                micFocused -> focusedPill
-                                state.micListening -> Color(ColorScheme.accent(context))
-                                else -> surface10
-                            }
-                        )
-                        .onFocusChanged { micFocused = it.isFocused }
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            enabled = state.searchGroupVisible,
-                            onClick = host::onMicClicked,
-                        )
-                        .onKeyEvent { event ->
-                            if (!state.searchGroupVisible || event.type != KeyEventType.KeyDown) {
-                                return@onKeyEvent false
-                            }
-
-                            when (event.key) {
-                                Key.DirectionDown -> {
-                                    host.onFocusContent()
-                                    true
-                                }
-                                else -> false
-                            }
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_mic),
-                        contentDescription = context.getString(CommonR.string.settings_search),
-                        colorFilter = ColorFilter.tint(if (micFocused) onFocusedPill else inactive),
-                        modifier = Modifier.size(Tokens.Icon.inline),
-                    )
-                }
-
-                // Search pill: 315x36dp, 18sp bold, surface10 / focused pill
-                Box(
-                    modifier = Modifier
-                        .width(Tokens.Control.maxWidth)
-                        .heightIn(min = Tokens.Control.height)
-                        .clip(RoundedCornerShape(Tokens.Control.radius))
-                        .background(if (searchFocused) focusedPill else surface10)
-                        .onFocusChanged { searchFocused = it.isFocused }
-                        .focusRequester(searchRequester)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            enabled = state.searchGroupVisible,
-                            onClick = host::onSearchClicked,
-                        )
-                        .onKeyEvent { event ->
-                            if (!state.searchGroupVisible || event.type != KeyEventType.KeyDown) {
-                                return@onKeyEvent false
-                            }
-
-                            when (event.key) {
-                                Key.DirectionDown -> {
-                                    host.onFocusContent()
-                                    true
-                                }
-                                else -> false
-                            }
-                        }
-                        .padding(vertical = Tokens.Control.textInset),
-                    contentAlignment = Alignment.CenterStart,
-                ) {
-                    Text(
-                        text = state.searchText,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = if (searchFocused) onFocusedPill else secondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = Tokens.Control.padding),
-                    )
-                }
-            }
-
-            if (state.kindToggleVisible) {
+            if (kindVisible) {
                 TopBarCircle(
                     context = context,
                     iconRes = if (state.kindToggleShorts) R.drawable.ic_shorts else R.drawable.ic_smart_display,
@@ -433,10 +356,11 @@ private fun TopBar(
                     surface10 = surface10,
                     onClick = host::onKindToggleClicked,
                     onDown = host::onFocusContent,
+                    requester = firstRequester.takeIf { kindFirst },
                 )
             }
 
-            if (state.quickToggleVisible) {
+            if (quickVisible) {
                 TopBarCircle(
                     context = context,
                     iconRes = R.drawable.browse_title_quick_toggles,
@@ -448,10 +372,10 @@ private fun TopBar(
                     surface10 = surface10,
                     onClick = host::onQuickToggleClicked,
                     onDown = host::onFocusContent,
+                    requester = firstRequester.takeIf { quickFirst },
                 )
             }
 
-            val backgroundTitle = state.backgroundVideoTitle
             if (backgroundTitle != null) {
                 BackgroundVideoPill(
                     context = context,
@@ -463,6 +387,7 @@ private fun TopBar(
                     surface10 = surface10,
                     onClick = host::onBackgroundVideoClicked,
                     onDown = host::onFocusContent,
+                    requester = firstRequester.takeIf { backgroundFirst },
                 )
             }
         }
@@ -502,6 +427,7 @@ private fun TopBarCircle(
     surface10: Color,
     onClick: () -> Unit,
     onDown: () -> Unit,
+    requester: FocusRequester? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
 
@@ -510,6 +436,7 @@ private fun TopBarCircle(
             .size(Tokens.Control.height)
             .clip(CircleShape)
             .background(if (focused) focusedPill else surface10)
+            .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -552,6 +479,7 @@ private fun BackgroundVideoPill(
     surface10: Color,
     onClick: () -> Unit,
     onDown: () -> Unit,
+    requester: FocusRequester? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
 
@@ -561,6 +489,7 @@ private fun BackgroundVideoPill(
             .widthIn(max = Tokens.Control.maxWidth)
             .clip(RoundedCornerShape(Tokens.Control.radius))
             .background(if (focused) focusedPill else surface10)
+            .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -619,6 +548,7 @@ private fun Rail(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val startKey = if (rtl) Key.DirectionRight else Key.DirectionLeft
     val endKey = if (rtl) Key.DirectionLeft else Key.DirectionRight
+    val searchVisible = state.searchGroupVisible && state.searchEnabled
 
     Box(
         modifier = Modifier
@@ -657,7 +587,7 @@ private fun Rail(
                 },
                 onClick = host::onAccountClicked,
                 first = true,
-                last = state.sections.isEmpty(),
+                last = state.sections.isEmpty() && !searchVisible,
                 startKey = startKey,
                 endKey = endKey,
                 onLeaveRail = host::onFocusContent,
@@ -679,6 +609,42 @@ private fun Rail(
                 )
                 .verticalScroll(rememberScrollState()),
         ) {
+            if (searchVisible) {
+                val key = "search"
+                val focused = focusedKey == key
+
+                RailItem(
+                    iconRes = R.drawable.ic_search,
+                    iconSize = Tokens.Icon.inline,
+                    iconStart = Tokens.Rail.iconStart,
+                    label = state.searchText.ifEmpty { context.getString(CommonR.string.title_search) }.sentenceCase() ?: "",
+                    expanded = expandFraction > 0f,
+                    focused = focused,
+                    pill = focused && expandFraction > 0f,
+                    filled = false,
+                    primary = primary,
+                    inactive = inactive,
+                    focusedPill = focusedPill,
+                    onFocusedPill = onFocusedPill,
+                    expandFraction = expandFraction,
+                    onFocusChanged = {
+                        val newKey = if (it) key else null
+                        if (newKey != focusedKey) {
+                            onFocusedKey(newKey)
+                        }
+                    },
+                    onClick = host::onSearchClicked,
+                    first = !state.accountVisible,
+                    last = state.sections.isEmpty(),
+                    startKey = startKey,
+                    endKey = endKey,
+                    onLeaveRail = host::onFocusContent,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = Tokens.Rail.itemHeight),
+                )
+            }
+
             state.sections.forEachIndexed { index, section ->
                 val key = "s:${section.id}"
                 val focused = focusedKey == key
@@ -715,7 +681,7 @@ private fun Rail(
                         }
                     },
                     onClick = { host.onSectionClicked(section.id) },
-                    first = !state.accountVisible && index == 0,
+                    first = !state.accountVisible && !searchVisible && index == 0,
                     last = index == state.sections.lastIndex,
                     startKey = startKey,
                     endKey = endKey,

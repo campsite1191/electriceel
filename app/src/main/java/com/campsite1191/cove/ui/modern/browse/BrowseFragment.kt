@@ -58,7 +58,6 @@ import com.campsite1191.cove.ui.modern.compose.ShellHost
 import com.campsite1191.cove.ui.modern.compose.ShellSection
 import com.campsite1191.cove.ui.modern.compose.ShellState
 import com.campsite1191.cove.ui.modern.compose.setBrowseShellContent
-import com.campsite1191.cove.ui.modern.search.VoiceSearch
 import com.campsite1191.cove.ui.widgets.time.CornerClocksUpdater
 import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.util.Utils
@@ -128,7 +127,6 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
      */
     private var stateHost: SideListView? = null
     private var accountPicker: AccountPickerView? = null
-    private lateinit var voice: VoiceSearch
     private val updateAccount = Runnable { updateAccount() }
 
     // A field: the data classes hold their listeners weakly
@@ -179,44 +177,6 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
         shellView = ComposeView(requireContext())
         shellView.setBrowseShellContent(shellController, shellState, this, clockUpdater)
         root.addView(shellView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-
-        // The mic searches by voice, as the remote's voice button does. A device without speech recognition opens the search with
-        // the keyboard instead (see SearchFragment), e.g. a Fire TV, whose keyboard takes the remote's mic.
-        // While History, Subscriptions, Watch later or My videos is shown, the mic and the box search inside it (#187, #196, #197), as they
-        // search inside a playlist on its screen (see ChannelUploadsFragment): the same pixels, its results in place of its cards.
-        // The remote's search button stays YouTube's. On the Channels page they filter its channels by name (see isChannelsSearch).
-        voice = VoiceSearch(requireContext(), object : VoiceSearch.Callback {
-            override fun onListening(listening: Boolean) {
-                shellState.micListening = listening
-
-                if (listening) {
-                    shellState.searchText = getString(R.string.search_speak_now)
-                } else {
-                    updateSearchBox()
-                }
-            }
-
-            override fun onPartialResult(text: String) {
-                shellState.searchText = text
-            }
-
-            override fun onResult(text: String) {
-                if (TextUtils.isEmpty(text)) {
-                    return
-                }
-
-                if (isChannelsSearch) {
-                    filterChannels(text)
-                } else if (isSectionSearch) {
-                    presenter.searchSection(text)
-                }
-            }
-
-            override fun onUnavailable() {
-                // As the search screen: the keyboard, with its own voice input where it has one
-                showSearchKeyboard()
-            }
-        })
         // The quick toggles are changed in the settings and in the panel of the button too
         oldVideosData.setOnChange(onQuickToggleChange)
         hideContentData.setOnChange(onQuickToggleChange)
@@ -266,10 +226,6 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
 
     override fun onPause() {
         super.onPause()
-
-        if (this::voice.isInitialized) {
-            voice.stop()
-        }
 
         if (!isFragmentCreated) {
             presenter.onViewPaused()
@@ -639,14 +595,6 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
         }
     }
 
-    override fun onMicClicked() {
-        if (isChannelsSearch || isSectionSearch) {
-            voice.start()
-        } else {
-            searchPresenter.startVoice()
-        }
-    }
-
     override fun onQuickToggleClicked() {
         quickTogglePresenter.onClick()
         updateQuickToggle()
@@ -698,9 +646,10 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
         }
 
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP && content.hasFocus() && isAtTopEdge) {
-            // Pages without the top bar (or with the search button off) keep the focus where it is
-            if (this::shellState.isInitialized && shellState.searchGroupVisible && shellState.searchEnabled) {
-                shellController.focusSearch()
+            // The first top-bar button takes the focus; pages without one keep it where it is
+            if (this::shellState.isInitialized && shellState.searchGroupVisible &&
+                (shellState.kindToggleVisible || shellState.quickToggleVisible || shellState.backgroundVideoTitle != null)) {
+                shellController.focusTopBar()
             }
             return true
         }
@@ -868,11 +817,6 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
         if (this::shellState.isInitialized) {
             shellState.selectedId = sectionId
         }
-        // The box of another section isn't the one of History, Subscriptions or the channels: a search listening ends
-        if (this::voice.isInitialized) {
-            voice.stop()
-        }
-
         removeErrorView()
         content.removeAllViews()
         this.section = createSection(section)
