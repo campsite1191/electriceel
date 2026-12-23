@@ -27,7 +27,7 @@ import androidx.leanback.widget.VerticalGridView
 import coil3.transition.CrossfadeDrawable
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.R
-import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
+import com.campsite1191.cove.browse.adapter.LeanbackVideoGroupAdapter
 import com.campsite1191.cove.ui.widgets.marqueetextview.MarqueeTextView
 import com.campsite1191.cove.ui.widgets.marqueetextviewcompat.MarqueeTextViewCompat
 import com.campsite1191.cove.ui.widgets.speedmarquee.SpeedMarquee
@@ -184,8 +184,8 @@ object ViewUtil {
     @JvmStatic
     fun isListRowEmpty(obj: Any?): Boolean {
         if (obj is ListRow) {
-            val adapter = obj.adapter as VideoGroupObjectAdapter?
-            return adapter == null || adapter.isEmpty()
+            val adapter = obj.adapter as? LeanbackVideoGroupAdapter ?: return true
+            return adapter.delegate.isEmpty()
         }
 
         return true

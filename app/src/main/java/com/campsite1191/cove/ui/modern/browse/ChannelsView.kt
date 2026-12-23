@@ -103,7 +103,7 @@ class ChannelsView(
     cardPresenter: CardPresenter,
 ) : SideListView(context, title, presenter, cardPresenter) {
     // The presenter is only the adapter's: the channels are drawn in Compose (see ChannelRow)
-    private val channels = HeaderVideoGroupObjectAdapter(cardPresenter)
+    private val channels = HeaderVideoGroupObjectAdapter()
     private val handler = Handler(Looper.getMainLooper())
     private var scope = createScope()
     private val _state = MutableStateFlow(ChannelsState())

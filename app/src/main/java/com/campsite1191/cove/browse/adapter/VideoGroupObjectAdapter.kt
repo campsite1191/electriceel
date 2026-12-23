@@ -1,9 +1,6 @@
 package com.campsite1191.cove.browse.adapter
 
 import androidx.annotation.Nullable
-import androidx.leanback.widget.ObjectAdapter
-import androidx.leanback.widget.Presenter
-import androidx.leanback.widget.PresenterSelector
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.misc.WeakHashSet
 import com.campsite1191.cove.model.Video
@@ -12,7 +9,23 @@ import java.util.Collections
 import java.util.IdentityHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
-open class VideoGroupObjectAdapter : ObjectAdapter {
+/**
+ * The cards of one or more video groups: an app-owned observable list, no Leanback adapter in between.
+ * The Compose browse views read it as a data model and listen to its changes (see [Observer]). The
+ * classic Leanback path wraps it in a [LeanbackVideoGroupAdapter].
+ */
+open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
+    /**
+     * The changes of the list, as Leanback's ObjectAdapter.DataObserver reports them: in the order they happen.
+     */
+    interface Observer {
+        fun onChanged() {}
+        fun onItemRangeChanged(positionStart: Int, itemCount: Int) {}
+        fun onItemRangeInserted(positionStart: Int, itemCount: Int) {}
+        fun onItemRangeRemoved(positionStart: Int, itemCount: Int) {}
+    }
+
+    private val observers = CopyOnWriteArrayList<Observer>()
     private val videoItems = ArrayList<Video>()
     // CopyOnWriteArrayList to fix Fatal Exception: java.lang.ArrayIndexOutOfBoundsException: length=10; index=-1
     private val videoGroups = CopyOnWriteArrayList<VideoGroup>() // keep groups from being garbage collected
@@ -24,19 +37,7 @@ open class VideoGroupObjectAdapter : ObjectAdapter {
     private val removedItems = ArrayList<Video>()
     private var onFiltered: Runnable? = null
 
-    constructor(videoGroup: VideoGroup?, presenter: Presenter) : super(presenter) {
-        initData(videoGroup)
-    }
-
-    constructor(videoGroup: VideoGroup?, presenter: PresenterSelector) : super(presenter) {
-        initData(videoGroup)
-    }
-
-    constructor(presenter: Presenter) : this(null, presenter)
-
-    constructor(presenter: PresenterSelector) : this(null, presenter)
-
-    private fun initData(videoGroup: VideoGroup?) {
+    init {
         adapterRegistry.add(this)
 
         if (videoGroup != null) {
@@ -44,16 +45,48 @@ open class VideoGroupObjectAdapter : ObjectAdapter {
         }
     }
 
-    override fun size(): Int {
+    open fun size(): Int {
         return videoItems.size
     }
 
-    override fun get(index: Int): Any? {
+    open operator fun get(index: Int): Any? {
         if (index < 0 || index >= videoItems.size) {
             return null
         }
 
         return videoItems[index]
+    }
+
+    fun registerObserver(observer: Observer) {
+        observers.addIfAbsent(observer)
+    }
+
+    fun unregisterObserver(observer: Observer) {
+        observers.remove(observer)
+    }
+
+    protected fun notifyChanged() {
+        for (observer in observers) {
+            observer.onChanged()
+        }
+    }
+
+    protected fun notifyItemRangeChanged(positionStart: Int, itemCount: Int) {
+        for (observer in observers) {
+            observer.onItemRangeChanged(positionStart, itemCount)
+        }
+    }
+
+    protected fun notifyItemRangeInserted(positionStart: Int, itemCount: Int) {
+        for (observer in observers) {
+            observer.onItemRangeInserted(positionStart, itemCount)
+        }
+    }
+
+    protected fun notifyItemRangeRemoved(positionStart: Int, itemCount: Int) {
+        for (observer in observers) {
+            observer.onItemRangeRemoved(positionStart, itemCount)
+        }
     }
 
     val all: List<Video>

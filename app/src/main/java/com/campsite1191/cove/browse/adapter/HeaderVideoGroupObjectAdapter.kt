@@ -1,26 +1,16 @@
 package com.campsite1191.cove.browse.adapter
 
 import android.text.TextUtils
-import androidx.leanback.widget.Presenter
-import androidx.leanback.widget.PresenterSelector
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import java.util.ArrayList
 import java.util.Comparator
 
-class HeaderVideoGroupObjectAdapter : VideoGroupObjectAdapter {
+class HeaderVideoGroupObjectAdapter : VideoGroupObjectAdapter() {
     private var header: Any? = null
     private var allItems: List<Video>? = null
     private var allGroupsKept: List<VideoGroup>? = null // keep away from garbage collector
-
-    constructor(videoGroup: VideoGroup, presenter: Presenter) : super(videoGroup, presenter)
-
-    constructor(videoGroup: VideoGroup, presenter: PresenterSelector) : super(videoGroup, presenter)
-
-    constructor(presenter: Presenter) : super(presenter)
-
-    constructor(presenter: PresenterSelector) : super(presenter)
 
     override fun size(): Int {
         return super.size() + if (header != null) 1 else 0

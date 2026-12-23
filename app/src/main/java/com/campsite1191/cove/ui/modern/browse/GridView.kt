@@ -77,7 +77,7 @@ class GridView(
     cardPresenter: CardPresenter,
 ) : FrameLayout(context), Section {
     private var scope = createScope()
-    private val adapter = VideoGroupObjectAdapter(cardPresenter)
+    private val adapter = VideoGroupObjectAdapter()
     private val resources = context.resources
     private val gapPx = resources.getDimensionPixelSize(R.dimen.tile_gap)
     private val textAreaPx = resources.getDimensionPixelSize(R.dimen.tile_text_area)

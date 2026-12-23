@@ -1,8 +1,6 @@
 package com.campsite1191.cove.browse.adapter
 
 import android.app.Application
-import androidx.leanback.widget.Presenter
-import androidx.leanback.widget.PresenterSelector
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import org.junit.Assert.assertEquals
@@ -30,7 +28,7 @@ class VideoGroupObjectAdapterTest {
     fun aVideoRemovedOnlyFromTheGridDoesntComeBack() {
         val videos = videos("a", "b", "c", "d")
         val group = group(videos)
-        val adapter = VideoGroupObjectAdapter(group, noPresenter)
+        val adapter = VideoGroupObjectAdapter(group)
 
         adapter.remove(otherGroup(video("d")))
 
@@ -47,7 +45,7 @@ class VideoGroupObjectAdapterTest {
     fun aRemovedVideoGivenAgainDoesntComeBack() {
         val videos = videos("a", "b", "c", "d")
         val group = group(videos)
-        val adapter = VideoGroupObjectAdapter(group, noPresenter)
+        val adapter = VideoGroupObjectAdapter(group)
 
         adapter.remove(otherGroup(videos[1]))
 
@@ -65,7 +63,7 @@ class VideoGroupObjectAdapterTest {
         val videos = videos("a", "b")
         videos[0].playlistId = "PLplaylist"
         val group = group(videos)
-        val adapter = VideoGroupObjectAdapter(group, noPresenter)
+        val adapter = VideoGroupObjectAdapter(group)
 
         adapter.remove(otherGroup(videos[0]))
 
@@ -83,7 +81,7 @@ class VideoGroupObjectAdapterTest {
     fun aPrependedPageAddsItsNewVideosFirst() {
         val videos = videos("a", "b")
         val group = group(videos)
-        val adapter = VideoGroupObjectAdapter(group, noPresenter)
+        val adapter = VideoGroupObjectAdapter(group)
 
         val next = video("z")
         next.setGroup(group)
@@ -99,7 +97,7 @@ class VideoGroupObjectAdapterTest {
      */
     @Test
     fun clearForgetsTheRemovedVideos() {
-        val adapter = VideoGroupObjectAdapter(group(videos("a", "b")), noPresenter)
+        val adapter = VideoGroupObjectAdapter(group(videos("a", "b")))
 
         adapter.remove(otherGroup(video("b")))
         adapter.clear()
@@ -174,11 +172,5 @@ class VideoGroupObjectAdapterTest {
         // Apart from other adapters' groups: a removal is passed on to the adapter whose last group has the id (see notifyOtherAdapters)
         private const val GROUP_ID = 0x7e57_0001
         private const val OTHER_GROUP_ID = 0x7e57_0002
-
-        private val noPresenter = object : PresenterSelector() {
-            override fun getPresenter(item: Any?): Presenter? {
-                return null
-            }
-        }
     }
 }

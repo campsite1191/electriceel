@@ -84,6 +84,7 @@ import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.util.CompactInfo
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.R
+import com.campsite1191.cove.browse.adapter.LeanbackVideoGroupAdapter
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.presenter.CardHold
 import com.campsite1191.cove.presenter.CustomListRowPresenter
@@ -1986,7 +1987,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
                 if (group.isShorts()) shortsPresenter
                 else if (group.isChapters() && chaptersPresenter != null) chaptersPresenter!!
                 else cardPresenter
-            val videoGroupAdapter = VideoGroupObjectAdapter(group, presenter)
+            val videoGroupAdapter = VideoGroupObjectAdapter(group)
 
             videoGroupAdapters[videoGroupId] = videoGroupAdapter
             // Its last card hidden by the filters (e.g. a channel blocked): no empty row is left, as after a removal (see
@@ -2004,7 +2005,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
                 }
             }
 
-            val row = ListRow(rowHeader, videoGroupAdapter)
+            val row = ListRow(rowHeader, LeanbackVideoGroupAdapter(videoGroupAdapter, presenter))
 
             val newPosition = group.getPosition() + SUGGESTIONS_START_INDEX
             if (group.getPosition() == -1 || newPosition > rowsAdapter.size()) {
@@ -2062,7 +2063,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
             val row = rowsAdapter.get(i)
 
             if (row is ListRow) {
-                val current = row.getAdapter()
+                val current = (row.getAdapter() as? LeanbackVideoGroupAdapter)?.delegate
 
                 if (current === adapter) {
                     index = rowsAdapter.indexOf(row)
@@ -2087,8 +2088,10 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         var result: VideoGroup? = null
 
         if (row is ListRow) {
-            val adapter = row.getAdapter() as VideoGroupObjectAdapter
-            result = VideoGroup.from(adapter.all)
+            val adapter = (row.getAdapter() as? LeanbackVideoGroupAdapter)?.delegate
+            if (adapter != null) {
+                result = VideoGroup.from(adapter.all)
+            }
         }
 
         return result
@@ -2135,7 +2138,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
         val row = holder?.getRow()
 
-        if (row is ListRow && row.getAdapter() === existingAdapter) {
+        if (row is ListRow && (row.getAdapter() as? LeanbackVideoGroupAdapter)?.delegate === existingAdapter) {
             rowViewHolder = holder
         } else {
             val rowIndex = getRowAdapterIndex(existingAdapter)

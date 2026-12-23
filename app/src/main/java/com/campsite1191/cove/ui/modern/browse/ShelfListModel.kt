@@ -96,7 +96,7 @@ class ShelfListModel(
             return
         }
 
-        val adapter = VideoGroupObjectAdapter(group, cardPresenter)
+        val adapter = VideoGroupObjectAdapter(group)
         val id = group.id
         adapters[id] = adapter
         val shelf = Shelf(group.title, isShorts(group), adapter)
