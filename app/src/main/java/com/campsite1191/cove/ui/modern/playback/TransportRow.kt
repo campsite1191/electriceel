@@ -83,7 +83,7 @@ class TransportState {
     var segments by mutableStateOf<List<SeekBarSegment>>(emptyList())
     var focusRequest by mutableStateOf(TransportFocus.NONE)
 
-    /** The controls row's action pills, in the adapter's order (see [ModernVideoPlayerGlue]). */
+    /** The action pills, in the player's action order (see [ModernVideoPlayerGlue]). */
     var pills by mutableStateOf<List<TransportPill>>(emptyList())
 
     /** The pill to focus on the next frame, if any. */
@@ -459,9 +459,9 @@ private fun PlayPause(
                 ),
                 contentDescription = stringResource(
                     if (playPause.showPlay) {
-                        androidx.leanback.R.string.lb_playback_controls_play
+                        R.string.player_play
                     } else {
-                        androidx.leanback.R.string.lb_playback_controls_pause
+                        R.string.player_pause
                     },
                 ),
                 tint = if (focused) palette.onFocusedPill else palette.primary,
@@ -475,9 +475,9 @@ private fun PlayPause(
             Text(
                 text = stringResource(
                     if (playPause.showPlay) {
-                        androidx.leanback.R.string.lb_playback_controls_play
+                        R.string.player_play
                     } else {
-                        androidx.leanback.R.string.lb_playback_controls_pause
+                        R.string.player_pause
                     },
                 ),
                 style = MaterialTheme.typography.labelSmall,

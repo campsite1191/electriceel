@@ -65,6 +65,12 @@ import kotlin.math.roundToInt
  * [setDescriptionPresenter]. This can be an instance of
  * [AbstractDetailsDescriptionPresenter]. The application can access the
  * detailed description ViewHolder from [ViewHolder.getDescriptionViewHolder].
+ *
+ * The controls bar is not part of this row: the transport (play/pause) and the action pills are
+ * drawn in Compose (see TransportRow), and the app-owned actions are clicked there directly.
+ * This presenter stays as the host of the row's seek bar, time labels, live indicator,
+ * storyboard previews and description, which the player glue's seek mode and progress updates
+ * are wired through (see PlaybackTransportControlGlue).
  */
 open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
     interface TopEdgeFocusListener {
@@ -103,11 +109,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         val mTotalTimePaddingLeft: Int
 
         /**
-         * The "/" between the current and the total time (classic layout only)
-         */
-        val mSeparateTime: View?
-
-        /**
          * The dots between the elapsed and the remaining time, and between the quality line and the duration
          * (modern row only)
          */
@@ -131,7 +132,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         val mCurrentTime: TextView?
         val mEndingTime: TextView?
         val mQualityInfo: TextView?
-        val mAdditionalInfo: ViewGroup?
         val mTimeInfo: ViewGroup?
 
         var mTotalTimeInMs = Long.MIN_VALUE
@@ -207,13 +207,11 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             mDescriptionDock = rootView.findViewById(R.id.description_dock)
             mCurrentTime = rootView.findViewById(R.id.current_time)
             mTotalTime = rootView.findViewById(R.id.total_time)
-            mSeparateTime = rootView.findViewById(AppR.id.separate_time)
             mLiveText = rootView.context.getString(CommonR.string.badge_live)
             mQualityInfo = rootView.findViewById(AppR.id.quality_info)
             mEndingTime = rootView.findViewById(AppR.id.ending_time)
             mEndingTimeFormat = rootView.context.getString(CommonR.string.player_ending_time)
             mRemainingTimeFormat = rootView.context.getString(CommonR.string.player_remaining_time)
-            mAdditionalInfo = rootView.findViewById(AppR.id.additional_info)
             mTimeInfo = rootView.findViewById(AppR.id.time_info)
             mQualitySeparator = rootView.findViewById(AppR.id.quality_separator)
             mTimeSeparator = rootView.findViewById(AppR.id.time_separator)
@@ -677,7 +675,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             when (mode) {
                 CONTROLS_MODE_FULL -> {
                     mDescriptionViewHolder!!.view.visibility = View.VISIBLE
-                    mAdditionalInfo?.visibility = View.VISIBLE
                     // mTimeInfo.setVisibility(View.VISIBLE);
                     // Don't set to GONE or carousel will crash (can't properly calculate length)
                     mThumbsBarWrapper.visibility = View.INVISIBLE
@@ -687,7 +684,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
 
                 CONTROLS_MODE_COMPACT -> {
                     mDescriptionViewHolder!!.view.visibility = View.GONE
-                    mAdditionalInfo?.visibility = View.GONE
                     // mTimeInfo.setVisibility(View.GONE);
                     mThumbsBarWrapper.visibility = View.VISIBLE
                 }
@@ -780,7 +776,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                 }
             }
 
-            mSeparateTime?.visibility = if (liveState == LIVE_NONE) View.VISIBLE else View.GONE
 
             if (wasLive != (liveState != LIVE_NONE)) {
                 setLiveButton(liveState != LIVE_NONE)
@@ -1052,7 +1047,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
     var mDescriptionPresenter: Presenter? = null
     var mOnActionClickedListener: OnActionClickedListener? = null
 
-    private var mRowLayoutId = AppR.layout.lb_playback_transport_controls_row
+    private var mRowLayoutId = AppR.layout.playback_transport_row
 
     init {
         setHeaderPresenter(null)
@@ -1141,9 +1136,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             vh.mProgressBar.requestFocus()
         }
 
-        // MOD: reset player focus
-        // vh.mControlsVh.mControlBar.resetFocus();
-        // vh.mSecondaryControlsVh.mControlBar.resetFocus();
     }
 
     override fun createRowViewHolder(parent: ViewGroup): RowPresenter.ViewHolder {

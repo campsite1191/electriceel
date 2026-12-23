@@ -10,8 +10,8 @@ import androidx.compose.ui.graphics.painter.Painter
 import com.campsite1191.cove.playback.ui.actions.PlaybackAction
 
 /**
- * One action pill of the modern player controls, as the controls row adapter holds it at this
- * snapshot: [ModernVideoPlayerGlue] republishes the list when the adapter changes.
+ * One action pill of the modern player controls: the app-owned [PlaybackAction] and what it shows
+ * at this snapshot. [ModernVideoPlayerGlue] republishes the list when an action changes.
  */
 class TransportPill(
     val action: PlaybackAction,

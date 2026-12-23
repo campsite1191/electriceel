@@ -20,7 +20,6 @@ import androidx.core.content.ContextCompat
 import androidx.leanback.media.PlayerAdapter
 import androidx.leanback.widget.BaseGridView
 import androidx.leanback.widget.FocusHighlight
-import androidx.leanback.widget.HorizontalGridView
 import androidx.leanback.widget.ListRowPresenter
 import androidx.leanback.widget.OnChildViewHolderSelectedListener
 import androidx.leanback.widget.RowHeaderPresenter
@@ -58,8 +57,10 @@ import kotlin.math.min
 /**
  * Player with the modern controls overlay. Playback logic is inherited unchanged.
  *
- * The suggestions are Compose rows over the video (see PlaybackSuggestions), not Leanback rows: this
- * path keeps only the controls row in the Leanback host the base fragment sets up.
+ * The suggestions are Compose rows over the video (see PlaybackSuggestions), not Leanback rows. The
+ * controls are Compose too (times, seek bar, play/pause and the action pills, see TransportRow): the
+ * Leanback host keeps only the transport row's non-control views (seek mode, storyboard previews,
+ * time labels and description), which the player glue is wired through.
  */
 @AndroidEntryPoint
 class ModernPlaybackFragment : PlaybackFragment() {
@@ -1048,8 +1049,9 @@ class ModernPlaybackFragment : PlaybackFragment() {
 
     /**
      * The Compose transport row (times, seek bar, play/pause and the action pills) over the row's
-     * bottom: it takes the place of the leanback transport views and control bars, which stay in
-     * the layout (the presenter binds them) but are hidden.
+     * bottom: it takes the place of the Leanback transport views, which stay in the layout (the
+     * presenter binds them for seek mode and progress updates) but are hidden. The Leanback
+     * controls bar itself is gone: the pills are the app-owned actions, drawn here.
      */
     private fun styleTransport(root: View) {
         if (transportCompose == null) {

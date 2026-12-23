@@ -3,11 +3,13 @@ package com.campsite1191.cove.playback.ui.actions
 import androidx.leanback.widget.PlaybackControlsRow
 
 /**
- * Bridge for the classic player only: its Leanback controls row holds [androidx.leanback.widget.Action]s,
- * while the player's actions are app-owned [PlaybackAction]s. This exposes one as the Leanback
- * MultiAction the row (and its presenters) expect, mirroring its icon, labels and state index.
+ * Bridge between the Leanback controls row and the app-owned actions: the row holds
+ * [androidx.leanback.widget.Action]s, while the player's actions are [PlaybackAction]s. This
+ * exposes one as the Leanback MultiAction the row expects, mirroring its icon, labels and state
+ * index (and taking the row's index changes back into the [delegate]).
  *
- * The modern player does not use this: it reads the [delegate] directly.
+ * The Compose pills read the [delegate] directly; their clicks and long clicks go through this
+ * bridge only to share one dispatch path with the row's own actions and keys.
  */
 class LeanbackPlaybackAction(val delegate: PlaybackAction) :
     PlaybackControlsRow.MultiAction(delegate.id) {

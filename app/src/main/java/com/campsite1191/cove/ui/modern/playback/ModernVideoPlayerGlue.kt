@@ -7,6 +7,7 @@ import androidx.leanback.media.PlayerAdapter
 import androidx.leanback.widget.Action
 import androidx.leanback.widget.ArrayObjectAdapter
 import androidx.leanback.widget.ItemAlignmentFacet
+import androidx.leanback.widget.PlaybackControlsRow
 import androidx.leanback.widget.PlaybackRowPresenter
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.PlayerButtons
@@ -83,10 +84,17 @@ class ModernVideoPlayerGlue(
 
         for (i in adapter.size() - 1 downTo 0) {
             val action = adapter.get(i) as Action
-            if (!PlayerControlButtonPresenterSelector.isTransport(action)) {
+            if (!isTransport(action)) {
                 adapter.removeItems(i, 1)
             }
         }
+    }
+
+    /** The three Leanback transport actions: play/pause, previous and next. */
+    private fun isTransport(action: Action): Boolean {
+        return action is PlaybackControlsRow.PlayPauseAction ||
+            action is PlaybackControlsRow.SkipNextAction ||
+            action is PlaybackControlsRow.SkipPreviousAction
     }
 
     override fun onCreateSecondaryActions(adapter: ArrayObjectAdapter) {

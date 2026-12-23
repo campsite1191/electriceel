@@ -13,16 +13,13 @@ import androidx.leanback.widget.Action
 import androidx.leanback.widget.ArrayObjectAdapter
 import androidx.leanback.widget.ObjectAdapter
 import androidx.leanback.widget.PlaybackControlsRow
-import androidx.leanback.widget.PlaybackRowPresenter
 import coil3.asDrawable
 import coil3.imageLoader
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.transformations
 import coil3.transform.CircleCropTransformation
-import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.PlayerButtons
-import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.di.GeneralDataEntryPoint
 import com.campsite1191.cove.di.PlayerDataEntryPoint
@@ -54,7 +51,6 @@ import com.campsite1191.cove.playback.ui.actions.VideoInfoAction
 import com.campsite1191.cove.playback.ui.actions.VideoLinksAction
 import com.campsite1191.cove.playback.ui.actions.VideoSpeedAction
 import com.campsite1191.cove.playback.ui.playerglue.tweaks.MaxControlsVideoPlayerGlue
-import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter
 import com.campsite1191.cove.ui.mod.leanback.widget.OnActionLongClickedListener
 import com.campsite1191.cove.util.ChannelAvatars
 import com.campsite1191.cove.util.helpers.KeyHelpers
@@ -162,10 +158,6 @@ open class VideoPlayerGlue(
     override fun onCreateSecondaryActions(adapter: ArrayObjectAdapter) {
         // Does nothing
         super.onCreateSecondaryActions(adapter)
-
-        // MAX: 7 items. But with custom modification it supports more.
-        // Origin: {@link androidx.leanback.widget.ControlBarPresenter#MAX_CONTROLS}
-        // Custom mod: {@link com.campsite1191.cove.playback.ui.playerglue.ControlBarPresenter#MAX_CONTROLS}
 
         adapter.addAll(adapter.size(), getShownActions(PlayerButtons.PLAYER_CLASSIC, PlayerButtons.CLASSIC_BOTTOM_ROW))
     }

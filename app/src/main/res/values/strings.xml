@@ -1233,4 +1233,6 @@
     </plurals>
 <string name="yes_btn">Yes</string>
 <string name="no_btn">No</string>
+<string name="player_play">Play</string>
+<string name="player_pause">Pause</string>
 </resources>

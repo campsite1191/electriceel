@@ -23,7 +23,7 @@ object PlayerButtons {
 
     /**
      * The classic player's top row, after play/pause, previous and next. The clocks are here: the default buttons fill the other
-     * row, whose bar shows 12 at most (see ControlBarPresenter.MAX_CONTROLS).
+     * row.
      */
     const val CLASSIC_TOP_ROW = 0
     const val CLASSIC_BOTTOM_ROW = 1
