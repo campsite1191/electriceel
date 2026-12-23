@@ -4,8 +4,6 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.googlecommon.common.locale.LocaleManager
 import com.campsite1191.cove.media.youtubeapi.innertube.ytcfg.YtCfgService
-import com.campsite1191.cove.media.googlecommon.common.converters.json.toJsonRequestBody
-import okhttp3.RequestBody
 
 internal enum class PostDataType { Player, Browse }
 
@@ -55,7 +53,7 @@ internal class QueryBuilder(private val client: AppClient) {
     fun setVisitorData(visitorData: String?) = apply { this.visitorData = visitorData }
     fun enableGeoFix(enableGeoFix: Boolean) = apply { isGeoFixEnabled = enableGeoFix }
 
-    fun build(): RequestBody {
+    fun build(): InnertubeRequest {
         // TODO: need more robust type detection
         if (browseId != null || continuationId != null || params != null)
             type = PostDataType.Browse
@@ -90,267 +88,83 @@ internal class QueryBuilder(private val client: AppClient) {
                 signatureTimestamp = Helpers.parseInt(appService.getSignatureTimestamp(client)) // get it somewhere else?
         }
 
-        val json = """
-             {
-                "context": {
-                     ${createClientChunk()}
-                     ${createClickTrackingChunk()}
-                     ${createUserChunk()}
-                     ${createWebEmbeddedChunk()}
-                },
-                ${createTimestampChunk()}
-                ${createPotChunk()}
-                ${createVideoDataChunk()}
-                ${createBrowseDataChunk()}
-             }
-        """
-
-        // Remove all indentations
-        val result = buildString {
-            json.lineSequence().forEach { append(it.trim()) }
+        val builder = InnertubeRequestBuilder(
+            client,
+            includeBrowseDetails = browseDataCheck(),
+            language = acceptLanguage,
+            country = acceptRegion
+        )
+        builder.utcOffsetMinutes = utcOffsetMinutes
+        builder.visitorData = visitorData
+        builder.includeDefaultVisitorData = false
+        builder.clickTrackingParams = clickTrackingParams
+        builder.includeEmbeddedThirdParty = true
+        if (type == PostDataType.Player) {
+            builder.tvAppInfo = livingRoomPoTokenId?.let { InnertubeTvAppInfo(livingRoomPoTokenId = it) }
         }
 
-        // fix JSON validation
-        //return result
-        return result.replace(",}", "}").toJsonRequestBody()
+        builder.browseId = browseId
+        builder.continuation = continuationId
+        builder.playlistId = playlistId
+        builder.playlistIndex = playlistId?.let { playlistIndex?.coerceAtLeast(0) ?: 0 }
+        builder.panelId = panelId
+        builder.params = if (isGeoFixEnabled) GEO_PARAMS else params ?: client.params
+        builder.serviceIntegrityDimensions = poToken?.let { InnertubeServiceIntegrityDimensions(it) }
+        builder.playbackContext = createPlaybackContext()
+
+        if (client.isReelClient) {
+            builder.racyCheckOk = null
+            builder.contentCheckOk = null
+            builder.playerRequest = InnertubePlayerRequest(
+                racyCheckOk = true,
+                contentCheckOk = true,
+                videoId = videoId,
+                cpn = cpn
+            )
+        } else {
+            builder.racyCheckOk = true
+            builder.contentCheckOk = true
+            builder.videoId = videoId
+            builder.cpn = cpn
+        }
+
+        return builder.build()
     }
 
-    private fun createClientChunk(): String {
-        val clientVars = """
-            "clientName": "${client.clientName}",
-            "clientVersion": "${client.clientVersion}",
-            "clientScreen": "${client.clientScreen}",
-            "userAgent": "${client.userAgent}",
-        """
-        val browserVars = if (client.browserName != null && client.browserVersion != null)
-            """
-                "browserName": "${client.browserName}",
-                "browserVersion": "${client.browserVersion}",
-            """
-            else ""
-        val postVars = client.postData ?: ""
-        val tvAppInfo = if (type == PostDataType.Player)
-                livingRoomPoTokenId?.let { """ "tvAppInfo": { "livingRoomPoTokenId": "$it" }, """ } ?: ""
-            else ""
-        val postBrowseVars = if (requireNotNull(type) == PostDataType.Browse)
-                client.postDataBrowse ?: ""
-            else ""
-        val regionVars = """
-            "acceptLanguage": "${requireNotNull(acceptLanguage)}",
-            "acceptRegion": "${requireNotNull(acceptRegion)}",
-            "utcOffsetMinutes": "${requireNotNull(utcOffsetMinutes)}",
-        """
-        val visitorVar = visitorData?.let { """ "visitorData": "$visitorData" """ } ?: ""
-        return """
-             "client": {
-                $clientVars
-                $browserVars
-                $postVars
-                $tvAppInfo
-                $postBrowseVars
-                $regionVars
-                $visitorVar
-             },
-        """
-    }
-
-    private fun createClickTrackingChunk(): String {
-        return clickTrackingParams?.let {
-            """
-                "clickTracking": {
-                    "clickTrackingParams": "$it"
-                },
-            """
-        } ?: ""
-    }
-
-    private fun createWebEmbeddedChunk(): String {
-        return if (client.isEmbedded)
-            // https://github.com/yt-dlp/yt-dlp/commit/f2bd3202c0ffa3f0c0069c44ca53b625dca568bc
-            //"""
-            //    "thirdParty": {
-            //        "embedUrl": "https://www.youtube.com/embed/${requireNotNull(videoId)}"
-            //    },
-            //"""
-            // Can be any valid non-YouTube URL
-            """
-                "thirdParty": {
-                    "embedUrl": "https://www.reddit.com/"
-                },
-            """
-           else ""
-    }
-
-    private fun createUserChunk(): String {
-        return """
-           "user":{
-                "enableSafetyMode": false,
-                "lockedSafetyMode":false
-           }, 
-        """
-    }
-
-    private fun createPotChunk(): String {
-        return poToken?.let {
-            """
-               "serviceIntegrityDimensions": {
-                    "poToken": "$it"
-               }, 
-            """
-        } ?: ""
-    }
-
-    private fun createVideoDataChunk(): String {
-        val data = """
-                    "racyCheckOk": true,
-                    "contentCheckOk": true,
-                    ${createVideoIdChunk()}
-                    ${createCPNChunk()}
-                """
-        return if (client.isReelClient)
-            """
-                "playerRequest": {
-                    $data
-                },
-            """
-        else
-            """
-                $data
-            """
-    }
-
-    private fun createBrowseDataChunk(): String {
-        return """
-                    ${createBrowseIdChunk()}
-                    ${createContinuationIdChunk()}
-                    ${createPlaylistIdChunk()}
-                    ${createPanelIdChunk()}
-                    ${createParamsChunk()}
-                """
-    }
-
-    private fun createVideoIdChunk(): String {
-        return videoId?.let {
-            """
-                "videoId": "$it",
-            """
-        } ?: ""
-    }
-
-    private fun createBrowseIdChunk(): String {
-        return browseId?.let {
-            """
-                "browseId": "$it",
-            """
-        } ?: ""
-    }
-
-    private fun createContinuationIdChunk(): String {
-        return continuationId?.let {
-            """
-                "continuation": "$it",
-            """
-        } ?: ""
-    }
-
-    private fun createPlaylistIdChunk(): String {
-        // Note, that negative playlistIndex values produce error
-        return playlistId?.let {
-            """
-                "playlistId": "$it",
-                "playlistIndex": "${playlistIndex?.coerceAtLeast(0) ?: 0}",
-            """
-        } ?: ""
-    }
-
-    private fun createPanelIdChunk(): String {
-        return panelId?.let {
-            """
-                "panelId": "$it",
-            """
-        } ?: ""
-    }
-
-    private fun createCPNChunk(): String {
-        return cpn?.let {
-            """
-                "cpn": "$it",
-            """
-        } ?: ""
-    }
-
-    private fun createParamsChunk(): String {
-        val params = if (isGeoFixEnabled) GEO_PARAMS else params ?: client.params
-        return params?.let {
-            """
-                "params": "$it",
-            """
-        } ?: ""
-    }
-
-    private fun createTimestampChunk(): String {
-        // isInlinePlaybackNoAd https://iter.ca/post/yt-adblock/
-        // According to someone in the YouTube.js Discord server, setting supportXhr to false brings the URLs back for TV (matrix chat)
-        // use_ad_playback_context`: Skip preroll ads to eliminate the mandatory wait period before download.
-        // Do NOT use this when passing premium account cookies to yt-dlp, as it will result in a loss of premium formats.
-        // Only effective with the `web`, `web_safari`, `web_music` and `mweb` player clients. Either `true` or `false`
-        // use_ad_playback_context extractor-arg: https://github.com/yt-dlp/yt-dlp/commit/f7acf3c1f42cc474927ecc452205d7877af36731
+    /**
+     * isInlinePlaybackNoAd https://iter.ca/post/yt-adblock/
+     * According to someone in the YouTube.js Discord server, setting supportXhr to false brings the URLs back for TV (matrix chat)
+     * use_ad_playback_context`: Skip preroll ads to eliminate the mandatory wait period before download.
+     * Do NOT use this when passing premium account cookies to yt-dlp, as it will result in a loss of premium formats.
+     * Only effective with the `web`, `web_safari`, `web_music` and `mweb` player clients. Either `true` or `false`
+     * use_ad_playback_context extractor-arg: https://github.com/yt-dlp/yt-dlp/commit/f7acf3c1f42cc474927ecc452205d7877af36731
+     */
+    private fun createPlaybackContext(): InnertubePlaybackContext? {
         return signatureTimestamp?.let {
-            """
-                "playbackContext": {
-                    "contentPlaybackContext": {
-                        "html5Preference": "HTML5_PREF_WANTS",
-                        "lactMilliseconds": 60000,
-                        "isInlinePlaybackNoAd": true,
-                        "signatureTimestamp": $it,
-                        ${createEncryptedHostFlags()}
-                    },
-                    "devicePlaybackCapabilities": {
-                        "supportsVp9Encoding": true,
-                        "supportXhr": ${!client.isTVClient}
-                    },
-                    ${createReloadPlaybackChunk()}
-                },
-            """
-        } ?: ""
-    }
-
-    /**
-     * web_embedded player requests may need to include encryptedHostFlags in its contentPlaybackContext.
-     *
-     * This can be detected with the embeds_enable_encrypted_host_flags_enforcement experiemnt flag,
-     *
-     * but there is no harm in including encryptedHostFlags with all web_embedded player requests.
-     *
-     * ```
-     * traverse_obj(player_ytcfg, (
-     *                 'WEB_PLAYER_CONTEXT_CONFIGS', 'WEB_PLAYER_CONTEXT_CONFIG_ID_EMBEDDED_PLAYER', 'encryptedHostFlags'))
-     * ```
-     */
-    private fun createEncryptedHostFlags(): String {
-        return if (client.isEmbedded)
-            YtCfgService.getCachedEncryptedHostFlags(videoId)?.let {
-                """
-                   "encryptedHostFlags":"$it",
-                """
-            } ?: ""
-        else ""
-    }
-
-    /**
-     * Token from SABR ReloadPlayerResponse (reload_playback_params).
-     * Without it the SABR server keeps answering with ReloadPlayerResponse and no media.
-     */
-    private fun createReloadPlaybackChunk(): String {
-        return reloadPlaybackToken?.let {
-            """
-                "reloadPlaybackContext": {
-                    "reloadPlaybackParams": {
-                        "token": "$it"
-                    }
-                },
-            """
-        } ?: ""
+            // web_embedded player requests may need encryptedHostFlags in its contentPlaybackContext.
+            // This can be detected with the embeds_enable_encrypted_host_flags_enforcement experiment flag,
+            // but there is no harm in including encryptedHostFlags with all web_embedded player requests.
+            val encryptedHostFlags = if (client.isEmbedded) YtCfgService.getCachedEncryptedHostFlags(videoId) else null
+            // Token from SABR ReloadPlayerResponse (reload_playback_params).
+            // Without it the SABR server keeps answering with ReloadPlayerResponse and no media.
+            val reloadPlaybackContext = reloadPlaybackToken?.let {
+                InnertubeReloadPlaybackContext(InnertubeReloadPlaybackParams(it))
+            }
+            InnertubePlaybackContext(
+                contentPlaybackContext = InnertubeContentPlaybackContext(
+                    html5Preference = "HTML5_PREF_WANTS",
+                    lactMilliseconds = 60000,
+                    isInlinePlaybackNoAd = true,
+                    signatureTimestamp = it,
+                    encryptedHostFlags = encryptedHostFlags
+                ),
+                devicePlaybackCapabilities = InnertubeDevicePlaybackCapabilities(
+                    supportsVp9Encoding = true,
+                    supportXhr = !client.isTVClient
+                ),
+                reloadPlaybackContext = reloadPlaybackContext
+            )
+        }
     }
 
     private fun playerDataCheck() = videoId != null && type == PostDataType.Player

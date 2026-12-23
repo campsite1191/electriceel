@@ -1,8 +1,10 @@
 package com.campsite1191.cove.media.youtubeapi.channelgroups.importing.pockettube
 
 import android.net.Uri
-import com.jayway.jsonpath.JsonPath
-import com.jayway.jsonpath.PathNotFoundException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
 import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.GroupImportService
@@ -23,18 +25,19 @@ internal object PocketTubeService: GroupImportService {
     }
 
     private fun parseGroups(pocketTubeContent: String): List<ItemGroup>? {
+        val root = runCatching { Json.parseToJsonElement(pocketTubeContent) as? JsonObject }.getOrNull()
+            ?: return null
+
         // Find group names
-        val groupNames: List<String> = try {
-            JsonPath.read(pocketTubeContent, "$.ysc_collection.*~")
-        } catch (e: PathNotFoundException) {
-            return null
-        }
+        val groupNames = (root["ysc_collection"] as? JsonObject)?.keys ?: return null
 
         val result = mutableListOf<ItemGroup>()
 
         for (groupName in groupNames) {
             // Get groups content
-            val channelIds: List<String> = JsonPath.read(pocketTubeContent, "$['$groupName']")
+            val channelIds = (root[groupName] as? JsonArray)?.mapNotNull { channel ->
+                (channel as? JsonPrimitive)?.takeIf { it.isString }?.content
+            } ?: continue
 
             val items: MutableList<Item> = mutableListOf()
 

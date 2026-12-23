@@ -61,7 +61,7 @@ internal class InnertubeContext(
 
         @Serializable
         class ConfigInfo(val appInstallData: String) {
-            // Null ones are left out, as Gson did with the lateinit fields they were
+            // Null ones are left out of the JSON
             var coldConfigData: String? = null
             var coldHashData: String? = null
             var hotHashData: String? = null

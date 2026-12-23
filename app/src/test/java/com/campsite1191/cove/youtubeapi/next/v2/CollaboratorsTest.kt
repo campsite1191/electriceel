@@ -3,7 +3,6 @@ package com.campsite1191.cove.media.youtubeapi.next.v2
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 
 import androidx.test.platform.app.InstrumentationRegistry
-import com.campsite1191.cove.media.googlecommon.common.converters.json.toJsonRequestBody
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.aislist.CollaborationWatchNextApiMock
@@ -18,6 +17,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowLog
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 
 /**
  * The channels of a collaboration, from the watch-next result (no request: the results are recorded ones)
@@ -69,8 +70,8 @@ class CollaboratorsTest {
     }
 
     private fun collaboration(): MediaItemMetadata =
-        MediaItemMetadataImpl(MockUtils.mockWithJson(CollaborationWatchNextApiMock::class.java).getWatchNextResult("".toJsonRequestBody()).execute().body()!!)
+        MediaItemMetadataImpl(MockUtils.mockWithJson(CollaborationWatchNextApiMock::class.java).getWatchNextResult(innertubeRequest(AppClient.TV) { includeDefaultVisitorData = false }).execute().body()!!)
 
     private fun singleOwner(): MediaItemMetadata =
-        MediaItemMetadataImpl(MockUtils.mockWithJson(SingleOwnerWatchNextApiMock::class.java).getWatchNextResult("".toJsonRequestBody()).execute().body()!!)
+        MediaItemMetadataImpl(MockUtils.mockWithJson(SingleOwnerWatchNextApiMock::class.java).getWatchNextResult(innertubeRequest(AppClient.TV) { includeDefaultVisitorData = false }).execute().body()!!)
 }

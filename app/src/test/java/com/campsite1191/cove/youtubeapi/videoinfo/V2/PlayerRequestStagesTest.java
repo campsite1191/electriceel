@@ -1,10 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.V2;
 
-import com.jayway.jsonpath.Configuration;
-import com.jayway.jsonpath.JsonPath;
-import com.jayway.jsonpath.spi.json.JsonSmartJsonProvider;
-import com.jayway.jsonpath.spi.mapper.JsonSmartMappingProvider;
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.typeadapter.JsonPathTypeAdapter;
+import com.campsite1191.cove.TestJson;
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages.Stage;
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo;
 
@@ -26,7 +22,7 @@ import static org.junit.Assert.assertTrue;
 /**
  * A player request's time was the server's, the network's and the parse's in one: a 0.4-3.1 s TV player request couldn't be told apart
  * (4A6ZHHRE, Q9Z128AF). The read of its response's body and its parse are stages of their own, under the request's (see
- * JsonPathTypeAdapter#read).
+ * the JSON response converter's read).
  */
 @RunWith(RobolectricTestRunner.class)
 public class PlayerRequestStagesTest {
@@ -74,11 +70,9 @@ public class PlayerRequestStagesTest {
         assertEquals("parse", parse.name);
         assertEquals(request.depth + 1, body.depth);
         assertEquals(request.depth + 1, parse.depth);
-        // The body's size, read before the parse, both within the request. The parse says where its time went: its document's tree,
-        // the parts of it written out and parsed again for the classes of fields, and the fields' paths read (NBFFQG45: 100-110 KB
-        // took 0.8-1.0 s)
+        // The body's size, read before the parse, both within the request. The parse says how long its document took.
         assertEquals("3 KB", body.detail);
-        assertTrue(parse.detail, parse.detail.matches("document \\d+ ms, \\d+ parts \\d+ ms \\(\\d+ KB\\), \\d+ paths \\d+ ms \\(\\d+ missing\\)"));
+        assertTrue(parse.detail, parse.detail.matches("document \\d+ ms"));
         assertTrue(body.endMs <= parse.startMs);
         assertTrue(request.startMs < body.startMs);
         assertTrue(parse.endMs < request.endMs);
@@ -112,14 +106,6 @@ public class PlayerRequestStagesTest {
     }
 
     private static VideoInfo read(String json) {
-        Configuration conf = Configuration
-                .builder()
-                .mappingProvider(new JsonSmartMappingProvider())
-                .jsonProvider(new JsonSmartJsonProvider())
-                .build();
-
-        JsonPathTypeAdapter<VideoInfo> adapter = new JsonPathTypeAdapter<>(JsonPath.using(conf), VideoInfo.class);
-
-        return adapter.read(new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)));
+        return TestJson.readJson(VideoInfo.class, json);
     }
 }

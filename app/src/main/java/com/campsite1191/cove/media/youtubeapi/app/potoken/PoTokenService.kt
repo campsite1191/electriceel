@@ -2,6 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.app.potoken
 
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -12,11 +13,13 @@ internal object PoTokenService {
     private const val REQUEST_KEY = "O43z0dpjhgX20SCx4KAo"
     private val appService = AppService.instance()
     
+    @Serializable
     data class Data(val integrityToken: String?,
                     val estimatedTtlSecs: Int?,
                     val mintRefreshThreshold: Int?,
                     val webSafeFallbackToken: String?)
 
+    @Serializable
     data class BotGuardResult(val integrityTokenData: Data?, val postProcessFunction: String?)
 
     @JvmStatic

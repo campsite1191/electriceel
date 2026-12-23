@@ -61,11 +61,6 @@
 -keepclassmembers class io.reactivex.android.schedulers.HandlerSaheduler {
     <init>(...);
 }
--keepclassmembers class com.jayway.jsonpath.Configuration$ConfigurationBuilder {
-    <init>(...);
-    com.jayway.jsonpath.spi.mapper.MappingProvider mappingProvider;
-    com.jayway.jsonpath.spi.json.JsonProvider jsonProvider;
-}
 -keepclassmembers class com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager {
     <init>(...);
 }

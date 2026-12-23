@@ -1,12 +1,12 @@
 package com.campsite1191.cove.media.youtubeapi.track
 
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.WithJsonPath
+import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
 import com.campsite1191.cove.media.youtubeapi.track.models.WatchTimeEmptyResult
 import retrofit2.Call
 import retrofit2.http.GET
 import retrofit2.http.Query
 
-@WithJsonPath
+@WithJson
 interface TrackingApi {
     /**
      * LONG (Marks exact time)<br/>

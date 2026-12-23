@@ -71,10 +71,10 @@ internal class PoTokenCloudServiceTest {
     }
 
     private fun testPoTokenResponse(poToken: PoTokenResponse?) {
-        val mediaItemDetails: MediaItemFormatInfo =
-            YouTubeServiceManager.instance().getMediaItemService().getFormatInfo(VIDEO_ID)
+        val mediaItemDetails: MediaItemFormatInfo = requireNotNull(
+            YouTubeServiceManager.instance().getMediaItemService().getFormatInfo(VIDEO_ID))
 
-        val url = mediaItemDetails.adaptiveFormats[0].url
+        val url = requireNotNull(mediaItemDetails.adaptiveFormats)[0].url
 
         assertTrue("Video url is working", TestHelpers.urlExists("$url&pot=${poToken?.poToken}"))
     }

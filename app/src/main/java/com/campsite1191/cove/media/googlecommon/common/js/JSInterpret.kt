@@ -11,7 +11,7 @@ internal object JSInterpret {
     private val MATCHING_PARENS = mapOf('(' to ')', '{' to '}', '[' to ']')
     private val QUOTES = setOf('\'', '"', '/')
 
-    // Lenient like Gson's parser, which also read a value written without quotes
+    // The interpreter's JSON can write a value without quotes; the lenient parser reads it
     private val json = Json { isLenient = true }
 
     fun extractFunctionFromCode(argNames: List<String>, code: String): (List<String>) -> String? {
@@ -56,7 +56,7 @@ internal object JSInterpret {
         return try {
             val array = json.parseToJsonElement(result) as? JsonArray ?: return null
 
-            // As Gson read it into a List<String>: a null kept, a primitive's text (a number's too), an object or an array fails
+            // A JSON null stays null, a primitive's text (a number's too) is kept, and an object or an array fails
             @Suppress("UNCHECKED_CAST")
             array.map { element ->
                 when (element) {

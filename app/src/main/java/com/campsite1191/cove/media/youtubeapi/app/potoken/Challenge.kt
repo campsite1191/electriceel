@@ -71,7 +71,7 @@ internal class Challenge {
         )
     }
 
-    /** Gson's `asString`, but null for a missing element, JSON null or a non-primitive. */
+    /** The string content of a primitive, or null for a missing element, JSON null or a non-primitive. */
     private fun JsonElement?.asStringOrNull(): String? = (this as? JsonPrimitive)?.contentOrNull
 
     /**

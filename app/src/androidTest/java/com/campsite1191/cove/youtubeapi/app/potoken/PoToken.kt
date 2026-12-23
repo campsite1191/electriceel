@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.potoken
 
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -33,7 +35,7 @@ internal class PoToken {
 
         val script = listOf(
             DOM_WRAPPER.trimIndent(),
-            args.privateScript,
+            requireNotNull(args.privateScript),
             """
                 const acquirePo = ${bgResult.postProcessFunction}(base64ToU8((_b = (_a = '${bgResult.integrityTokenData?.integrityToken}') !== null && _a !== void 0 ? _a : '${bgResult.integrityTokenData?.webSafeFallbackToken}') !== null && _b !== void 0 ? _b : ''));
                 const result = acquirePo(new TextEncoder().encode('${args.bgConfig.identifier}'));
@@ -75,7 +77,7 @@ internal class PoToken {
             //"var window1 = domino.createWindow('<h1>Hello world</h1>', 'http://example.com'); var window = window1.window; var document = window1.document; var addEventListener = window.addEventListener;",
             //"var window1 = domino.createWindow('<h1>Hello world</h1>', 'http://example.com'); Object.assign(this, window1);",
 
-            privateScript,
+            requireNotNull(privateScript),
             """
                 var result = null;
                 (async function getPoToken() {
@@ -115,7 +117,7 @@ internal class PoToken {
         if (postProcessFunction.isEmpty())
             throw IllegalArgumentException("Got response but no post-process functions")
 
-        val wrapper = bgConfig.api.generateIntegrityToken(payload)
+        val wrapper = bgConfig.api.generateIntegrityToken(APP_JSON.decodeFromString<List<String>>(payload))
 
         val response = RetrofitHelper.get(wrapper) ?: return null
 

@@ -1,6 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.JsonPath
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+
 import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.querystringparser.UrlQueryString
@@ -11,6 +16,7 @@ import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
  * https://js-jrod.medium.com/the-first-complete-guide-to-youtube-captions-f886e06f7d9d<br></br>
  * https://en.wikipedia.org/wiki/Timed_Text_Markup_Language<br></br>
  */
+@Serializable(with = CaptionTrack.JsonSerializer2::class)
 open class CaptionTrack {
     enum class CaptionFormat(@JvmField val formatName: String, @JvmField val codecs: String, @JvmField val mimeType: String) {
         TTML("ttml", "stpp", "application/ttml+xml"),
@@ -36,34 +42,28 @@ open class CaptionTrack {
     /**
      * Example: "https://www.youtube.com/api/timedtext?caps=&key=yt…&sparams=caps%2Cv%2Cxorp%2Cexpire&lang=en&name=en"
      */
-    @JsonPath("$.baseUrl")
     private var mBaseUrl: String? = null
 
     /**
      * Example: true
      */
-    @JsonPath("$.isTranslatable")
     private var mIsTranslatable = false
 
     /**
      * Example: "en"
      */
-    @JsonPath("$.languageCode")
     private var mLanguageCode: String? = null
 
     /**
      * Example: ".en.nP7-2PuUl7o"
      */
-    @JsonPath("$.vssId")
     private var mVssId: String? = null
 
-    @JsonPath("$.name")
     private var mName: TextItem? = null
 
     /**
      * E.g. asr (Automatic Speech Recognition)
      */
-    @JsonPath("$.kind")
     private var mType: String? = null
 
     private var mBaseUrlQuery: UrlQueryString? = null
@@ -184,5 +184,40 @@ open class CaptionTrack {
         }
 
         return mBaseUrlQuery
+    }
+
+    @Serializable
+    internal data class JsonWire(
+            val baseUrl: String? = null,
+            val isTranslatable: Boolean? = null,
+            val languageCode: String? = null,
+            val vssId: String? = null,
+            val name: TextItem? = null,
+            val kind: String? = null
+    ) {
+    }
+
+    internal object JsonSerializer2 : KSerializer<CaptionTrack> {
+        override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
+        override fun deserialize(decoder: Decoder): CaptionTrack =
+            CaptionTrack().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun serialize(encoder: Encoder, value: CaptionTrack) {
+            error("CaptionTrack is decode-only")
+        }
+    }
+
+    private fun applyWire(wire: JsonWire) {
+        val value0 = listOf(wire).mapNotNull { it?.baseUrl }.firstOrNull()
+        value0?.let { mBaseUrl = it }
+        val value1 = listOf(wire).mapNotNull { it?.isTranslatable }.firstOrNull()
+        value1?.let { mIsTranslatable = it }
+        val value2 = listOf(wire).mapNotNull { it?.languageCode }.firstOrNull()
+        value2?.let { mLanguageCode = it }
+        val value3 = listOf(wire).mapNotNull { it?.vssId }.firstOrNull()
+        value3?.let { mVssId = it }
+        val value4 = listOf(wire).mapNotNull { it?.name }.firstOrNull()
+        value4?.let { mName = it }
+        val value5 = listOf(wire).mapNotNull { it?.kind }.firstOrNull()
+        value5?.let { mType = it }
     }
 }

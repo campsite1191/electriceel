@@ -10,7 +10,6 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHel
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.browse.v2.mock.SubscriptionsApiMock
-import com.campsite1191.cove.media.youtubeapi.common.helpers.PostDataHelper
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackEndpoint
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackToken
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackToken2
@@ -263,7 +262,7 @@ class BrowseApiSignedTest {
     }
 
     private fun getGuide(): GuideResult? {
-        val guideResult = mBrowseService.getGuideResult(PostDataHelper.createQueryTV(""))
+        val guideResult = mBrowseService.getGuideResult(BrowseApiHelper.getGuideQuery(AppClient.TV))
 
         return RetrofitHelper.get(guideResult)
     }

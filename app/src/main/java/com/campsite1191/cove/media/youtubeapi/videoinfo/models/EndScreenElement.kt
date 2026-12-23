@@ -1,6 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.JsonPath
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+
 import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
@@ -12,6 +17,7 @@ import java.net.URLDecoder
  * A card of the end screen in the player response ($.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer).<br></br>
  * Its kind comes from where it goes, not its style: a video, a playlist, a channel or a link.
  */
+@Serializable(with = EndScreenElement.JsonSerializer2::class)
 class EndScreenElement : EndScreenItem {
     companion object {
         private const val STYLE_PLAYLIST = "PLAYLIST"
@@ -77,52 +83,36 @@ class EndScreenElement : EndScreenItem {
         }
     }
 
-    @JsonPath("$.style")
     private var mStyle: String? = null
 
-    @JsonPath("$.title")
     private var mTitle: TextItem? = null
 
-    @JsonPath("$.metadata")
     private var mMetadata: TextItem? = null
 
-    @JsonPath("$.thumbnailOverlays[0].thumbnailOverlayTimeStatusRenderer.text", "$.videoDuration", "$.playlistLength")
     private var mBadge: TextItem? = null
 
-    @JsonPath("$.image.thumbnails[*]")
     private var mThumbnails: List<Thumbnail>? = null
 
-    @JsonPath("$.endpoint.watchEndpoint.videoId")
     private var mVideoId: String? = null
 
-    @JsonPath("$.endpoint.watchEndpoint.playlistId")
     private var mPlaylistId: String? = null
 
-    @JsonPath("$.endpoint.browseEndpoint.browseId")
     private var mBrowseId: String? = null
 
-    @JsonPath("$.endpoint.urlEndpoint.url")
     private var mUrl: String? = null
 
-    @JsonPath("$.isSubscribe")
     private var mIsSubscribe = false
 
-    @JsonPath("$.left")
     private var mLeft = 0f
 
-    @JsonPath("$.top")
     private var mTop = 0f
 
-    @JsonPath("$.width")
     private var mWidth = 0f
 
-    @JsonPath("$.aspectRatio")
     private var mAspectRatio = 0f
 
-    @JsonPath("$.startMs")
     private var mStartMs: String? = null
 
-    @JsonPath("$.endMs")
     private var mEndMs: String? = null
 
     override val type: Int get() {
@@ -220,5 +210,112 @@ class EndScreenElement : EndScreenItem {
 
     override val endMs: Long get() {
         return parseMs(mEndMs)
+    }
+
+    @Serializable
+    internal data class JsonWire(
+            val style: String? = null,
+            val title: TextItem? = null,
+            val metadata: TextItem? = null,
+            val thumbnailOverlays: List<JsonWireThumbnailOverlaysItem?>? = null,
+            val videoDuration: TextItem? = null,
+            val playlistLength: TextItem? = null,
+            val image: JsonWireImage? = null,
+            val endpoint: JsonWireEndpoint? = null,
+            val isSubscribe: Boolean? = null,
+            val left: Float? = null,
+            val top: Float? = null,
+            val width: Float? = null,
+            val aspectRatio: Float? = null,
+            val startMs: String? = null,
+            val endMs: String? = null
+    ) {
+
+        @Serializable
+        internal data class JsonWireThumbnailOverlayTimeStatusRenderer(
+                val text: TextItem? = null
+        )
+
+        @Serializable
+        internal data class JsonWireThumbnailOverlaysItem(
+                val thumbnailOverlayTimeStatusRenderer: JsonWireThumbnailOverlayTimeStatusRenderer? = null
+        )
+
+        @Serializable
+        internal data class JsonWireImage(
+                val thumbnails: List<Thumbnail?>? = null
+        )
+
+        @Serializable
+        internal data class JsonWireWatchEndpoint(
+                val videoId: String? = null,
+                val playlistId: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWireBrowseEndpoint(
+                val browseId: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWireUrlEndpoint(
+                val url: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWireEndpoint(
+                val watchEndpoint: JsonWireWatchEndpoint? = null,
+                val browseEndpoint: JsonWireBrowseEndpoint? = null,
+                val urlEndpoint: JsonWireUrlEndpoint? = null
+        )
+    }
+
+    internal object JsonSerializer2 : KSerializer<EndScreenElement> {
+        override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
+        override fun deserialize(decoder: Decoder): EndScreenElement =
+            EndScreenElement().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun serialize(encoder: Encoder, value: EndScreenElement) {
+            error("EndScreenElement is decode-only")
+        }
+    }
+
+    private fun applyWire(wire: JsonWire) {
+        val value0 = listOf(wire).mapNotNull { it?.style }.firstOrNull()
+        value0?.let { mStyle = it }
+        val value1 = listOf(wire).mapNotNull { it?.title }.firstOrNull()
+        value1?.let { mTitle = it }
+        val value2 = listOf(wire).mapNotNull { it?.metadata }.firstOrNull()
+        value2?.let { mMetadata = it }
+        val value3 = listOf(wire).mapNotNull { it?.thumbnailOverlays }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.thumbnailOverlayTimeStatusRenderer }.mapNotNull { it?.text }.firstOrNull()
+        val value4 = listOf(wire).mapNotNull { it?.videoDuration }.firstOrNull()
+        val value5 = listOf(wire).mapNotNull { it?.playlistLength }.firstOrNull()
+        val value6 = value3 ?: value4
+        val value7 = value6 ?: value5
+        value7?.let { mBadge = it }
+        val value8 = listOf(wire).mapNotNull { it?.image }.mapNotNull { it?.thumbnails }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
+        val value9 = value8?.filterNotNull()?.takeIf { it.isNotEmpty() }
+        value9?.let { mThumbnails = it }
+        val value10 = listOf(wire).mapNotNull { it?.endpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.videoId }.firstOrNull()
+        value10?.let { mVideoId = it }
+        val value11 = listOf(wire).mapNotNull { it?.endpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.playlistId }.firstOrNull()
+        value11?.let { mPlaylistId = it }
+        val value12 = listOf(wire).mapNotNull { it?.endpoint }.mapNotNull { it?.browseEndpoint }.mapNotNull { it?.browseId }.firstOrNull()
+        value12?.let { mBrowseId = it }
+        val value13 = listOf(wire).mapNotNull { it?.endpoint }.mapNotNull { it?.urlEndpoint }.mapNotNull { it?.url }.firstOrNull()
+        value13?.let { mUrl = it }
+        val value14 = listOf(wire).mapNotNull { it?.isSubscribe }.firstOrNull()
+        value14?.let { mIsSubscribe = it }
+        val value15 = listOf(wire).mapNotNull { it?.left }.firstOrNull()
+        value15?.let { mLeft = it }
+        val value16 = listOf(wire).mapNotNull { it?.top }.firstOrNull()
+        value16?.let { mTop = it }
+        val value17 = listOf(wire).mapNotNull { it?.width }.firstOrNull()
+        value17?.let { mWidth = it }
+        val value18 = listOf(wire).mapNotNull { it?.aspectRatio }.firstOrNull()
+        value18?.let { mAspectRatio = it }
+        val value19 = listOf(wire).mapNotNull { it?.startMs }.firstOrNull()
+        value19?.let { mStartMs = it }
+        val value20 = listOf(wire).mapNotNull { it?.endMs }.firstOrNull()
+        value20?.let { mEndMs = it }
     }
 }

@@ -1,50 +1,42 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.items
 
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.JsonPath
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 
+@Serializable(with = MusicItem.JsonSerializer2::class)
 class MusicItem {
-    @JsonPath("$.navigationEndpoint.watchEndpoint.videoId")
     private var mVideoId: String? = null
 
-    @JsonPath("$.navigationEndpoint.watchEndpoint.playlistId")
     private var mPlaylistId: String? = null
 
-    @JsonPath("$.navigationEndpoint.watchEndpoint.index")
     private var mPlaylistIndex: Int = -1
 
-    @JsonPath("$.thumbnail.thumbnails[*]")
     private var mThumbnails: List<Thumbnail>? = null
 
-    @JsonPath("$.primaryText.simpleText", "$.primaryText.runs[0].text")
     private var mTitle: String? = null
 
-    @JsonPath("$.secondaryText.simpleText", "$.secondaryText.runs[0].text")
     private var mUserName: String? = null
 
-    @JsonPath("$.tertiaryText.simpleText")
     private var mViewsAndPublished: String? = null
 
-    @JsonPath("$.tertiaryText.runs[0].text")
     private var mViewCountText: String? = null
 
-    @JsonPath("$.tertiaryText.runs[2].text")
     private var mPublishedText: String? = null
 
-    @JsonPath("$.lengthText.simpleText", "$.lengthText.runs[0].text")
     private var mLengthText: String? = null
 
-    @JsonPath("$.lengthText.accessibility.accessibilityData.label")
     private var mAccessibilityLength: String? = null
 
-    @JsonPath("$.menu.menuRenderer.items[0].menuNavigationItemRenderer.navigationEndpoint.browseEndpoint.browseId")
     private var mChannelId: String? = null
 
-    @JsonPath("$.thumbnailOverlays[0].thumbnailOverlayResumePlaybackRenderer.percentDurationWatched")
     private var mPercentWatched: Int = 0
 
-    @JsonPath("$.richThumbnail.movingThumbnailRenderer.movingThumbnailDetails.thumbnails[0].url")
     private var mRichThumbnailUrl: String? = null
 
     fun getVideoId(): String? = mVideoId
@@ -98,4 +90,197 @@ class MusicItem {
     fun getPercentWatched(): Int = mPercentWatched
 
     fun getRichThumbnailUrl(): String? = mRichThumbnailUrl
+
+    @Serializable
+    internal data class JsonWire(
+            val navigationEndpoint: JsonWireNavigationEndpoint? = null,
+            val thumbnail: JsonWireThumbnail? = null,
+            val primaryText: JsonWirePrimaryText? = null,
+            val secondaryText: JsonWireSecondaryText? = null,
+            val tertiaryText: JsonWireTertiaryText? = null,
+            val lengthText: JsonWireLengthText? = null,
+            val menu: JsonWireMenu? = null,
+            val thumbnailOverlays: List<JsonWireThumbnailOverlaysItem?>? = null,
+            val richThumbnail: JsonWireRichThumbnail? = null
+    ) {
+
+        @Serializable
+        internal data class JsonWireWatchEndpoint(
+                val videoId: String? = null,
+                val playlistId: String? = null,
+                val index: Int? = null
+        )
+
+        @Serializable
+        internal data class JsonWireNavigationEndpoint(
+                val watchEndpoint: JsonWireWatchEndpoint? = null
+        )
+
+        @Serializable
+        internal data class JsonWireThumbnail(
+                val thumbnails: List<Thumbnail?>? = null
+        )
+
+        @Serializable
+        internal data class JsonWireRunsItem(
+                val text: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWirePrimaryText(
+                val simpleText: String? = null,
+                val runs: List<JsonWireRunsItem?>? = null
+        )
+
+        @Serializable
+        internal data class JsonWireRunsItem2(
+                val text: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWireSecondaryText(
+                val simpleText: String? = null,
+                val runs: List<JsonWireRunsItem2?>? = null
+        )
+
+        @Serializable
+        internal data class JsonWireRunsItem3(
+                val text: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWireTertiaryText(
+                val simpleText: String? = null,
+                val runs: List<JsonWireRunsItem3?>? = null
+        )
+
+        @Serializable
+        internal data class JsonWireRunsItem4(
+                val text: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWireAccessibilityData(
+                val label: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWireAccessibility(
+                val accessibilityData: JsonWireAccessibilityData? = null
+        )
+
+        @Serializable
+        internal data class JsonWireLengthText(
+                val simpleText: String? = null,
+                val runs: List<JsonWireRunsItem4?>? = null,
+                val accessibility: JsonWireAccessibility? = null
+        )
+
+        @Serializable
+        internal data class JsonWireBrowseEndpoint(
+                val browseId: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWireNavigationEndpoint2(
+                val browseEndpoint: JsonWireBrowseEndpoint? = null
+        )
+
+        @Serializable
+        internal data class JsonWireMenuNavigationItemRenderer(
+                val navigationEndpoint: JsonWireNavigationEndpoint2? = null
+        )
+
+        @Serializable
+        internal data class JsonWireItemsItem(
+                val menuNavigationItemRenderer: JsonWireMenuNavigationItemRenderer? = null
+        )
+
+        @Serializable
+        internal data class JsonWireMenuRenderer(
+                val items: List<JsonWireItemsItem?>? = null
+        )
+
+        @Serializable
+        internal data class JsonWireMenu(
+                val menuRenderer: JsonWireMenuRenderer? = null
+        )
+
+        @Serializable
+        internal data class JsonWireThumbnailOverlayResumePlaybackRenderer(
+                val percentDurationWatched: Int? = null
+        )
+
+        @Serializable
+        internal data class JsonWireThumbnailOverlaysItem(
+                val thumbnailOverlayResumePlaybackRenderer: JsonWireThumbnailOverlayResumePlaybackRenderer? = null
+        )
+
+        @Serializable
+        internal data class JsonWireThumbnailsItem(
+                val url: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWireMovingThumbnailDetails(
+                val thumbnails: List<JsonWireThumbnailsItem?>? = null
+        )
+
+        @Serializable
+        internal data class JsonWireMovingThumbnailRenderer(
+                val movingThumbnailDetails: JsonWireMovingThumbnailDetails? = null
+        )
+
+        @Serializable
+        internal data class JsonWireRichThumbnail(
+                val movingThumbnailRenderer: JsonWireMovingThumbnailRenderer? = null
+        )
+    }
+
+    internal object JsonSerializer2 : KSerializer<MusicItem> {
+        override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
+        override fun deserialize(decoder: Decoder): MusicItem =
+            MusicItem().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun serialize(encoder: Encoder, value: MusicItem) {
+            error("MusicItem is decode-only")
+        }
+    }
+
+    private fun applyWire(wire: JsonWire) {
+        val value0 = listOf(wire).mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.videoId }.firstOrNull()
+        value0?.let { mVideoId = it }
+        val value1 = listOf(wire).mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.playlistId }.firstOrNull()
+        value1?.let { mPlaylistId = it }
+        val value2 = listOf(wire).mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.index }.firstOrNull()
+        value2?.let { mPlaylistIndex = it }
+        val value3 = listOf(wire).mapNotNull { it?.thumbnail }.mapNotNull { it?.thumbnails }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
+        val value4 = value3?.filterNotNull()?.takeIf { it.isNotEmpty() }
+        value4?.let { mThumbnails = it }
+        val value5 = listOf(wire).mapNotNull { it?.primaryText }.mapNotNull { it?.simpleText }.firstOrNull()
+        val value6 = listOf(wire).mapNotNull { it?.primaryText }.mapNotNull { it?.runs }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.text }.firstOrNull()
+        val value7 = value5 ?: value6
+        value7?.let { mTitle = it }
+        val value8 = listOf(wire).mapNotNull { it?.secondaryText }.mapNotNull { it?.simpleText }.firstOrNull()
+        val value9 = listOf(wire).mapNotNull { it?.secondaryText }.mapNotNull { it?.runs }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.text }.firstOrNull()
+        val value10 = value8 ?: value9
+        value10?.let { mUserName = it }
+        val value11 = listOf(wire).mapNotNull { it?.tertiaryText }.mapNotNull { it?.simpleText }.firstOrNull()
+        value11?.let { mViewsAndPublished = it }
+        val value12 = listOf(wire).mapNotNull { it?.tertiaryText }.mapNotNull { it?.runs }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.text }.firstOrNull()
+        value12?.let { mViewCountText = it }
+        val value13 = listOf(wire).mapNotNull { it?.tertiaryText }.mapNotNull { it?.runs }.mapNotNull { it?.getOrNull(2) }.mapNotNull { it?.text }.firstOrNull()
+        value13?.let { mPublishedText = it }
+        val value14 = listOf(wire).mapNotNull { it?.lengthText }.mapNotNull { it?.simpleText }.firstOrNull()
+        val value15 = listOf(wire).mapNotNull { it?.lengthText }.mapNotNull { it?.runs }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.text }.firstOrNull()
+        val value16 = value14 ?: value15
+        value16?.let { mLengthText = it }
+        val value17 = listOf(wire).mapNotNull { it?.lengthText }.mapNotNull { it?.accessibility }.mapNotNull { it?.accessibilityData }.mapNotNull { it?.label }.firstOrNull()
+        value17?.let { mAccessibilityLength = it }
+        val value18 = listOf(wire).mapNotNull { it?.menu }.mapNotNull { it?.menuRenderer }.mapNotNull { it?.items }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.menuNavigationItemRenderer }.mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.browseEndpoint }.mapNotNull { it?.browseId }.firstOrNull()
+        value18?.let { mChannelId = it }
+        val value19 = listOf(wire).mapNotNull { it?.thumbnailOverlays }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.thumbnailOverlayResumePlaybackRenderer }.mapNotNull { it?.percentDurationWatched }.firstOrNull()
+        value19?.let { mPercentWatched = it }
+        val value20 = listOf(wire).mapNotNull { it?.richThumbnail }.mapNotNull { it?.movingThumbnailRenderer }.mapNotNull { it?.movingThumbnailDetails }.mapNotNull { it?.thumbnails }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.url }.firstOrNull()
+        value20?.let { mRichThumbnailUrl = it }
+    }
 }

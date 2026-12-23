@@ -1,10 +1,18 @@
 package com.campsite1191.cove.media.youtubeapi.innertube.models
 
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.JsonPath
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.JsonPathObj
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
 
+
+@Serializable(with = SessionDataResult.JsonSerializer::class)
 internal class SessionDataResult {
-    @JsonPath("$[0][2]")
     var ytcfg: YtCfg? = null
         private set
 
@@ -13,78 +21,142 @@ internal class SessionDataResult {
 
     val apiKey: String?
         get() = ytcfg?.apiKey
+
+    internal object JsonSerializer : KSerializer<SessionDataResult> {
+        override val descriptor: SerialDescriptor = JsonElement.serializer().descriptor
+
+        override fun deserialize(decoder: Decoder): SessionDataResult {
+            val element = decoder.decodeSerializableValue(JsonElement.serializer())
+            val result = SessionDataResult()
+            if (element is JsonArray) {
+                val ytcfgElement = (element.getOrNull(0) as? JsonArray)?.getOrNull(2)
+                if (ytcfgElement != null) {
+                    runCatching { APP_JSON.decodeFromJsonElement(YtCfg.serializer(), ytcfgElement) }
+                        .getOrNull()?.let { result.ytcfg = it }
+                }
+            }
+            return result
+        }
+
+        override fun serialize(encoder: Encoder, value: SessionDataResult) {
+            error("SessionDataResult is decode-only")
+        }
+    }
 }
 
-internal class YtCfg: JsonPathObj {
-    @JsonPath("$[1]")
+@Serializable(with = YtCfg.JsonSerializer::class)
+internal class YtCfg {
     var apiKey: String? = null
         private set
 
-    @JsonPath("$[0][0]")
     var deviceInfo: DeviceInfo? = null
         private set
+
+    internal object JsonSerializer : KSerializer<YtCfg> {
+        override val descriptor: SerialDescriptor = JsonElement.serializer().descriptor
+
+        override fun deserialize(decoder: Decoder): YtCfg {
+            val element = decoder.decodeSerializableValue(JsonElement.serializer())
+            val result = YtCfg()
+            if (element is JsonArray) {
+                (element.getOrNull(1) as? JsonPrimitive)?.takeIf { it.isString }?.let { result.apiKey = it.content }
+                val deviceElement = (element.getOrNull(0) as? JsonArray)?.getOrNull(0)
+                if (deviceElement != null) {
+                    runCatching { APP_JSON.decodeFromJsonElement(DeviceInfo.serializer(), deviceElement) }
+                        .getOrNull()?.let { result.deviceInfo = it }
+                }
+            }
+            return result
+        }
+
+        override fun serialize(encoder: Encoder, value: YtCfg) {
+            error("YtCfg is decode-only")
+        }
+    }
 }
 
-internal class DeviceInfo : JsonPathObj {
-    @JsonPath("$[0]")
+@Serializable(with = DeviceInfo.JsonSerializer::class)
+internal class DeviceInfo {
     var hl: String? = null
         private set
 
-    @JsonPath("$[1]")
     var gl: String? = null
         private set
 
-    @JsonPath("$[3]")
     var remoteHost: String? = null
         private set
 
-    @JsonPath("$[13]")
     var visitorData: String? = null
         private set
 
-    @JsonPath("$[16]")
     var clientVersion: String? = null
         private set
 
-    @JsonPath("$[17]")
     var osName: String? = null
         private set
 
-    @JsonPath("$[18]")
     var osVersion: String? = null
         private set
 
-    @JsonPath("$[61]")
     private var configInfo: List<String?>? = null
 
     val appInstallData: String?
         get() = configInfo?.last()
 
-    @JsonPath("$[79]")
     var timeZone: String? = null
         private set
 
-    @JsonPath("$[86]")
     var browserName: String? = null
         private set
 
-    @JsonPath("$[87]")
     var browserVersion: String? = null
         private set
 
-    @JsonPath("$[11]")
     var deviceMake: String? = null
         private set
 
-    @JsonPath("$[12]")
     var deviceModel: String? = null
         private set
 
-    @JsonPath("$[103]")
     var deviceExperimentId: String? = null
         private set
 
-    @JsonPath("$[107]")
     var rolloutToken: String? = null
         private set
+
+    internal object JsonSerializer : KSerializer<DeviceInfo> {
+        override val descriptor: SerialDescriptor = JsonElement.serializer().descriptor
+
+        override fun deserialize(decoder: Decoder): DeviceInfo {
+            val element = decoder.decodeSerializableValue(JsonElement.serializer())
+            val result = DeviceInfo()
+            if (element is JsonArray) {
+                fun stringAt(index: Int): String? =
+                    (element.getOrNull(index) as? JsonPrimitive)?.takeIf { it.isString }?.content
+
+                result.hl = stringAt(0)
+                result.gl = stringAt(1)
+                result.remoteHost = stringAt(3)
+                result.visitorData = stringAt(13)
+                result.clientVersion = stringAt(16)
+                result.osName = stringAt(17)
+                result.osVersion = stringAt(18)
+                result.configInfo = (element.getOrNull(61) as? JsonArray)
+                    ?.mapNotNull { (it as? JsonPrimitive)?.takeIf { item -> item.isString }?.content }
+                    ?.takeIf { it.isNotEmpty() }
+                result.timeZone = stringAt(79)
+                result.browserName = stringAt(86)
+                result.browserVersion = stringAt(87)
+                result.deviceMake = stringAt(11)
+                result.deviceModel = stringAt(12)
+                result.deviceExperimentId = stringAt(103)
+                result.rolloutToken = stringAt(107)
+            }
+            return result
+        }
+
+        override fun serialize(encoder: Encoder, value: DeviceInfo) {
+            error("DeviceInfo is decode-only")
+        }
+    }
 }

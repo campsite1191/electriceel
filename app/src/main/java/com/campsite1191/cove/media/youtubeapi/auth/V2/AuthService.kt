@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.auth.V2
 
 import android.util.Log
-import com.campsite1191.cove.media.googlecommon.common.converters.json.toJsonRequestBody
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.models.auth.AccessToken
 import com.campsite1191.cove.media.googlecommon.common.models.auth.UserCode
@@ -57,11 +56,6 @@ class AuthService private constructor() {
             )
         )
         return RetrofitHelper.getWithErrors(wrapper)
-    }
-
-    fun updateAccessTokenRaw(rawJsonAuthData: String?): AccessToken? {
-        val wrapper: Call<AccessToken> = mAuthApi.updateAccessToken(rawJsonAuthData?.toJsonRequestBody())
-        return RetrofitHelper.get(wrapper)
     }
 
     @Throws(InterruptedException::class)

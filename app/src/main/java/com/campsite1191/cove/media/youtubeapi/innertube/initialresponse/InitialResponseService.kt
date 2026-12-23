@@ -1,11 +1,8 @@
 package com.campsite1191.cove.media.youtubeapi.innertube.initialresponse
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.converter.JsonPathConverterFactory
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.converter.JsonPathResponseBodyConverter
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.js.JSInterpret
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.innertube.models.PlayerResult
@@ -17,17 +14,14 @@ import java.util.regex.Pattern
 internal object InitialResponseService {
     private val YT_INITIAL_PLAYER_RESPONSE_RE: Pattern = Pattern.compile("""ytInitialPlayerResponse\s*=""")
 
-    @Suppress("UNCHECKED_CAST")
     @JvmStatic
     fun getVideoInfo(videoId: String, auth: Boolean = false): VideoInfo? {
-        getPlayerResponse(videoId, auth)?.let {
-            val factory = JsonPathConverterFactory.create()
-            val converter = factory.responseBodyConverter(VideoInfo::class.java, null, null)
-            converter as JsonPathResponseBodyConverter<VideoInfo>
-            return converter.convert(Helpers.toStream(it)!!)
+        val response = getPlayerResponse(videoId, auth) ?: return null
+        return try {
+            APP_JSON.decodeFromString<VideoInfo>(response)
+        } catch (_: SerializationException) {
+            null
         }
-
-        return null
     }
 
     fun getPlayerResult(videoId: String, auth: Boolean = false): PlayerResult? {

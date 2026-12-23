@@ -1,17 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.typeadapter.JsonPathTypeAdapter
-import com.jayway.jsonpath.Configuration
-import com.jayway.jsonpath.JsonPath
-import com.jayway.jsonpath.spi.json.JsonSmartJsonProvider
-import com.jayway.jsonpath.spi.mapper.JsonSmartMappingProvider
+import com.campsite1191.cove.TestJson
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.io.ByteArrayInputStream
-import java.nio.charset.StandardCharsets
 
 /**
  * A video refused for the viewer's age is told by a field of the player response that isn't translated, unlike its reason, and that a
@@ -52,16 +46,6 @@ class VideoInfoAgeGateTest {
     }
 
     companion object {
-        private fun read(json: String): VideoInfo {
-            val conf = Configuration
-                .builder()
-                .mappingProvider(JsonSmartMappingProvider())
-                .jsonProvider(JsonSmartJsonProvider())
-                .build()
-
-            val adapter = JsonPathTypeAdapter<VideoInfo>(JsonPath.using(conf), VideoInfo::class.java)
-
-            return adapter.read(ByteArrayInputStream(json.toByteArray(StandardCharsets.UTF_8)))
-        }
+        private fun read(json: String): VideoInfo = TestJson.readJson(VideoInfo::class.java, json)
     }
 }

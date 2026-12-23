@@ -22,8 +22,8 @@ private val VIDEO_ID_IN_LINK = Regex("(?:[?&]v=|youtu\\.be/|/shorts/|/live/|/emb
  * Playlists written to a file and read back: the app's own JSON, or a list of YouTube links or video ids, one a line, read as one playlist
  */
 internal object PlaylistFile {
-    // Pretty printed as Gson was, without the nulls (a video's subtitle or badge is often none). Lenient like Gson's
-    // parser, which also ignores the keys the models don't declare
+    // Pretty printed, without the nulls (a video's subtitle or badge is often none). Lenient: ignore the keys
+    // the models don't declare
     private val json = Json {
         prettyPrint = true
         explicitNulls = false
@@ -102,7 +102,7 @@ internal object PlaylistFile {
         return ItemGroupImpl(title = title, itemList = items.distinctBy { it.videoId }.toMutableList(), onChange = {})
     }
 
-    // Every field can be missing: a file edited by hand, and the nulls Gson left when it read one
+    // Every field can be missing: a file edited by hand, or one written without its nulls
     @Serializable
     private data class FileJson(val format: String? = null, val version: Int? = null, val playlists: List<PlaylistJson?>? = null)
 

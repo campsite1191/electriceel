@@ -1,49 +1,42 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.JsonPath
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 
+@Serializable(with = VideoDetails.JsonSerializer2::class)
 class VideoDetails {
-    @JsonPath("$.lengthSeconds")
     private var mLengthSeconds: String? = null
 
-    @JsonPath("$.title")
     private var mTitle: String? = null
 
-    @JsonPath("$.channelId")
     private var mChannelId: String? = null
 
-    @JsonPath("$.videoId")
     private var mVideoId: String? = null
 
-    @JsonPath("$.shortDescription")
     private var mShortDescription: String? = null
 
-    @JsonPath("$.viewCount")
     private var mViewCount: String? = null
 
-    @JsonPath("$.author")
     private var mAuthor: String? = null
 
-    @JsonPath("$.isLive")
     private var mIsLive = false
 
-    @JsonPath("$.isLiveContent")
     private var mIsLiveContent = false
 
-    @JsonPath("$.isOwnerViewing")
     private var mIsOwnerViewing = false
 
-    @JsonPath("$.thumbnail.thumbnails[*]")
     private var mThumbnails: List<Thumbnail>? = null
 
-    @JsonPath("$.isLowLatencyLiveStream")
     private var mIsLowLatencyLiveStream = false
 
     /**
      * Of a live stream. Null when the answer doesn't say (e.g. a video's).
      */
-    @JsonPath("$.isLiveDvrEnabled")
     private var mIsLiveDvrEnabled: Boolean? = null
 
     fun getLengthSeconds(): String? {
@@ -110,5 +103,67 @@ class VideoDetails {
      */
     fun isLiveDvrDisabled(): Boolean {
         return mIsLive && mIsLiveDvrEnabled == false
+    }
+
+    @Serializable
+    internal data class JsonWire(
+            val lengthSeconds: String? = null,
+            val title: String? = null,
+            val channelId: String? = null,
+            val videoId: String? = null,
+            val shortDescription: String? = null,
+            val viewCount: String? = null,
+            val author: String? = null,
+            val isLive: Boolean? = null,
+            val isLiveContent: Boolean? = null,
+            val isOwnerViewing: Boolean? = null,
+            val thumbnail: JsonWireThumbnail? = null,
+            val isLowLatencyLiveStream: Boolean? = null,
+            val isLiveDvrEnabled: Boolean? = null
+    ) {
+
+        @Serializable
+        internal data class JsonWireThumbnail(
+                val thumbnails: List<Thumbnail?>? = null
+        )
+    }
+
+    internal object JsonSerializer2 : KSerializer<VideoDetails> {
+        override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
+        override fun deserialize(decoder: Decoder): VideoDetails =
+            VideoDetails().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun serialize(encoder: Encoder, value: VideoDetails) {
+            error("VideoDetails is decode-only")
+        }
+    }
+
+    private fun applyWire(wire: JsonWire) {
+        val value0 = listOf(wire).mapNotNull { it?.lengthSeconds }.firstOrNull()
+        value0?.let { mLengthSeconds = it }
+        val value1 = listOf(wire).mapNotNull { it?.title }.firstOrNull()
+        value1?.let { mTitle = it }
+        val value2 = listOf(wire).mapNotNull { it?.channelId }.firstOrNull()
+        value2?.let { mChannelId = it }
+        val value3 = listOf(wire).mapNotNull { it?.videoId }.firstOrNull()
+        value3?.let { mVideoId = it }
+        val value4 = listOf(wire).mapNotNull { it?.shortDescription }.firstOrNull()
+        value4?.let { mShortDescription = it }
+        val value5 = listOf(wire).mapNotNull { it?.viewCount }.firstOrNull()
+        value5?.let { mViewCount = it }
+        val value6 = listOf(wire).mapNotNull { it?.author }.firstOrNull()
+        value6?.let { mAuthor = it }
+        val value7 = listOf(wire).mapNotNull { it?.isLive }.firstOrNull()
+        value7?.let { mIsLive = it }
+        val value8 = listOf(wire).mapNotNull { it?.isLiveContent }.firstOrNull()
+        value8?.let { mIsLiveContent = it }
+        val value9 = listOf(wire).mapNotNull { it?.isOwnerViewing }.firstOrNull()
+        value9?.let { mIsOwnerViewing = it }
+        val value10 = listOf(wire).mapNotNull { it?.thumbnail }.mapNotNull { it?.thumbnails }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
+        val value11 = value10?.filterNotNull()?.takeIf { it.isNotEmpty() }
+        value11?.let { mThumbnails = it }
+        val value12 = listOf(wire).mapNotNull { it?.isLowLatencyLiveStream }.firstOrNull()
+        value12?.let { mIsLowLatencyLiveStream = it }
+        val value13 = listOf(wire).mapNotNull { it?.isLiveDvrEnabled }.firstOrNull()
+        value13?.let { mIsLiveDvrEnabled = it }
     }
 }

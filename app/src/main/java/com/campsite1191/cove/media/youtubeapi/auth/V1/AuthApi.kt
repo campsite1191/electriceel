@@ -1,10 +1,10 @@
 package com.campsite1191.cove.media.youtubeapi.auth.V1
 
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.WithJsonPath
+import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
 import com.campsite1191.cove.media.googlecommon.common.models.auth.AccessToken
 import com.campsite1191.cove.media.googlecommon.common.models.auth.UserCode
 import com.campsite1191.cove.media.googlecommon.common.models.auth.info.AccountsList
-import okhttp3.RequestBody
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.Field
@@ -13,7 +13,7 @@ import retrofit2.http.Header
 import retrofit2.http.Headers
 import retrofit2.http.POST
 
-@WithJsonPath
+@WithJson
 interface AuthApi {
     @FormUrlEncoded
     @POST("https://www.youtube.com/o/oauth2/device/code")
@@ -40,11 +40,7 @@ interface AuthApi {
         @Field("grant_type") grantType: String?,
     ): Call<AccessToken>
 
-    @Headers("Content-Type: application/x-www-form-urlencoded")
-    @POST("https://www.youtube.com/o/oauth2/token")
-    fun updateAccessToken(@Body rawBody: RequestBody?): Call<AccessToken>
-
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/account/accounts_list")
-    fun getAccountsList(@Body authQuery: RequestBody?, @Header("Authorization") auth: String?): Call<AccountsList>
+    fun getAccountsList(@Body authQuery: InnertubeRequest, @Header("Authorization") auth: String?): Call<AccountsList>
 }

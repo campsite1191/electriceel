@@ -1,10 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models;
 
-import com.jayway.jsonpath.Configuration;
-import com.jayway.jsonpath.JsonPath;
-import com.jayway.jsonpath.spi.json.JsonSmartJsonProvider;
-import com.jayway.jsonpath.spi.mapper.JsonSmartMappingProvider;
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.typeadapter.JsonPathTypeAdapter;
+import com.campsite1191.cove.TestJson;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem;
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient;
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaItemFormatInfo;
@@ -208,23 +204,11 @@ public class EndScreenElementTest {
     private VideoInfo readFixture() {
         InputStream stream = getClass().getClassLoader().getResourceAsStream(FIXTURE);
         assertNotNull(FIXTURE, stream);
-        return newAdapter().read(stream);
+        return TestJson.read(VideoInfo.class, stream);
     }
 
     private static VideoInfo read(String json) {
-        return newAdapter().read(new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)));
+        return TestJson.readJson(VideoInfo.class, json);
     }
 
-    /**
-     * As the requests read their responses (see JsonPathConverterFactory)
-     */
-    private static JsonPathTypeAdapter<VideoInfo> newAdapter() {
-        Configuration conf = Configuration
-                .builder()
-                .mappingProvider(new JsonSmartMappingProvider())
-                .jsonProvider(new JsonSmartJsonProvider())
-                .build();
-
-        return new JsonPathTypeAdapter<>(JsonPath.using(conf), VideoInfo.class);
-    }
 }

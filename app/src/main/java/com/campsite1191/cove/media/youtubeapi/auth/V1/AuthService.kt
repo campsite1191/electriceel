@@ -7,7 +7,6 @@ import com.campsite1191.cove.media.googlecommon.common.models.auth.UserCode
 import com.campsite1191.cove.media.googlecommon.common.models.auth.info.AccountInt
 import com.campsite1191.cove.media.googlecommon.common.models.auth.info.AccountsList
 import com.campsite1191.cove.media.youtubeapi.app.AppService
-import okhttp3.RequestBody
 import retrofit2.Call
 
 class AuthService private constructor() {
@@ -54,13 +53,6 @@ class AuthService private constructor() {
             mAppService.getClientId(),
             mAppService.getClientSecret(),
             AuthApiHelper.getRefreshGrantType()
-        )
-        return RetrofitHelper.get(wrapper)
-    }
-
-    fun getAccessTokenRaw(rawAuthData: String?): AccessToken? {
-        val wrapper: Call<AccessToken> = mAuthApi.updateAccessToken(
-            RequestBody.create(null, rawAuthData!!.toByteArray())
         )
         return RetrofitHelper.get(wrapper)
     }

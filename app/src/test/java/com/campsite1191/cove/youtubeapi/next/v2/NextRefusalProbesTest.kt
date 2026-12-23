@@ -4,12 +4,15 @@ import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 
 import android.os.SystemClock
 import com.campsite1191.cove.media.googlecommon.common.converters.json.JsonConverterFactory
-import com.campsite1191.cove.media.googlecommon.common.converters.json.toJsonRequestBody
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.googlecommon.common.helpers.NextExchanges
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
+import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
+import kotlinx.serialization.encodeToString
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Protocol
@@ -40,6 +43,13 @@ class NextRefusalProbesTest {
     private val asked = mutableListOf<Request>()
     private val defaultRunner = NextRefusalProbes.runner
     private lateinit var api: WatchNextApi
+    private val query by lazy { APP_JSON.encodeToString(request) }
+    private val request by lazy {
+        innertubeRequest(AppClient.TV) {
+            videoId = VIDEO_ID
+            includeDefaultVisitorData = false
+        }
+    }
 
     @Before
     fun setUp() {
@@ -84,7 +94,7 @@ class NextRefusalProbesTest {
             NextExchanges.PURPOSE_PROBE_SIGNED_OUT), told.map { it.purpose })
         assertTrue(told.all { it.videoId == VIDEO_ID })
         assertEquals(3, asked.size)
-        assertTrue(asked.all { bodyOf(it) == QUERY && it.header("X-Goog-Visitor-Id") == VISITOR })
+        assertTrue(asked.all { bodyOf(it) == query && it.header("X-Goog-Visitor-Id") == VISITOR })
 
         // The control: as the refused one was asked
         assertEquals("Bearer account", asked[0].header("Authorization"))
@@ -155,7 +165,7 @@ class NextRefusalProbesTest {
      * The refused answer, as RetrofitHelper.get has it: what it asked and told isn't counted
      */
     private fun refused(): retrofit2.Response<*>? {
-        val response = RetrofitHelper.getAuthResponse(api.getWatchNextResult(QUERY.toJsonRequestBody(), VISITOR), true)
+        val response = RetrofitHelper.getAuthResponse(api.getWatchNextResult(request, VISITOR), true)
         asked.clear()
         told.clear()
 
@@ -163,8 +173,8 @@ class NextRefusalProbesTest {
     }
 
     private fun probe(response: retrofit2.Response<*>?) {
-        NextRefusalProbes.probeIfRefused(response, VIDEO_ID, { api.getWatchNextResult(QUERY.toJsonRequestBody(), VISITOR) },
-            { api.getWatchNextResult(QUERY.toJsonRequestBody(), VISITOR, AppClient.TV.innerTubeName, AppClient.TV.clientVersion) })
+        NextRefusalProbes.probeIfRefused(response, VIDEO_ID, { api.getWatchNextResult(request, VISITOR) },
+            { api.getWatchNextResult(request, VISITOR, AppClient.TV.innerTubeName, AppClient.TV.clientVersion) })
     }
 
     private fun bodyOf(request: Request): String = Buffer().also { request.body?.writeTo(it) }.readUtf8()
@@ -176,7 +186,6 @@ class NextRefusalProbesTest {
 
     private companion object {
         const val VIDEO_ID = "DY1kYCNcw7Q"
-        const val QUERY = "{\"videoId\":\"DY1kYCNcw7Q\"}"
         const val VISITOR = "visitor"
         const val SORRY = "<html><head><title>Sorry...</title></head><body>We're sorry... but your computer or network may be sending " +
             "automated queries. To protect our users, we can't process your request right now.</body></html>"

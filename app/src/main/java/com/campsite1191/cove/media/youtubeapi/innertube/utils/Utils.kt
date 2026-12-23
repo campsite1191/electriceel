@@ -56,7 +56,7 @@ internal fun getRandomUserAgent(type: DeviceCategory): String {
 }
 
 /**
- * The same JSON Gson wrote: null fields left out, the ones with a default value kept.
+ * The app's own JSON: null fields left out, the ones with a default value kept.
  */
 private val json = Json {
     encodeDefaults = true

@@ -156,7 +156,7 @@ class FetchStages private constructor() {
 
         /**
          * Of a video, over all its fetches (e.g. the history sync's run after the app's). A request is up to six stages since its body and
-         * parse are timed (see JsonPathTypeAdapter): a fetch that asks all 11 clients (N888ND4C's geo block) went past 64, and the stages
+         * parse are timed (see the JSON response converter): a fetch that asks all 11 clients (N888ND4C's geo block) went past 64, and the stages
          * dropped were the last to end, the fetch's own among them.
          */
         const val MAX_STAGES = 128

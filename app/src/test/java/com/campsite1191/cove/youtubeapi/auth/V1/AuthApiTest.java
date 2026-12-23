@@ -7,7 +7,6 @@ import com.campsite1191.cove.media.googlecommon.common.models.auth.info.AccountI
 import com.campsite1191.cove.media.googlecommon.common.models.auth.info.AccountsList;
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper;
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers;
-import okhttp3.RequestBody;
 import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;
@@ -26,7 +25,6 @@ import static org.junit.Assert.assertTrue;
 @Ignore("Old api")
 @RunWith(RobolectricTestRunner.class)
 public class AuthApiTest {
-    private static final String RAW_POST_DATA = "client_id=861556708454-d6dlm3lh05idd8npek18k6be8ba3oc68.apps.googleusercontent.com&client_secret=SboVhoG9s0rNafixCSGGKXAT&refresh_token=1//0cXvGwadlFQ4ZCgYIARAAGAwSNwF-L9IrTZKtg_17mTcwUBMsJiSHXTnjWiW6A9Fddq9sHGfKZRIbKSh-7KgJ22ChDOTDtkbsmvU&grant_type=refresh_token";
     private static final String CLIENT_ID = "861556708454-d6dlm3lh05idd8npek18k6be8ba3oc68.apps.googleusercontent.com";
     private static final String CLIENT_SECRET = "SboVhoG9s0rNafixCSGGKXAT";
     private static final String GRANT_TYPE = "refresh_token";
@@ -49,7 +47,7 @@ public class AuthApiTest {
     // Fail
     //@Test
     public void testThatUserIsAuthenticated() throws IOException {
-        Call<AccessToken> wrapper = mService.updateAccessToken(RequestBody.create(null, RAW_POST_DATA.getBytes()));
+        Call<AccessToken> wrapper = mService.updateAccessToken(REFRESH_TOKEN, CLIENT_ID, CLIENT_SECRET, GRANT_TYPE);
 
         Response<AccessToken> execute = wrapper.execute();
 

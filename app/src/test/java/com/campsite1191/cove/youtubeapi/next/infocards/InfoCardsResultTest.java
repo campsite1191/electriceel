@@ -1,10 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.next.infocards;
 
-import com.jayway.jsonpath.Configuration;
-import com.jayway.jsonpath.JsonPath;
-import com.jayway.jsonpath.spi.json.JsonSmartJsonProvider;
-import com.jayway.jsonpath.spi.mapper.JsonSmartMappingProvider;
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.typeadapter.JsonPathTypeAdapter;
+import com.campsite1191.cove.TestJson;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem;
 
 import org.junit.Test;
@@ -226,25 +222,13 @@ public class InfoCardsResultTest {
     private InfoCardsResult readFixture(String fixture) {
         InputStream stream = getClass().getClassLoader().getResourceAsStream(fixture);
         assertNotNull(fixture, stream);
-        InfoCardsResult result = newAdapter().read(stream);
+        InfoCardsResult result = TestJson.read(InfoCardsResult.class, stream);
         assertNotNull(fixture, result);
         return result;
     }
 
     private static InfoCardsResult read(String json) {
-        return newAdapter().read(new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)));
+        return TestJson.readJson(InfoCardsResult.class, json);
     }
 
-    /**
-     * As the requests read their responses (see JsonPathConverterFactory)
-     */
-    private static JsonPathTypeAdapter<InfoCardsResult> newAdapter() {
-        Configuration conf = Configuration
-                .builder()
-                .mappingProvider(new JsonSmartMappingProvider())
-                .jsonProvider(new JsonSmartJsonProvider())
-                .build();
-
-        return new JsonPathTypeAdapter<>(JsonPath.using(conf), InfoCardsResult.class);
-    }
 }

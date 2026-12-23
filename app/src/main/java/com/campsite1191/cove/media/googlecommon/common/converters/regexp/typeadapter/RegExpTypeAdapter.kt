@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.googlecommon.common.converters.regexp.typeadapter
 
 import android.util.Log
-import com.jayway.jsonpath.PathNotFoundException
 import com.campsite1191.cove.media.googlecommon.common.converters.regexp.RegExp
 import com.campsite1191.cove.media.googlecommon.common.helpers.ReflectionHelper
 import com.campsite1191.cove.util.helpers.Helpers
@@ -53,20 +52,16 @@ class RegExpTypeAdapter<T> {
                 var regExpVal: String? = null
 
                 for (path in regExp) {
-                    try {
-                        val pattern = Pattern.compile(path)
-                        val matcher = pattern.matcher(regExpContent)
+                    val pattern = Pattern.compile(path)
+                    val matcher = pattern.matcher(regExpContent)
 
-                        if (matcher.find()) {
-                            regExpVal = if (matcher.groupCount() >= 1) matcher.group(1) else matcher.group(0) // all match
-                        }
+                    if (matcher.find()) {
+                        regExpVal = if (matcher.groupCount() >= 1) matcher.group(1) else matcher.group(0) // all match
+                    }
 
-                        // Match found
-                        if (regExpVal != null) {
-                            break
-                        }
-                    } catch (e: PathNotFoundException) {
-                        Log.e(TAG, "${type.simpleName}: ${e.message}")
+                    // Match found
+                    if (regExpVal != null) {
+                        break
                     }
                 }
 

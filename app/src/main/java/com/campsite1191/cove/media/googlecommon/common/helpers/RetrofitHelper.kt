@@ -1,24 +1,15 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
 import android.util.Log
-import com.jayway.jsonpath.Configuration
-import com.jayway.jsonpath.JsonPath
-import com.jayway.jsonpath.ParseContext
-import com.jayway.jsonpath.spi.json.JsonSmartJsonProvider
-import com.jayway.jsonpath.spi.mapper.JsonSmartMappingProvider
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+import com.campsite1191.cove.media.googlecommon.common.converters.json.SkippedLineConverterFactory
+import com.campsite1191.cove.media.googlecommon.common.converters.json.WithSkippedLine
 import com.campsite1191.cove.media.googlecommon.common.converters.json.JsonConverterFactory
 import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromString
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.WithJsonPath
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.WithJsonPathSkip
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.converter.JsonPathConverterFactory
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.converter.JsonPathSkipConverterFactory
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.typeadapter.JsonPathSkipTypeAdapter
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.typeadapter.JsonPathTypeAdapter
 import com.campsite1191.cove.media.googlecommon.common.converters.querystring.WithQueryString
 import com.campsite1191.cove.media.googlecommon.common.converters.querystring.converter.QueryStringConverterFactory
 import com.campsite1191.cove.media.googlecommon.common.converters.regexp.WithRegExp
@@ -69,12 +60,10 @@ object RetrofitHelper {
 
     private fun <T> withJson(clazz: Class<T>): T = buildRetrofit(JsonConverterFactory.create()).create(clazz)
 
-    private fun <T> withJsonPath(clazz: Class<T>): T = buildRetrofit(JsonPathConverterFactory.create()).create(clazz)
-
     /**
      * Skips first line of the response
      */
-    private fun <T> withJsonPathSkip(clazz: Class<T>): T = buildRetrofit(JsonPathSkipConverterFactory.create()).create(clazz)
+    private fun <T> withSkippedLine(clazz: Class<T>): T = buildRetrofit(SkippedLineConverterFactory.create()).create(clazz)
 
     private fun <T> withQueryString(clazz: Class<T>): T = buildRetrofit(QueryStringConverterFactory.create()).create(clazz)
 
@@ -301,19 +290,6 @@ object RetrofitHelper {
     fun withHost(reason: String, host: String?): String = if (host != null) "$reason ($host)" else reason
 
     @JvmStatic
-    fun <T> adaptJsonPathSkip(clazz: Class<*>): JsonPathTypeAdapter<T> {
-        val conf = Configuration
-            .builder()
-            .mappingProvider(JsonSmartMappingProvider())
-            .jsonProvider(JsonSmartJsonProvider())
-            .build()
-
-        val parser: ParseContext = JsonPath.using(conf)
-
-        return JsonPathSkipTypeAdapter(parser, clazz)
-    }
-
-    @JvmStatic
     fun buildRetrofit(factory: Converter.Factory): Retrofit = createBuilder()
         .addConverterFactory(factory)
         .build()
@@ -373,10 +349,8 @@ object RetrofitHelper {
         for (annotation in annotations) {
             if (annotation is WithRegExp) {
                 return withRegExp(clazz)
-            } else if (annotation is WithJsonPath) {
-                return withJsonPath(clazz)
-            } else if (annotation is WithJsonPathSkip) {
-                return withJsonPathSkip(clazz)
+            } else if (annotation is WithSkippedLine) {
+                return withSkippedLine(clazz)
             } else if (annotation is WithQueryString) {
                 return withQueryString(clazz)
             } else if (annotation is WithJson) {

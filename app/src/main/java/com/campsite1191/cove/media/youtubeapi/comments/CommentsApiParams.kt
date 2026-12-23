@@ -1,17 +1,16 @@
 package com.campsite1191.cove.media.youtubeapi.comments
 
-import com.campsite1191.cove.media.youtubeapi.common.helpers.PostDataHelper
-import okhttp3.RequestBody
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeAction
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
+import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 
 internal object CommentsApiParams {
-    private const val COMMENT_ACTION_TEMPLATE: String = "\"actions\":[\"%s\"]"
-
-    fun getCommentsQuery(commentsKey: String): RequestBody {
-        val chatData = String.format("\"continuation\":\"%s\"", commentsKey)
-        return PostDataHelper.createQueryTV(chatData)
+    fun getCommentsQuery(commentsKey: String): InnertubeRequest = innertubeRequest(AppClient.TV) {
+        continuation = commentsKey
     }
 
-    fun getActionQuery(actionKey: String): RequestBody {
-        return PostDataHelper.createQueryTV(String.format(COMMENT_ACTION_TEMPLATE, actionKey))
+    fun getActionQuery(actionKey: String): InnertubeRequest = innertubeRequest(AppClient.TV) {
+        actions = listOf(InnertubeAction(action = actionKey))
     }
 }

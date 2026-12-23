@@ -52,16 +52,10 @@ class TestHelpers : TestHelpersBase() {
         fun getAuthorization(): String {
             mAuthorization?.let { return it }
 
-            val token: AccessToken?
+            val refreshToken = readRefreshToken()
+                ?: throw IllegalStateException("No test account is signed in. Sign one in once with TestAccountSignIn.")
 
-            if (ApiKeys.RAW_JSON_AUTH_DATA_V2.isNotEmpty()) {
-                token = AuthService.instance().updateAccessTokenRaw(ApiKeys.RAW_JSON_AUTH_DATA_V2)
-            } else {
-                val refreshToken = readRefreshToken()
-                    ?: throw IllegalStateException("No test account is signed in. Sign one in once with TestAccountSignIn.")
-
-                token = AuthService.instance().updateAccessToken(refreshToken)
-            }
+            val token: AccessToken? = AuthService.instance().updateAccessToken(refreshToken)
 
             if (token == null) {
                 throw IllegalStateException("Token is null")

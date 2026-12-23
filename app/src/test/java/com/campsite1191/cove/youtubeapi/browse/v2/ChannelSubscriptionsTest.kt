@@ -5,7 +5,6 @@ import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import co.infinum.retromock.meta.Mock
 import co.infinum.retromock.meta.MockBehavior
 import co.infinum.retromock.meta.MockResponse
-import com.campsite1191.cove.media.googlecommon.common.converters.json.toJsonRequestBody
 import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
@@ -18,7 +17,9 @@ import com.campsite1191.cove.media.youtubeapi.common.models.gen.isUpcoming
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinuation
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getItems
 import com.campsite1191.cove.media.youtubeapi.next.v2.mock.MockUtils
-import okhttp3.RequestBody
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
+import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -192,9 +193,9 @@ class ChannelSubscriptionsTest {
 
     private fun getNextPageChannelIds(): Set<String> = getNextPageItems().mapNotNull { it?.getChannelId() }.toSet()
 
-    private fun getFirstPageItems(): List<ItemWrapper?> = MOCK.getBrowseResultTV("".toJsonRequestBody()).execute().body()!!.getItems()!!
+    private fun getFirstPageItems(): List<ItemWrapper?> = MOCK.getBrowseResultTV(innertubeRequest(AppClient.TV) { includeDefaultVisitorData = false }).execute().body()!!.getItems()!!
 
-    private fun getNextPageItems(): List<ItemWrapper?> = MOCK.getContinuationResultTV("".toJsonRequestBody()).execute().body()!!.getItems()!!
+    private fun getNextPageItems(): List<ItemWrapper?> = MOCK.getContinuationResultTV(innertubeRequest(AppClient.TV) { includeDefaultVisitorData = false }).execute().body()!!.getItems()!!
 
     private companion object {
         const val MISSING_CHANNEL_ID = "UC0000000000000000000000"
@@ -212,7 +213,7 @@ class ChannelSubscriptionsTest {
 internal class CountingBrowseApi(val api: BrowseApi): BrowseApi by api {
     val continuations = AtomicInteger()
 
-    override fun getContinuationResultTV(continuationQuery: RequestBody?): Call<WatchNextResultContinuation?> {
+    override fun getContinuationResultTV(continuationQuery: InnertubeRequest): Call<WatchNextResultContinuation?> {
         continuations.incrementAndGet()
         return api.getContinuationResultTV(continuationQuery)
     }
@@ -231,7 +232,7 @@ internal interface InstantSubscriptionsApiMock: BrowseApi {
         "Referer: https://www.youtube.com/tv"
     )
     @POST("https://www.youtube.com/youtubei/v1/browse")
-    override fun getBrowseResultTV(@Body browseQuery: RequestBody?): Call<BrowseResultTV?>
+    override fun getBrowseResultTV(@Body browseQuery: InnertubeRequest): Call<BrowseResultTV?>
 
     @Mock
     @MockBehavior(durationMillis = 0, durationDeviation = 0)
@@ -242,5 +243,5 @@ internal interface InstantSubscriptionsApiMock: BrowseApi {
         "Referer: https://www.youtube.com/tv"
     )
     @POST("https://www.youtube.com/youtubei/v1/browse")
-    override fun getContinuationResultTV(@Body continuationQuery: RequestBody?): Call<WatchNextResultContinuation?>
+    override fun getContinuationResultTV(@Body continuationQuery: InnertubeRequest): Call<WatchNextResultContinuation?>
 }

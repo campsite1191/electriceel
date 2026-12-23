@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.next.v2
 
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
+
 import com.campsite1191.cove.media.googlecommon.common.helpers.NextExchanges
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.DislikeData
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
@@ -24,7 +26,6 @@ import com.campsite1191.cove.media.youtubeapi.next.v2.gen.isEmpty
 import com.campsite1191.cove.media.youtubeapi.next.v2.impl.MediaItemMetadataImpl
 import com.campsite1191.cove.media.youtubeapi.notifications.NotificationStorage
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
-import okhttp3.RequestBody
 
 internal open class WatchNextService {
     private companion object {
@@ -187,7 +188,7 @@ internal open class WatchNextService {
         return WatchNextAnswer(null)
     }
 
-    private fun continueWatchNext(query: RequestBody, auth: Boolean = true): WatchNextResultContinuation? {
+    private fun continueWatchNext(query: InnertubeRequest, auth: Boolean = true): WatchNextResultContinuation? {
         val wrapper = mWatchNextApi.continueWatchNextResult(query, mAppService.getVisitorData()!!)
 
         return RetrofitHelper.get(wrapper, auth)

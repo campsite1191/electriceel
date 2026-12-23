@@ -432,7 +432,7 @@ internal object VideoCategoryService {
 
         if (!response.isSuccessful) {
             val body = runCatching { response.errorBody()?.string() }.getOrNull()
-            // A malformed body is a SerializationException: the error stays null, as it did with Gson
+            // A malformed body is a SerializationException: the error stays null
             val error = runCatching { body?.let { ERROR_JSON.decodeFromString<ErrorResponse>(it) }?.error }.getOrNull()
 
             // The one that answered, after any redirect

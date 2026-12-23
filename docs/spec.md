@@ -60,8 +60,7 @@ One line per feature: name, status, why. No dormant toggles.
   wrappers.
 - Dependency injection: Hilt (@HiltViewModel, @Singleton repositories), not manual
   singletons or service locators.
-- Serialization: kotlinx.serialization for all new and rewritten models; Gson only for
-  legacy code until converted.
+- Serialization: kotlinx.serialization for all models, requests and responses.
 - Navigation: Navigation Compose, single activity, type-safe routes.
 - Voice search uses Android's built-in speech recognition (SpeechRecognizer /
   RecognizerIntent); no third-party speech library.

@@ -3,14 +3,14 @@ package com.campsite1191.cove.media.youtubeapi.panel
 import android.util.Base64
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.QueryBuilder
-import okhttp3.RequestBody
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import java.io.ByteArrayOutputStream
 
 internal object PanelApiHelper {
     const val CONTEXT_MENU_PANEL_ID = "PAcontext_menu"
     private const val HOME_BROWSE_ID = "FEwhat_to_watch"
 
-    fun getPanelQuery(panelId: String, params: String): RequestBody {
+    fun getPanelQuery(panelId: String, params: String): InnertubeRequest {
         return QueryBuilder(AppClient.TV)
             .setPanelId(panelId)
             .setParams(params)

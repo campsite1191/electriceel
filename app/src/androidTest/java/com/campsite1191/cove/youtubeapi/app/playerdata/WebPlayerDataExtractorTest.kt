@@ -33,7 +33,7 @@ class WebPlayerDataExtractorTest {
      * Of the app info, by the service's public face: AppServiceCore is its package's own
      */
     private fun getPlayerUrl(): String {
-        val playerUrl = AppService.instance().getAppInfo(DefaultHeaders.APP_USER_AGENT)?.playerUrl
+        val playerUrl = AppService.instance().getAppInfo(DefaultHeaders.APP_USER_AGENT)?.getPlayerUrl()
 
         assertNotNull("Player url not null", playerUrl)
 

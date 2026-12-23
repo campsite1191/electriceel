@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.googleapi.oauth2
 
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.WithJsonPath
+import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
 import com.campsite1191.cove.media.googlecommon.common.models.auth.AccessToken
 import com.campsite1191.cove.media.googlecommon.common.models.auth.UserCode
 import retrofit2.Call
@@ -11,7 +11,7 @@ import retrofit2.http.POST
 /**
  * https://developers.google.com/identity/protocols/oauth2/limited-input-device
  */
-@WithJsonPath
+@WithJson
 internal interface OAuth2Api {
     @FormUrlEncoded
     @POST("https://oauth2.googleapis.com/device/code")

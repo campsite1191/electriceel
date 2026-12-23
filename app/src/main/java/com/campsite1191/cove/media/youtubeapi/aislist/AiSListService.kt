@@ -11,13 +11,10 @@ import android.util.Log
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.ResponseBody
 import retrofit2.Call
 import java.io.File
@@ -32,13 +29,12 @@ internal object AiSListService {
     private const val MAX_RESPONSE_BYTES = 5 * 1024 * 1024 // 5 MB
     private const val MAX_MESSAGE_BYTES = 64 * 1024
     private const val MAX_MESSAGE_LENGTH = 200 // a toast
-    private val JSON_TYPE = "application/json; charset=utf-8".toMediaTypeOrNull()
     private val mAiSListApi = RetrofitHelper.create(AiSListApi::class.java)
-    // Lenient like Gson's parser: an error page isn't JSON but must not fail the report either
+    // Lenient: an error page isn't JSON but must not fail the report either
     private val json = Json { isLenient = true }
 
     @Serializable
-    private data class ReportRequest(
+    internal data class ReportRequest(
         @SerialName("channel_handle") val channelHandle: String,
         @SerialName("video_url") val videoUrl: String,
         val username: String
@@ -76,7 +72,7 @@ internal object AiSListService {
      */
     @JvmStatic
     fun report(channelHandle: String, videoUrl: String, username: String): AiSListReport {
-        val call = mAiSListApi.reportChannel(createReportJson(channelHandle, videoUrl, username).toRequestBody(JSON_TYPE))
+        val call = mAiSListApi.reportChannel(createReportRequest(channelHandle, videoUrl, username))
 
         // Why it failed, and the server's host: what the user is told names it (e.g. "timed out (api.aisloplist.com)")
         var failure: String? = null
@@ -102,9 +98,8 @@ internal object AiSListService {
      * The fields the AiBlock extension sends
      */
     @JvmStatic
-    fun createReportJson(channelHandle: String, videoUrl: String, username: String): String {
-        return json.encodeToString(ReportRequest(channelHandle, videoUrl, username))
-    }
+    fun createReportRequest(channelHandle: String, videoUrl: String, username: String): ReportRequest =
+        ReportRequest(channelHandle, videoUrl, username)
 
     /**
      * @return the "message" of the answer, null when there's none
@@ -118,7 +113,7 @@ internal object AiSListService {
         val message = try {
             val element = json.parseToJsonElement(content)
             val field = (element as? JsonObject)?.get("message")
-            // Gson's asString: the literal of a primitive, not JSON null
+            // The literal of a primitive, not JSON null
             if (field is JsonPrimitive && field !is JsonNull) field.content else null
         } catch (e: RuntimeException) { // not JSON, e.g. the error page of a proxy
             null

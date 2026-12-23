@@ -19,9 +19,8 @@ import com.campsite1191.cove.media.youtubeapi.next.v2.mock.MockUtils
 import com.campsite1191.cove.media.youtubeapi.videocategory.PublishedDates
 import com.campsite1191.cove.media.youtubeapi.videocategory.VideoCategoryService
 import okhttp3.Request
-import okhttp3.RequestBody
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import okhttp3.ResponseBody.Companion.toResponseBody
-import okio.Buffer
 import okio.Timeout
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -214,8 +213,6 @@ class ChannelFeedServiceTest {
         @Volatile
         var isOffline = false
 
-        private fun RequestBody.text(): String = Buffer().also { writeTo(it) }.readUtf8()
-
         /**
          * Video id -> a publish date within the age on its card, none newer than the one before it in its playlist
          */
@@ -244,8 +241,8 @@ class ChannelFeedServiceTest {
             return Regex("\"contentId\": \"([^\"]+)\"").findAll(json).map { it.groupValues[1] }.distinct().toList()
         }
 
-        override fun getBrowseResultTV(browseQuery: RequestBody?): Call<BrowseResultTV?> {
-            val browseId = Regex("\"browseId\":\"([^\"]+)\"").find(browseQuery!!.text())!!.groupValues[1]
+        override fun getBrowseResultTV(browseQuery: InnertubeRequest): Call<BrowseResultTV?> {
+            val browseId = requireNotNull(browseQuery.browseId)
             reads.getOrPut(browseId) { AtomicInteger() }.incrementAndGet()
 
             val failuresLeft = failures[browseId] ?: 0
@@ -261,7 +258,7 @@ class ChannelFeedServiceTest {
         }
 
         // The channel's page in the WEB client (see BrowseService2.getChannelAsGrid)
-        override fun getBrowseResult(browseQuery: RequestBody?): Call<BrowseResult?> {
+        override fun getBrowseResult(browseQuery: InnertubeRequest): Call<BrowseResult?> {
             return if (isOffline) FailedCall() else NotFoundCall()
         }
     }

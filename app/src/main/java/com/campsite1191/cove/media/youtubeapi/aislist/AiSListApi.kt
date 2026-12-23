@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.aislist
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
-import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.http.Body
@@ -17,8 +16,8 @@ internal interface AiSListApi {
     fun getWarnlist(): Call<ResponseBody?>?
 
     /**
-     * @param report JSON, see [AiSListService.createReportJson]
+     * @param report the channel being reported, see [AiSListService.createReportRequest]
      */
     @POST(AiSListApiHelper.REPORT_URL)
-    fun reportChannel(@Body report: RequestBody): Call<ResponseBody?>?
+    fun reportChannel(@Body report: AiSListService.ReportRequest): Call<ResponseBody?>?
 }

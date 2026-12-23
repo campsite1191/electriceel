@@ -1,8 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokennp2.visitor
 
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
+
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.visitor.data.VisitorResult
 import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
-import okhttp3.RequestBody
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.Headers
@@ -22,5 +23,5 @@ internal interface VisitorApi {
         "X-Youtube-Client-Version: 2.20250213.05.00"
         )
     @POST("https://www.youtube.com/youtubei/v1/visitor_id")
-    fun getVisitorId(@Body query: RequestBody = VisitorApiHelper.getVisitorQuery()): Call<VisitorResult?>
+    fun getVisitorId(@Body query: InnertubeRequest = VisitorApiHelper.getVisitorQuery()): Call<VisitorResult?>
 }

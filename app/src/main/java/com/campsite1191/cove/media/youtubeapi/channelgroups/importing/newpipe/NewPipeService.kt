@@ -16,7 +16,7 @@ import kotlinx.serialization.json.Json
 import java.io.File
 
 internal object NewPipeService: GroupImportService {
-    // Lenient like Gson's parser, which also ignores app_version and the other undeclared keys
+    // Ignore app_version and the other undeclared keys, and accept a loose syntax
     private val json = Json {
         isLenient = true
         ignoreUnknownKeys = true

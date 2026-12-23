@@ -1,7 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokencloud
 
-import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
-
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.app.potoken.PoTokenService
@@ -111,7 +109,7 @@ internal class PoTokenCloudServiceTest {
             if (part2?.integrityTokenData == null)
                 continue
 
-            poToken = RetrofitHelper.get(api.getPoTokenPart2("$baseUrl/part2", APP_JSON.encodeToString(part2)))
+            poToken = RetrofitHelper.get(api.getPoTokenPart2("$baseUrl/part2", part2))
 
             if (poToken?.poToken != null)
                 break
@@ -128,10 +126,10 @@ internal class PoTokenCloudServiceTest {
     }
 
     private fun testPoTokenResponse(poToken: PoTokenResponse?) {
-        val mediaItemDetails: MediaItemFormatInfo =
-            YouTubeServiceManager.instance().getMediaItemService().getFormatInfo(TestHelpers.VIDEO_ID_MUSIC_2)
+        val mediaItemDetails: MediaItemFormatInfo = requireNotNull(
+            YouTubeServiceManager.instance().getMediaItemService().getFormatInfo(TestHelpers.VIDEO_ID_MUSIC_2))
 
-        val url = mediaItemDetails.adaptiveFormats[0].url
+        val url = requireNotNull(mediaItemDetails.adaptiveFormats)[0].url
 
         assertTrue("Video url is working", TestHelpers.urlExists("$url&pot=${poToken?.poToken}"))
     }

@@ -187,7 +187,6 @@ dependencies {
     androidTestImplementation 'androidx.test:rules:' + testXSupportVersion
     implementation 'com.squareup.retrofit2:retrofit:' + retrofitVersion
     implementation 'com.squareup.retrofit2:converter-kotlinx-serialization:' + retrofitVersion
-    implementation 'com.jayway.jsonpath:json-path:' + jsonPathVersion
     implementation 'com.google.net.cronet:cronet-okhttp:' + cronetOkHttpVersion
     implementation 'org.chromium.net:cronet:' + cronetApiVersion
     implementation 'com.eclipsesource.j2v8:j2v8:' + j2v8Version + '@aar'

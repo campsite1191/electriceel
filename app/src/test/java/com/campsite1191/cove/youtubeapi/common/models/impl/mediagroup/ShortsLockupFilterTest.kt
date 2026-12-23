@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
-import com.campsite1191.cove.media.googlecommon.common.converters.json.toJsonRequestBody
 import kotlinx.serialization.json.decodeFromJsonElement
 
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
@@ -28,6 +27,8 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 
 /**
  * Hide shorts removes the shorts TV gives as lockups (issue #68)
@@ -93,7 +94,7 @@ class ShortsLockupFilterTest {
     private fun search(): List<MediaItem> {
         val api = MockUtils.mockWithJson(SearchLockupsApiMock::class.java)
 
-        return api.getSearchResult("".toJsonRequestBody()).execute().body()!!.getSections()!!
+        return api.getSearchResult(innertubeRequest(AppClient.TV) { includeDefaultVisitorData = false }).execute().body()!!.getSections()!!
             .flatMap { SearchSectionMediaGroup(it!!).mediaItems?.filterNotNull() ?: emptyList() }
     }
 

@@ -63,7 +63,7 @@ internal object YtCfgService {
         val wrapper = api.getYtCfg(configUrl, client.userAgent)
         val ytCfgStr = RetrofitHelper.get(wrapper)
 
-        // A page without a ytcfg failed the parse with Gson too: it's not an empty config
+        // A page without a ytcfg is not an empty config
         return Json.parseToJsonElement(ytCfgStr?.ytCfg!!).jsonObject
     }
 
@@ -82,7 +82,7 @@ internal object YtCfgService {
     }
 
     /**
-     * Gson's `asString`: the content of a primitive. A JSON null or a non-primitive failed there too.
+     * The content of a primitive. A JSON null or a non-primitive is not a string.
      */
     private fun JsonElement.asString(): String = when (this) {
         is JsonNull -> throw UnsupportedOperationException("JsonNull")

@@ -1,6 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.JsonPath
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
@@ -11,6 +16,7 @@ import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.AdaptiveV
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.RegularVideoFormat
 import java.util.Locale
 
+@Serializable(with = VideoInfo.JsonSerializer2::class)
 class VideoInfo {
     companion object {
         private const val PARAM_EVENT_ID = "ei"
@@ -37,94 +43,66 @@ class VideoInfo {
         private const val OFFER_MEMBERS = "sponsors_only_video"
     }
 
-    @JsonPath("$.streamingData.formats[*]")
     private var mRegularFormats: MutableList<RegularVideoFormat>? = null
 
-    @JsonPath("$.streamingData.adaptiveFormats[*]")
     private var mAdaptiveFormats: MutableList<AdaptiveVideoFormat>? = null
 
-    //@JsonPath("$.playabilityStatus.paygatedQualitiesMetadata.restrictedAdaptiveFormats[*]")
     private var mRestrictedFormats: MutableList<AdaptiveVideoFormat>? = null
 
-    @JsonPath("$.captions.playerCaptionsTracklistRenderer.captionTracks[*]")
     private var mCaptionTracks: MutableList<CaptionTrack>? = null
 
-    @JsonPath("$.captions.playerCaptionsTracklistRenderer.translationLanguages[*]")
     private var mTranslationLanguages: List<TranslationLanguage>? = null
 
-    @JsonPath("$.streamingData.hlsManifestUrl")
     private var mHlsManifestUrl: String? = null
 
-    @JsonPath("$.playbackTracking.videostatsWatchtimeUrl.baseUrl")
     private var mVideoStatsWatchTimeUrl: String? = null
 
-    @JsonPath("$.streamingData.dashManifestUrl")
     private var mDashManifestUrl: String? = null
 
-    @JsonPath("$.videoDetails")
     private var mVideoDetails: VideoDetails? = null
 
-    @JsonPath("$.playbackTracking.videostatsPlaybackUrl.baseUrl")
     private var mPlaybackUrl: String? = null
 
-    @JsonPath("$.playbackTracking.videostatsWatchtimeUrl.baseUrl")
     private var mWatchTimeUrl: String? = null
 
-    @JsonPath("$.playabilityStatus.status")
     private var mPlayabilityStatus: String? = null
 
-    @JsonPath("$.playabilityStatus.reason")
     private var mPlayabilityReason: String? = null
 
-    @JsonPath("$.playabilityStatus.playableInEmbed")
     private var mIsPlayableInEmbed = false
 
-    @JsonPath("$.playabilityStatus.errorScreen.playerErrorMessageRenderer.subreason")
     private var mPlayabilityDescription: TextItem? = null
 
     /**
      * Of one refused for the viewer's age: why (1 seen). Not translated, unlike the reason, and not in a bot check's answer, which has
      * the same status (LOGIN_REQUIRED).
      */
-    @JsonPath("$.playabilityStatus.desktopLegacyAgeGateReason")
     private var mAgeGateReason = 0
 
-    @JsonPath(value = ["$.storyboards.playerStoryboardSpecRenderer.spec",
-        "$.storyboards.playerLiveStoryboardSpecRenderer.spec"])
     private var mStoryboardSpec: String? = null
 
-    @JsonPath("$.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId")
     private var mTrailerVideoId: String? = null
 
     /**
      * Of what the video is sold with, when it isn't played: [OFFER_MEMBERS] for a members' one. Not translated, unlike the reason.
      */
-    @JsonPath("$.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId")
     private var mOfferId: String? = null
 
-    @JsonPath("$.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp")
     private var mStartTimestamp: String? = null
 
-    @JsonPath("$.microformat.playerMicroformatRenderer.uploadDate")
     private var mUploadDate: String? = null
 
-    @JsonPath("$.playerConfig.audioConfig.loudnessDb")
     private var mLoudnessDb = 0f
 
-    @JsonPath("$.paidContentOverlay.paidContentOverlayRenderer.text")
     private var mPaidContentText: TextItem? = null
 
-    @JsonPath("$.streamingData.serverAbrStreamingUrl")
     private var mServerAbrStreamingUrl: String? = null // SABR format url
 
-    @JsonPath("$.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig")
     private var mVideoPlaybackUstreamerConfig: String? = null // SABR config
 
-    @JsonPath("$.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer")
     private var mEndScreenElements: MutableList<EndScreenElement>? = null
 
     // Set when the response has an end screen, even one without cards
-    @JsonPath("$.endscreen.endscreenRenderer.startMs")
     private var mEndScreenStartMs: String? = null
 
     // Values used in tracking actions
@@ -749,5 +727,241 @@ class VideoInfo {
         }
 
         return mUrlHolder!!
+    }
+
+    @Serializable
+    internal data class JsonWire(
+            val streamingData: JsonWireStreamingData? = null,
+            val captions: JsonWireCaptions? = null,
+            val playbackTracking: JsonWirePlaybackTracking? = null,
+            val videoDetails: VideoDetails? = null,
+            val playabilityStatus: JsonWirePlayabilityStatus? = null,
+            val storyboards: JsonWireStoryboards? = null,
+            val microformat: JsonWireMicroformat? = null,
+            val playerConfig: JsonWirePlayerConfig? = null,
+            val paidContentOverlay: JsonWirePaidContentOverlay? = null,
+            val endscreen: JsonWireEndscreen? = null
+    ) {
+
+        @Serializable
+        internal data class JsonWireStreamingData(
+                val formats: List<RegularVideoFormat?>? = null,
+                val adaptiveFormats: List<AdaptiveVideoFormat?>? = null,
+                val hlsManifestUrl: String? = null,
+                val dashManifestUrl: String? = null,
+                val serverAbrStreamingUrl: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWirePlayerCaptionsTracklistRenderer(
+                val captionTracks: List<CaptionTrack?>? = null,
+                val translationLanguages: List<TranslationLanguage?>? = null
+        )
+
+        @Serializable
+        internal data class JsonWireCaptions(
+                val playerCaptionsTracklistRenderer: JsonWirePlayerCaptionsTracklistRenderer? = null
+        )
+
+        @Serializable
+        internal data class JsonWireVideostatsWatchtimeUrl(
+                val baseUrl: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWireVideostatsPlaybackUrl(
+                val baseUrl: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWirePlaybackTracking(
+                val videostatsWatchtimeUrl: JsonWireVideostatsWatchtimeUrl? = null,
+                val videostatsPlaybackUrl: JsonWireVideostatsPlaybackUrl? = null
+        )
+
+        @Serializable
+        internal data class JsonWirePlayerErrorMessageRenderer(
+                val subreason: TextItem? = null
+        )
+
+        @Serializable
+        internal data class JsonWirePlayerLegacyDesktopYpcTrailerRenderer(
+                val trailerVideoId: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWirePlayerLegacyDesktopYpcOfferRenderer(
+                val offerId: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWireErrorScreen(
+                val playerErrorMessageRenderer: JsonWirePlayerErrorMessageRenderer? = null,
+                val playerLegacyDesktopYpcTrailerRenderer: JsonWirePlayerLegacyDesktopYpcTrailerRenderer? = null,
+                val playerLegacyDesktopYpcOfferRenderer: JsonWirePlayerLegacyDesktopYpcOfferRenderer? = null
+        )
+
+        @Serializable
+        internal data class JsonWirePlayabilityStatus(
+                val status: String? = null,
+                val reason: String? = null,
+                val playableInEmbed: Boolean? = null,
+                val errorScreen: JsonWireErrorScreen? = null,
+                val desktopLegacyAgeGateReason: Int? = null
+        )
+
+        @Serializable
+        internal data class JsonWirePlayerStoryboardSpecRenderer(
+                val spec: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWirePlayerLiveStoryboardSpecRenderer(
+                val spec: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWireStoryboards(
+                val playerStoryboardSpecRenderer: JsonWirePlayerStoryboardSpecRenderer? = null,
+                val playerLiveStoryboardSpecRenderer: JsonWirePlayerLiveStoryboardSpecRenderer? = null
+        )
+
+        @Serializable
+        internal data class JsonWireLiveBroadcastDetails(
+                val startTimestamp: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWirePlayerMicroformatRenderer(
+                val liveBroadcastDetails: JsonWireLiveBroadcastDetails? = null,
+                val uploadDate: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWireMicroformat(
+                val playerMicroformatRenderer: JsonWirePlayerMicroformatRenderer? = null
+        )
+
+        @Serializable
+        internal data class JsonWireAudioConfig(
+                val loudnessDb: Float? = null
+        )
+
+        @Serializable
+        internal data class JsonWireMediaUstreamerRequestConfig(
+                val videoPlaybackUstreamerConfig: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWireMediaCommonConfig(
+                val mediaUstreamerRequestConfig: JsonWireMediaUstreamerRequestConfig? = null
+        )
+
+        @Serializable
+        internal data class JsonWirePlayerConfig(
+                val audioConfig: JsonWireAudioConfig? = null,
+                val mediaCommonConfig: JsonWireMediaCommonConfig? = null
+        )
+
+        @Serializable
+        internal data class JsonWirePaidContentOverlayRenderer(
+                val text: TextItem? = null
+        )
+
+        @Serializable
+        internal data class JsonWirePaidContentOverlay(
+                val paidContentOverlayRenderer: JsonWirePaidContentOverlayRenderer? = null
+        )
+
+        @Serializable
+        internal data class JsonWireElementsItem(
+                val endscreenElementRenderer: EndScreenElement? = null
+        )
+
+        @Serializable
+        internal data class JsonWireEndscreenRenderer(
+                val elements: List<JsonWireElementsItem?>? = null,
+                val startMs: String? = null
+        )
+
+        @Serializable
+        internal data class JsonWireEndscreen(
+                val endscreenRenderer: JsonWireEndscreenRenderer? = null
+        )
+    }
+
+    internal object JsonSerializer2 : KSerializer<VideoInfo> {
+        override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
+        override fun deserialize(decoder: Decoder): VideoInfo =
+            VideoInfo().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun serialize(encoder: Encoder, value: VideoInfo) {
+            error("VideoInfo is decode-only")
+        }
+    }
+
+    private fun applyWire(wire: JsonWire) {
+        val value0 = listOf(wire).mapNotNull { it?.streamingData }.mapNotNull { it?.formats }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
+        val value1 = value0?.filterNotNull()?.takeIf { it.isNotEmpty() }
+        val value2 = value1?.toMutableList()
+        value2?.let { mRegularFormats = it }
+        val value3 = listOf(wire).mapNotNull { it?.streamingData }.mapNotNull { it?.adaptiveFormats }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
+        val value4 = value3?.filterNotNull()?.takeIf { it.isNotEmpty() }
+        val value5 = value4?.toMutableList()
+        value5?.let { mAdaptiveFormats = it }
+        val value6 = listOf(wire).mapNotNull { it?.captions }.mapNotNull { it?.playerCaptionsTracklistRenderer }.mapNotNull { it?.captionTracks }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
+        val value7 = value6?.filterNotNull()?.takeIf { it.isNotEmpty() }
+        val value8 = value7?.toMutableList()
+        value8?.let { mCaptionTracks = it }
+        val value9 = listOf(wire).mapNotNull { it?.captions }.mapNotNull { it?.playerCaptionsTracklistRenderer }.mapNotNull { it?.translationLanguages }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
+        val value10 = value9?.filterNotNull()?.takeIf { it.isNotEmpty() }
+        value10?.let { mTranslationLanguages = it }
+        val value11 = listOf(wire).mapNotNull { it?.streamingData }.mapNotNull { it?.hlsManifestUrl }.firstOrNull()
+        value11?.let { mHlsManifestUrl = it }
+        val value12 = listOf(wire).mapNotNull { it?.playbackTracking }.mapNotNull { it?.videostatsWatchtimeUrl }.mapNotNull { it?.baseUrl }.firstOrNull()
+        value12?.let { mVideoStatsWatchTimeUrl = it }
+        val value13 = listOf(wire).mapNotNull { it?.streamingData }.mapNotNull { it?.dashManifestUrl }.firstOrNull()
+        value13?.let { mDashManifestUrl = it }
+        val value14 = listOf(wire).mapNotNull { it?.videoDetails }.firstOrNull()
+        value14?.let { mVideoDetails = it }
+        val value15 = listOf(wire).mapNotNull { it?.playbackTracking }.mapNotNull { it?.videostatsPlaybackUrl }.mapNotNull { it?.baseUrl }.firstOrNull()
+        value15?.let { mPlaybackUrl = it }
+        val value16 = listOf(wire).mapNotNull { it?.playbackTracking }.mapNotNull { it?.videostatsWatchtimeUrl }.mapNotNull { it?.baseUrl }.firstOrNull()
+        value16?.let { mWatchTimeUrl = it }
+        val value17 = listOf(wire).mapNotNull { it?.playabilityStatus }.mapNotNull { it?.status }.firstOrNull()
+        value17?.let { mPlayabilityStatus = it }
+        val value18 = listOf(wire).mapNotNull { it?.playabilityStatus }.mapNotNull { it?.reason }.firstOrNull()
+        value18?.let { mPlayabilityReason = it }
+        val value19 = listOf(wire).mapNotNull { it?.playabilityStatus }.mapNotNull { it?.playableInEmbed }.firstOrNull()
+        value19?.let { mIsPlayableInEmbed = it }
+        val value20 = listOf(wire).mapNotNull { it?.playabilityStatus }.mapNotNull { it?.errorScreen }.mapNotNull { it?.playerErrorMessageRenderer }.mapNotNull { it?.subreason }.firstOrNull()
+        value20?.let { mPlayabilityDescription = it }
+        val value21 = listOf(wire).mapNotNull { it?.playabilityStatus }.mapNotNull { it?.desktopLegacyAgeGateReason }.firstOrNull()
+        value21?.let { mAgeGateReason = it }
+        val value22 = listOf(wire).mapNotNull { it?.storyboards }.mapNotNull { it?.playerStoryboardSpecRenderer }.mapNotNull { it?.spec }.firstOrNull()
+        val value23 = listOf(wire).mapNotNull { it?.storyboards }.mapNotNull { it?.playerLiveStoryboardSpecRenderer }.mapNotNull { it?.spec }.firstOrNull()
+        val value24 = value22 ?: value23
+        value24?.let { mStoryboardSpec = it }
+        val value25 = listOf(wire).mapNotNull { it?.playabilityStatus }.mapNotNull { it?.errorScreen }.mapNotNull { it?.playerLegacyDesktopYpcTrailerRenderer }.mapNotNull { it?.trailerVideoId }.firstOrNull()
+        value25?.let { mTrailerVideoId = it }
+        val value26 = listOf(wire).mapNotNull { it?.playabilityStatus }.mapNotNull { it?.errorScreen }.mapNotNull { it?.playerLegacyDesktopYpcOfferRenderer }.mapNotNull { it?.offerId }.firstOrNull()
+        value26?.let { mOfferId = it }
+        val value27 = listOf(wire).mapNotNull { it?.microformat }.mapNotNull { it?.playerMicroformatRenderer }.mapNotNull { it?.liveBroadcastDetails }.mapNotNull { it?.startTimestamp }.firstOrNull()
+        value27?.let { mStartTimestamp = it }
+        val value28 = listOf(wire).mapNotNull { it?.microformat }.mapNotNull { it?.playerMicroformatRenderer }.mapNotNull { it?.uploadDate }.firstOrNull()
+        value28?.let { mUploadDate = it }
+        val value29 = listOf(wire).mapNotNull { it?.playerConfig }.mapNotNull { it?.audioConfig }.mapNotNull { it?.loudnessDb }.firstOrNull()
+        value29?.let { mLoudnessDb = it }
+        val value30 = listOf(wire).mapNotNull { it?.paidContentOverlay }.mapNotNull { it?.paidContentOverlayRenderer }.mapNotNull { it?.text }.firstOrNull()
+        value30?.let { mPaidContentText = it }
+        val value31 = listOf(wire).mapNotNull { it?.streamingData }.mapNotNull { it?.serverAbrStreamingUrl }.firstOrNull()
+        value31?.let { mServerAbrStreamingUrl = it }
+        val value32 = listOf(wire).mapNotNull { it?.playerConfig }.mapNotNull { it?.mediaCommonConfig }.mapNotNull { it?.mediaUstreamerRequestConfig }.mapNotNull { it?.videoPlaybackUstreamerConfig }.firstOrNull()
+        value32?.let { mVideoPlaybackUstreamerConfig = it }
+        val value33 = listOf(wire).mapNotNull { it?.endscreen }.mapNotNull { it?.endscreenRenderer }.mapNotNull { it?.elements }.flatMap { it ?: emptyList() }.mapNotNull { it?.endscreenElementRenderer }.takeIf { it.isNotEmpty() }
+        val value34 = value33?.filterNotNull()?.takeIf { it.isNotEmpty() }
+        val value35 = value34?.toMutableList()
+        value35?.let { mEndScreenElements = it }
+        val value36 = listOf(wire).mapNotNull { it?.endscreen }.mapNotNull { it?.endscreenRenderer }.mapNotNull { it?.startMs }.firstOrNull()
+        value36?.let { mEndScreenStartMs = it }
     }
 }

@@ -15,7 +15,7 @@ import kotlinx.serialization.json.Json
 import java.io.File
 
 internal object GrayJayService: GroupImportService {
-    // Lenient like Gson's parser, which also ignores the keys the models don't declare
+    // Ignore the keys the models don't declare and accept a loose syntax
     private val json = Json {
         isLenient = true
         ignoreUnknownKeys = true

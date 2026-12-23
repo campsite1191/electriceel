@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.V2
 
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
+
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 
 import android.os.SystemClock
@@ -33,7 +35,6 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import java.util.regex.Pattern
 import okhttp3.MediaType
-import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.Response
@@ -918,11 +919,11 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         return result
     }
 
-    private fun getVideoInfo(client: AppClient, videoInfoQuery: RequestBody): VideoInfo? {
+    private fun getVideoInfo(client: AppClient, videoInfoQuery: InnertubeRequest): VideoInfo? {
         return getVideoInfo(client, videoInfoQuery, client.isAuthSupported && mUseAuth)
     }
 
-    private fun getVideoInfo(client: AppClient, videoInfoQuery: RequestBody, auth: Boolean): VideoInfo? {
+    private fun getVideoInfo(client: AppClient, videoInfoQuery: InnertubeRequest, auth: Boolean): VideoInfo? {
         val visitorData = getVisitorData(client)
 
         if (client.isReelClient) {
@@ -995,7 +996,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         return getVideoInfoHls(IOS_CLIENT, videoInfoQuery)
     }
 
-    private fun getVideoInfoHls(client: AppClient, videoInfoQuery: RequestBody): VideoInfoHls? {
+    private fun getVideoInfoHls(client: AppClient, videoInfoQuery: InnertubeRequest): VideoInfoHls? {
         val wrapper = mVideoInfoApi.getVideoInfoHls(videoInfoQuery, mAppService.getVisitorData(),
             client.userAgent, client.innerTubeName, client.clientVersion)
 

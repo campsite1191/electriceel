@@ -4,19 +4,19 @@ import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.app.ReloadPlaybackGate
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.QueryBuilder
-import okhttp3.RequestBody
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 
 class VideoInfoApiHelper {
     companion object {
         @JvmStatic
-        fun getVideoInfoQuery(client: AppClient, videoId: String?, clickTrackingParams: String?): RequestBody {
+        fun getVideoInfoQuery(client: AppClient, videoId: String?, clickTrackingParams: String?): InnertubeRequest {
             return createCheckedQuery(client, videoId, clickTrackingParams, client == AppClient.GEO)
         }
 
         /**
          * NOTE: enableGeoFix - Should use protobuf to bypass geo blocking.
          */
-        private fun createCheckedQuery(client: AppClient, videoId: String?, clickTrackingParams: String?, enableGeoFix: Boolean): RequestBody {
+        private fun createCheckedQuery(client: AppClient, videoId: String?, clickTrackingParams: String?, enableGeoFix: Boolean): InnertubeRequest {
             // Important: use only for the clients that don't support auth.
             // Otherwise, google suggestions and history won't work (visitor data bug)
             return QueryBuilder(client)

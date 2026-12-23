@@ -38,7 +38,7 @@ class TclPlayerDataExtractorTest: BaseVideoInfoApiTest() {
      * Of the app info, by the service's public face: AppServiceCore is its package's own
      */
     private fun getPlayerUrl(): String {
-        val playerUrl = AppService.instance().getAppInfo(DefaultHeaders.APP_USER_AGENT)?.playerUrl
+        val playerUrl = AppService.instance().getAppInfo(DefaultHeaders.APP_USER_AGENT)?.getPlayerUrl()
 
         assertNotNull("Player url not null", playerUrl)
 
@@ -89,11 +89,11 @@ class TclPlayerDataExtractorTest: BaseVideoInfoApiTest() {
     fun testSabrUrlAccessible() {
         val videoInfo = getVideoInfo(AppClient.TV, TestHelpers.VIDEO_ID_CAPTIONS)
 
-        assertNotNull("Contains adaptive formats error: ${videoInfo.playabilityStatus}", videoInfo.adaptiveFormats)
+        assertNotNull("Contains adaptive formats error: ${videoInfo.getPlayabilityStatus()}", videoInfo.getAdaptiveFormats())
 
         decipherFormats(videoInfo)
 
-        assertTrue("Sabr format exists", TestHelpers.urlExists(videoInfo.serverAbrStreamingUrl))
+        assertTrue("Sabr format exists", TestHelpers.urlExists(videoInfo.getServerAbrStreamingUrl()))
     }
 
     private fun testNSigPlayerUrl(url: String): String? {

@@ -7,7 +7,6 @@ import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.*
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
-import com.campsite1191.cove.media.youtubeapi.common.helpers.PostDataHelper
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getCurrentStateIndex
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getPlaylistId
@@ -23,7 +22,7 @@ import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getContinuationToken
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getShelves
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
 import android.util.Log
-import okhttp3.RequestBody
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -175,7 +174,7 @@ internal open class BrowseService2 {
 
     private fun getSubscribedChannelsWeb(): MediaGroup? {
         val options = MediaGroupOptions.create(MediaGroup.TYPE_CHANNEL_UPLOADS)
-        val guideResult = mBrowseApi.getGuideResult(PostDataHelper.createQueryWeb(""))
+        val guideResult = mBrowseApi.getGuideResult(BrowseApiHelper.getGuideQuery(AppClient.WEB))
 
         return RetrofitHelper.get(guideResult)?.let { GuideMediaGroup(it, options) }
     }
@@ -380,7 +379,7 @@ internal open class BrowseService2 {
 
     private fun getSubscribedChannelsByNameWeb(): MediaGroup? {
         val options = MediaGroupOptions.create(MediaGroup.TYPE_CHANNEL_UPLOADS)
-        val guideResult = mBrowseApi.getGuideResult(PostDataHelper.createQueryWeb(""))
+        val guideResult = mBrowseApi.getGuideResult(BrowseApiHelper.getGuideQuery(AppClient.WEB))
 
         return RetrofitHelper.get(guideResult)?.let { GuideMediaGroup(it, options, SORT_BY_NAME) }
     }
@@ -1294,7 +1293,7 @@ internal open class BrowseService2 {
         return result
     }
 
-    private fun getBrowseRowsTV(query: (AppClient) -> RequestBody, sectionType: Int, gridType: Int = MediaGroup.TYPE_UNDEFINED): Pair<List<MediaGroup?>?, String?>? {
+    private fun getBrowseRowsTV(query: (AppClient) -> InnertubeRequest, sectionType: Int, gridType: Int = MediaGroup.TYPE_UNDEFINED): Pair<List<MediaGroup?>?, String?>? {
         val rowsOptions = MediaGroupOptions.create(sectionType)
         val gridOptions = MediaGroupOptions.create(gridType)
         val browseResult = mBrowseApi.getBrowseResultTV(query(rowsOptions.clientTV))
@@ -1323,7 +1322,7 @@ internal open class BrowseService2 {
     /**
      * @param part the items of the grid when the feed is split into rows by kind (see MediaGroupOptions.part), kept by its next pages
      */
-    private fun getBrowseGridTV(query: (AppClient) -> RequestBody, sectionType: Int, shouldContinue: Boolean = false,
+    private fun getBrowseGridTV(query: (AppClient) -> InnertubeRequest, sectionType: Int, shouldContinue: Boolean = false,
                                 part: FeedPart = FeedPart.ALL): MediaGroup? {
         val options = MediaGroupOptions.create(sectionType, part)
         val browseResult = mBrowseApi.getBrowseResultTV(query(options.clientTV))
@@ -1346,7 +1345,7 @@ internal open class BrowseService2 {
 
     private fun getRecommendedWeb(): List<MediaGroup?>? {
         val options = MediaGroupOptions.create(MediaGroup.TYPE_HOME)
-        val guideResult = mBrowseApi.getGuideResult(PostDataHelper.createQueryWeb(""))
+        val guideResult = mBrowseApi.getGuideResult(BrowseApiHelper.getGuideQuery(AppClient.WEB))
 
         return RetrofitHelper.get(guideResult)?.let {
             val result = mutableListOf<MediaGroup?>()

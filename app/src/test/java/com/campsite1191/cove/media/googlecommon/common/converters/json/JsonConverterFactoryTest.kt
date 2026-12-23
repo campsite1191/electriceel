@@ -6,6 +6,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okhttp3.ResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
@@ -61,7 +62,7 @@ class JsonConverterFactoryTest {
             .build()
             .create(RawJsonService::class.java)
 
-        val response = service.post(rawJson.toJsonRequestBody()).execute()
+        val response = service.post(rawJson.toRequestBody("application/json; charset=UTF-8".toMediaType())).execute()
 
         assertTrue(response.isSuccessful)
         assertEquals(rawJson, captured)

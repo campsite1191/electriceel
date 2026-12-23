@@ -21,7 +21,7 @@
 #-ignorewarnings
 -dontobfuscate
 
-# The JSONPath and RegExp adapters instantiate the response models reflectively. R8 merges such
+# The RegExp adapter instantiates the response models reflectively. R8 merges such
 # classes when it can't see that use (a response model became kotlin.io.CloseableKt) and marks
 # AppInfo abstract, so keep the response models as they are.
 -keep class com.campsite1191.cove.media.googlecommon.**.models.** { *; }
@@ -59,7 +59,6 @@
 #-keep interface okhttp3.** { *; }
 
 -dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement
--dontwarn com.jayway.jsonpath.**
 -dontwarn retrofit2.**
 -dontwarn org.slf4j.**
 # dnsjava's Java-only resolvers (Windows, JNDI) and its lombok annotations

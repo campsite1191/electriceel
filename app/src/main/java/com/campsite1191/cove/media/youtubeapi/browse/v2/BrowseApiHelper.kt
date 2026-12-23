@@ -2,10 +2,9 @@ package com.campsite1191.cove.media.youtubeapi.browse.v2
 
 import com.campsite1191.cove.media.youtubeapi.browse.v1.models.grid.GridTab
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
-import com.campsite1191.cove.media.youtubeapi.common.helpers.PostDataHelper
-import com.campsite1191.cove.media.youtubeapi.common.helpers.PostDataType
-import com.campsite1191.cove.media.youtubeapi.common.helpers.QueryBuilder
-import okhttp3.RequestBody
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubePlayerRequest
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
+import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 
 internal object BrowseApiHelper {
     const val WATCH_LATER_CHANNEL_ID = "VLWL"
@@ -17,202 +16,145 @@ internal object BrowseApiHelper {
     private const val HOME_TV_ID = "default"
     private const val HYPE_ID = "FEhype_leaderboard"
 
-    private const val CHANNEL = "\"browseId\":\"%s\""
-    private const val CHANNEL_FULL = "\"browseId\":\"%s\",\"params\":\"%s\""
-    private const val CHANNEL_HOME = "\"browseId\":\"%s\",\"params\":\"EghmZWF0dXJlZPIGBAoCMgA%%3D\""
-    private const val CHANNEL_VIDEOS = "\"browseId\":\"%s\",\"params\":\"EgZ2aWRlb3PyBgQKAjoA\""
-    private const val CHANNEL_SHORTS = "\"browseId\":\"%s\",\"params\":\"EgZzaG9ydHPyBgUKA5oBAA%%3D%%3D\""
-    private const val CHANNEL_LIVE = "\"browseId\":\"%s\",\"params\":\"EgdzdHJlYW1z8gYECgJ6AA%%3D%%3D\""
-    private const val CHANNEL_PLAYLISTS = "\"browseId\":\"%s\",\"params\":\"EglwbGF5bGlzdHPyBgQKAkIA\""
-    private const val CHANNEL_RELEASES = "\"browseId\":\"%s\",\"params\":\"EghyZWxlYXNlc_IGBQoDsgEA\""
-    private const val CHANNEL_COMMUNITY = "\"browseId\":\"%s\",\"params\":\"Egljb21tdW5pdHnyBgQKAkoA\""
-    private const val CHANNEL_SEARCH = "\"browseId\":\"%s\",\"params\":\"EgZzZWFyY2jyBgQKAloA\",\"query\":\"%s\""
-    private const val KIDS_HOME = "\"browseId\":\"FEkids_home\""
-    private const val KIDS_HOME_PARAMS = "\"browseId\":\"FEkids_home\",\"params\":\"%s\""
-    private const val WHAT_TO_WATCH = "\"browseId\":\"FEwhat_to_watch\""
-    private const val HOME_TV = "\"browseId\":\"default\""
-    private const val HYPE = "\"browseId\":\"FEhype_leaderboard\""
-    private const val SUBSCRIPTIONS = "\"browseId\":\"FEsubscriptions\""
-    private const val SPORTS = "\"browseId\":\"FEtopics_sports\""
-    private const val LIVE = "\"browseId\":\"FEtopics_live\""
-    private const val MY_VIDEOS = "\"browseId\":\"FEmy_videos\""
-    private const val MOVIES = "\"browseId\":\"FEtopics_movies\""
-    private const val MUSIC: String = "\"browseId\":\"FEtopics_music\""
-    private const val LIKED_MUSIC = "\"browseId\":\"VLLM\""
+    private const val CHANNEL_HOME_PARAMS = "EghmZWF0dXJlZPIGBAoCMgA%3D"
+    private const val CHANNEL_VIDEOS_PARAMS = "EgZ2aWRlb3PyBgQKAjoA"
+    private const val CHANNEL_SHORTS_PARAMS = "EgZzaG9ydHPyBgUKA5oBAA%3D%3D"
+    private const val CHANNEL_LIVE_PARAMS = "EgdzdHJlYW1z8gYECgJ6AA%3D%3D"
+    private const val CHANNEL_PLAYLISTS_PARAMS = "EglwbGF5bGlzdHPyBgQKAkIA"
+    private const val CHANNEL_RELEASES_PARAMS = "EghyZWxlYXNlc_IGBQoDsgEA"
+    private const val CHANNEL_COMMUNITY_PARAMS = "Egljb21tdW5pdHnyBgQKAkoA"
+    private const val CHANNEL_SEARCH_PARAMS = "EgZzZWFyY2jyBgQKAloA"
     private const val LIKED_MUSIC_CONTINUATION = "4qmFsgIWEhRGRW11c2ljX2xpa2VkX3ZpZGVvcw%3D%3D"
-    private const val NEW_MUSIC_VIDEOS = "\"browseId\":\"FEmusic_new_releases_videos\""
-    private const val NEW_MUSIC_ALBUMS = "\"browseId\":\"FEmusic_new_releases_albums\""
-    private const val MY_PLAYLISTS = "\"browseId\":\"FEplaylist_aggregation\""
-    private const val MY_LIBRARY = "\"browseId\":\"FEmy_youtube\""
-    private const val MY_LIBRARY2 = "\"browseId\":\"FElibrary\""
-    private const val MY_WATCH_LATER = "\"browseId\":\"FEmy_youtube\",\"params\":\"cAc%3D\""
-    private const val MY_HISTORY = "\"browseId\":\"FEhistory\""
-    private const val GAMING = "\"browseId\":\"FEtopics_gaming\""
-    private const val NEWS = "\"browseId\":\"FEtopics_news\""
-    private const val REEL = "\"disablePlayerResponse\":true,\"inputType\":\"REEL_WATCH_INPUT_TYPE_SEEDLESS\",\"params\":\"CA8%3D\""
-    private const val REEL_DETAILS = "\"disablePlayerResponse\":true,\"params\":\"%s\",\"playerRequest\":{\"videoId\":\"%s\"}"
-    private const val REEL_CONTINUATION = "\"sequenceParams\":\"%s\""
-    private const val CONTINUATION = "\"continuation\":\"%s\""
+    private const val MY_WATCH_LATER_PARAMS = "cAc%3D"
+    private const val REEL_PARAMS = "CA8%3D"
 
-    fun getHomeQuery(client: AppClient): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, HOME_TV)
+    fun getHomeQuery(client: AppClient): InnertubeRequest = innertubeRequest(client) { browseId = HOME_TV_ID }
+
+    fun getHypeQuery(client: AppClient): InnertubeRequest = innertubeRequest(client) { browseId = HYPE_ID }
+
+    fun getChannelQuery(client: AppClient, channelId: String, params: String? = null): InnertubeRequest = innertubeRequest(client) {
+        browseId = channelId
+        this.params = params
     }
 
-    fun getHypeQuery(client: AppClient): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, HYPE)
+    fun getChannelHomeQuery(client: AppClient, channelId: String): InnertubeRequest = innertubeRequest(client) {
+        browseId = channelId
+        params = CHANNEL_HOME_PARAMS
     }
 
-    fun getChannelQuery(client: AppClient, channelId: String, params: String? = null): RequestBody {
-        val channelTemplate =
-            if (params != null) String.format(CHANNEL_FULL, channelId, params) else String.format(CHANNEL, channelId)
-        return PostDataHelper.createQuery(client.browseTemplate, channelTemplate)
+    fun getChannelVideosQuery(client: AppClient, channelId: String): InnertubeRequest = innertubeRequest(client) {
+        browseId = channelId
+        params = CHANNEL_VIDEOS_PARAMS
     }
 
-    fun getChannelHomeQuery(client: AppClient, channelId: String): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, String.format(CHANNEL_HOME, channelId))
+    fun getChannelShortsQuery(client: AppClient, channelId: String): InnertubeRequest = innertubeRequest(client) {
+        browseId = channelId
+        params = CHANNEL_SHORTS_PARAMS
     }
 
-    fun getChannelVideosQuery(client: AppClient, channelId: String): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, String.format(CHANNEL_VIDEOS, channelId))
+    fun getChannelLiveQuery(client: AppClient, channelId: String): InnertubeRequest = innertubeRequest(client) {
+        browseId = channelId
+        params = CHANNEL_LIVE_PARAMS
     }
 
-    fun getChannelShortsQuery(client: AppClient, channelId: String): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, String.format(CHANNEL_SHORTS, channelId))
+    fun getChannelPlaylistsQuery(client: AppClient, channelId: String): InnertubeRequest = innertubeRequest(client) {
+        browseId = channelId
+        params = CHANNEL_PLAYLISTS_PARAMS
     }
 
-    fun getChannelLiveQuery(client: AppClient, channelId: String): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, String.format(CHANNEL_LIVE, channelId))
+    fun getChannelReleasesQuery(client: AppClient, channelId: String): InnertubeRequest = innertubeRequest(client) {
+        browseId = channelId
+        params = CHANNEL_RELEASES_PARAMS
     }
 
-    fun getChannelPlaylistsQuery(client: AppClient, channelId: String): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, String.format(CHANNEL_PLAYLISTS, channelId))
+    fun getChannelCommunityQuery(client: AppClient, channelId: String): InnertubeRequest = innertubeRequest(client) {
+        browseId = channelId
+        params = CHANNEL_COMMUNITY_PARAMS
     }
 
-    fun getChannelReleasesQuery(client: AppClient, channelId: String): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, String.format(CHANNEL_RELEASES, channelId))
+    fun getChannelSearchQuery(client: AppClient, channelId: String, query: String): InnertubeRequest = innertubeRequest(client) {
+        browseId = channelId
+        params = CHANNEL_SEARCH_PARAMS
+        this.query = query
     }
 
-    fun getChannelCommunityQuery(client: AppClient, channelId: String): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, String.format(CHANNEL_COMMUNITY, channelId))
+    fun getKidsHomeQuery(): InnertubeRequest = innertubeRequest(AppClient.TV_KIDS) { browseId = "FEkids_home" }
+
+    fun getKidsHomeQuery(params: String): InnertubeRequest = innertubeRequest(AppClient.TV_KIDS) {
+        browseId = "FEkids_home"
+        this.params = params
     }
 
-    fun getChannelSearchQuery(client: AppClient, channelId: String, query: String): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, String.format(CHANNEL_SEARCH, channelId, query))
+    fun getReelQuery(): InnertubeRequest = innertubeRequest(AppClient.WEB) {
+        disablePlayerResponse = true
+        inputType = "REEL_WATCH_INPUT_TYPE_SEEDLESS"
+        params = REEL_PARAMS
     }
 
-    fun getKidsHomeQuery(): RequestBody {
-        return PostDataHelper.createQueryKids(KIDS_HOME)
+    fun getMusicQuery(client: AppClient): InnertubeRequest = innertubeRequest(client) { browseId = "FEtopics_music" }
+
+    fun getLikedMusicQuery(client: AppClient): InnertubeRequest = innertubeRequest(client) { browseId = "VLLM" }
+
+    fun getLikedMusicContinuation(client: AppClient): InnertubeRequest = getContinuationQuery(client, LIKED_MUSIC_CONTINUATION)
+
+    fun getNewMusicAlbumsQuery(): InnertubeRequest = innertubeRequest(AppClient.WEB_MUSIC) {
+        browseId = "FEmusic_new_releases_albums"
     }
 
-    fun getKidsHomeQuery(params: String): RequestBody {
-        return PostDataHelper.createQueryKids(String.format(KIDS_HOME_PARAMS, params))
+    fun getNewMusicVideosQuery(): InnertubeRequest = innertubeRequest(AppClient.WEB_MUSIC) {
+        browseId = "FEmusic_new_releases_videos"
     }
 
-    fun getReelQuery(): RequestBody {
-        return PostDataHelper.createQueryWeb(REEL)
+    fun getNewsQuery(client: AppClient): InnertubeRequest = innertubeRequest(client) { browseId = "FEtopics_news" }
+
+    fun getGamingQuery(client: AppClient): InnertubeRequest = innertubeRequest(client) { browseId = "FEtopics_gaming" }
+
+    fun getMyLibraryQuery(client: AppClient): InnertubeRequest = innertubeRequest(client) { browseId = "FElibrary" }
+
+    fun getMyHistoryQuery(client: AppClient): InnertubeRequest = innertubeRequest(client) { browseId = "FEhistory" }
+
+    fun getMyWatchLaterQuery(client: AppClient): InnertubeRequest = innertubeRequest(client) {
+        browseId = "FEmy_youtube"
+        params = MY_WATCH_LATER_PARAMS
     }
 
-    fun getMusicQuery(client: AppClient): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, MUSIC)
+    fun getReelDetailsQuery(client: AppClient, videoId: String, params: String): InnertubeRequest = innertubeRequest(client) {
+        disablePlayerResponse = true
+        this.params = params
+        playerRequest = InnertubePlayerRequest(videoId = videoId)
     }
 
-    fun getLikedMusicQuery(client: AppClient): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, LIKED_MUSIC)
+    fun getReelContinuationQuery(client: AppClient, sequenceParams: String): InnertubeRequest = innertubeRequest(client) {
+        this.sequenceParams = sequenceParams
     }
 
-    fun getLikedMusicContinuation(client: AppClient): RequestBody {
-        return getContinuationQuery(client, LIKED_MUSIC_CONTINUATION)
+    fun getReelContinuation2Query(client: AppClient, nextPageKey: String): InnertubeRequest = innertubeRequest(client) {
+        continuation = nextPageKey
     }
 
-    fun getNewMusicAlbumsQuery(): RequestBody {
-        return PostDataHelper.createQueryRemix(NEW_MUSIC_ALBUMS)
-    }
-
-    fun getNewMusicVideosQuery(): RequestBody {
-        return PostDataHelper.createQueryRemix(NEW_MUSIC_VIDEOS)
-    }
-
-    fun getNewsQuery(client: AppClient): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, NEWS)
-    }
-
-    fun getGamingQuery(client: AppClient): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, GAMING)
-    }
-
-    fun getMyLibraryQuery(client: AppClient): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, MY_LIBRARY2)
-    }
-
-    fun getMyHistoryQuery(client: AppClient): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, MY_HISTORY)
-    }
-
-    fun getMyWatchLaterQuery(client: AppClient): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, MY_WATCH_LATER)
-    }
-
-    fun getReelDetailsQuery(client: AppClient, videoId: String, params: String): RequestBody {
-        val details = String.format(REEL_DETAILS, params, videoId)
-        return PostDataHelper.createQuery(client.browseTemplate, details)
-    }
-
-    fun getReelContinuationQuery(client: AppClient, sequenceParams: String): RequestBody {
-        val continuation = String.format(REEL_CONTINUATION, sequenceParams)
-        return PostDataHelper.createQuery(client.browseTemplate, continuation)
-    }
-
-    fun getReelContinuation2Query(client: AppClient, nextPageKey: String): RequestBody {
-        val continuation = String.format(CONTINUATION, nextPageKey)
-        return PostDataHelper.createQuery(client.browseTemplate, continuation)
-    }
-
-    fun getSubscriptionsQuery(client: AppClient): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, SUBSCRIPTIONS)
-    }
+    fun getSubscriptionsQuery(client: AppClient): InnertubeRequest = innertubeRequest(client) { browseId = "FEsubscriptions" }
 
     /**
      * The left nav of the TV app (see GuideResult.getMembershipChannelIds)
      */
-    fun getGuideQuery(client: AppClient): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, "")
-    }
+    fun getGuideQuery(client: AppClient): InnertubeRequest = innertubeRequest(client) {}
 
-    fun getSportsQuery(client: AppClient): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, SPORTS)
-    }
+    fun getSportsQuery(client: AppClient): InnertubeRequest = innertubeRequest(client) { browseId = "FEtopics_sports" }
 
-    fun getLiveQuery(client: AppClient): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, LIVE)
-    }
+    fun getLiveQuery(client: AppClient): InnertubeRequest = innertubeRequest(client) { browseId = "FEtopics_live" }
 
-    fun getMyVideosQuery(client: AppClient): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, MY_VIDEOS)
-    }
+    fun getMyVideosQuery(client: AppClient): InnertubeRequest = innertubeRequest(client) { browseId = "FEmy_videos" }
 
-    fun getMoviesQuery(client: AppClient): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, MOVIES)
-    }
+    fun getMoviesQuery(client: AppClient): InnertubeRequest = innertubeRequest(client) { browseId = "FEtopics_movies" }
 
     /**
      * Get data param for the next search/grid etc
      * @param nextPageKey [GridTab.getNextPageKey]
      * @return data param
      */
-    fun getContinuationQuery(client: AppClient, nextPageKey: String): RequestBody {
-        val continuation = String.format(CONTINUATION, nextPageKey)
-        return PostDataHelper.createQuery(client.browseTemplate, continuation)
+    fun getContinuationQuery(client: AppClient, nextPageKey: String): InnertubeRequest = innertubeRequest(client) {
+        continuation = nextPageKey
     }
 
-    fun getMyPlaylistQuery(client: AppClient): RequestBody {
-        return PostDataHelper.createQuery(client.browseTemplate, MY_PLAYLISTS)
-    }
-
-    private fun createQuery(client: AppClient, browseId: String, params: String? = null): RequestBody {
-        return QueryBuilder(client)
-            .setType(PostDataType.Browse)
-            .setBrowseId(browseId)
-            .setParams(params)
-            .build()
-    }
+    fun getMyPlaylistQuery(client: AppClient): InnertubeRequest = innertubeRequest(client) { browseId = "FEplaylist_aggregation" }
 }

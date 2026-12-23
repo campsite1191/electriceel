@@ -3,11 +3,14 @@ package com.campsite1191.cove.media.youtubeapi.aislist
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 
 import androidx.test.platform.app.InstrumentationRegistry
-import com.campsite1191.cove.media.googlecommon.common.converters.json.toJsonRequestBody
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
+import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getShelves
 import com.campsite1191.cove.media.youtubeapi.browse.v2.mock.HomeApiMock2
@@ -37,7 +40,7 @@ import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResult
 import com.campsite1191.cove.media.youtubeapi.search.v2.SearchApi
 import com.campsite1191.cove.media.youtubeapi.search.v2.gen.SearchResult
 import com.campsite1191.cove.media.youtubeapi.search.v2.gen.getSections
-import okhttp3.RequestBody
+import kotlinx.serialization.encodeToString
 import retrofit2.Call
 import retrofit2.http.Header
 import retrofit2.http.Body
@@ -106,10 +109,10 @@ class AiSListTest {
     @Test
     fun testThatReportHasTheExtensionFields() {
         assertEquals("{\"channel_handle\":\"@Канал\",\"video_url\":\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\",\"username\":\"Anonymous\"}",
-            AiSListService.createReportJson("@Канал", "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "Anonymous"))
+            APP_JSON.encodeToString(AiSListService.createReportRequest("@Канал", "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "Anonymous")))
         // A name with quotes stays one field
         assertEquals("{\"channel_handle\":\"@a\",\"video_url\":\"u\",\"username\":\"Jo \\\"JJ\\\" Doe\"}",
-            AiSListService.createReportJson("@a", "u", "Jo \"JJ\" Doe"))
+            APP_JSON.encodeToString(AiSListService.createReportRequest("@a", "u", "Jo \"JJ\" Doe")))
     }
 
     @Test
@@ -128,7 +131,7 @@ class AiSListTest {
     @Test
     fun testThatHomeTilesHaveHandles() {
         val api = MockUtils.mockWithJson(HomeApiMock2::class.java)
-        val browseResult = api.getBrowseResultTV("".toJsonRequestBody()).execute().body()
+        val browseResult = api.getBrowseResultTV(innertubeRequest(AppClient.TV) {}).execute().body()
 
         val videos = browseResult?.getShelves()
             ?.flatMap { ShelfSectionMediaGroup(it!!, MediaGroupOptions.create(MediaGroup.TYPE_HOME)).mediaItems?.filterNotNull() ?: emptyList() }
@@ -142,7 +145,7 @@ class AiSListTest {
     @Test
     fun testThatSubscriptionTilesHaveHandles() {
         val api = MockUtils.mockWithJson(SubscriptionsApiMock::class.java)
-        val browseResult = api.getBrowseResultTV("".toJsonRequestBody()).execute().body()
+        val browseResult = api.getBrowseResultTV(innertubeRequest(AppClient.TV) {}).execute().body()
 
         val videos = browseResult?.let { BrowseMediaGroupTV(it, MediaGroupOptions.create(MediaGroup.TYPE_SUBSCRIPTIONS)).mediaItems }
             ?.filterNotNull()?.filter { it.type == MediaItem.TYPE_VIDEO && it.videoId != null }
@@ -194,7 +197,7 @@ class AiSListTest {
     @Test
     fun testThatSearchChannelHasHandle() {
         val api = MockUtils.mockWithJson(SearchLockupsApiMock::class.java)
-        val items = api.getSearchResult("".toJsonRequestBody()).execute().body()?.getSections()
+        val items = api.getSearchResult(innertubeRequest(AppClient.TV) {}).execute().body()?.getSections()
             ?.flatMap { SearchSectionMediaGroup(it!!).mediaItems?.filterNotNull() ?: emptyList() }
 
         assertNotNull(items)
@@ -211,13 +214,13 @@ internal interface CollaborationWatchNextApiMock: WatchNextApi {
     @MockResponse(body = "next/v2/2026.10.05_collaboration.json")
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/next")
-    override fun getWatchNextResult(@Body watchNextQuery: RequestBody): Call<WatchNextResult?>
+    override fun getWatchNextResult(@Body watchNextQuery: InnertubeRequest): Call<WatchNextResult?>
 
     @Mock
     @MockResponse(body = "next/v2/2026.10.05_collaboration.json")
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/next")
-    override fun getWatchNextResult(@Body watchNextQuery: RequestBody, @Header("X-Goog-Visitor-Id") visitorId: String): Call<WatchNextResult?>
+    override fun getWatchNextResult(@Body watchNextQuery: InnertubeRequest, @Header("X-Goog-Visitor-Id") visitorId: String): Call<WatchNextResult?>
 }
 
 internal interface SingleOwnerWatchNextApiMock: WatchNextApi {
@@ -225,13 +228,13 @@ internal interface SingleOwnerWatchNextApiMock: WatchNextApi {
     @MockResponse(body = "next/v2/2026.10.05_single_owner.json")
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/next")
-    override fun getWatchNextResult(@Body watchNextQuery: RequestBody): Call<WatchNextResult?>
+    override fun getWatchNextResult(@Body watchNextQuery: InnertubeRequest): Call<WatchNextResult?>
 
     @Mock
     @MockResponse(body = "next/v2/2026.10.05_single_owner.json")
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/next")
-    override fun getWatchNextResult(@Body watchNextQuery: RequestBody, @Header("X-Goog-Visitor-Id") visitorId: String): Call<WatchNextResult?>
+    override fun getWatchNextResult(@Body watchNextQuery: InnertubeRequest, @Header("X-Goog-Visitor-Id") visitorId: String): Call<WatchNextResult?>
 }
 
 internal interface SearchLockupsApiMock: SearchApi {
@@ -239,7 +242,7 @@ internal interface SearchLockupsApiMock: SearchApi {
     @MockResponse(body = "search/2026.10.05_search_lockups.json")
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/search")
-    override fun getSearchResult(@Body searchQuery: RequestBody?): Call<SearchResult?>
+    override fun getSearchResult(@Body searchQuery: InnertubeRequest): Call<SearchResult?>
 }
 
 internal interface SubscriptionsApiMock: BrowseApi {
@@ -247,5 +250,5 @@ internal interface SubscriptionsApiMock: BrowseApi {
     @MockResponse(body = "browse/tv/2026.02.21_subscriptions.json")
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/browse")
-    override fun getBrowseResultTV(@Body browseQuery: RequestBody?): Call<BrowseResultTV?>
+    override fun getBrowseResultTV(@Body browseQuery: InnertubeRequest): Call<BrowseResultTV?>
 }

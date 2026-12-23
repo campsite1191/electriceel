@@ -1,7 +1,8 @@
 package com.campsite1191.cove.media.youtubeapi.channelgroups.importing.pockettube
 
-import com.jayway.jsonpath.JsonPath
-import com.jayway.jsonpath.PathNotFoundException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import com.campsite1191.cove.util.TestHelpers
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -25,13 +26,13 @@ class PocketTubeApiTest {
         val pocketTubeContent = TestHelpers.readResource("channelgroups/pockettube.json")
 
         // Find group names
-        val groupNames: List<String> = JsonPath.read(pocketTubeContent, "$.ysc_collection.*~") // get keys query
+        val groupNames: List<String> = (Json.parseToJsonElement(pocketTubeContent).jsonObject["ysc_collection"] as JsonObject).keys.toList()
 
         assertTrue("Group names not empty", groupNames.isNotEmpty())
 
         for (groupName in groupNames) {
             // Get groups content
-            val channelIds: List<String> = JsonPath.read(pocketTubeContent, "$['$groupName']")
+            val channelIds = (Json.parseToJsonElement(pocketTubeContent).jsonObject[groupName] as kotlinx.serialization.json.JsonArray).map { (it as kotlinx.serialization.json.JsonPrimitive).content }
 
             assertTrue("Channel ids not empty", channelIds.isNotEmpty())
         }
@@ -42,17 +43,13 @@ class PocketTubeApiTest {
         val pocketTubeContent = TestHelpers.readResource("channelgroups/pockettube.json")
 
         // Find group names
-        val groupNames: List<String> = try {
-            JsonPath.read(pocketTubeContent, "$.ysc_collection.*~")
-        } catch (e: PathNotFoundException) {
-            return
-        }
+        val groupNames: List<String> = (Json.parseToJsonElement(pocketTubeContent).jsonObject["ysc_collection"] as JsonObject).keys.toList()
 
         assertTrue("Group names not empty", groupNames.isNotEmpty())
 
         for (groupName in groupNames) {
             // Get groups content
-            val channelIds: List<String> = JsonPath.read(pocketTubeContent, "$['$groupName']")
+            val channelIds = (Json.parseToJsonElement(pocketTubeContent).jsonObject[groupName] as kotlinx.serialization.json.JsonArray).map { (it as kotlinx.serialization.json.JsonPrimitive).content }
 
             assertTrue("Channel ids not empty", channelIds.isNotEmpty())
         }

@@ -1,13 +1,13 @@
 package com.campsite1191.cove.media.youtubeapi.block
 
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.WithJsonPath
+import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
 import com.campsite1191.cove.media.youtubeapi.block.data.HashedSegmentList
 import retrofit2.Call
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-@WithJsonPath
+@WithJson
 interface SponsorBlockApi {
     @GET(SponsorBlockApiHelper.SEGMENTS_URL + "/{hashPrefix}")
     fun getSegments(@Path("hashPrefix") hashPrefix: String?): Call<HashedSegmentList>

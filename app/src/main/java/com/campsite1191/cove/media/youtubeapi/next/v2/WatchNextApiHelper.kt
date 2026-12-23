@@ -3,14 +3,14 @@ package com.campsite1191.cove.media.youtubeapi.next.v2
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.PostDataType
 import com.campsite1191.cove.media.youtubeapi.common.helpers.QueryBuilder
-import okhttp3.RequestBody
+import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 
 internal object WatchNextApiHelper {
-    fun getWatchNextQuery(client: AppClient, videoId: String): RequestBody {
+    fun getWatchNextQuery(client: AppClient, videoId: String): InnertubeRequest {
         return getWatchNextQuery(client, videoId, null, 0)
     }
 
-    fun getWatchNextQuery(appClient: AppClient, videoId: String?, playlistId: String?, playlistIndex: Int): RequestBody {
+    fun getWatchNextQuery(appClient: AppClient, videoId: String?, playlistId: String?, playlistIndex: Int): InnertubeRequest {
         return getWatchNextQuery(appClient, videoId, playlistId, playlistIndex, null)
     }
 
@@ -27,7 +27,7 @@ internal object WatchNextApiHelper {
      *
      * NOTE: Sometimes "params" presents too. E.g.: "params":"OAI%3D"
      */
-    fun getWatchNextQuery(client: AppClient, videoId: String?, playlistId: String?, playlistIndex: Int, playlistParams: String?): RequestBody {
+    fun getWatchNextQuery(client: AppClient, videoId: String?, playlistId: String?, playlistIndex: Int, playlistParams: String?): InnertubeRequest {
         return QueryBuilder(client)
             .setType(PostDataType.Browse)
             .setVideoId(videoId ?: "") // To load next data by index, videoId should be empty

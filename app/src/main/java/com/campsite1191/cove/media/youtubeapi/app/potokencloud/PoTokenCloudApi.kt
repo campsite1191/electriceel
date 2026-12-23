@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokencloud
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
-import okhttp3.RequestBody
+import com.campsite1191.cove.media.youtubeapi.app.potoken.PoTokenService
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -26,5 +26,5 @@ internal interface PoTokenCloudApi {
     // /part2
     @Headers("Content-Type: application/json")
     @POST
-    fun getPoTokenPart2(@Url url: String, @Body poTokenPart2Query: RequestBody): Call<PoTokenResponse?>?
+    fun getPoTokenPart2(@Url url: String, @Body poTokenPart2Query: PoTokenService.BotGuardResult): Call<PoTokenResponse?>?
 }

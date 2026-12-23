@@ -1,15 +1,19 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.V2
 
-import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.JsonPath
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+
 
 /**
  * A badge of a card's line (metadataBadgeRenderer), e.g. "4K", "New" or "Members only"
  */
+@Serializable(with = MetadataBadge.JsonSerializer2::class)
 class MetadataBadge {
-    @JsonPath("$.style")
     private var mStyle: String? = null
 
-    @JsonPath("$.label")
     private var mLabel: String? = null
 
     fun getStyle(): String? = mStyle
@@ -40,5 +44,28 @@ class MetadataBadge {
 
             return null
         }
+    }
+
+    @Serializable
+    internal data class JsonWire(
+            val style: String? = null,
+            val label: String? = null
+    ) {
+    }
+
+    internal object JsonSerializer2 : KSerializer<MetadataBadge> {
+        override val descriptor: SerialDescriptor = JsonWire.serializer().descriptor
+        override fun deserialize(decoder: Decoder): MetadataBadge =
+            MetadataBadge().also { it.applyWire(JsonWire.serializer().deserialize(decoder)) }
+        override fun serialize(encoder: Encoder, value: MetadataBadge) {
+            error("MetadataBadge is decode-only")
+        }
+    }
+
+    private fun applyWire(wire: JsonWire) {
+        val value0 = listOf(wire).mapNotNull { it?.style }.firstOrNull()
+        value0?.let { mStyle = it }
+        val value1 = listOf(wire).mapNotNull { it?.label }.firstOrNull()
+        value1?.let { mLabel = it }
     }
 }
