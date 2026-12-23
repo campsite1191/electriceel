@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v2
 
-import com.campsite1191.cove.media.youtubeapi.browse.v1.models.grid.GridTab
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubePlayerRequest
 import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
@@ -149,7 +148,7 @@ internal object BrowseApiHelper {
 
     /**
      * Get data param for the next search/grid etc
-     * @param nextPageKey [GridTab.getNextPageKey]
+     * @param nextPageKey the page continuation key
      * @return data param
      */
     fun getContinuationQuery(client: AppClient, nextPageKey: String): InnertubeRequest = innertubeRequest(client) {

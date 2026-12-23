@@ -8,7 +8,6 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.youtubeapi.actions.ActionsService
 import com.campsite1191.cove.media.youtubeapi.actions.ActionsServiceWrapper
-import com.campsite1191.cove.media.youtubeapi.browse.v1.BrowseService
 import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2
 import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2Wrapper
 import com.campsite1191.cove.media.youtubeapi.browse.v2.HistoryShortsCache
@@ -20,11 +19,8 @@ import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.Sear
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.SuggestionsGroup
 import com.campsite1191.cove.media.youtubeapi.next.v2.WatchNextService
 import com.campsite1191.cove.media.youtubeapi.next.v2.WatchNextServiceWrapper
-import com.campsite1191.cove.media.youtubeapi.search.v1.SearchService
-import com.campsite1191.cove.media.youtubeapi.search.v1.SearchServiceWrapper
 import com.campsite1191.cove.media.youtubeapi.search.v2.SearchService2
 import com.campsite1191.cove.media.youtubeapi.search.v2.SearchService2Wrapper
-import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.media.youtubeapi.utils.UtilsService
 import com.campsite1191.cove.util.coroutines.Coroutines
@@ -62,11 +58,7 @@ internal class YouTubeContentService private constructor() : ContentService {
 
         private fun getActionsService(): ActionsService = ActionsServiceWrapper.instance()
 
-        private fun getSearchService(): SearchService = SearchServiceWrapper.instance()
-
         private fun getSearchService2(): SearchService2 = SearchService2Wrapper
-
-        private fun getBrowseService(): BrowseService = BrowseService.instance()
 
         private fun getBrowseService2(): BrowseService2 = BrowseService2Wrapper
 
@@ -722,28 +714,7 @@ internal class YouTubeContentService private constructor() : ContentService {
             return group
         }
 
-        val nextKey = YouTubeHelper.extractNextKey(mediaGroup)
-
-        return when (mediaGroup.type) {
-            MediaGroup.TYPE_SEARCH -> YouTubeMediaGroup.from(
-                getSearchService().continueSearch(nextKey),
-                mediaGroup
-            )
-
-            MediaGroup.TYPE_HISTORY,
-            MediaGroup.TYPE_SUBSCRIPTIONS,
-            MediaGroup.TYPE_USER_PLAYLISTS,
-            MediaGroup.TYPE_CHANNEL_UPLOADS,
-            MediaGroup.TYPE_UNDEFINED -> YouTubeMediaGroup.from(
-                getBrowseService().continueGridTab(nextKey),
-                mediaGroup
-            )
-
-            else -> YouTubeMediaGroup.from(
-                getBrowseService().continueSection(nextKey),
-                mediaGroup
-            )
-        }
+        return getBrowseService2().continueGroup(mediaGroup)
     }
 
     override fun continueGroupObserve(mediaGroup: MediaGroup?): Flow<MediaGroup> {

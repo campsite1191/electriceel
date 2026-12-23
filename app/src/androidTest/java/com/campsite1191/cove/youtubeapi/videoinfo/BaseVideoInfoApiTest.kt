@@ -115,7 +115,7 @@ abstract class BaseVideoInfoApiTest {
 
     @NonNull
     protected fun getSmallestAudio(videoInfo: VideoInfo): AdaptiveVideoFormat {
-        val format = Helpers.findFirst(videoInfo.getAdaptiveFormats()) { item ->
+        val format = videoInfo.getAdaptiveFormats()?.firstOrNull { item ->
             MediaFormatUtils.isAudio(item.getMimeType())
         }!! // smallest format
 

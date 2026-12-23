@@ -6,8 +6,7 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.app.AppService
-import com.campsite1191.cove.media.youtubeapi.browse.v1.BrowseService
-import com.campsite1191.cove.media.youtubeapi.common.models.V2.TileItem
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.media.youtubeapi.track.models.WatchTimeEmptyResult
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoService
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo
@@ -21,7 +20,6 @@ class TrackingApiTest {
     private lateinit var mAppService: AppService
     private lateinit var mTrackingApi: TrackingApi
     private lateinit var mVideoInfoService: VideoInfoService
-    private lateinit var mBrowseService: BrowseService
 
     @Before
     fun setUp() {
@@ -35,7 +33,6 @@ class TrackingApiTest {
         if (sAuthorization == null) {
             sAuthorization = TestHelpers.getAuthorization()
         }
-        mBrowseService = BrowseService.instance()
         RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.getAuthorization()
     }
 
@@ -68,25 +65,11 @@ class TrackingApiTest {
 
         Thread.sleep(10_000) // history is usually updated with a delay
 
-        val history = mBrowseService.getHistory()!!
+        val history = YouTubeServiceManager.instance().getContentService().getHistory()!!
+        val item = history.mediaItems!!.first { it?.videoId != null }!!
+        assertEquals("History updated", videoIdSimple, item.videoId)
 
-        var historyItem: TileItem? = null
-
-        for (itemWrapper in history.getItemWrappers()!!) {
-            if (itemWrapper.getTileItem() != null) {
-                historyItem = itemWrapper.getTileItem()
-                break
-            }
-        }
-
-        val item = historyItem!!
-        assertEquals("History updated", videoIdSimple, item.getVideoId())
-
-        // val watchNextResult = mWatchNextServiceSigned.getWatchNextResult(videoIdSimple, sAuthorization)
-        //
-        // val percentWatched = watchNextResult.getVideoMetadata().getPercentWatched()
-
-        val percentWatched = item.getPercentWatched()
+        val percentWatched = item.percentWatched
 
         assertTrue("Watch time position update successful. Percent watched: $percentWatched", percentWatched > 0)
     }

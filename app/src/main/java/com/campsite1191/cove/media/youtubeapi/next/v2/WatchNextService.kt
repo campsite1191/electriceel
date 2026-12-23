@@ -9,9 +9,10 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.media.youtubeapi.app.AppService
-import com.campsite1191.cove.media.youtubeapi.browse.v1.BrowseApiHelper
+import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseApiHelper
 import com.campsite1191.cove.media.youtubeapi.channelgroups.ChannelGroupServiceImpl
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemImpl
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.MediaGroupOptions
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.SuggestionsGroup
@@ -87,12 +88,12 @@ internal open class WatchNextService {
         val nextKey = YouTubeHelper.extractNextKey(mediaGroup) ?: return null
 
         var continuation = NextExchanges.purpose(NextExchanges.PURPOSE_SUGGESTIONS) {
-            continueWatchNext(BrowseApiHelper.getContinuationQuery(nextKey))
+            continueWatchNext(BrowseApiHelper.getContinuationQuery(AppClient.TV, nextKey))
         }
 
         if (continuation == null || continuation.isEmpty()) {
             continuation = NextExchanges.purpose(NextExchanges.PURPOSE_SUGGESTIONS) {
-                continueWatchNext(BrowseApiHelper.getContinuationQuery(nextKey), false)
+                continueWatchNext(BrowseApiHelper.getContinuationQuery(AppClient.TV, nextKey), false)
             }
         }
 

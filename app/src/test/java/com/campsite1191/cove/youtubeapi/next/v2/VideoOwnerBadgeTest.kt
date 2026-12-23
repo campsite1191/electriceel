@@ -1,6 +1,8 @@
-package com.campsite1191.cove.media.youtubeapi.next.v1.models
+package com.campsite1191.cove.media.youtubeapi.next.v2
 
 import com.campsite1191.cove.TestJson
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.VideoOwnerItem
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.hasVerifiedBadge
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -14,26 +16,26 @@ import org.robolectric.RobolectricTestRunner
 class VideoOwnerBadgeTest {
     @Test
     fun verifiedOwnerIsVerified() {
-        assertTrue(read(VERIFIED_OWNER).isVerified())
+        assertTrue(read(VERIFIED_OWNER).badges.hasVerifiedBadge())
     }
 
     @Test
     fun verifiedStyleIsVerified() {
         // The icon alone isn't translated: the style may be the only thing there
-        assertTrue(read("{\"badges\":[{\"metadataBadgeRenderer\":{\"style\":\"BADGE_STYLE_TYPE_VERIFIED\"}}]}").isVerified())
+        assertTrue(read("{\"badges\":[{\"metadataBadgeRenderer\":{\"style\":\"BADGE_STYLE_TYPE_VERIFIED\"}}]}").badges.hasVerifiedBadge())
     }
 
     @Test
     fun ownerWithoutTheBadgeIsNot() {
-        assertFalse(read(MEMBERS_OWNER).isVerified())
+        assertFalse(read(MEMBERS_OWNER).badges.hasVerifiedBadge())
     }
 
     @Test
     fun ownerWithoutBadgesIsNot() {
-        assertFalse(read("{\"title\":{\"simpleText\":\"Someone\"}}").isVerified())
+        assertFalse(read("{\"title\":{\"simpleText\":\"Someone\"}}").badges.hasVerifiedBadge())
     }
 
-    private fun read(json: String): VideoOwner = TestJson.readJson(VideoOwner::class.java, json)
+    private fun read(json: String): VideoOwnerItem = TestJson.readJson(VideoOwnerItem::class.java, json)
 
     private companion object {
         const val VERIFIED_OWNER = "{\"title\":{\"simpleText\":\"Blender\"}," +

@@ -3,7 +3,10 @@ package com.campsite1191.cove.media.youtubeapi.search.v2
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper.authHeaders
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
-import com.campsite1191.cove.media.youtubeapi.browse.v1.BrowseService
+import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseApi
+import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseApiHelper
+import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getSuggestToken
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.search.SearchApiHelper
 import com.campsite1191.cove.media.youtubeapi.search.v2.gen.getNextPageKey
 import org.junit.Assert
@@ -20,7 +23,7 @@ private const val SEARCH_TEXT_SPECIAL_CHAR = "What's Trending"
 internal class SearchService2Test : SearchServiceTestBase() {
     private lateinit var mSearchApi: SearchApi
     private lateinit var mSearchApi2: SearchApi2
-    private lateinit var mBrowseService: BrowseService
+    private lateinit var mBrowseApi: BrowseApi
 
     @Before
     fun setUp() {
@@ -32,7 +35,7 @@ internal class SearchService2Test : SearchServiceTestBase() {
 
         mSearchApi = RetrofitHelper.create(SearchApi::class.java)
         mSearchApi2 = RetrofitHelper.create(SearchApi2::class.java)
-        mBrowseService = BrowseService.instance() // TODO: replace with v2 version somehow
+        mBrowseApi = RetrofitHelper.create(BrowseApi::class.java)
 
         authHeaders.put("Authorization", TestHelpers.getAuthorization())
     }
@@ -66,7 +69,7 @@ internal class SearchService2Test : SearchServiceTestBase() {
     fun testThatSearchTagsNotEmpty() {
         val wrapper = mSearchApi2.getSearchTags(
             "bc",
-            mBrowseService.getSuggestToken()
+            getSuggestToken()
         )
         val searchTags = RetrofitHelper.get(wrapper)
 
@@ -78,7 +81,7 @@ internal class SearchService2Test : SearchServiceTestBase() {
     fun testThatSearchTagsHistoryNotEmpty() {
         val wrapper = mSearchApi2.getSearchTags(
             "",
-            mBrowseService.getSuggestToken()
+            getSuggestToken()
         )
         val searchTags = RetrofitHelper.get(wrapper)
 
@@ -107,5 +110,10 @@ internal class SearchService2Test : SearchServiceTestBase() {
         Assert.assertTrue("Finds the channel", sidemen?.contains("Sidemen") == true)
         Assert.assertTrue("Finds the channel", jesser?.contains("Jesser") == true)
         Assert.assertTrue("Finds similar channels too", (sidemen?.size ?: 0) > 3)
+    }
+
+    private fun getSuggestToken(): String? {
+        val guide = RetrofitHelper.get(mBrowseApi.getGuideResult(BrowseApiHelper.getGuideQuery(AppClient.TV)))
+        return guide?.getSuggestToken()
     }
 }

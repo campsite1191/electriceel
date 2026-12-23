@@ -3,7 +3,6 @@ package com.campsite1191.cove.media.youtubeapi.actions
 import android.util.Log
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.youtubeapi.actions.models.ActionResult
-import com.campsite1191.cove.media.youtubeapi.browse.v1.BrowseService
 import retrofit2.Call
 
 open class ActionsService {
@@ -71,9 +70,6 @@ open class ActionsService {
     }
 
     fun clearSearchHistory() {
-        // Empty start suggestions fix: use anonymous search
-        // boolean skipAuth = getBrowseService().getSuggestToken() == null;
-
         val wrapper: Call<Void> = mActionsApi.clearSearchHistory(ActionsApiHelper.getEmptyQuery())
         RetrofitHelper.get(wrapper)
     }
@@ -86,10 +82,6 @@ open class ActionsService {
          */
         private fun rate(wrapper: Call<ActionResult>) {
             RetrofitHelper.getWithErrorsStrict(wrapper)
-        }
-
-        private fun getBrowseService(): BrowseService {
-            return BrowseService.instance()
         }
     }
 }

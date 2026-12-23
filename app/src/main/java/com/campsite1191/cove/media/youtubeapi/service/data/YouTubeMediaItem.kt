@@ -5,7 +5,6 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackEndpoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
-import com.campsite1191.cove.media.youtubeapi.browse.v1.models.grid.GridTab
 import com.campsite1191.cove.media.youtubeapi.common.models.V2.TileItem
 import com.campsite1191.cove.media.youtubeapi.common.models.items.ChannelItem
 import com.campsite1191.cove.media.youtubeapi.common.models.items.ItemWrapper
@@ -13,7 +12,6 @@ import com.campsite1191.cove.media.youtubeapi.common.models.items.MusicItem
 import com.campsite1191.cove.media.youtubeapi.common.models.items.PlaylistItem
 import com.campsite1191.cove.media.youtubeapi.common.models.items.RadioItem
 import com.campsite1191.cove.media.youtubeapi.common.models.items.VideoItem
-import com.campsite1191.cove.media.youtubeapi.next.v1.models.NextVideo
 import com.campsite1191.cove.util.helpers.Helpers
 
 class YouTubeMediaItem : MediaItem {
@@ -496,42 +494,6 @@ class YouTubeMediaItem : MediaItem {
             video.mRentalPrice = "\$4.99"
             video.mRatingStyle = 5
             video.mRatingScore = 4.0
-        }
-
-                fun from(item: NextVideo?): MediaItem? {
-            if (item == null) {
-                return null
-            }
-
-            val video = YouTubeMediaItem()
-
-            video.mMediaItemType = MediaItem.TYPE_VIDEO
-            video.mTitle = item.getTitle()
-            video.mCardImageUrl = YouTubeHelper.findOptimalResThumbnailUrl(item.getThumbnails())
-            video.mBackgroundImageUrl = YouTubeHelper.findHighResThumbnailUrl(item.getThumbnails())
-            video.mVideoId = item.getVideoId()
-            video.mPlaylistId = item.getPlaylistId()
-            video.mPlaylistIndex = item.getPlaylistItemIndex()
-            addCommonProps(video)
-
-            return video
-        }
-
-        /**
-         * Special item derived from tab (e.g. user Library sections)
-         */
-                fun from(tab: GridTab, type: Int): YouTubeMediaItem {
-            val item = YouTubeMediaItem()
-
-            item.mMediaItemType = type
-            item.mTitle = tab.getTitle()
-            item.mCardImageUrl = YouTubeHelper.findOptimalResThumbnailUrl(tab.getThumbnails())
-            item.mBackgroundImageUrl = YouTubeHelper.findHighResThumbnailUrl(tab.getThumbnails())
-            item.mReloadPageKey = tab.getReloadPageKey()
-            item.mHasNewContent = tab.hasNewContent()
-            addCommonProps(item)
-
-            return item
         }
 
                 fun fromString(spec: String?): MediaItem? {
