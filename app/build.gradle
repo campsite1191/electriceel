@@ -172,6 +172,17 @@ tasks.withType(io.gitlab.arturbosch.detekt.Detekt).configureEach {
     onlyIf { System.getProperty('java.specification.version').toInteger() <= 24 }
 }
 
+// Kotlin idiom debt: the legacy patterns scripts/kotlin-debt.py counts may not rise above config/kotlin-debt.txt.
+tasks.register('kotlinDebt', Exec) {
+    description 'Checks the Kotlin idiom debt counts against config/kotlin-debt.txt'
+    group 'verification'
+    commandLine 'python3', rootProject.file('scripts/kotlin-debt.py').path, '--root', rootProject.projectDir.path
+}
+
+tasks.named('check') {
+    dependsOn 'kotlinDebt'
+}
+
 // naming example: ElectricEel_32.97.1_armeabi-v7a.apk
 // https://stackoverflow.com/questions/18332474/how-to-set-versionname-in-apk-filename-using-gradle
 androidComponents {
