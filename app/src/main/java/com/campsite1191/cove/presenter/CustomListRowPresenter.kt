@@ -2,41 +2,33 @@ package com.campsite1191.cove.presenter
 
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewParent
 import androidx.leanback.widget.ListRowPresenter
 import androidx.leanback.widget.RowPresenter
-import androidx.leanback.widget.VerticalGridView
 import com.campsite1191.cove.util.ViewUtil
-import java.util.Collections
-import java.util.WeakHashMap
 
+/**
+ * A [ListRowPresenter] that keeps a row's title hidden with its cards till their images are in (see [CardHold]).<br></br>
+ * The playback suggestions are still Leanback rows ([androidx.leanback.widget.ListRow]s in a
+ * [androidx.leanback.app.RowsSupportFragment], with Leanback card presenters), so their host stays until they are Compose.
+ * This is the part of the host that needs the row's bind lifecycle: the title views are children of the header the
+ * presenter binds and unbinds, and they join the same [CardHold] batch as the cards bound with them. Laying out the next
+ * item of a grid is a RecyclerView concern, done where the rows are set up (see [ViewUtil.preloadNextItem]).
+ */
 open class CustomListRowPresenter @JvmOverloads constructor(
     focusZoomFactor: Int = ViewUtil.FOCUS_ZOOM_FACTOR,
     useFocusDimmer: Boolean = ViewUtil.FOCUS_DIMMER_ENABLED
 ) : ListRowPresenter(focusZoomFactor, useFocusDimmer) {
     private var hold: CardHold? = null
-    // The lists of the rows that lay out a row past their ends (see onRowViewAttachedToWindow)
-    private val preloadedLists: MutableSet<VerticalGridView> =
-        Collections.newSetFromMap(WeakHashMap<VerticalGridView, Boolean>())
 
     init {
         setSelectEffectEnabled(ViewUtil.ROW_SELECT_EFFECT_ENABLED)
     }
 
     /**
-     * A new row shows its title together with its cards (see CardHold), and the cards and the rows next to the shown ones
-     * are bound before they scroll in. Set before the rows are created.
+     * A new row shows its title together with its cards (see CardHold). Set before the rows are created.
      */
     fun enableImageHold(hold: CardHold) {
         this.hold = hold
-    }
-
-    override fun initializeRowViewHolder(holder: RowPresenter.ViewHolder) {
-        super.initializeRowViewHolder(holder)
-
-        hold?.let {
-            ViewUtil.preloadNextItem((holder as ViewHolder).gridView)
-        }
     }
 
     override fun onBindRowViewHolder(holder: RowPresenter.ViewHolder, item: Any?) {
@@ -64,16 +56,6 @@ open class CustomListRowPresenter @JvmOverloads constructor(
         super.onUnbindRowViewHolder(holder)
     }
 
-    override fun onRowViewAttachedToWindow(holder: RowPresenter.ViewHolder) {
-        super.onRowViewAttachedToWindow(holder)
-
-        val rowsList = if (hold != null) findRowsList(holder.view) else null
-
-        if (rowsList != null && preloadedLists.add(rowsList)) {
-            ViewUtil.preloadNextItem(rowsList)
-        }
-    }
-
     private companion object {
         /**
          * The title and the description of the row, not the header that holds them: leanback sets the alpha of the header
@@ -87,16 +69,6 @@ open class CustomListRowPresenter @JvmOverloads constructor(
             }
 
             return Array(header.childCount) { header.getChildAt(it) }
-        }
-
-        private fun findRowsList(rowView: View): VerticalGridView? {
-            var parent: ViewParent? = rowView.parent
-
-            while (parent != null && parent !is VerticalGridView) {
-                parent = parent.parent
-            }
-
-            return parent as VerticalGridView?
         }
     }
 }

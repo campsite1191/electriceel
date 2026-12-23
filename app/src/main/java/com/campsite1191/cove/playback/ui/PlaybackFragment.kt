@@ -32,6 +32,7 @@ import androidx.core.graphics.drawable.DrawableCompat
 import androidx.leanback.app.RowsSupportFragment
 import androidx.leanback.media.PlayerAdapter
 import androidx.leanback.widget.ArrayObjectAdapter
+import androidx.leanback.widget.BaseGridView
 import androidx.leanback.widget.ClassPresenterSelector
 import androidx.leanback.widget.HeaderItem
 import androidx.leanback.widget.ListRow
@@ -113,8 +114,10 @@ import com.campsite1191.cove.util.RowContinuation
 import com.campsite1191.cove.util.ViewUtil
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.InputStream
+import java.util.Collections
 import java.util.HashMap
 import java.util.HashSet
+import java.util.WeakHashMap
 import java.util.regex.Pattern
 import javax.inject.Inject
 import com.campsite1191.cove.di.MainUIDataEntryPoint
@@ -231,6 +234,12 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     private var chaptersPresenter: Presenter? = null
     private lateinit var videoGroupAdapters: HashMap<Int, VideoGroupObjectAdapter>
     private val rowContinuation = RowContinuation()
+    /**
+     * The grids that lay out one item past their ends already (see [ViewUtil.preloadNextItem]): the rows list is the same
+     * one across engine restarts
+     */
+    private val preloadedGrids: MutableSet<BaseGridView> =
+        Collections.newSetFromMap(WeakHashMap<BaseGridView, Boolean>())
 
     private lateinit var exoPlayerController: ExoPlayerController
     private lateinit var playerInitializer: PlayerFactory
@@ -1086,6 +1095,19 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         rowsAdapter!!.add(playerGlue!!.getControlsRow())
 
         setAdapter(rowsAdapter)
+
+        // The rows past the shown ones are bound (and their cards' images load) before they scroll in
+        rowsSupportFragment?.getVerticalGridView()?.let { preloadNextItem(it) }
+    }
+
+    /**
+     * Lays out one item past each end of the grid once, so the items there are bound and their images load before they
+     * scroll in (see [ViewUtil.preloadNextItem]).
+     */
+    private fun preloadNextItem(gridView: BaseGridView) {
+        if (preloadedGrids.add(gridView)) {
+            ViewUtil.preloadNextItem(gridView)
+        }
     }
 
     private fun initPresenters() {
@@ -1094,6 +1116,12 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         rowPresenter = object : CustomListRowPresenter(getRowFocusZoomFactor(), isRowFocusDimmerEnabled()) {
             override fun createRowViewHolder(parent: ViewGroup): RowPresenter.ViewHolder {
                 val holder = super.createRowViewHolder(parent)
+
+                // The cards of the row past its end are bound (and their images load) before they scroll in
+                if (holder is ListRowPresenter.ViewHolder) {
+                    preloadNextItem(holder.gridView)
+                }
+
                 onRowViewHolderCreated(holder)
                 return holder
             }
