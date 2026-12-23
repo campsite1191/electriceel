@@ -8,7 +8,7 @@ apply plugin: 'org.jetbrains.kotlin.android'
 apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 apply plugin: 'org.jetbrains.kotlin.plugin.serialization'
 apply plugin: 'com.android.application'
-apply plugin: 'org.jetbrains.kotlin.kapt'
+apply plugin: 'com.google.devtools.ksp'
 apply plugin: 'com.google.dagger.hilt.android'
 apply plugin: 'org.jlleitschuh.gradle.ktlint'
 
@@ -176,13 +176,14 @@ androidComponents {
 
 dependencies {
     implementation 'com.google.dagger:hilt-android:' + hiltVersion
-    kapt 'com.google.dagger:hilt-compiler:' + hiltVersion
+    ksp 'com.google.dagger:hilt-compiler:' + hiltVersion
     // Hilt's processor reads Kotlin 2.4 metadata, newer than the one it brings
-    kapt 'org.jetbrains.kotlin:kotlin-metadata-jvm:' + kotlinVersion
+    ksp 'org.jetbrains.kotlin:kotlin-metadata-jvm:' + kotlinVersion
     implementation 'androidx.hilt:hilt-navigation-compose:' + hiltNavigationComposeVersion
     implementation 'androidx.navigation:navigation-compose:' + navigationComposeVersion
     testImplementation 'com.google.dagger:hilt-android-testing:' + hiltVersion
-    kaptTest 'com.google.dagger:hilt-compiler:' + hiltVersion
+    kspTest 'com.google.dagger:hilt-compiler:' + hiltVersion
+    kspTest 'org.jetbrains.kotlin:kotlin-metadata-jvm:' + kotlinVersion
     implementation 'com.google.protobuf:protobuf-javalite:' + protobufVersion
     implementation 'commons-io:commons-io:' + commonsIoVersion
     implementation 'androidx.preference:preference:' + preferenceXVersion
@@ -289,6 +290,3 @@ protobuf {
     }
 }
 
-kapt {
-    correctErrorTypes true
-}
