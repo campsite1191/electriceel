@@ -32,9 +32,13 @@ import androidx.media3.ui.compose.SURFACE_TYPE_SURFACE_VIEW
 import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import androidx.recyclerview.widget.RecyclerView
 import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.controllers.VideoLoaderController
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter
+import com.campsite1191.cove.util.RowContinuation
 import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
+import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
 import com.campsite1191.cove.R
 import com.campsite1191.cove.presenter.CardHold
 import com.campsite1191.cove.ui.mod.leanback.misc.SeekBar
@@ -53,6 +57,9 @@ import kotlin.math.min
 
 /**
  * Player with the modern controls overlay. Playback logic is inherited unchanged.
+ *
+ * The suggestions are Compose rows over the video (see PlaybackSuggestions), not Leanback rows: this
+ * path keeps only the controls row in the Leanback host the base fragment sets up.
  */
 @AndroidEntryPoint
 class ModernPlaybackFragment : PlaybackFragment() {
@@ -80,6 +87,20 @@ class ModernPlaybackFragment : PlaybackFragment() {
     private val transportCallbacks: TransportCallbacks = TransportCallbacksImpl()
     private var video: Video? = null
     private var isShortsMode = false
+
+    // Suggestions: the Compose host, its rows and the adapters behind them (the classic Leanback rows
+    // stay only in the base fragment's path)
+    private var suggestionsCompose: ComposeView? = null
+    private val suggestionsState = PlaybackSuggestionsState()
+    private val suggestionsCallbacks = SuggestionsCallbacksImpl()
+    private val suggestionRows = ArrayList<SuggestionRow>()
+    private val suggestionAdapters = HashMap<Int, VideoGroupObjectAdapter>()
+    private val suggestionContinuation = RowContinuation()
+    private var suggestionsFocused = false
+    private var focusedSuggestionRow = -1
+    private var pendingSuggestionFocusVideo: Video? = null
+    // The focus was asked for but hasn't landed yet: the row index is the suggestions' already
+    private var isSuggestionsPending = false
     /**
      * The controls just appeared: the base row presenter moves the focus to the progress bar, the reference keeps it on play/pause.
      */
@@ -160,6 +181,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
 
         surfaceState?.player = null
         transportState?.player = null
+        clearSuggestions()
     }
 
     override fun onCreateCardPresenter(imageHold: CardHold): CardPresenter {
@@ -247,6 +269,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
     override fun showControlsOverlay(runAnimation: Boolean) {
         val wasVisible = isControlsOverlayVisible
         super.showControlsOverlay(runAnimation)
+        updateSuggestionsVisibility()
         updateTopBar(
             if (isTopBarShown) 1f else 0f,
             resources.getInteger(androidx.leanback.R.integer.lb_playback_controls_fade_in_ms)
@@ -268,6 +291,9 @@ class ModernPlaybackFragment : PlaybackFragment() {
     override fun hideControlsOverlay(runAnimation: Boolean) {
         super.hideControlsOverlay(runAnimation)
         updateTopBar(0f, resources.getInteger(androidx.leanback.R.integer.lb_playback_controls_fade_out_ms))
+        suggestionsCompose?.visibility = View.GONE
+        suggestionsFocused = false
+        isSuggestionsPending = false
     }
 
     private fun onFocusChanged(oldFocus: View?, newFocus: View?) {
@@ -351,6 +377,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
 
         if (view is ViewGroup) {
             createTopBar(view)
+            createSuggestions(view)
         }
 
         // The player's loading spinner looks like the rest of the interface
@@ -427,7 +454,308 @@ class ModernPlaybackFragment : PlaybackFragment() {
     }
 
     private val isTopBarShown: Boolean
-        get() = isControlsOverlayVisible && !isShortsMode && (rowsGrid == null || rowsGrid!!.selectedPosition == 0)
+        get() = isControlsOverlayVisible && !isShortsMode && getPlayerRowIndex() == 0
+
+    // Suggestions
+
+    /**
+     * The Compose suggestions host, over the lower part of the screen: the rows the Leanback host
+     * drew, as Compose rows of the existing [com.campsite1191.cove.ui.modern.compose.VideoCard].
+     */
+    private fun createSuggestions(root: ViewGroup) {
+        if (suggestionsCompose != null) {
+            return
+        }
+
+        val compose = ComposeView(requireContext())
+        compose.isFocusable = true
+        compose.isFocusableInTouchMode = true
+        compose.setPlaybackSuggestionsContent(suggestionsState, suggestionsCallbacks)
+
+        val params = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.TOP
+        )
+        params.topMargin = resources.getDimensionPixelSize(R.dimen.player_suggestions_top)
+        root.addView(compose, params)
+        compose.visibility = View.GONE
+        suggestionsCompose = compose
+    }
+
+    /**
+     * One suggestions row of the Compose host: its title, the app-owned list of its cards, and the
+     * size the cards are drawn at.
+     */
+    private class SuggestionRow(
+        val title: String,
+        val adapter: VideoGroupObjectAdapter,
+        val cardWidthResId: Int,
+        val thumbHeightResId: Int,
+    )
+
+    private inner class SuggestionsCallbacksImpl : PlaybackSuggestionsCallbacks {
+        override fun onItemClicked(video: Video) {
+            playbackPresenter.onSuggestionItemClicked(video)
+        }
+
+        override fun onItemLongClicked(video: Video) {
+            playbackPresenter.onSuggestionItemLongClicked(video)
+        }
+
+        override fun onItemFocused(row: Int, item: Int, video: Video) {
+            focusedSuggestionRow = row
+            isSuggestionsPending = false
+
+            val adapter = suggestionRows.getOrNull(row)?.adapter
+            val index = adapter?.indexOf(video) ?: -1
+            if (adapter != null && index != -1) {
+                when (suggestionContinuation.onItemSelected(adapter, index)) {
+                    RowContinuation.END -> playbackPresenter.onScrollEnd(video)
+                    RowContinuation.NEAR_END -> playbackPresenter.onScrollNearEnd(video)
+                }
+            }
+
+            setSuggestionBackground(video)
+            showControlsRow(row)
+        }
+
+        override fun onSuggestionsFocusChanged(focused: Boolean) {
+            if (suggestionsFocused == focused) {
+                return
+            }
+
+            suggestionsFocused = focused
+            if (focused) {
+                isSuggestionsPending = false
+            }
+
+            updateSuggestionsVisibility()
+            showControlsRow(getPlayerRowIndex())
+
+            // Back on the controls: their own background
+            if (!focused) {
+                updatePlayerBackground()
+            }
+        }
+    }
+
+    private fun publishSuggestions() {
+        suggestionsState.rows = suggestionRows.map { row ->
+            SuggestionRowModel(
+                title = row.title,
+                videos = ArrayList(row.adapter.all),
+                cardWidthPx = resources.getDimensionPixelSize(row.cardWidthResId),
+                thumbHeightPx = resources.getDimensionPixelSize(row.thumbHeightResId),
+                textAreaPx = resources.getDimensionPixelSize(R.dimen.tile_text_area),
+            )
+        }
+        suggestionsState.revision++
+
+        focusPendingSuggestion()
+    }
+
+    private fun rowSizeResIds(group: VideoGroup): IntArray {
+        return if (group.isChapters()) {
+            intArrayOf(R.dimen.player_chapter_width, R.dimen.player_chapter_thumb_height)
+        } else {
+            // Shorts are drawn as the other cards in the modern skin
+            intArrayOf(R.dimen.player_tile_width, R.dimen.player_tile_thumb_height)
+        }
+    }
+
+    private fun rowIndexOf(adapter: VideoGroupObjectAdapter): Int {
+        return suggestionRows.indexOfFirst { it.adapter === adapter }
+    }
+
+    override fun updateSuggestions(group: VideoGroup) {
+        if (group.isEmpty()) {
+            return
+        }
+
+        val action = group.action
+
+        if (action == VideoGroup.ACTION_SYNC) {
+            suggestionAdapters[group.id]?.sync(group)
+            publishSuggestions()
+            return
+        } else if (action == VideoGroup.ACTION_REPLACE) {
+            suggestionAdapters[group.id]?.let { adapter ->
+                adapter.clear()
+                adapter.add(group)
+                publishSuggestions()
+            }
+            return
+        }
+
+        val existingAdapter = GridFragmentHelper.findRelatedAdapter(suggestionAdapters, group) { }
+
+        if (existingAdapter == null) {
+            val adapter = VideoGroupObjectAdapter(group)
+            val groupId = group.id
+            suggestionAdapters[groupId] = adapter
+            // Its last card hidden by a filter: the empty row goes, as after a removal
+            adapter.setOnFiltered {
+                if (suggestionAdapters[groupId] !== adapter || !adapter.isEmpty()) {
+                    return@setOnFiltered
+                }
+
+                val index = rowIndexOf(adapter)
+                if (index != -1) {
+                    suggestionRows.removeAt(index)
+                    suggestionAdapters.remove(groupId)
+                    publishSuggestions()
+                }
+            }
+
+            val size = rowSizeResIds(group)
+            val row = SuggestionRow(group.getTitle() ?: "", adapter, size[0], size[1])
+            val position = group.getPosition()
+
+            if (position == -1 || position > suggestionRows.size) {
+                suggestionRows.add(row)
+            } else {
+                suggestionRows.add(position, row)
+            }
+        } else {
+            existingAdapter.add(group) // continue
+        }
+
+        publishSuggestions()
+    }
+
+    override fun removeSuggestions(group: VideoGroup) {
+        val adapter = suggestionAdapters[group.id] ?: return
+        adapter.remove(group)
+
+        if (adapter.isEmpty()) {
+            val index = rowIndexOf(adapter)
+            if (index != -1) {
+                suggestionRows.removeAt(index)
+                suggestionAdapters.remove(group.id)
+            }
+        }
+
+        publishSuggestions()
+    }
+
+    override fun getSuggestionsIndex(group: VideoGroup): Int {
+        val adapter = suggestionAdapters[group.id] ?: return -1
+        return rowIndexOf(adapter)
+    }
+
+    override fun getSuggestionsByIndex(rowIndex: Int): VideoGroup? {
+        val row = suggestionRows.getOrNull(rowIndex) ?: return null
+        return VideoGroup.from(ArrayList(row.adapter.all))
+    }
+
+    override fun focusSuggestedItem(index: Int) {
+        val row = suggestionRows.firstOrNull() ?: return
+        if (row.adapter.isEmpty()) {
+            return
+        }
+
+        requestSuggestionsFocus(0, index.coerceIn(0, row.adapter.size() - 1))
+    }
+
+    override fun focusSuggestedItem(video: Video) {
+        if (pendingSuggestionFocusVideo != null || video.getGroup() == null) {
+            return
+        }
+
+        pendingSuggestionFocusVideo = video
+        focusPendingSuggestion()
+    }
+
+    private fun focusPendingSuggestion() {
+        val video = pendingSuggestionFocusVideo ?: return
+        val group = video.getGroup() ?: run {
+            pendingSuggestionFocusVideo = null
+            return
+        }
+        val adapter = suggestionAdapters[group.id] ?: run {
+            // Probably a leftover from the previous player instance
+            pendingSuggestionFocusVideo = null
+            return
+        }
+        val rowIndex = rowIndexOf(adapter)
+        val itemIndex = adapter.indexOf(video)
+
+        if (rowIndex != -1 && itemIndex != -1) {
+            pendingSuggestionFocusVideo = null
+            requestSuggestionsFocus(rowIndex, itemIndex)
+        }
+    }
+
+    override fun resetSuggestedPosition() {
+        setPlayerRowIndex(0)
+    }
+
+    override fun clearSuggestions() {
+        suggestionRows.clear()
+        suggestionAdapters.clear()
+        pendingSuggestionFocusVideo = null
+        suggestionsFocused = false
+        focusedSuggestionRow = -1
+        isSuggestionsPending = false
+        publishSuggestions()
+    }
+
+    override fun isSuggestionsEmpty(): Boolean {
+        return suggestionRows.isEmpty()
+    }
+
+    override fun getPlayerRowIndex(): Int {
+        return if (suggestionsFocused || isSuggestionsPending) 1 else 0
+    }
+
+    override fun setPlayerRowIndex(index: Int) {
+        if (index == 0) {
+            isSuggestionsPending = false
+            if (isControlsOverlayVisible) {
+                requestControlsFocus()
+            }
+            showControlsRow(0)
+        } else if (!isSuggestionsEmpty()) {
+            requestSuggestionsFocus(0, 0)
+        }
+    }
+
+    private fun requestSuggestionsFocus(row: Int, item: Int) {
+        val compose = suggestionsCompose ?: return
+
+        isSuggestionsPending = true
+        suggestionsState.requestFocus(row, item)
+        updateSuggestionsVisibility()
+
+        // After the layout of the host it was just shown in: a view that was GONE has no bounds to take the focus in yet
+        compose.post {
+            if (compose.visibility == View.VISIBLE) {
+                compose.requestFocus()
+            }
+        }
+    }
+
+    private fun requestControlsFocus() {
+        val transportState = transportState
+
+        if (transportState != null) {
+            requestTransportFocus()
+            transportState.requestPlayPauseFocus()
+        } else {
+            findPlayPause(view)?.requestFocus()
+        }
+    }
+
+    /**
+     * The Compose rows show only while the overlay does and the suggestions have the focus, as the
+     * Leanback rows scrolled in and out.
+     */
+    private fun updateSuggestionsVisibility() {
+        val compose = suggestionsCompose ?: return
+
+        // GONE, not just transparent: the host must not take the focus (or a key) while the controls have it
+        val shown = isControlsOverlayVisible && !isShortsMode && getPlayerRowIndex() != 0
+        compose.visibility = if (shown) View.VISIBLE else View.GONE
+    }
 
     // Shorts
 
@@ -519,6 +847,19 @@ class ModernPlaybackFragment : PlaybackFragment() {
         if (event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN && focus != null && focus.id == R.id.playback_progress && !inSeek) {
             notifyKey(event)
             focusPlayPause()
+            return true
+        }
+
+        // Down from the controls goes into the suggestions, as it did with the rows; up from their first row back
+        if (event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN && isControlsOverlayVisible && !suggestionsFocused && !isSuggestionsEmpty()) {
+            notifyKey(event)
+            requestSuggestionsFocus(0, 0)
+            return true
+        }
+
+        if (event.keyCode == KeyEvent.KEYCODE_DPAD_UP && suggestionsFocused && focusedSuggestionRow <= 0) {
+            notifyKey(event)
+            requestControlsFocus()
             return true
         }
 
@@ -689,6 +1030,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
         surfaceState = null
         transportCompose = null
         transportState = null
+        suggestionsCompose = null
         super.onDestroyView()
     }
 
@@ -824,7 +1166,8 @@ class ModernPlaybackFragment : PlaybackFragment() {
      */
     private fun showControlsRow(selectedPosition: Int) {
         val root = view ?: return
-        val alpha = if (selectedPosition <= 0) 1f else 0f
+        val rowIndex = if (suggestionsFocused || isSuggestionsPending) 1 else selectedPosition
+        val alpha = if (rowIndex <= 0) 1f else 0f
 
         for (id in intArrayOf(R.id.controls_card, R.id.transport_row, R.id.modern_transport_compose)) {
             val view = root.findViewById<View>(id)
@@ -838,7 +1181,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
         }
 
         updateTopBar(
-            if (isControlsOverlayVisible && !isShortsMode && selectedPosition <= 0) 1f else 0f,
+            if (isControlsOverlayVisible && !isShortsMode && rowIndex <= 0) 1f else 0f,
             Theme.ANIM_FAST_MS
         )
     }

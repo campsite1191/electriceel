@@ -350,7 +350,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     /**
      * Update background depending what's shown: controls or suggestions
      */
-    private fun updatePlayerBackground() {
+    protected fun updatePlayerBackground() {
         if (isOverlayShown()) {
             setBackgroundResource(if (isSuggestionsShown()) getSuggestionsBackgroundResId() else getControlsBackgroundResId())
         }
@@ -572,7 +572,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         playerGlue?.fastForward()
     }
 
-    private fun getPlayerRowIndex(): Int {
+    protected open fun getPlayerRowIndex(): Int {
         var selectedPosition = 0
 
         val gridView = rowsSupportFragment?.getVerticalGridView()
@@ -583,8 +583,16 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         return selectedPosition
     }
 
-    private fun setPlayerRowIndex(index: Int) {
+    protected open fun setPlayerRowIndex(index: Int) {
         rowsSupportFragment?.getVerticalGridView()?.setSelectedPosition(index)
+    }
+
+    /**
+     * A suggestion got the focus: the background follows it (the classic rows and the Compose ones, see
+     * ModernPlaybackFragment).
+     */
+    protected fun setSuggestionBackground(item: Video) {
+        backgroundManager.setBackgroundFrom(item)
     }
 
     override fun restartEngine() {

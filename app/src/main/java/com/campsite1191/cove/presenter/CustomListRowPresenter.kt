@@ -8,8 +8,10 @@ import com.campsite1191.cove.util.ViewUtil
 
 /**
  * A [ListRowPresenter] that keeps a row's title hidden with its cards till their images are in (see [CardHold]).<br></br>
- * The playback suggestions are still Leanback rows ([androidx.leanback.widget.ListRow]s in a
- * [androidx.leanback.app.RowsSupportFragment], with Leanback card presenters), so their host stays until they are Compose.
+ * The classic playback path still draws its suggestions as Leanback rows ([androidx.leanback.widget.ListRow]s in a
+ * [androidx.leanback.app.RowsSupportFragment], with Leanback card presenters), so it keeps this presenter. The modern
+ * path no longer puts its suggestions in that host: they are Compose rows of the existing Compose card (see
+ * ModernPlaybackFragment / PlaybackSuggestions), and only the controls row stays in the Leanback one.<br></br>
  * This is the part of the host that needs the row's bind lifecycle: the title views are children of the header the
  * presenter binds and unbinds, and they join the same [CardHold] batch as the cards bound with them. Laying out the next
  * item of a grid is a RecyclerView concern, done where the rows are set up (see [ViewUtil.preloadNextItem]).
