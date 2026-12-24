@@ -1,11 +1,12 @@
 package com.campsite1191.cove.playback.ui.mod
 
-import com.campsite1191.cove.playback.ui.mod.surface.SurfacePlaybackFragment
+import android.content.Context
+import com.campsite1191.cove.playback.ui.mod.surface.SurfacePlaybackHost
 
 /**
  * Disables this behavior when seeking: <em>Show or hide other rows other than PlaybackRow.</em>
  */
-open class SeekModePlaybackFragment : SurfacePlaybackFragment() {
+open class SeekModePlaybackHost(context: Context) : SurfacePlaybackHost(context) {
     private var inSeek = false
 
     /**

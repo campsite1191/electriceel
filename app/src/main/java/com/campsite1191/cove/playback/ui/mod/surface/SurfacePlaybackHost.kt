@@ -1,5 +1,6 @@
 package com.campsite1191.cove.playback.ui.mod.surface
 
+import android.content.Context
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -14,14 +15,14 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
 import com.campsite1191.cove.playback.models.manager.PlayerEngine
-import com.campsite1191.cove.playback.ui.host.PlaybackHostFragment
+import com.campsite1191.cove.playback.ui.host.PlaybackHost
 import com.campsite1191.cove.util.ViewUtil
 import com.campsite1191.cove.util.helpers.Helpers
 
 /**
  * Fragment host that provides a [SurfaceView] (or TextureView) and renders the video on it.
  */
-open class SurfacePlaybackFragment : PlaybackHostFragment() {
+open class SurfacePlaybackHost(context: Context) : PlaybackHost(context) {
     private var videoSurfaceWrapper: SurfaceWrapper? = null
     private var videoSurfaceRoot: AspectRatioFrameLayout? = null
 
@@ -47,7 +48,7 @@ open class SurfacePlaybackFragment : PlaybackHostFragment() {
         savedInstanceState: Bundle?
     ): View {
         val root = super.onCreateView(inflater, container, savedInstanceState) as ViewGroup?
-            ?: throw IllegalStateException("Can't create root of SurfacePlaybackFragment")
+            ?: throw IllegalStateException("Can't create root of SurfacePlaybackHost")
         videoSurfaceRoot = root.findViewById(R.id.surface_root)
 
         if (isComposeSurface()) {
@@ -66,7 +67,7 @@ open class SurfacePlaybackFragment : PlaybackHostFragment() {
         videoSurfaceRoot!!.setAspectRatioListener { _, _, _ -> scaleIfNeeded() }
         leanbackSubtitles = root.findViewById(R.id.leanback_subtitles)
         subtitlesPadding = leanbackSubtitles!!.paddingLeft
-        setBackgroundType(PlaybackHostFragment.BG_LIGHT)
+        setBackgroundType(PlaybackHost.BG_LIGHT)
         return root
     }
 
@@ -82,7 +83,7 @@ open class SurfacePlaybackFragment : PlaybackHostFragment() {
     protected open fun isComposeSurface(): Boolean = false
 
     /**
-     * Adds the Compose surface to the surface root (see SurfacePlaybackFragment#isComposeSurface).
+     * Adds the Compose surface to the surface root (see SurfacePlaybackHost#isComposeSurface).
      */
     protected open fun onComposeSurfaceCreated(surfaceRoot: ViewGroup) {
     }

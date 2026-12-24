@@ -5,11 +5,11 @@ import com.campsite1191.cove.playback.ui.glue.PlaybackGlueHost
 import com.campsite1191.cove.playback.ui.host.PlaybackHostGlueHost
 
 /**
- * [PlaybackGlueHost] of the [SurfacePlaybackFragment]: the player shows the video on the
+ * [PlaybackGlueHost] of the [SurfacePlaybackHost]: the player shows the video on the
  * fragment's surface, and HDR formats may switch it to the direct SurfaceView path.
  */
-class SurfacePlaybackFragmentGlueHost(
-    private val surfaceFragment: SurfacePlaybackFragment
+class SurfacePlaybackGlueHost(
+    private val surfaceFragment: SurfacePlaybackHost
 ) : PlaybackHostGlueHost(surfaceFragment) {
     /**
      * The view the video is shown on, live (the surface view may be replaced, e.g. for a texture view).
@@ -17,7 +17,7 @@ class SurfacePlaybackFragmentGlueHost(
     fun getSurfaceView(): View? = surfaceFragment.getSurfaceView()
 
     /**
-     * HDR and Dolby Vision formats play on the direct SurfaceView path (see SurfacePlaybackFragment#setHdrPlayback).
+     * HDR and Dolby Vision formats play on the direct SurfaceView path (see SurfacePlaybackHost#setHdrPlayback).
      */
     fun setHdrPlayback(hdr: Boolean) {
         surfaceFragment.setHdrPlayback(hdr)

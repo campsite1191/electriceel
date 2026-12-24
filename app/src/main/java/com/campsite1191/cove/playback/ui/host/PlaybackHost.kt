@@ -1,24 +1,27 @@
 package com.campsite1191.cove.playback.ui.host
 
 import android.animation.Animator
+import android.app.Activity
 import android.animation.AnimatorInflater
 import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Color
+import android.util.TypedValue
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.Message
 import android.util.Log
+import android.view.Gravity
 import android.view.InputEvent
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toDrawable
-import androidx.fragment.app.Fragment
 import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.ui.glue.Action
 import com.campsite1191.cove.playback.ui.glue.OnActionClickedListener
@@ -28,12 +31,32 @@ import com.campsite1191.cove.playback.ui.glue.PlaybackRowPresenter
 import com.campsite1191.cove.playback.ui.glue.PlaybackSeekDataProvider
 import com.campsite1191.cove.playback.ui.glue.PlaybackSeekUi
 import com.campsite1191.cove.ui.mod.leanback.misc.ProgressBarManager
+import com.campsite1191.cove.ui.widgets.NonOverlappingFrameLayout
+import com.campsite1191.cove.ui.widgets.chat.LiveChatView
+import com.campsite1191.cove.ui.widgets.endscreen.EndScreenView
+import com.campsite1191.cove.ui.widgets.infocard.InfoCardView
+import com.campsite1191.cove.util.Utils
+import androidx.compose.ui.platform.ComposeView
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.SubtitleView
 
 /**
  * Fragment hosting the player's controls: the video surface, the controls row and their
  * overlay. An app-owned replacement for the Leanback playback fragment.
  */
-open class PlaybackHostFragment : Fragment() {
+open class PlaybackHost(protected val hostContext: Context) {
+    protected val context: Context get() = hostContext
+    protected val view: View? get() = rootView
+    protected val resources: android.content.res.Resources get() = hostContext.resources
+    protected var isResumed: Boolean = false
+        private set
+    protected var isDestroyed: Boolean = false
+        private set
+
+    protected fun requireContext(): Context = hostContext
+    protected fun getActivity(): Activity? = Utils.findActivity(hostContext)
+    protected fun getString(resId: Int): String = hostContext.getString(resId)
+
     companion object {
         /** No background. */
         const val BG_NONE = 0
@@ -44,7 +67,7 @@ open class PlaybackHostFragment : Fragment() {
         /** A light translucent background. */
         const val BG_LIGHT = 2
 
-        private const val TAG = "PlaybackHostFragment"
+        private const val TAG = "PlaybackHost"
         private const val DEBUG = false
         private const val START_FADE_OUT = 1
 
@@ -132,7 +155,7 @@ open class PlaybackHostFragment : Fragment() {
 
         override fun onSeekPositionChanged(pos: Long) {
             seekUiClient?.onSeekPositionChanged(pos)
-            this@PlaybackHostFragment.onSeekPositionChanged(pos)
+            this@PlaybackHost.onSeekPositionChanged(pos)
         }
 
         override fun onSeekFinished(cancelled: Boolean) {
@@ -143,15 +166,15 @@ open class PlaybackHostFragment : Fragment() {
 
     private val playerCallback = object : PlaybackGlueHost.PlayerCallback() {
         override fun onVideoSizeChanged(videoWidth: Int, videoHeight: Int) {
-            this@PlaybackHostFragment.onVideoSizeChanged(videoWidth, videoHeight)
+            this@PlaybackHost.onVideoSizeChanged(videoWidth, videoHeight)
         }
 
         override fun onBufferingStateChanged(start: Boolean) {
-            this@PlaybackHostFragment.onBufferingStateChanged(start)
+            this@PlaybackHost.onBufferingStateChanged(start)
         }
 
         override fun onError(errorCode: Int, errorMessage: CharSequence?) {
-            this@PlaybackHostFragment.onError(errorCode, errorMessage)
+            this@PlaybackHost.onError(errorCode, errorMessage)
         }
     }
 
@@ -174,14 +197,16 @@ open class PlaybackHostFragment : Fragment() {
         }
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
+    open fun onCreate(savedInstanceState: Bundle?) {
         loadAnimators()
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        val root = inflater.inflate(R.layout.playback_host, container, false)
+    open fun onActivityCreated(savedInstanceState: Bundle?) {}
+
+    open fun onSaveInstanceState(outState: Bundle) {}
+
+    open fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        val root = createRootView()
         rootView = root
         backgroundView = root.findViewById(R.id.playback_fragment_background)
         controlsDock = root.findViewById(R.id.playback_controls_dock)
@@ -194,8 +219,84 @@ open class PlaybackHostFragment : Fragment() {
         return root
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
+    private fun createRootView(): View {
+        val root = PlayerHostLayout(hostContext, null)
+        val match = ViewGroup.LayoutParams.MATCH_PARENT
+
+        val surfaceRoot = AspectRatioFrameLayout(hostContext).apply {
+            id = R.id.surface_root
+            layoutParams = ViewGroup.LayoutParams(match, match)
+        }
+        surfaceRoot.addView(View(hostContext).apply {
+            id = R.id.video_surface_cover
+            visibility = View.GONE
+            layoutParams = ViewGroup.LayoutParams(match, match)
+        })
+        root.addView(surfaceRoot)
+
+        val subtitles = SubtitleView(hostContext).apply {
+            id = R.id.leanback_subtitles
+            layoutParams = ViewGroup.LayoutParams(match, match)
+            val pad = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 150f, resources.displayMetrics).toInt()
+            setPadding(pad, 0, pad, 0)
+        }
+        root.addView(subtitles)
+
+        root.addView(EndScreenView(hostContext, null).apply {
+            id = R.id.end_screen
+            layoutParams = ViewGroup.LayoutParams(match, match)
+            visibility = View.INVISIBLE
+        })
+
+        root.addView(InfoCardView(hostContext, null).apply {
+            id = R.id.info_card
+            layoutParams = ViewGroup.LayoutParams(match, match)
+            visibility = View.INVISIBLE
+        })
+
+        val liveChatWrapper = LinearLayout(hostContext).apply {
+            id = R.id.live_chat_wrapper
+            val width = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 300f, resources.displayMetrics).toInt()
+            layoutParams = android.widget.FrameLayout.LayoutParams(width, match, Gravity.END)
+            addView(LiveChatView(hostContext, null).apply {
+                id = R.id.live_chat
+                layoutParams = LinearLayout.LayoutParams(match, match)
+                visibility = View.GONE
+            })
+        }
+        root.addView(liveChatWrapper)
+
+        root.addView(NonOverlappingFrameLayout(hostContext).apply {
+            id = R.id.playback_fragment_background
+            layoutParams = ViewGroup.LayoutParams(match, match)
+        })
+
+        val cornerPadEnd = resources.getDimensionPixelSize(R.dimen.player_top)
+        val overlay = LinearLayout(hostContext).apply {
+            id = R.id.player_overlay_wrapper
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.END
+            setPadding(0, cornerPadEnd, resources.getDimensionPixelSize(R.dimen.player_margin), 0)
+            layoutParams = android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP or Gravity.END
+            )
+            addView(ComposeView(hostContext).apply {
+                id = R.id.player_corner_clocks
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            })
+        }
+        root.addView(overlay)
+
+        root.addView(NonOverlappingFrameLayout(hostContext).apply {
+            id = R.id.playback_controls_dock
+            layoutParams = ViewGroup.LayoutParams(match, match)
+        })
+        return root
+    }
+
+    open fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         controlVisible = true
         if (!controlVisibleBeforeOnCreateView) {
             showControlsOverlay(false, false)
@@ -203,41 +304,38 @@ open class PlaybackHostFragment : Fragment() {
         }
     }
 
-    override fun onStart() {
-        super.onStart()
+    open fun onStart() {
         hostCallback?.onHostStart()
     }
 
-    override fun onStop() {
+    open fun onStop() {
         hostCallback?.onHostStop()
-        super.onStop()
     }
 
-    override fun onResume() {
-        super.onResume()
+    open fun onResume() {
+        isResumed = true
         if (controlVisible && fadingEnabled) {
             startFadeTimer(AUTOHIDE_TIMEOUT_MS)
         }
         hostCallback?.onHostResume()
     }
 
-    override fun onPause() {
+    open fun onPause() {
+        isResumed = false
         hostCallback?.onHostPause()
         stopFadeTimer()
-        super.onPause()
     }
 
-    override fun onDestroy() {
+    open fun onDestroy() {
+        isDestroyed = true
         hostCallback?.onHostDestroy()
-        super.onDestroy()
     }
 
-    override fun onDestroyView() {
+    open fun onDestroyView() {
         unbindRow()
         controlsDock = null
         rootView = null
         backgroundView = null
-        super.onDestroyView()
     }
 
     // Row binding

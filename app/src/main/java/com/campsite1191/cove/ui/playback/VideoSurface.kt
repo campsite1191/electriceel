@@ -22,7 +22,7 @@ class VideoSurfaceState {
 
     /**
      * SurfaceView on the direct path (HDR/Dolby Vision), TextureView when the video is rotated,
-     * flipped or the texture view setting asks for it (see SurfacePlaybackFragment).
+     * flipped or the texture view setting asks for it (see SurfacePlaybackHost).
      */
     var surfaceType by mutableIntStateOf(SURFACE_TYPE_SURFACE_VIEW)
 }

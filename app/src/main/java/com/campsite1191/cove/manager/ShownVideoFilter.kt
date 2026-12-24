@@ -63,7 +63,7 @@ class ShownVideoFilter @Inject constructor(
     /**
      * The video the player still plays without its screen (in the background, picture-in-picture): it stays on its card, as the
      * player may take the next one from its row (see SuggestionsController.findNextSectionVideo). None once the player is closed:
-     * its engine is released before the screen behind it is back (see PlaybackFragment.onFinish).
+     * its engine is released before the screen behind it is back (see PlaybackController.onFinish).
      */
     private fun getKeptVideo(): Video? {
         val playback = PlaybackEntryPoint.from(context)

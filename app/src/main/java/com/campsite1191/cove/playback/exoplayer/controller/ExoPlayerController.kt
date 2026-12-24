@@ -321,7 +321,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
     }
 
     /**
-     * The video's metadata, on the MediaItem of the source opened next (see PlaybackFragment#updateMediaSessionMetadata)
+     * The video's metadata, on the MediaItem of the source opened next (see PlaybackController#updateMediaSessionMetadata)
      */
     fun setMediaMetadata(mediaMetadata: MediaMetadata?) {
         mediaSourceFactory.setMediaMetadata(mediaMetadata)
@@ -435,7 +435,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         // Url list videos at load stage has undefined (-1) length. So, we need to remove length check.
         if (canSeekTo(positionMs)) {
             // A live one's says where it was and the live end, which a jump to the end went by (2M1DY5CD -BwLZBMKW4g): the end as the
-            // player's screen gives it (see PlaybackFragment#getDurationMs), the video's live duration for a SABR window longer than a
+            // player's screen gives it (see PlaybackController#getDurationMs), the video's live duration for a SABR window longer than a
             // day, not the window's 48 h
             val video = getVideo()
             val isLive = video != null && video.isLive
@@ -455,7 +455,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
 
     /**
      * A seek back on a live stream its server plays at one position only (see LiveEdge#isRewindRefused): not made, by this controller
-     * or by the player's controls and the media session, which seek without it (see PlaybackFragment). A SABR source's only: the same
+     * or by the player's controls and the media session, which seek without it (see PlaybackController). A SABR source's only: the same
      * stream's format URLs gave each segment asked for, back to 24 h.
      *
      * @param positionMs where to, C.TIME_UNSET for the default position (a live stream's live one)

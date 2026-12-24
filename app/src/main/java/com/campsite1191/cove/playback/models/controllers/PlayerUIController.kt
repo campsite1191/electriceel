@@ -1342,7 +1342,7 @@ open class PlayerUIController : BasePlayerController() {
 
     /**
      * Up skips to the next chapter of a regular video (see PlayerTweaksData#isQuickSkipChaptersEnabled). The cards and the Modern
-     * player's controls leave it to this (see PlaybackFragment#isDpadUpNextChapter).
+     * player's controls leave it to this (see PlaybackController#isDpadUpNextChapter).
      */
     private fun handleUpSkip(keyCode: Int): Boolean {
         val player = getPlayer() ?: return false

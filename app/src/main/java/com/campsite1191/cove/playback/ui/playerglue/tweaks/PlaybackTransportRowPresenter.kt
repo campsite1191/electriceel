@@ -53,7 +53,7 @@ import kotlin.math.roundToInt
 /**
  * A PlaybackTransportRowPresenter renders a [PlaybackControlsRow] to display a
  * series of playback control buttons. Typically this row will be the first row in a fragment
- * such as the [com.campsite1191.cove.playback.ui.host.PlaybackHostFragment].
+ * such as the [com.campsite1191.cove.playback.ui.host.PlaybackHost].
  *
  * The detailed description is rendered using a [Presenter] passed in
  * [setDescriptionPresenter]. This can be an instance of
@@ -838,15 +838,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
     var mDescriptionPresenter: AbstractDetailsDescriptionPresenter? = null
     var mOnActionClickedListener: OnActionClickedListener? = null
 
-    private var mRowLayoutId = R.layout.playback_transport_row
-
-    /**
-     * Replace the row layout. Views are bound by id, so a layout must keep the original ids.
-     */
-    fun setLayout(rowLayoutId: Int) {
-        mRowLayoutId = rowLayoutId
-    }
-
     /**
      * @param descriptionPresenter Presenter for displaying item details.
      */
@@ -912,7 +903,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
     }
 
     override fun createRowViewHolder(parent: ViewGroup): PlaybackRowPresenter.ViewHolder {
-        val v = LayoutInflater.from(parent.context).inflate(mRowLayoutId, parent, false)
+        val v = com.campsite1191.cove.ui.playback.TransportRowFactory.create(parent.context)
         val vh = ViewHolder(v, mDescriptionPresenter)
         initRow(vh)
         return vh

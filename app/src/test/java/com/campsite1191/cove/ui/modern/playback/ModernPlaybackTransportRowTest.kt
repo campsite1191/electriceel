@@ -2,7 +2,6 @@ package com.campsite1191.cove.ui.playback
 
 import android.app.Activity
 import android.app.Application
-import android.view.LayoutInflater
 import android.view.View
 import com.campsite1191.cove.R
 import org.junit.Assert.assertEquals
@@ -16,7 +15,7 @@ import org.robolectric.annotation.ConscryptMode
 
 /**
  * The modern controls row keeps what the transport presenter binds, but the View description card never draws: the Compose
- * top bar shows the title and the metadata line (see ComposePlaybackFragment).
+ * top bar shows the title and the metadata line (see ComposePlaybackController).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31], application = Application::class, qualifiers = "w960dp-h540dp-mdpi")
@@ -27,7 +26,7 @@ class ModernPlaybackTransportRowTest {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         activity.setTheme(R.style.Theme_Modern_Player)
 
-        val row = LayoutInflater.from(activity).inflate(R.layout.playback_transport_row, null)
+        val row = TransportRowFactory.create(activity)
         val card = row.findViewById<View>(R.id.controls_card)
 
         assertNotNull(card)

@@ -26,7 +26,7 @@ class CoveVideoPlayerGlue(
     actionListener: OnActionClickedListener
 ) : VideoPlayerGlue(context, playerAdapter, actionListener) {
     /**
-     * The Compose transport row over this glue's row (see ComposePlaybackFragment): it gets what
+     * The Compose transport row over this glue's row (see ComposePlaybackController): it gets what
      * the row shows beyond the player itself.
      */
     var transportState: TransportState? = null
@@ -45,7 +45,6 @@ class CoveVideoPlayerGlue(
         val presenter = super.onCreateRowPresenter()
 
         if (presenter is PlaybackTransportRowPresenter) {
-            presenter.setLayout(R.layout.playback_transport_row)
             presenter.setProgressColor(ColorScheme.accent(context))
             presenter.setSecondaryProgressColor(ContextCompat.getColor(context, R.color.white_30))
         }

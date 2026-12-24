@@ -1024,7 +1024,7 @@ class PlayerSettingsPresenter @Inject constructor(
     }
 
     /**
-     * The clock and the ending time in the top right corner of the player (see PlaybackFragment.updateCornerClocks): switches of
+     * The clock and the ending time in the top right corner of the player (see PlaybackController.updateCornerClocks): switches of
      * the panel itself, beside the time of the controls bar
      */
     private fun appendCornerClocksRows(settingsPresenter: SettingsRows) {

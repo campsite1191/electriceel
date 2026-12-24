@@ -30,7 +30,7 @@ import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.controllers.VideoLoaderController
-import com.campsite1191.cove.playback.ui.PlaybackFragment
+import com.campsite1191.cove.playback.ui.PlaybackController
 import com.campsite1191.cove.playback.ui.glue.PlayerAdapter
 import com.campsite1191.cove.playback.ui.other.Media3PlayerAdapter
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue
@@ -42,7 +42,6 @@ import com.campsite1191.cove.ui.components.Spinner
 import com.campsite1191.cove.ui.components.Theme
 import com.campsite1191.cove.util.RowContinuation
 import com.campsite1191.cove.util.Utils
-import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
@@ -55,9 +54,8 @@ import kotlin.math.min
  * pills, see TransportRow): the Leanback host keeps only the transport row's non-control views
  * (seek mode, time labels and description), which the player glue is wired through.
  */
-@AndroidEntryPoint
-class ComposePlaybackFragment : PlaybackFragment() {
-    @Inject lateinit var videoMenuPresenter: VideoMenuPresenter
+class ComposePlaybackController(context: Context) : PlaybackController(context) {
+    lateinit var videoMenuPresenter: VideoMenuPresenter
     private val styleProgress = ViewTreeObserver.OnGlobalLayoutListener { styleOverlay() }
     private var glue: CoveVideoPlayerGlue? = null
     private var shorts: ShortsOverlay? = null
@@ -109,7 +107,7 @@ class ComposePlaybackFragment : PlaybackFragment() {
         return glue!!
     }
 
-    // Video surface: a Compose PlayerSurface (media3-ui-compose) instead of the SurfaceView added by SurfacePlaybackFragment
+    // Video surface: a Compose PlayerSurface (media3-ui-compose) instead of the SurfaceView added by SurfacePlaybackHost
 
     override fun isComposeSurface(): Boolean = true
 
@@ -126,7 +124,7 @@ class ComposePlaybackFragment : PlaybackFragment() {
 
     /**
      * SurfaceView on the direct path (HDR/Dolby Vision), TextureView when the video is rotated,
-     * flipped or the texture view setting asks for it: the choice SurfacePlaybackFragment made by
+     * flipped or the texture view setting asks for it: the choice SurfacePlaybackHost made by
      * swapping the surface view, now the surface type of the Compose PlayerSurface.
      */
     private fun syncSurfaceType() {

@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.KeyEvent
+import android.view.MotionEvent
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -162,18 +163,29 @@ class CoveActivity :
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.action == KeyEvent.ACTION_DOWN) {
-            val dialog = navigation.dialogHandle
-            if (dialog != null) {
-                return super.dispatchKeyEvent(event)
-            }
-            val handle = navigation.destinationHandle
-            if (handle != null && handle.onKeyDown(event.keyCode)) {
-                return true
-            }
+        val dialog = navigation.dialogHandle
+        if (dialog != null) {
+            return super.dispatchKeyEvent(event)
+        }
+        val handle = navigation.destinationHandle
+        if (handle != null) {
+            if (handle.onKeyEvent(event)) return true
+            if (event.action == KeyEvent.ACTION_DOWN && handle.onKeyDown(event.keyCode)) return true
         }
 
         return super.dispatchKeyEvent(event)
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        navigation.dialogHandle ?: navigation.destinationHandle?.onTouchEvent(event)
+        return super.dispatchTouchEvent(event)
+    }
+
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        if (navigation.dialogHandle == null && navigation.destinationHandle?.onGenericMotionEvent(event) == true) {
+            return true
+        }
+        return super.dispatchGenericMotionEvent(event)
     }
 
     override fun onBackPressed() {

@@ -312,7 +312,7 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
     override fun isPrepared(): Boolean = mPlayerAdapter.isPrepared()
 
     /**
-     * Whether a seek to the position is refused (e.g. a rewind past a live stream's start, see PlaybackFragment#refuseRewind).
+     * Whether a seek to the position is refused (e.g. a rewind past a live stream's start, see PlaybackController#refuseRewind).
      */
     fun interface SeekRefuser {
         fun isSeekRefused(positionMs: Long): Boolean

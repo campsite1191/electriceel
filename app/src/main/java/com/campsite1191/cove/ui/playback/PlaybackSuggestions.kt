@@ -35,7 +35,7 @@ import com.campsite1191.cove.ui.components.rememberPalette
 
 /**
  * One suggestions row as the Compose host draws it: the row's title and its cards, with the size of
- * the cards (chapters are smaller, see ComposePlaybackFragment).
+ * the cards (chapters are smaller, see ComposePlaybackController).
  */
 data class SuggestionRowModel(
     val title: String,
@@ -49,7 +49,7 @@ data class SuggestionRowModel(
 data class SuggestionFocusRequest(val row: Int, val item: Int, val generation: Long)
 
 /**
- * The suggestions shown over the modern player, read by Compose and written by ComposePlaybackFragment
+ * The suggestions shown over the modern player, read by Compose and written by ComposePlaybackController
  * as the player's VideoGroupObjectAdapters change.
  */
 class PlaybackSuggestionsState {

@@ -18,7 +18,7 @@ import androidx.core.content.res.getDrawableOrThrow
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.DrawableCompat
 import com.campsite1191.cove.R
-import com.campsite1191.cove.playback.ui.PlaybackFragment
+import com.campsite1191.cove.playback.ui.PlaybackController
 import com.campsite1191.cove.ui.main.MainApplication
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
@@ -46,7 +46,7 @@ class PlayerTopBarTest {
         private val resId: Int,
         private val bounds: FloatArray
     ) : ReplacementSpan(),
-        PlaybackFragment.MetaIcon {
+        PlaybackController.MetaIcon {
         override val iconResId get() = resId
         override val inkLeft get() = bounds[0]
         override val inkTop get() = bounds[1]
@@ -95,7 +95,7 @@ class PlayerTopBarTest {
         val context = RuntimeEnvironment.getApplication()
         val drawable = ContextCompat.getDrawable(context, resId)!!.mutate()
         DrawableCompat.setTint(drawable, ContextCompat.getColor(context, R.color.player_meta_text))
-        val companionField = PlaybackFragment::class.java.getDeclaredField("Companion")
+        val companionField = PlaybackController::class.java.getDeclaredField("Companion")
         companionField.isAccessible = true
         val companion = companionField.get(null)
         val method = companion.javaClass.getDeclaredMethod("measureMetaIconInk", Int::class.javaPrimitiveType, Drawable::class.java)

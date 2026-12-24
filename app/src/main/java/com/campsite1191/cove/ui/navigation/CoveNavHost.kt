@@ -42,7 +42,8 @@ import com.campsite1191.cove.ui.browse.BrowseFragment
 import com.campsite1191.cove.ui.dialogs.AppDialogHost
 import com.campsite1191.cove.ui.channel.ChannelFragment
 import com.campsite1191.cove.ui.channel.ChannelUploadsFragment
-import com.campsite1191.cove.ui.playback.ComposePlaybackFragment
+import com.campsite1191.cove.ui.playback.PlaybackDestination
+import com.campsite1191.cove.ui.playback.PlaybackHandle
 import com.campsite1191.cove.ui.search.SearchDestination
 import com.campsite1191.cove.ui.search.SearchHandle
 import com.campsite1191.cove.ui.settings.SettingsDestination
@@ -329,11 +330,28 @@ fun CoveNavHost(
         }
 
         composable<PlaybackRoute> {
-            FragmentDestination(
-                fragmentManager = fragmentManager,
-                containerId = R.id.playback_container,
-                tag = PLAYBACK_FRAGMENT_TAG
-            ) { ComposePlaybackFragment() }
+            var playbackHandle by remember { mutableStateOf<PlaybackHandle?>(null) }
+            val handle = remember {
+                object : DestinationHandle {
+                    override fun onKeyEvent(event: android.view.KeyEvent): Boolean = playbackHandle?.onKeyEvent(event) == true
+                    override fun onTouchEvent(event: android.view.MotionEvent): Boolean {
+                        playbackHandle?.onTouchEvent(event)
+                        return false
+                    }
+                    override fun onGenericMotionEvent(event: android.view.MotionEvent): Boolean {
+                        playbackHandle?.onGenericMotionEvent(event)
+                        return false
+                    }
+                }
+            }
+            DisposableEffect(Unit) {
+                state.setHandle(handle)
+                onDispose { state.clearHandle(handle) }
+            }
+            PlaybackDestination(
+                onFinish = { navController.popBackStack() },
+                onHandleAvailable = { playbackHandle = it }
+            )
         }
     }
     AppDialogHost(state = state)

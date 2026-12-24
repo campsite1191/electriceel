@@ -84,7 +84,7 @@ fun TitleClocks(clocks: CornerClocksUpdater, textColor: Color) {
     }
 }
 
-/** Sets the corner clocks content. For the Java side (PlaybackFragment), which owns the prefs. */
+/** Sets the corner clocks content. For the Java side (PlaybackController), which owns the prefs. */
 fun ComposeView.setCornerClocksContent(clocks: CornerClocksUpdater) {
     setContent { CornerClocks(clocks) }
 }

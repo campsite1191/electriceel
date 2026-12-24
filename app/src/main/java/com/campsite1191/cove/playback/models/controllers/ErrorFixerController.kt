@@ -2114,7 +2114,7 @@ open class ErrorFixerController :
         stopBufferingChecks()
         endLiveHeadStand("released")
         Utils.removeCallbacks(mCheckAudioPlayed)
-        // Still there: where the video was when its player went (see PlaybackFragment#releasePlayer)
+        // Still there: where the video was when its player went (see PlaybackController#releasePlayer)
     }
 
     /**

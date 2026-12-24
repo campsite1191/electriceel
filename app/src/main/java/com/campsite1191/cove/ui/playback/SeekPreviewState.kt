@@ -11,7 +11,7 @@ import com.campsite1191.cove.playback.ui.previewtimebar.StoryboardManager
 
 /**
  * The storyboard preview above the seek bar while scrubbing: the frame of the position scrubbed
- * to, with its time. Fed by [ComposePlaybackFragment], drawn by [TransportRow].
+ * to, with its time. Fed by [ComposePlaybackController], drawn by [TransportRow].
  *
  * The frames come from the player's [StoryboardManager] (the same storyboard the Leanback
  * preview used): the frame index is binary-searched in its seek positions, a frame is requested

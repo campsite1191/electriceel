@@ -38,12 +38,12 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.campsite1191.cove.R
-import com.campsite1191.cove.playback.ui.PlaybackFragment
+import com.campsite1191.cove.playback.ui.PlaybackController
 import com.campsite1191.cove.ui.components.CoveTheme
 import com.campsite1191.cove.ui.components.rememberPalette
 
 /**
- * State of the Compose top bar over the modern player, updated by ComposePlaybackFragment with what
+ * State of the Compose top bar over the modern player, updated by ComposePlaybackController with what
  * the player glue holds: the title and the metadata line (with its icon spans).
  */
 class PlayerTopBarState {
@@ -51,7 +51,7 @@ class PlayerTopBarState {
     var subtitle by mutableStateOf<CharSequence?>(null)
 }
 
-/** Sets the top bar content. For the Java side (ComposePlaybackFragment), which owns the player. */
+/** Sets the top bar content. For the Java side (ComposePlaybackController), which owns the player. */
 fun ComposeView.setPlayerTopBarContent(state: PlayerTopBarState) {
     setContent {
         CoveTheme {
@@ -139,7 +139,7 @@ private fun CharSequence.toMetaLine(): MetaLine {
         }
 
         when (span) {
-            is PlaybackFragment.MetaIcon -> {
+            is PlaybackController.MetaIcon -> {
                 val id = "meta_icon_${span.iconResId}_$start"
                 icons.add(MetaIconContent(id, span.iconResId, span.inkLeft, span.inkTop, span.inkRight, span.inkBottom))
                 builder.appendInlineContent(id, subSequence(start, end).toString())
@@ -201,7 +201,7 @@ private fun MetaLineText(line: CharSequence, style: TextStyle, color: Color) {
 
 /**
  * The glyph box that makes the icon's ink as tall as the digits of the line (see
- * PlaybackFragment.MetaIconSpan): the cap height over the share of the box the ink fills.
+ * PlaybackController.MetaIconSpan): the cap height over the share of the box the ink fills.
  */
 private fun metaIconBox(fontSize: TextUnit, icon: MetaIconContent): TextUnit = (fontSize.value * META_CAP_HEIGHT_RATIO / (icon.inkBottom - icon.inkTop)).sp
 

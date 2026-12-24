@@ -4,7 +4,9 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import androidx.fragment.app.FragmentActivity
+import android.os.Bundle
+import android.view.LayoutInflater
+import androidx.appcompat.app.AppCompatActivity
 import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.ui.glue.PlaybackControlsRow
 import com.campsite1191.cove.playback.ui.glue.PlaybackRowPresenter
@@ -23,8 +25,10 @@ import org.robolectric.annotation.ConscryptMode
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31], application = android.app.Application::class, qualifiers = "w960dp-h540dp-mdpi")
 @ConscryptMode(ConscryptMode.Mode.OFF)
-class PlaybackHostFragmentTest {
-    class HostActivity : FragmentActivity()
+class PlaybackHostTest {
+    class HostActivity : AppCompatActivity()
+
+    private lateinit var root: View
 
     class TestPresenter : PlaybackRowPresenter() {
         var boundItem: Any? = null
@@ -63,7 +67,7 @@ class PlaybackHostFragmentTest {
         host.setPlaybackRow(row)
         shadowOf(android.os.Looper.getMainLooper()).idle()
 
-        val dock = host.requireView().findViewById<ViewGroup>(R.id.playback_controls_dock)
+        val dock = root.findViewById<ViewGroup>(R.id.playback_controls_dock)
         assertEquals(1, dock.childCount)
         assertEquals("video", (presenter.boundItem as PlaybackControlsRow).item)
 
@@ -81,7 +85,7 @@ class PlaybackHostFragmentTest {
         host.setPlaybackRow(PlaybackControlsRow("video"))
         shadowOf(android.os.Looper.getMainLooper()).idle()
 
-        val rowView = host.requireView().findViewById<ViewGroup>(R.id.playback_controls_dock).getChildAt(0)
+        val rowView = root.findViewById<ViewGroup>(R.id.playback_controls_dock).getChildAt(0)
         assertEquals(0f, rowView.alpha)
 
         host.showControlsOverlay(false)
@@ -103,32 +107,34 @@ class PlaybackHostFragmentTest {
             true
         }
 
-        val rowView = host.requireView().findViewById<ViewGroup>(R.id.playback_controls_dock).getChildAt(0)
+        val rowView = root.findViewById<ViewGroup>(R.id.playback_controls_dock).getChildAt(0)
         assertNotNull(rowView)
         rowView.requestFocus()
         val key = KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_A)
 
-        assertTrue(host.requireView().dispatchKeyEvent(key))
+        assertTrue(root.dispatchKeyEvent(key))
         assertEquals(KeyEvent.KEYCODE_A, receivedKey)
 
         // An event with the focus outside the controls row is not the row's
-        val other = View(host.requireContext()).apply {
+        val other = View(root.context).apply {
             isFocusable = true
             isFocusableInTouchMode = true
         }
-        (host.requireView() as ViewGroup).addView(other)
+        (root as ViewGroup).addView(other)
         other.requestFocus()
         receivedKey = -1
 
-        assertFalse(host.requireView().dispatchKeyEvent(key))
+        assertFalse(root.dispatchKeyEvent(key))
         assertEquals(-1, receivedKey)
     }
 
-    private fun createHost(): Pair<PlaybackHostFragment, TestPresenter> {
+    private fun createHost(): Pair<PlaybackHost, TestPresenter> {
         val activity = Robolectric.buildActivity(HostActivity::class.java).setup().get()
         activity.setTheme(R.style.Theme_Modern_Player)
-        val host = PlaybackHostFragment()
-        activity.supportFragmentManager.beginTransaction().replace(android.R.id.content, host).commitNow()
+        val host = PlaybackHost(activity)
+        host.onCreate(Bundle())
+        root = host.onCreateView(LayoutInflater.from(activity), null, Bundle())
+        host.onViewCreated(root, null)
         shadowOf(android.os.Looper.getMainLooper()).idle()
         return host to TestPresenter()
     }

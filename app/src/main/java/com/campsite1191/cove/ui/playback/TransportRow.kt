@@ -82,7 +82,7 @@ import com.campsite1191.cove.ui.components.rememberPalette
 import com.campsite1191.cove.util.helpers.DateHelper
 
 /**
- * What the Compose transport row shows, fed by [ComposePlaybackFragment] and the player glue:
+ * What the Compose transport row shows, fed by [ComposePlaybackController] and the player glue:
  * the player (null while none is made), the quality line and the seek bar segments.
  */
 class TransportState {
@@ -157,7 +157,7 @@ interface TransportCallbacks {
     fun onPillLongClicked(pill: TransportPill): Boolean
 }
 
-/** Sets the transport row content. For the Java side (ComposePlaybackFragment), which owns the player. */
+/** Sets the transport row content. For the Java side (ComposePlaybackController), which owns the player. */
 fun ComposeView.setTransportContent(state: TransportState, callbacks: TransportCallbacks) {
     setContent {
         CoveTheme {

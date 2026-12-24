@@ -8,13 +8,15 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.KeyEvent
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.widget.AppCompatImageView
+import android.content.res.ColorStateList
+import android.util.TypedValue
 import androidx.annotation.Nullable
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.getColorOrThrow
@@ -36,7 +38,7 @@ import kotlin.math.min
  * Shorts screen: vertical video on the start side, details and actions on the end side.<br></br>
  * The background is drawn around the video area, the video surface shows through it.
  */
-class ShortsOverlay(context: Context, attrs: AttributeSet?) : FrameLayout(context, attrs) {
+class ShortsOverlay(context: Context) : FrameLayout(context) {
     private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val background = Path()
     private val videoRect = RectF()
@@ -74,23 +76,81 @@ class ShortsOverlay(context: Context, attrs: AttributeSet?) : FrameLayout(contex
         backgroundPaint.color = ColorScheme.background(context)
         trackPaint.color = ContextCompat.getColor(context, R.color.white_30)
         progressPaint.color = ColorScheme.accent(context)
+        buildChildren()
     }
 
-    override fun onFinishInflate() {
-        super.onFinishInflate()
-        panel = findViewById(R.id.shorts_panel)
-        title = findViewById(R.id.shorts_title)
-        channel = findViewById(R.id.shorts_channel)
-        subscribe = findViewById(R.id.shorts_subscribe)
-        actions = findViewById(R.id.shorts_actions)
-        state = findViewById(R.id.shorts_state)
-        time = findViewById(R.id.shorts_time)
+    private fun dimen(id: Int): Int = resources.getDimensionPixelSize(id)
+
+    private fun buildChildren() {
+        layoutDirection = LAYOUT_DIRECTION_LTR
+        visibility = GONE
+
+        panel = LinearLayout(context).apply {
+            id = R.id.shorts_panel
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LayoutParams(dimen(R.dimen.shorts_panel_width), LayoutParams.WRAP_CONTENT).apply {
+                marginStart = dimen(R.dimen.shorts_panel_left)
+                topMargin = dimen(R.dimen.shorts_panel_top)
+            }
+        }
+        title = TextView(context).apply {
+            id = R.id.shorts_title
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            includeFontPadding = false
+            maxLines = 2
+            setPadding(dimen(R.dimen.shorts_padding), dimen(R.dimen.shorts_padding), dimen(R.dimen.shorts_padding), dimen(R.dimen.shorts_padding))
+            setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.shorts_title_size))
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }
+        panel.addView(title, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+
+        channel = createRow().also { it.id = R.id.shorts_channel; panel.addView(it) }
+        subscribe = createRow().also { it.id = R.id.shorts_subscribe; panel.addView(it) }
+
+        actions = LinearLayout(context).apply {
+            id = R.id.shorts_actions
+            orientation = LinearLayout.HORIZONTAL
+            val h = dimen(R.dimen.badge_padding_h)
+            setPadding(h, 0, h, 0)
+        }
+        panel.addView(actions, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dimen(R.dimen.shorts_row_gap)
+        })
+        addView(panel)
+
+        state = AppCompatImageView(context).apply {
+            id = R.id.shorts_state
+            val size = dimen(R.dimen.shorts_state_size)
+            layoutParams = LayoutParams(size, size)
+            setBackgroundResource(R.drawable.shorts_state_bg)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            setPadding(dimen(R.dimen.shorts_state_padding), dimen(R.dimen.shorts_state_padding), dimen(R.dimen.shorts_state_padding), dimen(R.dimen.shorts_state_padding))
+            setImageResource(R.drawable.ic_play_arrow_filled)
+            ImageViewCompat.setImageTintList(this, ColorStateList.valueOf(ContextCompat.getColor(context, R.color.text_primary)))
+            visibility = GONE
+        }
+        addView(state)
+
+        time = TextView(context).apply {
+            id = R.id.shorts_time
+            layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
+            setBackgroundResource(R.drawable.duration_bg)
+            includeFontPadding = false
+            val h = dimen(R.dimen.shorts_time_padding_h)
+            val v = dimen(R.dimen.shorts_time_padding_v)
+            setPadding(h, v, h, v)
+            setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.tile_meta_size))
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            visibility = GONE
+        }
+        addView(time)
 
         bindRow(subscribe, R.drawable.ic_add, context.getString(com.campsite1191.cove.R.string.action_subscribe))
         channel.setOnClickListener { listener!!.onShortsAction(com.campsite1191.cove.R.id.action_channel) }
         subscribe.setOnClickListener {
             listener!!.onShortsAction(com.campsite1191.cove.R.id.action_subscribe)
-            // The player updates the state asynchronously
             postDelayed({ refreshActions() }, 500)
         }
 
@@ -99,6 +159,41 @@ class ShortsOverlay(context: Context, attrs: AttributeSet?) : FrameLayout(contex
         addAction(com.campsite1191.cove.R.id.action_chat, com.campsite1191.cove.R.string.open_comments)
         val more = addButton(R.drawable.ic_more_vert, com.campsite1191.cove.R.string.context_menu)
         more.setOnClickListener { listener!!.onShortsMore() }
+    }
+
+    private fun createRow(): LinearLayout = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dimen(R.dimen.shorts_row_height)).apply {
+            topMargin = dimen(R.dimen.shorts_row_gap)
+        }
+        setBackgroundResource(R.drawable.suggestion_bg)
+        isFocusable = true
+        isFocusableInTouchMode = true
+        val p = dimen(R.dimen.shorts_padding)
+        setPadding(p, 0, p, 0)
+
+        val avatar = ImageView(context).apply {
+            id = R.id.shorts_row_icon
+            val size = dimen(R.dimen.rail_avatar_size)
+            layoutParams = LinearLayout.LayoutParams(size, size).apply { marginEnd = p }
+            isDuplicateParentStateEnabled = true
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+        }
+        addView(avatar)
+        val text = TextView(context).apply {
+            id = R.id.shorts_row_text
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            isDuplicateParentStateEnabled = true
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+            includeFontPadding = false
+            isSingleLine = true
+            setTextColor(ContextCompat.getColor(context, R.color.pill_text))
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.rail_label_size))
+        }
+        addView(text)
     }
 
     fun setListener(listener: Listener?) {
@@ -422,6 +517,8 @@ class ShortsOverlay(context: Context, attrs: AttributeSet?) : FrameLayout(contex
             return false
         }
 
-        fun inflate(parent: ViewGroup): ShortsOverlay = LayoutInflater.from(parent.context).inflate(R.layout.shorts_overlay, parent, false) as ShortsOverlay
+        fun inflate(parent: ViewGroup): ShortsOverlay = ShortsOverlay(parent.context).also {
+            it.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        }
     }
 }

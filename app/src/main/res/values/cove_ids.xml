@@ -16,4 +16,43 @@
     <!-- The Compose top bar over the modern player (title, metadata line) -->
     <item name="player_top_bar" type="id" />
     <item name="simple_edit_value" type="id" />
+    <item name="surface_root" type="id" />
+    <item name="video_surface_cover" type="id" />
+    <item name="leanback_subtitles" type="id" />
+    <item name="end_screen" type="id" />
+    <item name="info_card" type="id" />
+    <item name="live_chat_wrapper" type="id" />
+    <item name="live_chat" type="id" />
+    <item name="playback_fragment_background" type="id" />
+    <item name="player_overlay_wrapper" type="id" />
+    <item name="player_corner_clocks" type="id" />
+    <item name="playback_controls_dock" type="id" />
+    <item name="video_surface" type="id" />
+    <item name="controls_card" type="id" />
+    <item name="image" type="id" />
+    <item name="description_dock" type="id" />
+    <item name="transport_compose" type="id" />
+    <item name="transport_row" type="id" />
+    <item name="top_edge" type="id" />
+    <item name="time_info" type="id" />
+    <item name="current_time" type="id" />
+    <item name="time_separator" type="id" />
+    <item name="ending_time" type="id" />
+    <item name="end_time_info" type="id" />
+    <item name="quality_info" type="id" />
+    <item name="quality_separator" type="id" />
+    <item name="total_time" type="id" />
+    <item name="playback_progress" type="id" />
+    <item name="shorts_panel" type="id" />
+    <item name="shorts_title" type="id" />
+    <item name="shorts_channel" type="id" />
+    <item name="shorts_subscribe" type="id" />
+    <item name="shorts_actions" type="id" />
+    <item name="shorts_state" type="id" />
+    <item name="shorts_time" type="id" />
+    <item name="shorts_row_icon" type="id" />
+    <item name="shorts_row_text" type="id" />
+    <item name="player_details_title" type="id" />
+    <item name="player_details_subtitle" type="id" />
+    <item name="player_details_body" type="id" />
 </resources>

@@ -399,7 +399,7 @@ class EndScreenView(context: Context, attrs: AttributeSet?) : FrameLayout(contex
 
             if (child is ImageView) {
                 // Not the activity's loader: it throws once the activity is destroyed, and the player released in
-                // PlaybackFragment#onDestroy takes the cards away (J9T6DZWN, T33S5T0B). The application's finds the load wherever it is.
+                // PlaybackController#onDestroy takes the cards away (J9T6DZWN, T33S5T0B). The application's finds the load wherever it is.
                 child.dispose()
             }
         }

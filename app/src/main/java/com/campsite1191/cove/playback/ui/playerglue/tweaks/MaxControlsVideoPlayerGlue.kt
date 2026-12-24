@@ -15,7 +15,7 @@ import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.playback.ui.glue.AbstractDetailsDescriptionPresenter
 import com.campsite1191.cove.playback.ui.glue.PlaybackRowPresenter
 import com.campsite1191.cove.playback.ui.glue.PlayerAdapter
-import com.campsite1191.cove.playback.ui.mod.surface.SurfacePlaybackFragmentGlueHost
+import com.campsite1191.cove.playback.ui.mod.surface.SurfacePlaybackGlueHost
 import com.campsite1191.cove.playback.ui.playerglue.framedrops.PlaybackBaseControlGlue
 import com.campsite1191.cove.playback.ui.playerglue.framedrops.PlaybackTransportControlGlue
 import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter.LiveClickListener
@@ -111,10 +111,10 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
         updateLiveState()
     }
 
-    override fun getVideoSurfaceView(): View? = if (host is SurfacePlaybackFragmentGlueHost) (host as SurfacePlaybackFragmentGlueHost).getSurfaceView() else null
+    override fun getVideoSurfaceView(): View? = if (host is SurfacePlaybackGlueHost) (host as SurfacePlaybackGlueHost).getSurfaceView() else null
 
     override fun onVideoFormatChanged(format: FormatItem?) {
-        if (host !is SurfacePlaybackFragmentGlueHost) {
+        if (host !is SurfacePlaybackGlueHost) {
             return
         }
 
@@ -122,7 +122,7 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
         val isHdr = track != null && track.track != null &&
             TrackSelectorUtil.getHdrTier(track.track!!.format) > 0
 
-        (host as SurfacePlaybackFragmentGlueHost).setHdrPlayback(isHdr)
+        (host as SurfacePlaybackGlueHost).setHdrPlayback(isHdr)
     }
 
     override fun setFramePositionMs(positionMs: Long) {
@@ -234,7 +234,7 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
 
     /**
      * Behind the live position by the duration and position the time labels show (see updateLiveEndingTime): the same as the
-     * player's (see PlaybackFragment#getDurationMs), so behind exactly when Next jumps to the live position
+     * player's (see PlaybackController#getDurationMs), so behind exactly when Next jumps to the live position
      */
     private val liveState: Int
         get() {

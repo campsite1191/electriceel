@@ -66,8 +66,8 @@ import com.campsite1191.cove.playback.models.manager.PlayerUI
 import com.campsite1191.cove.playback.models.ui.ChatReceiver
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.playback.ui.glue.PlayerAdapter
-import com.campsite1191.cove.playback.ui.mod.SeekModePlaybackFragment
-import com.campsite1191.cove.playback.ui.mod.surface.SurfacePlaybackFragmentGlueHost
+import com.campsite1191.cove.playback.ui.mod.SeekModePlaybackHost
+import com.campsite1191.cove.playback.ui.mod.surface.SurfacePlaybackGlueHost
 import com.campsite1191.cove.playback.ui.other.Media3PlayerAdapter
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue.OnActionClickedListener
@@ -89,7 +89,6 @@ import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.view.PlaybackView
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
-import dagger.hilt.android.AndroidEntryPoint
 import java.io.InputStream
 import javax.inject.Inject
 
@@ -97,12 +96,11 @@ import javax.inject.Inject
  * Plays selected video, loads playlist and related videos, and delegates playback to
  * [VideoPlayerGlue].
  */
-@AndroidEntryPoint
-open class PlaybackFragment :
-    SeekModePlaybackFragment(),
+open class PlaybackController(context: Context) :
+    SeekModePlaybackHost(context),
     PlaybackView {
     private companion object {
-        private val TAG = PlaybackFragment::class.java.simpleName
+        private val TAG = PlaybackController::class.java.simpleName
         private const val SELECTED_VIDEO_ID = "SelectedVideoId"
 
         // The views segment of the line ("23M views", "No views")
@@ -185,22 +183,16 @@ open class PlaybackFragment :
     private var playerAdapter: Media3PlayerAdapter? = null
     private var player: ExoPlayer? = null
 
-    @Inject
     lateinit var playbackPresenter: PlaybackPresenter
 
-    @Inject
     lateinit var appDialogPresenter: AppDialogPresenter
 
-    @Inject
     lateinit var mPlayerData: PlayerData
 
-    @Inject
     lateinit var generalData: GeneralData
 
-    @Inject
     lateinit var mPlayerTweaksData: PlayerTweaksData
 
-    @Inject
     lateinit var playerClockData: PlayerClockData
 
     private lateinit var exoPlayerController: ExoPlayerController
@@ -246,8 +238,8 @@ open class PlaybackFragment :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(null) // trying to fix bug with presets
 
-        if (getContext() == null) {
-            throw IllegalStateException("Can't create PlaybackFragment: the context is null")
+        if (context == null) {
+            throw IllegalStateException("Can't create PlaybackController: the context is null")
         }
 
         selectedVideoId = savedInstanceState?.getString(SELECTED_VIDEO_ID, null)
@@ -378,7 +370,7 @@ open class PlaybackFragment :
     }
 
     private fun applyTickle(event: MotionEvent) {
-        val view = getView()
+        val view = view
         if (view != null && !isOverlayShown()) {
             view.requestFocus() // fix mouse DPAD emulation on API 28+
         }
@@ -521,14 +513,14 @@ open class PlaybackFragment :
 
     /**
      * A suggestion got the focus: the background follows it (the classic rows and the Compose ones, see
-     * ComposePlaybackFragment).
+     * ComposePlaybackController).
      */
     protected fun setSuggestionBackground(item: Video) {
         backgroundManager.setBackgroundFrom(item)
     }
 
     override fun restartEngine() {
-        if (isDetached || getContext() == null) {
+        if (isDestroyed) {
             Log.e(TAG, "Can't restart engine. Seems that player activity is being destroyed.")
             return
         }
@@ -637,7 +629,7 @@ open class PlaybackFragment :
     }
 
     private fun createPlayer() {
-        // Use default or pass your bandwidthMeter here: bandwidthMeter = new DefaultBandwidthMeter.Builder(getContext()).build()
+        // Use default or pass your bandwidthMeter here: bandwidthMeter = new DefaultBandwidthMeter.Builder(context).build()
         val trackSelector: DefaultTrackSelector = RestoreTrackSelector(requireContext())
         exoPlayerController.setTrackSelector(trackSelector)
 
@@ -654,7 +646,7 @@ open class PlaybackFragment :
         }
         newPlayer.addListener(object : Player.Listener {
             override fun onRenderedFirstFrame() {
-                this@PlaybackFragment.onRenderedFirstFrame()
+                this@PlaybackController.onRenderedFirstFrame()
             }
         })
 
@@ -699,7 +691,7 @@ open class PlaybackFragment :
             return false
         }
 
-        MessageHelpers.showMessage(getContext(), com.campsite1191.cove.R.string.msg_live_no_rewind)
+        MessageHelpers.showMessage(context, com.campsite1191.cove.R.string.msg_live_no_rewind)
 
         return true
     }
@@ -715,7 +707,7 @@ open class PlaybackFragment :
         val playerActionListener: OnActionClickedListener = PlayerActionListener()
         playerGlue = onCreatePlayerGlue(requireContext(), playerAdapter, playerActionListener) // NOTE: possible context memory leak
         playerGlue!!.setSeekRefuser { positionMs -> refuseRewind(positionMs) }
-        playerGlue!!.setHost(SurfacePlaybackFragmentGlueHost(this))
+        playerGlue!!.setHost(SurfacePlaybackGlueHost(this))
         playerGlue!!.setSeekEnabled(true)
         playerGlue!!.setControlsOverlayAutoHideEnabled(false) // don't show controls on some player events like play/pause/end
         hideControlsOverlay(true) // fix player ui not synced correctly
@@ -728,7 +720,7 @@ open class PlaybackFragment :
     protected open fun onCreatePlayerGlue(context: Context, playerAdapter: PlayerAdapter, actionListener: OnActionClickedListener): VideoPlayerGlue = VideoPlayerGlue(context, playerAdapter, actionListener)
 
     private fun createSubtitleManager() {
-        val view = getView() ?: return
+        val view = view ?: return
         val player = player ?: return
 
         if (subtitleManager == null) {
@@ -750,7 +742,7 @@ open class PlaybackFragment :
     }
 
     private fun initializeGlobalClock() {
-        val view = getView() ?: return
+        val view = view ?: return
 
         val clocks: ComposeView? = view.findViewById(R.id.player_corner_clocks)
 
@@ -767,10 +759,10 @@ open class PlaybackFragment :
         updateCornerClocksUpdater()
     }
 
-    /** A skin can keep the corner clock on whatever the setting says (see ComposePlaybackFragment). */
+    /** A skin can keep the corner clock on whatever the setting says (see ComposePlaybackController). */
     protected open fun isCornerClockEnabled(): Boolean = getPlayerData().isGlobalClockEnabled
 
-    /** A skin can keep the ending time on whatever the setting says (see ComposePlaybackFragment). */
+    /** A skin can keep the ending time on whatever the setting says (see ComposePlaybackController). */
     protected open fun isCornerEndingTimeEnabled(): Boolean = getPlayerData().isGlobalEndingTimeEnabled
 
     private fun initializeGlobalEndingTime() {
@@ -806,14 +798,14 @@ open class PlaybackFragment :
     /**
      * The top right corner clocks (see initializeGlobalClock) show and hide with the controls when they auto-hide (see
      * PlayerClockData, and the clocks button for the video playing). By the alpha of the corner, not its visibility: what goes
-     * below them, the quality info of the modern controls (see ComposePlaybackFragment.placeAdditionalInfo) and the info card (see
+     * below them, the quality info of the modern controls (see ComposePlaybackController.placeAdditionalInfo) and the info card (see
      * InfoCardView), stays where it is.
      */
     private fun updateCornerClocks() {
-        val root = getView()
+        val root = view
         val corner: View? = root?.findViewById(R.id.player_overlay_wrapper)
 
-        val context = getContext()
+        val context = context
         if (corner == null || context == null) {
             return
         }
@@ -826,7 +818,7 @@ open class PlaybackFragment :
             return
         }
 
-        // As the controls: no fade when the fragment isn't resumed (see PlaybackHostFragment.showControlsOverlay)
+        // As the controls: no fade when the fragment isn't resumed (see PlaybackHost.showControlsOverlay)
         val fade = cornerClocksAlpha != -1f && isUIAnimationsEnabled && isResumed
         cornerClocksAlpha = alpha
         corner.animate().cancel()
@@ -866,7 +858,7 @@ open class PlaybackFragment :
     }
 
     private fun createMediaSession() {
-        if (getContext() == null) {
+        if (context == null) {
             return
         }
 
@@ -981,7 +973,7 @@ open class PlaybackFragment :
             return false
         }
 
-        val context = getContext()
+        val context = context
 
         if (context == null || player.playbackState == Player.STATE_ENDED || !appDialogPresenter.also { it.context = context }.isDialogShown()) {
             return false
@@ -1063,7 +1055,7 @@ open class PlaybackFragment :
         var result: CharSequence? =
             if (video.isShorts) CompactInfo.compact(getShortInfo(video)) else withViewsIcon(video, video.secondTitleFull)
 
-        val context = getContext()
+        val context = context
         if (context != null && video.isLive) {
             result = TextUtils.concat(
                 result,
@@ -1123,7 +1115,7 @@ open class PlaybackFragment :
      * verified check after the channel's name.
      */
     private fun withViewsIcon(video: Video, full: CharSequence?): CharSequence? {
-        if (full == null || getContext() == null) {
+        if (full == null || context == null) {
             return full
         }
 
@@ -1263,7 +1255,7 @@ open class PlaybackFragment :
 
     /**
      * The video's metadata is in. The seek preview is the Compose transport's now: the modern
-     * player inits it here (see ComposePlaybackFragment), and no Leanback seek provider is wired.
+     * player inits it here (see ComposePlaybackController), and no Leanback seek provider is wired.
      */
     override fun loadStoryboard() {
         // NOP
@@ -1333,7 +1325,7 @@ open class PlaybackFragment :
     }
 
     override fun setChatReceiver(chatReceiver: ChatReceiver?) {
-        val view = getView()
+        val view = view
         if (view != null) {
             val liveChat: LiveChatView = view.findViewById(R.id.live_chat)
             liveChat.setChatReceiver(chatReceiver)
@@ -1526,7 +1518,7 @@ open class PlaybackFragment :
     override fun onDestroy() {
         super.onDestroy()
 
-        Log.d(TAG, "Destroying PlaybackFragment...")
+        Log.d(TAG, "Destroying PlaybackController...")
 
         // Fix situations when engine didn't properly destroyed.
         // E.g. after closing dialogs.
@@ -1546,10 +1538,11 @@ open class PlaybackFragment :
     }
 
     override fun finish() {
-        val activity = getLeanbackActivity()
-
-        if (activity != null) {
-            activity.finish()
+        val action = finishAction
+        if (action != null) {
+            action()
+        } else {
+            getLeanbackActivity()?.finish()
         }
     }
 
@@ -1557,10 +1550,11 @@ open class PlaybackFragment :
      * Force finish (PIP etc)
      */
     override fun finishReally() {
-        val activity = getLeanbackActivity()
-
-        if (activity != null) {
-            activity.finishReally()
+        val action = finishAction
+        if (action != null) {
+            action()
+        } else {
+            getLeanbackActivity()?.finishReally()
         }
     }
 
@@ -1680,7 +1674,7 @@ open class PlaybackFragment :
     }
 
     override fun updateSuggestions(group: VideoGroup) {
-        // The modern skin draws the suggestions in Compose (see ComposePlaybackFragment)
+        // The modern skin draws the suggestions in Compose (see ComposePlaybackController)
     }
 
     override fun removeSuggestions(group: VideoGroup) {
@@ -1713,6 +1707,9 @@ open class PlaybackFragment :
 
     private fun getLeanbackActivity(): LeanbackActivity? = getActivity() as LeanbackActivity?
 
+    /** Set by the Compose destination: finishing the screen pops the playback route instead of the activity. */
+    var finishAction: (() -> Unit)? = null
+
     /**
      * Simply recreates exoplayer objects (silently) if prev track (current from this perspective) isn't empty<br></br>
      * Fixes video artifacts when switching to the next video.<br></br>
@@ -1739,7 +1736,7 @@ open class PlaybackFragment :
      * PIP mode fix
      */
     private fun showHideWidgets(show: Boolean) {
-        val root = getView()
+        val root = view
 
         if (root != null) {
             val overlay: View? = root.findViewById(R.id.player_overlay_wrapper)
