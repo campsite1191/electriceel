@@ -13,7 +13,7 @@ fun interface SettingsRows {
     /**
      * The row that has the focus as the panel opens: of the dialog only
      */
-    fun setFocusedItem(item: OptionItem?) {
+    fun focusItem(item: OptionItem?) {
     }
 
     fun appendRadioCategory(categoryTitle: CharSequence?, items: List<OptionItem>?) {

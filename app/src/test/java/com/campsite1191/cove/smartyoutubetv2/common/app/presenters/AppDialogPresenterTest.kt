@@ -102,7 +102,7 @@ class AppDialogPresenterTest {
 
         mPresenter.appendSingleButton(first)
         mPresenter.appendSingleButton(opened)
-        mPresenter.setFocusedItem(opened)
+        mPresenter.focusItem(opened)
         mPresenter.showDialog("Release notes")
 
         assertSame(opened, mPresenter.focusedItem)
@@ -116,7 +116,7 @@ class AppDialogPresenterTest {
         val opened = UiOptionItem.from("32.68.1", OptionCallback { })
 
         mPresenter.appendSingleButton(opened)
-        mPresenter.setFocusedItem(opened)
+        mPresenter.focusItem(opened)
         mPresenter.showDialog("Release notes")
 
         mPresenter.appendSingleButton(UiOptionItem.from("Check for updates", OptionCallback { }))
@@ -133,7 +133,7 @@ class AppDialogPresenterTest {
         val opened = UiOptionItem.from("32.68.1", OptionCallback { })
 
         mPresenter.appendSingleButton(opened)
-        mPresenter.setFocusedItem(opened)
+        mPresenter.focusItem(opened)
         mPresenter.showDialog("Release notes")
         mPresenter.onFinish()
 

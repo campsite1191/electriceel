@@ -467,7 +467,7 @@ class AppDialogFragment :
                 }
             }
 
-            // Selected once the list is there (see AppDialogPresenter#setFocusedItem)
+            // Selected once the list is there (see AppDialogPresenter#focusItem)
             if (focused != null) {
                 scrollToPreference(focused)
             }

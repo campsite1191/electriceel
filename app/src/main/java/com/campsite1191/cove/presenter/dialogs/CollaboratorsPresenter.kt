@@ -81,7 +81,7 @@ class CollaboratorsPresenter @Inject constructor(
 
         val itemToFocus = focusedItem
         if (itemToFocus != null) {
-            dialogPresenter.setFocusedItem(itemToFocus)
+            dialogPresenter.focusItem(itemToFocus)
             dialogPresenter.enableReplace(true)
         }
 

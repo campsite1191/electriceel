@@ -203,7 +203,7 @@ class DialogPageView(
         val path: CharSequence?
     ) {
         /**
-         * The row to focus as it's first shown (e.g. a setting found by the search bar, see AppDialogPresenter.setFocusedItem),
+         * The row to focus as it's first shown (e.g. a setting found by the search bar, see AppDialogPresenter.focusItem),
          * null for none. Taken once.
          */
         var focusedItem: OptionItem? = null

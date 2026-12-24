@@ -231,7 +231,7 @@ class AppDialogPresenter @Inject constructor(
      * The row of the next dialog that has the focus when it opens, instead of the first one: e.g. the one opened last,
      * when the dialog is opened again after it. Of the items appended to it.
      */
-    override fun setFocusedItem(item: OptionItem?) {
+    override fun focusItem(item: OptionItem?) {
         mFocusedItem = item
     }
 
