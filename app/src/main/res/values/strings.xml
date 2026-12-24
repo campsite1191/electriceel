@@ -8,7 +8,10 @@
     <string translatable="false" name="player_separator">•</string>
     <string name="search_by_voice">Search by voice</string>
     <string name="search_filters">Search filters</string>
+    <string name="search_clear_filters">Clear filters</string>
     <string name="search_recent_searches">Recent searches</string>
+    <string name="search_suggestions">Suggestions</string>
+    <string name="search_clear_history_confirmation">Clear all recent searches from your history?</string>
     <string name="search_listening">Listening…</string>
     <string name="search_listening_hint">Speak your search</string>
     <string name="search_no_results">No results found</string>

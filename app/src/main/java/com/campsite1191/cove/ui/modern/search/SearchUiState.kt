@@ -22,6 +22,7 @@ data class SearchUiState(
     val filterSummary: String? = null,
     val filterSelection: SearchFilterSelection = SearchFilterSelection(),
     val showFilterDialog: Boolean = false,
+    val historyDialogQuery: String? = null,
     val typingCorrectionsDisabled: Boolean = true,
     val keyboardFixEnabled: Boolean = false,
     val focusResultsRequest: Long = 0L
@@ -37,8 +38,13 @@ interface SearchScreenCallbacks {
     fun onFiltersClicked()
     fun onFilterDialogDismissed()
     fun onFilterSelectionChanged(selection: SearchFilterSelection)
+    fun onClearFiltersClicked()
     fun onSuggestionClicked(query: String)
     fun onSuggestionLongClicked(query: String)
+    fun onHistoryDialogDismissed()
+    fun onSearchHistoryEdit(query: String)
+    fun onSearchHistoryRemoved(query: String)
+    fun onSearchHistoryCleared()
     fun onFocusFieldRequested()
     fun onFocusRailRequested()
     fun onFocusResultsRequested()

@@ -186,6 +186,16 @@ class SearchPresenter @Inject constructor(
         )
     }
 
+    fun removeSearchTag(query: String) {
+        mMediaServiceManager.removeSearchTag(query)
+        view?.removeSearchTag(Tag(query))
+    }
+
+    fun clearSearchHistory() {
+        mMediaServiceManager.clearSearchHistory()
+        view?.clearSearchTags()
+    }
+
     override fun hasPendingActions(): Boolean = Coroutines.isAnyActionRunning(mLoadAction, mScrollAction)
 
     fun onSearch(searchText: String?) {

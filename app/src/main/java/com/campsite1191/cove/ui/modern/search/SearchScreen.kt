@@ -16,6 +16,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -73,9 +75,16 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -120,6 +129,8 @@ fun SearchScreen(
     val micRequester = remember { FocusRequester() }
     val filterRequester = remember { FocusRequester() }
     val suggestionRequester = remember { FocusRequester() }
+    val filterSummaryRequester = remember { FocusRequester() }
+    val retryRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val view = LocalView.current
 
@@ -186,7 +197,9 @@ fun SearchScreen(
                         controller = controller,
                         callbacks = callbacks,
                         results = results,
-                        suggestionRequester = suggestionRequester
+                        suggestionRequester = suggestionRequester,
+                        filterSummaryRequester = filterSummaryRequester,
+                        retryRequester = retryRequester
                     )
                 },
                 leadingTopBar = {
@@ -197,7 +210,9 @@ fun SearchScreen(
                         fieldRequester = fieldRequester,
                         micRequester = micRequester,
                         filterRequester = filterRequester,
-                        suggestionRequester = suggestionRequester
+                        suggestionRequester = suggestionRequester,
+                        filterSummaryRequester = filterSummaryRequester,
+                        retryRequester = retryRequester
                     )
                 },
                 requestContentFocus = false
@@ -211,6 +226,16 @@ fun SearchScreen(
                 onDismiss = callbacks::onFilterDialogDismissed
             )
         }
+
+        state.historyDialogQuery?.let { query ->
+            SearchHistoryDialog(
+                query = query,
+                onEdit = callbacks::onSearchHistoryEdit,
+                onRemove = { callbacks.onSearchHistoryRemoved(query) },
+                onClear = callbacks::onSearchHistoryCleared,
+                onDismiss = callbacks::onHistoryDialogDismissed
+            )
+        }
     }
 }
 
@@ -222,11 +247,15 @@ private fun SearchTopBar(
     fieldRequester: FocusRequester,
     micRequester: FocusRequester,
     filterRequester: FocusRequester,
-    suggestionRequester: FocusRequester
+    suggestionRequester: FocusRequester,
+    filterSummaryRequester: FocusRequester,
+    retryRequester: FocusRequester
 ) {
     val focusManager = LocalFocusManager.current
     val showResults = !state.isListening && !state.showSuggestions && state.hasResults
-    val moveDown = {
+    val showFilterSummary = state.filterActive && state.hasSearched &&
+        !state.showSuggestions && !state.isListening && !state.filterSummary.isNullOrEmpty()
+    val moveDown: () -> Unit = {
         if (showResults) {
             callbacks.onFocusResultsRequested()
         } else if (state.showSuggestions && !state.isListening && state.suggestions.isNotEmpty()) {
@@ -235,6 +264,15 @@ private fun SearchTopBar(
             } catch (e: IllegalStateException) {
                 focusManager.moveFocus(FocusDirection.Down)
             }
+        } else if (state.searchFailed) {
+            retryRequester.tryRequestFocus()
+        }
+    }
+    val moveDownFromFilter: () -> Unit = {
+        if (showFilterSummary) {
+            filterSummaryRequester.tryRequestFocus()
+        } else {
+            moveDown()
         }
     }
 
@@ -261,7 +299,7 @@ private fun SearchTopBar(
             controller = controller,
             callbacks = callbacks,
             requester = filterRequester,
-            onDown = moveDown
+            onDown = moveDownFromFilter
         )
     }
 }
@@ -278,8 +316,17 @@ private fun SearchField(
     val motionScheme = MaterialTheme.motionScheme
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val startKey = if (rtl) Key.DirectionRight else Key.DirectionLeft
-    val endKey = if (rtl) Key.DirectionLeft else Key.DirectionRight
+    val micKey = if (rtl) Key.DirectionLeft else Key.DirectionRight
     var focused by remember { mutableStateOf(false) }
+    var fieldValue by remember {
+        mutableStateOf(TextFieldValue(state.query, selection = TextRange(state.query.length)))
+    }
+
+    LaunchedEffect(state.query) {
+        if (fieldValue.text != state.query) {
+            fieldValue = TextFieldValue(state.query, selection = TextRange(state.query.length))
+        }
+    }
 
     val background by animateColorAsState(
         targetValue = if (focused) colorScheme.inverseSurface else colorScheme.surfaceContainerHigh,
@@ -310,8 +357,11 @@ private fun SearchField(
         contentColor = textColor
     ) {
         BasicTextField(
-            value = state.query,
-            onValueChange = callbacks::onQueryChanged,
+            value = fieldValue,
+            onValueChange = { value ->
+                fieldValue = value
+                callbacks.onQueryChanged(value.text)
+            },
             modifier = Modifier
                 .fillMaxSize()
                 .focusRequester(requester)
@@ -323,11 +373,19 @@ private fun SearchField(
 
                     when (event.key) {
                         startKey -> {
-                            callbacks.onFocusRailRequested()
+                            val selection = fieldValue.selection
+                            val moved = if (selection.collapsed) {
+                                TextRange((selection.start - 1).coerceAtLeast(0))
+                            } else {
+                                TextRange(selection.min)
+                            }
+                            if (moved != selection) {
+                                fieldValue = fieldValue.copy(selection = moved)
+                            }
                             true
                         }
 
-                        endKey -> {
+                        micKey -> {
                             controller.focusMic()
                             true
                         }
@@ -588,7 +646,9 @@ private fun SearchContent(
     controller: SearchScreenController,
     callbacks: SearchScreenCallbacks,
     results: ComposeRowsSection,
-    suggestionRequester: FocusRequester
+    suggestionRequester: FocusRequester,
+    filterSummaryRequester: FocusRequester,
+    retryRequester: FocusRequester
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val contentLeft = dimensionResource(R.dimen.content_left)
@@ -603,15 +663,6 @@ private fun SearchContent(
     Box(Modifier.fillMaxSize()) {
         if (showResults) {
             RowsContent(results)
-
-            if (!state.filterSummary.isNullOrEmpty()) {
-                FilterSummaryText(
-                    summary = state.filterSummary,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = FilterSummaryTop, end = endMargin)
-                )
-            }
 
             if (state.isLoading) {
                 LoadingIndicator(
@@ -647,10 +698,34 @@ private fun SearchContent(
                             color = colorScheme.primary
                         )
 
-                        showEmpty -> EmptyContent(failed = state.searchFailed)
+                        showEmpty -> EmptyContent(
+                            failed = state.searchFailed,
+                            retryRequester = retryRequester,
+                            onRetry = callbacks::onSearchSubmitted,
+                            onFocusField = callbacks::onFocusFieldRequested
+                        )
                     }
                 }
             }
+        }
+
+        val showFilterSummary = state.filterActive && state.hasSearched &&
+            !state.showSuggestions && !state.isListening && !state.filterSummary.isNullOrEmpty()
+        if (showFilterSummary) {
+            FilterSummaryActions(
+                summary = state.filterSummary.orEmpty(),
+                requester = filterSummaryRequester,
+                retryRequester = retryRequester,
+                hasResults = state.hasResults,
+                canRetry = state.searchFailed,
+                onClear = callbacks::onClearFiltersClicked,
+                onFocusField = callbacks::onFocusFieldRequested,
+                onFocusResults = callbacks::onFocusResultsRequested,
+                onRetry = callbacks::onSearchSubmitted,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = FilterSummaryTop, end = endMargin)
+            )
         }
     }
 }
@@ -686,6 +761,82 @@ private fun FilterSummaryText(summary: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun FilterSummaryActions(
+    summary: String,
+    requester: FocusRequester,
+    retryRequester: FocusRequester,
+    hasResults: Boolean,
+    canRetry: Boolean,
+    onClear: () -> Unit,
+    onFocusField: () -> Unit,
+    onFocusResults: () -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        FilterSummaryText(summary)
+
+        val colorScheme = MaterialTheme.colorScheme
+        val motionScheme = MaterialTheme.motionScheme
+        var focused by remember { mutableStateOf(false) }
+        val background by animateColorAsState(
+            targetValue = if (focused) colorScheme.inverseSurface else colorScheme.surfaceContainerHigh,
+            animationSpec = motionScheme.defaultEffectsSpec(),
+            label = "clearFiltersBackground"
+        )
+        val foreground by animateColorAsState(
+            targetValue = if (focused) colorScheme.inverseOnSurface else colorScheme.onSurface,
+            animationSpec = motionScheme.defaultEffectsSpec(),
+            label = "clearFiltersForeground"
+        )
+
+        Surface(
+            modifier = Modifier
+                .heightIn(min = 32.dp)
+                .focusRequester(requester)
+                .onFocusChanged { focused = it.isFocused }
+                .onPreviewKeyEvent { event ->
+                    if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown) {
+                        when {
+                            canRetry -> retryRequester.tryRequestFocus()
+                            hasResults -> onFocusResults()
+                            else -> onFocusField()
+                        }
+                        true
+                    } else {
+                        false
+                    }
+                }
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    role = Role.Button,
+                    onClick = onClear
+                ),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = background,
+            contentColor = foreground
+        ) {
+            Box(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = stringResource(R.string.search_clear_filters),
+                    style = MaterialTheme.typography.labelLargeEmphasized,
+                    color = foreground,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun SuggestionsList(
     state: SearchUiState,
     callbacks: SearchScreenCallbacks,
@@ -705,9 +856,11 @@ private fun SuggestionsList(
             .fillMaxSize()
             .padding(start = contentLeft, end = endMargin)
     ) {
-        if (state.query.isEmpty() && state.suggestions.isNotEmpty()) {
+        if (state.suggestions.isNotEmpty()) {
             Text(
-                text = stringResource(R.string.search_recent_searches),
+                text = stringResource(
+                    if (state.query.isEmpty()) R.string.search_recent_searches else R.string.search_suggestions
+                ),
                 style = MaterialTheme.typography.labelLargeEmphasized,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -723,6 +876,7 @@ private fun SuggestionsList(
             ) { index, suggestion ->
                 SuggestionRow(
                     suggestion = suggestion,
+                    query = state.query,
                     height = suggestionHeight,
                     isFirst = index == 0,
                     isLast = index == state.suggestions.lastIndex,
@@ -739,6 +893,7 @@ private fun SuggestionsList(
 @Composable
 private fun SuggestionRow(
     suggestion: String,
+    query: String,
     height: Dp,
     isFirst: Boolean,
     isLast: Boolean,
@@ -764,6 +919,26 @@ private fun SuggestionRow(
         animationSpec = motionScheme.defaultEffectsSpec(),
         label = "suggestionForeground"
     )
+    val highlightedSuggestion = remember(suggestion, query, focused, foreground, colorScheme.primary) {
+        buildAnnotatedString {
+            val matchStart = if (query.isBlank()) -1 else suggestion.indexOf(query, ignoreCase = true)
+            if (matchStart < 0) {
+                append(suggestion)
+            } else {
+                val matchEnd = matchStart + query.length
+                append(suggestion.substring(0, matchStart))
+                withStyle(
+                    SpanStyle(
+                        color = if (focused) foreground else colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                ) {
+                    append(suggestion.substring(matchStart, matchEnd))
+                }
+                append(suggestion.substring(matchEnd))
+            }
+        }
+    }
 
     Surface(
         modifier = Modifier
@@ -844,7 +1019,7 @@ private fun SuggestionRow(
             )
             Spacer(Modifier.width(Tokens.Control.gap))
             Text(
-                text = suggestion,
+                text = highlightedSuggestion,
                 style = MaterialTheme.typography.labelLargeEmphasized,
                 color = foreground,
                 maxLines = 1,
@@ -923,10 +1098,16 @@ private fun ListeningWave(color: Color) {
 }
 
 @Composable
-private fun EmptyContent(failed: Boolean) {
-    Box(
+private fun EmptyContent(
+    failed: Boolean,
+    retryRequester: FocusRequester,
+    onRetry: () -> Unit,
+    onFocusField: () -> Unit
+) {
+    Column(
         modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
         Text(
             text = stringResource(if (failed) R.string.search_error else R.string.search_no_results),
@@ -934,5 +1115,71 @@ private fun EmptyContent(failed: Boolean) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
+
+        if (failed) {
+            Spacer(Modifier.height(Tokens.Control.gap))
+            RetryButton(
+                requester = retryRequester,
+                onRetry = onRetry,
+                onFocusField = onFocusField
+            )
+        }
+    }
+}
+
+@Composable
+private fun RetryButton(
+    requester: FocusRequester,
+    onRetry: () -> Unit,
+    onFocusField: () -> Unit
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
+    var focused by remember { mutableStateOf(false) }
+    val background by animateColorAsState(
+        targetValue = if (focused) colorScheme.inverseSurface else colorScheme.primary,
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "retryBackground"
+    )
+    val foreground by animateColorAsState(
+        targetValue = if (focused) colorScheme.inverseOnSurface else colorScheme.onPrimary,
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "retryForeground"
+    )
+
+    Surface(
+        modifier = Modifier
+            .heightIn(min = Tokens.Control.height)
+            .focusRequester(requester)
+            .onFocusChanged { focused = it.isFocused }
+            .onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionUp) {
+                    onFocusField()
+                    true
+                } else {
+                    false
+                }
+            }
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.Button,
+                onClick = onRetry
+            ),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = background,
+        contentColor = foreground
+    ) {
+        Box(
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = stringResource(R.string.try_again),
+                style = MaterialTheme.typography.labelLargeEmphasized,
+                color = foreground,
+                maxLines = 1
+            )
+        }
     }
 }

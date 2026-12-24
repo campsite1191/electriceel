@@ -354,12 +354,37 @@ class SearchFragment :
         presenter.setSearchFilterSelection(selection)
     }
 
+    override fun onClearFiltersClicked() {
+        onFilterSelectionChanged(SearchFilterSelection())
+    }
+
     override fun onSuggestionClicked(query: String) {
         startSearchOrFocus(query)
     }
 
     override fun onSuggestionLongClicked(query: String) {
-        presenter.onTagLongClicked(Tag(query))
+        mutableState.update { it.copy(historyDialogQuery = query) }
+    }
+
+    override fun onHistoryDialogDismissed() {
+        mutableState.update { it.copy(historyDialogQuery = null) }
+    }
+
+    override fun onSearchHistoryEdit(query: String) {
+        mutableState.update { it.copy(historyDialogQuery = null) }
+        startSearchOrFocus(query)
+    }
+
+    override fun onSearchHistoryRemoved(query: String) {
+        mutableState.update { it.copy(historyDialogQuery = null) }
+        presenter.removeSearchTag(query)
+        controller.focusField()
+    }
+
+    override fun onSearchHistoryCleared() {
+        mutableState.update { it.copy(historyDialogQuery = null) }
+        presenter.clearSearchHistory()
+        controller.focusField()
     }
 
     override fun onFocusFieldRequested() {
@@ -444,6 +469,26 @@ class SearchFragment :
             if (results.focusAdjacentShelf(1) || results.isAtBottomEdge()) {
                 return true
             }
+        }
+
+        return false
+    }
+
+    /**
+     * Back on Search: like Browse, the first Back moves the focus to the rail (the Search entry stays
+     * selected); once there, Back leaves Search. Listening cancels first.
+     */
+    fun onBackPressed(): Boolean {
+        if (mutableState.value.isListening) {
+            if (this::voice.isInitialized) {
+                voice.stop()
+            }
+            return true
+        }
+
+        if (this::shellController.isInitialized && !shellController.isRailFocused()) {
+            shellController.focusSearch()
+            return true
         }
 
         return false
