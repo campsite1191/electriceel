@@ -322,7 +322,7 @@ class VideoGroupHiddenVideosTest {
         hide(MediaGroup.TYPE_HOME, video)
 
         val unhide = BrowseSection(MediaGroup.TYPE_HIDDEN_VIDEOS, "Unhide", BrowseSection.TYPE_ROW, 0)
-        val row = VideoGroup.from(data.getSections()[0].videos, unhide, -1)
+        val row = VideoGroup.from(data.sections[0].videos, unhide, -1)
 
         assertEquals(1, row.size)
         assertTrue(row.get(0)!!.belongsToHiddenVideos())

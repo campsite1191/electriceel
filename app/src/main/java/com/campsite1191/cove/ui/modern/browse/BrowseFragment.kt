@@ -182,15 +182,15 @@ class BrowseFragment :
         shellView.setBrowseShellContent(shellController, shellState, this, clockUpdater)
         root.addView(shellView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         // The quick toggles are changed in the settings and in the panel of the button too
-        oldVideosData.setOnChange(onQuickToggleChange)
-        hideContentData.setOnChange(onQuickToggleChange)
-        watchLaterData.setOnChange(onQuickToggleChange)
-        aiSListFilterData.setOnChange(onQuickToggleChange)
-        streamedData.setOnChange(onQuickToggleChange)
-        collaborationsData.setOnChange(onQuickToggleChange)
+        oldVideosData.registerOnChange(onQuickToggleChange)
+        hideContentData.registerOnChange(onQuickToggleChange)
+        watchLaterData.registerOnChange(onQuickToggleChange)
+        aiSListFilterData.registerOnChange(onQuickToggleChange)
+        streamedData.registerOnChange(onQuickToggleChange)
+        collaborationsData.registerOnChange(onQuickToggleChange)
         // The watched quick toggle waits for a watched option, some of them are here
-        channelGroupFilterData.setOnChange(onQuickToggleChange)
-        openedVideosData.setOnChange(onQuickToggleChange)
+        channelGroupFilterData.registerOnChange(onQuickToggleChange)
+        openedVideosData.registerOnChange(onQuickToggleChange)
         updateBadge()
 
         return root

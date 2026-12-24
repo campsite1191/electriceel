@@ -47,7 +47,7 @@ class HomeRowsDataTest {
     fun youTubesRowsInYouTubesOrderByDefault() {
         val data = getData()
 
-        assertEquals(listOf(Row.youTube()), data.getRows())
+        assertEquals(listOf(Row.youTube()), data.rows)
         assertTrue(data.isDefault)
         assertFalse(data.isYouTubeOrdered())
         assertFalse(data.isSubscriptionsAdded())
@@ -65,8 +65,8 @@ class HomeRowsDataTest {
 
         val data = getData()
 
-        assertEquals(listOf(Row.subscriptions(), Row.youTube()), data.getRows())
-        assertEquals(setOf(MediaGroup.ROW_KIND_TOP_CHANNELS), data.getHiddenKinds())
+        assertEquals(listOf(Row.subscriptions(), Row.youTube()), data.rows)
+        assertEquals(setOf(MediaGroup.ROW_KIND_TOP_CHANNELS), data.hiddenKinds)
         assertTrue(data.isSubscriptionsAdded())
         assertFalse(data.isDefault)
     }
@@ -79,12 +79,12 @@ class HomeRowsDataTest {
         val data = getData()
 
         data.addChannel("UCfirst", "First")
-        data.setSubscriptionsAdded(true)
+        data.applySubscriptionsAdded(true)
         data.addChannel("UCsecond", "Second")
 
         assertEquals(
             listOf(Row.channel("UCfirst", null), Row.subscriptions(), Row.channel("UCsecond", null), Row.youTube()),
-            data.getRows()
+            data.rows
         )
         assertTrue(data.isChannelAdded("UCfirst"))
         assertTrue(data.isSubscriptionsAdded())
@@ -98,11 +98,11 @@ class HomeRowsDataTest {
     fun addedRowsGoAboveYouTubesRows() {
         val data = getData()
 
-        data.setSubscriptionsAdded(true)
+        data.applySubscriptionsAdded(true)
         data.moveRow(Row.subscriptions(), 1)
         data.addChannel("UCfirst", "First")
 
-        assertEquals(listOf(Row.channel("UCfirst", null), Row.youTube(), Row.subscriptions()), data.getRows())
+        assertEquals(listOf(Row.channel("UCfirst", null), Row.youTube(), Row.subscriptions()), data.rows)
     }
 
     @Test
@@ -113,7 +113,7 @@ class HomeRowsDataTest {
         data.addChannel("UCsecond", "Second")
         data.addChannel("UCfirst", "Renamed")
 
-        val rows = data.getRows()
+        val rows = data.rows
         assertEquals(listOf(Row.channel("UCfirst", null), Row.channel("UCsecond", null), Row.youTube()), rows)
         assertEquals("Renamed", rows[0].title)
     }
@@ -123,9 +123,9 @@ class HomeRowsDataTest {
         val data = getData()
 
         data.addChannel("UCfirst", "First")
-        data.setSubscriptionsAdded(true)
+        data.applySubscriptionsAdded(true)
         data.removeChannel("UCfirst")
-        data.setSubscriptionsAdded(false)
+        data.applySubscriptionsAdded(false)
         data.removeChannel(null)
 
         assertTrue(data.isDefault)
@@ -143,8 +143,8 @@ class HomeRowsDataTest {
         data.addChannelGroup("group1", "Music again")
         data.addChannelGroup(null, "No id")
 
-        assertEquals(listOf(Row.channel("UCfirst", null), Row.channelGroup("group1", null), Row.youTube()), data.getRows())
-        assertEquals("Music", data.getRows()[1].title)
+        assertEquals(listOf(Row.channel("UCfirst", null), Row.channelGroup("group1", null), Row.youTube()), data.rows)
+        assertEquals("Music", data.rows[1].title)
         assertTrue(data.isChannelGroupAdded("group1"))
         assertFalse(data.isChannelGroupAdded("UCfirst"))
         assertFalse(data.isChannelAdded("group1"))
@@ -155,7 +155,7 @@ class HomeRowsDataTest {
 
         data.removeChannelGroup("group1")
         data.removeChannelGroup(null)
-        assertEquals(listOf(Row.channel("UCfirst", null), Row.youTube()), data.getRows())
+        assertEquals(listOf(Row.channel("UCfirst", null), Row.youTube()), data.rows)
     }
 
     /**
@@ -169,21 +169,21 @@ class HomeRowsDataTest {
         data.remove(Row.youTube())
         data.remove(Row.kind(MediaGroup.ROW_KIND_RECOMMENDED))
 
-        assertEquals(DEFAULT_ORDER, data.getRows())
+        assertEquals(DEFAULT_ORDER, data.rows)
     }
 
     @Test
     fun youTubesRowsGetPlacesOfTheirOwnWhereYouTubesRowsWere() {
         val data = getData()
 
-        data.setSubscriptionsAdded(true)
+        data.applySubscriptionsAdded(true)
         data.orderYouTubeRows()
         data.orderYouTubeRows() // once
 
         val expected = ArrayList<Row>()
         expected.add(Row.subscriptions())
         expected.addAll(DEFAULT_ORDER)
-        assertEquals(expected, data.getRows())
+        assertEquals(expected, data.rows)
         assertTrue(data.isYouTubeOrdered())
     }
 
@@ -196,7 +196,7 @@ class HomeRowsDataTest {
         data.moveRow(Row.channel("UCfirst", null), DEFAULT_ORDER.size) // below YouTube's rows
         data.resetYouTubeOrder()
 
-        assertEquals(listOf(Row.youTube(), Row.channel("UCfirst", null)), data.getRows())
+        assertEquals(listOf(Row.youTube(), Row.channel("UCfirst", null)), data.rows)
         assertFalse(data.isYouTubeOrdered())
     }
 
@@ -212,7 +212,7 @@ class HomeRowsDataTest {
         data.moveRow(Row.kind(MediaGroup.ROW_KIND_SHOWS), 20)
         data.moveRow(Row.kind(MediaGroup.ROW_KIND_SHOWS), -1)
 
-        val rows = data.getRows()
+        val rows = data.rows
         assertEquals(Row.kind(MediaGroup.ROW_KIND_WATCH_LATER), rows[0])
         assertEquals(Row.kind(MediaGroup.ROW_KIND_RECOMMENDED), rows[1])
         assertEquals(Row.youTube(), rows[2])
@@ -228,14 +228,14 @@ class HomeRowsDataTest {
         val data = getData()
 
         data.addChannel("UCfirst", "First")
-        data.setSubscriptionsAdded(true)
-        data.setRows(listOf(Row.youTube(), Row.subscriptions(), Row.channel("UCfirst", "First")))
+        data.applySubscriptionsAdded(true)
+        data.applyRows(listOf(Row.youTube(), Row.subscriptions(), Row.channel("UCfirst", "First")))
 
-        assertEquals(listOf(Row.youTube(), Row.subscriptions(), Row.channel("UCfirst", null)), data.getRows())
+        assertEquals(listOf(Row.youTube(), Row.subscriptions(), Row.channel("UCfirst", null)), data.rows)
 
         getData().onProfileChanged()
 
-        assertEquals(listOf(Row.youTube(), Row.subscriptions(), Row.channel("UCfirst", null)), getData().getRows())
+        assertEquals(listOf(Row.youTube(), Row.subscriptions(), Row.channel("UCfirst", null)), getData().rows)
     }
 
     /**
@@ -246,11 +246,11 @@ class HomeRowsDataTest {
         val data = getData()
 
         data.addChannel("UCfirst", "First")
-        data.setRows(listOf(Row.youTube(), Row.subscriptions()))
-        data.setRows(listOf(Row.youTube(), Row.channel("UCfirst", null), Row.youTube()))
-        data.setRows(null)
+        data.applyRows(listOf(Row.youTube(), Row.subscriptions()))
+        data.applyRows(listOf(Row.youTube(), Row.channel("UCfirst", null), Row.youTube()))
+        data.applyRows(null)
 
-        assertEquals(listOf(Row.channel("UCfirst", null), Row.youTube()), data.getRows())
+        assertEquals(listOf(Row.channel("UCfirst", null), Row.youTube()), data.rows)
     }
 
     /**
@@ -262,9 +262,9 @@ class HomeRowsDataTest {
 
         data.orderYouTubeRows()
         data.setYouTubeRowShown(MediaGroup.ROW_KIND_SHOWS, false)
-        data.setRows(listOf(Row.kind(MediaGroup.ROW_KIND_SHORTS), Row.youTube()))
+        data.applyRows(listOf(Row.kind(MediaGroup.ROW_KIND_SHORTS), Row.youTube()))
 
-        val rows = data.getRows()
+        val rows = data.rows
         assertEquals(Row.kind(MediaGroup.ROW_KIND_SHORTS), rows[0])
         assertEquals(Row.youTube(), rows[1])
         assertEquals(Row.kind(MediaGroup.ROW_KIND_RECOMMENDED), rows[2])
@@ -288,7 +288,7 @@ class HomeRowsDataTest {
 
         getData().onProfileChanged()
 
-        assertEquals(hashSetOf(MediaGroup.ROW_KIND_SHORTS, MediaGroup.ROW_KIND_NONE), getData().getHiddenKinds())
+        assertEquals(hashSetOf(MediaGroup.ROW_KIND_SHORTS, MediaGroup.ROW_KIND_NONE), getData().hiddenKinds)
 
         getData().setYouTubeRowShown(MediaGroup.ROW_KIND_SHORTS, true)
         getData().setYouTubeRowShown(MediaGroup.ROW_KIND_NONE, true)
@@ -301,18 +301,18 @@ class HomeRowsDataTest {
         val data = getData()
 
         data.addChannel("UCfirst", "First | of all")
-        data.setSubscriptionsAdded(true)
+        data.applySubscriptionsAdded(true)
         data.addChannelGroup("group1", "Music | live")
         data.orderYouTubeRows()
         data.moveRow(Row.youTube(), 0)
-        val rows = data.getRows()
+        val rows = data.rows
 
         getData().onProfileChanged()
 
-        assertEquals(rows, getData().getRows())
-        assertEquals("First | of all", getData().getRows()[1].title)
-        assertEquals("Music | live", getData().getRows()[3].title)
-        assertEquals("group1", getData().getRows()[3].channelGroupId)
+        assertEquals(rows, getData().rows)
+        assertEquals("First | of all", getData().rows[1].title)
+        assertEquals("Music | live", getData().rows[3].title)
+        assertEquals("group1", getData().rows[3].channelGroupId)
     }
 
     @Test
@@ -329,10 +329,10 @@ class HomeRowsDataTest {
         assertTrue(data.isSubscriptionsAdded())
 
         prefs.onAccountChanged(TestAccounts.FIRST)
-        assertEquals(listOf(Row.subscriptions(), Row.channel("UCfirst", null), Row.youTube()), data.getRows())
+        assertEquals(listOf(Row.subscriptions(), Row.channel("UCfirst", null), Row.youTube()), data.rows)
 
         prefs.onAccountChanged(TestAccounts.SECOND)
-        assertEquals(listOf(Row.subscriptions(), Row.youTube()), data.getRows())
+        assertEquals(listOf(Row.subscriptions(), Row.youTube()), data.rows)
     }
 
     /**
@@ -358,7 +358,7 @@ class HomeRowsDataTest {
         )
         getData().onProfileChanged()
 
-        assertEquals(listOf(Row.subscriptions(), Row.youTube()), getData().getRows())
+        assertEquals(listOf(Row.subscriptions(), Row.youTube()), getData().rows)
     }
 
     /**
@@ -369,8 +369,8 @@ class HomeRowsDataTest {
         getPrefs().setProfileData(HomeRowsData.HOME_ROWS_DATA, Helpers.mergeData(Helpers.mergeList(listOf(Helpers.mergeObj(3, 0, "UCfirst", "First"), Helpers.mergeObj(2, 0, null, null), Helpers.mergeObj(0, 0, null, null)))))
         getData().onProfileChanged()
 
-        assertEquals(listOf(Row.channel("UCfirst", null), Row.subscriptions(), Row.youTube()), getData().getRows())
-        assertEquals("First", getData().getRows()[0].title)
+        assertEquals(listOf(Row.channel("UCfirst", null), Row.subscriptions(), Row.youTube()), getData().rows)
+        assertEquals("First", getData().rows[0].title)
     }
 
     /**
@@ -397,12 +397,12 @@ class HomeRowsDataTest {
             Row.channelGroup("Mn34Op56Qr78", null),
             Row.youTube()
         )
-        assertEquals(expected, data.getRows())
-        assertEquals("Music", data.getRows()[0].title)
+        assertEquals(expected, data.rows)
+        assertEquals("Music", data.rows[0].title)
 
         getData().onProfileChanged()
 
-        assertEquals(expected, getData().getRows())
+        assertEquals(expected, getData().rows)
     }
 
     companion object {

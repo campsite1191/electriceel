@@ -41,7 +41,7 @@ class FilterExclusionSettingsPresenter @Inject constructor(
 
         val options = mutableListOf<OptionItem>()
 
-        for (filter in getHidingFilters()) {
+        for (filter in hidingFilters) {
             options.add(
                 UiOptionItem.from(
                     context!!.getString(getTitleResId(filter)),
@@ -78,17 +78,18 @@ class FilterExclusionSettingsPresenter @Inject constructor(
     /**
      * The filters a channel can be excluded from (FilterExclusionData.FILTER_*) that are set to hide
      */
-    fun getHidingFilters(): List<Int> {
-        val filters = mutableListOf<Int>()
+    val hidingFilters: List<Int>
+        get() {
+            val filters = mutableListOf<Int>()
 
-        for (filter in FilterExclusionData.FILTERS) {
-            if (getFilterData(filter).getMode() == SectionFilterData.MODE_HIDE) {
-                filters.add(filter)
+            for (filter in FilterExclusionData.FILTERS) {
+                if (getFilterData(filter).mode == SectionFilterData.MODE_HIDE) {
+                    filters.add(filter)
+                }
             }
-        }
 
-        return filters
-    }
+            return filters
+        }
 
     private fun getFilterData(filter: Int): SectionFilterData = when (filter) {
         FilterExclusionData.FILTER_COLLABORATIONS -> collaborationsData

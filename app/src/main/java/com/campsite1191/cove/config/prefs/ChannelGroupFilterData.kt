@@ -58,7 +58,7 @@ class ChannelGroupFilterData @Inject constructor(@ApplicationContext context: Co
      */
     fun isWatchedHidden(): Boolean = getBoolean(HIDE_WATCHED_INDEX)
 
-    fun setWatchedHidden(hide: Boolean) {
+    fun applyWatchedHidden(hide: Boolean) {
         setBoolean(HIDE_WATCHED_INDEX, hide)
     }
 

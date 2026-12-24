@@ -20,7 +20,7 @@ class KeywordFilterData @Inject constructor(
     @ApplicationContext context: Context,
     private val appPrefs: AppPrefs
 ) : ProfileChangeListener {
-    private val keywords = TreeSet<String>()
+    private val keywordsSet = TreeSet<String>()
 
     // Read while the videos are added, maybe off the main thread. Replaced on each change.
     @Volatile
@@ -40,7 +40,7 @@ class KeywordFilterData @Inject constructor(
     fun addKeyword(keyword: CharSequence?): Boolean {
         val normalized = KeywordFilter.normalize(keyword)
 
-        if (normalized == null || !keywords.add(normalized)) {
+        if (normalized == null || !keywordsSet.add(normalized)) {
             return false
         }
 
@@ -51,13 +51,13 @@ class KeywordFilterData @Inject constructor(
     /**
      * Saved once for the whole list. The ones without a word or there already are skipped.
      */
-    fun addKeywords(keywords: Collection<CharSequence>) {
+    fun addKeywords(keywordsSet: Collection<CharSequence>) {
         var isChanged = false
 
-        for (keyword in keywords) {
+        for (keyword in keywordsSet) {
             val normalized = KeywordFilter.normalize(keyword)
 
-            if (normalized != null && this.keywords.add(normalized)) {
+            if (normalized != null && this.keywordsSet.add(normalized)) {
                 isChanged = true
             }
         }
@@ -70,7 +70,7 @@ class KeywordFilterData @Inject constructor(
     fun removeKeyword(keyword: CharSequence?) {
         val normalized = KeywordFilter.normalize(keyword)
 
-        if (normalized != null && keywords.remove(normalized)) {
+        if (normalized != null && keywordsSet.remove(normalized)) {
             onChanged()
         }
     }
@@ -78,15 +78,15 @@ class KeywordFilterData @Inject constructor(
     fun containsKeyword(keyword: CharSequence?): Boolean {
         val normalized = KeywordFilter.normalize(keyword)
 
-        return normalized != null && keywords.contains(normalized)
+        return normalized != null && keywordsSet.contains(normalized)
     }
 
     /**
      * In the alphabetical order
      */
-    fun getKeywords(): List<String> = ArrayList(keywords)
+    val keywords: List<String> get() = ArrayList(keywordsSet)
 
-    val isEmpty: Boolean get() = keywords.isEmpty()
+    val isEmpty: Boolean get() = keywordsSet.isEmpty()
 
     /**
      * The title has one of the keywords
@@ -125,7 +125,7 @@ class KeywordFilterData @Inject constructor(
         val words = HashSet<String>()
         val phrases = ArrayList<List<String>>()
 
-        for (keyword in keywords) {
+        for (keyword in keywordsSet) {
             val keywordWords = KeywordFilter.getWords(keyword)
 
             if (keywordWords.size == 1) {
@@ -144,14 +144,14 @@ class KeywordFilterData @Inject constructor(
         // Not parsed as strings: that would drop the keyword "null"
         val savedKeywords = if (split != null && split.isNotEmpty()) Helpers.splitArray(split[0]) else emptyArray<String>()
 
-        keywords.clear()
+        keywordsSet.clear()
 
         for (keyword in savedKeywords ?: emptyArray()) {
             // Saved normalized. Normalized again in case the rules change.
             val normalized = KeywordFilter.normalize(keyword)
 
             if (normalized != null) {
-                keywords.add(normalized)
+                keywordsSet.add(normalized)
             }
         }
 
@@ -162,7 +162,7 @@ class KeywordFilterData @Inject constructor(
      * Saved right away: a save still pending when the account changes would go to the new account
      */
     private fun persistState() {
-        appPrefs.setProfileData(KEYWORD_FILTER_DATA, Helpers.mergeData(keywords))
+        appPrefs.setProfileData(KEYWORD_FILTER_DATA, Helpers.mergeData(keywordsSet))
     }
 
     override fun onProfileChanged() {

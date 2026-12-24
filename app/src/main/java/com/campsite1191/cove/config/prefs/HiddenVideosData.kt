@@ -139,25 +139,26 @@ class HiddenVideosData @Inject constructor(
      * Each section with hidden videos, in the order of the oldest one still hidden from each, the newest hidden first.
      * New cards each time: the rows own them.
      */
-    fun getSections(): List<Section> {
-        val videos = LinkedHashMap<Int, MutableList<Video>>()
-        val titles = HashMap<Int, String?>()
+    val sections: List<Section>
+        get() {
+            val videos = LinkedHashMap<Int, MutableList<Video>>()
+            val titles = HashMap<Int, String?>()
 
-        for (entry in snapshot.entries) {
-            val sectionVideos = videos.getOrPut(entry.sectionId) { ArrayList() }
+            for (entry in snapshot.entries) {
+                val sectionVideos = videos.getOrPut(entry.sectionId) { ArrayList() }
 
-            sectionVideos.add(0, createCard(entry.video))
-            titles[entry.sectionId] = entry.title // the newest: a pinned section may have been renamed
+                sectionVideos.add(0, createCard(entry.video))
+                titles[entry.sectionId] = entry.title // the newest: a pinned section may have been renamed
+            }
+
+            val result = ArrayList<Section>()
+
+            for ((sectionId, sectionVideos) in videos) {
+                result.add(Section(sectionId, titles[sectionId], sectionVideos))
+            }
+
+            return result
         }
-
-        val result = ArrayList<Section>()
-
-        for ((sectionId, sectionVideos) in videos) {
-            result.add(Section(sectionId, titles[sectionId], sectionVideos))
-        }
-
-        return result
-    }
 
     override fun onProfileChanged() {
         restoreState()

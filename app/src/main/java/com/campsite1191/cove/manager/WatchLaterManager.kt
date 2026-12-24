@@ -141,7 +141,7 @@ class WatchLaterManager @Inject constructor(
     fun isListKnown(): Boolean {
         val snapshot = mSnapshot
 
-        return watchLaterData.getMode() != SectionFilterData.MODE_SHOW && snapshot != null &&
+        return watchLaterData.mode != SectionFilterData.MODE_SHOW && snapshot != null &&
             snapshot.account == mAccountSource.getAccount()
     }
 
@@ -245,7 +245,7 @@ class WatchLaterManager @Inject constructor(
         val account = mAccountSource.getAccount() ?: return
 
         // Nothing needs it while the setting shows them: it's read again at its next use (see resolveNow)
-        if (watchLaterData.getMode() == SectionFilterData.MODE_SHOW) {
+        if (watchLaterData.mode == SectionFilterData.MODE_SHOW) {
             val snapshot = mSnapshot
 
             if (snapshot != null) {

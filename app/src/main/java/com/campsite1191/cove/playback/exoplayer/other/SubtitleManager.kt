@@ -36,8 +36,8 @@ class SubtitleManager(view: SubtitleView) :
     private val secondLane = Lane()
 
     init {
-        playerData.setOnChange(this)
-        captionStylesData.setOnChange(this)
+        playerData.registerOnChange(this)
+        captionStylesData.registerOnChange(this)
         configureSubtitleView()
     }
 

@@ -40,15 +40,15 @@ class AppPrefsSharedProfilesTest {
         val prefs = getPrefs()
         prefs.onAccountChanged(FIRST)
         prefs.setProfileData(GeneralData.GENERAL_DATA, "general")
-        prefs.setSidebarData("sidebar")
+        prefs.storeSidebarData("sidebar")
         prefs.setData(prefs.stateUpdaterKey, "history")
 
         prefs.copySharedProfiles(ACCOUNTS)
         prefs.onAccountChanged(SECOND)
 
         assertEquals("general", prefs.getProfileData(GeneralData.GENERAL_DATA))
-        assertEquals("sidebar", prefs.getSidebarData())
-        assertEquals("history", prefs.getStateUpdaterData())
+        assertEquals("sidebar", prefs.sidebarData)
+        assertEquals("history", prefs.stateUpdaterData)
     }
 
     /**
@@ -58,19 +58,19 @@ class AppPrefsSharedProfilesTest {
     fun copiedOnce() {
         val prefs = getPrefs()
         prefs.onAccountChanged(FIRST)
-        prefs.setSidebarData("before")
+        prefs.storeSidebarData("before")
 
         prefs.copySharedProfiles(ACCOUNTS)
-        prefs.setSidebarData("after")
+        prefs.storeSidebarData("after")
         prefs.copySharedProfiles(ACCOUNTS)
         prefs.onAccountChanged(SECOND)
 
-        assertEquals("before", prefs.getSidebarData())
+        assertEquals("before", prefs.sidebarData)
 
-        prefs.setSidebarData("second's")
+        prefs.storeSidebarData("second's")
         prefs.onAccountChanged(FIRST)
 
-        assertEquals("after", prefs.getSidebarData())
+        assertEquals("after", prefs.sidebarData)
     }
 
     /**
@@ -80,12 +80,12 @@ class AppPrefsSharedProfilesTest {
     fun accountThatNeverSharedStartsFromTheDefaults() {
         val prefs = getPrefs()
         prefs.onAccountChanged(FIRST)
-        prefs.setSidebarData("first's")
+        prefs.storeSidebarData("first's")
 
         prefs.copySharedProfiles(ACCOUNTS)
         prefs.onAccountChanged(THIRD)
 
-        assertTrue(TextUtils.isEmpty(prefs.getSidebarData()))
+        assertTrue(TextUtils.isEmpty(prefs.sidebarData))
     }
 
     /**
@@ -95,9 +95,9 @@ class AppPrefsSharedProfilesTest {
     fun sameNameAccountsHaveTheirOwn() {
         val prefs = getPrefs()
         prefs.onAccountChanged(FIRST)
-        prefs.setSidebarData("first's")
+        prefs.storeSidebarData("first's")
         prefs.onAccountChanged(THIRD)
-        prefs.setSidebarData("third's")
+        prefs.storeSidebarData("third's")
 
         assertEquals("first's", prefs.getData(FIRST_PROFILE + "_sidebar_data"))
         assertEquals("third's", prefs.getData(THIRD_PROFILE + "_sidebar_data"))

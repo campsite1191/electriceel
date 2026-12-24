@@ -29,7 +29,7 @@ class SidebarServiceTest {
     fun tearDown() {
         Utils.mainHandler.removeCallbacksAndMessages(null)
         resetService()
-        AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()).setSidebarData("")
+        AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()).storeSidebarData("")
     }
 
     /**
@@ -188,19 +188,19 @@ class SidebarServiceTest {
         assertTrue(service.isSettingsSectionEnabled())
         service.persistState()
         val prefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
-        val hidden = prefs.getSidebarData()!!.replaceFirst(Regex("%OB%true$"), "%OB%false")
+        val hidden = prefs.sidebarData!!.replaceFirst(Regex("%OB%true$"), "%OB%false")
         assertTrue(hidden.endsWith("%OB%false"))
 
-        prefs.setSidebarData(hidden)
+        prefs.storeSidebarData(hidden)
         service.onProfileDataSynced(setOf(AppPrefs.SIDEBAR_DATA))
         assertFalse(service.isSettingsSectionEnabled())
-        assertTrue(prefs.getSidebarData()!!.endsWith("%OB%false"))
+        assertTrue(prefs.sidebarData!!.endsWith("%OB%false"))
         assertTrue(getSectionIds().contains(MediaGroup.TYPE_SETTINGS))
 
         // The next start: shown again (prevent Settings lock), the data saying so
         resetService()
         assertTrue(getService().isSettingsSectionEnabled())
-        assertTrue(prefs.getSidebarData()!!.endsWith("%OB%true"))
+        assertTrue(prefs.sidebarData!!.endsWith("%OB%true"))
     }
 
     companion object {
@@ -256,7 +256,7 @@ class SidebarServiceTest {
          */
         private fun resetSidebar() {
             resetService()
-            AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()).setSidebarData("") // not null: it isn't written, the old data stays
+            AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()).storeSidebarData("") // not null: it isn't written, the old data stays
             getService()
         }
 

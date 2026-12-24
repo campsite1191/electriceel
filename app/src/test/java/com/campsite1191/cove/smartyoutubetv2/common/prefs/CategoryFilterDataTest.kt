@@ -45,13 +45,13 @@ class CategoryFilterDataTest {
     @Test
     fun shownByDefaultInHomeOnly() {
         for (data in all()) {
-            assertEquals(SectionFilterData.MODE_SHOW, data.getMode())
-            assertEquals(AiSListFilterData.MARK_COLOR_OFF, data.getMarkColor())
+            assertEquals(SectionFilterData.MODE_SHOW, data.mode)
+            assertEquals(AiSListFilterData.MARK_COLOR_OFF, data.markColor)
             assertEquals(SectionFilterData.MODE_SHOW, data.getMode(MediaGroup.TYPE_HOME))
             assertFalse(data.isEnabled(MediaGroup.TYPE_HOME))
 
             // The categories are looked up in Home alone
-            data.setMode(SectionFilterData.MODE_MARK)
+            data.applyMode(SectionFilterData.MODE_MARK)
             assertTrue(data.isMarkingEnabled(MediaGroup.TYPE_HOME))
 
             for (sectionId in intArrayOf(
@@ -91,8 +91,8 @@ class CategoryFilterDataTest {
         assertEquals(5, categories.size)
 
         for (i in categories.indices) {
-            assertEquals(titles[i], categories[i].getTitleResId())
-            assertEquals(labels[i], categories[i].getLabelResId())
+            assertEquals(titles[i], categories[i].titleResId)
+            assertEquals(labels[i], categories[i].labelResId)
             // The same instances each time
             assertSame(categories[i], all()[i])
         }
@@ -109,33 +109,33 @@ class CategoryFilterDataTest {
         val media = MediaServiceData.instance()
         val categories = all()
 
-        assertEquals(SectionFilterData.MODE_SHOW, categories[0].getMode())
-        assertEquals(SectionFilterData.MODE_HIDE, categories[1].getMode())
+        assertEquals(SectionFilterData.MODE_SHOW, categories[0].mode)
+        assertEquals(SectionFilterData.MODE_HIDE, categories[1].mode)
         assertTrue(categories[1].isHidingEnabled(MediaGroup.TYPE_HOME))
-        assertEquals(SectionFilterData.MODE_SHOW, categories[2].getMode())
-        assertEquals(SectionFilterData.MODE_SHOW, categories[3].getMode())
-        assertEquals(SectionFilterData.MODE_HIDE, categories[4].getMode())
+        assertEquals(SectionFilterData.MODE_SHOW, categories[2].mode)
+        assertEquals(SectionFilterData.MODE_SHOW, categories[3].mode)
+        assertEquals(SectionFilterData.MODE_HIDE, categories[4].mode)
 
         // A color picked first keeps the mode and the option
-        categories[1].setMarkColor(AiSListFilterData.MARK_COLOR_RED)
-        assertEquals(SectionFilterData.MODE_HIDE, categories[1].getMode())
+        categories[1].applyMarkColor(AiSListFilterData.MARK_COLOR_RED)
+        assertEquals(SectionFilterData.MODE_HIDE, categories[1].mode)
         assertTrue(media.isContentHiddenInSettings(MediaServiceData.CONTENT_GAMING_HOME))
 
         // The picked mode wins, and unchecks the option it replaces, that one only
-        categories[1].setMode(SectionFilterData.MODE_MARK)
-        assertEquals(SectionFilterData.MODE_MARK, categories[1].getMode())
+        categories[1].applyMode(SectionFilterData.MODE_MARK)
+        assertEquals(SectionFilterData.MODE_MARK, categories[1].mode)
         assertFalse(media.isContentHiddenInSettings(MediaServiceData.CONTENT_GAMING_HOME))
         assertTrue(media.isContentHiddenInSettings(MediaServiceData.CONTENT_TECH_HOME))
-        assertEquals(SectionFilterData.MODE_HIDE, categories[4].getMode())
+        assertEquals(SectionFilterData.MODE_HIDE, categories[4].mode)
 
-        categories[4].setMode(SectionFilterData.MODE_SHOW)
-        assertEquals(SectionFilterData.MODE_SHOW, categories[4].getMode())
+        categories[4].applyMode(SectionFilterData.MODE_SHOW)
+        assertEquals(SectionFilterData.MODE_SHOW, categories[4].mode)
         assertFalse(media.isContentHiddenInSettings(MediaServiceData.CONTENT_TECH_HOME))
 
         // Kept after a restart
         restart()
-        assertEquals(SectionFilterData.MODE_MARK, all()[1].getMode())
-        assertEquals(SectionFilterData.MODE_SHOW, all()[4].getMode())
+        assertEquals(SectionFilterData.MODE_MARK, all()[1].mode)
+        assertEquals(SectionFilterData.MODE_SHOW, all()[4].mode)
     }
 
     @Test
@@ -147,35 +147,35 @@ class CategoryFilterDataTest {
         ShadowLooper.shadowMainLooper().idle() // saved before the account changes
         prefs.onAccountChanged(TestAccounts.SECOND)
 
-        assertEquals(SectionFilterData.MODE_SHOW, getMusic().getMode())
+        assertEquals(SectionFilterData.MODE_SHOW, getMusic().mode)
 
-        getMusic().setMode(SectionFilterData.MODE_MARK)
+        getMusic().applyMode(SectionFilterData.MODE_MARK)
         ShadowLooper.shadowMainLooper().idle() // saved before the account changes
         prefs.onAccountChanged(TestAccounts.FIRST)
 
-        assertEquals(SectionFilterData.MODE_HIDE, getMusic().getMode())
+        assertEquals(SectionFilterData.MODE_HIDE, getMusic().mode)
 
         prefs.onAccountChanged(TestAccounts.SECOND)
 
-        assertEquals(SectionFilterData.MODE_MARK, getMusic().getMode())
+        assertEquals(SectionFilterData.MODE_MARK, getMusic().mode)
     }
 
     @Test
     fun eachCategoryIsSavedApart() {
         var categories = all()
 
-        categories[0].setMode(SectionFilterData.MODE_HIDE)
-        categories[2].setMode(SectionFilterData.MODE_MARK)
-        categories[2].setMarkColor(AiSListFilterData.MARK_COLOR_BLUE)
+        categories[0].applyMode(SectionFilterData.MODE_HIDE)
+        categories[2].applyMode(SectionFilterData.MODE_MARK)
+        categories[2].applyMarkColor(AiSListFilterData.MARK_COLOR_BLUE)
         restart()
         categories = all()
 
-        assertEquals(SectionFilterData.MODE_HIDE, categories[0].getMode())
-        assertEquals(SectionFilterData.MODE_SHOW, categories[1].getMode())
-        assertEquals(SectionFilterData.MODE_MARK, categories[2].getMode())
-        assertEquals(AiSListFilterData.MARK_COLOR_BLUE, categories[2].getMarkColor())
-        assertEquals(AiSListFilterData.MARK_COLOR_OFF, categories[3].getMarkColor())
-        assertEquals(SectionFilterData.MODE_SHOW, categories[4].getMode())
+        assertEquals(SectionFilterData.MODE_HIDE, categories[0].mode)
+        assertEquals(SectionFilterData.MODE_SHOW, categories[1].mode)
+        assertEquals(SectionFilterData.MODE_MARK, categories[2].mode)
+        assertEquals(AiSListFilterData.MARK_COLOR_BLUE, categories[2].markColor)
+        assertEquals(AiSListFilterData.MARK_COLOR_OFF, categories[3].markColor)
+        assertEquals(SectionFilterData.MODE_SHOW, categories[4].mode)
     }
 
     private companion object {

@@ -49,7 +49,7 @@ class AccountsDataTest {
 
     @Test
     fun hiddenNoneKeptAfterRestart() {
-        getData().setNoneAccountHidden(true)
+        getData().applyNoneAccountHidden(true)
         restart()
 
         assertTrue(getData().isNoneAccountHidden())
@@ -57,8 +57,8 @@ class AccountsDataTest {
 
     @Test
     fun shownNoneKeptAfterRestart() {
-        getData().setNoneAccountHidden(true)
-        getData().setNoneAccountHidden(false)
+        getData().applyNoneAccountHidden(true)
+        getData().applyNoneAccountHidden(false)
         restart()
 
         assertFalse(getData().isNoneAccountHidden())
@@ -70,7 +70,7 @@ class AccountsDataTest {
     @Test
     fun selectionOnBootKeptApart() {
         getData().selectAccountOnBoot(true)
-        getData().setNoneAccountHidden(true)
+        getData().applyNoneAccountHidden(true)
         getData().selectAccountOnBoot(false)
         restart()
 

@@ -51,7 +51,7 @@ class BlockedChannelManagerTest {
     fun homeCardIsBlockedWithItsChannelId() {
         getManager().block(createVideo("news", "News"))
 
-        assertEquals(listOf(Pair(NEWS_ID, "News")), getData().getChannelIdsWithNames())
+        assertEquals(listOf(Pair(NEWS_ID, "News")), getData().channelIdsWithNames)
         assertFalse(getManager().isBlocked(createVideo("fake", "News", FAKE_NEWS_ID)))
     }
 
@@ -75,7 +75,7 @@ class BlockedChannelManagerTest {
         resolve(fake)
         getManager().block(fake)
 
-        assertEquals(2, getData().getChannelCount())
+        assertEquals(2, getData().channelCount)
         assertTrue(getData().containsChannel(NEWS_ID, "News"))
         assertTrue(getData().containsChannel(FAKE_NEWS_ID, "News"))
     }
@@ -228,7 +228,7 @@ class BlockedChannelManagerTest {
 
         getManager().block(channel)
 
-        assertEquals(listOf(Pair(FREQUENSI_ID, "Frequensi")), getData().getChannelIdsWithNames())
+        assertEquals(listOf(Pair(FREQUENSI_ID, "Frequensi")), getData().channelIdsWithNames)
         assertTrue(getManager().isBlocked(channel))
     }
 

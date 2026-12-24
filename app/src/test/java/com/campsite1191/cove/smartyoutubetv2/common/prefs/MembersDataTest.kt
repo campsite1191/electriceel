@@ -43,8 +43,8 @@ class MembersDataTest {
     fun hiddenEverywhereByDefaultWithAGreenLabel() {
         val data = getData()
 
-        assertEquals(SectionFilterData.MODE_HIDE, data.getMode())
-        assertEquals(AiSListFilterData.MARK_COLOR_GREEN, data.getMarkColor())
+        assertEquals(SectionFilterData.MODE_HIDE, data.mode)
+        assertEquals(AiSListFilterData.MARK_COLOR_GREEN, data.markColor)
         assertTrue(data.isHidingEnabledIn(MediaGroup.TYPE_HOME))
         assertTrue(data.isHidingEnabledIn(MediaGroup.TYPE_SUBSCRIPTIONS))
         assertTrue(data.isHidingEnabledIn(MediaGroup.TYPE_CHANNEL))
@@ -67,7 +67,7 @@ class MembersDataTest {
     @Test
     fun markedEverywhereWhenSetToMark() {
         val data = getData()
-        data.setMode(SectionFilterData.MODE_MARK)
+        data.applyMode(SectionFilterData.MODE_MARK)
 
         assertFalse(data.isHidingEnabledIn(MediaGroup.TYPE_HOME))
         assertFalse(data.isHidingEnabledIn(NO_SECTION))
@@ -80,7 +80,7 @@ class MembersDataTest {
     @Test
     fun neitherWhenSetToShow() {
         val data = getData()
-        data.setMode(SectionFilterData.MODE_SHOW)
+        data.applyMode(SectionFilterData.MODE_SHOW)
 
         assertFalse(data.isHidingEnabledIn(NO_SECTION))
         assertFalse(data.isMarkingEnabledIn(NO_SECTION))
@@ -119,8 +119,8 @@ class MembersDataTest {
     @Test
     fun quickToggleOffMarksInstead() {
         val data = getData()
-        data.setQuickToggleEnabled(true)
-        data.setQuickToggleHiding(false)
+        data.applyQuickToggleEnabled(true)
+        data.applyQuickToggleHiding(false)
 
         assertFalse(data.isHidingEnabledIn(MediaGroup.TYPE_HOME))
         assertFalse(data.isHidingEnabledIn(NO_SECTION))
@@ -135,7 +135,7 @@ class MembersDataTest {
     fun otherFiltersKeepTheirDefaults() {
         getData()
 
-        assertEquals(SectionFilterData.MODE_SHOW, ShowsDataEntryPoint.from(RuntimeEnvironment.getApplication()).getMode())
+        assertEquals(SectionFilterData.MODE_SHOW, ShowsDataEntryPoint.from(RuntimeEnvironment.getApplication()).mode)
     }
 
     /**
@@ -147,8 +147,8 @@ class MembersDataTest {
 
         assertTrue(data.onMembershipsRead(listOf(CHANNEL)))
 
-        assertEquals(SectionFilterData.MODE_SHOW, data.getMode())
-        assertEquals(setOf(CHANNEL), data.getMemberships())
+        assertEquals(SectionFilterData.MODE_SHOW, data.mode)
+        assertEquals(setOf(CHANNEL), data.memberships)
     }
 
     @Test
@@ -157,7 +157,7 @@ class MembersDataTest {
 
         assertFalse(data.onMembershipsRead(emptyList()))
 
-        assertEquals(SectionFilterData.MODE_HIDE, data.getMode())
+        assertEquals(SectionFilterData.MODE_HIDE, data.mode)
         assertFalse(isModePicked(data))
     }
 
@@ -171,7 +171,7 @@ class MembersDataTest {
 
         assertTrue(data.onMembershipsRead(listOf(CHANNEL)))
 
-        assertEquals(SectionFilterData.MODE_SHOW, data.getMode())
+        assertEquals(SectionFilterData.MODE_SHOW, data.mode)
     }
 
     /**
@@ -180,12 +180,12 @@ class MembersDataTest {
     @Test
     fun hidePickedBeforeTheyWereReadStays() {
         val data = getData()
-        data.setMode(SectionFilterData.MODE_HIDE)
+        data.applyMode(SectionFilterData.MODE_HIDE)
 
         assertFalse(data.onMembershipsRead(listOf(CHANNEL)))
 
-        assertEquals(SectionFilterData.MODE_HIDE, data.getMode())
-        assertEquals(setOf(CHANNEL), data.getMemberships())
+        assertEquals(SectionFilterData.MODE_HIDE, data.mode)
+        assertEquals(setOf(CHANNEL), data.memberships)
     }
 
     /**
@@ -195,23 +195,23 @@ class MembersDataTest {
     fun hidePickedAgainStays() {
         val data = getData()
         data.onMembershipsRead(listOf(CHANNEL))
-        data.setMode(SectionFilterData.MODE_HIDE)
+        data.applyMode(SectionFilterData.MODE_HIDE)
 
         assertFalse(data.onMembershipsRead(listOf(CHANNEL)))
 
-        assertEquals(SectionFilterData.MODE_HIDE, data.getMode())
+        assertEquals(SectionFilterData.MODE_HIDE, data.mode)
     }
 
     @Test
     fun channelJoinedAfterHideWasPickedAgainShowsThem() {
         val data = getData()
         data.onMembershipsRead(listOf(CHANNEL))
-        data.setMode(SectionFilterData.MODE_HIDE)
+        data.applyMode(SectionFilterData.MODE_HIDE)
 
         assertTrue(data.onMembershipsRead(listOf(CHANNEL, OTHER_CHANNEL)))
 
-        assertEquals(SectionFilterData.MODE_SHOW, data.getMode())
-        assertEquals(hashSetOf(CHANNEL, OTHER_CHANNEL), data.getMemberships())
+        assertEquals(SectionFilterData.MODE_SHOW, data.mode)
+        assertEquals(hashSetOf(CHANNEL, OTHER_CHANNEL), data.memberships)
     }
 
     /**
@@ -221,22 +221,22 @@ class MembersDataTest {
     fun membershipsAreNeverForgotten() {
         val data = getData()
         data.onMembershipsRead(listOf(CHANNEL))
-        data.setMode(SectionFilterData.MODE_HIDE)
+        data.applyMode(SectionFilterData.MODE_HIDE)
         data.onMembershipsRead(emptyList())
 
         assertFalse(data.onMembershipsRead(listOf(CHANNEL)))
 
-        assertEquals(SectionFilterData.MODE_HIDE, data.getMode())
+        assertEquals(SectionFilterData.MODE_HIDE, data.mode)
     }
 
     @Test
     fun markIsLeftAlone() {
         val data = getData()
-        data.setMode(SectionFilterData.MODE_MARK)
+        data.applyMode(SectionFilterData.MODE_MARK)
 
         assertFalse(data.onMembershipsRead(listOf(CHANNEL)))
 
-        assertEquals(SectionFilterData.MODE_MARK, data.getMode())
+        assertEquals(SectionFilterData.MODE_MARK, data.mode)
     }
 
     /**
@@ -245,25 +245,25 @@ class MembersDataTest {
     @Test
     fun otherValuesSavedFirstLeaveTheModeUnpicked() {
         val data = getData()
-        data.setMarkColor(AiSListFilterData.MARK_COLOR_RED)
+        data.applyMarkColor(AiSListFilterData.MARK_COLOR_RED)
 
         assertTrue(data.onMembershipsRead(listOf(CHANNEL)))
 
-        assertEquals(SectionFilterData.MODE_SHOW, data.getMode())
+        assertEquals(SectionFilterData.MODE_SHOW, data.mode)
     }
 
     @Test
     fun membershipsSurviveRestart() {
         getData().onMembershipsRead(listOf(CHANNEL, OTHER_CHANNEL))
-        getData().setMode(SectionFilterData.MODE_HIDE)
+        getData().applyMode(SectionFilterData.MODE_HIDE)
         ShadowLooper.shadowMainLooper().idle() // saved right away
         getPrefs().onAccountChanged(null) // reads the saved values again: what the next start does
 
         val restored = getData()
 
-        assertEquals(hashSetOf(CHANNEL, OTHER_CHANNEL), restored.getMemberships())
+        assertEquals(hashSetOf(CHANNEL, OTHER_CHANNEL), restored.memberships)
         assertFalse(restored.onMembershipsRead(listOf(CHANNEL)))
-        assertEquals(SectionFilterData.MODE_HIDE, restored.getMode())
+        assertEquals(SectionFilterData.MODE_HIDE, restored.mode)
     }
 
     /**
@@ -277,13 +277,13 @@ class MembersDataTest {
 
         getPrefs().onAccountChanged(TestAccounts.SECOND)
 
-        assertEquals(SectionFilterData.MODE_HIDE, getData().getMode())
-        assertTrue(getData().getMemberships().isEmpty())
+        assertEquals(SectionFilterData.MODE_HIDE, getData().mode)
+        assertTrue(getData().memberships.isEmpty())
 
         getPrefs().onAccountChanged(TestAccounts.FIRST)
 
-        assertEquals(SectionFilterData.MODE_SHOW, getData().getMode())
-        assertEquals(setOf(CHANNEL), getData().getMemberships())
+        assertEquals(SectionFilterData.MODE_SHOW, getData().mode)
+        assertEquals(setOf(CHANNEL), getData().memberships)
     }
 
     companion object {

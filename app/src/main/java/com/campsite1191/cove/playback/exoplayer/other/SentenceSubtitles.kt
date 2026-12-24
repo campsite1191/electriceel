@@ -78,7 +78,7 @@ class SentenceSubtitles(context: Context) :
     private var player: ExoPlayer? = null
 
     init {
-        data.setOnChange(this)
+        data.registerOnChange(this)
     }
 
     /**

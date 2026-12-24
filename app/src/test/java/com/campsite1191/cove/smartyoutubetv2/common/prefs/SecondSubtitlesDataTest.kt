@@ -96,7 +96,7 @@ class SecondSubtitlesDataTest {
                 heard[0] = data.language
             }
         }
-        data.setOnChange(listener)
+        data.registerOnChange(listener)
 
         data.setLanguage("fr", "French")
 

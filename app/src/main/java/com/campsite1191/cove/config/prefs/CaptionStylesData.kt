@@ -39,7 +39,7 @@ class CaptionStylesData @Inject constructor(@ApplicationContext context: Context
         return isShownStyled || isSystemCaptionsEnabled()
     }
 
-    fun setEnabled(enable: Boolean) {
+    fun applyEnabled(enable: Boolean) {
         setInt(MODE_INDEX, if (enable) MODE_ON else MODE_OFF)
     }
 

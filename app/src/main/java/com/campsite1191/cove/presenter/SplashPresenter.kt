@@ -236,7 +236,7 @@ class SplashPresenter @Inject constructor(
         val data = accountsData
         // Block even if the password was accepted before
         if (data.accountPassword != null) {
-            data.setPasswordAccepted(false)
+            data.applyPasswordAccepted(false)
             PlaybackEntryPoint.from(context!!).forceFinish()
             BrowseEntryPoint.from(context).updateSections()
         }

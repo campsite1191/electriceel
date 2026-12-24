@@ -26,7 +26,7 @@ class TestAccounts private constructor() {
          * AppPrefs.isNewProfile), whatever another test saved
          */
         fun clearProfiles(prefs: AppPrefs) {
-            for (key in AppPrefs.getProfileKeys()) {
+            for (key in AppPrefs.profileKeys) {
                 clearSaved(prefs, key)
             }
         }

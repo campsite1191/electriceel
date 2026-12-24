@@ -143,7 +143,7 @@ class KeywordFilterTest {
     fun typedOrSaidWordsAreOneKeyword() {
         assertTrue(mData.addKeyword("Funny cats"))
 
-        assertEquals(listOf("funny cats"), mData.getKeywords())
+        assertEquals(listOf("funny cats"), mData.keywords)
         assertTrue(mData.isHidden("Top 10 FUNNY CATS of 2024"))
         assertFalse(mData.isHidden("Funny dogs and cats"))
         assertFalse(mData.isHidden("Cats being funny"))
@@ -175,7 +175,7 @@ class KeywordFilterTest {
         assertFalse(mData.addKeyword("#REACTION"))
         assertFalse(mData.addKeyword("?!"))
 
-        assertEquals(listOf("reaction"), mData.getKeywords())
+        assertEquals(listOf("reaction"), mData.keywords)
         assertTrue(mData.containsKeyword("REACTION"))
     }
 
@@ -286,7 +286,7 @@ class KeywordFilterTest {
     }
 
     private fun clearKeywords() {
-        for (keyword in mData.getKeywords()) {
+        for (keyword in mData.keywords) {
             mData.removeKeyword(keyword)
         }
     }

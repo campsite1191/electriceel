@@ -63,7 +63,7 @@ class CaptionStylesDataTest {
         val data = getData()
         setSystemCaptionsEnabled(true)
 
-        data.setEnabled(false)
+        data.applyEnabled(false)
 
         assertFalse(data.isApplied)
         assertFalse(data.isEnabled(true))
@@ -73,9 +73,9 @@ class CaptionStylesDataTest {
     @Test
     fun switchedOn_isOnEverywhere() {
         val data = getData()
-        data.setEnabled(false)
+        data.applyEnabled(false)
 
-        data.setEnabled(true)
+        data.applyEnabled(true)
 
         assertTrue(data.isApplied)
         assertTrue(data.isEnabled(false))
@@ -88,7 +88,7 @@ class CaptionStylesDataTest {
         val data = getData()
 
         prefs.onAccountChanged(TestAccounts.FIRST)
-        data.setEnabled(false)
+        data.applyEnabled(false)
         ShadowLooper.shadowMainLooper().idle() // saved before the account changes
 
         prefs.onAccountChanged(TestAccounts.SECOND)

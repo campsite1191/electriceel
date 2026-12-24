@@ -51,22 +51,22 @@ class HideContentData @Inject constructor(
         persistState()
     }
 
-    fun setShortsQuickToggleEnabled(enable: Boolean) {
+    fun applyShortsQuickToggleEnabled(enable: Boolean) {
         MediaServiceData.instance().setShortsQuickToggleEnabled(enable)
         persistState()
     }
 
-    fun setShortsQuickToggleHiding(hide: Boolean) {
+    fun applyShortsQuickToggleHiding(hide: Boolean) {
         MediaServiceData.instance().setShortsQuickToggleHiding(hide)
         persistState()
     }
 
-    fun setWatchedQuickToggleEnabled(enable: Boolean) {
+    fun applyWatchedQuickToggleEnabled(enable: Boolean) {
         MediaServiceData.instance().setWatchedQuickToggleEnabled(enable)
         persistState()
     }
 
-    fun setWatchedQuickToggleHiding(hide: Boolean) {
+    fun applyWatchedQuickToggleHiding(hide: Boolean) {
         MediaServiceData.instance().setWatchedQuickToggleHiding(hide)
         persistState()
     }

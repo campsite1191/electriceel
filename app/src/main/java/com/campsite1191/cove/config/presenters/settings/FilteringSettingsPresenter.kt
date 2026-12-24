@@ -141,8 +141,8 @@ class FilteringSettingsPresenter @Inject constructor(
         for (data in categoryFilterData) {
             options.add(
                 createMenuItem(
-                    data.getTitleResId(),
-                    data.getDescResId(),
+                    data.titleResId,
+                    data.descResId,
                     { sectionFilterSettingsPresenter.category(context!!, data).show() },
                     settingsPanel { rows -> sectionFilterSettingsPresenter.category(context!!, data).appendRows(rows) }
                 )

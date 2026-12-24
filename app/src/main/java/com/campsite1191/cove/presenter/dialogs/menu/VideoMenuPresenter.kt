@@ -898,7 +898,7 @@ class VideoMenuPresenter @Inject constructor(
         val channelId = video.channelId ?: return
         val channelName = video.displayAuthor()
 
-        if (channelName == null || filterExclusionSettingsPresenter.getHidingFilters().isEmpty()) {
+        if (channelName == null || filterExclusionSettingsPresenter.hidingFilters.isEmpty()) {
             return
         }
 
@@ -919,7 +919,7 @@ class VideoMenuPresenter @Inject constructor(
     }
 
     private fun showHideBlockedChannelsSection(blockedChannelData: BlockedChannelData) {
-        if (blockedChannelData.getChannelCount() == 1) { // show on add first channel
+        if (blockedChannelData.channelCount == 1) { // show on add first channel
             BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, true)
         } else if (blockedChannelData.isEmpty) { // hide on remove all
             BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, false)

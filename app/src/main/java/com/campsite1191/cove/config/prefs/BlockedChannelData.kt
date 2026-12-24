@@ -181,24 +181,25 @@ class BlockedChannelData @Inject constructor(
      *
      * @return List of channelId -> channel name
      */
-    @Synchronized
-    fun getChannelIdsWithNames(): List<Pair<String?, String?>> {
-        val result = ArrayList<Pair<String?, String?>>()
+    @get:Synchronized
+    val channelIdsWithNames: List<Pair<String?, String?>>
+        get() {
+            val result = ArrayList<Pair<String?, String?>>()
 
-        for (item in channels) {
-            result.add(Pair(item.channelId, item.channelName))
+            for (item in channels) {
+                result.add(Pair(item.channelId, item.channelName))
+            }
+
+            return result
         }
-
-        return result
-    }
 
     /**
      * Get the count of blacklisted channels
      *
      * @return Number of blacklisted channels
      */
-    @Synchronized
-    fun getChannelCount(): Int = channels.size
+    @get:Synchronized
+    val channelCount: Int get() = channels.size
 
     @get:Synchronized
     val isEmpty: Boolean

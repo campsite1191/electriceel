@@ -13,5 +13,5 @@ class ShowsData @Inject constructor(@ApplicationContext context: Context) : Sect
     /**
      * Shown: unlike a collaboration or a video in Watch later, a show is a kind of card someone may want as it is
      */
-    override fun getDefaultMode(): Int = SectionFilterData.MODE_SHOW
+    override val defaultMode: Int get() = SectionFilterData.MODE_SHOW
 }

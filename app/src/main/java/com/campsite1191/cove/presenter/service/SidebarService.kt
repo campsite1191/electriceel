@@ -326,7 +326,7 @@ class SidebarService @Inject constructor(
      * @param isSynced the data was changed by another device (see onProfileDataSynced)
      */
     private fun restoreState(isSynced: Boolean = false) {
-        val data = prefs.getSidebarData()
+        val data = prefs.sidebarData
 
         val split = Helpers.splitData(data)
 
@@ -398,7 +398,7 @@ class SidebarService @Inject constructor(
 
     fun persistState() {
         keepSettingsLast()
-        prefs.setSidebarData(Helpers.mergeData(pinnedItems, bootSectionId, isSettingsSectionEnabled))
+        prefs.storeSidebarData(Helpers.mergeData(pinnedItems, bootSectionId, isSettingsSectionEnabled))
     }
 
     /**

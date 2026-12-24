@@ -42,7 +42,7 @@ class VideoGroupStreamedTest {
     @After
     fun tearDown() {
         // The defaults
-        data.setMode(SectionFilterData.MODE_MARK)
+        data.applyMode(SectionFilterData.MODE_MARK)
         exclusions.setExcluded(FilterExclusionData.FILTER_STREAMED, "UCclimbing", "World Climbing", false)
         exclusions.setExcluded(FilterExclusionData.FILTER_WATCH_LATER, "UCclimbing", "World Climbing", false)
         Utils.mainHandler.removeCallbacksAndMessages(null)
@@ -257,7 +257,7 @@ class VideoGroupStreamedTest {
      * Every section has the mode, but Gaming: left out of the setting (Show)
      */
     private fun setMode(mode: Int) {
-        data.setMode(mode)
+        data.applyMode(mode)
         data.setMode(MediaGroup.TYPE_GAMING, SectionFilterData.MODE_SHOW)
     }
 

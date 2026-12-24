@@ -22,13 +22,12 @@ class SponsorBlockData @Inject constructor(
     private val globalPreferences: GlobalPreferences
 ) : ProfileChangeListener {
     private val colorCategories: MutableSet<String> = LinkedHashSet()
-    private val actions: MutableSet<SegmentAction> = LinkedHashSet()
+    private val actionsSet: MutableSet<SegmentAction> = LinkedHashSet()
     private var isDontSkipSegmentAgainEnabled = false
     private var isPaidContentNotificationEnabled = false
-    private var ignoredDurationMs: Long = 0
     private val segmentLocalizedMapping: MutableMap<String, Int> = HashMap()
     private val segmentColorMapping: MutableMap<String, Int> = HashMap()
-    private val allCategories: MutableSet<String> = LinkedHashSet()
+    private val allCategoriesSet: MutableSet<String> = LinkedHashSet()
 
     init {
         initLocalizedMapping()
@@ -65,29 +64,29 @@ class SponsorBlockData @Inject constructor(
     }
 
     private fun initAllCategories() {
-        allCategories.clear()
-        allCategories.add(SponsorSegment.CATEGORY_SPONSOR)
-        allCategories.add(SponsorSegment.CATEGORY_INTRO)
-        allCategories.add(SponsorSegment.CATEGORY_OUTRO)
-        allCategories.add(SponsorSegment.CATEGORY_INTERACTION)
-        allCategories.add(SponsorSegment.CATEGORY_SELF_PROMO)
-        allCategories.add(SponsorSegment.CATEGORY_MUSIC_OFF_TOPIC)
-        allCategories.add(SponsorSegment.CATEGORY_PREVIEW_RECAP)
-        allCategories.add(SponsorSegment.CATEGORY_POI_HIGHLIGHT)
-        allCategories.add(SponsorSegment.CATEGORY_FILLER)
+        allCategoriesSet.clear()
+        allCategoriesSet.add(SponsorSegment.CATEGORY_SPONSOR)
+        allCategoriesSet.add(SponsorSegment.CATEGORY_INTRO)
+        allCategoriesSet.add(SponsorSegment.CATEGORY_OUTRO)
+        allCategoriesSet.add(SponsorSegment.CATEGORY_INTERACTION)
+        allCategoriesSet.add(SponsorSegment.CATEGORY_SELF_PROMO)
+        allCategoriesSet.add(SponsorSegment.CATEGORY_MUSIC_OFF_TOPIC)
+        allCategoriesSet.add(SponsorSegment.CATEGORY_PREVIEW_RECAP)
+        allCategoriesSet.add(SponsorSegment.CATEGORY_POI_HIGHLIGHT)
+        allCategoriesSet.add(SponsorSegment.CATEGORY_FILLER)
     }
 
     fun getLocalizedRes(segmentCategory: String?): Int = segmentLocalizedMapping[segmentCategory]!!
 
     fun getColorRes(segmentCategory: String?): Int = segmentColorMapping[segmentCategory]!!
 
-    fun getAllCategories(): Set<String> = allCategories.toSet()
+    val allCategories: Set<String> get() = allCategoriesSet.toSet()
 
     val enabledCategories: Set<String>
         get() {
             val enabledCategories: MutableSet<String> = HashSet()
 
-            for (action in actions) {
+            for (action in actionsSet) {
                 if (action.actionType != ACTION_DO_NOTHING) {
                     enabledCategories.add(action.segmentCategory ?: continue)
                 }
@@ -112,10 +111,10 @@ class SponsorBlockData @Inject constructor(
 
     val isColorMarkersEnabled: Boolean get() = colorCategories.isNotEmpty()
 
-    fun getActions(): Set<SegmentAction> = actions.toSet()
+    val actions: Set<SegmentAction> get() = actionsSet.toSet()
 
     fun getAction(segmentCategory: String?): Int {
-        for (action in actions) {
+        for (action in actionsSet) {
             if (Helpers.equals(action.segmentCategory, segmentCategory)) {
                 return action.actionType
             }
@@ -125,7 +124,7 @@ class SponsorBlockData @Inject constructor(
     }
 
     fun setAction(segmentCategory: String?, actionType: Int) {
-        for (action in actions) {
+        for (action in actionsSet) {
             if (Helpers.equals(action.segmentCategory, segmentCategory)) {
                 action.actionType = actionType
                 break
@@ -137,7 +136,7 @@ class SponsorBlockData @Inject constructor(
 
     val isActionsEnabled: Boolean
         get() {
-            for (action in actions) {
+            for (action in actionsSet) {
                 if (action.actionType != ACTION_DO_NOTHING) {
                     return true
                 }
@@ -148,21 +147,22 @@ class SponsorBlockData @Inject constructor(
 
     fun isDontSkipSegmentAgainEnabled(): Boolean = isDontSkipSegmentAgainEnabled
 
-    fun setDontSkipSegmentAgainEnabled(enabled: Boolean) {
+    fun applyDontSkipSegmentAgainEnabled(enabled: Boolean) {
         isDontSkipSegmentAgainEnabled = enabled
         persistState()
     }
 
     fun isPaidContentNotificationEnabled(): Boolean = isPaidContentNotificationEnabled
 
-    fun setPaidContentNotificationEnabled(enabled: Boolean) {
+    fun applyPaidContentNotificationEnabled(enabled: Boolean) {
         isPaidContentNotificationEnabled = enabled
         persistState()
     }
 
-    fun getIgnoredDurationMs(): Long = ignoredDurationMs
+    var ignoredDurationMs: Long = 0
+        private set
 
-    fun setIgnoredDurationMs(durationMs: Long) {
+    fun applyIgnoredDurationMs(durationMs: Long) {
         ignoredDurationMs = durationMs
         persistState()
     }
@@ -194,33 +194,33 @@ class SponsorBlockData @Inject constructor(
         if (savedColorCategories != null) {
             colorCategories.addAll(Helpers.splitArray(savedColorCategories)!!.toList())
         } else {
-            colorCategories.addAll(allCategories)
+            colorCategories.addAll(allCategoriesSet)
         }
 
         // Another account's are left otherwise
-        actions.clear()
+        actionsSet.clear()
 
         if (savedActions != null) {
             for (action in Helpers.splitArray(savedActions)!!) {
                 val segmentAction = SegmentAction.from(action)
 
                 if (segmentAction != null) {
-                    actions.add(segmentAction)
+                    actionsSet.add(segmentAction)
                 }
             }
         }
 
         // Easy add new segments
-        for (segmentCategory in allCategories) {
+        for (segmentCategory in allCategoriesSet) {
             if (getAction(segmentCategory) == ACTION_UNDEFINED) {
-                actions.add(SegmentAction.from(segmentCategory, getDefaultAction(segmentCategory)))
+                actionsSet.add(SegmentAction.from(segmentCategory, getDefaultAction(segmentCategory)))
             }
         }
     }
 
     private fun persistState() {
         val savedColorCategories = Helpers.mergeArray(*colorCategories.toTypedArray())
-        val savedActions = Helpers.mergeArray(*actions.toTypedArray())
+        val savedActions = Helpers.mergeArray(*actionsSet.toTypedArray())
 
         appPrefs.setProfileData(
             SPONSOR_BLOCK_DATA,

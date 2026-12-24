@@ -173,7 +173,7 @@ class ChannelGroupFilterDataTest {
     fun hidingWatchedVideosSurvivesRestartAndHidesNoArea() {
         val data = getData()
 
-        data.setWatchedHidden(true)
+        data.applyWatchedHidden(true)
         data.persistNow()
         ShadowLooper.shadowMainLooper().idle()
         getPrefs().onAccountChanged(null) // reads the saved values again: what the next start does

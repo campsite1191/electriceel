@@ -88,8 +88,8 @@ class SectionFilterSettingsPresenter @Inject constructor(
      * Home only (see CategoryFilterData)
      */
     fun category(context: Context, data: CategoryFilterData): Panel = Panel(
-        context, data, data.getTitleResId(),
-        R.string.categories_show, R.string.categories_mark, data.getMarkDescResId(), R.string.categories_hide,
+        context, data, data.titleResId,
+        R.string.categories_show, R.string.categories_mark, data.markDescResId, R.string.categories_hide,
         false, false, 0, false
     )
 
@@ -174,8 +174,8 @@ class SectionFilterSettingsPresenter @Inject constructor(
                 val option: OptionItem = UiOptionItem.from(
                     context!!.getString(pair[0]),
                     getModeDescription(pair[1]),
-                    { mData.setMode(pair[1]) },
-                    mData.getMode() == pair[1]
+                    { mData.applyMode(pair[1]) },
+                    mData.mode == pair[1]
                 )
                 options.add(option)
                 addMode(option, pair[1], hideModes, markModes)
@@ -265,10 +265,10 @@ class SectionFilterSettingsPresenter @Inject constructor(
                 { option ->
                     if (option.isSelected()) {
                         // Starts on: the videos are hidden as before
-                        mData.setQuickToggleHiding(true)
+                        mData.applyQuickToggleHiding(true)
                     }
 
-                    mData.setQuickToggleEnabled(option.isSelected())
+                    mData.applyQuickToggleEnabled(option.isSelected())
                 },
                 mData.isQuickToggleEnabled()
             )
@@ -286,8 +286,8 @@ class SectionFilterSettingsPresenter @Inject constructor(
             for (pair in AiSListSettingsPresenter.MARK_COLORS) {
                 val option: OptionItem = UiOptionItem.from(
                     context!!.getString(pair[0]),
-                    { mData.setMarkColor(pair[1]) },
-                    mData.getMarkColor() == pair[1]
+                    { mData.applyMarkColor(pair[1]) },
+                    mData.markColor == pair[1]
                 )
                 option.setRequired(*required)
                 options.add(option)

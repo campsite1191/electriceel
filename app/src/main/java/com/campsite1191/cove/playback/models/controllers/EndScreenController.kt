@@ -41,7 +41,7 @@ class EndScreenController :
 
     override fun onInit() {
         mData = EndScreenDataEntryPoint.from(getContext())
-        mData?.setOnChange(this)
+        mData?.registerOnChange(this)
     }
 
     override fun onNewVideo(item: Video?) {

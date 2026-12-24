@@ -74,7 +74,7 @@ class MembershipManagerTest {
     fun memberSeesThem() {
         assertTrue(resolve())
 
-        assertEquals(SectionFilterData.MODE_SHOW, getData().getMode())
+        assertEquals(SectionFilterData.MODE_SHOW, getData().mode)
         assertEquals(listOf(ACCOUNT), mReads)
     }
 
@@ -84,7 +84,7 @@ class MembershipManagerTest {
 
         assertTrue(resolve())
 
-        assertEquals(SectionFilterData.MODE_HIDE, getData().getMode())
+        assertEquals(SectionFilterData.MODE_HIDE, getData().mode)
     }
 
     /**
@@ -107,7 +107,7 @@ class MembershipManagerTest {
         assertTrue(resolve())
 
         assertTrue(mReads.isEmpty())
-        assertEquals(SectionFilterData.MODE_HIDE, getData().getMode())
+        assertEquals(SectionFilterData.MODE_HIDE, getData().mode)
     }
 
     /**
@@ -115,12 +115,12 @@ class MembershipManagerTest {
      */
     @Test
     fun readOnlyWhileHidden() {
-        getData().setMode(SectionFilterData.MODE_MARK)
+        getData().applyMode(SectionFilterData.MODE_MARK)
 
         assertTrue(resolve())
 
         assertTrue(mReads.isEmpty())
-        assertEquals(SectionFilterData.MODE_MARK, getData().getMode())
+        assertEquals(SectionFilterData.MODE_MARK, getData().mode)
     }
 
     @Test
@@ -140,7 +140,7 @@ class MembershipManagerTest {
 
         assertEquals(listOf(true, true), done)
         assertEquals(1, mReads.size)
-        assertEquals(SectionFilterData.MODE_SHOW, getData().getMode())
+        assertEquals(SectionFilterData.MODE_SHOW, getData().mode)
     }
 
     /**
@@ -154,7 +154,7 @@ class MembershipManagerTest {
         assertTrue(resolve())
 
         assertEquals(1, mReads.size)
-        assertEquals(SectionFilterData.MODE_HIDE, getData().getMode())
+        assertEquals(SectionFilterData.MODE_HIDE, getData().mode)
     }
 
     /**
@@ -170,7 +170,7 @@ class MembershipManagerTest {
         assertTrue(resolve())
 
         assertEquals(2, mReads.size)
-        assertEquals(SectionFilterData.MODE_SHOW, getData().getMode())
+        assertEquals(SectionFilterData.MODE_SHOW, getData().mode)
     }
 
     /**
@@ -186,12 +186,12 @@ class MembershipManagerTest {
         ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS)
 
         assertEquals(listOf(true), done)
-        assertEquals(SectionFilterData.MODE_HIDE, getData().getMode())
+        assertEquals(SectionFilterData.MODE_HIDE, getData().mode)
 
         read.onNext(mMemberships.getValue(ACCOUNT))
         read.onComplete()
 
-        assertEquals(SectionFilterData.MODE_SHOW, getData().getMode())
+        assertEquals(SectionFilterData.MODE_SHOW, getData().mode)
     }
 
     /**
@@ -207,14 +207,14 @@ class MembershipManagerTest {
         read.onNext(mMemberships.getValue(ACCOUNT))
         read.onComplete()
 
-        assertEquals(SectionFilterData.MODE_HIDE, getData().getMode())
+        assertEquals(SectionFilterData.MODE_HIDE, getData().mode)
 
         // The one left is read again when picked again
         mAccount = ACCOUNT
         mPendingRead = null
 
         assertTrue(resolve())
-        assertEquals(SectionFilterData.MODE_SHOW, getData().getMode())
+        assertEquals(SectionFilterData.MODE_SHOW, getData().mode)
     }
 
     @Test
@@ -225,7 +225,7 @@ class MembershipManagerTest {
         assertTrue(mManager.isNeededFor(members))
         assertFalse(mManager.isNeededFor(others))
 
-        getData().setMode(SectionFilterData.MODE_SHOW)
+        getData().applyMode(SectionFilterData.MODE_SHOW)
 
         assertFalse(mManager.isNeededFor(members))
     }

@@ -408,7 +408,7 @@ open class VideoStateController : BasePlayerController() {
 
     private fun resetGlobalSpeedIfNeeded() {
         if (!getPlayerData().isAllSpeedEnabled) {
-            getPlayerData().setSpeed(1.0f)
+            getPlayerData().applySpeed(1.0f)
         }
     }
 

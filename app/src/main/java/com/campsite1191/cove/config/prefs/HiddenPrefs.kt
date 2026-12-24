@@ -8,9 +8,9 @@ import javax.inject.Singleton
 
 @Singleton
 class HiddenPrefs @Inject constructor(@ApplicationContext context: Context) : SharedPreferencesBase(context, SHARED_PREFERENCES_NAME) {
-    fun getUniqueId(): String? = getString(UNIQUE_ID, null)
+    val uniqueId: String? get() = getString(UNIQUE_ID, null)
 
-    fun setUniqueId(id: String?) {
+    fun applyUniqueId(id: String?) {
         putString(UNIQUE_ID, id)
     }
 

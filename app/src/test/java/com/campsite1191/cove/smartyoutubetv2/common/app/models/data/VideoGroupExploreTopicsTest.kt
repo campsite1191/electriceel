@@ -41,8 +41,8 @@ class VideoGroupExploreTopicsTest {
     @After
     fun tearDown() {
         // The defaults
-        data.setMode(SectionFilterData.MODE_SHOW)
-        TopChannelsDataEntryPoint.from(RuntimeEnvironment.getApplication()).setMode(SectionFilterData.MODE_SHOW)
+        data.applyMode(SectionFilterData.MODE_SHOW)
+        TopChannelsDataEntryPoint.from(RuntimeEnvironment.getApplication()).applyMode(SectionFilterData.MODE_SHOW)
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
@@ -142,7 +142,7 @@ class VideoGroupExploreTopicsTest {
     @Test
     fun topChannelsSettingIsApart() {
         setMode(SectionFilterData.MODE_HIDE)
-        TopChannelsDataEntryPoint.from(RuntimeEnvironment.getApplication()).setMode(SectionFilterData.MODE_MARK)
+        TopChannelsDataEntryPoint.from(RuntimeEnvironment.getApplication()).applyMode(SectionFilterData.MODE_MARK)
 
         val channels = createGroup(MediaGroup.TYPE_HOME, TestMediaGroup(true, false, createChannel()))
 
@@ -150,7 +150,7 @@ class VideoGroupExploreTopicsTest {
         assertTrue(channels.get(0)!!.isTopChannelMarked)
 
         setMode(SectionFilterData.MODE_MARK)
-        TopChannelsDataEntryPoint.from(RuntimeEnvironment.getApplication()).setMode(SectionFilterData.MODE_HIDE)
+        TopChannelsDataEntryPoint.from(RuntimeEnvironment.getApplication()).applyMode(SectionFilterData.MODE_HIDE)
 
         val topics = createGroup(MediaGroup.TYPE_HOME, createTopicRow())
 
@@ -162,7 +162,7 @@ class VideoGroupExploreTopicsTest {
      * Every section has the mode, but Gaming: left out of the setting (Show)
      */
     private fun setMode(mode: Int) {
-        data.setMode(mode)
+        data.applyMode(mode)
         data.setMode(MediaGroup.TYPE_GAMING, SectionFilterData.MODE_SHOW)
     }
 

@@ -428,7 +428,7 @@ class AppDialogUtil private constructor() {
             return UiOptionItem.from(
                 context.getString(R.string.subtitle_sentences),
                 context.getString(R.string.subtitle_sentences_desc),
-                { optionItem -> data.setEnabled(optionItem.isSelected()) },
+                { optionItem -> data.applyEnabled(optionItem.isSelected()) },
                 data.isEnabled()
             )
         }
@@ -441,7 +441,7 @@ class AppDialogUtil private constructor() {
             return UiOptionItem.from(
                 context.getString(R.string.caption_styles),
                 context.getString(R.string.caption_styles_desc),
-                { optionItem -> data.setEnabled(optionItem.isSelected()) },
+                { optionItem -> data.applyEnabled(optionItem.isSelected()) },
                 data.isEnabled(isShownStyled)
             )
         }
@@ -574,7 +574,7 @@ class AppDialogUtil private constructor() {
                                 // playerData.setSpeed(playbackController.getVideo().channelId, speed);
                                 playbackController.setSpeed(speed)
                             } else {
-                                playerData.setSpeed(speed)
+                                playerData.applySpeed(speed)
                             }
                         },
                         (if (playbackController != null) playbackController.getSpeed() else playerData.speed) == speed
@@ -769,10 +769,10 @@ class AppDialogUtil private constructor() {
                             context.resources.getQuantityString(R.plurals.seconds, sec.toInt(), Helpers.toString(sec))
                         },
                         { _ ->
-                            sponsorBlockData.setIgnoredDurationMs(durationMs.toLong())
+                            sponsorBlockData.applyIgnoredDurationMs(durationMs.toLong())
                             onSetCallback.run()
                         },
-                        durationMs.toLong() == sponsorBlockData.getIgnoredDurationMs()
+                        durationMs.toLong() == sponsorBlockData.ignoredDurationMs
                     )
                 )
             }

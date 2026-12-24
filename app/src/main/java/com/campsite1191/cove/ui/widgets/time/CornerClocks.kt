@@ -124,7 +124,7 @@ class CornerClocksUpdater(context: Context) :
 
         if (enabled) {
             TickleManager.instance().addListener(this)
-            playerData.setOnChange(this)
+            playerData.registerOnChange(this)
             update()
         } else {
             TickleManager.instance().removeListener(this)

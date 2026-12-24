@@ -93,8 +93,7 @@ import kotlin.math.sin
 // Wide enough for a full query at 10-foot size, while leaving room for the end-aligned clock when the
 // rail expands (255dp) on a 960dp-wide TV screen.
 private val SearchFieldWidth = 423.dp
-private val FilterSummaryTop = 6.dp
-private val FilterSummaryEndInset = 4.dp
+private val FilterSummaryTop = 4.dp
 private val ListeningWaveWidth = 132.dp
 private val ListeningWaveHeight = 48.dp
 private val ListeningWaveCount = 9
@@ -120,6 +119,7 @@ fun SearchScreen(
     val fieldRequester = remember { FocusRequester() }
     val micRequester = remember { FocusRequester() }
     val filterRequester = remember { FocusRequester() }
+    val suggestionRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val view = LocalView.current
 
@@ -160,6 +160,11 @@ fun SearchScreen(
     var filterDialogWasOpen by remember { mutableStateOf(false) }
     LaunchedEffect(state.showFilterDialog) {
         if (filterDialogWasOpen && !state.showFilterDialog) {
+            var waitFrames = 0
+            while (waitFrames < 30 && !view.hasWindowFocus()) {
+                withFrameNanos { }
+                waitFrames++
+            }
             controller.focusFilter()
         }
         filterDialogWasOpen = state.showFilterDialog
@@ -180,7 +185,8 @@ fun SearchScreen(
                         state = state,
                         controller = controller,
                         callbacks = callbacks,
-                        results = results
+                        results = results,
+                        suggestionRequester = suggestionRequester
                     )
                 },
                 leadingTopBar = {
@@ -190,7 +196,8 @@ fun SearchScreen(
                         callbacks = callbacks,
                         fieldRequester = fieldRequester,
                         micRequester = micRequester,
-                        filterRequester = filterRequester
+                        filterRequester = filterRequester,
+                        suggestionRequester = suggestionRequester
                     )
                 },
                 requestContentFocus = false
@@ -214,7 +221,8 @@ private fun SearchTopBar(
     callbacks: SearchScreenCallbacks,
     fieldRequester: FocusRequester,
     micRequester: FocusRequester,
-    filterRequester: FocusRequester
+    filterRequester: FocusRequester,
+    suggestionRequester: FocusRequester
 ) {
     val focusManager = LocalFocusManager.current
     val showResults = !state.isListening && !state.showSuggestions && state.hasResults
@@ -222,7 +230,11 @@ private fun SearchTopBar(
         if (showResults) {
             callbacks.onFocusResultsRequested()
         } else if (state.showSuggestions && !state.isListening && state.suggestions.isNotEmpty()) {
-            focusManager.moveFocus(FocusDirection.Down)
+            try {
+                suggestionRequester.requestFocus()
+            } catch (e: IllegalStateException) {
+                focusManager.moveFocus(FocusDirection.Down)
+            }
         }
     }
 
@@ -383,6 +395,9 @@ private fun MicButton(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val motionScheme = MaterialTheme.motionScheme
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val fieldKey = if (rtl) Key.DirectionRight else Key.DirectionLeft
+    val filterKey = if (rtl) Key.DirectionLeft else Key.DirectionRight
     var focused by remember { mutableStateOf(false) }
     val background by animateColorAsState(
         targetValue = when {
@@ -436,12 +451,12 @@ private fun MicButton(
                 }
 
                 when (event.key) {
-                    Key.DirectionLeft -> {
+                    fieldKey -> {
                         controller.focusField()
                         true
                     }
 
-                    Key.DirectionRight -> {
+                    filterKey -> {
                         controller.focusFilter()
                         true
                     }
@@ -486,6 +501,9 @@ private fun FilterButton(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val motionScheme = MaterialTheme.motionScheme
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val micKey = if (rtl) Key.DirectionRight else Key.DirectionLeft
+    val edgeKey = if (rtl) Key.DirectionLeft else Key.DirectionRight
     var focused by remember { mutableStateOf(false) }
     val background by animateColorAsState(
         targetValue = when {
@@ -527,10 +545,12 @@ private fun FilterButton(
                 }
 
                 when (event.key) {
-                    Key.DirectionLeft -> {
+                    micKey -> {
                         controller.focusMic()
                         true
                     }
+
+                    edgeKey -> true
 
                     Key.DirectionDown -> {
                         onDown()
@@ -567,7 +587,8 @@ private fun SearchContent(
     state: SearchUiState,
     controller: SearchScreenController,
     callbacks: SearchScreenCallbacks,
-    results: ComposeRowsSection
+    results: ComposeRowsSection,
+    suggestionRequester: FocusRequester
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val contentLeft = dimensionResource(R.dimen.content_left)
@@ -588,7 +609,7 @@ private fun SearchContent(
                     summary = state.filterSummary,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(top = FilterSummaryTop, end = endMargin + FilterSummaryEndInset)
+                        .padding(top = FilterSummaryTop, end = endMargin)
                 )
             }
 
@@ -614,7 +635,8 @@ private fun SearchContent(
                             state = state,
                             callbacks = callbacks,
                             contentLeft = contentLeft,
-                            endMargin = endMargin
+                            endMargin = endMargin,
+                            firstRequester = suggestionRequester
                         )
 
                         showLoading -> LoadingIndicator(
@@ -635,14 +657,32 @@ private fun SearchContent(
 
 @Composable
 private fun FilterSummaryText(summary: String, modifier: Modifier = Modifier) {
-    Text(
-        text = summary,
-        style = MaterialTheme.typography.labelLargeEmphasized,
-        color = MaterialTheme.colorScheme.primary,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = modifier
-    )
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_tune),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(16.dp)
+            )
+            Text(
+                text = summary,
+                style = MaterialTheme.typography.labelLargeEmphasized,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
 }
 
 @Composable
@@ -650,9 +690,15 @@ private fun SuggestionsList(
     state: SearchUiState,
     callbacks: SearchScreenCallbacks,
     contentLeft: Dp,
-    endMargin: Dp
+    endMargin: Dp,
+    firstRequester: FocusRequester
 ) {
     val suggestionHeight = dimensionResource(R.dimen.search_suggestion_height)
+    val requesters = remember(state.suggestions, firstRequester) {
+        List(state.suggestions.size) { index ->
+            if (index == 0) firstRequester else FocusRequester()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -674,11 +720,16 @@ private fun SuggestionsList(
             itemsIndexed(
                 items = state.suggestions,
                 key = { _, suggestion -> suggestion }
-            ) { _, suggestion ->
+            ) { index, suggestion ->
                 SuggestionRow(
                     suggestion = suggestion,
                     height = suggestionHeight,
-                    callbacks = callbacks
+                    isFirst = index == 0,
+                    isLast = index == state.suggestions.lastIndex,
+                    callbacks = callbacks,
+                    requester = requesters.getOrNull(index),
+                    previousRequester = requesters.getOrNull(index - 1),
+                    nextRequester = requesters.getOrNull(index + 1)
                 )
             }
         }
@@ -689,10 +740,18 @@ private fun SuggestionsList(
 private fun SuggestionRow(
     suggestion: String,
     height: Dp,
-    callbacks: SearchScreenCallbacks
+    isFirst: Boolean,
+    isLast: Boolean,
+    callbacks: SearchScreenCallbacks,
+    requester: FocusRequester? = null,
+    previousRequester: FocusRequester? = null,
+    nextRequester: FocusRequester? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val motionScheme = MaterialTheme.motionScheme
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val startKey = if (rtl) Key.DirectionRight else Key.DirectionLeft
+    val endKey = if (rtl) Key.DirectionLeft else Key.DirectionRight
     var focused by remember { mutableStateOf(false) }
     var longClicked by remember { mutableStateOf(false) }
     val background by animateColorAsState(
@@ -710,6 +769,7 @@ private fun SuggestionRow(
         modifier = Modifier
             .fillMaxWidth()
             .height(height)
+            .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .onPreviewKeyEvent { event ->
                 val center = event.key == Key.DirectionCenter || event.key == Key.Enter
@@ -729,13 +789,31 @@ private fun SuggestionRow(
 
                     event.type == KeyEventType.KeyDown && event.key == Key.DirectionUp -> {
                         longClicked = false
-                        callbacks.onFocusFieldRequested()
+                        if (isFirst) {
+                            callbacks.onFocusFieldRequested()
+                            true
+                        } else {
+                            previousRequester.tryRequestFocus()
+                        }
+                    }
+
+                    event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown -> {
+                        longClicked = false
+                        if (isLast) {
+                            true
+                        } else {
+                            nextRequester.tryRequestFocus()
+                        }
+                    }
+
+                    event.type == KeyEventType.KeyDown && event.key == startKey -> {
+                        longClicked = false
+                        callbacks.onFocusRailRequested()
                         true
                     }
 
-                    event.type == KeyEventType.KeyDown && event.key == Key.DirectionLeft -> {
+                    event.type == KeyEventType.KeyDown && event.key == endKey -> {
                         longClicked = false
-                        callbacks.onFocusRailRequested()
                         true
                     }
 
@@ -773,6 +851,18 @@ private fun SuggestionRow(
                 overflow = TextOverflow.Ellipsis
             )
         }
+    }
+}
+
+private fun FocusRequester?.tryRequestFocus(): Boolean {
+    if (this == null) {
+        return false
+    }
+    return try {
+        requestFocus()
+        true
+    } catch (e: IllegalStateException) {
+        false
     }
 }
 

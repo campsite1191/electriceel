@@ -134,10 +134,10 @@ class HideContentSettingsPresenter @Inject constructor(
             { option ->
                 if (option.isSelected()) {
                     // Starts on: the options apply as before
-                    hideContentData.setShortsQuickToggleHiding(true)
+                    hideContentData.applyShortsQuickToggleHiding(true)
                 }
 
-                hideContentData.setShortsQuickToggleEnabled(option.isSelected())
+                hideContentData.applyShortsQuickToggleEnabled(option.isSelected())
             },
             mediaServiceData.isShortsQuickToggleEnabled()
         )
@@ -272,10 +272,10 @@ class HideContentSettingsPresenter @Inject constructor(
             { option ->
                 if (option.isSelected()) {
                     // Starts on: the options apply as before
-                    hideContentData.setWatchedQuickToggleHiding(true)
+                    hideContentData.applyWatchedQuickToggleHiding(true)
                 }
 
-                hideContentData.setWatchedQuickToggleEnabled(option.isSelected())
+                hideContentData.applyWatchedQuickToggleEnabled(option.isSelected())
             },
             mediaServiceData.isWatchedQuickToggleEnabled()
         )
@@ -295,7 +295,7 @@ class HideContentSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.hide_watched_from_subscription_groups),
-                { option -> channelGroups.setWatchedHidden(option.isSelected()) },
+                { option -> channelGroups.applyWatchedHidden(option.isSelected()) },
                 channelGroups.isWatchedHidden()
             )
         )

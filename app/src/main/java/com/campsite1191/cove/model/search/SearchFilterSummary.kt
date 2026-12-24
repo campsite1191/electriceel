@@ -21,12 +21,13 @@ object SearchFilterSummary {
         if (Helpers.check(options, SearchOptions.FEATURE_4K)) labels.add(R.string.video_feature_4k)
         if (Helpers.check(options, SearchOptions.FEATURE_HDR)) labels.add(R.string.video_feature_hdr)
 
-        if (labels.isEmpty()) {
+        val sortByViews = Helpers.check(options, SearchOptions.SORT_BY_VIEW_COUNT)
+        if (labels.isEmpty() && !sortByViews) {
             return emptyList()
         }
 
         labels.add(
-            if (Helpers.check(options, SearchOptions.SORT_BY_VIEW_COUNT)) {
+            if (sortByViews) {
                 R.string.sort_by_views
             } else {
                 R.string.sort_by_relevance

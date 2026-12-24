@@ -54,11 +54,11 @@ object CardText {
         var text = text
 
         if (video.isStreamedMarked) {
-            text = addMark(context, text, R.string.streamed_label, StreamedDataEntryPoint.from(context).getMarkColor(), selected)
+            text = addMark(context, text, R.string.streamed_label, StreamedDataEntryPoint.from(context).markColor, selected)
         }
 
         if (video.isLiveMarked) {
-            text = addMark(context, text, R.string.live_label, StreamedDataEntryPoint.from(context).getMarkColor(), selected)
+            text = addMark(context, text, R.string.live_label, StreamedDataEntryPoint.from(context).markColor, selected)
         }
 
         if (video.categoryMarks != 0) {
@@ -66,27 +66,27 @@ object CardText {
         }
 
         if (video.isExploreTopicMarked) {
-            text = addMark(context, text, R.string.explore_topic_label, ExploreTopicsDataEntryPoint.from(context).getMarkColor(), selected)
+            text = addMark(context, text, R.string.explore_topic_label, ExploreTopicsDataEntryPoint.from(context).markColor, selected)
         }
 
         if (video.isTopChannelMarked) {
-            text = addMark(context, text, R.string.top_channel_label, TopChannelsDataEntryPoint.from(context).getMarkColor(), selected)
+            text = addMark(context, text, R.string.top_channel_label, TopChannelsDataEntryPoint.from(context).markColor, selected)
         }
 
         if (video.isMembersMarked) {
-            text = addMark(context, text, getMembersLabel(context, video), MembersDataEntryPoint.from(context).getMarkColor(), selected)
+            text = addMark(context, text, getMembersLabel(context, video), MembersDataEntryPoint.from(context).markColor, selected)
         }
 
         if (video.isShowMarked) {
-            text = addMark(context, text, R.string.show_label, ShowsDataEntryPoint.from(context).getMarkColor(), selected)
+            text = addMark(context, text, R.string.show_label, ShowsDataEntryPoint.from(context).markColor, selected)
         }
 
         if (video.isInWatchLater) {
-            text = addMark(context, text, R.string.watch_later_label, WatchLaterDataEntryPoint.from(context).getMarkColor(), selected)
+            text = addMark(context, text, R.string.watch_later_label, WatchLaterDataEntryPoint.from(context).markColor, selected)
         }
 
         if (video.isCollaboration) {
-            text = addMark(context, text, R.string.collaboration_mark, CollaborationsDataEntryPoint.from(context).getMarkColor(), selected)
+            text = addMark(context, text, R.string.collaboration_mark, CollaborationsDataEntryPoint.from(context).markColor, selected)
         }
 
         if (video.aiMarkList != -1) {
@@ -132,7 +132,7 @@ object CardText {
 
         for (i in filters.indices.reversed()) {
             if ((categoryMarks and (1 shl i)) != 0) {
-                text = addMark(context, text, filters[i].getLabelResId(), filters[i].getMarkColor(), selected)
+                text = addMark(context, text, filters[i].labelResId, filters[i].markColor, selected)
             }
         }
 

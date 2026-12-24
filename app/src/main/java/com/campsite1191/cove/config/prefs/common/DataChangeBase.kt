@@ -10,7 +10,7 @@ abstract class DataChangeBase {
 
     private val onChangeList: MutableSet<OnDataChange> = Collections.newSetFromMap(WeakHashMap())
 
-    fun setOnChange(callback: OnDataChange) {
+    fun registerOnChange(callback: OnDataChange) {
         synchronized(onChangeList) { onChangeList.add(callback) }
     }
 

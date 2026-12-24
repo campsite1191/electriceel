@@ -436,7 +436,7 @@ class GeneralSettingsPresenter @Inject constructor(
     }
 
     private fun appendProxy(settingsPresenter: SettingsRows) {
-        val proxyConfig = networkData.getProxyConfig()
+        val proxyConfig = networkData.proxyConfig
 
         val typeOptions = mutableListOf<OptionItem>()
         for (pair in arrayOf(
@@ -449,7 +449,7 @@ class GeneralSettingsPresenter @Inject constructor(
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
                     {
-                        val config = networkData.getProxyConfig()
+                        val config = networkData.proxyConfig
                         updateProxyConfig(
                             if (typeIndex < 0) {
                                 config.copy(isEnabled = false)
@@ -488,7 +488,7 @@ class GeneralSettingsPresenter @Inject constructor(
     }
 
     private fun showProxyHostDialog() {
-        val config = networkData.getProxyConfig()
+        val config = networkData.proxyConfig
 
         SimpleEditDialog.showUrl(
             context,
@@ -502,7 +502,7 @@ class GeneralSettingsPresenter @Inject constructor(
     }
 
     private fun showProxyPortDialog() {
-        val config = networkData.getProxyConfig()
+        val config = networkData.proxyConfig
 
         SimpleEditDialog.show(
             context,
@@ -523,7 +523,7 @@ class GeneralSettingsPresenter @Inject constructor(
     }
 
     private fun showProxyUsernameDialog() {
-        val config = networkData.getProxyConfig()
+        val config = networkData.proxyConfig
 
         SimpleEditDialog.showOptional(
             context,
@@ -537,7 +537,7 @@ class GeneralSettingsPresenter @Inject constructor(
     }
 
     private fun showProxyPasswordDialog() {
-        val config = networkData.getProxyConfig()
+        val config = networkData.proxyConfig
 
         SimpleEditDialog.showPasswordOptional(
             context,
@@ -554,7 +554,7 @@ class GeneralSettingsPresenter @Inject constructor(
      * Saved now: the WebViews take it at once, the OkHttp client and Cronet's engine at the next start
      */
     private fun updateProxyConfig(config: ProxyConfig) {
-        networkData.setProxyConfig(config)
+        networkData.applyProxyConfig(config)
         restartApp = true
     }
 

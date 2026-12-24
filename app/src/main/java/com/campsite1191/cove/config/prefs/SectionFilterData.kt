@@ -49,20 +49,21 @@ abstract class SectionFilterData protected constructor(context: Context, dataKey
      * The strongest mode of the sections (MODE_* are in that order): Hide when the filter hides in one of them, else Mark when it
      * marks in one, else Show
      */
-    fun getMode(): Int {
-        val markedOrHidden = markedOrHiddenBits and sectionBits
+    val mode: Int
+        get() {
+            val markedOrHidden = markedOrHiddenBits and sectionBits
 
-        if (markedOrHidden == 0) {
-            return MODE_SHOW
+            if (markedOrHidden == 0) {
+                return MODE_SHOW
+            }
+
+            return if ((markedOrHidden and hideBits and (1 shl MediaGroup.TYPE_HISTORY).inv()) != 0) MODE_HIDE else MODE_MARK
         }
-
-        return if ((markedOrHidden and hideBits and (1 shl MediaGroup.TYPE_HISTORY).inv()) != 0) MODE_HIDE else MODE_MARK
-    }
 
     /**
      * Every section has the mode now, the ones added later too (e.g. Show: the filter is off)
      */
-    fun setMode(mode: Int) {
+    fun applyMode(mode: Int) {
         if (!isMode(mode)) {
             return
         }
@@ -78,7 +79,7 @@ abstract class SectionFilterData protected constructor(context: Context, dataKey
     /**
      * The mode of every section until one is picked
      */
-    protected open fun getDefaultMode(): Int = DEFAULT_MODE
+    protected open val defaultMode: Int get() = DEFAULT_MODE
 
     /**
      * A mode was picked, for a section or for all of them, and saved
@@ -99,9 +100,9 @@ abstract class SectionFilterData protected constructor(context: Context, dataKey
     private val modeOfAll: Int
         get() {
             // A value never set is saved as "null" when a later one is set, and comes back as -1
-            val mode = getInt(MODE_INDEX, getDefaultMode())
+            val mode = getInt(MODE_INDEX, defaultMode)
 
-            return if (isMode(mode)) mode else getDefaultMode()
+            return if (isMode(mode)) mode else defaultMode
         }
 
     /**
@@ -166,19 +167,20 @@ abstract class SectionFilterData protected constructor(context: Context, dataKey
      * ARGB color of the label or [AiSListFilterData.MARK_COLOR_OFF] (the card text color).
      * The card text color by default, unless the filter has another default (see getDefaultMarkColor).
      */
-    fun getMarkColor(): Int {
-        // A value never set is saved as "null" when a later one is set, and comes back as -1 (not a color of the menu)
-        val color = getInt(MARK_COLOR_INDEX, getDefaultMarkColor())
+    val markColor: Int
+        get() {
+            // A value never set is saved as "null" when a later one is set, and comes back as -1 (not a color of the menu)
+            val color = getInt(MARK_COLOR_INDEX, defaultMarkColor)
 
-        return if (color == -1) getDefaultMarkColor() else color
-    }
+            return if (color == -1) defaultMarkColor else color
+        }
 
     /**
      * The label color until one is picked
      */
-    protected open fun getDefaultMarkColor(): Int = AiSListFilterData.MARK_COLOR_OFF
+    protected open val defaultMarkColor: Int get() = AiSListFilterData.MARK_COLOR_OFF
 
-    fun setMarkColor(color: Int) {
+    fun applyMarkColor(color: Int) {
         setInt(MARK_COLOR_INDEX, color)
     }
 
@@ -187,7 +189,7 @@ abstract class SectionFilterData protected constructor(context: Context, dataKey
      */
     fun isQuickToggleEnabled(): Boolean = getBoolean(QUICK_TOGGLE_INDEX)
 
-    fun setQuickToggleEnabled(enable: Boolean) {
+    fun applyQuickToggleEnabled(enable: Boolean) {
         setBoolean(QUICK_TOGGLE_INDEX, enable)
     }
 
@@ -196,7 +198,7 @@ abstract class SectionFilterData protected constructor(context: Context, dataKey
      */
     fun isQuickToggleHiding(): Boolean = !getBoolean(QUICK_TOGGLE_SHOWING_INDEX)
 
-    fun setQuickToggleHiding(hide: Boolean) {
+    fun applyQuickToggleHiding(hide: Boolean) {
         setBoolean(QUICK_TOGGLE_SHOWING_INDEX, !hide)
     }
 

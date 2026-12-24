@@ -441,7 +441,7 @@ class MainUISettingsPresenter @Inject constructor(
         val listedIds = HashSet<String>()
         val listedGroupIds = HashSet<String>()
         val channels: List<MediaItem?>? = subscribedChannels?.mediaItems
-        val kinds: MutableList<Int> = ArrayList(HomeRowsData.getYouTubeKinds())
+        val kinds: MutableList<Int> = ArrayList(HomeRowsData.youTubeKinds)
         kinds.add(MediaGroup.ROW_KIND_NONE) // the rest of them
 
         for (kind in kinds) {
@@ -459,7 +459,7 @@ class MainUISettingsPresenter @Inject constructor(
         rowOptions.add(
             UiOptionItem.from(
                 context!!.getString(R.string.header_subscriptions),
-                { option -> data.setSubscriptionsAdded(option.isSelected()) },
+                { option -> data.applySubscriptionsAdded(option.isSelected()) },
                 data.isSubscriptionsAdded()
             )
         )
@@ -483,7 +483,7 @@ class MainUISettingsPresenter @Inject constructor(
         }
 
         // The added ones not listed above, they still can be removed: a group that's gone, a channel that isn't subscribed
-        for (row in data.getRows()) {
+        for (row in data.rows) {
             if (row.type == Row.TYPE_CHANNEL_GROUP && row.channelGroupId != null && listedGroupIds.add(row.channelGroupId)) {
                 groupOptions.add(createHomeRowChannelGroupOption(data, row.channelGroupId!!, getHomeRowTitle(row, data)))
             } else if (row.type == Row.TYPE_CHANNEL && row.channelId != null && listedIds.add(row.channelId)) {
@@ -553,7 +553,7 @@ class MainUISettingsPresenter @Inject constructor(
             return false
         }
 
-        for (kind in HomeRowsData.getYouTubeKinds()) {
+        for (kind in HomeRowsData.youTubeKinds) {
             if (data.isYouTubeRowShown(kind) && !isHiddenByHideContent(kind)) {
                 return true
             }
@@ -606,7 +606,7 @@ class MainUISettingsPresenter @Inject constructor(
         val options = mutableListOf<OptionItem>()
 
         // The rest come after them (see HomeRowsData.setRows)
-        for (row in data.getRows()) {
+        for (row in data.rows) {
             if (isHomeRowShown(row, data)) {
                 options.add(UiOptionItem.from(getHomeRowTitle(row, data), null, false, row))
             }
@@ -619,7 +619,7 @@ class MainUISettingsPresenter @Inject constructor(
                 rows.add(item.getData() as Row)
             }
 
-            data.setRows(rows)
+            data.applyRows(rows)
         }
     }
 
@@ -711,7 +711,7 @@ class MainUISettingsPresenter @Inject constructor(
     private fun showContextMenuOrder(menu: Int) {
         val options = mutableListOf<OptionItem>()
 
-        val menuNames = getMenuNames()
+        val menuNames = menuNames
 
         // The disabled ones come after them (see MainUIData.setMenuItemsOrder)
         for (menuItem in mainUIData.getMenuItemsOrdered(menu)) {
@@ -792,7 +792,7 @@ class MainUISettingsPresenter @Inject constructor(
     private fun appendContextMenuItemsCategory(settingsPresenter: SettingsRows, menu: Int) {
         val options = mutableListOf<OptionItem>()
 
-        val menuNames = getMenuNames()
+        val menuNames = menuNames
 
         for (menuItem in mainUIData.getMenuItemsOrdered(menu)) {
             val nameResId: Int? = menuNames[menuItem]
@@ -851,62 +851,63 @@ class MainUISettingsPresenter @Inject constructor(
         settingsPresenter.appendRadioCategory(context!!.getString(R.string.boot_to_section), options)
     }
 
-    private fun getMenuNames(): Map<Long, Int> {
-        val menuNames = HashMap<Long, Int>()
-        menuNames[MainUIData.MENU_ITEM_MARK_AS_WATCHED] = R.string.mark_as_watched
-        menuNames[MainUIData.MENU_ITEM_OPEN_CHANNEL] = R.string.open_channel
-        menuNames[MainUIData.MENU_ITEM_CLEAR_HISTORY] = R.string.clear_history
-        menuNames[MainUIData.MENU_ITEM_TOGGLE_HISTORY] = R.string.disable_history
-        menuNames[MainUIData.MENU_ITEM_PLAYLIST_ORDER] = R.string.playlist_order
-        menuNames[MainUIData.MENU_ITEM_PLAY_NEXT] = R.string.play_next
-        menuNames[MainUIData.MENU_ITEM_ADD_TO_QUEUE] = R.string.add_remove_from_playback_queue
-        menuNames[MainUIData.MENU_ITEM_SHOW_QUEUE] = R.string.action_playback_queue
-        menuNames[MainUIData.MENU_ITEM_SUBSCRIBE] = R.string.subscribe_unsubscribe_from_channel
-        menuNames[MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST] = R.string.add_delete_playlist
-        menuNames[MainUIData.MENU_ITEM_CREATE_PLAYLIST] = R.string.create_playlist
-        menuNames[MainUIData.MENU_ITEM_CREATE_LOCAL_PLAYLIST] = R.string.create_local_playlist
-        menuNames[MainUIData.MENU_ITEM_RENAME_PLAYLIST] = R.string.rename_playlist
-        menuNames[MainUIData.MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE] = R.string.copy_playlist_to_youtube
-        menuNames[MainUIData.MENU_ITEM_MERGE_PLAYLIST] = R.string.merge_playlist
-        menuNames[MainUIData.MENU_ITEM_ADD_TO_WATCH_LATER] = R.string.add_remove_from_watch_later
-        menuNames[MainUIData.MENU_ITEM_LIKE] = R.string.like_remove_like
-        menuNames[MainUIData.MENU_ITEM_ADD_TO_NEW_PLAYLIST] = R.string.add_video_to_new_playlist
-        menuNames[MainUIData.MENU_ITEM_ADD_TO_PLAYLIST] = R.string.dialog_add_to_playlist
-        menuNames[MainUIData.MENU_ITEM_RECENT_PLAYLIST] = R.string.add_remove_from_recent_playlist
-        menuNames[MainUIData.MENU_ITEM_PLAY_VIDEO] = R.string.play_video
-        menuNames[MainUIData.MENU_ITEM_PLAY_VIDEO_INCOGNITO] = R.string.play_video_incognito
-        menuNames[MainUIData.MENU_ITEM_PLAY_FROM_START] = R.string.play_from_start
-        menuNames[MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO] = R.string.play_as_regular_video
-        menuNames[MainUIData.MENU_ITEM_NOT_INTERESTED] = R.string.not_interested
-        menuNames[MainUIData.MENU_ITEM_NOT_RECOMMEND_CHANNEL] = R.string.not_recommend_channel
-        menuNames[MainUIData.MENU_ITEM_REMOVE_FROM_HISTORY] = R.string.remove_from_history
-        menuNames[MainUIData.MENU_ITEM_HIDE] = R.string.hide_local
-        menuNames[MainUIData.MENU_ITEM_PIN_TO_SIDEBAR] = R.string.pin_unpin_from_sidebar
-        menuNames[MainUIData.MENU_ITEM_ADD_TO_HOME_ROWS] = R.string.add_remove_from_home_rows
-        menuNames[MainUIData.MENU_ITEM_SELECT_ACCOUNT] = R.string.dialog_account_list
-        menuNames[MainUIData.MENU_ITEM_MOVE_SECTION_UP] = R.string.move_section_up
-        menuNames[MainUIData.MENU_ITEM_MOVE_SECTION_DOWN] = R.string.move_section_down
-        menuNames[MainUIData.MENU_ITEM_RENAME_SECTION] = R.string.rename_section
-        menuNames[MainUIData.MENU_ITEM_OPEN_DESCRIPTION] = R.string.action_video_info
-        menuNames[MainUIData.MENU_ITEM_OPEN_COMMENTS] = R.string.open_comments
-        menuNames[MainUIData.MENU_ITEM_OPEN_PLAYLIST] = R.string.open_playlist
-        menuNames[MainUIData.MENU_ITEM_SEARCH_PLAYLIST] = R.string.search_in_playlist
-        // As the items are named in the menu and the search box (see BrowsePresenter.getSectionSearchName)
-        menuNames[MainUIData.MENU_ITEM_SEARCH_HISTORY] = R.string.search_box_history
-        menuNames[MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS] = R.string.search_box_subscriptions
-        menuNames[MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS] = R.string.search_box_my_videos
-        menuNames[MainUIData.MENU_ITEM_BLOCK_CHANNEL] = R.string.dialog_block_channel
-        menuNames[MainUIData.MENU_ITEM_REPORT_AI_CHANNEL] = R.string.report_ai_channel
-        menuNames[MainUIData.MENU_ITEM_HIDE_KEYWORDS] = R.string.keyword_filter_hide_words
-        menuNames[MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING] = R.string.exclude_channel_from_hiding
-        menuNames[MainUIData.MENU_ITEM_REFRESH_SECTION] = R.string.refresh_section
+    private val menuNames: Map<Long, Int>
+        get() {
+            val menuNames = HashMap<Long, Int>()
+            menuNames[MainUIData.MENU_ITEM_MARK_AS_WATCHED] = R.string.mark_as_watched
+            menuNames[MainUIData.MENU_ITEM_OPEN_CHANNEL] = R.string.open_channel
+            menuNames[MainUIData.MENU_ITEM_CLEAR_HISTORY] = R.string.clear_history
+            menuNames[MainUIData.MENU_ITEM_TOGGLE_HISTORY] = R.string.disable_history
+            menuNames[MainUIData.MENU_ITEM_PLAYLIST_ORDER] = R.string.playlist_order
+            menuNames[MainUIData.MENU_ITEM_PLAY_NEXT] = R.string.play_next
+            menuNames[MainUIData.MENU_ITEM_ADD_TO_QUEUE] = R.string.add_remove_from_playback_queue
+            menuNames[MainUIData.MENU_ITEM_SHOW_QUEUE] = R.string.action_playback_queue
+            menuNames[MainUIData.MENU_ITEM_SUBSCRIBE] = R.string.subscribe_unsubscribe_from_channel
+            menuNames[MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST] = R.string.add_delete_playlist
+            menuNames[MainUIData.MENU_ITEM_CREATE_PLAYLIST] = R.string.create_playlist
+            menuNames[MainUIData.MENU_ITEM_CREATE_LOCAL_PLAYLIST] = R.string.create_local_playlist
+            menuNames[MainUIData.MENU_ITEM_RENAME_PLAYLIST] = R.string.rename_playlist
+            menuNames[MainUIData.MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE] = R.string.copy_playlist_to_youtube
+            menuNames[MainUIData.MENU_ITEM_MERGE_PLAYLIST] = R.string.merge_playlist
+            menuNames[MainUIData.MENU_ITEM_ADD_TO_WATCH_LATER] = R.string.add_remove_from_watch_later
+            menuNames[MainUIData.MENU_ITEM_LIKE] = R.string.like_remove_like
+            menuNames[MainUIData.MENU_ITEM_ADD_TO_NEW_PLAYLIST] = R.string.add_video_to_new_playlist
+            menuNames[MainUIData.MENU_ITEM_ADD_TO_PLAYLIST] = R.string.dialog_add_to_playlist
+            menuNames[MainUIData.MENU_ITEM_RECENT_PLAYLIST] = R.string.add_remove_from_recent_playlist
+            menuNames[MainUIData.MENU_ITEM_PLAY_VIDEO] = R.string.play_video
+            menuNames[MainUIData.MENU_ITEM_PLAY_VIDEO_INCOGNITO] = R.string.play_video_incognito
+            menuNames[MainUIData.MENU_ITEM_PLAY_FROM_START] = R.string.play_from_start
+            menuNames[MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO] = R.string.play_as_regular_video
+            menuNames[MainUIData.MENU_ITEM_NOT_INTERESTED] = R.string.not_interested
+            menuNames[MainUIData.MENU_ITEM_NOT_RECOMMEND_CHANNEL] = R.string.not_recommend_channel
+            menuNames[MainUIData.MENU_ITEM_REMOVE_FROM_HISTORY] = R.string.remove_from_history
+            menuNames[MainUIData.MENU_ITEM_HIDE] = R.string.hide_local
+            menuNames[MainUIData.MENU_ITEM_PIN_TO_SIDEBAR] = R.string.pin_unpin_from_sidebar
+            menuNames[MainUIData.MENU_ITEM_ADD_TO_HOME_ROWS] = R.string.add_remove_from_home_rows
+            menuNames[MainUIData.MENU_ITEM_SELECT_ACCOUNT] = R.string.dialog_account_list
+            menuNames[MainUIData.MENU_ITEM_MOVE_SECTION_UP] = R.string.move_section_up
+            menuNames[MainUIData.MENU_ITEM_MOVE_SECTION_DOWN] = R.string.move_section_down
+            menuNames[MainUIData.MENU_ITEM_RENAME_SECTION] = R.string.rename_section
+            menuNames[MainUIData.MENU_ITEM_OPEN_DESCRIPTION] = R.string.action_video_info
+            menuNames[MainUIData.MENU_ITEM_OPEN_COMMENTS] = R.string.open_comments
+            menuNames[MainUIData.MENU_ITEM_OPEN_PLAYLIST] = R.string.open_playlist
+            menuNames[MainUIData.MENU_ITEM_SEARCH_PLAYLIST] = R.string.search_in_playlist
+            // As the items are named in the menu and the search box (see BrowsePresenter.getSectionSearchName)
+            menuNames[MainUIData.MENU_ITEM_SEARCH_HISTORY] = R.string.search_box_history
+            menuNames[MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS] = R.string.search_box_subscriptions
+            menuNames[MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS] = R.string.search_box_my_videos
+            menuNames[MainUIData.MENU_ITEM_BLOCK_CHANNEL] = R.string.dialog_block_channel
+            menuNames[MainUIData.MENU_ITEM_REPORT_AI_CHANNEL] = R.string.report_ai_channel
+            menuNames[MainUIData.MENU_ITEM_HIDE_KEYWORDS] = R.string.keyword_filter_hide_words
+            menuNames[MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING] = R.string.exclude_channel_from_hiding
+            menuNames[MainUIData.MENU_ITEM_REFRESH_SECTION] = R.string.refresh_section
 
-        for (provider in ContextMenuManager(context!!).getProviders()) {
-            menuNames[provider.id] = provider.getTitleResId()
+            for (provider in ContextMenuManager(context!!).getProviders()) {
+                menuNames[provider.id] = provider.getTitleResId()
+            }
+
+            return menuNames
         }
-
-        return menuNames
-    }
 
     private fun appendTopButtonsCategory(settingsPresenter: SettingsRows) {
         val options = mutableListOf<OptionItem>()

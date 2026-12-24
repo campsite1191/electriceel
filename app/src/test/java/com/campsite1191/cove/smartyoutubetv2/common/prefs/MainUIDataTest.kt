@@ -35,7 +35,7 @@ private val CARD_MENUS = intArrayOf(
  * The profile was used before (e.g. by a version before this one): it isn't new (each test starts with a new one)
  */
 private fun setUsed() {
-    getPrefs().setNewProfileForTesting(false)
+    getPrefs().markNewProfileForTesting(false)
 }
 
 private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())
@@ -64,7 +64,7 @@ private fun getData(): MainUIData {
 private fun clearSaved() {
     TestAccounts.clearProfiles(getPrefs())
     // As at the first start
-    getPrefs().setNewProfileForTesting(true)
+    getPrefs().markNewProfileForTesting(true)
     resetData()
 }
 

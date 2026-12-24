@@ -277,6 +277,33 @@ class ComposeRowsSection(
 
     fun isAtTopEdge(): Boolean = focusedShelfIndex == 0
 
+    fun isAtBottomEdge(): Boolean = focusedShelfIndex >= _state.value.shelves.lastIndex
+
+    /**
+     * Moves the focus one shelf up or down, keeping the remembered item of the target shelf
+     * (or the same column on a shelf not visited yet), scrolling the rows to show it.
+     */
+    fun focusAdjacentShelf(delta: Int): Boolean {
+        val shelves = _state.value.shelves
+        if (shelves.isEmpty()) {
+            return false
+        }
+
+        val targetIndex = focusedShelfIndex.coerceIn(0, shelves.lastIndex) + delta
+        val shelf = shelves.getOrNull(targetIndex) ?: return false
+        if (shelf.videos.isEmpty()) {
+            return false
+        }
+
+        val remembered = lastFocusedItemByShelf[shelf.key]
+        val itemIndex = (remembered ?: focusedItemIndex).coerceIn(0, shelf.videos.lastIndex)
+        focusedShelfIndex = targetIndex
+        focusedItemIndex = itemIndex
+        _state.update { it.copy(focusedShelf = targetIndex) }
+        focusRequests.value = FocusRequest("${shelf.key}:$itemIndex", ++focusGeneration)
+        return true
+    }
+
     private fun publishFromModel() {
         if (!applyingModel) {
             publish()

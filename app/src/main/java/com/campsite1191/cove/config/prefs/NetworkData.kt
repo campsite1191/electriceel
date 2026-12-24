@@ -54,7 +54,7 @@ class NetworkData @Inject constructor(@ApplicationContext context: Context) : Da
     /**
      * The proxy settings as saved (see [ProxyConfig]).
      */
-    fun getProxyConfig(): ProxyConfig = ProxyConfig(
+    val proxyConfig: ProxyConfig get() = ProxyConfig(
         isEnabled = getBoolean(KEY_PROXY_ENABLED, false),
         type = proxyTypeOf(getInt(KEY_PROXY_TYPE, 0)),
         host = getString(KEY_PROXY_HOST, "") ?: "",
@@ -66,7 +66,7 @@ class NetworkData @Inject constructor(@ApplicationContext context: Context) : Da
     /**
      * Saves the proxy settings: the proxy in use is told of the change (see ProxySettings).
      */
-    fun setProxyConfig(config: ProxyConfig) {
+    fun applyProxyConfig(config: ProxyConfig) {
         setBoolean(KEY_PROXY_ENABLED, config.isEnabled)
         setInt(KEY_PROXY_TYPE, config.type.ordinal)
         setString(KEY_PROXY_HOST, config.host)

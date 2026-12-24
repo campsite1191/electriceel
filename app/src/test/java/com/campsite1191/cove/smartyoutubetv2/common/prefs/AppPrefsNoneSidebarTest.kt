@@ -39,15 +39,15 @@ class AppPrefsNoneSidebarTest {
     @Test
     fun accountSignedInTakesNonesSidebar() {
         val prefs = getPrefs()
-        prefs.setSidebarData("none's")
+        prefs.storeSidebarData("none's")
 
         prefs.onAccountChanged(TestAccounts.FIRST)
 
-        assertEquals("none's", prefs.getSidebarData())
+        assertEquals("none's", prefs.sidebarData)
 
         prefs.onAccountChanged(null)
 
-        assertEquals("none's", prefs.getSidebarData())
+        assertEquals("none's", prefs.sidebarData)
     }
 
     /**
@@ -56,27 +56,27 @@ class AppPrefsNoneSidebarTest {
     @Test
     fun takenOnce() {
         val prefs = getPrefs()
-        prefs.setSidebarData("none's")
+        prefs.storeSidebarData("none's")
         prefs.onAccountChanged(TestAccounts.FIRST)
         prefs.onAccountChanged(null)
 
-        prefs.setSidebarData("none's, changed")
+        prefs.storeSidebarData("none's, changed")
         prefs.onAccountChanged(TestAccounts.FIRST)
 
-        assertEquals("none's", prefs.getSidebarData())
+        assertEquals("none's", prefs.sidebarData)
     }
 
     @Test
     fun accountsOwnSidebarKept() {
         val prefs = getPrefs()
         prefs.onAccountChanged(TestAccounts.FIRST)
-        prefs.setSidebarData("first's")
+        prefs.storeSidebarData("first's")
         prefs.onAccountChanged(null)
-        prefs.setSidebarData("none's")
+        prefs.storeSidebarData("none's")
 
         prefs.onAccountChanged(TestAccounts.FIRST)
 
-        assertEquals("first's", prefs.getSidebarData())
+        assertEquals("first's", prefs.sidebarData)
     }
 
     /**
@@ -86,11 +86,11 @@ class AppPrefsNoneSidebarTest {
     fun accountPickedFromAnotherStartsFromTheDefault() {
         val prefs = getPrefs()
         prefs.onAccountChanged(TestAccounts.FIRST)
-        prefs.setSidebarData("first's")
+        prefs.storeSidebarData("first's")
 
         prefs.onAccountChanged(TestAccounts.SECOND)
 
-        assertTrue(TextUtils.isEmpty(prefs.getSidebarData()))
+        assertTrue(TextUtils.isEmpty(prefs.sidebarData))
     }
 
     /**
@@ -102,7 +102,7 @@ class AppPrefsNoneSidebarTest {
 
         prefs.onAccountChanged(TestAccounts.FIRST)
 
-        assertTrue(TextUtils.isEmpty(prefs.getSidebarData()))
+        assertTrue(TextUtils.isEmpty(prefs.sidebarData))
     }
 
     private fun getPrefs(): AppPrefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication())

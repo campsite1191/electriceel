@@ -179,7 +179,7 @@ class AccountSettingsPresenter @Inject constructor(
         settingsPresenter.appendSingleSwitch(
             UiOptionItem.from(
                 context!!.getString(R.string.hide_none_account, context!!.getString(R.string.dialog_account_none)),
-                { optionItem -> accountsData.setNoneAccountHidden(optionItem.isSelected()) },
+                { optionItem -> accountsData.applyNoneAccountHidden(optionItem.isSelected()) },
                 accountsData.isNoneAccountHidden()
             )
         )
@@ -265,7 +265,7 @@ class AccountSettingsPresenter @Inject constructor(
             context!!,
             context!!.getString(R.string.enter_account_password)
         ) { newValue ->
-            accountsData.setAccountPassword(newValue)
+            accountsData.storeAccountPassword(newValue)
             BrowseEntryPoint.from(context).updateSections()
             // onSuccess.run();
             true
@@ -286,7 +286,7 @@ class AccountSettingsPresenter @Inject constructor(
             password
         ) { newValue ->
             if (Utils.passwordMatch(password, newValue)) {
-                accountsData.setAccountPassword(null)
+                accountsData.storeAccountPassword(null)
                 BrowseEntryPoint.from(context).updateSections()
                 // onSuccess.run();
                 true
@@ -309,7 +309,7 @@ class AccountSettingsPresenter @Inject constructor(
             password
         ) { newValue ->
             if (Utils.passwordMatch(password, newValue)) {
-                accountsData.setPasswordAccepted(true)
+                accountsData.applyPasswordAccepted(true)
                 BrowseEntryPoint.from(context).updateSections()
                 // onSuccess.run();
                 true

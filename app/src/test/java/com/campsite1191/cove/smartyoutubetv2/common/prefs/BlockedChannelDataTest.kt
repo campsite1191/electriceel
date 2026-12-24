@@ -115,7 +115,7 @@ class BlockedChannelDataTest {
         data.addChannel(NEWS_ID, "News")
         data.addChannel(OTHER_NEWS_ID, "News")
 
-        assertEquals(2, data.getChannelCount())
+        assertEquals(2, data.channelCount)
         assertTrue(data.containsChannel(NEWS_ID, "News"))
         assertTrue(data.containsChannel(OTHER_NEWS_ID, "News"))
     }
@@ -139,7 +139,7 @@ class BlockedChannelDataTest {
         data.addChannel(NEWS_ID, "News")
         data.addChannel(NEWS_ID, "News Daily")
 
-        assertEquals(listOf(Pair(NEWS_ID, "News Daily")), data.getChannelIdsWithNames())
+        assertEquals(listOf(Pair(NEWS_ID, "News Daily")), data.channelIdsWithNames)
     }
 
     /**
@@ -165,7 +165,7 @@ class BlockedChannelDataTest {
         data.addChannel(NEWS_ID, "News")
 
         assertEquals(listOf("Alpha", "beta", "News", "News"), names(data))
-        assertEquals(NEWS_ID, data.getChannelIdsWithNames()[2].first)
+        assertEquals(NEWS_ID, data.channelIdsWithNames[2].first)
     }
 
     @Test
@@ -181,7 +181,7 @@ class BlockedChannelDataTest {
 
         val restored = getData()
 
-        assertEquals(3, restored.getChannelCount())
+        assertEquals(3, restored.channelCount)
         assertTrue(restored.containsChannel(OTHER_NEWS_ID, "News"))
         assertFalse(restored.containsChannel("UCcccccccccccccccccccccc", "News"))
         assertTrue(restored.containsChannel("UCcccccccccccccccccccccc", "Gaming"))
@@ -199,7 +199,7 @@ class BlockedChannelDataTest {
         )
         getData().onProfileChanged()
 
-        assertEquals(listOf(Pair(NEWS_ID, "News Daily")), getData().getChannelIdsWithNames())
+        assertEquals(listOf(Pair(NEWS_ID, "News Daily")), getData().channelIdsWithNames)
 
         prefs.setProfileData(
             BlockedChannelData.BLOCKED_CHANNEL_DATA,
@@ -207,7 +207,7 @@ class BlockedChannelDataTest {
         )
         getData().onProfileChanged()
 
-        assertEquals(2, getData().getChannelCount())
+        assertEquals(2, getData().channelCount)
     }
 
     /**
@@ -220,7 +220,7 @@ class BlockedChannelDataTest {
         data.addChannel(null, "News")
         data.setChannelId("News", NEWS_ID)
 
-        assertEquals(listOf(Pair(NEWS_ID, "News")), data.getChannelIdsWithNames())
+        assertEquals(listOf(Pair(NEWS_ID, "News")), data.channelIdsWithNames)
         assertFalse(data.containsChannel(OTHER_NEWS_ID, "News"))
     }
 
@@ -242,7 +242,7 @@ class BlockedChannelDataTest {
         data.addChannel(OTHER_NEWS_ID, "News")
         data.setChannelId("News", NEWS_ID)
 
-        assertEquals(listOf(Pair(OTHER_NEWS_ID, "News")), data.getChannelIdsWithNames())
+        assertEquals(listOf(Pair(OTHER_NEWS_ID, "News")), data.channelIdsWithNames)
     }
 
     /**
@@ -280,7 +280,7 @@ class BlockedChannelDataTest {
     private fun names(data: BlockedChannelData): List<String?> {
         val result = ArrayList<String?>()
 
-        for (channel in data.getChannelIdsWithNames()) {
+        for (channel in data.channelIdsWithNames) {
             result.add(channel.second)
         }
 

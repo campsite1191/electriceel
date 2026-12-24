@@ -277,22 +277,22 @@ class PlayerTweaksData @Inject constructor(
         persistData()
     }
 
-    fun isPlayerButtonEnabled(menuItems: Long): Boolean = (getPlayerButtons() and menuItems) == menuItems
+    fun isPlayerButtonEnabled(menuItems: Long): Boolean = (playerButtonsValue() and menuItems) == menuItems
 
     fun enablePlayerButtons(playerButtons: Long) {
-        storePlayerButtons(getPlayerButtons() or playerButtons)
+        storePlayerButtons(playerButtonsValue() or playerButtons)
         persistData()
     }
 
     fun disablePlayerButtons(playerButtons: Long) {
-        storePlayerButtons(getPlayerButtons() and playerButtons.inv())
+        storePlayerButtons(playerButtonsValue() and playerButtons.inv())
         persistData()
     }
 
     /**
      * Both fields of the buttons, the second from 1L << 32
      */
-    private fun getPlayerButtons(): Long = toLong(playerButtons, playerButtons2)
+    private fun playerButtonsValue(): Long = toLong(playerButtons, playerButtons2)
 
     private fun storePlayerButtons(allPlayerButtons: Long) {
         playerButtons = allPlayerButtons.toInt()
@@ -648,10 +648,10 @@ class PlayerTweaksData @Inject constructor(
             return
         }
 
-        val buttons = getPlayerButtons() or newButtons
+        val buttons = playerButtonsValue() or newButtons
 
         // Saved before it's marked as added: cut short in between, it's turned on again next time
-        if (buttons != getPlayerButtons()) {
+        if (buttons != playerButtonsValue()) {
             storePlayerButtons(buttons)
             persistDataInt()
         }

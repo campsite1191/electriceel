@@ -15,7 +15,7 @@ import javax.inject.Singleton
 class SentenceSubtitlesData @Inject constructor(@ApplicationContext context: Context) : DataSaverBase(context, true, true) {
     fun isEnabled(): Boolean = getBoolean(ENABLED_INDEX)
 
-    fun setEnabled(enable: Boolean) {
+    fun applyEnabled(enable: Boolean) {
         setBoolean(ENABLED_INDEX, enable)
     }
 

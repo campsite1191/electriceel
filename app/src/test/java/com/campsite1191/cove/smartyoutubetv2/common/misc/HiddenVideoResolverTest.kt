@@ -107,8 +107,8 @@ class HiddenVideoResolverTest {
 
     @After
     fun tearDown() {
-        mCollaborationsData.setMode(SectionFilterData.MODE_SHOW)
-        mWatchLaterData.setMode(SectionFilterData.MODE_SHOW)
+        mCollaborationsData.applyMode(SectionFilterData.MODE_SHOW)
+        mWatchLaterData.applyMode(SectionFilterData.MODE_SHOW)
         disableAiSList()
         BlockedChannelDataEntryPoint.from(mContext).clear()
         clearSavedMembersData()
@@ -1157,7 +1157,7 @@ class HiddenVideoResolverTest {
      * Every section has the mode, but Gaming: left out of the setting (Show)
      */
     private fun setMode(data: SectionFilterData, mode: Int) {
-        data.setMode(mode)
+        data.applyMode(mode)
         data.setMode(MediaGroup.TYPE_GAMING, SectionFilterData.MODE_SHOW)
     }
 

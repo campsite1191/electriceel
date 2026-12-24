@@ -23,10 +23,10 @@ class HomeRowsData @Inject constructor(
     @ApplicationContext context: Context,
     private val prefs: AppPrefs
 ) : ProfileChangeListener {
-    private val rows: MutableList<Row> = ArrayList()
+    private val rowsList: MutableList<Row> = ArrayList()
 
     // YouTube's rows taken out of Home, by their kind: MediaGroup.ROW_KIND_NONE is the rest of them (see isYouTubeRowShown)
-    private val hiddenKinds: MutableSet<Int> = HashSet()
+    private val hiddenKindsSet: MutableSet<Int> = HashSet()
 
     /**
      * A row of Home, or YouTube's rows that aren't in the list on their own
@@ -129,24 +129,24 @@ class HomeRowsData @Inject constructor(
     /**
      * In their order. YouTube's rows not in the list on their own are where [Row.youTube] is.
      */
-    @Synchronized
-    fun getRows(): List<Row> = ArrayList(rows)
+    @get:Synchronized
+    val rows: List<Row> get() = ArrayList(rowsList)
 
     /**
      * Home is as YouTube shows it: no row is added and YouTube's rows are in YouTube's order
      */
     @get:Synchronized
-    val isDefault: Boolean get() = rows.size == 1 && rows[0].type == Row.TYPE_YOUTUBE && hiddenKinds.isEmpty()
+    val isDefault: Boolean get() = rowsList.size == 1 && rowsList[0].type == Row.TYPE_YOUTUBE && hiddenKindsSet.isEmpty()
 
     /**
      * The rows of YouTube of the kind are in Home (see MediaGroup.getRowKind). MediaGroup.ROW_KIND_NONE: the rest of them.
      */
     @Synchronized
-    fun isYouTubeRowShown(kind: Int): Boolean = !hiddenKinds.contains(kind)
+    fun isYouTubeRowShown(kind: Int): Boolean = !hiddenKindsSet.contains(kind)
 
     @Synchronized
     fun setYouTubeRowShown(kind: Int, shown: Boolean) {
-        if (if (shown) hiddenKinds.remove(kind) else hiddenKinds.add(kind)) {
+        if (if (shown) hiddenKindsSet.remove(kind) else hiddenKindsSet.add(kind)) {
             persistState()
         }
     }
@@ -154,8 +154,8 @@ class HomeRowsData @Inject constructor(
     /**
      * YouTube's rows taken out of Home, by their kind (see isYouTubeRowShown)
      */
-    @Synchronized
-    fun getHiddenKinds(): Set<Int> = HashSet(hiddenKinds)
+    @get:Synchronized
+    val hiddenKinds: Set<Int> get() = HashSet(hiddenKindsSet)
 
     /**
      * In Home: an added row, or YouTube's not taken out (see isYouTubeRowShown)
@@ -167,7 +167,7 @@ class HomeRowsData @Inject constructor(
      * YouTube's rows that are on every load are in an order of their own (see [.orderYouTubeRows])
      */
     @Synchronized
-    fun isYouTubeOrdered(): Boolean = rows.any { row -> row.type == Row.TYPE_KIND }
+    fun isYouTubeOrdered(): Boolean = rowsList.any { row -> row.type == Row.TYPE_KIND }
 
     /**
      * YouTube's rows that are on every load get places of their own, where YouTube's rows were, before the rest of them
@@ -178,10 +178,10 @@ class HomeRowsData @Inject constructor(
             return
         }
 
-        var index = rows.indexOf(Row.youTube())
+        var index = rowsList.indexOf(Row.youTube())
 
         for (kind in DEFAULT_KINDS) {
-            rows.add(index++, Row.kind(kind))
+            rowsList.add(index++, Row.kind(kind))
         }
 
         persistState()
@@ -196,7 +196,7 @@ class HomeRowsData @Inject constructor(
             return
         }
 
-        rows.removeAll { row -> row.type == Row.TYPE_KIND }
+        rowsList.removeAll { row -> row.type == Row.TYPE_KIND }
 
         persistState()
     }
@@ -206,13 +206,13 @@ class HomeRowsData @Inject constructor(
      */
     @Synchronized
     fun moveRow(row: Row, index: Int) {
-        val from = rows.indexOf(row)
+        val from = rowsList.indexOf(row)
 
-        if (from == -1 || index < 0 || index >= rows.size || from == index) {
+        if (from == -1 || index < 0 || index >= rowsList.size || from == index) {
             return
         }
 
-        rows.add(index, rows.removeAt(from))
+        rowsList.add(index, rowsList.removeAt(from))
 
         persistState()
     }
@@ -222,34 +222,34 @@ class HomeRowsData @Inject constructor(
      * Left as they are when one isn't a row (e.g. it was removed since) or one is there twice.
      */
     @Synchronized
-    fun setRows(rows: List<Row>?) {
-        if (rows == null || !this.rows.containsAll(rows) || HashSet(rows).size != rows.size) {
+    fun applyRows(rows: List<Row>?) {
+        if (rows == null || !rowsList.containsAll(rows) || HashSet(rows).size != rows.size) {
             return
         }
 
         val result = ArrayList(rows)
 
-        for (row in this.rows) {
+        for (row in rowsList) {
             if (!result.contains(row)) {
                 result.add(row)
             }
         }
 
-        if (result == this.rows) {
+        if (result == rowsList) {
             return
         }
 
-        this.rows.clear()
-        this.rows.addAll(result)
+        rowsList.clear()
+        rowsList.addAll(result)
 
         persistState()
     }
 
     @Synchronized
-    fun isSubscriptionsAdded(): Boolean = rows.contains(Row.subscriptions())
+    fun isSubscriptionsAdded(): Boolean = rowsList.contains(Row.subscriptions())
 
     @Synchronized
-    fun setSubscriptionsAdded(added: Boolean) {
+    fun applySubscriptionsAdded(added: Boolean) {
         if (added) {
             add(Row.subscriptions())
         } else {
@@ -258,7 +258,7 @@ class HomeRowsData @Inject constructor(
     }
 
     @Synchronized
-    fun isChannelAdded(channelId: String?): Boolean = channelId != null && rows.contains(Row.channel(channelId, null))
+    fun isChannelAdded(channelId: String?): Boolean = channelId != null && rowsList.contains(Row.channel(channelId, null))
 
     /**
      * After the rows added before it at the top. Added again, it keeps its place under the new title.
@@ -270,11 +270,11 @@ class HomeRowsData @Inject constructor(
         }
 
         val row = Row.channel(channelId, title)
-        val index = rows.indexOf(row)
+        val index = rowsList.indexOf(row)
 
         if (index != -1) {
-            if (!Helpers.equals(title, rows[index].title)) {
-                rows[index] = row
+            if (!Helpers.equals(title, rowsList[index].title)) {
+                rowsList[index] = row
                 persistState()
             }
             return
@@ -291,7 +291,7 @@ class HomeRowsData @Inject constructor(
     }
 
     @Synchronized
-    fun isChannelGroupAdded(channelGroupId: String?): Boolean = channelGroupId != null && rows.contains(Row.channelGroup(channelGroupId, null))
+    fun isChannelGroupAdded(channelGroupId: String?): Boolean = channelGroupId != null && rowsList.contains(Row.channelGroup(channelGroupId, null))
 
     /**
      * After the rows added before it at the top
@@ -314,7 +314,7 @@ class HomeRowsData @Inject constructor(
         var isChanged = false
         val result = ArrayList<Row>()
 
-        for (row in rows) {
+        for (row in rowsList) {
             var normalized = row
 
             if (row.type == Row.TYPE_CHANNEL_GROUP) {
@@ -339,8 +339,8 @@ class HomeRowsData @Inject constructor(
         }
 
         if (isChanged) {
-            rows.clear()
-            rows.addAll(result)
+            rowsList.clear()
+            rowsList.addAll(result)
             persistState()
         }
     }
@@ -354,7 +354,7 @@ class HomeRowsData @Inject constructor(
 
     @Synchronized
     fun remove(row: Row) {
-        if (row.isAdded() && rows.remove(row)) {
+        if (row.isAdded() && rowsList.remove(row)) {
             persistState()
         }
     }
@@ -363,17 +363,17 @@ class HomeRowsData @Inject constructor(
      * New rows go to the top, after the rows added before at the top
      */
     private fun add(row: Row) {
-        if (rows.contains(row)) {
+        if (rowsList.contains(row)) {
             return
         }
 
         var index = 0
 
-        while (index < rows.size && rows[index].isAdded()) {
+        while (index < rowsList.size && rowsList[index].isAdded()) {
             index++
         }
 
-        rows.add(index, row)
+        rowsList.add(index, row)
 
         persistState()
     }
@@ -383,20 +383,20 @@ class HomeRowsData @Inject constructor(
         val data = prefs.getProfileData(HOME_ROWS_DATA)
         val split = Helpers.splitData(data)
 
-        rows.clear()
-        hiddenKinds.clear()
+        rowsList.clear()
+        hiddenKindsSet.clear()
 
         // A fresh install: the Subscriptions feed above YouTube's rows, top channels hidden
         if (TextUtils.isEmpty(data)) {
-            rows.add(Row.subscriptions())
-            rows.add(Row.youTube())
-            hiddenKinds.add(MediaGroup.ROW_KIND_TOP_CHANNELS)
+            rowsList.add(Row.subscriptions())
+            rowsList.add(Row.youTube())
+            hiddenKindsSet.add(MediaGroup.ROW_KIND_TOP_CHANNELS)
             return
         }
 
         for (row in Helpers.parseList(split, 0) { spec -> Row.fromString(spec) }) {
-            if (!rows.contains(row)) {
-                rows.add(row)
+            if (!rowsList.contains(row)) {
+                rowsList.add(row)
             }
         }
 
@@ -404,13 +404,13 @@ class HomeRowsData @Inject constructor(
             val value = Helpers.parseInt(kind, -1)
 
             if (value != -1) {
-                hiddenKinds.add(value)
+                hiddenKindsSet.add(value)
             }
         }
 
         // YouTube's rows are always somewhere: after the others when they weren't
-        if (!rows.contains(Row.youTube())) {
-            rows.add(Row.youTube())
+        if (!rowsList.contains(Row.youTube())) {
+            rowsList.add(Row.youTube())
         }
     }
 
@@ -418,7 +418,7 @@ class HomeRowsData @Inject constructor(
      * Right away: Home is loaded again with it
      */
     private fun persistState() {
-        prefs.setProfileData(HOME_ROWS_DATA, Helpers.mergeData(Helpers.mergeList(rows), Helpers.mergeList(hiddenKinds)))
+        prefs.setProfileData(HOME_ROWS_DATA, Helpers.mergeData(Helpers.mergeList(rowsList), Helpers.mergeList(hiddenKindsSet)))
     }
 
     override fun onProfileChanged() {
@@ -451,6 +451,6 @@ class HomeRowsData @Inject constructor(
         /**
          * YouTube's rows that are on every load, by their kind, in the order they get (see orderYouTubeRows)
          */
-        fun getYouTubeKinds(): List<Int> = ArrayList(DEFAULT_KINDS.toList())
+        val youTubeKinds: List<Int> get() = ArrayList(DEFAULT_KINDS.toList())
     }
 }

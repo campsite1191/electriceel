@@ -53,7 +53,7 @@ class WatchLaterManagerTest {
 
     @After
     fun tearDown() {
-        mData.setMode(SectionFilterData.MODE_SHOW)
+        mData.applyMode(SectionFilterData.MODE_SHOW)
         getExclusions().setExcluded(FilterExclusionData.FILTER_WATCH_LATER, null, "Climbing", false)
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
@@ -460,7 +460,7 @@ class WatchLaterManagerTest {
      * Every section has the mode, but Gaming: left out of the setting (Show)
      */
     private fun setMode(data: SectionFilterData, mode: Int) {
-        data.setMode(mode)
+        data.applyMode(mode)
         data.setMode(MediaGroup.TYPE_GAMING, SectionFilterData.MODE_SHOW)
     }
 

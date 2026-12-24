@@ -485,7 +485,7 @@ class PlayerData @Inject constructor(
 
     val speed: Float get() = getSpeed(null)
 
-    fun setSpeed(speed: Float) {
+    fun applySpeed(speed: Float) {
         setSpeed(null, speed)
     }
 

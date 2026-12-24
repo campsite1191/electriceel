@@ -51,9 +51,9 @@ class AiSListFilterData @Inject constructor(@ApplicationContext context: Context
     /**
      * Who a reported channel is credited to: [.REPORT_AS_ANONYMOUS] or [.REPORT_AS_ACCOUNT_NAME]
      */
-    fun getReportAs(): Int = getInt(REPORT_AS_INDEX, REPORT_AS_ANONYMOUS)
+    val reportAs: Int get() = getInt(REPORT_AS_INDEX, REPORT_AS_ANONYMOUS)
 
-    fun setReportAs(reportAs: Int) {
+    fun applyReportAs(reportAs: Int) {
         setInt(REPORT_AS_INDEX, reportAs)
     }
 
@@ -62,7 +62,7 @@ class AiSListFilterData @Inject constructor(@ApplicationContext context: Context
      */
     fun isBlockOnReportEnabled(): Boolean = getBoolean(BLOCK_ON_REPORT_INDEX)
 
-    fun setBlockOnReportEnabled(enable: Boolean) {
+    fun applyBlockOnReportEnabled(enable: Boolean) {
         setBoolean(BLOCK_ON_REPORT_INDEX, enable)
     }
 
@@ -71,7 +71,7 @@ class AiSListFilterData @Inject constructor(@ApplicationContext context: Context
      */
     fun isQuickToggleEnabled(): Boolean = getBoolean(QUICK_TOGGLE_INDEX)
 
-    fun setQuickToggleEnabled(enable: Boolean) {
+    fun applyQuickToggleEnabled(enable: Boolean) {
         setBoolean(QUICK_TOGGLE_INDEX, enable)
     }
 
@@ -81,7 +81,7 @@ class AiSListFilterData @Inject constructor(@ApplicationContext context: Context
      */
     fun isQuickToggleHiding(): Boolean = !getBoolean(QUICK_TOGGLE_SHOWING_INDEX)
 
-    fun setQuickToggleHiding(hide: Boolean) {
+    fun applyQuickToggleHiding(hide: Boolean) {
         setBoolean(QUICK_TOGGLE_SHOWING_INDEX, !hide)
     }
 

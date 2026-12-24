@@ -397,7 +397,7 @@ class SponsorBlockController : BasePlayerController() {
         // Fix infinite skip loop by ignoring short segments. TextureView has a seek bug.
         val skipDurationMs = Math.min(skipPosMs, player.getDurationMs()) - player.getPositionMs()
         val isDurationIgnored = (skipDurationMs < 10_000 && getPlayerTweaksData().isTextureViewEnabled) ||
-            (skipDurationMs < getSponsorBlockData().getIgnoredDurationMs())
+            (skipDurationMs < getSponsorBlockData().ignoredDurationMs)
 
         if (!isDurationIgnored) {
             if (type == SponsorBlockData.ACTION_SKIP_ONLY || isEmbedPlayer()) {

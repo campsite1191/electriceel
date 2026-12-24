@@ -110,10 +110,9 @@ class SearchData @Inject constructor(
 
         isRestoring = true
         try {
-            // WARN: Don't enable Instant Voice Search
-            // Serious bug on Nvidia Shield. Can't type anything with soft keyboard.
-            // Other devices probably affected too.
-            isInstantVoiceSearchEnabled = Helpers.parseBoolean(split, 0, true)
+            // Off by default: Search opens with the text field focused; enabling it starts voice on open.
+            // WARN: serious bug on Nvidia Shield with Instant Voice Search (can't type with the soft keyboard).
+            isInstantVoiceSearchEnabled = Helpers.parseBoolean(split, 0, false)
             searchOptions = Helpers.parseInt(split, 1, 0)
             isFocusOnResultsEnabled = Helpers.parseBoolean(split, 2, true)
             isKeyboardAutoShowEnabled = Helpers.parseBoolean(split, 3, true)

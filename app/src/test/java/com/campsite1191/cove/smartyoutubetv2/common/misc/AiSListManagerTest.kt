@@ -383,8 +383,8 @@ class AiSListManagerTest {
     fun quickToggleOffMarksInsteadOfHiding() {
         mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
         mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HISTORY, true)
-        mFilterData.setQuickToggleEnabled(true)
-        mFilterData.setQuickToggleHiding(false)
+        mFilterData.applyQuickToggleEnabled(true)
+        mFilterData.applyQuickToggleHiding(false)
 
         val home = createGroup(MediaGroup.TYPE_HOME)
         addVideos(home)
@@ -409,7 +409,7 @@ class AiSListManagerTest {
     @Test
     fun quickToggleOnHidesAsTheListsAreSet() {
         mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
-        mFilterData.setQuickToggleEnabled(true)
+        mFilterData.applyQuickToggleEnabled(true)
 
         val home = createGroup(MediaGroup.TYPE_HOME)
         addVideos(home)
@@ -417,8 +417,8 @@ class AiSListManagerTest {
         assertFalse(containsHandle(home, AI_HANDLE))
 
         // Disabled, the quick toggle's state doesn't count
-        mFilterData.setQuickToggleHiding(false)
-        mFilterData.setQuickToggleEnabled(false)
+        mFilterData.applyQuickToggleHiding(false)
+        mFilterData.applyQuickToggleEnabled(false)
 
         val home2 = createGroup(MediaGroup.TYPE_HOME)
         addVideos(home2)
@@ -429,11 +429,11 @@ class AiSListManagerTest {
     @Test
     fun turningTheQuickToggleOffClearsBlockedChannels() {
         mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
-        mFilterData.setQuickToggleEnabled(true)
+        mFilterData.applyQuickToggleEnabled(true)
         addVideos(createGroup(MediaGroup.TYPE_HOME))
         assertEquals(1, AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).getBlockedChannels().size)
 
-        mFilterData.setQuickToggleHiding(false)
+        mFilterData.applyQuickToggleHiding(false)
 
         assertTrue(AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).getBlockedChannels().isEmpty())
     }
@@ -444,8 +444,8 @@ class AiSListManagerTest {
     @Test
     fun channelCardIsMarkedWhileTheQuickToggleIsOff() {
         mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_SEARCH, true)
-        mFilterData.setQuickToggleEnabled(true)
-        mFilterData.setQuickToggleHiding(false)
+        mFilterData.applyQuickToggleEnabled(true)
+        mFilterData.applyQuickToggleHiding(false)
 
         val search = createGroup(MediaGroup.TYPE_SEARCH)
         search.add(createChannel(AI_HANDLE))
@@ -468,8 +468,8 @@ class AiSListManagerTest {
         assertTrue(manager.isSetToHide(AiSListFilterData.SECTION_HOME))
         assertFalse(manager.isSetToHide(AiSListFilterData.SECTION_SEARCH))
 
-        mFilterData.setQuickToggleEnabled(true)
-        mFilterData.setQuickToggleHiding(false)
+        mFilterData.applyQuickToggleEnabled(true)
+        mFilterData.applyQuickToggleHiding(false)
         assertTrue(manager.isSetToHide(AiSListFilterData.SECTION_HOME))
 
         // Nothing is hidden from a mark only section
@@ -839,8 +839,8 @@ class AiSListManagerTest {
     }
 
     private fun disableAll() {
-        mFilterData.setQuickToggleEnabled(false)
-        mFilterData.setQuickToggleHiding(true)
+        mFilterData.applyQuickToggleEnabled(false)
+        mFilterData.applyQuickToggleHiding(true)
         // Toggling the mark mode also clears the collected channels
         setMarkEnabled(true)
         setMarkEnabled(false)

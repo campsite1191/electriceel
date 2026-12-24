@@ -41,8 +41,8 @@ class ShowsDataTest {
     fun shownByDefaultInEverySection() {
         val data = getData()
 
-        assertEquals(SectionFilterData.MODE_SHOW, data.getMode())
-        assertEquals(AiSListFilterData.MARK_COLOR_OFF, data.getMarkColor())
+        assertEquals(SectionFilterData.MODE_SHOW, data.mode)
+        assertEquals(AiSListFilterData.MARK_COLOR_OFF, data.markColor)
         assertEquals(SectionFilterData.MODE_SHOW, data.getMode(MediaGroup.TYPE_HOME))
         assertEquals(SectionFilterData.MODE_SHOW, data.getMode(MediaGroup.TYPE_SUBSCRIPTIONS))
         assertFalse(data.isEnabled(MediaGroup.TYPE_HOME))
@@ -57,7 +57,7 @@ class ShowsDataTest {
     fun otherFiltersStillMarkByDefault() {
         getData()
 
-        assertEquals(SectionFilterData.MODE_MARK, WatchLaterDataEntryPoint.from(RuntimeEnvironment.getApplication()).getMode())
+        assertEquals(SectionFilterData.MODE_MARK, WatchLaterDataEntryPoint.from(RuntimeEnvironment.getApplication()).mode)
     }
 
     @Test
@@ -65,16 +65,16 @@ class ShowsDataTest {
         val shows = getData()
         val watchLater = WatchLaterDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
-        shows.setMode(SectionFilterData.MODE_HIDE)
+        shows.applyMode(SectionFilterData.MODE_HIDE)
         shows.setMode(MediaGroup.TYPE_GAMING, SectionFilterData.MODE_SHOW)
-        shows.setMarkColor(AiSListFilterData.MARK_COLOR_RED)
-        watchLater.setMode(SectionFilterData.MODE_MARK)
+        shows.applyMarkColor(AiSListFilterData.MARK_COLOR_RED)
+        watchLater.applyMode(SectionFilterData.MODE_MARK)
 
-        assertEquals(SectionFilterData.MODE_HIDE, shows.getMode())
-        assertEquals(SectionFilterData.MODE_MARK, watchLater.getMode())
+        assertEquals(SectionFilterData.MODE_HIDE, shows.mode)
+        assertEquals(SectionFilterData.MODE_MARK, watchLater.mode)
         assertEquals(SectionFilterData.MODE_SHOW, shows.getMode(MediaGroup.TYPE_GAMING))
         assertEquals(SectionFilterData.MODE_MARK, watchLater.getMode(MediaGroup.TYPE_GAMING))
-        assertEquals(AiSListFilterData.MARK_COLOR_BLUE, watchLater.getMarkColor())
+        assertEquals(AiSListFilterData.MARK_COLOR_BLUE, watchLater.markColor)
     }
 
     /**

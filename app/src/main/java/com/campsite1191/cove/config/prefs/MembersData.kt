@@ -23,12 +23,12 @@ class MembersData @Inject constructor(@ApplicationContext context: Context) : Se
     // They were read once at least: none known is then none, not unknown
     private val membershipsReadIndex = SectionFilterData.OWN_VALUES_INDEX + 1
 
-    override fun getDefaultMode(): Int = SectionFilterData.MODE_HIDE
+    override val defaultMode: Int get() = SectionFilterData.MODE_HIDE
 
     /**
      * Green, as YouTube's members' badge
      */
-    override fun getDefaultMarkColor(): Int = AiSListFilterData.MARK_COLOR_GREEN
+    override val defaultMarkColor: Int get() = AiSListFilterData.MARK_COLOR_GREEN
 
     /**
      * Not the player's suggestions, which go with autoplay rather than with a section picked (see isHidingEnabledIn)
@@ -47,7 +47,7 @@ class MembersData @Inject constructor(@ApplicationContext context: Context) : Se
      * Marked in the group, when it's not hidden (see isHidingEnabledIn)
      */
     fun isMarkingEnabledIn(sectionId: Int): Boolean = if (isEverywhereSection(sectionId)) {
-        getMode() != SectionFilterData.MODE_SHOW && !isHidingEverywhere()
+        mode != SectionFilterData.MODE_SHOW && !isHidingEverywhere()
     } else {
         isMarkingEnabled(sectionId)
     }
@@ -56,7 +56,7 @@ class MembersData @Inject constructor(@ApplicationContext context: Context) : Se
      * Hidden in a section: one isn't played next, by autoplay (see SuggestionsController.getNext), or after it's found out to be one
      * (its formats, its metadata)
      */
-    fun isHidingEverywhere(): Boolean = getMode() == SectionFilterData.MODE_HIDE && !isHidingPaused()
+    fun isHidingEverywhere(): Boolean = mode == SectionFilterData.MODE_HIDE && !isHidingPaused()
 
     /**
      * The channels the account is a member of were read (see MembershipManager), while a section hides them: any membership shows them
@@ -67,12 +67,12 @@ class MembersData @Inject constructor(@ApplicationContext context: Context) : Se
      * @return every section is Show now
      */
     fun onMembershipsRead(channelIds: Collection<String>): Boolean {
-        val known = getMemberships()
+        val known = memberships
         val isRead = getBoolean(membershipsReadIndex)
         val all = LinkedHashSet(known)
         all.addAll(channelIds)
         val isNew = all.size > known.size
-        val isShown = isNew && getMode() == SectionFilterData.MODE_HIDE && (!isModePicked() || isRead)
+        val isShown = isNew && mode == SectionFilterData.MODE_HIDE && (!isModePicked() || isRead)
 
         if (isNew) {
             setString(membershipsIndex, Helpers.mergeList(all))
@@ -83,7 +83,7 @@ class MembersData @Inject constructor(@ApplicationContext context: Context) : Se
         }
 
         if (isShown) {
-            setMode(SectionFilterData.MODE_SHOW)
+            applyMode(SectionFilterData.MODE_SHOW)
         }
 
         return isShown
@@ -92,17 +92,18 @@ class MembersData @Inject constructor(@ApplicationContext context: Context) : Se
     /**
      * The channels the account was found to be a member of, ever (see onMembershipsRead)
      */
-    fun getMemberships(): Set<String> {
-        val memberships = getString(membershipsIndex, null)
+    val memberships: Set<String>
+        get() {
+            val memberships = getString(membershipsIndex, null)
 
-        if (memberships.isNullOrEmpty()) {
-            return emptySet()
+            if (memberships.isNullOrEmpty()) {
+                return emptySet()
+            }
+
+            val split = Helpers.splitArray(memberships) ?: return emptySet()
+
+            return LinkedHashSet(split.asList())
         }
-
-        val split = Helpers.splitArray(memberships) ?: return emptySet()
-
-        return LinkedHashSet(split.asList())
-    }
 
     companion object {
         private fun isEverywhereSection(sectionId: Int): Boolean = sectionId == -1 || sectionId == MediaGroup.TYPE_SUGGESTIONS

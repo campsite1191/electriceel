@@ -210,7 +210,7 @@ class AiSListReportPresenter @Inject constructor(
 
         blockedChannelManager.block(video)
 
-        if (blockedChannelData.getChannelCount() == 1) { // show on add first channel
+        if (blockedChannelData.channelCount == 1) { // show on add first channel
             browsePresenter.get().also { it.context = requireContext() }
                 .enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, true)
         }
@@ -234,7 +234,7 @@ class AiSListReportPresenter @Inject constructor(
      */
     private val username: String
         get() {
-            if (filterData.getReportAs() != AiSListFilterData.REPORT_AS_ACCOUNT_NAME) {
+            if (filterData.reportAs != AiSListFilterData.REPORT_AS_ACCOUNT_NAME) {
                 return ANONYMOUS
             }
 

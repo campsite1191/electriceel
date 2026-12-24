@@ -45,7 +45,7 @@ class AppPrefsMigrateToProfileDataTest {
     fun eachUsedAccountKeepsTheSharedOnes() {
         val prefs = getPrefs()
         prefs.onAccountChanged(TestAccounts.FIRST)
-        prefs.setSidebarData("first's") // used before
+        prefs.storeSidebarData("first's") // used before
         prefs.onAccountChanged(TestAccounts.SECOND)
         prefs.setData(KEY, "shared")
 

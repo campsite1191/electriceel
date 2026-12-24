@@ -43,8 +43,8 @@ class WatchLaterDataTest {
     fun markedByDefaultInEverySection() {
         val data = getData()
 
-        assertEquals(SectionFilterData.MODE_MARK, data.getMode())
-        assertEquals(AiSListFilterData.MARK_COLOR_BLUE, data.getMarkColor())
+        assertEquals(SectionFilterData.MODE_MARK, data.mode)
+        assertEquals(AiSListFilterData.MARK_COLOR_BLUE, data.markColor)
         assertTrue(data.isMarkingEnabled(MediaGroup.TYPE_HOME))
         assertTrue(data.isMarkingEnabled(MediaGroup.TYPE_SUBSCRIPTIONS))
         assertTrue(data.isMarkingEnabled(MediaGroup.TYPE_GAMING))
@@ -57,23 +57,23 @@ class WatchLaterDataTest {
         val watchLater = getData()
         val collaborations = CollaborationsDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
-        watchLater.setMode(SectionFilterData.MODE_HIDE)
+        watchLater.applyMode(SectionFilterData.MODE_HIDE)
         watchLater.setMode(MediaGroup.TYPE_GAMING, SectionFilterData.MODE_SHOW)
-        watchLater.setMarkColor(AiSListFilterData.MARK_COLOR_RED)
-        collaborations.setMode(SectionFilterData.MODE_MARK)
+        watchLater.applyMarkColor(AiSListFilterData.MARK_COLOR_RED)
+        collaborations.applyMode(SectionFilterData.MODE_MARK)
 
-        assertEquals(SectionFilterData.MODE_HIDE, watchLater.getMode())
-        assertEquals(SectionFilterData.MODE_MARK, collaborations.getMode())
+        assertEquals(SectionFilterData.MODE_HIDE, watchLater.mode)
+        assertEquals(SectionFilterData.MODE_MARK, collaborations.mode)
         assertEquals(SectionFilterData.MODE_SHOW, watchLater.getMode(MediaGroup.TYPE_GAMING))
         assertEquals(SectionFilterData.MODE_MARK, collaborations.getMode(MediaGroup.TYPE_GAMING))
-        assertEquals(AiSListFilterData.MARK_COLOR_GREEN, collaborations.getMarkColor())
+        assertEquals(AiSListFilterData.MARK_COLOR_GREEN, collaborations.markColor)
     }
 
     @Test
     fun valuesSurviveRestart() {
         val data = getData()
 
-        data.setMode(SectionFilterData.MODE_MARK)
+        data.applyMode(SectionFilterData.MODE_MARK)
         data.setMode(MediaGroup.TYPE_HOME, SectionFilterData.MODE_SHOW)
         data.setMode(MediaGroup.TYPE_GAMING, SectionFilterData.MODE_HIDE)
         data.persistNow()
@@ -82,7 +82,7 @@ class WatchLaterDataTest {
 
         val restored = getData()
 
-        assertEquals(SectionFilterData.MODE_HIDE, restored.getMode())
+        assertEquals(SectionFilterData.MODE_HIDE, restored.mode)
         assertEquals(SectionFilterData.MODE_SHOW, restored.getMode(MediaGroup.TYPE_HOME))
         assertEquals(SectionFilterData.MODE_HIDE, restored.getMode(MediaGroup.TYPE_GAMING))
         assertEquals(SectionFilterData.MODE_MARK, restored.getMode(MediaGroup.TYPE_SUBSCRIPTIONS))

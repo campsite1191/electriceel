@@ -67,17 +67,17 @@ class QuickTogglePresenterTest {
     @Test
     fun filterOfHideOrMarkContentNeedsHide() {
         val data = WatchLaterDataEntryPoint.from(getContext())
-        data.setQuickToggleEnabled(true)
+        data.applyQuickToggleEnabled(true)
 
         assertFalse(getPresenter().isToggleEnabled(QuickTogglePresenter.TOGGLE_WATCH_LATER))
         assertFalse(getPresenter().isEnabled())
 
-        data.setMode(SectionFilterData.MODE_HIDE)
+        data.applyMode(SectionFilterData.MODE_HIDE)
 
         assertTrue(getPresenter().isToggleEnabled(QuickTogglePresenter.TOGGLE_WATCH_LATER))
         assertEquals(QuickTogglePresenter.TOGGLE_WATCH_LATER, getPresenter().getSingleToggle())
 
-        data.setMode(SectionFilterData.MODE_SHOW)
+        data.applyMode(SectionFilterData.MODE_SHOW)
 
         assertFalse(getPresenter().isEnabled())
     }
@@ -85,7 +85,7 @@ class QuickTogglePresenterTest {
     @Test
     fun aiNeedsAListSetToHide() {
         val data = AiSListFilterDataEntryPoint.from(getContext())
-        data.setQuickToggleEnabled(true)
+        data.applyQuickToggleEnabled(true)
 
         assertFalse(getPresenter().isToggleEnabled(QuickTogglePresenter.TOGGLE_AI))
 
@@ -120,7 +120,7 @@ class QuickTogglePresenterTest {
         val options = arrayOf(
             Runnable { MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true) },
             Runnable { MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true) },
-            Runnable { ChannelGroupFilterDataEntryPoint.from(getContext()).setWatchedHidden(true) },
+            Runnable { ChannelGroupFilterDataEntryPoint.from(getContext()).applyWatchedHidden(true) },
             Runnable { OpenedVideosDataEntryPoint.from(getContext()).isHidden = true }
         )
 
@@ -147,15 +147,15 @@ class QuickTogglePresenterTest {
     fun watchedStateFollowsItsQuickToggle() {
         val data = HideContentDataEntryPoint.from(getContext())
         data.setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
-        data.setWatchedQuickToggleEnabled(true)
-        data.setWatchedQuickToggleHiding(true)
+        data.applyWatchedQuickToggleEnabled(true)
+        data.applyWatchedQuickToggleHiding(true)
 
         val presenter = getPresenter()
 
         assertTrue(presenter.isHiding(QuickTogglePresenter.TOGGLE_WATCHED))
         assertEquals("Hiding watched videos", presenter.getState(QuickTogglePresenter.TOGGLE_WATCHED))
 
-        data.setWatchedQuickToggleHiding(false)
+        data.applyWatchedQuickToggleHiding(false)
 
         assertFalse(presenter.isHiding(QuickTogglePresenter.TOGGLE_WATCHED))
         assertTrue(MediaServiceData.instance().isWatchedQuickToggleShowing())
@@ -169,7 +169,7 @@ class QuickTogglePresenterTest {
     fun severalQuickTogglesOpenThePanel() {
         enableHiding(StreamedDataEntryPoint.from(getContext()))
         enableHiding(CollaborationsDataEntryPoint.from(getContext()))
-        OldVideosDataEntryPoint.from(getContext()).setQuickToggleEnabled(true)
+        OldVideosDataEntryPoint.from(getContext()).applyQuickToggleEnabled(true)
 
         val presenter = getPresenter()
 
@@ -194,7 +194,7 @@ class QuickTogglePresenterTest {
         assertTrue(presenter.isHiding(QuickTogglePresenter.TOGGLE_COLLABORATIONS))
         assertEquals("Hiding collaborations", presenter.getState(QuickTogglePresenter.TOGGLE_COLLABORATIONS))
 
-        data.setQuickToggleHiding(false)
+        data.applyQuickToggleHiding(false)
 
         assertFalse(presenter.isHiding(QuickTogglePresenter.TOGGLE_COLLABORATIONS))
         assertEquals("Marking collaborations", presenter.getState(QuickTogglePresenter.TOGGLE_COLLABORATIONS))
@@ -212,21 +212,21 @@ class QuickTogglePresenterTest {
         val homeRows = HomeRowsDataEntryPoint.from(getContext())
         val home = BrowseSection(MediaGroup.TYPE_HOME, "Home", BrowseSection.TYPE_ROW, 0)
         val subscriptions = BrowseSection(MediaGroup.TYPE_SUBSCRIPTIONS, "Subscriptions", BrowseSection.TYPE_GRID, 0)
-        data.setMode(SectionFilterData.MODE_SHOW)
+        data.applyMode(SectionFilterData.MODE_SHOW)
         data.setMode(MediaGroup.TYPE_SUBSCRIPTIONS, SectionFilterData.MODE_HIDE)
 
         try {
             // A fresh install starts with the Subscriptions row (see HomeRowsData): the not-added case is set up here
-            homeRows.setSubscriptionsAdded(false)
+            homeRows.applySubscriptionsAdded(false)
 
             assertTrue(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_COLLABORATIONS, subscriptions))
             assertFalse(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_COLLABORATIONS, home))
 
-            homeRows.setSubscriptionsAdded(true)
+            homeRows.applySubscriptionsAdded(true)
 
             assertTrue(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_COLLABORATIONS, home))
 
-            homeRows.setSubscriptionsAdded(false)
+            homeRows.applySubscriptionsAdded(false)
             homeRows.addChannelGroup("group", "Climbing")
 
             assertFalse(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_COLLABORATIONS, home))
@@ -235,15 +235,15 @@ class QuickTogglePresenterTest {
 
             assertTrue(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_COLLABORATIONS, home))
         } finally {
-            homeRows.setSubscriptionsAdded(false)
+            homeRows.applySubscriptionsAdded(false)
             homeRows.removeChannelGroup("group")
         }
     }
 
     companion object {
         private fun enableHiding(data: SectionFilterData) {
-            data.setMode(SectionFilterData.MODE_HIDE)
-            data.setQuickToggleEnabled(true)
+            data.applyMode(SectionFilterData.MODE_HIDE)
+            data.applyQuickToggleEnabled(true)
         }
 
         private fun disableAll() {
@@ -256,14 +256,14 @@ class QuickTogglePresenterTest {
                 CollaborationsDataEntryPoint.from(context)
             )
             ) {
-                data.setMode(SectionFilterData.MODE_MARK)
-                data.setQuickToggleEnabled(false)
-                data.setQuickToggleHiding(true)
+                data.applyMode(SectionFilterData.MODE_MARK)
+                data.applyQuickToggleEnabled(false)
+                data.applyQuickToggleHiding(true)
             }
 
             val aiData = AiSListFilterDataEntryPoint.from(context)
-            aiData.setQuickToggleEnabled(false)
-            aiData.setQuickToggleHiding(true)
+            aiData.applyQuickToggleEnabled(false)
+            aiData.applyQuickToggleHiding(true)
             for (list in intArrayOf(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.LIST_WARNLIST)) {
                 aiData.setMarkMode(list, AiSListFilterData.MARK_MODE_OFF)
                 aiData.setEverythingEnabled(list, false)
@@ -272,12 +272,12 @@ class QuickTogglePresenterTest {
                 }
             }
 
-            OldVideosDataEntryPoint.from(context).setQuickToggleEnabled(false)
+            OldVideosDataEntryPoint.from(context).applyQuickToggleEnabled(false)
             MediaServiceData.instance().setShortsQuickToggleEnabled(false)
             // The account's copy too (see HideContentData)
             val hideContentData = HideContentDataEntryPoint.from(context)
-            hideContentData.setWatchedQuickToggleEnabled(false)
-            hideContentData.setWatchedQuickToggleHiding(false)
+            hideContentData.applyWatchedQuickToggleEnabled(false)
+            hideContentData.applyWatchedQuickToggleHiding(false)
             disableWatchedOptions()
             GeneralDataEntryPoint.from(context).isHideWatchedFromNotificationsEnabled = false
         }
@@ -286,7 +286,7 @@ class QuickTogglePresenterTest {
             val context = getContext()
 
             HideContentDataEntryPoint.from(context).setContentHidden(MediaServiceData.CONTENT_WATCHED_ALL, false)
-            ChannelGroupFilterDataEntryPoint.from(context).setWatchedHidden(false)
+            ChannelGroupFilterDataEntryPoint.from(context).applyWatchedHidden(false)
             OpenedVideosDataEntryPoint.from(context).isHidden = false
         }
 

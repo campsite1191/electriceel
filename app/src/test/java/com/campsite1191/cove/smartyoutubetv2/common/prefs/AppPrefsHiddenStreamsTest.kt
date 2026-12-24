@@ -51,7 +51,7 @@ class AppPrefsHiddenStreamsTest {
         getPrefs().onAccountChanged(TestAccounts.FIRST)
 
         val streamed = getStreamed()
-        assertEquals(SectionFilterData.MODE_HIDE, streamed.getMode())
+        assertEquals(SectionFilterData.MODE_HIDE, streamed.mode)
         assertTrue(streamed.isHidingEnabled(MediaGroup.TYPE_SUBSCRIPTIONS))
         assertFalse(streamed.isEnabled(MediaGroup.TYPE_HOME))
         assertFalse(streamed.isEnabled(MediaGroup.TYPE_HISTORY))
@@ -69,7 +69,7 @@ class AppPrefsHiddenStreamsTest {
         getPrefs().onAccountChanged(TestAccounts.FIRST)
 
         val streamed = getStreamed()
-        assertEquals(SectionFilterData.MODE_MARK, streamed.getMode())
+        assertEquals(SectionFilterData.MODE_MARK, streamed.mode)
         assertTrue(streamed.isMarkingEnabled(MediaGroup.TYPE_SUBSCRIPTIONS))
         assertTrue(streamed.isMarkingEnabled(MediaGroup.TYPE_HOME))
         assertFalse(getMedia().isContentHiddenInSettings(MediaServiceData.CONTENT_STREAMS_SUBSCRIPTIONS))
@@ -81,16 +81,16 @@ class AppPrefsHiddenStreamsTest {
 
         getPrefs().onAccountChanged(TestAccounts.SECOND)
 
-        assertEquals(SectionFilterData.MODE_MARK, getStreamed().getMode())
+        assertEquals(SectionFilterData.MODE_MARK, getStreamed().mode)
         assertEquals(HIDDEN, getSavedHiddenContent(TestAccounts.FIRST.name!!))
 
         getPrefs().onAccountChanged(TestAccounts.FIRST)
 
-        assertEquals(SectionFilterData.MODE_HIDE, getStreamed().getMode())
+        assertEquals(SectionFilterData.MODE_HIDE, getStreamed().mode)
 
         getPrefs().onAccountChanged(TestAccounts.SECOND)
 
-        assertEquals(SectionFilterData.MODE_MARK, getStreamed().getMode())
+        assertEquals(SectionFilterData.MODE_MARK, getStreamed().mode)
     }
 
     /**
@@ -99,7 +99,7 @@ class AppPrefsHiddenStreamsTest {
     @Test
     fun syncedOptionMovesToo() {
         getPrefs().onAccountChanged(TestAccounts.FIRST)
-        assertEquals(SectionFilterData.MODE_MARK, getStreamed().getMode())
+        assertEquals(SectionFilterData.MODE_MARK, getStreamed().mode)
 
         saveHiddenContent(TestAccounts.FIRST.name!!, HIDDEN)
         getPrefs().onProfileDataSynced(setOf(HideContentData.HIDE_CONTENT_DATA))
@@ -129,7 +129,7 @@ class AppPrefsHiddenStreamsTest {
         getPrefs().onAccountChanged(TestAccounts.FIRST)
         ShadowLooper.shadowMainLooper().idle()
 
-        assertEquals(SectionFilterData.MODE_MARK, getStreamed().getMode())
+        assertEquals(SectionFilterData.MODE_MARK, getStreamed().mode)
         assertTrue(getStreamed().isMarkingEnabled(MediaGroup.TYPE_HOME))
         assertTrue(getMedia().isContentHiddenInSettings(MediaServiceData.CONTENT_MIXES))
         assertEquals("", getPrefs().getData(TestAccounts.FIRST.name + "_" + STREAMED_KEY))

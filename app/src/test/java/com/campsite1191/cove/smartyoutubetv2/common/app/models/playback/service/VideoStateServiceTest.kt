@@ -207,7 +207,7 @@ class VideoStateServiceTest {
         }
 
         private fun isSaved(videoId: String): Boolean {
-            val data = getPrefs().getStateUpdaterData()
+            val data = getPrefs().stateUpdaterData
             return data != null && data.contains(videoId)
         }
 

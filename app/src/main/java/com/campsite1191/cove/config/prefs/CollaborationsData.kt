@@ -10,5 +10,5 @@ import javax.inject.Singleton
  */
 @Singleton
 class CollaborationsData @Inject constructor(@ApplicationContext context: Context) : SectionFilterData(context) {
-    override fun getDefaultMarkColor(): Int = AiSListFilterData.MARK_COLOR_GREEN
+    override val defaultMarkColor: Int get() = AiSListFilterData.MARK_COLOR_GREEN
 }

@@ -116,7 +116,7 @@ class SecondSubtitlesController :
 
     override fun onInit() {
         mData = SecondSubtitlesDataEntryPoint.from(getContext())
-        mData?.setOnChange(this)
+        mData?.registerOnChange(this)
     }
 
     /**

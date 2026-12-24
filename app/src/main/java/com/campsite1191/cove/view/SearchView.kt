@@ -11,7 +11,7 @@ interface SearchView {
     fun removeSearchTag(tag: Tag)
     fun setTagsProvider(provider: MediaServiceSearchTagProvider)
     fun showProgressBar(show: Boolean)
-    fun startSearch(searchText: String)
+    fun startSearch(searchText: String?)
     val searchText: String
     fun startVoiceRecognition()
     fun finishReally()

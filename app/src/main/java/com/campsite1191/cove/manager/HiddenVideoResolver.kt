@@ -253,7 +253,7 @@ class HiddenVideoResolver @Inject constructor(
             lookups = lookups or LOOKUP_SUBSCRIPTIONS
         }
 
-        if (membersData.get().getMode() == SectionFilterData.MODE_HIDE) {
+        if (membersData.get().mode == SectionFilterData.MODE_HIDE) {
             lookups = lookups or LOOKUP_MEMBERSHIPS
         }
 

@@ -41,8 +41,8 @@ class TopChannelsDataTest {
     fun shownByDefaultInEverySection() {
         val data = getData()
 
-        assertEquals(SectionFilterData.MODE_SHOW, data.getMode())
-        assertEquals(AiSListFilterData.MARK_COLOR_OFF, data.getMarkColor())
+        assertEquals(SectionFilterData.MODE_SHOW, data.mode)
+        assertEquals(AiSListFilterData.MARK_COLOR_OFF, data.markColor)
         assertEquals(SectionFilterData.MODE_SHOW, data.getMode(MediaGroup.TYPE_HOME))
         assertEquals(SectionFilterData.MODE_SHOW, data.getMode(MediaGroup.TYPE_SUBSCRIPTIONS))
         assertFalse(data.isEnabled(MediaGroup.TYPE_HOME))
@@ -54,18 +54,18 @@ class TopChannelsDataTest {
         val topChannels = getData()
         val shows = ShowsDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
-        topChannels.setMode(SectionFilterData.MODE_HIDE)
+        topChannels.applyMode(SectionFilterData.MODE_HIDE)
         topChannels.setMode(MediaGroup.TYPE_GAMING, SectionFilterData.MODE_SHOW)
         shows.setMode(MediaGroup.TYPE_GAMING, SectionFilterData.MODE_MARK)
-        topChannels.setMarkColor(AiSListFilterData.MARK_COLOR_RED)
+        topChannels.applyMarkColor(AiSListFilterData.MARK_COLOR_RED)
 
-        assertEquals(SectionFilterData.MODE_HIDE, topChannels.getMode())
+        assertEquals(SectionFilterData.MODE_HIDE, topChannels.mode)
         assertEquals(SectionFilterData.MODE_HIDE, topChannels.getMode(MediaGroup.TYPE_HOME))
         assertEquals(SectionFilterData.MODE_SHOW, topChannels.getMode(MediaGroup.TYPE_GAMING))
-        assertEquals(SectionFilterData.MODE_MARK, shows.getMode())
+        assertEquals(SectionFilterData.MODE_MARK, shows.mode)
         assertEquals(SectionFilterData.MODE_MARK, shows.getMode(MediaGroup.TYPE_GAMING))
         assertEquals(SectionFilterData.MODE_SHOW, shows.getMode(MediaGroup.TYPE_HOME))
-        assertEquals(AiSListFilterData.MARK_COLOR_OFF, shows.getMarkColor())
+        assertEquals(AiSListFilterData.MARK_COLOR_OFF, shows.markColor)
     }
 
     /**

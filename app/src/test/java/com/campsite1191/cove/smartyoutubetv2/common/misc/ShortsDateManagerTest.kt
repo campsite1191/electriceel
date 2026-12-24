@@ -59,7 +59,7 @@ class ShortsDateManagerTest {
         mMainUIData = MainUIDataEntryPoint.from(mContext)
         mMainUIData.isShortsDateEnabled = true
         mOldVideosData = OldVideosDataEntryPoint.from(mContext)
-        mOldVideosData.setEnabled(false)
+        mOldVideosData.applyEnabled(false)
         mManager = ShortsDateManagerEntryPoint.from(mContext)
         mManager.resetForTesting { videoIds -> lookup(videoIds!!) }
         deleteDatesFile()
@@ -68,7 +68,7 @@ class ShortsDateManagerTest {
     @After
     fun tearDown() {
         mMainUIData.isShortsDateEnabled = false
-        mOldVideosData.setEnabled(false)
+        mOldVideosData.applyEnabled(false)
         deleteDatesFile()
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
@@ -244,9 +244,9 @@ class ShortsDateManagerTest {
 
     @Test
     fun oldShortIsHiddenByHideOldVideos() {
-        mOldVideosData.setPeriodMonths(12)
+        mOldVideosData.applyPeriodMonths(12)
         mOldVideosData.setSectionEnabled(MediaGroup.TYPE_HOME, true)
-        mOldVideosData.setEnabled(true)
+        mOldVideosData.applyEnabled(true)
         mDates["old"] = daysAgo(800)
         mDates["new"] = daysAgo(3)
         val row = createRow(createShort("old"), createShort("new"))
@@ -326,8 +326,8 @@ class ShortsDateManagerTest {
      * Nothing else holds the cards (see HiddenVideoResolver)
      */
     private fun disableOtherLookups() {
-        CollaborationsDataEntryPoint.from(mContext).setMode(SectionFilterData.MODE_SHOW)
-        WatchLaterDataEntryPoint.from(mContext).setMode(SectionFilterData.MODE_SHOW)
+        CollaborationsDataEntryPoint.from(mContext).applyMode(SectionFilterData.MODE_SHOW)
+        WatchLaterDataEntryPoint.from(mContext).applyMode(SectionFilterData.MODE_SHOW)
         val aiSListData = AiSListFilterDataEntryPoint.from(mContext)
 
         for (list in intArrayOf(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.LIST_WARNLIST)) {

@@ -40,11 +40,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -107,15 +114,38 @@ internal fun SearchFilterDialog(
     onDismiss: () -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
     val initialRequester = remember { FocusRequester() }
+    var initialFocused by remember { mutableStateOf(false) }
+    var shown by remember { mutableStateOf(false) }
+
+    val dialogScale by animateFloatAsState(
+        targetValue = if (shown) 1f else 0.92f,
+        animationSpec = motionScheme.defaultSpatialSpec(),
+        label = "filterDialogScale"
+    )
+    val dialogAlpha by animateFloatAsState(
+        targetValue = if (shown) 1f else 0f,
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "filterDialogAlpha"
+    )
+    val scrimAlpha by animateFloatAsState(
+        targetValue = if (shown) 0.72f else 0f,
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "filterDialogScrim"
+    )
 
     LaunchedEffect(Unit) {
-        repeat(10) {
+        shown = true
+        repeat(30) {
+            withFrameNanos { }
+            if (initialFocused) {
+                return@LaunchedEffect
+            }
             try {
                 initialRequester.requestFocus()
-                return@LaunchedEffect
             } catch (e: IllegalStateException) {
-                withFrameNanos { }
+                // Not attached yet
             }
         }
     }
@@ -131,7 +161,7 @@ internal fun SearchFilterDialog(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .background(colorScheme.scrim.copy(alpha = 0.72f)),
+                .background(colorScheme.scrim.copy(alpha = scrimAlpha)),
             contentAlignment = Alignment.Center
         ) {
             val dialogWidth = minOf(maxWidth * 0.84f, 820.dp)
@@ -141,7 +171,12 @@ internal fun SearchFilterDialog(
             Surface(
                 modifier = Modifier
                     .width(dialogWidth)
-                    .heightIn(max = dialogMaxHeight),
+                    .heightIn(max = dialogMaxHeight)
+                    .graphicsLayer {
+                        scaleX = dialogScale
+                        scaleY = dialogScale
+                        alpha = dialogAlpha
+                    },
                 shape = MaterialTheme.shapes.extraLarge,
                 color = colorScheme.surfaceContainerHigh.compositeOver(colorScheme.background),
                 contentColor = colorScheme.onSurface,
@@ -173,6 +208,7 @@ internal fun SearchFilterDialog(
                             options = UploadDateOptions,
                             selectedValue = selection.uploadDate,
                             initialRequester = initialRequester,
+                            onInitialFocused = { initialFocused = true },
                             onSelected = { onSelectionChanged(selection.copy(uploadDate = it)) }
                         )
                         FilterRadioCategory(
@@ -229,16 +265,23 @@ private fun FilterRadioCategory(
     options: List<FilterOption>,
     selectedValue: Int,
     onSelected: (Int) -> Unit,
-    initialRequester: FocusRequester? = null
+    initialRequester: FocusRequester? = null,
+    onInitialFocused: (() -> Unit)? = null
 ) {
     FilterCategory(titleRes = titleRes) {
         options.forEach { option ->
             val selected = option.value == selectedValue
+            val requester = initialRequester?.takeIf { selected }
             FilterChip(
                 label = stringResource(option.label),
                 selected = selected,
                 onClick = { onSelected(option.value) },
-                requester = initialRequester?.takeIf { selected }
+                requester = requester,
+                onFocused = if (requester != null) {
+                    { focused -> if (focused) onInitialFocused?.invoke() }
+                } else {
+                    null
+                }
             )
         }
     }
@@ -289,7 +332,8 @@ private fun FilterChip(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
-    requester: FocusRequester? = null
+    requester: FocusRequester? = null,
+    onFocused: ((Boolean) -> Unit)? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val motionScheme = MaterialTheme.motionScheme
@@ -298,7 +342,7 @@ private fun FilterChip(
     val container by animateColorAsState(
         targetValue = when {
             focused -> colorScheme.inverseSurface
-            selected -> colorScheme.primary
+            selected -> colorScheme.primaryContainer
             else -> colorScheme.surfaceContainerHigh
         },
         animationSpec = motionScheme.defaultEffectsSpec(),
@@ -307,7 +351,7 @@ private fun FilterChip(
     val content by animateColorAsState(
         targetValue = when {
             focused -> colorScheme.inverseOnSurface
-            selected -> colorScheme.onPrimary
+            selected -> colorScheme.onPrimaryContainer
             else -> colorScheme.onSurfaceVariant
         },
         animationSpec = motionScheme.defaultEffectsSpec(),
@@ -326,7 +370,10 @@ private fun FilterChip(
                 scaleY = scale
             }
             .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
-            .onFocusChanged { focused = it.isFocused }
+            .onFocusChanged {
+                focused = it.isFocused
+                onFocused?.invoke(it.isFocused)
+            }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -368,6 +415,7 @@ private fun DialogActionButton(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val motionScheme = MaterialTheme.motionScheme
+    val focusManager = LocalFocusManager.current
     var focused by remember { mutableStateOf(false) }
 
     val container by animateColorAsState(
@@ -393,6 +441,14 @@ private fun DialogActionButton(
                 scaleY = scale
             }
             .onFocusChanged { focused = it.isFocused }
+            .onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionLeft) {
+                    focusManager.moveFocus(FocusDirection.Up)
+                    true
+                } else {
+                    false
+                }
+            }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,

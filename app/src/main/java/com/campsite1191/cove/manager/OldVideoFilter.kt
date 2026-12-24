@@ -29,7 +29,7 @@ class OldVideoFilter {
         fun isHidden(context: Context, sectionId: Int, info: CharSequence?): Boolean {
             val data = OldVideosDataEntryPoint.from(context)
 
-            return data.isHidingEnabled(sectionId) && isOlderThan(info, data.getPeriodMonths())
+            return data.isHidingEnabled(sectionId) && isOlderThan(info, data.periodMonths)
         }
 
         /**

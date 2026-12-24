@@ -39,7 +39,7 @@ class VideoGroupTopChannelsTest {
     @After
     fun tearDown() {
         // The defaults
-        data.setMode(SectionFilterData.MODE_SHOW)
+        data.applyMode(SectionFilterData.MODE_SHOW)
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
@@ -136,7 +136,7 @@ class VideoGroupTopChannelsTest {
      * Every section has the mode, but Gaming: left out of the setting (Show)
      */
     private fun setMode(mode: Int) {
-        data.setMode(mode)
+        data.applyMode(mode)
         data.setMode(MediaGroup.TYPE_GAMING, SectionFilterData.MODE_SHOW)
     }
 

@@ -11,7 +11,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class WatchLaterData @Inject constructor(@ApplicationContext context: Context) : SectionFilterData(context) {
-    override fun getDefaultMarkColor(): Int = AiSListFilterData.MARK_COLOR_BLUE
+    override val defaultMarkColor: Int get() = AiSListFilterData.MARK_COLOR_BLUE
 
     /**
      * Not its own section, where every video is in Watch later

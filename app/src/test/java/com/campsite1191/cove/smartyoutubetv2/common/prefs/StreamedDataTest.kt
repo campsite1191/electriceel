@@ -41,8 +41,8 @@ class StreamedDataTest {
 
     @Test
     fun markedInPurpleByDefaultInEverySection() {
-        assertEquals(SectionFilterData.MODE_MARK, data.getMode())
-        assertEquals(AiSListFilterData.MARK_COLOR_PURPLE, data.getMarkColor())
+        assertEquals(SectionFilterData.MODE_MARK, data.mode)
+        assertEquals(AiSListFilterData.MARK_COLOR_PURPLE, data.markColor)
         assertEquals(SectionFilterData.MODE_MARK, data.getMode(MediaGroup.TYPE_HOME))
         assertEquals(SectionFilterData.MODE_MARK, data.getMode(MediaGroup.TYPE_SUBSCRIPTIONS))
         assertEquals(SectionFilterData.MODE_MARK, data.getMode(MediaGroup.TYPE_SEARCH))
@@ -55,7 +55,7 @@ class StreamedDataTest {
      */
     @Test
     fun liveSectionIsntFiltered() {
-        data.setMode(SectionFilterData.MODE_HIDE)
+        data.applyMode(SectionFilterData.MODE_HIDE)
         data.setMode(MediaGroup.TYPE_LIVE, SectionFilterData.MODE_HIDE)
 
         assertFalse(data.isFilteredSection(MediaGroup.TYPE_LIVE))
@@ -69,15 +69,15 @@ class StreamedDataTest {
         val streamed = data
         val shows = ShowsDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
-        streamed.setMode(SectionFilterData.MODE_HIDE)
+        streamed.applyMode(SectionFilterData.MODE_HIDE)
         streamed.setMode(MediaGroup.TYPE_GAMING, SectionFilterData.MODE_SHOW)
-        streamed.setMarkColor(AiSListFilterData.MARK_COLOR_RED)
+        streamed.applyMarkColor(AiSListFilterData.MARK_COLOR_RED)
 
-        assertEquals(SectionFilterData.MODE_HIDE, streamed.getMode())
+        assertEquals(SectionFilterData.MODE_HIDE, streamed.mode)
         assertEquals(SectionFilterData.MODE_SHOW, streamed.getMode(MediaGroup.TYPE_GAMING))
-        assertEquals(SectionFilterData.MODE_SHOW, shows.getMode())
+        assertEquals(SectionFilterData.MODE_SHOW, shows.mode)
         assertEquals(SectionFilterData.MODE_SHOW, shows.getMode(MediaGroup.TYPE_HOME))
-        assertEquals(AiSListFilterData.MARK_COLOR_OFF, shows.getMarkColor())
+        assertEquals(AiSListFilterData.MARK_COLOR_OFF, shows.markColor)
     }
 
     /**
@@ -85,12 +85,12 @@ class StreamedDataTest {
      */
     @Test
     fun colorSurvivesRestart() {
-        data.setMarkColor(AiSListFilterData.MARK_COLOR_BLUE)
+        data.applyMarkColor(AiSListFilterData.MARK_COLOR_BLUE)
         data.persistNow()
         ShadowLooper.shadowMainLooper().idle()
         prefs.onAccountChanged(null) // reads the saved values again: what the next start does
 
-        assertEquals(AiSListFilterData.MARK_COLOR_BLUE, data.getMarkColor())
+        assertEquals(AiSListFilterData.MARK_COLOR_BLUE, data.markColor)
     }
 
     /**

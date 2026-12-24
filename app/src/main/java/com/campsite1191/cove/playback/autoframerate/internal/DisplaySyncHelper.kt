@@ -802,7 +802,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
                     originalMode = mode
                     UhdHelper.setDefaultModeSize(mode)
 
-                    AppPrefsEntryPoint.from(appContext).setBootResolution(UhdHelper.toResolution(mode))
+                    AppPrefsEntryPoint.from(appContext).applyBootResolution(UhdHelper.toResolution(mode))
                 }
             }
         }
@@ -910,7 +910,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
 
         if (defaultMode != null) {
             originalMode = defaultMode
-            AppPrefsEntryPoint.from(appContext).setBootResolution(UhdHelper.toResolution(originalMode))
+            AppPrefsEntryPoint.from(appContext).applyBootResolution(UhdHelper.toResolution(originalMode))
         }
     }
 

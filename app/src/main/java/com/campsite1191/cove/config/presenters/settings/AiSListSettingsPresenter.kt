@@ -76,10 +76,10 @@ class AiSListSettingsPresenter @Inject constructor(
                 { option ->
                     if (option.isSelected()) {
                         // Starts on: the videos are hidden as before
-                        filterData.setQuickToggleHiding(true)
+                        filterData.applyQuickToggleHiding(true)
                     }
 
-                    filterData.setQuickToggleEnabled(option.isSelected())
+                    filterData.applyQuickToggleEnabled(option.isSelected())
                 },
                 filterData.isQuickToggleEnabled()
             )
@@ -208,8 +208,8 @@ class AiSListSettingsPresenter @Inject constructor(
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
                     description,
-                    { filterData.setReportAs(pair[1]) },
-                    filterData.getReportAs() == pair[1]
+                    { filterData.applyReportAs(pair[1]) },
+                    filterData.reportAs == pair[1]
                 )
             )
         }
@@ -220,7 +220,7 @@ class AiSListSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.aislist_block_on_report),
                 context!!.getString(R.string.aislist_block_on_report_desc),
-                { optionItem -> filterData.setBlockOnReportEnabled(optionItem.isSelected()) },
+                { optionItem -> filterData.applyBlockOnReportEnabled(optionItem.isSelected()) },
                 filterData.isBlockOnReportEnabled()
             )
         )

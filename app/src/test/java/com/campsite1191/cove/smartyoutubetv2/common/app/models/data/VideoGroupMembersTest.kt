@@ -34,14 +34,14 @@ class VideoGroupMembersTest {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(mContext)
         mData = MembersDataEntryPoint.from(mContext)
-        mData.setMode(SectionFilterData.MODE_HIDE)
+        mData.applyMode(SectionFilterData.MODE_HIDE)
         MembersVideos.resetForTesting()
     }
 
     @After
     fun tearDown() {
         // The defaults
-        mData.setMode(SectionFilterData.MODE_HIDE)
+        mData.applyMode(SectionFilterData.MODE_HIDE)
         MembersVideos.resetForTesting()
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
@@ -72,7 +72,7 @@ class VideoGroupMembersTest {
 
     @Test
     fun markedWithTheirLabelInMarkMode() {
-        mData.setMode(SectionFilterData.MODE_MARK)
+        mData.applyMode(SectionFilterData.MODE_MARK)
 
         val home = createGroup(MediaGroup.TYPE_HOME)
         home.add(createMembersVideo("members1", "Members first"))
@@ -90,7 +90,7 @@ class VideoGroupMembersTest {
 
     @Test
     fun showModeLeavesThemAlone() {
-        mData.setMode(SectionFilterData.MODE_SHOW)
+        mData.applyMode(SectionFilterData.MODE_SHOW)
 
         val home = createGroup(MediaGroup.TYPE_HOME)
         home.add(createMembersVideo("members1", "Members only"))
@@ -127,14 +127,14 @@ class VideoGroupMembersTest {
         assertTrue(MembersVideos.isHidden(mContext, Video.from("members1")))
         assertFalse(MembersVideos.isHidden(mContext, Video.from("video1")))
 
-        mData.setMode(SectionFilterData.MODE_MARK)
+        mData.applyMode(SectionFilterData.MODE_MARK)
 
         assertFalse(MembersVideos.isHidden(mContext, Video.from("members1")))
     }
 
     @Test
     fun markIsKeptByTheCopy() {
-        mData.setMode(SectionFilterData.MODE_MARK)
+        mData.applyMode(SectionFilterData.MODE_MARK)
 
         val home = createGroup(MediaGroup.TYPE_HOME)
         home.add(createMembersVideo("members1", "Members only"))

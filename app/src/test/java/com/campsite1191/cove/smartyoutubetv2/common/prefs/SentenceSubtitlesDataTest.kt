@@ -44,7 +44,7 @@ class SentenceSubtitlesDataTest {
 
     @Test
     fun valueSurvivesRestart() {
-        getData().setEnabled(true)
+        getData().applyEnabled(true)
         getData().persistNow()
         ShadowLooper.shadowMainLooper().idle()
         restart()
@@ -58,7 +58,7 @@ class SentenceSubtitlesDataTest {
         val data = getData()
 
         prefs.onAccountChanged(FIRST_ACCOUNT)
-        data.setEnabled(true)
+        data.applyEnabled(true)
         ShadowLooper.shadowMainLooper().idle() // saved before the account changes
 
         prefs.onAccountChanged(SECOND_ACCOUNT)
@@ -80,9 +80,9 @@ class SentenceSubtitlesDataTest {
         val data = getData()
         val changes = intArrayOf(0)
         val listener = OnDataChange { changes[0]++ }
-        data.setOnChange(listener)
+        data.registerOnChange(listener)
 
-        data.setEnabled(true)
+        data.applyEnabled(true)
         prefs.onAccountChanged(FIRST_ACCOUNT)
 
         assertEquals(2, changes[0])

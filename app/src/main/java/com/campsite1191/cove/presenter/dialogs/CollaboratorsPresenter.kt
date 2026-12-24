@@ -192,7 +192,7 @@ class CollaboratorsPresenter @Inject constructor(
             MessageHelpers.showMessage(context, R.string.channel_blocked)
         }
 
-        if (data.getChannelCount() == 1) { // show on add first channel
+        if (data.channelCount == 1) { // show on add first channel
             browsePresenter.get().also { it.context = requireContext() }
                 .enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, true)
         } else if (data.isEmpty) { // hide on remove all

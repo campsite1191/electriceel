@@ -59,14 +59,14 @@ class OldVideosSettingsPresenter @Inject constructor(
                     OldVideoFilter.getPeriodTitle(context!!, months),
                     { option ->
                         if (option.isSelected()) {
-                            data.setPeriodMonths(months)
-                            data.setEnabled(true)
-                        } else if (data.getPeriodMonths() == months) {
+                            data.applyPeriodMonths(months)
+                            data.applyEnabled(true)
+                        } else if (data.periodMonths == months) {
                             // Unchecked, or another period is being checked (it turns the filter back on)
-                            data.setEnabled(false)
+                            data.applyEnabled(false)
                         }
                     },
-                    data.isEnabled() && data.getPeriodMonths() == months
+                    data.isEnabled() && data.periodMonths == months
                 )
             )
         }
@@ -81,7 +81,7 @@ class OldVideosSettingsPresenter @Inject constructor(
 
         val quickToggle: OptionItem = UiOptionItem.from(
             context!!.getString(R.string.quick_toggle),
-            { option -> data.setQuickToggleEnabled(option.isSelected()) },
+            { option -> data.applyQuickToggleEnabled(option.isSelected()) },
             data.isQuickToggleEnabled()
         )
         quickToggle.setToggle(true)

@@ -31,8 +31,8 @@ class OldVideoFilterTest {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(context)
         data = OldVideosDataEntryPoint.from(context)
-        data.setEnabled(false)
-        data.setPeriodMonths(12)
+        data.applyEnabled(false)
+        data.applyPeriodMonths(12)
         data.setSectionEnabled(MediaGroup.TYPE_HOME, true)
         data.setSectionEnabled(MediaGroup.TYPE_SUBSCRIPTIONS, true)
         data.setSectionEnabled(MediaGroup.TYPE_GAMING, false)
@@ -40,7 +40,7 @@ class OldVideoFilterTest {
 
     @After
     fun tearDown() {
-        data.setEnabled(false)
+        data.applyEnabled(false)
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
@@ -87,7 +87,7 @@ class OldVideoFilterTest {
         home.add(createVideo("old", OLD_INFO))
         assertEquals(1, home.size)
 
-        data.setEnabled(true)
+        data.applyEnabled(true)
 
         val home2 = createGroup(MediaGroup.TYPE_HOME)
         home2.add(createVideo("old", OLD_INFO))
@@ -98,7 +98,7 @@ class OldVideoFilterTest {
 
     @Test
     fun oldVideosAreHiddenOnlyInPickedSections() {
-        data.setEnabled(true)
+        data.applyEnabled(true)
 
         val subscriptions = createGroup(MediaGroup.TYPE_SUBSCRIPTIONS)
         val gaming = createGroup(MediaGroup.TYPE_GAMING)
@@ -118,7 +118,7 @@ class OldVideoFilterTest {
 
     @Test
     fun groupWithoutSectionIsNotFiltered() {
-        data.setEnabled(true)
+        data.applyEnabled(true)
 
         // E.g. a channel page or the search results
         val channel = VideoGroup.from(ArrayList<Video>())
@@ -129,7 +129,7 @@ class OldVideoFilterTest {
 
     @Test
     fun cardsWithoutVideoAreNotFiltered() {
-        data.setEnabled(true)
+        data.applyEnabled(true)
 
         val home = createGroup(MediaGroup.TYPE_HOME)
         val playlist = createVideo(null, OLD_INFO)
@@ -141,7 +141,7 @@ class OldVideoFilterTest {
 
     @Test
     fun rowLeftWithCardsOnlyIsReported() {
-        data.setEnabled(true)
+        data.applyEnabled(true)
 
         // E.g. "Listen again": old videos and a "More music" card
         val cardsLeft = createGroup(MediaGroup.TYPE_HOME)

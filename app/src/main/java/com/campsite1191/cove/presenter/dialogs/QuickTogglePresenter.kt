@@ -68,7 +68,7 @@ class QuickTogglePresenter @Inject constructor(
 
         else -> {
             val data = getFilterData(toggle)
-            data.isQuickToggleEnabled() && data.getMode() == SectionFilterData.MODE_HIDE
+            data.isQuickToggleEnabled() && data.mode == SectionFilterData.MODE_HIDE
         }
     }
 
@@ -99,11 +99,11 @@ class QuickTogglePresenter @Inject constructor(
 
     private fun setHiding(toggle: Int, hide: Boolean) {
         when (toggle) {
-            TOGGLE_OLD_VIDEOS -> oldVideosData.setEnabled(hide)
-            TOGGLE_SHORTS -> hideContentData.setShortsQuickToggleHiding(hide)
-            TOGGLE_WATCHED -> hideContentData.setWatchedQuickToggleHiding(hide)
-            TOGGLE_AI -> aiSListFilterData.setQuickToggleHiding(hide)
-            else -> getFilterData(toggle).setQuickToggleHiding(hide)
+            TOGGLE_OLD_VIDEOS -> oldVideosData.applyEnabled(hide)
+            TOGGLE_SHORTS -> hideContentData.applyShortsQuickToggleHiding(hide)
+            TOGGLE_WATCHED -> hideContentData.applyWatchedQuickToggleHiding(hide)
+            TOGGLE_AI -> aiSListFilterData.applyQuickToggleHiding(hide)
+            else -> getFilterData(toggle).applyQuickToggleHiding(hide)
         }
     }
 
@@ -135,7 +135,7 @@ class QuickTogglePresenter @Inject constructor(
                 val data = oldVideosData
 
                 if (isHiding) {
-                    context.getString(R.string.hide_old_videos_on, OldVideoFilter.getPeriodTitle(context, data.getPeriodMonths()))
+                    context.getString(R.string.hide_old_videos_on, OldVideoFilter.getPeriodTitle(context, data.periodMonths))
                 } else {
                     context.getString(R.string.hide_old_videos_off)
                 }
@@ -169,7 +169,7 @@ class QuickTogglePresenter @Inject constructor(
         return when (toggle) {
             TOGGLE_OLD_VIDEOS -> context.getString(
                 R.string.hide_old_videos_period,
-                OldVideoFilter.getPeriodTitle(context, oldVideosData.getPeriodMonths())
+                OldVideoFilter.getPeriodTitle(context, oldVideosData.periodMonths)
             )
 
             TOGGLE_SHORTS -> context.getString(R.string.enable_hide_shorts_options)
@@ -265,7 +265,7 @@ class QuickTogglePresenter @Inject constructor(
             return false
         }
 
-        for (row in homeRowsData.getRows()) {
+        for (row in homeRowsData.rows) {
             if (row.type == Row.TYPE_SUBSCRIPTIONS && appliesTo(
                     toggle,
                     MediaGroup.TYPE_SUBSCRIPTIONS,

@@ -28,7 +28,7 @@ class UnlocalizedTitleProcessor(context: Context, onItemReady: BrowseProcessor.O
     private var mResult: Job? = null
 
     init {
-        mMainUIData.setOnChange(this)
+        mMainUIData.registerOnChange(this)
         initData()
     }
 

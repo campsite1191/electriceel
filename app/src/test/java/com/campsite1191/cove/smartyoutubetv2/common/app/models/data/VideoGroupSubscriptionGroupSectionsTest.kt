@@ -56,8 +56,8 @@ class VideoGroupSubscriptionGroupSectionsTest {
     @After
     fun tearDown() {
         // The defaults
-        showsData.setMode(SectionFilterData.MODE_SHOW)
-        channelGroupData.setWatchedHidden(false)
+        showsData.applyMode(SectionFilterData.MODE_SHOW)
+        channelGroupData.applyWatchedHidden(false)
 
         for (videoId in playedIds) {
             stateService.removeByVideoId(videoId)
@@ -112,7 +112,7 @@ class VideoGroupSubscriptionGroupSectionsTest {
      */
     @Test
     fun showIsFilteredInRowsOfHomeAsInTheirSections() {
-        showsData.setMode(SectionFilterData.MODE_SHOW)
+        showsData.applyMode(SectionFilterData.MODE_SHOW)
         showsData.setMode(MediaGroup.TYPE_SUBSCRIPTIONS, SectionFilterData.MODE_HIDE)
         showsData.setMode(SectionFilterData.SECTION_CHANNEL_GROUPS, SectionFilterData.MODE_MARK)
 
@@ -137,8 +137,8 @@ class VideoGroupSubscriptionGroupSectionsTest {
         val oldVideos = OldVideosDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
         try {
-            oldVideos.setPeriodMonths(12)
-            oldVideos.setEnabled(true)
+            oldVideos.applyPeriodMonths(12)
+            oldVideos.applyEnabled(true)
             oldVideos.setSectionEnabled(MediaGroup.TYPE_HOME, false)
             oldVideos.setSectionEnabled(MediaGroup.TYPE_SUBSCRIPTIONS, true)
             oldVideos.setSectionEnabled(SectionFilterData.SECTION_CHANNEL_GROUPS, false)
@@ -154,7 +154,7 @@ class VideoGroupSubscriptionGroupSectionsTest {
             assertEquals(0, createGroupGrid("Climbing", createOldVideo()).size)
         } finally {
             // The defaults
-            oldVideos.setEnabled(false)
+            oldVideos.applyEnabled(false)
             oldVideos.setSectionEnabled(MediaGroup.TYPE_HOME, true)
             oldVideos.setSectionEnabled(MediaGroup.TYPE_SUBSCRIPTIONS, true)
             oldVideos.setSectionEnabled(SectionFilterData.SECTION_CHANNEL_GROUPS, true)
@@ -202,7 +202,7 @@ class VideoGroupSubscriptionGroupSectionsTest {
 
     @Test
     fun showIsMarkedInGroupSections() {
-        showsData.setMode(SectionFilterData.MODE_MARK)
+        showsData.applyMode(SectionFilterData.MODE_MARK)
 
         val group = createGroupGrid("Climbing")
         group.add(createShow())
@@ -226,7 +226,7 @@ class VideoGroupSubscriptionGroupSectionsTest {
 
     @Test
     fun watchedVideosAreHiddenFromGroupSections() {
-        channelGroupData.setWatchedHidden(true)
+        channelGroupData.applyWatchedHidden(true)
 
         val group = createGroupGrid("Climbing", createVideo(81f), createVideo(80f), createVideo(-1f), createVideo(100f))
 
@@ -237,7 +237,7 @@ class VideoGroupSubscriptionGroupSectionsTest {
 
     @Test
     fun liveStreamIsLeftAlone() {
-        channelGroupData.setWatchedHidden(true)
+        channelGroupData.applyWatchedHidden(true)
 
         val live = createVideo(100f)
         live.isLive = true
@@ -250,7 +250,7 @@ class VideoGroupSubscriptionGroupSectionsTest {
      */
     @Test
     fun videoWatchedInTheAppIsHidden() {
-        channelGroupData.setWatchedHidden(true)
+        channelGroupData.applyWatchedHidden(true)
 
         val played = createVideo(-1f)
         val started = createVideo(-1f)
@@ -265,7 +265,7 @@ class VideoGroupSubscriptionGroupSectionsTest {
 
     @Test
     fun watchedVideosAreHiddenFromGroupRowsOfHome() {
-        channelGroupData.setWatchedHidden(true)
+        channelGroupData.applyWatchedHidden(true)
 
         val groupRow = createRow(Row.channelGroup("group", "Climbing"), createVideo(100f), createVideo(10f))
         val subscriptionsRow = createRow(Row.subscriptions(), createVideo(100f))
@@ -278,7 +278,7 @@ class VideoGroupSubscriptionGroupSectionsTest {
 
     @Test
     fun otherSectionsAreLeftAlone() {
-        channelGroupData.setWatchedHidden(true)
+        channelGroupData.applyWatchedHidden(true)
 
         val subscriptions = VideoGroup.from(SUBSCRIPTIONS)
         subscriptions.add(createVideo(100f))
@@ -291,7 +291,7 @@ class VideoGroupSubscriptionGroupSectionsTest {
      */
     @Test
     fun hiddenWatchedVideosAreCounted() {
-        channelGroupData.setWatchedHidden(true)
+        channelGroupData.applyWatchedHidden(true)
 
         val channel = Video()
         channel.itemType = MediaItem.TYPE_CHANNEL

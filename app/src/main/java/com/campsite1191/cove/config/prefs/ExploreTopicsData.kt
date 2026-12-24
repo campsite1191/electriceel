@@ -14,5 +14,5 @@ class ExploreTopicsData @Inject constructor(@ApplicationContext context: Context
     /**
      * Shown: unlike a collaboration or a video in Watch later, the row is a kind of content someone may want as it is
      */
-    override fun getDefaultMode(): Int = SectionFilterData.MODE_SHOW
+    override val defaultMode: Int get() = SectionFilterData.MODE_SHOW
 }

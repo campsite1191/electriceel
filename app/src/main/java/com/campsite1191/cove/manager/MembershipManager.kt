@@ -74,7 +74,7 @@ class MembershipManager @Inject constructor(
      * The cards of the groups wait for the read (see [resolve]): one only the channel's members watch is among them, and the
      * setting hides them
      */
-    fun isNeededFor(mediaGroups: List<MediaGroup?>): Boolean = hasMembersVideo(mediaGroups) && getData().getMode() == SectionFilterData.MODE_HIDE
+    fun isNeededFor(mediaGroups: List<MediaGroup?>): Boolean = hasMembersVideo(mediaGroups) && getData().mode == SectionFilterData.MODE_HIDE
 
     private fun hasMembersVideo(mediaGroups: List<MediaGroup?>): Boolean {
         for (mediaGroup in mediaGroups) {
@@ -100,7 +100,7 @@ class MembershipManager @Inject constructor(
         val now = System.currentTimeMillis()
 
         // Signed out: a member of nothing. Shown already, or not hidden: nothing to change.
-        if (account == null || mReadAccounts.contains(account) || getData().getMode() != SectionFilterData.MODE_HIDE) {
+        if (account == null || mReadAccounts.contains(account) || getData().mode != SectionFilterData.MODE_HIDE) {
             return flowOf(true)
         }
 

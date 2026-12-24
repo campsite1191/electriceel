@@ -12,7 +12,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class StreamedData @Inject constructor(@ApplicationContext context: Context) : SectionFilterData(context) {
-    override fun getDefaultMarkColor(): Int = AiSListFilterData.MARK_COLOR_PURPLE
+    override val defaultMarkColor: Int get() = AiSListFilterData.MARK_COLOR_PURPLE
 
     /**
      * Not the Live section, where every video is a stream

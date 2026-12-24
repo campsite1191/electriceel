@@ -164,7 +164,7 @@ class ChannelGroupServiceWrapper @Inject constructor(
     private fun restoreState() {
         val data = prefs.channelGroupData
         if (data != null) {
-            prefs.setChannelGroupData(null)
+            prefs.storeChannelGroupData(null)
             service.exportData(data)
         }
 

@@ -44,15 +44,15 @@ class AccountsData @Inject constructor(
      * The account button of the classic skin goes from the last account back to the first, never to None (no account).
      * Kept for the device, not for each account: the button switches between them.
      */
-    fun setNoneAccountHidden(hidden: Boolean) {
+    fun applyNoneAccountHidden(hidden: Boolean) {
         isNoneAccountHidden = hidden
         persistState()
     }
 
     fun isNoneAccountHidden(): Boolean = isNoneAccountHidden
 
-    fun setAccountPassword(password: String?) {
-        val profileName = getProfileName()
+    fun storeAccountPassword(password: String?) {
+        val profileName = profileName
         passwords[profileName] = PasswordItem(profileName, password)
 
         persistState()
@@ -74,7 +74,7 @@ class AccountsData @Inject constructor(
 
     fun isPasswordAccepted(): Boolean = isPasswordAccepted || accountPassword == null
 
-    fun setPasswordAccepted(accepted: Boolean) {
+    fun applyPasswordAccepted(accepted: Boolean) {
         isPasswordAccepted = accepted
     }
 
@@ -115,10 +115,11 @@ class AccountsData @Inject constructor(
     /**
      * Each account has its own password, even when another has its name (see Account.getProfileName)
      */
-    private fun getProfileName(): String? {
-        val account = mediaServiceManager.getSelectedAccount()
-        return account?.profileName
-    }
+    private val profileName: String?
+        get() {
+            val account = mediaServiceManager.getSelectedAccount()
+            return account?.profileName
+        }
 
     override fun onAccountChanged(account: Account?) {
         isPasswordAccepted = false

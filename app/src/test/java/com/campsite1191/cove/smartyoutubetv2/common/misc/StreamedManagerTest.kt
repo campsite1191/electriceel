@@ -63,7 +63,7 @@ class StreamedManagerTest {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(mContext)
         mData = StreamedDataEntryPoint.from(mContext)
-        mData.setMode(SectionFilterData.MODE_MARK)
+        mData.applyMode(SectionFilterData.MODE_MARK)
         disableOtherLookups()
         mManager = StreamedManagerEntryPoint.from(mContext)
         mManager.resetForTesting { videoIds -> lookup(videoIds!!) }
@@ -75,9 +75,9 @@ class StreamedManagerTest {
     @After
     fun tearDown() {
         // The defaults
-        mData.setMode(SectionFilterData.MODE_MARK)
-        CollaborationsDataEntryPoint.from(mContext).setMode(mCollaborationsMode)
-        WatchLaterDataEntryPoint.from(mContext).setMode(mWatchLaterMode)
+        mData.applyMode(SectionFilterData.MODE_MARK)
+        CollaborationsDataEntryPoint.from(mContext).applyMode(mCollaborationsMode)
+        WatchLaterDataEntryPoint.from(mContext).applyMode(mWatchLaterMode)
         MainUIDataEntryPoint.from(mContext).isShortsDateEnabled = mShortsDateEnabled
         deleteVideosFile()
         Utils.mainHandler.removeCallbacksAndMessages(null)
@@ -121,7 +121,7 @@ class StreamedManagerTest {
      */
     @Test
     fun historyStreamIsMarkedInHideMode() {
-        mData.setMode(SectionFilterData.MODE_HIDE)
+        mData.applyMode(SectionFilterData.MODE_HIDE)
         val grid = createGrid(createVideo("stream"))
 
         resolve(grid, MediaGroup.TYPE_HISTORY)
@@ -148,7 +148,7 @@ class StreamedManagerTest {
         val grid = createGrid(createVideo("stream"))
         resolve(grid, MediaGroup.TYPE_HISTORY)
 
-        mData.setMode(SectionFilterData.MODE_SHOW)
+        mData.applyMode(SectionFilterData.MODE_SHOW)
         resolve(grid, MediaGroup.TYPE_HISTORY)
 
         assertTrue(mLookups.isEmpty())
@@ -270,11 +270,11 @@ class StreamedManagerTest {
      */
     private fun disableOtherLookups() {
         val collaborationsData = CollaborationsDataEntryPoint.from(mContext)
-        mCollaborationsMode = collaborationsData.getMode()
-        collaborationsData.setMode(SectionFilterData.MODE_SHOW)
+        mCollaborationsMode = collaborationsData.mode
+        collaborationsData.applyMode(SectionFilterData.MODE_SHOW)
         val watchLaterData = WatchLaterDataEntryPoint.from(mContext)
-        mWatchLaterMode = watchLaterData.getMode()
-        watchLaterData.setMode(SectionFilterData.MODE_SHOW)
+        mWatchLaterMode = watchLaterData.mode
+        watchLaterData.applyMode(SectionFilterData.MODE_SHOW)
         val mainUIData: MainUIData = MainUIDataEntryPoint.from(mContext)
         mShortsDateEnabled = mainUIData.isShortsDateEnabled
         mainUIData.isShortsDateEnabled = false

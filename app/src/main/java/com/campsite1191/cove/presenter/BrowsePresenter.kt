@@ -388,8 +388,8 @@ class BrowsePresenter @Inject constructor(
             } else {
                 emitAll(
                     mHomeRowOrderer.order(
-                        homeRowsData.getHiddenKinds(),
-                        homeRowsData.getRows(),
+                        homeRowsData.hiddenKinds,
+                        homeRowsData.rows,
                         youTubeRows
                     ) { row -> createAddedHomeRowObserve(row).onEach { group -> mAddedHomeRows[group] = row } }
                 )
@@ -483,7 +483,7 @@ class BrowsePresenter @Inject constructor(
     private fun getBlockedChannels(): List<Video> {
         val videos: MutableList<Video> = ArrayList()
 
-        for (entry in blockedChannelData.getChannelIdsWithNames()) {
+        for (entry in blockedChannelData.channelIdsWithNames) {
             val video = Video()
             video.itemType = MediaItem.TYPE_CHANNEL
             applyBlockedChannel(video, entry.first, entry.second)
@@ -531,7 +531,7 @@ class BrowsePresenter @Inject constructor(
             return
         }
 
-        val channels = blockedChannelData.getChannelIdsWithNames()
+        val channels = blockedChannelData.channelIdsWithNames
 
         if (!isSameChannelNames(shown, channels)) {
             refresh(false)
@@ -1484,7 +1484,7 @@ class BrowsePresenter @Inject constructor(
         view!!.updateSection(clear)
 
         val hiddenSections = HiddenVideosData.sortForRows(
-            hiddenVideosData.getSections(),
+            hiddenVideosData.sections,
             mSidebarService.getDefaultSections().values
         )
 

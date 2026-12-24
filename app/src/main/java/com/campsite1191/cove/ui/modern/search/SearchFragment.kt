@@ -280,7 +280,7 @@ class SearchFragment :
         mutableState.update { it.copy(isLoading = show) }
     }
 
-    override fun startSearch(searchText: String) {
+    override fun startSearch(searchText: String?) {
         startSearchOrFocus(searchText)
     }
 
@@ -429,9 +429,21 @@ class SearchFragment :
             return true
         }
 
-        if (keyCode == KeyEvent.KEYCODE_DPAD_UP && results.isAtTopEdge()) {
-            controller.focusField()
-            return true
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+            if (results.isAtTopEdge()) {
+                controller.focusField()
+                return true
+            }
+
+            if (results.focusAdjacentShelf(-1)) {
+                return true
+            }
+        }
+
+        if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+            if (results.focusAdjacentShelf(1) || results.isAtBottomEdge()) {
+                return true
+            }
         }
 
         return false
@@ -457,8 +469,10 @@ class SearchFragment :
 
     private fun submit() {
         controller.hideKeyboard()
+        controller.focusField()
 
-        if (!TextUtils.isEmpty(query) && query != searchedQuery) {
+        val retry = query == searchedQuery && mutableState.value.searchFailed
+        if (!TextUtils.isEmpty(query) && (query != searchedQuery || retry)) {
             searchedQuery = query
             focusResultsPending = true
             mutableState.update { it.copy(showSuggestions = false, hasSearched = true, searchFailed = false) }

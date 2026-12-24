@@ -43,7 +43,7 @@ class InfoCardController :
 
     override fun onInit() {
         mData = InfoCardDataEntryPoint.from(getContext())
-        mData?.setOnChange(this)
+        mData?.registerOnChange(this)
     }
 
     override fun onNewVideo(item: Video?) {

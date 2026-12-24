@@ -1,14 +1,14 @@
 # Kotlin idiom debt ceilings checked by scripts/kotlin-debt.py (see app/build.gradle).
 # Lower an entry as its patterns are removed; never raise one without a why-comment.
-prefixed_fields 1898
-accessor_functions 1590
-not_null_assertions 1547
+prefixed_fields 1897
+accessor_functions 1520
+not_null_assertions 1546
 lateinit 167
 runnable_literals 136
 synchronized_blocks 257
-singleton_objects 73 # +1 object in the new search WIP (SearchFilterSummary)
+singleton_objects 73
 instance_calls 320
 raw_threads 12
 executors 14
-handlers 27 # +1 Handler in the new CoveNavHost search entry, +1 in the new playback host
+handlers 27
 android_util_pair 7

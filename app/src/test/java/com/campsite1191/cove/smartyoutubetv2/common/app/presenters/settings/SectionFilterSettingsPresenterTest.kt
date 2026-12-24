@@ -46,7 +46,7 @@ class SectionFilterSettingsPresenterTest {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(app)
         collaborations = CollaborationsDataEntryPoint.from(app)
-        collaborations.setMode(SectionFilterData.MODE_MARK) // the default
+        collaborations.applyMode(SectionFilterData.MODE_MARK) // the default
     }
 
     /**
@@ -54,11 +54,11 @@ class SectionFilterSettingsPresenterTest {
      */
     @After
     fun tearDown() {
-        collaborations.setMode(SectionFilterData.MODE_MARK)
-        collaborations.setQuickToggleEnabled(false)
+        collaborations.applyMode(SectionFilterData.MODE_MARK)
+        collaborations.applyQuickToggleEnabled(false)
 
         for (category in CategoryFilterDataEntryPoint.from(app)) {
-            category.setMode(SectionFilterData.MODE_SHOW)
+            category.applyMode(SectionFilterData.MODE_SHOW)
         }
 
         SidebarServiceTesting.reset()
@@ -167,7 +167,7 @@ class SectionFilterSettingsPresenterTest {
         option(mode!!, R.string.categories_mark)!!.onSelect(true)
 
         assertEquals(SectionFilterData.MODE_MARK, music.getMode(MediaGroup.TYPE_HOME))
-        assertEquals(SectionFilterData.MODE_MARK, music.getMode())
+        assertEquals(SectionFilterData.MODE_MARK, music.mode)
     }
 
     private fun collaborationsRows(): List<OptionCategory> = collect(presenter.collaborations(app)::appendRows)

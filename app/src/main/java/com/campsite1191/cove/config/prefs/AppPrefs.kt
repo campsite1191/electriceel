@@ -26,7 +26,8 @@ import javax.inject.Singleton
 class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
     SharedPreferencesBase(context, null, -1, false),
     AccountChangeListener {
-    private var bootResolution: String? = null
+    var bootResolution: String? = null
+        private set
 
     /**
      * The selected profile had no settings of its own when it was selected (see isNewProfile)
@@ -144,13 +145,13 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
 
         FileHelpers.delete(marker)
 
-        val from = getProfileName()
+        val from = profileName
 
         if (account == null || to != getProfileName(account) || to == from) {
             return
         }
 
-        for (key in getProfileKeys()) {
+        for (key in profileKeys) {
             // As the backup's profile read it (see getProfileData)
             val fromKey = getProfileKey(key)
             var data = getData(fromKey)
@@ -169,7 +170,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      * settings become the account's when the app starts again (see takeRestoredSettings). Written as the restored files are, not
      * to the preferences: the ones in memory are the ones the restore replaced.
      */
-    fun setRestoredSettingsProfile(profileName: String?) {
+    fun applyRestoredSettingsProfile(profileName: String?) {
         FileHelpers.stringToFileAtomic(profileName, getDataFile(RESTORED_SETTINGS_PROFILE_NAME))
     }
 
@@ -199,7 +200,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
 
             val isFromSharedSettingsProfile = from == getString(SHARED_SETTINGS_PROFILE_NAME, null)
 
-            for (key in getProfileKeys()) {
+            for (key in profileKeys) {
                 var data = getData(from + "_" + key)
 
                 // The shared settings are its own too (see getProfileData)
@@ -226,7 +227,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
             return
         }
 
-        for (profileName in getUsedProfileNames()) {
+        for (profileName in usedProfileNames) {
             for (key in PROFILE_DATA_KEYS) {
                 val data = getData(key)
                 // Empty: the defaults
@@ -246,11 +247,11 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
     fun migrateToProfileData(key: String?) {
         val data = getData(key)
 
-        if (TextUtils.isEmpty(data) || TextUtils.isEmpty(getProfileName())) {
+        if (TextUtils.isEmpty(data) || TextUtils.isEmpty(profileName)) {
             return
         }
 
-        for (profileName in getUsedProfileNames()) {
+        for (profileName in usedProfileNames) {
             val profileKey = profileName + "_" + key
 
             if (TextUtils.isEmpty(getData(profileKey))) {
@@ -265,32 +266,33 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
     /**
      * Found by the data each account has its own of: the history and the sidebar are kept per account even with the shared settings
      */
-    private fun getUsedProfileNames(): MutableSet<String> {
-        val result = LinkedHashSet<String>()
-        val profileName = getProfileName()
+    private val usedProfileNames: MutableSet<String>
+        get() {
+            val result = LinkedHashSet<String>()
+            val profileName = profileName
 
-        if (!profileName.isNullOrEmpty()) {
-            result.add(profileName)
-        }
+            if (!profileName.isNullOrEmpty()) {
+                result.add(profileName)
+            }
 
-        val names = File(FileHelpers.getFilesDir(context), PREFS_DIR).list()
+            val names = File(FileHelpers.getFilesDir(context), PREFS_DIR).list()
 
-        if (names == null) {
-            return result
-        }
+            if (names == null) {
+                return result
+            }
 
-        for (name in names) {
-            for (key in getProfileKeys()) {
-                val suffix = "_$key"
+            for (name in names) {
+                for (key in profileKeys) {
+                    val suffix = "_$key"
 
-                if (name.length > suffix.length && name.endsWith(suffix)) {
-                    result.add(name.substring(0, name.length - suffix.length))
+                    if (name.length > suffix.length && name.endsWith(suffix)) {
+                        result.add(name.substring(0, name.length - suffix.length))
+                    }
                 }
             }
-        }
 
-        return result
-    }
+            return result
+        }
 
     /**
      * Settings without the name are from SmartTube's backup or from a version before this one: all of them are shared,
@@ -298,7 +300,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      */
     fun initSharedSettingsProfile() {
         if (getString(SHARED_SETTINGS_PROFILE_NAME, null) == null) {
-            val profileName = getProfileName()
+            val profileName = profileName
             putString(SHARED_SETTINGS_PROFILE_NAME, profileName ?: "")
         }
     }
@@ -313,15 +315,15 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
         }
 
         // Before the account's profile is selected: the ones left
-        val noneSidebar = if (isFromNone) getSidebarData() else null
-        val noneSettings = if (isFromNone) getSettings() else null
+        val noneSidebar = if (isFromNone) sidebarData else null
+        val noneSettings = if (isFromNone) settings else null
         val isNoneNew = isNewProfile
-        val profileName = getProfileName()
+        val profileName = profileName
         keepUnnamedProfile()
         selectProfile(account)
 
         // Before anything is taken into it. The same profile again stays what it was: it may have saved its defaults since.
-        if (getProfileName() != profileName) {
+        if (profileName != profileName) {
             isNewProfile = !hasProfileData()
         }
 
@@ -344,7 +346,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
     private fun hasProfileData(): Boolean {
         val isSharedSettingsProfile = isSharedSettingsProfile()
 
-        for (key in getProfileKeys()) {
+        for (key in profileKeys) {
             val profileKey = getProfileKey(key)
 
             if (hasData(profileKey) ||
@@ -366,20 +368,21 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
     /**
      * No account (or None) was picked yet: the profile in use is the settings without a profile name
      */
-    private fun isUnnamedProfile(): Boolean = TextUtils.isEmpty(getProfileName())
+    private fun isUnnamedProfile(): Boolean = TextUtils.isEmpty(profileName)
 
     /**
      * The settings of the selected profile, as it reads them (see getProfileData). Empty: the defaults.
      */
-    private fun getSettings(): MutableMap<String, String?> {
-        val result = LinkedHashMap<String, String?>()
+    private val settings: MutableMap<String, String?>
+        get() {
+            val result = LinkedHashMap<String, String?>()
 
-        for (key in PROFILE_DATA_KEYS) {
-            result[key] = getProfileData(key)
+            for (key in PROFILE_DATA_KEYS) {
+                result[key] = getProfileData(key)
+            }
+
+            return result
         }
-
-        return result
-    }
 
     /**
      * The settings without a profile name, the ones set up before an account (or None) was first picked, are None's: once a
@@ -392,7 +395,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
             return
         }
 
-        for (key in getProfileKeys()) {
+        for (key in profileKeys) {
             val noneKey = ANONYMOUS_PROFILE_NAME + "_" + key
 
             if (hasData(noneKey)) {
@@ -435,7 +438,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      * None is in use: it was picked, or no account was ever picked (the settings without a profile name)
      */
     private fun isNoneProfile(): Boolean {
-        val profileName = getProfileName()
+        val profileName = profileName
 
         return TextUtils.isEmpty(profileName) || ANONYMOUS_PROFILE_NAME == profileName
     }
@@ -448,18 +451,16 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      * @param noneSidebar the one None has saved, null when it has none or the account isn't picked from None
      */
     private fun takeNoneSidebar(noneSidebar: String?) {
-        if (!TextUtils.isEmpty(noneSidebar) && TextUtils.isEmpty(getSidebarData())) {
-            setSidebarData(noneSidebar)
+        if (!TextUtils.isEmpty(noneSidebar) && TextUtils.isEmpty(sidebarData)) {
+            storeSidebarData(noneSidebar)
         }
     }
 
-    fun getBootResolution(): String? = bootResolution
-
-    fun setBootResolution(resolution: String?) {
+    fun applyBootResolution(resolution: String?) {
         bootResolution = resolution
     }
 
-    fun getStateUpdaterData(): String? = getData(stateUpdaterKey)
+    val stateUpdaterData: String? get() = getData(stateUpdaterKey)
 
     /**
      * Not decoded: thousands of states are decoded in parts, at once
@@ -474,13 +475,13 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
 
     val channelGroupData: String? get() = getData(getProfileKey(CHANNEL_GROUP_DATA))
 
-    fun setChannelGroupData(data: String?) {
+    fun storeChannelGroupData(data: String?) {
         setData(getProfileKey(CHANNEL_GROUP_DATA), data)
     }
 
-    fun getSidebarData(): String? = getData(getProfileKey(SIDEBAR_DATA))
+    val sidebarData: String? get() = getData(getProfileKey(SIDEBAR_DATA))
 
-    fun setSidebarData(data: String?) {
+    fun storeSidebarData(data: String?) {
         setData(getProfileKey(SIDEBAR_DATA), data)
     }
 
@@ -514,7 +515,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      */
     fun copyProfileData(from: Account) {
         val fromName = getProfileName(from)
-        val toName = getProfileName()
+        val toName = profileName
 
         if (TextUtils.isEmpty(toName) || fromName == toName) {
             return
@@ -544,22 +545,22 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
         listenerSnapshot().forEach { it.onProfileDataCopied() }
     }
 
-    private fun getProfileName(): String? = getString(LAST_PROFILE_NAME, null)
+    private val profileName: String? get() = getString(LAST_PROFILE_NAME, null)
 
-    private fun setProfileName(profileName: String?) {
+    private fun storeProfileName(profileName: String?) {
         putString(LAST_PROFILE_NAME, profileName)
     }
 
     private fun isSharedSettingsProfile(): Boolean {
         val profileName = getString(SHARED_SETTINGS_PROFILE_NAME, null)
 
-        return !TextUtils.isEmpty(profileName) && profileName == getProfileName()
+        return !TextUtils.isEmpty(profileName) && profileName == profileName
     }
 
     /**
      * None is selected (signed out)
      */
-    fun isAnonymousProfile(): Boolean = ANONYMOUS_PROFILE_NAME == getProfileName()
+    fun isAnonymousProfile(): Boolean = ANONYMOUS_PROFILE_NAME == profileName
 
     /**
      * The settings are from SmartTube's backup or from a version before this one again (see initSharedSettingsProfile)
@@ -571,12 +572,12 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
     /**
      * The selected profile is new (or not), as when it was picked without (or with) settings of its own (see isNewProfile)
      */
-    fun setNewProfileForTesting(isNew: Boolean) {
+    fun markNewProfileForTesting(isNew: Boolean) {
         isNewProfile = isNew
     }
 
     private fun selectProfile(account: Account?) {
-        setProfileName(getProfileName(account))
+        storeProfileName(getProfileName(account))
     }
 
     private fun onProfileChanged() {
@@ -654,7 +655,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      * @param account null: signed out
      */
     fun isSelectedProfile(account: Account?): Boolean {
-        val selected = getProfileName()
+        val selected = profileName
         return getProfileName(account) == selected || (account == null && TextUtils.isEmpty(selected))
     }
 
@@ -668,7 +669,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      * The shared key until the first account (or none) is selected
      */
     private fun getProfileKey(key: String?): String? {
-        val profileName = getProfileName()
+        val profileName = profileName
         return if (!TextUtils.isEmpty(profileName)) profileName + "_" + key else key
     }
 
@@ -677,7 +678,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      */
     private fun getProfileKey(account: Account?, key: String): String {
         val profileName = getProfileName(account)
-        val selectedProfileName = getProfileName()
+        val selectedProfileName = profileName
 
         if (profileName == selectedProfileName || (account == null && TextUtils.isEmpty(selectedProfileName))) {
             return getProfileKey(key)!!
@@ -739,17 +740,18 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
         )
 
         @VisibleForTesting
-        fun getProfileKeys(): MutableSet<String> {
-            val result = LinkedHashSet<String>()
+        val profileKeys: MutableSet<String>
+            get() {
+                val result = LinkedHashSet<String>()
 
-            result.add(STATE_UPDATER_DATA)
-            result.add(SIDEBAR_DATA)
-            result.add(CHANNEL_GROUP_DATA)
-            result.add(HiddenVideosData.HIDDEN_VIDEOS_DATA)
-            result.addAll(PROFILE_DATA_KEYS.toList())
+                result.add(STATE_UPDATER_DATA)
+                result.add(SIDEBAR_DATA)
+                result.add(CHANNEL_GROUP_DATA)
+                result.add(HiddenVideosData.HIDDEN_VIDEOS_DATA)
+                result.addAll(PROFILE_DATA_KEYS.toList())
 
-            return result
-        }
+                return result
+            }
 
         private fun isProfileDataKey(key: String?): Boolean = PROFILE_DATA_KEYS.any { it == key }
 

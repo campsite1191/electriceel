@@ -43,7 +43,7 @@ class CensoredWordsController :
 
     override fun onInit() {
         mData = CensoredWordsDataEntryPoint.from(getContext())
-        mData?.setOnChange(this)
+        mData?.registerOnChange(this)
     }
 
     /**

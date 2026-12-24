@@ -25,7 +25,7 @@ class DeArrowProcessor @Inject constructor(
     private var mIsReplaceThumbnailsEnabled = false
 
     init {
-        mDeArrowData.setOnChange(this)
+        mDeArrowData.registerOnChange(this)
         initData()
     }
 

@@ -53,24 +53,24 @@ class AiSListFilterDataTest {
         assertEquals(AiSListFilterData.MARK_MODE_ALL, data.getMarkMode(AiSListFilterData.LIST_BLOCKLIST))
         assertEquals(AiSListFilterData.MARK_COLOR_OFF, data.getMarkColor(AiSListFilterData.LIST_WARNLIST))
 
-        data.setReportAs(AiSListFilterData.REPORT_AS_ACCOUNT_NAME)
+        data.applyReportAs(AiSListFilterData.REPORT_AS_ACCOUNT_NAME)
         ShadowLooper.shadowMainLooper().idle()
 
         prefs.onAccountChanged(TestAccounts.FIRST)
 
         assertTrue(data.isHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME))
         assertEquals(AiSListFilterData.MARK_COLOR_GREEN, data.getMarkColor(AiSListFilterData.LIST_WARNLIST))
-        assertEquals(AiSListFilterData.REPORT_AS_ANONYMOUS, data.getReportAs())
+        assertEquals(AiSListFilterData.REPORT_AS_ANONYMOUS, data.reportAs)
 
         prefs.onAccountChanged(TestAccounts.SECOND)
 
         assertFalse(data.isHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME))
-        assertEquals(AiSListFilterData.REPORT_AS_ACCOUNT_NAME, data.getReportAs())
+        assertEquals(AiSListFilterData.REPORT_AS_ACCOUNT_NAME, data.reportAs)
     }
 
     @Test
     fun valuesSurviveRestart() {
-        getData().setBlockOnReportEnabled(true)
+        getData().applyBlockOnReportEnabled(true)
         ShadowLooper.shadowMainLooper().idle() // saved right away
         getPrefs().onAccountChanged(null) // reads the saved values again: what the next start does
 
@@ -86,17 +86,17 @@ class AiSListFilterDataTest {
         assertFalse(data.isHidingPaused())
 
         // Off counts only while it's enabled
-        data.setQuickToggleHiding(false)
+        data.applyQuickToggleHiding(false)
         assertFalse(data.isHidingPaused())
 
-        data.setQuickToggleEnabled(true)
+        data.applyQuickToggleEnabled(true)
         assertTrue(data.isHidingPaused())
     }
 
     @Test
     fun quickToggleSurvivesRestart() {
-        getData().setQuickToggleEnabled(true)
-        getData().setQuickToggleHiding(false)
+        getData().applyQuickToggleEnabled(true)
+        getData().applyQuickToggleHiding(false)
         ShadowLooper.shadowMainLooper().idle() // saved right away
         getPrefs().onAccountChanged(null) // reads the saved values again: what the next start does
 
@@ -109,14 +109,14 @@ class AiSListFilterDataTest {
      */
     @Test
     fun quickToggleIsOnUntilTurnedOff() {
-        getData().setBlockOnReportEnabled(true)
+        getData().applyBlockOnReportEnabled(true)
         ShadowLooper.shadowMainLooper().idle()
         getPrefs().onAccountChanged(null) // reads the saved values again: what the next start does
 
         assertFalse(getData().isQuickToggleEnabled())
         assertTrue(getData().isQuickToggleHiding())
 
-        getData().setQuickToggleEnabled(true)
+        getData().applyQuickToggleEnabled(true)
         ShadowLooper.shadowMainLooper().idle()
         getPrefs().onAccountChanged(null) // reads the saved values again: what the next start does
 
@@ -158,8 +158,8 @@ class AiSListFilterDataTest {
         assertTrue(data.isSetToHide())
 
         // The quick toggle doesn't change what the lists are set to
-        data.setQuickToggleEnabled(true)
-        data.setQuickToggleHiding(false)
+        data.applyQuickToggleEnabled(true)
+        data.applyQuickToggleHiding(false)
         assertTrue(data.isSetToHide())
     }
 

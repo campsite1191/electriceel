@@ -375,7 +375,7 @@ class GroupFillerTest {
     }
 
     private fun clearKeywords() {
-        for (keyword in mKeywordData.getKeywords()) {
+        for (keyword in mKeywordData.keywords) {
             mKeywordData.removeKeyword(keyword)
         }
     }

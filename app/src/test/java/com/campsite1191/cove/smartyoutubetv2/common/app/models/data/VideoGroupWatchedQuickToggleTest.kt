@@ -53,7 +53,7 @@ class VideoGroupWatchedQuickToggleTest {
         mMediaServiceData.setHiddenContentInSettings(0)
         mMediaServiceData.setWatchedQuickToggleEnabled(false)
         mMediaServiceData.setWatchedQuickToggleHiding(false)
-        mChannelGroupData.setWatchedHidden(false)
+        mChannelGroupData.applyWatchedHidden(false)
         mOpenedVideosData.isHidden = false
 
         for (videoId in mPlayedIds) {
@@ -109,7 +109,7 @@ class VideoGroupWatchedQuickToggleTest {
 
     private fun hideWatchedEverywhere() {
         mMediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_ALL, true)
-        mChannelGroupData.setWatchedHidden(true)
+        mChannelGroupData.applyWatchedHidden(true)
         mOpenedVideosData.isHidden = true
     }
 

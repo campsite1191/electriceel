@@ -34,14 +34,14 @@ object ProxySettings {
         update(appContext)
 
         onChange = DataChangeBase.OnDataChange { update(appContext) }
-            .also { NetworkDataEntryPoint.from(appContext).setOnChange(it) }
+            .also { NetworkDataEntryPoint.from(appContext).registerOnChange(it) }
 
         // The SOCKS5 login goes through the JDK's authenticator
         ProxyAuthenticator.installSocks5Authenticator()
     }
 
     private fun update(context: Context) {
-        config = NetworkDataEntryPoint.from(context).getProxyConfig()
+        config = NetworkDataEntryPoint.from(context).proxyConfig
         WebViewProxy.apply()
         // The clients already made keep their proxy: the next ones are made with this
         OkHttpManager.unhold()

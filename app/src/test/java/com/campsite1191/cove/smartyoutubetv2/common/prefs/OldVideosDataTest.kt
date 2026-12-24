@@ -46,7 +46,7 @@ class OldVideosDataTest {
 
         assertFalse(data.isEnabled())
         assertFalse(data.isQuickToggleEnabled())
-        assertEquals(12, data.getPeriodMonths())
+        assertEquals(12, data.periodMonths)
         assertFalse(data.isHidingEnabled(MediaGroup.TYPE_HOME))
     }
 
@@ -76,7 +76,7 @@ class OldVideosDataTest {
     fun hidingNeedsTheFilterAndTheSection() {
         val data = getData()
 
-        data.setEnabled(true)
+        data.applyEnabled(true)
 
         assertTrue(data.isHidingEnabled(MediaGroup.TYPE_HOME))
         assertFalse(data.isHidingEnabled(MediaGroup.TYPE_GAMING))
@@ -86,11 +86,11 @@ class OldVideosDataTest {
     fun periodIsKeptWhileOff() {
         val data = getData()
 
-        data.setPeriodMonths(3)
-        data.setEnabled(true)
-        data.setEnabled(false)
+        data.applyPeriodMonths(3)
+        data.applyEnabled(true)
+        data.applyEnabled(false)
 
-        assertEquals(3, data.getPeriodMonths())
+        assertEquals(3, data.periodMonths)
     }
 
     @Test
@@ -98,7 +98,7 @@ class OldVideosDataTest {
         val data = getData()
         val pinnedItemId = "Pinned playlist".hashCode()
 
-        data.setEnabled(true)
+        data.applyEnabled(true)
         data.setSectionEnabled(pinnedItemId, true)
 
         assertFalse(data.isHidingEnabled(pinnedItemId))
@@ -112,7 +112,7 @@ class OldVideosDataTest {
     fun defaultsSurviveSavingLaterValues() {
         val data = getData()
 
-        data.setQuickToggleEnabled(true)
+        data.applyQuickToggleEnabled(true)
         data.persistNow()
         ShadowLooper.shadowMainLooper().idle()
         prefs.onAccountChanged(null) // reads the saved values again: what the next start does
@@ -121,7 +121,7 @@ class OldVideosDataTest {
 
         assertTrue(restored.isQuickToggleEnabled())
         assertFalse(restored.isEnabled())
-        assertEquals(12, restored.getPeriodMonths())
+        assertEquals(12, restored.periodMonths)
         assertTrue(restored.isSectionEnabled(MediaGroup.TYPE_HOME))
         assertTrue(restored.isSectionEnabled(MediaGroup.TYPE_SUBSCRIPTIONS))
     }
@@ -130,8 +130,8 @@ class OldVideosDataTest {
     fun valuesSurviveRestart() {
         val data = getData()
 
-        data.setEnabled(true)
-        data.setPeriodMonths(6)
+        data.applyEnabled(true)
+        data.applyPeriodMonths(6)
         data.setSectionEnabled(MediaGroup.TYPE_HOME, false)
         data.setSectionEnabled(MediaGroup.TYPE_MUSIC, true)
         data.persistNow()
@@ -141,7 +141,7 @@ class OldVideosDataTest {
         val restored = getData()
 
         assertTrue(restored.isEnabled())
-        assertEquals(6, restored.getPeriodMonths())
+        assertEquals(6, restored.periodMonths)
         assertFalse(restored.isSectionEnabled(MediaGroup.TYPE_HOME))
         assertTrue(restored.isSectionEnabled(MediaGroup.TYPE_MUSIC))
         assertTrue(restored.isSectionEnabled(MediaGroup.TYPE_SUBSCRIPTIONS))
@@ -153,27 +153,27 @@ class OldVideosDataTest {
         val data = getData()
 
         appPrefs.onAccountChanged(FIRST_ACCOUNT)
-        data.setPeriodMonths(3)
-        data.setQuickToggleEnabled(true)
+        data.applyPeriodMonths(3)
+        data.applyQuickToggleEnabled(true)
         ShadowLooper.shadowMainLooper().idle() // saved before the account changes
 
         appPrefs.onAccountChanged(SECOND_ACCOUNT)
 
         // Starts from the defaults, not the other account's values
-        assertEquals(12, data.getPeriodMonths())
+        assertEquals(12, data.periodMonths)
         assertFalse(data.isQuickToggleEnabled())
 
-        data.setPeriodMonths(6)
+        data.applyPeriodMonths(6)
         ShadowLooper.shadowMainLooper().idle()
 
         appPrefs.onAccountChanged(FIRST_ACCOUNT)
 
-        assertEquals(3, data.getPeriodMonths())
+        assertEquals(3, data.periodMonths)
         assertTrue(data.isQuickToggleEnabled())
 
         appPrefs.onAccountChanged(SECOND_ACCOUNT)
 
-        assertEquals(6, data.getPeriodMonths())
+        assertEquals(6, data.periodMonths)
         assertFalse(data.isQuickToggleEnabled())
     }
 
@@ -183,15 +183,15 @@ class OldVideosDataTest {
         val data = getData()
 
         appPrefs.onAccountChanged(FIRST_ACCOUNT)
-        data.setPeriodMonths(3)
+        data.applyPeriodMonths(3)
         ShadowLooper.shadowMainLooper().idle()
         appPrefs.onAccountChanged(SECOND_ACCOUNT)
 
-        assertEquals(12, data.getPeriodMonths())
+        assertEquals(12, data.periodMonths)
 
         appPrefs.copyProfileData(FIRST_ACCOUNT)
 
-        assertEquals(3, data.getPeriodMonths())
+        assertEquals(3, data.periodMonths)
     }
 
     @Test
@@ -199,7 +199,7 @@ class OldVideosDataTest {
         val data = getData()
         val changes = intArrayOf(0)
         val listener = OnDataChange { changes[0]++ }
-        data.setOnChange(listener)
+        data.registerOnChange(listener)
 
         prefs.onAccountChanged(FIRST_ACCOUNT)
 

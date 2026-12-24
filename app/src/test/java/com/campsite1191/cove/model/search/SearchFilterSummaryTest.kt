@@ -42,6 +42,14 @@ class SearchFilterSummaryTest {
     }
 
     @Test
+    fun viewCountSortAloneIsShown() {
+        assertEquals(
+            listOf(R.string.sort_by_views),
+            SearchFilterSummary.labels(SearchOptions.SORT_BY_VIEW_COUNT)
+        )
+    }
+
+    @Test
     fun featuresAndOtherFiltersAreIncluded() {
         val options = SearchOptions.FEATURE_LIVE or
             SearchOptions.FEATURE_HDR or

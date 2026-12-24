@@ -227,7 +227,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
                 requireContext().getString(if (isAdded) R.string.remove_from_home_rows else R.string.add_to_home_rows)
             ) {
                 if (channel == null) {
-                    data.setSubscriptionsAdded(!isAdded)
+                    data.applySubscriptionsAdded(!isAdded)
                     onHomeRowToggled(!isAdded)
                 } else {
                     setHomeRow(channel.channelId, channel.title, !isAdded)

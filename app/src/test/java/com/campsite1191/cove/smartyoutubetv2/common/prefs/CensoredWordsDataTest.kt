@@ -79,7 +79,7 @@ class CensoredWordsDataTest {
         val data = getData()
         val changes = intArrayOf(0)
         val listener = DataChangeBase.OnDataChange { changes[0]++ }
-        data.setOnChange(listener)
+        data.registerOnChange(listener)
 
         data.isMuteEnabled = true
         prefs.onAccountChanged(FIRST_ACCOUNT)

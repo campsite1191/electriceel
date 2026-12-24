@@ -76,8 +76,8 @@ class HideContentDataTest {
         getData() // the account's, as at the start
 
         prefs.onAccountChanged(TestAccounts.FIRST)
-        getData().setShortsQuickToggleEnabled(true)
-        getData().setShortsQuickToggleHiding(true)
+        getData().applyShortsQuickToggleEnabled(true)
+        getData().applyShortsQuickToggleHiding(true)
 
         prefs.onAccountChanged(TestAccounts.SECOND)
 
@@ -97,8 +97,8 @@ class HideContentDataTest {
         getData() // the account's, as at the start
 
         prefs.onAccountChanged(TestAccounts.FIRST)
-        getData().setWatchedQuickToggleEnabled(true)
-        getData().setWatchedQuickToggleHiding(true)
+        getData().applyWatchedQuickToggleEnabled(true)
+        getData().applyWatchedQuickToggleHiding(true)
 
         prefs.onAccountChanged(TestAccounts.SECOND)
 
@@ -106,7 +106,7 @@ class HideContentDataTest {
         assertFalse(media.isWatchedQuickToggleHiding())
 
         // Its own, apart from the Shorts one
-        getData().setShortsQuickToggleEnabled(true)
+        getData().applyShortsQuickToggleEnabled(true)
 
         prefs.onAccountChanged(TestAccounts.FIRST)
 

@@ -17,27 +17,28 @@ import javax.inject.Singleton
 class OldVideosData @Inject constructor(@ApplicationContext context: Context) : DataSaverBase(context, true, true) {
     fun isEnabled(): Boolean = getBoolean(ENABLED_INDEX)
 
-    fun setEnabled(enable: Boolean) {
+    fun applyEnabled(enable: Boolean) {
         setBoolean(ENABLED_INDEX, enable)
     }
 
     /**
      * One of [PERIODS_MONTHS]
      */
-    fun getPeriodMonths(): Int {
-        // A value never set is saved as "null" when a later one is set, and comes back as -1
-        val months = getInt(PERIOD_INDEX, DEFAULT_PERIOD_MONTHS)
+    val periodMonths: Int
+        get() {
+            // A value never set is saved as "null" when a later one is set, and comes back as -1
+            val months = getInt(PERIOD_INDEX, DEFAULT_PERIOD_MONTHS)
 
-        for (period in PERIODS_MONTHS) {
-            if (period == months) {
-                return months
+            for (period in PERIODS_MONTHS) {
+                if (period == months) {
+                    return months
+                }
             }
+
+            return DEFAULT_PERIOD_MONTHS
         }
 
-        return DEFAULT_PERIOD_MONTHS
-    }
-
-    fun setPeriodMonths(months: Int) {
+    fun applyPeriodMonths(months: Int) {
         setInt(PERIOD_INDEX, months)
     }
 
@@ -46,7 +47,7 @@ class OldVideosData @Inject constructor(@ApplicationContext context: Context) : 
      */
     fun isQuickToggleEnabled(): Boolean = getBoolean(QUICK_TOGGLE_INDEX)
 
-    fun setQuickToggleEnabled(enable: Boolean) {
+    fun applyQuickToggleEnabled(enable: Boolean) {
         setBoolean(QUICK_TOGGLE_INDEX, enable)
     }
 

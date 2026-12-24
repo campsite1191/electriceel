@@ -1088,7 +1088,7 @@ class Utils {
          */
         @Suppress("MissingPermission")
         fun getUniqueId(context: Context): String {
-            val savedId = HiddenPrefsEntryPoint.from(context).getUniqueId()
+            val savedId = HiddenPrefsEntryPoint.from(context).uniqueId
 
             if (savedId != null) {
                 return savedId
@@ -1122,7 +1122,7 @@ class Utils {
             }
 
             val uniqueId = uuid?.toString() ?: createTransactionID()
-            HiddenPrefsEntryPoint.from(context).setUniqueId(uniqueId)
+            HiddenPrefsEntryPoint.from(context).applyUniqueId(uniqueId)
 
             return uniqueId
         }

@@ -250,7 +250,7 @@ class BlockedChannelResolver @Inject constructor(
         val searched = HashSet<String>()
         val lookups = ArrayList<Flow<Boolean>>()
 
-        for (channel in getData().getChannelIdsWithNames()) {
+        for (channel in getData().channelIdsWithNames) {
             val channelId = channel.first
             val name = channel.second
             val key = toKey(name)
@@ -375,7 +375,7 @@ class BlockedChannelResolver @Inject constructor(
         }
 
         // Blocked with the id under this name, not found by it (renamed since): searched again later, the avatar it had kept
-        for (entry in data.getChannelIdsWithNames()) {
+        for (entry in data.channelIdsWithNames) {
             val entryId = entry.first ?: continue
             if (BlockedChannelData.isChannelId(entryId) && isSameName(entry.second, name) && !foundIds.contains(entryId)) {
                 putAvatar(entryId, null, now)

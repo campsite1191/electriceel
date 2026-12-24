@@ -351,7 +351,7 @@ class SearchPresenter @Inject constructor(
         if ((mIsVoice || getSearchData().isInstantVoiceSearchEnabled) && mSearchText == null) {
             view!!.startVoiceRecognition()
         } else {
-            view!!.startSearch(mSearchText!!)
+            view!!.startSearch(mSearchText)
         }
     }
 

@@ -668,7 +668,7 @@ class VideoCategoryManagerTest {
             }
         }
 
-        CategoryFilterDataEntryPoint.from(RuntimeEnvironment.getApplication())[index].setMode(mode)
+        CategoryFilterDataEntryPoint.from(RuntimeEnvironment.getApplication())[index].applyMode(mode)
     }
 
     private fun createGroup(type: Int): VideoGroup = VideoGroup.from(BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0))

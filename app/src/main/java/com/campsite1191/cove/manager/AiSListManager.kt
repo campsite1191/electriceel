@@ -122,7 +122,7 @@ class AiSListManager @Inject constructor(
     }
 
     init {
-        mFilterData.setOnChange(this)
+        mFilterData.registerOnChange(this)
         mIsBlocklistMarked = isNeverHidden(AiSListFilterData.LIST_BLOCKLIST)
         mIsWarnlistMarked = isNeverHidden(AiSListFilterData.LIST_WARNLIST)
         mItemService = YouTubeServiceManager.instance().getMediaItemService()

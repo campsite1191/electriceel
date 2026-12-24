@@ -45,16 +45,16 @@ class SponsorBlockDataTest {
         // Starts from the defaults, not the other account's
         assertEquals(SponsorBlockData.ACTION_SKIP_WITH_TOAST, data.getAction(SponsorSegment.CATEGORY_SPONSOR))
 
-        data.setIgnoredDurationMs(10_000L)
+        data.applyIgnoredDurationMs(10_000L)
 
         prefs.onAccountChanged(TestAccounts.FIRST)
 
         assertEquals(SponsorBlockData.ACTION_SHOW_DIALOG, data.getAction(SponsorSegment.CATEGORY_SPONSOR))
-        assertEquals(5_000L, data.getIgnoredDurationMs())
+        assertEquals(5_000L, data.ignoredDurationMs)
 
         prefs.onAccountChanged(TestAccounts.SECOND)
 
-        assertEquals(10_000L, data.getIgnoredDurationMs())
+        assertEquals(10_000L, data.ignoredDurationMs)
     }
 
     @Test

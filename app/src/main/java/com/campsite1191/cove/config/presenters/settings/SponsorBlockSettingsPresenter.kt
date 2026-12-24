@@ -57,7 +57,7 @@ class SponsorBlockSettingsPresenter @Inject constructor(
     private fun appendActionsCategory(settingsPresenter: SettingsRows) {
         val options = mutableListOf<OptionItem>()
 
-        val actions: Set<SegmentAction> = sponsorBlockData.getActions()
+        val actions: Set<SegmentAction> = sponsorBlockData.actions
 
         for (action in actions) {
             // Opens its list of actions
@@ -116,7 +116,7 @@ class SponsorBlockSettingsPresenter @Inject constructor(
     private fun appendColorMarkersCategory(settingsPresenter: SettingsRows) {
         val options = mutableListOf<OptionItem>()
 
-        for (segmentCategory in sponsorBlockData.getAllCategories()) {
+        for (segmentCategory in sponsorBlockData.allCategories) {
             options.add(
                 UiOptionItem.from(
                     getColoredString(
@@ -162,7 +162,7 @@ class SponsorBlockSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.paid_content_notification),
-                { optionItem -> sponsorBlockData.setPaidContentNotificationEnabled(optionItem.isSelected()) },
+                { optionItem -> sponsorBlockData.applyPaidContentNotificationEnabled(optionItem.isSelected()) },
                 sponsorBlockData.isPaidContentNotificationEnabled()
             )
         )
@@ -170,7 +170,7 @@ class SponsorBlockSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.skip_each_segment_once),
-                { optionItem -> sponsorBlockData.setDontSkipSegmentAgainEnabled(optionItem.isSelected()) },
+                { optionItem -> sponsorBlockData.applyDontSkipSegmentAgainEnabled(optionItem.isSelected()) },
                 sponsorBlockData.isDontSkipSegmentAgainEnabled()
             )
         )

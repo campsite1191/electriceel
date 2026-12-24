@@ -49,7 +49,7 @@ class KeywordFilterDataTest {
         data.addKeyword("Asmr")
         data.addKeyword("tier list")
 
-        assertEquals(listOf("asmr", "tier list", "unboxing"), data.getKeywords())
+        assertEquals(listOf("asmr", "tier list", "unboxing"), data.keywords)
     }
 
     @Test
@@ -63,7 +63,7 @@ class KeywordFilterDataTest {
 
         val restored = getData()
 
-        assertEquals(listOf("null", "reaction", "tier list"), restored.getKeywords())
+        assertEquals(listOf("null", "reaction", "tier list"), restored.keywords)
         assertTrue(restored.isHidden("My tier list"))
         assertTrue(restored.isHidden("REACTION"))
     }
@@ -78,7 +78,7 @@ class KeywordFilterDataTest {
 
         val restored = getData()
 
-        assertEquals(listOf("asmr", "prank", "tier list"), restored.getKeywords())
+        assertEquals(listOf("asmr", "prank", "tier list"), restored.keywords)
         assertTrue(restored.isHidden("Best PRANK ever"))
         assertTrue(restored.isHidden("My tier list"))
     }
@@ -115,18 +115,18 @@ class KeywordFilterDataTest {
         prefs.onAccountChanged(TestAccounts.SECOND)
 
         // Starts with no keywords, not the other account's
-        assertTrue(data.getKeywords().isEmpty())
+        assertTrue(data.keywords.isEmpty())
 
         data.addKeyword("prank")
 
         prefs.onAccountChanged(TestAccounts.FIRST)
 
-        assertEquals(listOf("reaction"), data.getKeywords())
+        assertEquals(listOf("reaction"), data.keywords)
         assertFalse(data.isHidden("Best prank"))
 
         prefs.onAccountChanged(TestAccounts.SECOND)
 
-        assertEquals(listOf("prank"), data.getKeywords())
+        assertEquals(listOf("prank"), data.keywords)
         assertTrue(data.isHidden("Best prank"))
     }
 

@@ -43,7 +43,7 @@ class HiddenVideosDataTest {
         assertTrue(data.isEmpty)
         assertFalse(data.isHidden(MediaGroup.TYPE_HOME, "video1"))
         assertFalse(data.isHidden(MediaGroup.TYPE_HOME, null))
-        assertTrue(data.getSections().isEmpty())
+        assertTrue(data.sections.isEmpty())
     }
 
     /**
@@ -153,7 +153,7 @@ class HiddenVideosDataTest {
         data.hide(PINNED_CHANNEL, "Climbing channel", createVideo("video1"))
 
         for (current in listOf(data, getDataReadAgain())) {
-            val sections = current.getSections()
+            val sections = current.sections
 
             assertEquals(2, sections.size)
             assertEquals(MediaGroup.TYPE_HOME, sections[0].sectionId)
@@ -164,7 +164,7 @@ class HiddenVideosDataTest {
 
         getData().unhide("video1")
 
-        assertEquals(1, getData().getSections().size)
+        assertEquals(1, getData().sections.size)
         assertFalse(getData().isHidden(MediaGroup.TYPE_HOME, "video1"))
     }
 
@@ -191,7 +191,7 @@ class HiddenVideosDataTest {
         getData().onProfileChanged()
 
         val data = getData()
-        val sections = data.getSections()
+        val sections = data.sections
 
         assertEquals(2, sections.size)
         assertEquals(MediaGroup.TYPE_HOME, sections[0].sectionId)
@@ -202,7 +202,7 @@ class HiddenVideosDataTest {
         data.unhide("video1")
 
         assertFalse(data.isHidden(MediaGroup.TYPE_SEARCH, "video1"))
-        assertEquals(1, data.getSections().size)
+        assertEquals(1, data.sections.size)
     }
 
     /**
@@ -218,7 +218,7 @@ class HiddenVideosDataTest {
         data.hide(MediaGroup.TYPE_SEARCH, null, createVideo("search2"))
         data.hide(MediaGroup.TYPE_HOME, null, createVideo("home2"))
 
-        var sections = data.getSections()
+        var sections = data.sections
 
         assertEquals(2, sections.size)
         assertEquals(MediaGroup.TYPE_SEARCH, sections[0].sectionId)
@@ -228,7 +228,7 @@ class HiddenVideosDataTest {
 
         data.hide(MediaGroup.TYPE_SEARCH, null, createVideo("search1"))
         data.hide(MediaGroup.TYPE_SEARCH, null, createVideo("search2"))
-        sections = data.getSections()
+        sections = data.sections
 
         assertEquals(MediaGroup.TYPE_HOME, sections[0].sectionId)
         assertEquals(listOf("search2", "search1"), getIds(sections[1]))
@@ -253,7 +253,7 @@ class HiddenVideosDataTest {
 
         assertTrue(restored.isHidden(MediaGroup.TYPE_HOME, "video1"))
 
-        val card = restored.getSections()[0].videos[0]
+        val card = restored.sections[0].videos[0]
 
         assertEquals("Video video1", card.title)
         assertEquals("Climber · 3 days ago", card.secondTitle.toString())
@@ -274,7 +274,7 @@ class HiddenVideosDataTest {
         getData().hide(MediaGroup.TYPE_HOME, null, createVideo("video2"))
         getData().onProfileChanged()
 
-        val sections = getData().getSections()
+        val sections = getData().sections
 
         assertEquals("Climbing channel", sections[0].title)
         assertNull(sections[1].title)
@@ -299,7 +299,7 @@ class HiddenVideosDataTest {
         getData().onProfileChanged()
         val restored = getData()
 
-        assertEquals(HiddenVideosData.MAX_VIDEOS, restored.getSections()[0].videos.size + restored.getSections()[1].videos.size)
+        assertEquals(HiddenVideosData.MAX_VIDEOS, restored.sections[0].videos.size + restored.sections[1].videos.size)
         assertFalse(restored.isHidden(MediaGroup.TYPE_HOME, "video1"))
         assertTrue(restored.isHidden(MediaGroup.TYPE_SEARCH, "newest"))
     }
@@ -417,7 +417,7 @@ class HiddenVideosDataTest {
             val sectionIds = ArrayList<Int>()
             var moved: Section? = null
 
-            for (section in current.getSections()) {
+            for (section in current.sections) {
                 sectionIds.add(section.sectionId)
 
                 if (section.sectionId == newSection) {

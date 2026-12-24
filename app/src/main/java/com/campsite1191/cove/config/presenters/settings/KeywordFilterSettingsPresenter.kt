@@ -154,7 +154,7 @@ class KeywordFilterSettingsPresenter @Inject constructor(
             return
         }
 
-        showWords(context!!.getString(R.string.keyword_filter_keywords), mData.getKeywords(), null)
+        showWords(context!!.getString(R.string.keyword_filter_keywords), mData.keywords, null)
     }
 
     private fun showCommonKeywords() {
