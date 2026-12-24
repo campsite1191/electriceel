@@ -832,12 +832,21 @@ class BrowseFragment :
         sectionId = section.id
         if (this::shellState.isInitialized) {
             shellState.selectedId = sectionId
+            shellState.firstShelfTitle = null
         }
         removeErrorView()
         content.removeAllViews()
         this.section = createSection(section)
 
         val shown = this.section
+        if (shown is ComposeRowsSection) {
+            shown.onFirstShelfTitleChanged = { title ->
+                if (this.section === shown && this::shellState.isInitialized) {
+                    shellState.firstShelfTitle = title
+                }
+            }
+            shellState.firstShelfTitle = shown.state.value.shelves.firstOrNull()?.title
+        }
         if (shown != null) {
             content.addView(shown.getView(), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
@@ -883,7 +892,9 @@ class BrowseFragment :
         val context = requireContext()
 
         when (section.type) {
-            BrowseSection.TYPE_ROW -> return ComposeRowsSection(context, presenter)
+            BrowseSection.TYPE_ROW -> return ComposeRowsSection(context, presenter).apply {
+                firstShelfHeaderInTopBar = true
+            }
 
             BrowseSection.TYPE_GRID -> {
                 val grid = GridView(context, presenter)

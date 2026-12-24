@@ -101,6 +101,8 @@ class ComposeRowsSection(
     private val _state = MutableStateFlow(RowsState())
     val state: StateFlow<RowsState> = _state.asStateFlow()
     internal val focusRequests = MutableStateFlow<FocusRequest?>(null)
+    internal var firstShelfHeaderInTopBar = false
+    internal var onFirstShelfTitleChanged: (String?) -> Unit = {}
     private var contentLeftPx by mutableStateOf(resources.getDimensionPixelSize(R.dimen.content_left))
     private var enlargeShelf by mutableStateOf(false)
     private var pendingPosition = -1
@@ -328,6 +330,8 @@ class ComposeRowsSection(
                 )
             }
 
+            val previousFirstShelfTitle = _state.value.shelves.firstOrNull()?.title
+            val firstShelfTitle = shelves.firstOrNull()?.title
             _state.update { previous ->
                 val focusedShelf = if (shelves.isEmpty()) 0 else previous.focusedShelf.coerceIn(0, shelves.lastIndex)
                 previous.copy(
@@ -335,6 +339,9 @@ class ComposeRowsSection(
                     focusedShelf = focusedShelf,
                     revision = previous.revision + 1
                 )
+            }
+            if (firstShelfTitle != previousFirstShelfTitle) {
+                onFirstShelfTitleChanged(firstShelfTitle)
             }
 
             if (pendingFocusWhenReady && shelves.isNotEmpty()) {
@@ -466,7 +473,7 @@ private fun ShelfRow(
 
     Column(modifier = Modifier.fillMaxWidth()) {
         val title = shelf.title
-        if (title != null) {
+        if (title != null && !(section.firstShelfHeaderInTopBar && shelfIndex == 0)) {
             Text(
                 text = title.sentenceCase() ?: "",
                 style = MaterialTheme.typography.titleLargeEmphasized,

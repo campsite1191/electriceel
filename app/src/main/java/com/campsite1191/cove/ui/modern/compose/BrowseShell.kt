@@ -80,6 +80,7 @@ data class ShellSection(val id: Int, val title: String)
 class ShellState {
     var sections by mutableStateOf<List<ShellSection>>(emptyList())
     var selectedId by mutableStateOf(-1)
+    var firstShelfTitle by mutableStateOf<String?>(null)
     var accountName by mutableStateOf("")
     var accountVisible by mutableStateOf(true)
     var searchGroupVisible by mutableStateOf(true)
@@ -347,7 +348,10 @@ private fun TopBar(
     val kindFirst = kindVisible
     val quickFirst = !kindVisible && quickVisible
     val backgroundFirst = !kindVisible && !quickVisible && backgroundTitle != null
-    val selectedTitle = state.sections.firstOrNull { it.id == state.selectedId }?.title?.sentenceCase()
+    val selectedTitle = state.firstShelfTitle
+        ?.takeIf { it.isNotEmpty() }
+        ?.sentenceCase()
+        ?: state.sections.firstOrNull { it.id == state.selectedId }?.title?.sentenceCase()
 
     Box(Modifier.fillMaxWidth().padding(top = Tokens.TopBar.top)) {
         Row(

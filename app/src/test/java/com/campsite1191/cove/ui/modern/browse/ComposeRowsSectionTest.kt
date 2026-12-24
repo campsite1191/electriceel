@@ -84,6 +84,19 @@ class ComposeRowsSectionTest {
     }
 
     @Test
+    fun updateAndClear_notifiesFirstShelfTitleChanges() {
+        val titles = mutableListOf<String?>()
+        val section = section(RecordingPresenter()).apply {
+            onFirstShelfTitleChanged = titles::add
+        }
+
+        section.update(group(1, "Subscriptions", "a"))
+        section.clear()
+
+        assertEquals(listOf("Subscriptions", null), titles)
+    }
+
+    @Test
     fun focusOnContent_marksPendingUntilShelvesArrive() {
         val section = section(RecordingPresenter())
 
