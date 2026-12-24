@@ -452,7 +452,7 @@ open class PlaybackFragment :
     }
 
     private fun isDpadUpRemapped(): Boolean {
-        val action = generalData.getDpadUpDownAction()
+        val action = generalData.dpadUpDownAction
 
         return action == GeneralData.ACTION_SPEED_UP_DOWN || action == GeneralData.ACTION_VOLUME_UP_DOWN ||
             getPlayerTweaksData().isQuickSkipVideosAltEnabled || isDpadUpNextChapter()

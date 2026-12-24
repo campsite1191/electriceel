@@ -377,7 +377,7 @@ class SidebarService @Inject constructor(
             return
         }
 
-        val oldPinnedItems = generalData.getOldPinnedItems()
+        val oldPinnedItems = generalData.oldPinnedItems
 
         if (!oldPinnedItems.isNullOrEmpty()) {
             pinnedItems = ArrayList<Video?>(oldPinnedItems)

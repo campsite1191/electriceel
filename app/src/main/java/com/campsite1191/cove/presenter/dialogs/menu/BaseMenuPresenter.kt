@@ -850,7 +850,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             // Enabled where it was disabled: locally only, or on the account globally too
             appendHistoryStateButton(
                 R.string.enable_history,
-                if (generalData.getHistoryState() == GeneralData.HISTORY_PAUSED) {
+                if (generalData.historyState == GeneralData.HISTORY_PAUSED) {
                     GeneralData.HISTORY_ENABLED
                 } else {
                     GeneralData.HISTORY_AUTO

@@ -19,7 +19,7 @@ class LongClickHelper {
 
     fun bindLongClicks(view: View, item: Any?) {
         if (longPressDisabled == null) {
-            longPressDisabled = GeneralDataEntryPoint.from(view.context).isOkButtonLongPressDisabled()
+            longPressDisabled = GeneralDataEntryPoint.from(view.context).isOkButtonLongPressDisabled
         }
 
         view.setOnLongClickListener {

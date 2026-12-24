@@ -427,7 +427,7 @@ class MediaServiceManager @Inject constructor(
      * The only place the account's history is resumed or paused: when the user picks it, never on launch or an account switch
      */
     fun applyHistoryState(context: Context?, historyState: Int) {
-        mGeneralData.get().setHistoryState(historyState)
+        mGeneralData.get().historyState = historyState
 
         if (historyState == GeneralData.HISTORY_ENABLED || historyState == GeneralData.HISTORY_PAUSED) {
             Coroutines.runAsyncUser { mContentService.enableHistory(historyState == GeneralData.HISTORY_ENABLED) }

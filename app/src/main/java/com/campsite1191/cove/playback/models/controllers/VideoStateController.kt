@@ -851,7 +851,7 @@ open class VideoStateController : BasePlayerController() {
     private fun syncWithNotifications() {
         val video = getVideo() ?: return
 
-        if (getGeneralData().isHideWatchedFromNotificationsEnabled()) { // remove any watched length
+        if (getGeneralData().isHideWatchedFromNotificationsEnabled) { // remove any watched length
             getServiceManager().hideNotification(video)
         }
     }

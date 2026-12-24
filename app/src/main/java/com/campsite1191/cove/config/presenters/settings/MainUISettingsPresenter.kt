@@ -159,7 +159,7 @@ class MainUISettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.app_corner_clock),
                 { option ->
-                    generalData.setGlobalClockEnabled(option.isSelected())
+                    generalData.isGlobalClockEnabled = option.isSelected()
                     restartApp = true
                 },
                 generalData.isGlobalClockEnabled
@@ -1211,10 +1211,10 @@ class MainUISettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.fullscreen_mode),
                 { option ->
-                    generalData.setFullscreenModeEnabled(option.isSelected())
+                    generalData.isFullscreenModeEnabled = option.isSelected()
                     restartApp = true
                 },
-                generalData.isFullscreenModeEnabled()
+                generalData.isFullscreenModeEnabled
             )
         )
 

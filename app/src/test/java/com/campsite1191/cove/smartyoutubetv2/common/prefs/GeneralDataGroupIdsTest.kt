@@ -37,7 +37,7 @@ class GeneralDataGroupIdsTest {
     @Test
     fun playlistReferencesTakeTheNewIds() {
         val data = getData()
-        data.setLastPlaylistId(OLD_ID)
+        data.lastPlaylistId = OLD_ID
         data.setPlaylistOrder(OLD_ID, 2)
         data.setPlaylistOrder("PLyoutubeplaylist", 1)
         data.setSelectedItem(10, playlistCard(OLD_ID))
@@ -47,7 +47,7 @@ class GeneralDataGroupIdsTest {
         data.normalizeGroupIds(nullableResult { null }, nullableResult { id -> ids[id] }, mapOf(20 to 21))
 
         repeat(2) {
-            assertEquals(NEW_ID, data.getLastPlaylistId())
+            assertEquals(NEW_ID, data.lastPlaylistId)
             assertEquals(2, data.getPlaylistOrder(NEW_ID))
             assertEquals(-1, data.getPlaylistOrder(OLD_ID))
             assertEquals(1, data.getPlaylistOrder("PLyoutubeplaylist"))

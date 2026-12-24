@@ -208,16 +208,16 @@ class GeneralSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.remember_position_subscriptions),
-                { option -> generalData.setRememberSubscriptionsPositionEnabled(option.isSelected()) },
-                generalData.isRememberSubscriptionsPositionEnabled()
+                { option -> generalData.isRememberSubscriptionsPositionEnabled = option.isSelected() },
+                generalData.isRememberSubscriptionsPositionEnabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.remember_position_pinned),
-                { option -> generalData.setRememberPinnedPositionEnabled(option.isSelected()) },
-                generalData.isRememberPinnedPositionEnabled()
+                { option -> generalData.isRememberPinnedPositionEnabled = option.isSelected() },
+                generalData.isRememberPinnedPositionEnabled
             )
         )
 
@@ -250,8 +250,8 @@ class GeneralSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.disable_ok_long_press),
                 context!!.getString(R.string.disable_ok_long_press_desc),
-                { option -> generalData.setOkButtonLongPressDisabled(option.isSelected()) },
-                generalData.isOkButtonLongPressDisabled()
+                { option -> generalData.isOkButtonLongPressDisabled = option.isSelected() },
+                generalData.isOkButtonLongPressDisabled
             )
         )
 
@@ -288,7 +288,7 @@ class GeneralSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_exit_shortcut) + ": " + context!!.getString(R.string.app_double_back_exit),
-                { option -> generalData.setPlayerExitShortcut(if (option.isSelected()) GeneralData.EXIT_DOUBLE_BACK else GeneralData.EXIT_SINGLE_BACK) },
+                { option -> generalData.playerExitShortcut = if (option.isSelected()) GeneralData.EXIT_DOUBLE_BACK else GeneralData.EXIT_SINGLE_BACK },
                 generalData.playerExitShortcut == GeneralData.EXIT_DOUBLE_BACK
             )
         )
@@ -296,7 +296,7 @@ class GeneralSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.search_exit_shortcut) + ": " + context!!.getString(R.string.app_double_back_exit),
-                { option -> generalData.setSearchExitShortcut(if (option.isSelected()) GeneralData.EXIT_DOUBLE_BACK else GeneralData.EXIT_SINGLE_BACK) },
+                { option -> generalData.searchExitShortcut = if (option.isSelected()) GeneralData.EXIT_DOUBLE_BACK else GeneralData.EXIT_SINGLE_BACK },
                 generalData.searchExitShortcut == GeneralData.EXIT_DOUBLE_BACK
             )
         )
@@ -324,7 +324,7 @@ class GeneralSettingsPresenter @Inject constructor(
             options.add(
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
-                    { generalData.setAppExitShortcut(pair[1]) },
+                    { generalData.appExitShortcut = pair[1] },
                     generalData.appExitShortcut == pair[1]
                 )
             )
@@ -351,7 +351,7 @@ class GeneralSettingsPresenter @Inject constructor(
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
                     { getServiceManager().applyHistoryState(context, pair[1]) },
-                    generalData.getHistoryState() == pair[1]
+                    generalData.historyState == pair[1]
                 )
             )
         }
@@ -392,16 +392,16 @@ class GeneralSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.return_to_launcher),
-                { option -> generalData.setReturnToLauncherEnabled(option.isSelected()) },
-                generalData.isReturnToLauncherEnabled()
+                { option -> generalData.isReturnToLauncherEnabled = option.isSelected() },
+                generalData.isReturnToLauncherEnabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.select_channel_section),
-                { option -> generalData.setSelectChannelSectionEnabled(option.isSelected()) },
-                generalData.isSelectChannelSectionEnabled()
+                { option -> generalData.isSelectChannelSectionEnabled = option.isSelected() },
+                generalData.isSelectChannelSectionEnabled
             )
         )
 
@@ -559,7 +559,7 @@ class GeneralSettingsPresenter @Inject constructor(
     }
 
     private fun enableChildMode(enable: Boolean) {
-        generalData.setChildModeEnabled(enable)
+        generalData.isChildModeEnabled = enable
 
         val playerButtons = PlayerTweaksData.PLAYER_BUTTON_PLAY_PAUSE or PlayerTweaksData.PLAYER_BUTTON_NEXT or PlayerTweaksData.PLAYER_BUTTON_PREVIOUS or
             PlayerTweaksData.PLAYER_BUTTON_DISLIKE or PlayerTweaksData.PLAYER_BUTTON_LIKE or

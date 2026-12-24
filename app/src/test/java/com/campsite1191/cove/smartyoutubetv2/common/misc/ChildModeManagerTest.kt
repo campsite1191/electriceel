@@ -45,7 +45,7 @@ class ChildModeManagerTest {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(mContext)
         mGeneralData = GeneralDataEntryPoint.from(mContext)
-        mGeneralData.setChildModeEnabled(true)
+        mGeneralData.isChildModeEnabled = true
         mSubscriptions[ACCOUNT] = listOf(SUBSCRIBED)
         mSubscriptions[OTHER_ACCOUNT] = listOf(NOT_SUBSCRIBED)
         mManager = ChildModeEntryPoint.from(mContext)
@@ -54,13 +54,13 @@ class ChildModeManagerTest {
 
     @After
     fun tearDown() {
-        mGeneralData.setChildModeEnabled(false)
+        mGeneralData.isChildModeEnabled = false
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test
     fun everyChannelOpensWithoutChildMode() {
-        mGeneralData.setChildModeEnabled(false)
+        mGeneralData.isChildModeEnabled = false
 
         assertTrue(opens(NOT_SUBSCRIBED))
         assertFalse(mManager.isHidden(NOT_SUBSCRIBED))
@@ -204,7 +204,7 @@ class ChildModeManagerTest {
 
     @Test
     fun channelCardsStayWithoutChildMode() {
-        mGeneralData.setChildModeEnabled(false)
+        mGeneralData.isChildModeEnabled = false
 
         val channelPage = createGroup(MediaGroup.TYPE_CHANNEL)
         channelPage.add(createChannel(NOT_SUBSCRIBED))

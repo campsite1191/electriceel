@@ -351,8 +351,8 @@ class VideoMenuPresenter @Inject constructor(
             return
         }
 
-        val playlistId = generalData.getLastPlaylistId()
-        val playlistTitle = generalData.getLastPlaylistTitle()
+        val playlistId = generalData.lastPlaylistId
+        val playlistTitle = generalData.lastPlaylistTitle
 
         if (playlistId == null || playlistTitle == null) {
             return

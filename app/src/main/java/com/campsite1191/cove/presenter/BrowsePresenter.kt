@@ -265,8 +265,8 @@ class BrowsePresenter @Inject constructor(
             return
         }
 
-        if ((isSubscriptionsSection() && getGeneralData().isRememberSubscriptionsPositionEnabled()) ||
-            (isPinnedSection() && getGeneralData().isRememberPinnedPositionEnabled())
+        if ((isSubscriptionsSection() && getGeneralData().isRememberSubscriptionsPositionEnabled) ||
+            (isPinnedSection() && getGeneralData().isRememberPinnedPositionEnabled)
         ) {
             getGeneralData().setSelectedItem(mCurrentSection!!.id, video)
         }
@@ -277,8 +277,8 @@ class BrowsePresenter @Inject constructor(
             return
         }
 
-        if ((isSubscriptionsSection() && getGeneralData().isRememberSubscriptionsPositionEnabled()) ||
-            (isPinnedSection() && getGeneralData().isRememberPinnedPositionEnabled())
+        if ((isSubscriptionsSection() && getGeneralData().isRememberSubscriptionsPositionEnabled) ||
+            (isPinnedSection() && getGeneralData().isRememberPinnedPositionEnabled)
         ) {
             val selected = getGeneralData().getSelectedItem(mCurrentSection!!.id) ?: return
             view!!.selectSectionItem(selected)

@@ -32,7 +32,7 @@ abstract class BridgePresenter(context: Context) :
     private var forceInstall = false
 
     fun start() {
-        if (!generalData.isBridgeCheckEnabled()) {
+        if (!generalData.isBridgeCheckEnabled) {
             onFinish()
             return
         }
@@ -51,8 +51,8 @@ abstract class BridgePresenter(context: Context) :
         settingsPresenter.appendSingleSwitch(
             UiOptionItem.from(
                 context.getString(R.string.show_again),
-                { optionItem -> generalData.setBridgeCheckEnabled(optionItem.isSelected()) },
-                generalData.isBridgeCheckEnabled()
+                { optionItem -> generalData.isBridgeCheckEnabled = optionItem.isSelected() },
+                generalData.isBridgeCheckEnabled
             )
         )
         settingsPresenter.appendSingleButton(updateCheckOption)

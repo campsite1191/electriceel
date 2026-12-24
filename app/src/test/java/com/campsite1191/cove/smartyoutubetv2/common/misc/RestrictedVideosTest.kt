@@ -35,14 +35,14 @@ class RestrictedVideosTest {
 
     @After
     fun tearDown() {
-        generalData.setChildModeEnabled(false)
+        generalData.isChildModeEnabled = false
         VideoInfoService.instance().setRestrictedVideosAllowed(true)
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test
     fun childModeFetchesWithoutTheAccount() {
-        generalData.setChildModeEnabled(true)
+        generalData.isChildModeEnabled = true
 
         MediaServiceManager.getFormatInfoObserve("video")
 
@@ -54,10 +54,10 @@ class RestrictedVideosTest {
      */
     @Test
     fun withoutChildModeFetchesWithTheAccount() {
-        generalData.setChildModeEnabled(true)
+        generalData.isChildModeEnabled = true
         MediaServiceManager.getFormatInfoObserve("video")
 
-        generalData.setChildModeEnabled(false)
+        generalData.isChildModeEnabled = false
         MediaServiceManager.getFormatInfoObserve("video")
 
         assertTrue(VideoInfoService.instance().isRestrictedVideosAllowed())

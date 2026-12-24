@@ -380,7 +380,7 @@ class SplashPresenter @Inject constructor(
 
         // NOTE: doesn't work very well. E.g. there's problems with focus or conflicts with 'boot to' section option.
         mIntentChain.add { intent ->
-            if (!mGeneralData.isSelectChannelSectionEnabled()) {
+            if (!mGeneralData.isSelectChannelSectionEnabled) {
                 return@add false
             }
 
@@ -475,7 +475,7 @@ class SplashPresenter @Inject constructor(
         val isExternalIntent = !isATVIntent && !isTopViewVisible
 
         viewManager.enablePlayerOnlyMode(
-            (isATVIntent && mGeneralData.isReturnToLauncherEnabled()) || isExternalIntent
+            (isATVIntent && mGeneralData.isReturnToLauncherEnabled) || isExternalIntent
         )
     }
 

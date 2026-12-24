@@ -88,7 +88,7 @@ class AppDialogUtil private constructor() {
                     context.getString(R.string.option_background_playback_off),
                     { _ ->
                         playerData.setBackgroundMode(PlayerConstants.BACKGROUND_MODE_DEFAULT)
-                        generalData.setBackgroundPlaybackShortcut(GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME)
+                        generalData.backgroundPlaybackShortcut = GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME
                         onSetCallback.run()
                     },
                     playerData.getBackgroundMode() == PlayerConstants.BACKGROUND_MODE_DEFAULT
@@ -101,11 +101,11 @@ class AppDialogUtil private constructor() {
                     String.format("%s (%s)", audio, context.getString(R.string.pressing_home)),
                     { _ ->
                         playerData.setBackgroundMode(PlayerConstants.BACKGROUND_MODE_SOUND)
-                        generalData.setBackgroundPlaybackShortcut(GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME)
+                        generalData.backgroundPlaybackShortcut = GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME
                         onSetCallback.run()
                     },
                     playerData.getBackgroundMode() == PlayerConstants.BACKGROUND_MODE_SOUND &&
-                        generalData.getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME
+                        generalData.backgroundPlaybackShortcut == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME
                 )
             )
             options.add(
@@ -113,11 +113,11 @@ class AppDialogUtil private constructor() {
                     String.format("%s (%s)", audio, context.getString(R.string.pressing_home_back)),
                     { _ ->
                         playerData.setBackgroundMode(PlayerConstants.BACKGROUND_MODE_SOUND)
-                        generalData.setBackgroundPlaybackShortcut(GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK)
+                        generalData.backgroundPlaybackShortcut = GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK
                         onSetCallback.run()
                     },
                     playerData.getBackgroundMode() == PlayerConstants.BACKGROUND_MODE_SOUND &&
-                        generalData.getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK
+                        generalData.backgroundPlaybackShortcut == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK
                 )
             )
             options.add(
@@ -125,11 +125,11 @@ class AppDialogUtil private constructor() {
                     String.format("%s (%s)", audio, context.getString(R.string.pressing_back)),
                     { _ ->
                         playerData.setBackgroundMode(PlayerConstants.BACKGROUND_MODE_SOUND)
-                        generalData.setBackgroundPlaybackShortcut(GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK)
+                        generalData.backgroundPlaybackShortcut = GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK
                         onSetCallback.run()
                     },
                     playerData.getBackgroundMode() == PlayerConstants.BACKGROUND_MODE_SOUND &&
-                        generalData.getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK
+                        generalData.backgroundPlaybackShortcut == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK
                 )
             )
 
@@ -908,8 +908,8 @@ class AppDialogUtil private constructor() {
                     if (itemService.isKeptOnDevice(playlistInfo)) context.getString(R.string.on_this_device) else null,
                     { item ->
                         addRemoveFromPlaylist(context, video, callback, playlistInfo, item.isSelected())
-                        GeneralDataEntryPoint.from(context).setLastPlaylistId(playlistInfo.playlistId)
-                        GeneralDataEntryPoint.from(context).setLastPlaylistTitle(playlistInfo.title)
+                        GeneralDataEntryPoint.from(context).lastPlaylistId = playlistInfo.playlistId
+                        GeneralDataEntryPoint.from(context).lastPlaylistTitle = playlistInfo.title
                     },
                     isSelected
                 )

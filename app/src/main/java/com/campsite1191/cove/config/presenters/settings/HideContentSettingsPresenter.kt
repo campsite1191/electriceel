@@ -287,8 +287,8 @@ class HideContentSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.hide_watched_from_notifications),
-                { option -> generalData.setHideWatchedFromNotificationsEnabled(option.isSelected()) },
-                generalData.isHideWatchedFromNotificationsEnabled()
+                { option -> generalData.isHideWatchedFromNotificationsEnabled = option.isSelected() },
+                generalData.isHideWatchedFromNotificationsEnabled
             )
         )
         val channelGroups: ChannelGroupFilterData = channelGroupFilterData

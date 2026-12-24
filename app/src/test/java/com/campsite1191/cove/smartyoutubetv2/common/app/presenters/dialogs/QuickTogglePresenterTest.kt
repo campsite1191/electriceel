@@ -138,7 +138,7 @@ class QuickTogglePresenterTest {
     @Test
     fun notificationsAloneDontEnableTheWatchedToggle() {
         MediaServiceData.instance().setWatchedQuickToggleEnabled(true)
-        GeneralDataEntryPoint.from(getContext()).setHideWatchedFromNotificationsEnabled(true)
+        GeneralDataEntryPoint.from(getContext()).isHideWatchedFromNotificationsEnabled = true
 
         assertFalse(getPresenter().isToggleEnabled(QuickTogglePresenter.TOGGLE_WATCHED))
     }
@@ -279,7 +279,7 @@ class QuickTogglePresenterTest {
             hideContentData.setWatchedQuickToggleEnabled(false)
             hideContentData.setWatchedQuickToggleHiding(false)
             disableWatchedOptions()
-            GeneralDataEntryPoint.from(context).setHideWatchedFromNotificationsEnabled(false)
+            GeneralDataEntryPoint.from(context).isHideWatchedFromNotificationsEnabled = false
         }
 
         private fun disableWatchedOptions() {

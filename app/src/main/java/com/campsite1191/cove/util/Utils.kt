@@ -1074,7 +1074,7 @@ class Utils {
             Runtime.getRuntime().exit(0)
         }
 
-        fun updateTooltip(context: Context, tooltip: String): String = if (GeneralDataEntryPoint.from(context).isFirstUseTooltipEnabled()) {
+        fun updateTooltip(context: Context, tooltip: String): String = if (GeneralDataEntryPoint.from(context).isFirstUseTooltipEnabled) {
             String.format("%s (%s)", tooltip, context.getString(R.string.long_press_for_options))
         } else {
             tooltip

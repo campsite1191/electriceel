@@ -1159,7 +1159,7 @@ class PlayerSettingsPresenter @Inject constructor(
             options.add(
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
-                    { generalData.setPlayerExitShortcut(pair[1]) },
+                    { generalData.playerExitShortcut = pair[1] },
                     generalData.playerExitShortcut == pair[1]
                 )
             )
