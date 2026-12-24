@@ -102,7 +102,7 @@ class ComposeRowsSection(
     val state: StateFlow<RowsState> = _state.asStateFlow()
     internal val focusRequests = MutableStateFlow<FocusRequest?>(null)
     private var contentLeftPx by mutableStateOf(resources.getDimensionPixelSize(R.dimen.content_left))
-    private var enlargeShelf by mutableStateOf(true)
+    private var enlargeShelf by mutableStateOf(false)
     private var pendingPosition = -1
     private var pendingFocusWhenReady = false
     private var focusGeneration = 0L
@@ -537,6 +537,7 @@ private fun ShelfRow(
                     revision = revision,
                     onClick = { section.onCardClicked(video) },
                     onLongClick = { section.onCardLongClicked(video) },
+                    scaleOnFocus = false,
                     onFocusChanged = { focused ->
                         section.onCardFocusChanged(requesterKey, focused)
                         if (focused) {

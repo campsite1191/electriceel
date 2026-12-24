@@ -102,6 +102,7 @@ fun VideoCard(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onFocusChanged: (Boolean) -> Unit,
+    scaleOnFocus: Boolean = true,
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester? = null,
     onImageReady: (() -> Unit)? = null,
@@ -139,7 +140,7 @@ fun VideoCard(
         label = "cardFocusRing"
     )
     val focusScale by animateFloatAsState(
-        targetValue = if (focused) FOCUSED_CARD_SCALE else 1f,
+        targetValue = if (focused && scaleOnFocus) FOCUSED_CARD_SCALE else 1f,
         animationSpec = motionScheme.fastSpatialSpec(),
         label = "cardFocusScale"
     )
