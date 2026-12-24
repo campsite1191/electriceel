@@ -12,7 +12,7 @@ import javax.inject.Inject
  * Not a singleton: the seen videos belong to one load, and each load gets its own from the graph.
  */
 class DuplicateFilter @Inject constructor() {
-    private val mKeys: MutableSet<String> = HashSet()
+    private val keys: MutableSet<String> = HashSet()
 
     /**
      * Remembers the card, which is added unless a card of the same video was
@@ -21,7 +21,7 @@ class DuplicateFilter @Inject constructor() {
     fun isDuplicate(video: Video): Boolean {
         val key = getKey(video)
 
-        return key != null && !mKeys.add(key)
+        return key != null && !keys.add(key)
     }
 
     companion object {

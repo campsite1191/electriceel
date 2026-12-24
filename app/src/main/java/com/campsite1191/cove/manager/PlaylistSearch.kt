@@ -22,9 +22,9 @@ class PlaylistSearch private constructor() {
      * not with the next result (see SuggestionsController.findNextSectionVideo).
      */
     class Videos(playlist: MediaGroup?, title: String?) {
-        private val mVideos: MutableList<Video> = ArrayList()
-        private val mSearchTexts: MutableList<String> = ArrayList()
-        private val mGroup: VideoGroup
+        private val videos: MutableList<Video> = ArrayList()
+        private val searchTexts: MutableList<String> = ArrayList()
+        private val group: VideoGroup
 
         init {
             val items = playlist?.mediaItems
@@ -38,16 +38,16 @@ class PlaylistSearch private constructor() {
                         continue
                     }
 
-                    mVideos.add(video)
-                    mSearchTexts.add(PlaylistSearch.getSearchText(video))
+                    videos.add(video)
+                    searchTexts.add(PlaylistSearch.getSearchText(video))
                 }
             }
 
             // A list of its own: a video taken out of the group (e.g. by its card, see VideoGroupObjectAdapter) stays here until remove
-            mGroup = VideoGroup.from(ArrayList(mVideos))
-            mGroup.title = title
+            group = VideoGroup.from(ArrayList(videos))
+            group.title = title
             // As the playlist opened as a channel (see ChannelUploadsPresenter)
-            mGroup.type = MediaGroup.TYPE_CHANNEL_UPLOADS
+            group.type = MediaGroup.TYPE_CHANNEL_UPLOADS
         }
 
         /**
@@ -56,9 +56,9 @@ class PlaylistSearch private constructor() {
         fun find(queryWords: List<String>): List<Video> {
             val result = mutableListOf<Video>()
 
-            for (i in mVideos.indices) {
-                if (PlaylistSearch.matches(mSearchTexts[i], queryWords)) {
-                    result.add(mVideos[i])
+            for (i in videos.indices) {
+                if (PlaylistSearch.matches(searchTexts[i], queryWords)) {
+                    result.add(videos[i])
                 }
             }
 
@@ -68,7 +68,7 @@ class PlaylistSearch private constructor() {
         /**
          * The whole playlist, the group of its videos
          */
-        fun getGroup(): VideoGroup = mGroup
+        fun getGroup(): VideoGroup = group
 
         /**
          * The video was taken out of the playlist (e.g. Remove from playlist): it's found no more, and doesn't play next
@@ -78,18 +78,18 @@ class PlaylistSearch private constructor() {
                 return
             }
 
-            for (i in mVideos.size - 1 downTo 0) {
-                val video = mVideos[i]
+            for (i in videos.size - 1 downTo 0) {
+                val video = videos[i]
 
                 if (videoId == video.videoId) {
-                    mVideos.removeAt(i)
-                    mSearchTexts.removeAt(i)
-                    mGroup.remove(video)
+                    videos.removeAt(i)
+                    searchTexts.removeAt(i)
+                    group.remove(video)
                 }
             }
         }
 
-        fun size(): Int = mVideos.size
+        fun size(): Int = videos.size
     }
 
     companion object {

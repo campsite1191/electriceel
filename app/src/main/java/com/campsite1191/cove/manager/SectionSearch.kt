@@ -11,19 +11,19 @@ import com.campsite1191.cove.model.Video
  * The pages read are kept for the next search of the same section: it matches them at once and reads on from where the last one stopped.
  */
 class SectionSearch {
-    private val mVideos = ArrayList<Video>()
-    private val mSearchTexts = ArrayList<String>()
+    private val videos = ArrayList<Video>()
+    private val searchTexts = ArrayList<String>()
 
     // The last page read, the next one is read from it. Null before the first.
-    private var mLastPage: MediaGroup? = null
-    private var mIsComplete = false
+    private var lastPage: MediaGroup? = null
+    private var hasLoadedAllPages = false
 
     /**
      * The next page of the section, in its order. The section is all read after its last page (one without a next page).
      */
     fun addPage(page: MediaGroup?) {
         if (page == null) {
-            mIsComplete = true
+            hasLoadedAllPages = true
             return
         }
 
@@ -38,33 +38,33 @@ class SectionSearch {
                     continue
                 }
 
-                mVideos.add(video)
-                mSearchTexts.add(PlaylistSearch.getSearchText(video))
+                videos.add(video)
+                searchTexts.add(PlaylistSearch.getSearchText(video))
             }
         }
 
-        mLastPage = page
-        mIsComplete = page.nextPageKey == null
+        lastPage = page
+        hasLoadedAllPages = page.nextPageKey == null
     }
 
     /**
      * No more pages can be read (e.g. the next one came back empty)
      */
     fun setComplete() {
-        mIsComplete = true
+        hasLoadedAllPages = true
     }
 
-    fun isComplete(): Boolean = mIsComplete
+    fun isComplete(): Boolean = hasLoadedAllPages
 
     /**
      * The page the next one is read from, null before the first
      */
-    fun getLastPage(): MediaGroup? = mLastPage
+    fun getLastPage(): MediaGroup? = lastPage
 
     /**
      * The videos read so far
      */
-    fun size(): Int = mVideos.size
+    fun size(): Int = videos.size
 
     /**
      * @param queryWords see PlaylistSearch.getQueryWords
@@ -74,9 +74,9 @@ class SectionSearch {
     fun find(queryWords: List<String>, from: Int): List<Video> {
         val result = ArrayList<Video>()
 
-        for (i in maxOf(0, from) until mVideos.size) {
-            if (PlaylistSearch.matches(mSearchTexts[i], queryWords)) {
-                result.add(mVideos[i])
+        for (i in maxOf(0, from) until videos.size) {
+            if (PlaylistSearch.matches(searchTexts[i], queryWords)) {
+                result.add(videos[i])
             }
         }
 

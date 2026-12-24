@@ -21,9 +21,9 @@ import kotlinx.coroutines.withTimeoutOrNull
  * A group collects its pages (see VideoGroup.from), so its size is all its cards.
  */
 @Singleton
-class GroupFiller @Inject constructor(private val mDispatcher: CoroutineDispatcher) {
+class GroupFiller @Inject constructor(private val dispatcher: CoroutineDispatcher) {
     // Group -> the pages it got while it was short
-    private val mPages: MutableMap<VideoGroup, Int> = WeakHashMap()
+    private val pagesByGroup: MutableMap<VideoGroup, Int> = WeakHashMap()
 
     fun interface Continuation {
         fun continueGroup(group: VideoGroup): Flow<MediaGroup>
@@ -41,14 +41,14 @@ class GroupFiller @Inject constructor(private val mDispatcher: CoroutineDispatch
             return false
         }
 
-        val pages = mPages[group]
+        val pages = pagesByGroup[group]
         val pageCount = pages ?: 0
 
         if (pageCount >= MAX_PAGES) {
             return false
         }
 
-        mPages[group] = pageCount + 1
+        pagesByGroup[group] = pageCount + 1
 
         return true
     }
@@ -60,7 +60,7 @@ class GroupFiller @Inject constructor(private val mDispatcher: CoroutineDispatch
      */
     fun fill(groups: List<VideoGroup>, minSize: Int, continuation: Continuation): Flow<List<VideoGroup>> = flow {
         // The longest the groups are held back: the rest comes after they're shown
-        withContext(mDispatcher) {
+        withContext(dispatcher) {
             withTimeoutOrNull(MAX_HOLD_MS) {
                 coroutineScope {
                     groups.map { group -> async { fill(group, minSize, continuation) } }.awaitAll()
