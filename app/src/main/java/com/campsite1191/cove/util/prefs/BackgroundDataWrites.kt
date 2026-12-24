@@ -111,7 +111,7 @@ internal class BackgroundDataWrites private constructor() {
          */
         fun await(timeoutMs: Long): Boolean {
             // After every write given before: there's one thread
-            val done: Future<*> = writer.submit(Runnable { })
+            val done: Future<*> = writer.submit { }
 
             try {
                 done.get(timeoutMs, TimeUnit.MILLISECONDS)

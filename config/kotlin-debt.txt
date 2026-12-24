@@ -4,7 +4,7 @@ prefixed_fields 2143
 accessor_functions 1832 # +1 open fun setTitle in the new DialogPanelPreferenceFragment
 not_null_assertions 1594
 lateinit 176
-runnable_literals 246
+runnable_literals 230
 synchronized_blocks 257
 singleton_objects 72
 instance_calls 320

@@ -14,7 +14,7 @@ open class MessageHelpers {
         private const val MAX_LEN = 300
         private const val CLEANUP_TIMEOUT_MS = 5_000
         private var lastToast: Toast? = null
-        private val cleanupAction: Runnable = Runnable { cancelToasts() }
+        private val cleanupAction = Runnable(::cancelToasts)
         private val mainHandler = Handler(Looper.getMainLooper())
         private var textSize = 0f
 
@@ -37,7 +37,7 @@ open class MessageHelpers {
 
             val context = ctx.applicationContext // memory leak fix
 
-            val toast = Runnable {
+            val toast = {
                 try {
                     val finalMsg = Helpers.ellipsize(msg, MAX_LEN)
                     val currentToast = Toast.makeText(context, finalMsg, if (isLong) Toast.LENGTH_LONG else Toast.LENGTH_SHORT)
@@ -52,9 +52,9 @@ open class MessageHelpers {
             }
 
             if (Looper.myLooper() == Looper.getMainLooper()) {
-                toast.run()
+                toast()
             } else {
-                Handler(Looper.getMainLooper()).post(toast)
+                Handler(Looper.getMainLooper()).post { toast() }
             }
         }
 

@@ -148,7 +148,11 @@ class Utils {
         )
         private var globalVolumeFixed: Boolean? = null
         private var currentVolume = -1
-        private val forceFinishAction = Runnable { Runtime.getRuntime().exit(0) }
+        private val forceFinishAction = Runnable(::exitApp)
+
+        private fun exitApp() {
+            Runtime.getRuntime().exit(0)
+        }
 
         const val NETWORK_ENGINE_DEFAULT = "default"
         const val NETWORK_ENGINE_OKHTTP = "okhttp"

@@ -274,7 +274,6 @@ object Coroutines {
         val errorCallback: OnError = onError ?: OnError { error ->
             Log.e(TAG, String.format("Execute error: %s", error.message))
         }
-        val finishCallback: Runnable = onFinish ?: Runnable { }
 
         var failure: Throwable? = null
         val job = appScope.launch {
@@ -294,7 +293,7 @@ object Coroutines {
                 val error = failure
 
                 if (error == null) {
-                    finishCallback.run()
+                    onFinish?.run()
                 } else {
                     errorCallback.onError(error)
                 }
@@ -363,7 +362,7 @@ object Coroutines {
 
     fun runAsyncUser(callback: Runnable, onFinish: Runnable?): Job = runAsyncUser(callback, null, onFinish)
 
-    fun runUser(callback: Runnable?): Job = runAsyncUser(Runnable { }, null, callback)
+    fun runUser(callback: Runnable?): Job = runAsyncUser({ }, null, callback)
 
     fun runAsyncUser(callback: Runnable, onError: OnError?, onFinish: Runnable?): Job = appScope.launch {
         try {

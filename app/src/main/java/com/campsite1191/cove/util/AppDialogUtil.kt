@@ -77,7 +77,7 @@ class AppDialogUtil private constructor() {
         private const val SUBTITLE_SIZE_ID = 46
         private const val SUBTITLE_POSITION_ID = 47
 
-        fun createBackgroundPlaybackCategory(context: Context, playerData: PlayerData, generalData: GeneralData): OptionCategory = createBackgroundPlaybackCategory(context, playerData, generalData, Runnable { })
+        fun createBackgroundPlaybackCategory(context: Context, playerData: PlayerData, generalData: GeneralData): OptionCategory = createBackgroundPlaybackCategory(context, playerData, generalData) { }
 
         fun createBackgroundPlaybackCategory(context: Context, playerData: PlayerData, generalData: GeneralData, onSetCallback: Runnable): OptionCategory {
             val categoryTitle = context.getString(R.string.category_background_playback)
@@ -146,7 +146,7 @@ class AppDialogUtil private constructor() {
             return note
         }
 
-        fun createVideoBufferCategory(context: Context): OptionCategory = createVideoBufferCategory(context, Runnable { })
+        fun createVideoBufferCategory(context: Context): OptionCategory = createVideoBufferCategory(context) { }
 
         fun createVideoBufferCategory(context: Context, onBufferSelected: Runnable): OptionCategory {
             val playerData = PlayerDataEntryPoint.from(context)
@@ -188,7 +188,7 @@ class AppDialogUtil private constructor() {
             return OptionCategory.from(MIN_VIDEO_HEIGHT_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.min_video_resolution), options)
         }
 
-        fun createAudioLanguageCategory(context: Context): OptionCategory = createAudioLanguageCategory(context, Runnable { })
+        fun createAudioLanguageCategory(context: Context): OptionCategory = createAudioLanguageCategory(context) { }
 
         fun createAudioLanguageCategory(context: Context, onSetCallback: Runnable): OptionCategory {
             val playerData = PlayerDataEntryPoint.from(context)
@@ -260,7 +260,7 @@ class AppDialogUtil private constructor() {
             return OptionCategory.from(AUDIO_LANGUAGE_ID, OptionCategory.TYPE_RADIO_LIST, title, options)
         }
 
-        fun createAudioDelayCategory(context: Context): OptionCategory = createAudioDelayCategory(context, Runnable { })
+        fun createAudioDelayCategory(context: Context): OptionCategory = createAudioDelayCategory(context) { }
 
         fun createAudioDelayCategory(context: Context, onSetCallback: Runnable): OptionCategory {
             val playerData = PlayerDataEntryPoint.from(context)
@@ -269,7 +269,7 @@ class AppDialogUtil private constructor() {
 
             val items: MutableList<OptionItem> = ArrayList()
 
-            val showDelayDialog = Runnable {
+            val showDelayDialog = {
                 AppDialogEntryPoint.from(context).closeDialog()
                 val delayMs = playerData.audioDelayMs
                 val delaySec = delayMs / 1_000f
@@ -302,13 +302,13 @@ class AppDialogUtil private constructor() {
                         onSetCallback.run()
                     } else if (item.isSelected()) {
                         // No delay to turn on yet: it's asked for
-                        showDelayDialog.run()
+                        showDelayDialog()
                     }
                 },
                 playerData.isAudioDelayEnabled
             )
 
-            val audioDelay = UiOptionItem.from(title, { _ -> showDelayDialog.run() }, playerData.isAudioDelayEnabled)
+            val audioDelay = UiOptionItem.from(title, { _ -> showDelayDialog() }, playerData.isAudioDelayEnabled)
 
             items.add(enableSwitch)
             items.add(audioDelay)
@@ -346,7 +346,7 @@ class AppDialogUtil private constructor() {
             return delayMs
         }
 
-        fun createAudioVolumeCategory(context: Context): OptionCategory = createAudioVolumeCategory(context, Runnable { })
+        fun createAudioVolumeCategory(context: Context): OptionCategory = createAudioVolumeCategory(context) { }
 
         fun createAudioVolumeCategory(context: Context, onSetCallback: Runnable): OptionCategory {
             val playerData = PlayerDataEntryPoint.from(context)
@@ -655,7 +655,7 @@ class AppDialogUtil private constructor() {
             return OptionCategory.toggleList(PLAYER_SPEED_MISC_ID, title, options)
         }
 
-        fun createPlaybackModeCategory(context: Context): OptionCategory = createPlaybackModeCategory(context, null, Runnable { })
+        fun createPlaybackModeCategory(context: Context): OptionCategory = createPlaybackModeCategory(context, null) { }
 
         /**
          * @param video the mode of a music video is its own with Music autoplay on (see MusicAutoplayManager), null for the other videos
@@ -694,7 +694,7 @@ class AppDialogUtil private constructor() {
             )
         }
 
-        fun createNetworkEngineCategory(context: Context): OptionCategory = createNetworkEngineCategory(context, Runnable { })
+        fun createNetworkEngineCategory(context: Context): OptionCategory = createNetworkEngineCategory(context) { }
 
         /**
          * The YouTube client's name, as the clients' order shows it: the ones that are signed in (TV, TV_SAMSUNG and TV_DOWNGRADED) say so
@@ -751,7 +751,7 @@ class AppDialogUtil private constructor() {
             )
         }
 
-        fun createIgnoreShortSegmentsCategory(context: Context): OptionCategory = createIgnoreShortSegmentsCategory(context, Runnable { })
+        fun createIgnoreShortSegmentsCategory(context: Context): OptionCategory = createIgnoreShortSegmentsCategory(context) { }
 
         fun createIgnoreShortSegmentsCategory(context: Context, onSetCallback: Runnable): OptionCategory {
             val sponsorBlockData = SponsorBlockDataEntryPoint.from(context)
@@ -781,7 +781,7 @@ class AppDialogUtil private constructor() {
         }
 
         fun showConfirmationDialog(context: Context, title: String, onConfirm: Runnable) {
-            showConfirmationDialog(context, title, onConfirm, Runnable { })
+            showConfirmationDialog(context, title, onConfirm) { }
         }
 
         fun showConfirmationDialog(context: Context, title: String, onConfirm: Runnable, onCancel: Runnable) {
