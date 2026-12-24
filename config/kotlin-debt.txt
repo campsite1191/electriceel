@@ -1,7 +1,7 @@
 # Kotlin idiom debt ceilings checked by scripts/kotlin-debt.py (see app/build.gradle).
 # Lower an entry as its patterns are removed; never raise one without a why-comment.
 prefixed_fields 2096
-accessor_functions 1825
+accessor_functions 1817
 not_null_assertions 1591
 lateinit 176
 runnable_literals 230

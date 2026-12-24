@@ -1237,7 +1237,7 @@ class VideoMenuPresenter @Inject constructor(
         val playlist = Playlist.instance()
 
         // Remain ability to reorder already added video (e.g. move to the top)
-        val all = playlist.getAll()
+        val all = playlist.all
         if (all.isNotEmpty() && video == all[all.size - 1]) {
             return
         }
@@ -1312,7 +1312,7 @@ class VideoMenuPresenter @Inject constructor(
 
         val playlist = Playlist.instance()
 
-        if (Helpers.equals(playlist.getNext(), video)) {
+        if (Helpers.equals(playlist.next, video)) {
             return
         }
 
@@ -1320,7 +1320,7 @@ class VideoMenuPresenter @Inject constructor(
             UiOptionItem.from(requireContext().getString(R.string.play_next)) {
                 video.fromQueue = true
                 video.isQueued = true
-                playlist.next(video)
+                playlist.playNext(video)
                 callback?.onItemAction(video, VideoMenuCallback.ACTION_PLAY_NEXT)
 
                 closeDialog()

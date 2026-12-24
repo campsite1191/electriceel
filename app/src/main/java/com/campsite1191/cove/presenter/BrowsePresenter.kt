@@ -472,7 +472,7 @@ class BrowsePresenter @Inject constructor(
     }
 
     private fun initLocalGridMapping() {
-        mLocalGridMappings[MediaGroup.TYPE_PLAYBACK_QUEUE] = Callable { Playlist.instance().getAllReversed() }
+        mLocalGridMappings[MediaGroup.TYPE_PLAYBACK_QUEUE] = Callable { Playlist.instance().allReversed }
         mLocalGridMappings[MediaGroup.TYPE_BLOCKED_CHANNELS] = Callable { getBlockedChannels() }
         mLocalGridMappings[MediaGroup.TYPE_BLOCKED_AI_CHANNELS] = Callable { mAiSListManager.getBlockedChannels() }
     }

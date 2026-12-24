@@ -475,7 +475,7 @@ open class SuggestionsController(
      */
     @Nullable
     private fun findQueuedToPlay(): Video? {
-        val queue = Playlist.instance().getAllAfterCurrent()
+        val queue = Playlist.instance().allAfterCurrent
 
         for (video in queue) {
             if (!MembersVideos.isHidden(getContext(), video)) {
@@ -531,7 +531,7 @@ open class SuggestionsController(
     private fun getNextInt(): Video? {
         val current = getVideo() ?: return null
         var result: Video? = null
-        val next = Playlist.instance().getNext()
+        val next = Playlist.instance().next
         val shortsGroup = getShortsGroup(current)
         // YouTube's next video, but the one playing (see isSameVideo)
         val hasNextItem = current.nextMediaItem != null && !isSameVideo(current.nextMediaItem?.videoId, current)
@@ -725,7 +725,7 @@ open class SuggestionsController(
         var result = getPreviousFromGroup(getVideo())
 
         if (result == null) {
-            val previous = Playlist.instance().getPrevious()
+            val previous = Playlist.instance().previous
 
             if (previous != null) {
                 previous.fromQueue = true
@@ -902,7 +902,7 @@ open class SuggestionsController(
         if (videoGroup.isQueue) {
             markAsQueued(videoGroup.videos, video)
             Playlist.instance().addAll(videoGroup.videos)
-            Playlist.instance().setCurrent(video)
+            Playlist.instance().current = video
         }
     }
 
@@ -924,7 +924,7 @@ open class SuggestionsController(
         val playlist = Playlist.instance()
 
         if (playlist.hasNext()) {
-            val queue = playlist.getAllAfterCurrent()
+            val queue = playlist.allAfterCurrent
 
             val videoGroup = VideoGroup.from(queue)
             videoGroup.title = getContext()?.getString(R.string.action_playback_queue)
@@ -946,7 +946,7 @@ open class SuggestionsController(
             playlist.removeAllAfterCurrent()
             markAsQueued(remoteGroup.videos, video)
             playlist.addAll(remoteGroup.videos)
-            playlist.setCurrent(video)
+            playlist.current = video
         }
 
         remoteGroup.title = getContext()?.getString(R.string.action_playback_queue)
@@ -1045,7 +1045,7 @@ open class SuggestionsController(
             return
         }
 
-        val afterCurrent = Playlist.instance().getAllAfterCurrent()
+        val afterCurrent = Playlist.instance().allAfterCurrent
 
         if (afterCurrent.contains(item)) {
             item.fromQueue = true

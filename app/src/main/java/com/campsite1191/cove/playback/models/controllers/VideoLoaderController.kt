@@ -692,7 +692,7 @@ open class VideoLoaderController : BasePlayerController() {
      */
     private fun loadVideo(item: Video?) {
         if (getPlayer() != null && item != null) {
-            mPlaylist.setCurrent(item)
+            mPlaylist.current = item
             getPlayer()!!.setVideo(item)
             getPlayer()!!.resetPlayerState()
             loadFormatInfo(item)
@@ -708,7 +708,7 @@ open class VideoLoaderController : BasePlayerController() {
         }
 
         if (item != null) {
-            mPlaylist.setCurrent(item)
+            mPlaylist.current = item
             getPlayer()!!.setVideo(item)
             mSuggestionsController?.loadSuggestions(item)
         }
@@ -1829,7 +1829,7 @@ open class VideoLoaderController : BasePlayerController() {
             if (hasQueuedNext() && !getPlayerTweaksData().isQueueRespectsPlaybackMode()) END_NEXT else END_STAY
 
         // if video has a playlist load next
-        PlayerConstants.PLAYBACK_MODE_LIST -> if (video.hasNextPlaylist() || mPlaylist.getNext() != null) END_NEXT else END_STAY
+        PlayerConstants.PLAYBACK_MODE_LIST -> if (video.hasNextPlaylist() || mPlaylist.next != null) END_NEXT else END_STAY
 
         else -> END_STAY
     }
@@ -1851,7 +1851,7 @@ open class VideoLoaderController : BasePlayerController() {
     private fun unqueue(item: Video) {
         item.isQueued = false
 
-        for (video in mPlaylist.getAll()) {
+        for (video in mPlaylist.all) {
             if (video.isQueued && video == item) {
                 video.isQueued = false
             }

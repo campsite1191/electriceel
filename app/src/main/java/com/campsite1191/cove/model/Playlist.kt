@@ -4,7 +4,7 @@ package com.campsite1191.cove.model
  * The playback queue: the videos played, the one playing and the ones to play, with the videos a sync
  * changed since the last session.
  *
- * The queue is one player's: its position moves with [setCurrent], [add] and [next], and the lists it
+ * The queue is one player's: its position moves with [current], [add] and [playNext], and the lists it
  * hands out are snapshots (a later [add] doesn't change one already taken).
  *
  * [maxSize] is bounded by the heap: low-RAM devices keep [LOW_RAM_PLAYLIST_MAX_SIZE], the rest
@@ -12,7 +12,7 @@ package com.campsite1191.cove.model
  */
 class Playlist internal constructor(private val maxSize: Int) {
     private val videos = ArrayList<Video>()
-    private val changedItems = ArrayList<Video>()
+    private val changedVideos = ArrayList<Video>()
     private var currentIndex = -1
 
     /**
@@ -47,10 +47,10 @@ class Playlist internal constructor(private val maxSize: Int) {
             return
         }
 
-        val current = getCurrent()
+        val playing = current
 
-        if (video == current) {
-            replace(current, video)
+        if (video == playing) {
+            replace(playing, video)
             return
         }
 
@@ -71,7 +71,7 @@ class Playlist internal constructor(private val maxSize: Int) {
     /**
      * Puts a video right after the current one (Play next). The current video stays.
      */
-    fun next(video: Video?) {
+    fun playNext(video: Video?) {
         if (video == null || Video.isEmpty(video)) {
             return
         }
@@ -129,57 +129,59 @@ class Playlist internal constructor(private val maxSize: Int) {
             return false
         }
 
-        return getAllAfterCurrent().contains(video)
+        return allAfterCurrent.contains(video)
     }
 
     /**
      * The video after the current one, or null at the end of the queue. The position doesn't move.
      */
-    fun getNext(): Video? = if (currentIndex >= 0 && currentIndex + 1 < videos.size) videos[currentIndex + 1] else null
+    val next: Video? get() = if (currentIndex >= 0 && currentIndex + 1 < videos.size) videos[currentIndex + 1] else null
 
     /**
      * The video before the current one, or null at the start of the queue. The position doesn't move.
      */
-    fun getPrevious(): Video? = if (currentIndex - 1 >= 0) videos[currentIndex - 1] else null
+    val previous: Video? get() = if (currentIndex - 1 >= 0) videos[currentIndex - 1] else null
 
     /**
-     * Moves the position to the video, adding it at the end when it isn't queued yet.
+     * The video playing, or null without a position. Setting it moves the position to the video, adding it at the end when it isn't
+     * queued yet.
      */
-    fun setCurrent(video: Video?) {
-        if (video == null || Video.isEmpty(video)) {
-            return
+    var current: Video?
+        get() = if (currentIndex in videos.indices) videos[currentIndex] else null
+        set(video) {
+            if (video == null || Video.isEmpty(video)) {
+                return
+            }
+
+            val position = videos.indexOf(video)
+
+            if (position >= 0) {
+                currentIndex = position
+            } else {
+                add(video)
+                currentIndex = videos.size - 1
+            }
         }
-
-        val position = videos.indexOf(video)
-
-        if (position >= 0) {
-            currentIndex = position
-        } else {
-            add(video)
-            currentIndex = videos.size - 1
-        }
-    }
-
-    fun getCurrent(): Video? = if (currentIndex in videos.indices) videos[currentIndex] else null
 
     /**
      * The queued videos, in order, as a snapshot.
      */
-    fun getAll(): List<Video> = videos.toList()
+    val all: List<Video> get() = videos.toList()
 
-    fun getAllReversed(): List<Video> = videos.asReversed().toList()
+    val allReversed: List<Video> get() = videos.asReversed().toList()
 
     /**
      * The videos a sync changed since the session started (see [sync]), as a snapshot.
      */
-    fun getChangedItems(): List<Video> = changedItems.toList()
+    val changedItems: List<Video> get() = changedVideos.toList()
 
-    fun hasNext(): Boolean = getNext() != null
+    fun hasNext(): Boolean = next != null
 
     /**
      * The videos after the current one, or an empty list when it's the last one or there is no position.
      */
-    fun getAllAfterCurrent(): List<Video> {
+    val allAfterCurrent: List<Video>
+        get() {
         if (currentIndex == -1) {
             return videos.toList()
         }
@@ -246,7 +248,7 @@ class Playlist internal constructor(private val maxSize: Int) {
     }
 
     fun onNewSession() {
-        changedItems.clear()
+        changedVideos.clear()
     }
 
     /**
@@ -264,8 +266,8 @@ class Playlist internal constructor(private val maxSize: Int) {
             }
         }
 
-        changedItems.remove(origin)
-        changedItems.add(origin)
+        changedVideos.remove(origin)
+        changedVideos.add(origin)
     }
 
     companion object {

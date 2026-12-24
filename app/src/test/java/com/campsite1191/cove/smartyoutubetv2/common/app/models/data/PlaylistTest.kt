@@ -19,8 +19,8 @@ class PlaylistTest {
         playlist.add(null)
         playlist.add(Video())
 
-        assertEquals(0, playlist.getAll().size)
-        assertNull(playlist.getCurrent())
+        assertEquals(0, playlist.all.size)
+        assertNull(playlist.current)
     }
 
     @Test
@@ -32,7 +32,7 @@ class PlaylistTest {
         playlist.add(first)
         playlist.add(second)
 
-        assertEquals(listOf(first, second), playlist.getAll())
+        assertEquals(listOf(first, second), playlist.all)
     }
 
     @Test
@@ -41,12 +41,12 @@ class PlaylistTest {
         val current = video("a")
         val replacement = video("a")
         playlist.add(current)
-        playlist.setCurrent(current)
+        playlist.current = current
 
         playlist.add(replacement)
 
-        assertEquals(1, playlist.getAll().size)
-        assertSame(replacement, playlist.getCurrent())
+        assertEquals(1, playlist.all.size)
+        assertSame(replacement, playlist.current)
     }
 
     @Test
@@ -58,12 +58,12 @@ class PlaylistTest {
         playlist.add(first)
         playlist.add(second)
         playlist.add(third)
-        playlist.setCurrent(second)
+        playlist.current = second
 
         playlist.add(first)
 
-        assertEquals(listOf(second, third, first), playlist.getAll())
-        assertSame(second, playlist.getCurrent())
+        assertEquals(listOf(second, third, first), playlist.all)
+        assertSame(second, playlist.current)
     }
 
     @Test
@@ -74,7 +74,7 @@ class PlaylistTest {
 
         playlist.add(video)
 
-        assertSame(video, playlist.getCurrent())
+        assertSame(video, playlist.current)
     }
 
     @Test
@@ -88,7 +88,7 @@ class PlaylistTest {
         playlist.add(second)
         playlist.add(third)
 
-        assertEquals(listOf(second, third), playlist.getAll())
+        assertEquals(listOf(second, third), playlist.all)
     }
 
     @Test
@@ -98,8 +98,8 @@ class PlaylistTest {
 
         playlist.add(video("b"))
 
-        assertNull(playlist.getCurrent())
-        assertEquals(listOf(video("b")), playlist.getAllAfterCurrent())
+        assertNull(playlist.current)
+        assertEquals(listOf(video("b")), playlist.allAfterCurrent)
     }
 
     @Test
@@ -111,12 +111,12 @@ class PlaylistTest {
         playlist.add(first)
         playlist.add(second)
         playlist.add(third)
-        playlist.setCurrent(third)
+        playlist.current = third
 
         playlist.add(video("d"))
 
-        assertEquals(listOf(third, video("d")), playlist.getAll())
-        assertSame(third, playlist.getCurrent())
+        assertEquals(listOf(third, video("d")), playlist.all)
+        assertSame(third, playlist.current)
     }
 
     @Test
@@ -126,7 +126,7 @@ class PlaylistTest {
         val second = video("b")
         playlist.add(first)
         playlist.add(second)
-        playlist.setCurrent(second)
+        playlist.current = second
         first.nextMediaItem = SimpleMediaItem.from(first)
         first.shuffleMediaItem = SimpleMediaItem.from(first)
 
@@ -144,11 +144,11 @@ class PlaylistTest {
         val next = video("c")
         playlist.add(current)
         playlist.add(queued)
-        playlist.setCurrent(current)
+        playlist.current = current
 
-        playlist.next(next)
+        playlist.playNext(next)
 
-        assertEquals(listOf(current, next, queued), playlist.getAll())
+        assertEquals(listOf(current, next, queued), playlist.all)
     }
 
     @Test
@@ -156,19 +156,19 @@ class PlaylistTest {
         val playlist = playlist()
         playlist.add(video("a"))
 
-        playlist.next(video("b"))
+        playlist.playNext(video("b"))
 
-        assertEquals("b", playlist.getAll().first().videoId)
+        assertEquals("b", playlist.all.first().videoId)
     }
 
     @Test
     fun `play next without a queue adds the video`() {
         val playlist = playlist()
 
-        playlist.next(video("a"))
+        playlist.playNext(video("a"))
 
-        assertEquals(1, playlist.getAll().size)
-        assertEquals("a", playlist.getAll().first().videoId)
+        assertEquals(1, playlist.all.size)
+        assertEquals("a", playlist.all.first().videoId)
     }
 
     @Test
@@ -181,7 +181,7 @@ class PlaylistTest {
         playlist.remove(Video())
         playlist.remove(video("missing"))
 
-        assertEquals(listOf(first), playlist.getAll())
+        assertEquals(listOf(first), playlist.all)
     }
 
     @Test
@@ -191,11 +191,11 @@ class PlaylistTest {
         val second = video("b")
         playlist.add(first)
         playlist.add(second)
-        playlist.setCurrent(second)
+        playlist.current = second
 
         playlist.remove(first)
 
-        assertSame(second, playlist.getCurrent())
+        assertSame(second, playlist.current)
     }
 
     @Test
@@ -205,11 +205,11 @@ class PlaylistTest {
         val second = video("b")
         playlist.add(first)
         playlist.add(second)
-        playlist.setCurrent(first)
+        playlist.current = first
 
         playlist.remove(first)
 
-        assertSame(second, playlist.getCurrent())
+        assertSame(second, playlist.current)
     }
 
     @Test
@@ -219,11 +219,11 @@ class PlaylistTest {
         val second = video("b")
         playlist.add(first)
         playlist.add(second)
-        playlist.setCurrent(second)
+        playlist.current = second
 
         playlist.remove(second)
 
-        assertSame(first, playlist.getCurrent())
+        assertSame(first, playlist.current)
     }
 
     @Test
@@ -233,7 +233,7 @@ class PlaylistTest {
         val second = video("b")
         playlist.add(first)
         playlist.add(second)
-        playlist.setCurrent(first)
+        playlist.current = first
 
         assertTrue(playlist.contains(first))
         assertFalse(playlist.contains(Video()))
@@ -249,16 +249,16 @@ class PlaylistTest {
         playlist.add(first)
         playlist.add(second)
 
-        assertNull(playlist.getNext())
-        assertNull(playlist.getPrevious())
+        assertNull(playlist.next)
+        assertNull(playlist.previous)
 
-        playlist.setCurrent(first)
-        assertSame(second, playlist.getNext())
-        assertNull(playlist.getPrevious())
+        playlist.current = first
+        assertSame(second, playlist.next)
+        assertNull(playlist.previous)
 
-        playlist.setCurrent(second)
-        assertSame(first, playlist.getPrevious())
-        assertNull(playlist.getNext())
+        playlist.current = second
+        assertSame(first, playlist.previous)
+        assertNull(playlist.next)
         assertFalse(playlist.hasNext())
     }
 
@@ -270,9 +270,9 @@ class PlaylistTest {
         playlist.add(first)
         playlist.add(second)
 
-        playlist.setCurrent(second)
+        playlist.current = second
 
-        assertSame(second, playlist.getCurrent())
+        assertSame(second, playlist.current)
     }
 
     @Test
@@ -281,10 +281,10 @@ class PlaylistTest {
         playlist.add(video("a"))
         val missing = video("b")
 
-        playlist.setCurrent(missing)
+        playlist.current = missing
 
-        assertEquals(2, playlist.getAll().size)
-        assertSame(missing, playlist.getCurrent())
+        assertEquals(2, playlist.all.size)
+        assertSame(missing, playlist.current)
     }
 
     @Test
@@ -292,16 +292,16 @@ class PlaylistTest {
         val playlist = playlist()
         playlist.add(video("a"))
 
-        assertNull(playlist.getCurrent())
+        assertNull(playlist.current)
     }
 
     @Test
     fun `the lists are snapshots`() {
         val playlist = playlist()
         playlist.add(video("a"))
-        val all = playlist.getAll()
-        val afterCurrent = playlist.getAllAfterCurrent()
-        val changed = playlist.getChangedItems()
+        val all = playlist.all
+        val afterCurrent = playlist.allAfterCurrent
+        val changed = playlist.changedItems
 
         playlist.add(video("b"))
 
@@ -318,7 +318,7 @@ class PlaylistTest {
         playlist.add(first)
         playlist.add(second)
 
-        assertEquals(listOf(second, first), playlist.getAllReversed())
+        assertEquals(listOf(second, first), playlist.allReversed)
     }
 
     @Test
@@ -329,13 +329,13 @@ class PlaylistTest {
         playlist.add(first)
         playlist.add(second)
 
-        assertEquals(listOf(first, second), playlist.getAllAfterCurrent())
+        assertEquals(listOf(first, second), playlist.allAfterCurrent)
 
-        playlist.setCurrent(first)
-        assertEquals(listOf(second), playlist.getAllAfterCurrent())
+        playlist.current = first
+        assertEquals(listOf(second), playlist.allAfterCurrent)
 
-        playlist.setCurrent(second)
-        assertEquals(emptyList<Video>(), playlist.getAllAfterCurrent())
+        playlist.current = second
+        assertEquals(emptyList<Video>(), playlist.allAfterCurrent)
     }
 
     @Test
@@ -347,11 +347,11 @@ class PlaylistTest {
         playlist.add(first)
         playlist.add(second)
         playlist.add(third)
-        playlist.setCurrent(second)
+        playlist.current = second
 
         playlist.removeAllAfterCurrent()
 
-        assertEquals(listOf(first, second), playlist.getAll())
+        assertEquals(listOf(first, second), playlist.all)
     }
 
     @Test
@@ -361,7 +361,7 @@ class PlaylistTest {
 
         playlist.removeAllAfterCurrent()
 
-        assertEquals(1, playlist.getAll().size)
+        assertEquals(1, playlist.all.size)
     }
 
     @Test
@@ -376,7 +376,7 @@ class PlaylistTest {
 
         playlist.addAll(listOf(second, video("d")))
 
-        assertEquals(listOf(first, third, second, video("d")), playlist.getAll())
+        assertEquals(listOf(first, third, second, video("d")), playlist.all)
     }
 
     @Test
@@ -386,20 +386,20 @@ class PlaylistTest {
 
         playlist.clear()
 
-        assertEquals(0, playlist.getAll().size)
-        assertNull(playlist.getCurrent())
+        assertEquals(0, playlist.all.size)
+        assertNull(playlist.current)
     }
 
     @Test
     fun `clearing the position keeps the videos`() {
         val playlist = playlist()
         playlist.add(video("a"))
-        playlist.setCurrent(playlist.getAll().first())
+        playlist.current = playlist.all.first()
 
         playlist.clearPosition()
 
-        assertEquals(1, playlist.getAll().size)
-        assertNull(playlist.getCurrent())
+        assertEquals(1, playlist.all.size)
+        assertNull(playlist.current)
     }
 
     @Test
@@ -412,7 +412,7 @@ class PlaylistTest {
         playlist.sync(clone)
 
         assertEquals(50.0f, video.percentWatched, 0.0f)
-        assertEquals(listOf(clone), playlist.getChangedItems())
+        assertEquals(listOf(clone), playlist.changedItems)
     }
 
     @Test
@@ -421,7 +421,7 @@ class PlaylistTest {
 
         playlist.sync(null)
 
-        assertEquals(0, playlist.getChangedItems().size)
+        assertEquals(0, playlist.changedItems.size)
     }
 
     @Test
@@ -431,7 +431,7 @@ class PlaylistTest {
 
         playlist.sync(missing)
 
-        assertEquals(listOf(missing), playlist.getChangedItems())
+        assertEquals(listOf(missing), playlist.changedItems)
     }
 
     @Test
@@ -441,11 +441,11 @@ class PlaylistTest {
         val second = video("b")
         playlist.add(first)
         playlist.add(second)
-        playlist.setCurrent(second)
+        playlist.current = second
 
         playlist.removeAllAfterCurrent()
 
-        assertEquals(listOf(first, second), playlist.getAll())
+        assertEquals(listOf(first, second), playlist.all)
     }
 
     @Test
@@ -463,7 +463,7 @@ class PlaylistTest {
 
         playlist.onNewSession()
 
-        assertEquals(0, playlist.getChangedItems().size)
+        assertEquals(0, playlist.changedItems.size)
     }
 
     @Test

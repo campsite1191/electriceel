@@ -188,7 +188,7 @@ class NextVideoPrefetchTest {
         val playlist = Playlist.instance()
         playlist.add(current)
         playlist.add(queued)
-        playlist.setCurrent(current)
+        playlist.current = current
 
         for (mode in intArrayOf(PlayerConstants.PLAYBACK_MODE_PAUSE, PlayerConstants.PLAYBACK_MODE_CLOSE)) {
             PlayerDataEntryPoint.from(getContext()).setPlaybackMode(mode)
@@ -212,7 +212,7 @@ class NextVideoPrefetchTest {
         playlist.add(current)
         playlist.add(played)
         // Back to it with Previous
-        playlist.setCurrent(current)
+        playlist.current = current
 
         for (mode in intArrayOf(PlayerConstants.PLAYBACK_MODE_PAUSE, PlayerConstants.PLAYBACK_MODE_CLOSE)) {
             PlayerDataEntryPoint.from(getContext()).setPlaybackMode(mode)

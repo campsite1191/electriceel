@@ -120,7 +120,7 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
     override fun onViewResumed() {
         if (canViewBeSynced()) {
             // NOTE: don't place cleanup in the onViewResumed!!! This could cause errors when view is resumed.
-            if (syncItem(Playlist.instance().getChangedItems())) {
+            if (syncItem(Playlist.instance().changedItems)) {
                 Playlist.instance().onNewSession()
             }
         }

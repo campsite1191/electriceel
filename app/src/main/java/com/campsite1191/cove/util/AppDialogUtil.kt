@@ -1086,7 +1086,7 @@ class AppDialogUtil private constructor() {
 
             val playlist = Playlist.instance()
 
-            for (video in playlist.getAll()) {
+            for (video in playlist.all) {
                 val title = video.displayTitle()
                 val author = video.displayAuthor()
                 // options.add(0, UiOptionItem.from( // Add to start (recent videos on top)
@@ -1098,7 +1098,7 @@ class AppDialogUtil private constructor() {
                             onClick.onClick(video)
                             settingsPresenter.closeDialog()
                         },
-                        video === playlist.getCurrent()
+                        video === playlist.current
                     )
                 )
             }
