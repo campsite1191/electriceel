@@ -6,16 +6,16 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import androidx.tv.material3.LocalContentColor
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Typography
+import androidx.tv.material3.LocalContentColor as TvLocalContentColor
+import androidx.tv.material3.MaterialTheme as TvMaterialTheme
+import androidx.tv.material3.Typography as TvTypography
 
 /**
  * The typography of the modern Compose UI: the Android TV type scale (androidx.tv.material3.Typography,
  * Roboto). Roles keep the library's values unless the modern skin's View styles or 10-ft legibility
  * need another size; each override says why.
  */
-val CoveTypography = Typography(
+val CoveTypography = TvTypography(
     // The player's title and the sign-in code: 24sp as the scale, medium as Modern.Player.Title
     headlineSmall = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.Medium),
     // The shelf headers, the search pill and the background video title: modern_shelf_header_size /
@@ -37,20 +37,21 @@ val CoveTypography = Typography(
 )
 
 /**
- * The Material theme of every modern Compose screen: this skin's typography, and its content color
- * (the palette's primary, see rememberPalette), so Text draws in the text color of the skin
- * unless a view sets its own (a focused pill, secondary text).
+ * The Material theme of every modern Compose screen: Material 3 Expressive for Material 3
+ * components, with the TV Material theme and content color kept for the remaining TV components.
  */
 @Composable
 fun CoveTheme(content: @Composable () -> Unit) {
     val palette = rememberPalette()
 
-    MaterialTheme(
-        typography = CoveTypography
-    ) {
-        CompositionLocalProvider(
-            LocalContentColor provides palette.primary,
-            content = content
-        )
+    CoveExpressiveTheme {
+        TvMaterialTheme(
+            typography = CoveTypography
+        ) {
+            CompositionLocalProvider(
+                TvLocalContentColor provides palette.primary,
+                content = content
+            )
+        }
     }
 }

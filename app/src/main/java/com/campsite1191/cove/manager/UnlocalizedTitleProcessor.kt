@@ -37,7 +37,7 @@ class UnlocalizedTitleProcessor(context: Context, onItemReady: BrowseProcessor.O
     }
 
     private fun initData() {
-        mIsUnlocalizedTitlesEnabled = mMainUIData.isUnlocalizedTitlesEnabled()
+        mIsUnlocalizedTitlesEnabled = mMainUIData.isUnlocalizedTitlesEnabled
     }
 
     override fun process(videoGroup: VideoGroup?) {

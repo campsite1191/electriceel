@@ -4,11 +4,6 @@ import android.content.Context
 import android.view.View
 import android.widget.LinearLayout
 import androidx.annotation.Nullable
-import androidx.leanback.media.PlayerAdapter
-import androidx.leanback.widget.AbstractDetailsDescriptionPresenter
-import androidx.leanback.widget.PlaybackControlsRow
-import androidx.leanback.widget.PlaybackRowPresenter
-import androidx.leanback.widget.RowPresenter
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
 import com.campsite1191.cove.model.Video
@@ -17,6 +12,9 @@ import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
 import com.campsite1191.cove.playback.models.controllers.LiveEdge
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
+import com.campsite1191.cove.playback.ui.glue.AbstractDetailsDescriptionPresenter
+import com.campsite1191.cove.playback.ui.glue.PlaybackRowPresenter
+import com.campsite1191.cove.playback.ui.glue.PlayerAdapter
 import com.campsite1191.cove.playback.ui.mod.surface.SurfacePlaybackFragmentGlueHost
 import com.campsite1191.cove.playback.ui.playerglue.framedrops.PlaybackBaseControlGlue
 import com.campsite1191.cove.playback.ui.playerglue.framedrops.PlaybackTransportControlGlue
@@ -24,7 +22,6 @@ import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowP
 import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter.SeekUiListener
 import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter.TopEdgeFocusListener
 import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter.ViewHolder
-import com.campsite1191.cove.util.helpers.Helpers
 import java.lang.ref.WeakReference
 
 abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
@@ -48,8 +45,6 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
                 override fun onBindDescription(viewHolder: ViewHolder, obj: Any) {
                     descriptionViewHolder = WeakReference(viewHolder)
 
-                    fixClippedTitle(viewHolder)
-                    // fixOverlappedTitle(viewHolder);
                     fixThumbOverlapping(viewHolder)
 
                     val glue = obj as PlaybackBaseControlGlue<*>
@@ -57,19 +52,6 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
                     viewHolder.subtitle.text = glue.subtitle
                     // MOD: add extra title line
                     // viewHolder.getBody().setText(glue.getBody());
-                }
-
-                private fun fixOverlappedTitle(viewHolder: ViewHolder) {
-                    // Fix overlapped title on big size fonts
-                    val titleLineSpacing = Helpers.getField(viewHolder, "mTitleLineSpacing") as Int?
-                    if (titleLineSpacing != null) {
-                        Helpers.setField(viewHolder, "mTitleLineSpacing", titleLineSpacing * 1.2)
-                    }
-                }
-
-                private fun fixClippedTitle(viewHolder: ViewHolder) {
-                    // Fix clipped title on videos with embedded icons
-                    Helpers.setField(viewHolder, "mTitleMargin", 0)
                 }
 
                 /**
@@ -89,9 +71,9 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
             }
 
         val rowPresenter: PlaybackTransportRowPresenter = object : PlaybackTransportRowPresenter() {
-            override fun onBindRowViewHolder(vh: RowPresenter.ViewHolder, item: Any) {
+            override fun onBindRowViewHolder(vh: PlaybackRowPresenter.ViewHolder, item: Any) {
                 super.onBindRowViewHolder(vh, item)
-                vh.setOnKeyListener(this@MaxControlsVideoPlayerGlue)
+                vh.onKeyListener = this@MaxControlsVideoPlayerGlue
 
                 val viewHolder = vh as ViewHolder
                 transportViewHolder = WeakReference(viewHolder)
@@ -109,9 +91,9 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
                 // viewHolder.setSeekBarSegments(null);
             }
 
-            override fun onUnbindRowViewHolder(vh: RowPresenter.ViewHolder) {
+            override fun onUnbindRowViewHolder(vh: PlaybackRowPresenter.ViewHolder) {
                 super.onUnbindRowViewHolder(vh)
-                vh.setOnKeyListener(null)
+                vh.onKeyListener = null
             }
         }
         rowPresenter.setDescriptionPresenter(detailsPresenter)
@@ -219,8 +201,8 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
         val playerAdapter = playerAdapter ?: return
 
         // Apply duration on videos with uncommon length.
-        if (playerAdapter.duration > Video.MAX_LIVE_DURATION_MS) {
-            controlsRow.duration = if (playerAdapter.isPrepared) liveDurationMs else -1
+        if (playerAdapter.getDuration() > Video.MAX_LIVE_DURATION_MS) {
+            controlsRow.duration = if (playerAdapter.isPrepared()) liveDurationMs else -1
         }
     }
 

@@ -22,21 +22,19 @@ import android.os.Message
 import android.util.Log
 import android.view.KeyEvent
 import android.view.View
-import androidx.leanback.media.MediaPlayerAdapter
-import androidx.leanback.media.PlaybackGlueHost
-import androidx.leanback.media.PlayerAdapter
-import androidx.leanback.widget.AbstractDetailsDescriptionPresenter
-import androidx.leanback.widget.Action
-import androidx.leanback.widget.ArrayObjectAdapter
-import androidx.leanback.widget.PlaybackControlsRow
-import androidx.leanback.widget.PlaybackRowPresenter
-import androidx.leanback.widget.PlaybackSeekDataProvider
-import androidx.leanback.widget.PlaybackSeekUi
-import androidx.leanback.widget.PlaybackTransportRowPresenter
-import androidx.leanback.widget.RowPresenter
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.di.PlayerDataEntryPoint
+import com.campsite1191.cove.playback.ui.glue.AbstractDetailsDescriptionPresenter
+import com.campsite1191.cove.playback.ui.glue.Action
+import com.campsite1191.cove.playback.ui.glue.ArrayObjectAdapter
+import com.campsite1191.cove.playback.ui.glue.PlaybackControlsRow
+import com.campsite1191.cove.playback.ui.glue.PlaybackGlueHost
+import com.campsite1191.cove.playback.ui.glue.PlaybackRowPresenter
+import com.campsite1191.cove.playback.ui.glue.PlaybackSeekDataProvider
+import com.campsite1191.cove.playback.ui.glue.PlaybackSeekUi
+import com.campsite1191.cove.playback.ui.glue.PlayerAdapter
 import com.campsite1191.cove.playback.ui.other.Media3PlayerAdapter
+import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter
 import java.lang.ref.WeakReference
 
 /**
@@ -59,7 +57,7 @@ import java.lang.ref.WeakReference
  * [onPlayCompleted].
  *
  * If the [PlaybackGlueHost] is a [PlaybackSeekUi], the seek client below is passed to it:
- * that is the bridge PlaybackSupportFragment forces. The storyboard preview is not part of
+ * that is the bridge PlaybackHostFragment forces. The storyboard preview is not part of
  * it (the Compose transport draws it, see TransportRow).
  *
  * @param T Type of [PlayerAdapter] passed in constructor.
@@ -92,7 +90,7 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
     }
 
     protected override fun onCreatePrimaryActions(primaryActionsAdapter: ArrayObjectAdapter) {
-        val playPauseAction = PlaybackControlsRow.PlayPauseAction(context)
+        val playPauseAction = PlaybackControlsRow.PlayPauseAction()
         mPlayPauseAction = playPauseAction
         primaryActionsAdapter.add(playPauseAction)
     }
@@ -111,14 +109,14 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
 
         val rowPresenter: PlaybackTransportRowPresenter =
             object : PlaybackTransportRowPresenter() {
-                override fun onBindRowViewHolder(vh: RowPresenter.ViewHolder, item: Any) {
+                override fun onBindRowViewHolder(vh: PlaybackRowPresenter.ViewHolder, item: Any) {
                     super.onBindRowViewHolder(vh, item)
-                    vh.setOnKeyListener(this@PlaybackTransportControlGlue)
+                    vh.onKeyListener = this@PlaybackTransportControlGlue
                 }
 
-                override fun onUnbindRowViewHolder(vh: RowPresenter.ViewHolder) {
+                override fun onUnbindRowViewHolder(vh: PlaybackRowPresenter.ViewHolder) {
                     super.onUnbindRowViewHolder(vh)
-                    vh.setOnKeyListener(null)
+                    vh.onKeyListener = null
                 }
             }
         rowPresenter.setDescriptionPresenter(detailsPresenter)
@@ -232,7 +230,7 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
 
         if (sHandler.hasMessages(MSG_UPDATE_PLAYBACK_STATE, mGlueWeakReference)) {
             sHandler.removeMessages(MSG_UPDATE_PLAYBACK_STATE, mGlueWeakReference)
-            if (mPlayerAdapter.isPlaying != mIsPlaying) {
+            if (mPlayerAdapter.isPlaying() != mIsPlaying) {
                 if (DEBUG) Log.v(TAG, "Status expectation mismatch, delaying update")
                 sHandler.sendMessageDelayed(
                     sHandler.obtainMessage(MSG_UPDATE_PLAYBACK_STATE, mGlueWeakReference),
@@ -250,7 +248,7 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
     }
 
     internal fun onUpdatePlaybackState() {
-        mIsPlaying = mPlayerAdapter.isPlaying
+        mIsPlaying = mPlayerAdapter.isPlaying()
         updatePlaybackState(mIsPlaying)
     }
 
@@ -280,7 +278,7 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
             if (playPauseAction.index != index) {
                 playPauseAction.index = index
                 notifyItemChanged(
-                    getControlsRow().primaryActionsAdapter as ArrayObjectAdapter,
+                    getControlsRow().primaryActionsAdapter!!,
                     playPauseAction
                 )
             }
@@ -295,7 +293,7 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
         internal var mIsSeek = false
         private val mPlayerData: PlayerData = PlayerDataEntryPoint.from(context)
 
-        // The bridge PlaybackSupportFragment forces: the interface asks for a provider, the
+        // The bridge PlaybackHostFragment forces: the interface asks for a provider, the
         // storyboard preview is the Compose transport's now, so there is none.
         override fun getPlaybackSeekDataProvider(): PlaybackSeekDataProvider? = null
 
@@ -320,7 +318,7 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
 
         override fun onSeekPositionChanged(pos: Long) {
             seekTo(pos)
-            mControlsRow?.setCurrentPosition(pos)
+            mControlsRow?.currentPosition = pos
         }
 
         override fun onSeekFinished(cancelled: Boolean) {

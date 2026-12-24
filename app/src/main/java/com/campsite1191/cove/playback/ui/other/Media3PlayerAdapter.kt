@@ -1,12 +1,12 @@
 package com.campsite1191.cove.playback.ui.other
 
-import androidx.leanback.media.PlayerAdapter
 import androidx.media3.common.C
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import com.campsite1191.cove.playback.exoplayer.other.ScrubbingMode
+import com.campsite1191.cove.playback.ui.glue.PlayerAdapter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

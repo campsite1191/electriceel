@@ -40,7 +40,7 @@ class SchemesTest {
      */
     @Test
     fun everyColorSchemeHasAModernOverlay() {
-        for (scheme in MainUIDataEntryPoint.from(context).getColorSchemes()) {
+        for (scheme in MainUIDataEntryPoint.from(context).colorSchemes) {
             assertNotEquals("Scheme " + scheme.id, 0, ColorScheme.getOverlayResId(scheme.id))
         }
     }
@@ -49,7 +49,7 @@ class SchemesTest {
     fun modernOverlaysDiffer() {
         val overlays = ArrayList<Int>()
 
-        for (scheme in MainUIDataEntryPoint.from(context).getColorSchemes()) {
+        for (scheme in MainUIDataEntryPoint.from(context).colorSchemes) {
             val overlay = ColorScheme.getOverlayResId(scheme.id)
             assertFalse("Scheme " + scheme.id, overlays.contains(overlay))
             overlays.add(overlay)
@@ -61,7 +61,7 @@ class SchemesTest {
      */
     @Test
     fun modernCardScreensKeepTheModernBackground() {
-        for (scheme in MainUIDataEntryPoint.from(context).getColorSchemes()) {
+        for (scheme in MainUIDataEntryPoint.from(context).colorSchemes) {
             val modern = newTheme(R.style.Theme_Modern)
             modern.applyStyle(ColorScheme.getOverlayResId(scheme.id), true)
             val expected = resolve(modern, R.attr.Background).data
@@ -82,7 +82,7 @@ class SchemesTest {
 
             assertEquals(name, R.color.lb_preference_decor_list_background, resolveResId(theme, R.attr.PrefPanelBackground))
             assertEquals(name, R.color.lb_preference_item_primary_text_color, resolveResId(theme, R.attr.PrefItemTextColor))
-            assertSameValue(name, theme, androidx.leanback.R.attr.defaultBrandColor, R.attr.PrefTitleBackground)
+            assertSameValue(name, theme, R.attr.defaultBrandColor, R.attr.PrefTitleBackground)
             assertSameValue(name, theme, android.R.attr.listChoiceIndicatorMultiple, R.attr.PrefCheckBox)
             assertSameValue(name, theme, android.R.attr.listChoiceIndicatorSingle, R.attr.PrefRadioButton)
             // The list rows take the theme's own radio button and checkbox, as the library's rows do
@@ -147,7 +147,7 @@ class SchemesTest {
         result.add(R.style.App_Theme_Leanback_Preferences)
         result.add(R.style.App_Theme_Leanback_Preferences_Opaque)
 
-        for (scheme in MainUIDataEntryPoint.from(context).getColorSchemes()) {
+        for (scheme in MainUIDataEntryPoint.from(context).colorSchemes) {
             if (scheme.settingsThemeResId > 0 && !result.contains(scheme.settingsThemeResId)) {
                 result.add(scheme.settingsThemeResId)
             }

@@ -9,7 +9,7 @@ import com.campsite1191.cove.R
 
 class TextureViewWrapper(context: Context, root: ViewGroup) : SurfaceWrapper {
     private val videoSurface: TextureView = LayoutInflater.from(context).inflate(
-        R.layout.lb_video_texture,
+        R.layout.video_texture,
         root,
         false
     ) as TextureView

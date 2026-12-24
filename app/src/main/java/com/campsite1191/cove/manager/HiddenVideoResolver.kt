@@ -257,7 +257,7 @@ class HiddenVideoResolver @Inject constructor(
             lookups = lookups or LOOKUP_MEMBERSHIPS
         }
 
-        if (MainUIDataEntryPoint.from(context).isShortsDateEnabled()) {
+        if (MainUIDataEntryPoint.from(context).isShortsDateEnabled) {
             lookups = lookups or LOOKUP_SHORTS_DATES
         }
 

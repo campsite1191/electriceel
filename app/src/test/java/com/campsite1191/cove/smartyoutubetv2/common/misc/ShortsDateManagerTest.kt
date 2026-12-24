@@ -57,7 +57,7 @@ class ShortsDateManagerTest {
     fun setUp() {
         GlobalPreferencesEntryPoint.from(mContext)
         mMainUIData = MainUIDataEntryPoint.from(mContext)
-        mMainUIData.setShortsDateEnabled(true)
+        mMainUIData.isShortsDateEnabled = true
         mOldVideosData = OldVideosDataEntryPoint.from(mContext)
         mOldVideosData.setEnabled(false)
         mManager = ShortsDateManagerEntryPoint.from(mContext)
@@ -67,7 +67,7 @@ class ShortsDateManagerTest {
 
     @After
     fun tearDown() {
-        mMainUIData.setShortsDateEnabled(false)
+        mMainUIData.isShortsDateEnabled = false
         mOldVideosData.setEnabled(false)
         deleteDatesFile()
         Utils.mainHandler.removeCallbacksAndMessages(null)
@@ -199,7 +199,7 @@ class ShortsDateManagerTest {
         resolve(createRow(createShort("short")))
         mLookups.clear()
 
-        mMainUIData.setShortsDateEnabled(false)
+        mMainUIData.isShortsDateEnabled = false
         val row = createRow(createShort("short"), createShort("other"))
         resolve(row)
 
@@ -258,7 +258,7 @@ class ShortsDateManagerTest {
         assertEquals("new", group.get(0)!!.videoId)
 
         // Without the date nothing tells its age
-        mMainUIData.setShortsDateEnabled(false)
+        mMainUIData.isShortsDateEnabled = false
 
         assertEquals(2, VideoGroup.from(row, createSection(MediaGroup.TYPE_HOME)).size)
     }

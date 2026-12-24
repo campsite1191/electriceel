@@ -1,18 +1,16 @@
 package com.campsite1191.cove.playback.ui.actions
 
 import android.content.Context
+import androidx.core.content.ContextCompat
 
 /**
  * An action for displaying a HQ (High Quality) icon.
  *
- * Its id is the Leanback one: the player's settings and the modern action styles are keyed by it.
+ * The player's settings and the modern action styles are keyed by its id.
  */
-class HighQualityAction(context: Context) : PlaybackAction(androidx.leanback.R.id.lb_control_high_quality) {
+class HighQualityAction(context: Context) : PlaybackAction(com.campsite1191.cove.R.id.action_high_quality) {
     init {
-        icon = ActionHelpers.getStyledDrawable(
-            context,
-            androidx.leanback.R.styleable.lbPlaybackControlsActionIcons_high_quality
-        )
+        icon = ContextCompat.getDrawable(context, com.campsite1191.cove.R.drawable.ic_player_hq)
         label1 = context.getString(com.campsite1191.cove.R.string.playback_settings)
     }
 }

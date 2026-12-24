@@ -6,7 +6,7 @@ class ThumbsUpAction(context: Context) :
     TwoStateAction(
         context,
         com.campsite1191.cove.R.id.action_thumbs_up,
-        androidx.leanback.R.drawable.lb_ic_thumb_up,
+        com.campsite1191.cove.R.drawable.ic_player_thumb_up,
         false
     ) {
     init {

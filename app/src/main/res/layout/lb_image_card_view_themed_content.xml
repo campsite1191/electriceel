@@ -17,4 +17,4 @@
 
 <com.campsite1191.cove.ui.widgets.marqueetextviewcompat.MarqueeTextViewCompat xmlns:android="http://schemas.android.com/apk/res/android"
                                                                               android:id="@+id/content_text"
-                                                                              style="?attr/imageCardViewContentStyle" />
+                                                                              style="@style/LegacyCard.Content" />

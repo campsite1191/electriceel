@@ -11,13 +11,12 @@ import com.campsite1191.cove.manager.BrowseProcessor
 import com.campsite1191.cove.manager.BrowseProcessorManager
 import com.campsite1191.cove.manager.HiddenVideoResolver
 import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.SearchOptions
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.model.search.MediaServiceSearchTagProvider
+import com.campsite1191.cove.model.search.SearchFilterSelection
 import com.campsite1191.cove.model.search.SearchFilterSummary
 import com.campsite1191.cove.model.search.vineyard.Tag
-import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.dialogs.VideoActionPresenter
@@ -55,11 +54,7 @@ class SearchPresenter @Inject constructor(
     private var mSearchText: String? = null
     private var mIsVoice = false
     private var mStartPlay = false
-    private var mUploadDateOptions = 0
-    private var mDurationOptions = 0
-    private var mTypeOptions = 0
-    private var mFeatureOptions = 0
-    private var mSortingOptions = 0
+    private var mFilterSelection = SearchFilterSelection()
     private var mCurrentVideo: Video? = null
 
     /**
@@ -89,7 +84,7 @@ class SearchPresenter @Inject constructor(
 
         view!!.setTagsProvider(MediaServiceSearchTagProvider(getSearchData().isSearchHistoryDisabled))
         // A new view of the same search (e.g. the skin switched) shows the filters still set
-        view!!.setSearchOptionsActive(hasSearchOptions())
+        view!!.setSearchOptionsActive(mFilterSelection.isActive)
 
         startSearchInt()
     }
@@ -103,11 +98,7 @@ class SearchPresenter @Inject constructor(
         super.onFinish()
 
         mSearchText = null
-        mUploadDateOptions = 0
-        mDurationOptions = 0
-        mTypeOptions = 0
-        mFeatureOptions = 0
-        mSortingOptions = 0
+        mFilterSelection = SearchFilterSelection()
         mIsVoice = false
     }
 
@@ -223,7 +214,7 @@ class SearchPresenter @Inject constructor(
         mLoadAction = mHiddenVideoResolver.resolveGroups(
             contentService.getSearchObserve(
                 searchText,
-                mUploadDateOptions or mDurationOptions or mTypeOptions or mFeatureOptions or mSortingOptions
+                mFilterSelection.options
             ),
             null
         )
@@ -364,14 +355,6 @@ class SearchPresenter @Inject constructor(
         }
     }
 
-    fun onSearchSettingsClicked() {
-        if (view == null) {
-            return
-        }
-
-        showSettingsDialog()
-    }
-
     fun disposeActions() {
         Coroutines.disposeActions(mLoadAction, mScrollAction, mPreloadAction)
         if (view != null) {
@@ -383,151 +366,28 @@ class SearchPresenter @Inject constructor(
         mBrowseProcessor.dispose()
     }
 
-    private fun showSettingsDialog() {
-        val settingsPresenter = AppDialogEntryPoint.from(context)
+    /**
+     * The filter and sort choices set now, shown by the Compose filter dialog.
+     */
+    fun getSearchFilterSelection(): SearchFilterSelection = mFilterSelection
 
-        appendFilterByDateCategory(settingsPresenter)
-        appendFilterByDurationCategory(settingsPresenter)
-        appendFilterByTypeCategory(settingsPresenter)
-        appendFilterByFeatureCategory(settingsPresenter)
-        appendSortByCategory(settingsPresenter)
-
-        settingsPresenter.showDialog(context!!.getString(R.string.settings_search))
-    }
-
-    private fun appendFilterByDateCategory(settingsPresenter: AppDialogPresenter) {
-        val options: MutableList<OptionItem> = ArrayList()
-
-        for (pair in arrayOf(
-            intArrayOf(R.string.upload_date_any, 0),
-            intArrayOf(R.string.upload_date_last_hour, SearchOptions.UPLOAD_DATE_LAST_HOUR),
-            intArrayOf(R.string.upload_date_today, SearchOptions.UPLOAD_DATE_TODAY),
-            intArrayOf(R.string.upload_date_this_week, SearchOptions.UPLOAD_DATE_THIS_WEEK),
-            intArrayOf(R.string.upload_date_this_month, SearchOptions.UPLOAD_DATE_THIS_MONTH),
-            intArrayOf(R.string.upload_date_this_year, SearchOptions.UPLOAD_DATE_THIS_YEAR)
-        )) {
-            options.add(
-                UiOptionItem.from(
-                    context!!.getString(pair[0]),
-                    { _ ->
-                        mUploadDateOptions = pair[1]
-                        onSearchOptionsChanged()
-                    },
-                    mUploadDateOptions == pair[1]
-                )
-            )
+    /**
+     * Applies the choices of the filter dialog: reruns the current search when they changed.
+     */
+    fun setSearchFilterSelection(selection: SearchFilterSelection) {
+        if (selection == mFilterSelection) {
+            return
         }
 
-        settingsPresenter.appendRadioCategory(context!!.getString(R.string.upload_date), options)
+        mFilterSelection = selection
+        onSearchOptionsChanged()
     }
-
-    private fun appendFilterByDurationCategory(settingsPresenter: AppDialogPresenter) {
-        val options: MutableList<OptionItem> = ArrayList()
-
-        for (pair in arrayOf(
-            intArrayOf(R.string.video_duration_any, 0),
-            intArrayOf(R.string.video_duration_under_4, SearchOptions.DURATION_UNDER_4),
-            intArrayOf(R.string.video_duration_between_4_20, SearchOptions.DURATION_BETWEEN_4_20),
-            intArrayOf(R.string.video_duration_over_20, SearchOptions.DURATION_OVER_20)
-        )) {
-            options.add(
-                UiOptionItem.from(
-                    context!!.getString(pair[0]),
-                    { _ ->
-                        mDurationOptions = pair[1]
-                        onSearchOptionsChanged()
-                    },
-                    mDurationOptions == pair[1]
-                )
-            )
-        }
-
-        settingsPresenter.appendRadioCategory(context!!.getString(R.string.video_duration), options)
-    }
-
-    private fun appendFilterByTypeCategory(settingsPresenter: AppDialogPresenter) {
-        val options: MutableList<OptionItem> = ArrayList()
-
-        for (pair in arrayOf(
-            intArrayOf(R.string.content_type_any, 0),
-            intArrayOf(R.string.content_type_video, SearchOptions.TYPE_VIDEO),
-            intArrayOf(R.string.content_type_channel, SearchOptions.TYPE_CHANNEL),
-            intArrayOf(R.string.content_type_playlist, SearchOptions.TYPE_PLAYLIST),
-            intArrayOf(R.string.content_type_movie, SearchOptions.TYPE_MOVIE)
-        )) {
-            options.add(
-                UiOptionItem.from(
-                    context!!.getString(pair[0]),
-                    { _ ->
-                        mTypeOptions = pair[1]
-                        onSearchOptionsChanged()
-                    },
-                    mTypeOptions == pair[1]
-                )
-            )
-        }
-
-        settingsPresenter.appendRadioCategory(context!!.getString(R.string.content_type), options)
-    }
-
-    private fun appendFilterByFeatureCategory(settingsPresenter: AppDialogPresenter) {
-        val options: MutableList<OptionItem> = ArrayList()
-
-        for (pair in arrayOf(
-            intArrayOf(R.string.video_feature_live, SearchOptions.FEATURE_LIVE),
-            intArrayOf(R.string.video_feature_4k, SearchOptions.FEATURE_4K),
-            intArrayOf(R.string.video_feature_hdr, SearchOptions.FEATURE_HDR)
-        )) {
-            options.add(
-                UiOptionItem.from(
-                    context!!.getString(pair[0]),
-                    { optionItem ->
-                        mFeatureOptions =
-                            if (optionItem.isSelected()) mFeatureOptions or pair[1] else mFeatureOptions and pair[1].inv()
-                        onSearchOptionsChanged()
-                    },
-                    (mFeatureOptions and pair[1]) == pair[1]
-                )
-            )
-        }
-
-        settingsPresenter.appendCheckedCategory(context!!.getString(R.string.video_features), options)
-    }
-
-    private fun appendSortByCategory(settingsPresenter: AppDialogPresenter) {
-        val options: MutableList<OptionItem> = ArrayList()
-
-        // No upload date or rating: YouTube ignores both since its January 2026 filter change (the results come in the
-        // relevance order), and the results don't carry what a local sort would need (no rating; only an "N days ago"
-        // in the UI language, for the first page loaded)
-        for (pair in arrayOf(
-            intArrayOf(R.string.sort_by_relevance, 0),
-            intArrayOf(R.string.sort_by_views, SearchOptions.SORT_BY_VIEW_COUNT)
-        )) {
-            options.add(
-                UiOptionItem.from(
-                    context!!.getString(pair[0]),
-                    { _ ->
-                        mSortingOptions = pair[1]
-                        onSearchOptionsChanged()
-                    },
-                    mSortingOptions == pair[1]
-                )
-            )
-        }
-
-        settingsPresenter.appendRadioCategory(context!!.getString(R.string.search_sorting), options)
-    }
-
-    private fun hasSearchOptions(): Boolean = (mUploadDateOptions or mDurationOptions or mTypeOptions or mFeatureOptions or mSortingOptions) != 0
 
     /**
      * The active filter and sort choices joined for the summary above the results, null when none is set.
      */
     fun getSearchOptionsSummary(): String? {
-        val labels = SearchFilterSummary.labels(
-            mUploadDateOptions or mDurationOptions or mTypeOptions or mFeatureOptions or mSortingOptions
-        )
+        val labels = SearchFilterSummary.labels(mFilterSelection.options)
         val context = context ?: return null
         if (labels.isEmpty()) {
             return null
@@ -538,7 +398,7 @@ class SearchPresenter @Inject constructor(
 
     private fun onSearchOptionsChanged() {
         if (view != null) {
-            view!!.setSearchOptionsActive(hasSearchOptions())
+            view!!.setSearchOptionsActive(mFilterSelection.isActive)
         }
 
         loadSearchResult()

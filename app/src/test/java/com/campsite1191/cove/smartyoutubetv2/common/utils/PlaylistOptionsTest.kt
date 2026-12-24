@@ -38,12 +38,12 @@ class PlaylistOptionsTest {
     fun setUp() {
         GlobalPreferencesEntryPoint.from(context())
         // Not from the defaults: another test may have picked another (see MainUIDataTest for them)
-        data().setAddToPlaylistSorting(MainUIData.ADD_TO_PLAYLIST_SORTING_NAME)
+        data().addToPlaylistSorting = MainUIData.ADD_TO_PLAYLIST_SORTING_NAME
     }
 
     @After
     fun tearDown() {
-        data().setAddToPlaylistSorting(MainUIData.ADD_TO_PLAYLIST_SORTING_NAME)
+        data().addToPlaylistSorting = MainUIData.ADD_TO_PLAYLIST_SORTING_NAME
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
@@ -54,7 +54,7 @@ class PlaylistOptionsTest {
 
     @Test
     fun lastEditedKeepsYouTubesOrder() {
-        data().setAddToPlaylistSorting(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED)
+        data().addToPlaylistSorting = MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED
 
         assertEquals(listOf("Watch later", SEPARATOR, "Music", "zoo", "Arc"), titles(createOptions()))
     }

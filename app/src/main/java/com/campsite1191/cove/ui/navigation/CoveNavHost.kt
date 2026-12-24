@@ -164,6 +164,16 @@ fun CoveNavHost(
         modifier = modifier
     ) {
         composable<BrowseRoute> {
+            // The fragment goes with the destination: returning from another route gets a fresh container and view.
+            DisposableEffect(fragmentManager) {
+                onDispose {
+                    val fragment = fragmentManager.findFragmentByTag(BROWSE_FRAGMENT_TAG)
+                    if (fragment != null) {
+                        fragmentManager.commit { remove(fragment) }
+                    }
+                }
+            }
+
             FragmentContainer(
                 fragmentManager = fragmentManager,
                 containerId = R.id.browse_container,

@@ -32,10 +32,6 @@ import androidx.core.content.res.getDrawableOrThrow
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.graphics.withTranslation
-import androidx.leanback.app.RowsSupportFragment
-import androidx.leanback.media.PlayerAdapter
-import androidx.leanback.widget.ArrayObjectAdapter
-import androidx.leanback.widget.ClassPresenterSelector
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.text.CueGroup
@@ -69,6 +65,7 @@ import com.campsite1191.cove.playback.exoplayer.selector.RestoreTrackSelector
 import com.campsite1191.cove.playback.models.manager.PlayerUI
 import com.campsite1191.cove.playback.models.ui.ChatReceiver
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
+import com.campsite1191.cove.playback.ui.glue.PlayerAdapter
 import com.campsite1191.cove.playback.ui.mod.SeekModePlaybackFragment
 import com.campsite1191.cove.playback.ui.mod.surface.SurfacePlaybackFragmentGlueHost
 import com.campsite1191.cove.playback.ui.other.Media3PlayerAdapter
@@ -205,7 +202,6 @@ open class PlaybackFragment :
 
     @Inject
     lateinit var playerClockData: PlayerClockData
-    private var rowsAdapter: ArrayObjectAdapter? = null
 
     private lateinit var exoPlayerController: ExoPlayerController
     private lateinit var playerInitializer: PlayerFactory
@@ -216,7 +212,6 @@ open class PlaybackFragment :
      */
     private var hadSubtitleManager = false
     private lateinit var backgroundManager: UriBackgroundManager
-    private var rowsSupportFragment: RowsSupportFragment? = null
     private var isUIAnimationsEnabled = false
 
     /**
@@ -313,7 +308,7 @@ open class PlaybackFragment :
      */
     protected fun updatePlayerBackground() {
         if (isOverlayShown()) {
-            setBackgroundResource(if (isSuggestionsShown()) getSuggestionsBackgroundResId() else getControlsBackgroundResId())
+            setOverlayBackgroundResource(if (isSuggestionsShown()) getSuggestionsBackgroundResId() else getControlsBackgroundResId())
         }
     }
 
@@ -519,19 +514,9 @@ open class PlaybackFragment :
         playerGlue?.fastForward()
     }
 
-    protected open fun getPlayerRowIndex(): Int {
-        var selectedPosition = 0
-
-        val gridView = rowsSupportFragment?.getVerticalGridView()
-        if (gridView != null) {
-            selectedPosition = gridView.getSelectedPosition()
-        }
-
-        return selectedPosition
-    }
+    protected open fun getPlayerRowIndex(): Int = 0
 
     protected open fun setPlayerRowIndex(index: Int) {
-        rowsSupportFragment?.getVerticalGridView()?.setSelectedPosition(index)
     }
 
     /**
@@ -596,24 +581,13 @@ open class PlaybackFragment :
     private fun destroyPlayerObjects() {
         playerAdapter?.release() // its listener and position ticker
         playerAdapter = null
-        setAdapter(null) // PlayerGlue->Media3PlayerAdapter->Context memory leak fix
-        rowsAdapter?.clear()
-        rowsAdapter = null
         // pollution exo SegmentBase.SegmentTimelineElement 3 million allocation and grown after the player reinstantiation
         setPlaybackRow(null)
-        setOnPlaybackItemViewClickedListener(null)
+        setOnActionClickedListener(null)
         setHostCallback(null)
         setPlaybackSeekUiClient(null)
         setPlaybackRowPresenter(null)
         setOnKeyInterceptListener(null)
-        val rowsSupportFragment = rowsSupportFragment
-        val gridView = rowsSupportFragment?.getVerticalGridView()
-        if (gridView != null) {
-            gridView.setAdapter(null)
-            rowsSupportFragment.getBridgeAdapter().clear()
-            rowsSupportFragment.getBridgeAdapter().getPresenterMapper().clear()
-            this.rowsSupportFragment = null
-        }
         val mediaSessionCallback = mediaSessionCallback
         if (mediaSessionCallback != null) {
             // The session itself lives in the service (see PlaybackMediaSessionService): only the callback is this fragment's
@@ -652,8 +626,6 @@ open class PlaybackFragment :
         // createDebugManager();
 
         createMediaSession()
-
-        initializePlayerRows()
 
         initializeGlobalClock()
 
@@ -734,7 +706,7 @@ open class PlaybackFragment :
 
     private fun createPlayerGlue() {
         // Its callbacks come from the player's events, and only the position is ticked while playing (see Media3PlayerAdapter):
-        // Media3's LeanbackPlayerAdapter polls every UPDATE_DELAY_MS for the whole playback.
+        // Media3's adapter polls every UPDATE_DELAY_MS for the whole playback.
         val playerAdapter = Media3PlayerAdapter(player!!)
         this.playerAdapter = playerAdapter
         // Its plays, pauses and seeks are told and a rewind past a live stream's start refused by the glue itself (see
@@ -854,7 +826,7 @@ open class PlaybackFragment :
             return
         }
 
-        // As the controls: no fade when the fragment isn't resumed (see PlaybackSupportFragment.showControlsOverlay)
+        // As the controls: no fade when the fragment isn't resumed (see PlaybackHostFragment.showControlsOverlay)
         val fade = cornerClocksAlpha != -1f && isUIAnimationsEnabled && isResumed
         cornerClocksAlpha = alpha
         corner.animate().cancel()
@@ -862,9 +834,9 @@ open class PlaybackFragment :
         if (fade) {
             val durationMs = resources.getInteger(
                 if (shown) {
-                    androidx.leanback.R.integer.lb_playback_controls_fade_in_ms
+                    R.integer.player_controls_fade_in_ms
                 } else {
-                    androidx.leanback.R.integer.lb_playback_controls_fade_out_ms
+                    R.integer.player_controls_fade_out_ms
                 }
             )
             corner.animate().alpha(alpha).setDuration(durationMs.toLong())
@@ -1021,25 +993,6 @@ open class PlaybackFragment :
         }
 
         return true
-    }
-
-    private fun initializePlayerRows() {
-        rowsSupportFragment = childFragmentManager.findFragmentById(
-            R.id.playback_controls_dock
-        ) as RowsSupportFragment?
-
-        val presenterSelector = ClassPresenterSelector()
-        presenterSelector.addClassPresenter(
-            playerGlue!!.getControlsRow().javaClass,
-            playerGlue!!.getPlaybackRowPresenter()
-        )
-
-        rowsAdapter = ArrayObjectAdapter(presenterSelector)
-
-        // player controls row
-        rowsAdapter!!.add(playerGlue!!.getControlsRow())
-
-        setAdapter(rowsAdapter)
     }
 
     private inner class PlayerActionListener : OnActionClickedListener {
@@ -1339,10 +1292,6 @@ open class PlaybackFragment :
     private fun getVideoTitle(video: Video): String = video.titleFull ?: "..."
 
     override fun showProgressBar(show: Boolean) {
-        if (getProgressBarManager() == null) {
-            return
-        }
-
         // Fix interrupted progress (by suggestions, etc). The video player can handle these states correctly.
         if (exoPlayerController.isLoading() || exoPlayerController.isBuffering()) {
             return

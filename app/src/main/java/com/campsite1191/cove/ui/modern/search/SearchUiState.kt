@@ -2,10 +2,12 @@ package com.campsite1191.cove.ui.modern.search
 
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.SoftwareKeyboardController
+import com.campsite1191.cove.model.search.SearchFilterSelection
 
 /**
  * State of the Compose Search screen. One immutable snapshot for the whole screen: query, suggestions,
- * listening/loading/search state, active filter summary and the one-shot request to focus the results.
+ * listening/loading/search state, active filter summary, the filter dialog and the one-shot request to
+ * focus the results.
  */
 data class SearchUiState(
     val query: String = "",
@@ -18,6 +20,8 @@ data class SearchUiState(
     val searchFailed: Boolean = false,
     val filterActive: Boolean = false,
     val filterSummary: String? = null,
+    val filterSelection: SearchFilterSelection = SearchFilterSelection(),
+    val showFilterDialog: Boolean = false,
     val typingCorrectionsDisabled: Boolean = true,
     val keyboardFixEnabled: Boolean = false,
     val focusResultsRequest: Long = 0L
@@ -31,6 +35,8 @@ interface SearchScreenCallbacks {
     fun onSearchSubmitted()
     fun onVoiceClicked()
     fun onFiltersClicked()
+    fun onFilterDialogDismissed()
+    fun onFilterSelectionChanged(selection: SearchFilterSelection)
     fun onSuggestionClicked(query: String)
     fun onSuggestionLongClicked(query: String)
     fun onFocusFieldRequested()

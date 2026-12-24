@@ -1,9 +1,13 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.campsite1191.cove.ui.widgets.time
 
 import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,10 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
@@ -66,8 +67,7 @@ fun TitleClocks(clocks: CornerClocksUpdater, textColor: Color) {
         if (clocks.showClock) {
             Text(
                 clocks.timeText,
-                style = MaterialTheme.typography.titleLarge
-                    .copy(fontWeight = FontWeight.Medium),
+                style = MaterialTheme.typography.titleLargeEmphasized,
                 color = textColor,
                 textAlign = TextAlign.End
             )
@@ -76,8 +76,7 @@ fun TitleClocks(clocks: CornerClocksUpdater, textColor: Color) {
             Spacer(Modifier.height(dimensionResource(R.dimen.clock_date_gap)))
             Text(
                 clocks.dateText,
-                style = MaterialTheme.typography.labelLarge
-                    .copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.labelLargeEmphasized,
                 color = textColor,
                 textAlign = TextAlign.End
             )

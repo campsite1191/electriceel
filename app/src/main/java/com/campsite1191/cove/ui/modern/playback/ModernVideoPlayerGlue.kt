@@ -3,20 +3,17 @@ package com.campsite1191.cove.ui.modern.playback
 import android.content.Context
 import android.text.TextUtils
 import androidx.core.content.ContextCompat
-import androidx.core.content.res.getColorOrThrow
-import androidx.leanback.media.PlayerAdapter
-import androidx.leanback.widget.Action
-import androidx.leanback.widget.ArrayObjectAdapter
-import androidx.leanback.widget.ItemAlignmentFacet
-import androidx.leanback.widget.PlaybackControlsRow
-import androidx.leanback.widget.PlaybackRowPresenter
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.PlayerButtons
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.playback.ui.actions.PlaybackAction
+import com.campsite1191.cove.playback.ui.glue.Action
+import com.campsite1191.cove.playback.ui.glue.ArrayObjectAdapter
+import com.campsite1191.cove.playback.ui.glue.PlaybackControlsRow
+import com.campsite1191.cove.playback.ui.glue.PlaybackRowPresenter
+import com.campsite1191.cove.playback.ui.glue.PlayerAdapter
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue.OnActionClickedListener
-import com.campsite1191.cove.playback.ui.playerglue.tooltips.ControlButtonPresenterSelector
 import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 
@@ -44,19 +41,11 @@ class ModernVideoPlayerGlue(
     private var seekSegments: List<SeekBarSegment> = emptyList()
     private var modernActions: List<PlaybackAction> = emptyList()
 
-    override fun onCreateControlButtonPresenterSelector(): ControlButtonPresenterSelector = ControlButtonPresenterSelector(false)
-
     override fun onCreateRowPresenter(): PlaybackRowPresenter {
         val presenter = super.onCreateRowPresenter()
 
         if (presenter is PlaybackTransportRowPresenter) {
             presenter.setLayout(R.layout.playback_transport_row)
-            val facet = ItemAlignmentFacet()
-            val def = ItemAlignmentFacet.ItemAlignmentDef()
-            def.setItemAlignmentOffset(context.resources.getDimensionPixelSize(R.dimen.player_suggestions_top))
-            def.setItemAlignmentOffsetPercent(0f)
-            facet.setAlignmentDefs(arrayOf(def))
-            presenter.setFacet(ItemAlignmentFacet::class.java, facet)
             presenter.setProgressColor(ColorScheme.accent(context))
             presenter.setSecondaryProgressColor(ContextCompat.getColor(context, R.color.white_30))
         }

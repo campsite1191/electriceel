@@ -663,7 +663,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
         val options = ArrayList<OptionItem>()
 
         if (playlistInfos != null) {
-            if (MainUIDataEntryPoint.from(context).getAddToPlaylistSorting() == MainUIData.ADD_TO_PLAYLIST_SORTING_NAME) {
+            if (MainUIDataEntryPoint.from(context).addToPlaylistSorting == MainUIData.ADD_TO_PLAYLIST_SORTING_NAME) {
                 playlistInfos = itemService.sortPlaylistsByTitle(playlistInfos)
             }
 

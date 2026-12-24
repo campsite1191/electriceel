@@ -28,6 +28,7 @@ import android.view.MotionEvent
 import android.view.View
 import androidx.annotation.RestrictTo
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 
 /**
@@ -90,13 +91,13 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         mProgressPaint.color = Color.RED
         mKnobPaint.color = Color.WHITE
         mBarHeight = context.resources.getDimensionPixelSize(
-            androidx.leanback.R.dimen.lb_playback_transport_progressbar_bar_height
+            R.dimen.player_progress_default_height
         )
         mActiveBarHeight = context.resources.getDimensionPixelSize(
-            androidx.leanback.R.dimen.lb_playback_transport_progressbar_active_bar_height
+            R.dimen.player_progress_active_height
         )
         mActiveRadius = context.resources.getDimensionPixelSize(
-            androidx.leanback.R.dimen.lb_playback_transport_progressbar_active_radius
+            R.dimen.player_progress_active_radius
         )
     }
 

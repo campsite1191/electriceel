@@ -32,7 +32,7 @@
     <color name="player_live_dot">#FF0033</color>
     <color name="player_live_dot_behind">#AAAAAA</color>
     <!-- The classic player's live indicator focused (#135): the white of the controls, the text dark on it -->
-    <color name="player_live_focus">@color/lb_control_button_text</color>
+    <color name="player_live_focus">@color/player_controls_text</color>
     <color name="player_live_focus_text">#0F0F0F</color>
 
     <!-- Dark color scheme -->
@@ -66,9 +66,6 @@
     <color name="white_87pc">#DDFFFFFF</color>
 
     <!-- Tooltip mod: extracted private values -->
-    <color name="tooltip_background_dark_mod">#e6616161</color>
-    <color name="tooltip_background_light_mod">#e6FFFFFF</color>
-    <color name="foreground_material_dark_mod">@android:color/white</color>
     <color name="foreground_material_light_mod">@android:color/black</color>
 
     <!-- Search page mic button color -->
@@ -101,7 +98,6 @@
 <color name="yellow">#CDDC39</color>
 <color name="light_grey">#E4E4E4</color>
 <color name="light_grey2">#7A7A7A</color>
-<color name="leanback">#0096A6</color>
 <color name="semi_transparent">#64000000</color>
 <color name="semi_grey">#64282828</color>
 <color name="grey">#282828</color>
@@ -136,4 +132,18 @@
 <color name="dialog_bg_color">#101010</color>
 <color name="dialog_bg_color_old">#262628</color>
 <color name="dialog_text_color">#a1a1a6</color>
+
+    <!-- Player controls defaults (the playback views' colors) -->
+    <color name="player_controls_text">#EEEEEE</color>
+    <color name="player_time_text">#B2EEEEEE</color>
+    <color name="player_progress_default">#FF40C4FF</color>
+    <color name="player_progress_secondary_default">#D3D3D3</color>
+    <color name="player_icon_highlight_default">#FF40C4FF</color>
+    <color name="player_controls_background_dark">#C0000000</color>
+    <color name="player_controls_background_light">#80000000</color>
+    <!-- The classic card layout (ComplexImageCardView) -->
+    <color name="legacy_card_title_text">#FFEEEEEE</color>
+    <color name="legacy_card_content_text">#B3EEEEEE</color>
+    <color name="legacy_card_info_background">#FF37474F</color>
+    <color name="default_brand_color">#FF37474F</color>
 </resources>

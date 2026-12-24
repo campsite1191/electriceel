@@ -122,9 +122,9 @@ private fun oldMenuSettings(menuItems: Long, menuItemsOrdered: List<Long>): Stri
 private fun sharedSettings(scheme: ColorScheme): String = Helpers.mergeData(null, 1.0f, 1.0f, scheme.id)
 
 private fun setColorScheme(data: MainUIData, id: Int) {
-    for (scheme in data.getColorSchemes()) {
+    for (scheme in data.colorSchemes) {
         if (scheme.id == id) {
-            data.setColorScheme(scheme)
+            data.colorScheme = scheme
             return
         }
     }
@@ -133,7 +133,7 @@ private fun setColorScheme(data: MainUIData, id: Int) {
 }
 
 private fun getOtherScheme(data: MainUIData, vararg ids: Int): ColorScheme {
-    for (scheme in data.getColorSchemes()) {
+    for (scheme in data.colorSchemes) {
         if (!contains(ids, scheme.id)) {
             return scheme
         }
@@ -250,7 +250,7 @@ class MainUIDataTest {
         val picked = getOtherScheme(data, defaultId)
 
         prefs.onAccountChanged(FIRST_ACCOUNT)
-        data.setColorScheme(picked)
+        data.colorScheme = picked
         ShadowLooper.shadowMainLooper().idle()
 
         prefs.onAccountChanged(SECOND_ACCOUNT)
@@ -303,10 +303,10 @@ class MainUIDataTest {
      */
     @Test
     fun addToPlaylistSortingIsByTitleInSettingsSavedBefore() {
-        getPrefs().setProfileData(DATA_KEY, sharedSettings(getData().getColorSchemes()[0]))
+        getPrefs().setProfileData(DATA_KEY, sharedSettings(getData().colorSchemes[0]))
         resetData()
 
-        assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_NAME, getData().getAddToPlaylistSorting())
+        assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_NAME, getData().addToPlaylistSorting)
     }
 
     /**
@@ -314,11 +314,11 @@ class MainUIDataTest {
      */
     @Test
     fun addToPlaylistSortingPickedIsKept() {
-        getData().setAddToPlaylistSorting(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED)
+        getData().addToPlaylistSorting = MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED
         ShadowLooper.shadowMainLooper().idle()
         resetData()
 
-        assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, getData().getAddToPlaylistSorting())
+        assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, getData().addToPlaylistSorting)
     }
 
     /**
@@ -326,10 +326,10 @@ class MainUIDataTest {
      */
     @Test
     fun playlistsSortingIsByTitleInSettingsSavedBefore() {
-        getPrefs().setProfileData(DATA_KEY, sharedSettings(getData().getColorSchemes()[0]))
+        getPrefs().setProfileData(DATA_KEY, sharedSettings(getData().colorSchemes[0]))
         resetData()
 
-        assertEquals(MainUIData.PLAYLISTS_SORTING_NAME, getData().getPlaylistsSorting())
+        assertEquals(MainUIData.PLAYLISTS_SORTING_NAME, getData().playlistsSorting)
     }
 
     /**
@@ -337,13 +337,13 @@ class MainUIDataTest {
      */
     @Test
     fun playlistsSortingPickedIsKept() {
-        getData().setAddToPlaylistSorting(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED)
-        getData().setPlaylistsSorting(MainUIData.PLAYLISTS_SORTING_LAST_EDITED)
+        getData().addToPlaylistSorting = MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED
+        getData().playlistsSorting = MainUIData.PLAYLISTS_SORTING_LAST_EDITED
         ShadowLooper.shadowMainLooper().idle()
         resetData()
 
-        assertEquals(MainUIData.PLAYLISTS_SORTING_LAST_EDITED, getData().getPlaylistsSorting())
-        assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, getData().getAddToPlaylistSorting())
+        assertEquals(MainUIData.PLAYLISTS_SORTING_LAST_EDITED, getData().playlistsSorting)
+        assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, getData().addToPlaylistSorting)
     }
 
     @Test
@@ -355,10 +355,10 @@ class MainUIDataTest {
         val other = getOtherScheme(data, defaultId, picked.id)
 
         prefs.onAccountChanged(FIRST_ACCOUNT)
-        data.setColorScheme(picked)
+        data.colorScheme = picked
         ShadowLooper.shadowMainLooper().idle()
         prefs.onAccountChanged(SECOND_ACCOUNT)
-        data.setColorScheme(other) // not saved yet
+        data.colorScheme = other // not saved yet
 
         prefs.copyProfileData(FIRST_ACCOUNT)
         ShadowLooper.shadowMainLooper().idle()
@@ -381,7 +381,7 @@ class MainUIDataTest {
         val defaultId = data.colorScheme.id
 
         prefs.onAccountChanged(SECOND_ACCOUNT)
-        data.setColorScheme(getOtherScheme(data, defaultId))
+        data.colorScheme = getOtherScheme(data, defaultId)
         ShadowLooper.shadowMainLooper().idle()
 
         prefs.copyProfileData(FIRST_ACCOUNT)
@@ -1342,7 +1342,7 @@ class MainUIDataTest {
         val data = getData()
 
         data.setAllMenuItemsDisabled()
-        data.setMenuItemsEnabled(MainUIData.MENU_ITEM_PLAY_NEXT)
+        data.enableMenuItems(MainUIData.MENU_ITEM_PLAY_NEXT)
 
         assertTrue(data.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_PLAY_NEXT))
         assertFalse(data.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_REMOVE_FROM_HISTORY))

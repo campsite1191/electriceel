@@ -5,10 +5,11 @@ import android.view.LayoutInflater
 import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
+import com.campsite1191.cove.R
 
 class SurfaceViewWrapper(context: Context, root: ViewGroup) : SurfaceWrapper {
     private val videoSurface: SurfaceView = LayoutInflater.from(context).inflate(
-        androidx.leanback.R.layout.lb_video_surface,
+        R.layout.video_surface,
         root,
         false
     ) as SurfaceView

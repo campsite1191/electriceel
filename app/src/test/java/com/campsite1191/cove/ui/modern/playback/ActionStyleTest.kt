@@ -13,7 +13,7 @@ class ActionStyleTest {
         assertEquals(ActionStyle.GROUP_LEFT, ActionStyle.groupOf(com.campsite1191.cove.R.id.action_info, false))
         assertEquals(ActionStyle.GROUP_SOCIAL, ActionStyle.groupOf(com.campsite1191.cove.R.id.action_thumbs_up, false))
         assertEquals(ActionStyle.GROUP_SOCIAL, ActionStyle.groupOf(com.campsite1191.cove.R.id.action_chat, false))
-        assertEquals(ActionStyle.GROUP_OTHER, ActionStyle.groupOf(androidx.leanback.R.id.lb_control_high_quality, false))
+        assertEquals(ActionStyle.GROUP_OTHER, ActionStyle.groupOf(com.campsite1191.cove.R.id.action_high_quality, false))
         assertEquals(ActionStyle.GROUP_OTHER, ActionStyle.groupOf(com.campsite1191.cove.R.id.action_video_speed, false))
         assertEquals(ActionStyle.GROUP_TRANSPORT, ActionStyle.groupOf(com.campsite1191.cove.R.id.action_video_speed, true))
     }
@@ -32,10 +32,10 @@ class ActionStyleTest {
     fun icons_dependOnState() {
         assertEquals(R.drawable.ic_thumb_up, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_thumbs_up, false))
         assertEquals(R.drawable.ic_thumb_up_filled, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_thumbs_up, true))
-        assertEquals(R.drawable.ic_high_quality, ActionStyle.iconOf(androidx.leanback.R.id.lb_control_high_quality, false))
-        assertEquals(R.drawable.ic_high_quality, ActionStyle.iconOf(androidx.leanback.R.id.lb_control_high_quality, true))
-        assertEquals(R.drawable.ic_closed_caption, ActionStyle.iconOf(androidx.leanback.R.id.lb_control_closed_captioning, false))
-        assertEquals(R.drawable.ic_closed_caption, ActionStyle.iconOf(androidx.leanback.R.id.lb_control_closed_captioning, true))
+        assertEquals(R.drawable.ic_high_quality, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_high_quality, false))
+        assertEquals(R.drawable.ic_high_quality, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_high_quality, true))
+        assertEquals(R.drawable.ic_closed_caption, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_closed_captioning, false))
+        assertEquals(R.drawable.ic_closed_caption, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_closed_captioning, true))
         assertEquals(0, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_channel, false))
         assertEquals(R.drawable.ic_notifications, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_subscribe, false))
         assertEquals(R.drawable.ic_notifications_filled, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_subscribe, true))

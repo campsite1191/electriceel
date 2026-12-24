@@ -1,11 +1,11 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.campsite1191.cove.ui.modern.compose
 
 import android.content.Context
-import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -25,9 +25,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -38,12 +42,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -57,19 +59,17 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.tv.material3.LocalContentColor
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
 import com.campsite1191.cove.R
 import com.campsite1191.cove.R as CommonR
-import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.modern.common.CoveIcons
-import com.campsite1191.cove.ui.modern.common.Theme
 import com.campsite1191.cove.ui.modern.common.sentenceCase
 import com.campsite1191.cove.ui.widgets.time.CornerClocksUpdater
 import com.campsite1191.cove.ui.widgets.time.TitleClocks
 import kotlinx.coroutines.delay
+
+private const val FOCUSED_CONTROL_SCALE = 1.06f
 
 data class ShellSection(val id: Int, val title: String)
 
@@ -185,23 +185,21 @@ fun ComposeView.setBrowseShellContent(
     clockUpdater: CornerClocksUpdater
 ) {
     setContent {
-        val context = LocalContext.current
-
         CoveTheme {
             BrowseShell(
                 controller = controller,
                 state = state,
                 host = host,
-                clock = { TitleClocks(clockUpdater, Color(ColorScheme.textPrimary(context))) }
+                clock = { TitleClocks(clockUpdater, MaterialTheme.colorScheme.onSurface) }
             )
         }
     }
 }
 
 /**
- * The modern browse shell: the navigation rail at the start (the end in RTL), the top bar, and the
- * content under them. Sizes, colors and motion follow the modern skin's XML views (see
- * NavRail, modern_top_bar, modern_browse).
+ * The modern browse shell in Material 3 Expressive: the navigation rail at the start (the end in RTL),
+ * the top bar, and the content under them. Sizes follow the modern skin's tokens; colors, shapes,
+ * typography and motion come from the Material 3 Expressive theme.
  */
 @Composable
 fun BrowseShell(
@@ -215,19 +213,13 @@ fun BrowseShell(
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current.density
-
-    val primary = Color(ColorScheme.textPrimary(context))
-    val secondary = Color(ColorScheme.textSecondary(context))
-    val inactive = Color(ColorScheme.iconInactive(context))
-    val focusedPill = Color(ColorScheme.focusedPill(context))
-    val onFocusedPill = Color(ColorScheme.onFocusedPill(context))
-    val surface10 = Color(ColorScheme.surface10(context))
+    val motionScheme = MaterialTheme.motionScheme
 
     // Which rail entry has focus: null while the focus is in the content or the top bar
     var focusedRailKey by remember { mutableStateOf<String?>(null) }
     val expandFraction by animateFloatAsState(
         targetValue = if (focusedRailKey != null) 1f else 0f,
-        animationSpec = tween(Theme.ANIM_FAST_MS, easing = LinearEasing),
+        animationSpec = motionScheme.fastSpatialSpec(),
         label = "railExpand"
     )
 
@@ -318,11 +310,6 @@ fun BrowseShell(
             host = host,
             clock = clock,
             shift = shift,
-            secondary = secondary,
-            inactive = inactive,
-            focusedPill = focusedPill,
-            onFocusedPill = onFocusedPill,
-            surface10 = surface10,
             leadingTopBar = leadingTopBar
         )
 
@@ -332,10 +319,6 @@ fun BrowseShell(
             state = state,
             host = host,
             expandFraction = expandFraction,
-            primary = primary,
-            inactive = inactive,
-            focusedPill = focusedPill,
-            onFocusedPill = onFocusedPill,
             focusedKey = focusedRailKey,
             onFocusedKey = { focusedRailKey = it }
         )
@@ -350,11 +333,6 @@ private fun TopBar(
     host: ShellHost,
     clock: @Composable () -> Unit,
     shift: Float,
-    secondary: Color,
-    inactive: Color,
-    focusedPill: Color,
-    onFocusedPill: Color,
-    surface10: Color,
     leadingTopBar: (@Composable () -> Unit)?
 ) {
     val firstRequester = remember { FocusRequester() }
@@ -385,14 +363,9 @@ private fun TopBar(
             } else {
                 if (kindVisible) {
                     TopBarCircle(
-                        context = context,
                         iconRes = if (state.kindToggleShorts) R.drawable.ic_shorts else R.drawable.ic_smart_display,
                         description = context.getString(if (state.kindToggleShorts) CommonR.string.header_shorts else CommonR.string.context_menu_videos),
                         enabled = state.searchGroupVisible,
-                        inactive = inactive,
-                        focusedPill = focusedPill,
-                        onFocusedPill = onFocusedPill,
-                        surface10 = surface10,
                         onClick = host::onKindToggleClicked,
                         onDown = host::onFocusContent,
                         requester = firstRequester.takeIf { kindFirst }
@@ -401,14 +374,9 @@ private fun TopBar(
 
                 if (quickVisible) {
                     TopBarCircle(
-                        context = context,
                         iconRes = R.drawable.browse_title_quick_toggles,
                         description = state.quickToggleDescription,
                         enabled = state.searchGroupVisible,
-                        inactive = inactive,
-                        focusedPill = focusedPill,
-                        onFocusedPill = onFocusedPill,
-                        surface10 = surface10,
                         onClick = host::onQuickToggleClicked,
                         onDown = host::onFocusContent,
                         requester = firstRequester.takeIf { quickFirst }
@@ -417,13 +385,8 @@ private fun TopBar(
 
                 if (backgroundTitle != null) {
                     BackgroundVideoPill(
-                        context = context,
                         title = backgroundTitle,
                         enabled = state.searchGroupVisible,
-                        secondary = secondary,
-                        focusedPill = focusedPill,
-                        onFocusedPill = onFocusedPill,
-                        surface10 = surface10,
                         onClick = host::onBackgroundVideoClicked,
                         onDown = host::onFocusContent,
                         requester = firstRequester.takeIf { backgroundFirst }
@@ -457,25 +420,40 @@ private fun TopBar(
 
 @Composable
 private fun TopBarCircle(
-    context: Context,
     iconRes: Int,
     description: String,
     enabled: Boolean,
-    inactive: Color,
-    focusedPill: Color,
-    onFocusedPill: Color,
-    surface10: Color,
     onClick: () -> Unit,
     onDown: () -> Unit,
     requester: FocusRequester? = null
 ) {
+    val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
     var focused by remember { mutableStateOf(false) }
 
-    Box(
+    val container by animateColorAsState(
+        targetValue = if (focused) colorScheme.inverseSurface else colorScheme.surfaceContainerHigh,
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "topBarCircleContainer"
+    )
+    val tint by animateColorAsState(
+        targetValue = if (focused) colorScheme.inverseOnSurface else colorScheme.onSurfaceVariant,
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "topBarCircleTint"
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (focused) FOCUSED_CONTROL_SCALE else 1f,
+        animationSpec = motionScheme.fastSpatialSpec(),
+        label = "topBarCircleScale"
+    )
+
+    Surface(
         modifier = Modifier
             .size(Tokens.Control.height)
-            .clip(CircleShape)
-            .background(if (focused) focusedPill else surface10)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .clickable(
@@ -498,38 +476,60 @@ private fun TopBarCircle(
                     else -> false
                 }
             },
-        contentAlignment = Alignment.Center
+        shape = MaterialShapes.Circle.toShape(),
+        color = container,
+        contentColor = tint
     ) {
-        Image(
-            painter = painterResource(iconRes),
-            contentDescription = description,
-            colorFilter = ColorFilter.tint(if (focused) onFocusedPill else inactive),
-            modifier = Modifier.size(Tokens.Icon.inline)
-        )
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = description,
+                tint = tint,
+                modifier = Modifier.size(Tokens.Icon.inline)
+            )
+        }
     }
 }
 
 @Composable
 private fun BackgroundVideoPill(
-    context: Context,
     title: String,
     enabled: Boolean,
-    secondary: Color,
-    focusedPill: Color,
-    onFocusedPill: Color,
-    surface10: Color,
     onClick: () -> Unit,
     onDown: () -> Unit,
     requester: FocusRequester? = null
 ) {
+    val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
     var focused by remember { mutableStateOf(false) }
 
-    Row(
+    val container by animateColorAsState(
+        targetValue = if (focused) colorScheme.inverseSurface else colorScheme.surfaceContainerHigh,
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "backgroundPillContainer"
+    )
+    val tint by animateColorAsState(
+        targetValue = if (focused) colorScheme.inverseOnSurface else colorScheme.onSurfaceVariant,
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "backgroundPillContent"
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (focused) 1.04f else 1f,
+        animationSpec = motionScheme.fastSpatialSpec(),
+        label = "backgroundPillScale"
+    )
+
+    Surface(
         modifier = Modifier
             .heightIn(min = Tokens.Control.height)
             .widthIn(max = Tokens.Control.maxWidth)
-            .clip(RoundedCornerShape(Tokens.Control.radius))
-            .background(if (focused) focusedPill else surface10)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .clickable(
@@ -551,24 +551,30 @@ private fun BackgroundVideoPill(
 
                     else -> false
                 }
-            }
-            .padding(horizontal = Tokens.Control.padding, vertical = Tokens.Control.textInset),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Tokens.Control.iconGap)
+            },
+        shape = MaterialTheme.shapes.extraLarge,
+        color = container,
+        contentColor = tint
     ) {
-        Image(
-            painter = painterResource(R.drawable.ic_picture_in_picture),
-            contentDescription = null,
-            colorFilter = ColorFilter.tint(if (focused) onFocusedPill else secondary),
-            modifier = Modifier.size(Tokens.Icon.inline)
-        )
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = if (focused) onFocusedPill else secondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        Row(
+            modifier = Modifier.padding(horizontal = Tokens.Control.padding, vertical = Tokens.Control.textInset),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Tokens.Control.iconGap)
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_picture_in_picture),
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier.size(Tokens.Icon.inline)
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = tint,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
@@ -579,14 +585,9 @@ private fun Rail(
     state: ShellState,
     host: ShellHost,
     expandFraction: Float,
-    primary: Color,
-    inactive: Color,
-    focusedPill: Color,
-    onFocusedPill: Color,
     focusedKey: String?,
     onFocusedKey: (String?) -> Unit
 ) {
-    val density = LocalDensity.current.density
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val startKey = if (rtl) Key.DirectionRight else Key.DirectionLeft
     val endKey = if (rtl) Key.DirectionLeft else Key.DirectionRight
@@ -614,12 +615,13 @@ private fun Rail(
             .width(Tokens.Rail.width)
     ) {
         // The rail background: transparent collapsed, the brand color expanded
-        Box(
+        Surface(
             modifier = Modifier
                 .fillMaxSize()
-                .graphicsLayer { alpha = expandFraction }
-                .background(Color(ColorScheme.brand(context)))
-        )
+                .graphicsLayer { alpha = expandFraction },
+            color = MaterialTheme.colorScheme.secondaryContainer
+        ) {
+        }
 
         // Account item: avatar 36dp at rail top, name beside it
         if (state.accountVisible) {
@@ -632,10 +634,6 @@ private fun Rail(
                 focused = focusedKey == "account",
                 pill = focusedKey == "account" && expandFraction > 0f,
                 filled = false,
-                primary = primary,
-                inactive = inactive,
-                focusedPill = focusedPill,
-                onFocusedPill = onFocusedPill,
                 expandFraction = expandFraction,
                 onFocusChanged = {
                     val newKey = if (it) "account" else null
@@ -680,10 +678,6 @@ private fun Rail(
                     focused = focused,
                     pill = focused && expandFraction > 0f,
                     filled = state.searchActive,
-                    primary = primary,
-                    inactive = inactive,
-                    focusedPill = focusedPill,
-                    onFocusedPill = onFocusedPill,
                     expandFraction = expandFraction,
                     onFocusChanged = {
                         val newKey = if (it) key else null
@@ -728,10 +722,6 @@ private fun Rail(
                     focused = focused,
                     pill = pill,
                     filled = filled,
-                    primary = primary,
-                    inactive = inactive,
-                    focusedPill = focusedPill,
-                    onFocusedPill = onFocusedPill,
                     expandFraction = expandFraction,
                     onFocusChanged = {
                         val newKey = if (it) key else null
@@ -758,17 +748,13 @@ private fun Rail(
 @Composable
 private fun RailItem(
     iconRes: Int,
-    iconSize: androidx.compose.ui.unit.Dp,
-    iconStart: androidx.compose.ui.unit.Dp,
+    iconSize: Dp,
+    iconStart: Dp,
     label: String,
     expanded: Boolean,
     focused: Boolean,
     pill: Boolean,
     filled: Boolean,
-    primary: Color,
-    inactive: Color,
-    focusedPill: Color,
-    onFocusedPill: Color,
     expandFraction: Float,
     onFocusChanged: (Boolean) -> Unit,
     onClick: () -> Unit,
@@ -780,18 +766,31 @@ private fun RailItem(
     modifier: Modifier = Modifier,
     requester: FocusRequester? = null
 ) {
-    val tint = if (pill) {
-        onFocusedPill
-    } else if (expanded || filled) {
-        primary
-    } else {
-        inactive
-    }
+    val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
 
-    Box(
+    val container by animateColorAsState(
+        targetValue = if (pill) colorScheme.inverseSurface else Color.Transparent,
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "railItemContainer"
+    )
+    val tint by animateColorAsState(
+        targetValue = when {
+            pill -> colorScheme.inverseOnSurface
+            expanded || filled -> colorScheme.onSurface
+            else -> colorScheme.onSurfaceVariant
+        },
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "railItemIcon"
+    )
+    val labelColor by animateColorAsState(
+        targetValue = if (pill) colorScheme.inverseOnSurface else colorScheme.onSurface,
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "railItemLabel"
+    )
+
+    Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(Tokens.Rail.itemRadius))
-            .background(if (pill) focusedPill else Color.Transparent)
             .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
             .onFocusChanged { onFocusChanged(it.isFocused) }
             .clickable(
@@ -818,28 +817,37 @@ private fun RailItem(
 
                     else -> false
                 }
-            }
+            },
+        shape = MaterialTheme.shapes.small,
+        color = container,
+        contentColor = tint
     ) {
-        Image(
-            painter = painterResource(iconRes),
-            contentDescription = null,
-            colorFilter = ColorFilter.tint(tint),
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .padding(start = iconStart)
-                .size(iconSize)
-        )
+        Box {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = iconStart)
+                    .size(iconSize)
+            )
 
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = if (pill) onFocusedPill else LocalContentColor.current,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .padding(start = Tokens.Rail.labelStart, end = Tokens.Rail.labelEnd)
-                .alpha(expandFraction)
-        )
+            Text(
+                text = label,
+                style = if (pill || filled) {
+                    MaterialTheme.typography.labelLargeEmphasized
+                } else {
+                    MaterialTheme.typography.labelLarge
+                },
+                color = labelColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = Tokens.Rail.labelStart, end = Tokens.Rail.labelEnd)
+                    .alpha(expandFraction)
+            )
+        }
     }
 }

@@ -570,7 +570,7 @@ class GeneralSettingsPresenter @Inject constructor(
             MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST
 
         // Remove all
-        mainUIData.setTopButtonDisabled(Int.MAX_VALUE)
+        mainUIData.disableTopButton(Int.MAX_VALUE)
         playerTweaksData.setPlayerButtonDisabled(Long.MAX_VALUE)
         mainUIData.setAllMenuItemsDisabled()
         BrowseEntryPoint.from(context).enableAllSections(false)
@@ -579,7 +579,7 @@ class GeneralSettingsPresenter @Inject constructor(
         if (enable) {
             // apply child tweaks. No top buttons: no search and no other account (see NavigateTitleView)
             playerTweaksData.setPlayerButtonEnabled(playerButtons.toLong())
-            mainUIData.setMenuItemsEnabled(menuItems)
+            mainUIData.enableMenuItems(menuItems)
             playerData.setPlaybackMode(PlayerConstants.PLAYBACK_MODE_LIST)
             BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_HISTORY, true)
             BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_USER_PLAYLISTS, true)
@@ -587,7 +587,7 @@ class GeneralSettingsPresenter @Inject constructor(
             BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_CHANNEL_UPLOADS, true)
         } else {
             // apply default tweaks
-            mainUIData.setTopButtonEnabled(MainUIData.TOP_BUTTON_DEFAULT)
+            mainUIData.enableTopButton(MainUIData.TOP_BUTTON_DEFAULT)
             playerTweaksData.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_DEFAULT)
             mainUIData.setDefaultMenuItemsEnabled()
             BrowseEntryPoint.from(context).enableAllSections(true)

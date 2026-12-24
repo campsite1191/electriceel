@@ -63,7 +63,7 @@ class DeArrowSettingsPresenter @Inject constructor(
             options.add(
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
-                    { mainUIData.setThumbQuality(pair[1]) },
+                    { mainUIData.thumbQuality = pair[1] },
                     mainUIData.thumbQuality == pair[1]
                 )
             )
@@ -79,10 +79,10 @@ class DeArrowSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.card_unlocalized_titles),
                 { option ->
-                    mainUIData.setUnlocalizedTitlesEnabled(option.isSelected())
+                    mainUIData.isUnlocalizedTitlesEnabled = option.isSelected()
                     deArrowData.isReplaceTitlesEnabled = false
                 },
-                mainUIData.isUnlocalizedTitlesEnabled()
+                mainUIData.isUnlocalizedTitlesEnabled
             )
         )
 
@@ -91,7 +91,7 @@ class DeArrowSettingsPresenter @Inject constructor(
                 context!!.getString(R.string.crowdsoursed_titles),
                 { optionItem ->
                     deArrowData.isReplaceTitlesEnabled = optionItem.isSelected()
-                    mainUIData.setUnlocalizedTitlesEnabled(false)
+                    mainUIData.isUnlocalizedTitlesEnabled = false
                 },
                 deArrowData.isReplaceTitlesEnabled
             )

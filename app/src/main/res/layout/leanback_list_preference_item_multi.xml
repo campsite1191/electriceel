@@ -15,9 +15,9 @@
   ~ limitations under the License
   -->
 
-<!-- Library: androidx.leanback:leanback-preference:1.0.0, unchanged but for the attributes of the skins: the classic
-     themes give them the values the library has here (see App.Theme.Leanback.Preferences.Base), the modern one its own
-     colors, so the focused row of the modern skin is readable -->
+<!-- The preference row layout, unchanged but for the attributes of the skins: the classic themes give them the
+     values the layout had (see App.Theme.Leanback.Preferences.Base), the modern one its own colors, so the focused
+     row of the modern skin is readable -->
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/container"

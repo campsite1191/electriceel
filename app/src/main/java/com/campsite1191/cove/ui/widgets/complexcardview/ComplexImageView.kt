@@ -58,7 +58,7 @@ class ComplexImageView : RelativeLayout {
 
     /**
      * Main trick is to apply visibility to child image views<br></br>
-     * See: androidx.leanback.widget.BaseCardView#findChildrenViews()
+     * The same trick the classic card used: the child image views follow this view's visibility.
      */
     override fun setVisibility(visibility: Int) {
         super.setVisibility(visibility)

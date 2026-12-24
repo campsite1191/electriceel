@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.campsite1191.cove.ui.modern.compose
 
 import android.graphics.Typeface
@@ -7,9 +9,7 @@ import android.text.Spanned
 import android.text.TextUtils
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -27,8 +27,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -49,7 +51,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -63,8 +67,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.isNotEmpty
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
 import com.campsite1191.cove.R
 import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.config.prefs.AiSListFilterData
@@ -82,6 +84,7 @@ import kotlinx.coroutines.delay
 
 private const val PREVIEW_START_DELAY_MS = 2_000L
 private const val PREVIEW_STOP_DELAY_MS = 500L
+private const val FOCUSED_CARD_SCALE = 1.03f
 
 /**
  * One modern tile (video, playlist, channel or channel tab) drawn in Compose. Sizes, colors, typography,
@@ -104,7 +107,8 @@ fun VideoCard(
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val palette = rememberPalette()
+    val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
     val resources = context.resources
     fun dimenDp(id: Int): Dp = with(density) { resources.getDimension(id).toDp() }
     val kind = LegacyCard.kindOf(video)
@@ -121,14 +125,20 @@ fun VideoCard(
 
     val titleLines = if (isChannel || !multilineTitle) 1 else 2
     var focused by remember { mutableStateOf(false) }
-    var stackColor by remember(video) { mutableStateOf(palette.surface20) }
+    var stackColor by remember(video) { mutableStateOf(colorScheme.surfaceContainerHighest) }
     var showPreview by remember(video) { mutableStateOf(false) }
     var wasFocused by remember(video) { mutableStateOf(false) }
+    val channelShape = MaterialShapes.Circle.toShape()
 
     val ringAlpha by animateFloatAsState(
         targetValue = if (focused) 1f else 0f,
-        animationSpec = tween(Theme.ANIM_FAST_MS, easing = LinearEasing),
+        animationSpec = motionScheme.fastSpatialSpec(),
         label = "cardFocusRing"
+    )
+    val focusScale by animateFloatAsState(
+        targetValue = if (focused) FOCUSED_CARD_SCALE else 1f,
+        animationSpec = motionScheme.fastSpatialSpec(),
+        label = "cardFocusScale"
     )
 
     val ringWidthPx = resources.getDimension(R.dimen.focus_ring_width)
@@ -137,10 +147,11 @@ fun VideoCard(
     val stackInsetPx = resources.getDimension(R.dimen.stack_inset)
     val stackHeightPx = resources.getDimension(R.dimen.stack_height)
     val stackGapPx = resources.getDimension(R.dimen.stack_gap)
-    val thumbRadiusPx = resources.getDimension(R.dimen.tile_thumb_radius)
-    val effectiveThumbRadius = if (roundedCorners) thumbRadiusPx else 0f
-    val effectiveRingRadius = if (roundedCorners) ringRadiusPx else ringWidthPx
-    val thumbShape = if (isChannel) CircleShape else RoundedCornerShape(with(density) { effectiveThumbRadius.toDp() })
+    val thumbShape = when {
+        isChannel -> channelShape
+        !roundedCorners -> RectangleShape
+        else -> MaterialTheme.shapes.medium
+    }
 
     val thumbnailUrl = remember(video.videoId, video.cardImageUrl, video.altCardImageUrl, thumbQuality) {
         ClickbaitRemover.updateThumbnail(video, thumbQuality)
@@ -214,6 +225,10 @@ fun VideoCard(
             },
             onLongClick = onLongClick
         )
+        .graphicsLayer {
+            scaleX = focusScale
+            scaleY = focusScale
+        }
         .drawWithContent {
             val thumbHeightPx = thumbHeight.toPx()
             val widthPx = size.width
@@ -238,9 +253,9 @@ fun VideoCard(
                 val top = -ringInsetPx + half
                 val right = widthPx + ringInsetPx - half
                 val bottom = thumbHeightPx + ringInsetPx - half
-                val radius = if (isChannel) (right - left) / 2f else (effectiveRingRadius - half).coerceAtLeast(0f)
+                val radius = if (isChannel) (right - left) / 2f else (ringRadiusPx - half).coerceAtLeast(0f)
                 drawRoundRect(
-                    color = palette.focusRing.copy(alpha = ringAlpha),
+                    color = colorScheme.inverseSurface.copy(alpha = ringAlpha),
                     topLeft = Offset(left, top),
                     size = Size((right - left).coerceAtLeast(0f), (bottom - top).coerceAtLeast(0f)),
                     cornerRadius = CornerRadius(radius, radius),
@@ -256,22 +271,17 @@ fun VideoCard(
                 .width(thumbWidth)
                 .height(thumbHeight)
                 .clip(thumbShape)
-                .background(palette.thumbPlaceholder)
+                .background(colorScheme.surfaceContainerHigh)
         ) {
             if (!isTab) {
-                AndroidView(
-                    factory = { ctx -> ThumbnailView(ctx) },
-                    update = { view ->
-                        view.bind(
-                            video = video,
-                            imageUrl = thumbnailUrl,
-                            widthPx = with(density) { thumbWidth.roundToPx() },
-                            heightPx = with(density) { thumbHeight.roundToPx() },
-                            kind = kind,
-                            onStackColor = { color -> stackColor = Color(color) },
-                            onReady = onImageReady
-                        )
-                    },
+                CardThumbnail(
+                    video = video,
+                    imageUrl = thumbnailUrl,
+                    widthPx = with(density) { thumbWidth.roundToPx() },
+                    heightPx = with(density) { thumbHeight.roundToPx() },
+                    kind = kind,
+                    onStackColor = { color -> stackColor = Color(color) },
+                    onReady = onImageReady,
                     modifier = Modifier.fillMaxSize()
                 )
             }
@@ -293,7 +303,7 @@ fun VideoCard(
                     Image(
                         painter = painterResource(com.campsite1191.cove.ui.modern.common.CoveIcons.forChannelTab(video.channelTab)),
                         contentDescription = null,
-                        colorFilter = ColorFilter.tint(palette.primary),
+                        colorFilter = ColorFilter.tint(colorScheme.onSurface),
                         modifier = Modifier.size(dimenDp(R.dimen.tab_tile_icon))
                     )
                     Spacer(Modifier.weight(1f))
@@ -315,8 +325,8 @@ fun VideoCard(
                                 end = dimenDp(R.dimen.duration_margin),
                                 bottom = dimenDp(R.dimen.duration_margin)
                             )
-                            .clip(RoundedCornerShape(dimenDp(R.dimen.badge_radius)))
-                            .background(if (badgeHighlighted) palette.liveBadge else palette.durationBadge)
+                            .clip(MaterialTheme.shapes.extraSmall)
+                            .background(if (badgeHighlighted) colorScheme.error else colorScheme.scrim.copy(alpha = 0.6f))
                             .height(dimenDp(R.dimen.badge_height))
                             .padding(horizontal = dimenDp(R.dimen.badge_padding_h)),
                         verticalAlignment = Alignment.CenterVertically
@@ -325,7 +335,7 @@ fun VideoCard(
                             Image(
                                 painter = painterResource(R.drawable.ic_playlist_play),
                                 contentDescription = null,
-                                colorFilter = ColorFilter.tint(Color.White),
+                                colorFilter = ColorFilter.tint(colorScheme.onError),
                                 modifier = Modifier
                                     .padding(end = dimenDp(R.dimen.badge_padding_h))
                                     .size(dimenDp(R.dimen.badge_icon_size))
@@ -333,8 +343,8 @@ fun VideoCard(
                         }
                         Text(
                             text = badge,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = Color.White
+                            style = MaterialTheme.typography.labelMediumEmphasized,
+                            color = colorScheme.onError
                         )
                     }
                 }
@@ -345,13 +355,13 @@ fun VideoCard(
                             .align(Alignment.BottomStart)
                             .fillMaxWidth()
                             .height(dimenDp(R.dimen.resume_bar_height))
-                            .background(palette.surface30)
+                            .background(colorScheme.outline)
                     ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth(progress)
                                 .fillMaxHeight()
-                                .background(palette.accent)
+                                .background(colorScheme.primary)
                         )
                     }
                 }
@@ -388,7 +398,7 @@ fun VideoCard(
                     Text(
                         text = renderedLine1,
                         style = MaterialTheme.typography.bodySmall,
-                        color = palette.secondary,
+                        color = colorScheme.onSurfaceVariant,
                         textAlign = textAlign,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -409,10 +419,10 @@ fun VideoCard(
                             Text(
                                 text = label,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = palette.secondary,
+                                color = colorScheme.onSurfaceVariant,
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(dimenDp(R.dimen.badge_radius)))
-                                    .background(palette.surface10)
+                                    .clip(MaterialTheme.shapes.extraSmall)
+                                    .background(colorScheme.surfaceContainerHigh)
                                     .padding(horizontal = dimenDp(R.dimen.badge_padding_h))
                             )
                             Spacer(Modifier.width(dimenDp(R.dimen.badge_padding_h)))
@@ -421,7 +431,7 @@ fun VideoCard(
                             Text(
                                 text = line2,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = palette.secondary,
+                                color = colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )

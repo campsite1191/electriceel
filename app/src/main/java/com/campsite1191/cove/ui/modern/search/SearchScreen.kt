@@ -1,18 +1,21 @@
-@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
+@file:OptIn(
+    androidx.compose.foundation.ExperimentalFoundationApi::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    androidx.compose.ui.ExperimentalComposeUiApi::class
+)
 
 package com.campsite1191.cove.ui.modern.search
 
-import android.view.View
 import android.view.ViewTreeObserver
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image as FoundationImage
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -28,11 +31,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -43,7 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -53,15 +60,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -69,25 +73,20 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.tv.material3.Icon
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.browse.ComposeRowsSection
+import com.campsite1191.cove.ui.modern.browse.RowsContent
 import com.campsite1191.cove.ui.modern.compose.BrowseShell
 import com.campsite1191.cove.ui.modern.compose.ShellController
 import com.campsite1191.cove.ui.modern.compose.ShellHost
 import com.campsite1191.cove.ui.modern.compose.ShellState
 import com.campsite1191.cove.ui.modern.compose.Tokens
-import com.campsite1191.cove.ui.modern.compose.rememberPalette
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -99,10 +98,13 @@ private val FilterSummaryEndInset = 4.dp
 private val ListeningWaveWidth = 132.dp
 private val ListeningWaveHeight = 48.dp
 private val ListeningWaveCount = 9
+private val FocusedControlScale = 1.06f
+private val LoadingIndicatorSize = 40.dp
+private val InlineLoadingIndicatorSize = 22.dp
 
 /**
- * The Search destination rendered in the shared TV shell: the search controls in the top bar and
- * suggestions, voice/listening states or the existing Compose shelves as the content.
+ * The Search destination rendered in the shared TV shell with the Material 3 Expressive system:
+ * expressive color roles, shapes, motion and loading indicator, while keeping TV D-pad focus behavior.
  */
 @Composable
 fun SearchScreen(
@@ -115,7 +117,6 @@ fun SearchScreen(
     shellHost: ShellHost,
     clock: @Composable () -> Unit
 ) {
-    val palette = rememberPalette()
     val fieldRequester = remember { FocusRequester() }
     val micRequester = remember { FocusRequester() }
     val filterRequester = remember { FocusRequester() }
@@ -156,32 +157,53 @@ fun SearchScreen(
         }
     }
 
-    Box(Modifier.fillMaxSize().background(palette.background)) {
-        BrowseShell(
-            controller = shellController,
-            state = shellState,
-            host = shellHost,
-            clock = clock,
-            content = {
-                SearchContent(
-                    state = state,
-                    controller = controller,
-                    callbacks = callbacks,
-                    results = results
-                )
-            },
-            leadingTopBar = {
-                SearchTopBar(
-                    state = state,
-                    controller = controller,
-                    callbacks = callbacks,
-                    fieldRequester = fieldRequester,
-                    micRequester = micRequester,
-                    filterRequester = filterRequester
-                )
-            },
-            requestContentFocus = false
-        )
+    var filterDialogWasOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(state.showFilterDialog) {
+        if (filterDialogWasOpen && !state.showFilterDialog) {
+            controller.focusFilter()
+        }
+        filterDialogWasOpen = state.showFilterDialog
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            BrowseShell(
+                controller = shellController,
+                state = shellState,
+                host = shellHost,
+                clock = clock,
+                content = {
+                    SearchContent(
+                        state = state,
+                        controller = controller,
+                        callbacks = callbacks,
+                        results = results
+                    )
+                },
+                leadingTopBar = {
+                    SearchTopBar(
+                        state = state,
+                        controller = controller,
+                        callbacks = callbacks,
+                        fieldRequester = fieldRequester,
+                        micRequester = micRequester,
+                        filterRequester = filterRequester
+                    )
+                },
+                requestContentFocus = false
+            )
+        }
+
+        if (state.showFilterDialog) {
+            SearchFilterDialog(
+                selection = state.filterSelection,
+                onSelectionChanged = callbacks::onFilterSelectionChanged,
+                onDismiss = callbacks::onFilterDialogDismissed
+            )
+        }
     }
 }
 
@@ -240,96 +262,115 @@ private fun SearchField(
     requester: FocusRequester,
     onDown: () -> Unit
 ) {
-    val palette = rememberPalette()
+    val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val startKey = if (rtl) Key.DirectionRight else Key.DirectionLeft
     val endKey = if (rtl) Key.DirectionLeft else Key.DirectionRight
     var focused by remember { mutableStateOf(false) }
-    val background = if (focused) palette.focusedPill else palette.surface10
-    val textColor = if (focused) palette.onFocusedPill else palette.primary
-    val hintColor = if (focused) palette.onFocusedPill.copy(alpha = 0.55f) else palette.secondary
+
+    val background by animateColorAsState(
+        targetValue = if (focused) colorScheme.inverseSurface else colorScheme.surfaceContainerHigh,
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "searchFieldBackground"
+    )
+    val textColor by animateColorAsState(
+        targetValue = if (focused) colorScheme.inverseOnSurface else colorScheme.onSurface,
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "searchFieldText"
+    )
+    val hintColor by animateColorAsState(
+        targetValue = if (focused) colorScheme.inverseOnSurface.copy(alpha = 0.55f) else colorScheme.onSurfaceVariant,
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "searchFieldHint"
+    )
     val placeholder = if (state.isListening) {
         stringResource(R.string.search_speak_now)
     } else {
         stringResource(R.string.settings_search)
     }
+    val pillShape = MaterialTheme.shapes.extraLargeIncreased
 
-    BasicTextField(
-        value = state.query,
-        onValueChange = callbacks::onQueryChanged,
-        modifier = Modifier
-            .width(SearchFieldWidth)
-            .height(Tokens.Control.height)
-            .clip(RoundedCornerShape(Tokens.Control.radius))
-            .background(background)
-            .focusRequester(requester)
-            .onFocusChanged { focused = it.isFocused }
-            .onPreviewKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown) {
-                    return@onPreviewKeyEvent false
-                }
-
-                when (event.key) {
-                    startKey -> {
-                        callbacks.onFocusRailRequested()
-                        true
+    Surface(
+        modifier = Modifier.width(SearchFieldWidth).height(Tokens.Control.height),
+        shape = pillShape,
+        color = background,
+        contentColor = textColor
+    ) {
+        BasicTextField(
+            value = state.query,
+            onValueChange = callbacks::onQueryChanged,
+            modifier = Modifier
+                .fillMaxSize()
+                .focusRequester(requester)
+                .onFocusChanged { focused = it.isFocused }
+                .onPreviewKeyEvent { event ->
+                    if (event.type != KeyEventType.KeyDown) {
+                        return@onPreviewKeyEvent false
                     }
 
-                    endKey -> {
-                        controller.focusMic()
-                        true
-                    }
-
-                    Key.DirectionDown -> {
-                        onDown()
-                        true
-                    }
-
-                    Key.DirectionUp -> true
-
-                    Key.DirectionCenter -> {
-                        callbacks.onKeyboardRequested()
-                        true
-                    }
-
-                    Key.Enter, Key.NumPadEnter -> {
-                        if (state.keyboardFixEnabled) {
-                            callbacks.onKeyboardRequested()
-                        } else {
-                            callbacks.onSearchSubmitted()
+                    when (event.key) {
+                        startKey -> {
+                            callbacks.onFocusRailRequested()
+                            true
                         }
-                        true
-                    }
 
-                    else -> false
+                        endKey -> {
+                            controller.focusMic()
+                            true
+                        }
+
+                        Key.DirectionDown -> {
+                            onDown()
+                            true
+                        }
+
+                        Key.DirectionUp -> true
+
+                        Key.DirectionCenter -> {
+                            callbacks.onKeyboardRequested()
+                            true
+                        }
+
+                        Key.Enter, Key.NumPadEnter -> {
+                            if (state.keyboardFixEnabled) {
+                                callbacks.onKeyboardRequested()
+                            } else {
+                                callbacks.onSearchSubmitted()
+                            }
+                            true
+                        }
+
+                        else -> false
+                    }
+                },
+            singleLine = true,
+            textStyle = MaterialTheme.typography.titleLargeEmphasized.copy(color = textColor),
+            cursorBrush = SolidColor(colorScheme.primary),
+            keyboardOptions = KeyboardOptions(
+                imeAction = ImeAction.Search,
+                autoCorrectEnabled = if (state.typingCorrectionsDisabled) false else null
+            ),
+            keyboardActions = KeyboardActions(onSearch = { callbacks.onSearchSubmitted() }),
+            decorationBox = { innerTextField ->
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(horizontal = Tokens.Control.padding),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    if (state.query.isEmpty()) {
+                        Text(
+                            text = placeholder,
+                            style = MaterialTheme.typography.titleLarge,
+                            color = hintColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    innerTextField()
                 }
-            },
-        singleLine = true,
-        textStyle = MaterialTheme.typography.titleLarge.copy(color = textColor),
-        cursorBrush = SolidColor(palette.accent),
-        keyboardOptions = KeyboardOptions(
-            imeAction = ImeAction.Search,
-            autoCorrectEnabled = if (state.typingCorrectionsDisabled) false else null
-        ),
-        keyboardActions = KeyboardActions(onSearch = { callbacks.onSearchSubmitted() }),
-        decorationBox = { innerTextField ->
-            Box(
-                modifier = Modifier.fillMaxSize().padding(horizontal = Tokens.Control.padding),
-                contentAlignment = Alignment.CenterStart
-            ) {
-                if (state.query.isEmpty()) {
-                    Text(
-                        text = placeholder,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = hintColor,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                innerTextField()
             }
-        }
-    )
+        )
+    }
 }
 
 @Composable
@@ -340,19 +381,32 @@ private fun MicButton(
     requester: FocusRequester,
     onDown: () -> Unit
 ) {
-    val palette = rememberPalette()
-    val context = LocalContext.current
+    val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
     var focused by remember { mutableStateOf(false) }
-    val background = when {
-        state.isListening -> palette.accent
-        focused -> palette.focusedPill
-        else -> palette.surface10
-    }
-    val tint = when {
-        state.isListening -> palette.onAccent
-        focused -> palette.onFocusedPill
-        else -> palette.inactive
-    }
+    val background by animateColorAsState(
+        targetValue = when {
+            state.isListening -> colorScheme.primary
+            focused -> colorScheme.inverseSurface
+            else -> colorScheme.surfaceContainerHigh
+        },
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "micBackground"
+    )
+    val tint by animateColorAsState(
+        targetValue = when {
+            state.isListening -> colorScheme.onPrimary
+            focused -> colorScheme.inverseOnSurface
+            else -> colorScheme.onSurfaceVariant
+        },
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "micTint"
+    )
+    val focusScale by animateFloatAsState(
+        targetValue = if (focused) FocusedControlScale else 1f,
+        animationSpec = motionScheme.fastSpatialSpec(),
+        label = "micFocusScale"
+    )
     val transition = rememberInfiniteTransition(label = "voicePulse")
     val phase by transition.animateFloat(
         initialValue = 0f,
@@ -363,17 +417,17 @@ private fun MicButton(
         ),
         label = "voicePulsePhase"
     )
-    val scale = if (state.isListening) VoiceMic.scaleAt(phase) else 1f
+    val pulseScale = if (state.isListening) VoiceMic.scaleAt(phase) else 1f
+    val scale = focusScale * pulseScale
+    val circleShape = MaterialShapes.Circle.toShape()
 
-    Box(
+    Surface(
         modifier = Modifier
             .size(Tokens.Control.height)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
             }
-            .clip(CircleShape)
-            .background(background)
             .focusRequester(requester)
             .onFocusChanged { focused = it.isFocused }
             .onPreviewKeyEvent { event ->
@@ -407,14 +461,18 @@ private fun MicButton(
                 indication = null,
                 onClick = callbacks::onVoiceClicked
             ),
-        contentAlignment = Alignment.Center
+        shape = circleShape,
+        color = background,
+        contentColor = tint
     ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_mic),
-            contentDescription = context.getString(R.string.search_by_voice),
-            tint = tint,
-            modifier = Modifier.size(Tokens.Icon.inline)
-        )
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Icon(
+                painter = painterResource(R.drawable.ic_mic),
+                contentDescription = stringResource(R.string.search_by_voice),
+                tint = tint,
+                modifier = Modifier.size(Tokens.Icon.inline)
+            )
+        }
     }
 }
 
@@ -426,25 +484,41 @@ private fun FilterButton(
     requester: FocusRequester,
     onDown: () -> Unit
 ) {
-    val palette = rememberPalette()
-    val context = LocalContext.current
+    val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
     var focused by remember { mutableStateOf(false) }
-    val background = when {
-        focused -> palette.focusedPill
-        state.filterActive -> palette.accent
-        else -> palette.surface10
-    }
-    val tint = when {
-        focused -> palette.onFocusedPill
-        state.filterActive -> palette.onAccent
-        else -> palette.inactive
-    }
+    val background by animateColorAsState(
+        targetValue = when {
+            focused -> colorScheme.inverseSurface
+            state.filterActive -> colorScheme.primary
+            else -> colorScheme.surfaceContainerHigh
+        },
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "filterBackground"
+    )
+    val tint by animateColorAsState(
+        targetValue = when {
+            focused -> colorScheme.inverseOnSurface
+            state.filterActive -> colorScheme.onPrimary
+            else -> colorScheme.onSurfaceVariant
+        },
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "filterTint"
+    )
+    val focusScale by animateFloatAsState(
+        targetValue = if (focused) FocusedControlScale else 1f,
+        animationSpec = motionScheme.fastSpatialSpec(),
+        label = "filterFocusScale"
+    )
+    val circleShape = MaterialShapes.Circle.toShape()
 
-    Box(
+    Surface(
         modifier = Modifier
             .size(Tokens.Control.height)
-            .clip(CircleShape)
-            .background(background)
+            .graphicsLayer {
+                scaleX = focusScale
+                scaleY = focusScale
+            }
             .focusRequester(requester)
             .onFocusChanged { focused = it.isFocused }
             .onPreviewKeyEvent { event ->
@@ -473,14 +547,18 @@ private fun FilterButton(
                 indication = null,
                 onClick = callbacks::onFiltersClicked
             ),
-        contentAlignment = Alignment.Center
+        shape = circleShape,
+        color = background,
+        contentColor = tint
     ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_tune),
-            contentDescription = context.getString(R.string.search_filters),
-            tint = tint,
-            modifier = Modifier.size(Tokens.Icon.inline)
-        )
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Icon(
+                painter = painterResource(R.drawable.ic_tune),
+                contentDescription = stringResource(R.string.search_filters),
+                tint = tint,
+                modifier = Modifier.size(Tokens.Icon.inline)
+            )
+        }
     }
 }
 
@@ -491,7 +569,7 @@ private fun SearchContent(
     callbacks: SearchScreenCallbacks,
     results: ComposeRowsSection
 ) {
-    val palette = rememberPalette()
+    val colorScheme = MaterialTheme.colorScheme
     val contentLeft = dimensionResource(R.dimen.content_left)
     val endMargin = dimensionResource(R.dimen.grid_end_margin)
 
@@ -502,15 +580,9 @@ private fun SearchContent(
     val showEmpty = !showListening && !showSuggestions && !state.hasResults && state.hasSearched && !state.isLoading
 
     Box(Modifier.fillMaxSize()) {
-        AndroidView(
-            factory = { results },
-            update = { view ->
-                view.visibility = if (showResults) View.VISIBLE else View.INVISIBLE
-            },
-            modifier = Modifier.fillMaxSize()
-        )
-
         if (showResults) {
+            RowsContent(results)
+
             if (!state.filterSummary.isNullOrEmpty()) {
                 FilterSummaryText(
                     summary = state.filterSummary,
@@ -521,35 +593,40 @@ private fun SearchContent(
             }
 
             if (state.isLoading) {
-                SearchSpinner(
-                    size = 20.dp,
-                    strokeWidth = 2.dp,
-                    color = palette.accent,
+                LoadingIndicator(
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .padding(top = Tokens.Control.gap)
+                        .size(InlineLoadingIndicatorSize),
+                    color = colorScheme.primary
                 )
             }
         } else {
-            Box(Modifier.fillMaxSize().background(palette.background)) {
-                when {
-                    showListening -> ListeningContent()
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = colorScheme.background
+            ) {
+                Box(Modifier.fillMaxSize()) {
+                    when {
+                        showListening -> ListeningContent()
 
-                    showSuggestions -> SuggestionsList(
-                        state = state,
-                        callbacks = callbacks,
-                        contentLeft = contentLeft,
-                        endMargin = endMargin
-                    )
+                        showSuggestions -> SuggestionsList(
+                            state = state,
+                            callbacks = callbacks,
+                            contentLeft = contentLeft,
+                            endMargin = endMargin
+                        )
 
-                    showLoading -> SearchSpinner(
-                        size = 36.dp,
-                        strokeWidth = 3.dp,
-                        color = palette.accent,
-                        modifier = Modifier.align(Alignment.TopCenter).padding(top = contentLeft)
-                    )
+                        showLoading -> LoadingIndicator(
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = contentLeft)
+                                .size(LoadingIndicatorSize),
+                            color = colorScheme.primary
+                        )
 
-                    showEmpty -> EmptyContent(failed = state.searchFailed)
+                        showEmpty -> EmptyContent(failed = state.searchFailed)
+                    }
                 }
             }
         }
@@ -558,11 +635,10 @@ private fun SearchContent(
 
 @Composable
 private fun FilterSummaryText(summary: String, modifier: Modifier = Modifier) {
-    val palette = rememberPalette()
     Text(
         text = summary,
-        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-        color = palette.accent,
+        style = MaterialTheme.typography.labelLargeEmphasized,
+        color = MaterialTheme.colorScheme.primary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
@@ -576,7 +652,6 @@ private fun SuggestionsList(
     contentLeft: Dp,
     endMargin: Dp
 ) {
-    val palette = rememberPalette()
     val suggestionHeight = dimensionResource(R.dimen.search_suggestion_height)
 
     Column(
@@ -587,8 +662,8 @@ private fun SuggestionsList(
         if (state.query.isEmpty() && state.suggestions.isNotEmpty()) {
             Text(
                 text = stringResource(R.string.search_recent_searches),
-                style = MaterialTheme.typography.labelLarge,
-                color = palette.secondary,
+                style = MaterialTheme.typography.labelLargeEmphasized,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(bottom = FilterSummaryTop)
@@ -616,17 +691,25 @@ private fun SuggestionRow(
     height: Dp,
     callbacks: SearchScreenCallbacks
 ) {
-    val palette = rememberPalette()
+    val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
     var focused by remember { mutableStateOf(false) }
     var longClicked by remember { mutableStateOf(false) }
-    val foreground = if (focused) palette.onFocusedPill else palette.primary
+    val background by animateColorAsState(
+        targetValue = if (focused) colorScheme.inverseSurface else Color.Transparent,
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "suggestionBackground"
+    )
+    val foreground by animateColorAsState(
+        targetValue = if (focused) colorScheme.inverseOnSurface else colorScheme.onSurface,
+        animationSpec = motionScheme.defaultEffectsSpec(),
+        label = "suggestionForeground"
+    )
 
-    Row(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(Tokens.Rail.itemRadius))
-            .background(if (focused) palette.focusedPill else Color.Transparent)
             .onFocusChanged { focused = it.isFocused }
             .onPreviewKeyEvent { event ->
                 val center = event.key == Key.DirectionCenter || event.key == Key.Enter
@@ -664,47 +747,55 @@ private fun SuggestionRow(
                 indication = null,
                 onClick = { callbacks.onSuggestionClicked(suggestion) },
                 onLongClick = { callbacks.onSuggestionLongClicked(suggestion) }
-            )
-            .padding(start = dimensionResource(R.dimen.search_suggestion_icon_start)),
-        verticalAlignment = Alignment.CenterVertically
+            ),
+        shape = MaterialTheme.shapes.large,
+        color = background,
+        contentColor = foreground
     ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_search),
-            contentDescription = null,
-            tint = foreground,
-            modifier = Modifier.size(Tokens.Icon.inline)
-        )
-        Spacer(Modifier.width(Tokens.Control.gap))
-        Text(
-            text = suggestion,
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-            color = foreground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(start = dimensionResource(R.dimen.search_suggestion_icon_start)),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_search),
+                contentDescription = null,
+                tint = foreground,
+                modifier = Modifier.size(Tokens.Icon.inline)
+            )
+            Spacer(Modifier.width(Tokens.Control.gap))
+            Text(
+                text = suggestion,
+                style = MaterialTheme.typography.labelLargeEmphasized,
+                color = foreground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
 @Composable
 private fun ListeningContent() {
-    val palette = rememberPalette()
+    val colorScheme = MaterialTheme.colorScheme
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        ListeningWave(color = palette.accent)
+        ListeningWave(color = colorScheme.primary)
         Spacer(Modifier.height(Tokens.Control.gap))
         Text(
             text = stringResource(R.string.search_listening),
-            style = MaterialTheme.typography.titleLarge,
-            color = palette.primary
+            style = MaterialTheme.typography.titleLargeEmphasized,
+            color = colorScheme.onSurface
         )
         Spacer(Modifier.height(4.dp))
         Text(
             text = stringResource(R.string.search_listening_hint),
             style = MaterialTheme.typography.bodyMedium,
-            color = palette.secondary
+            color = colorScheme.onSurfaceVariant
         )
     }
 }
@@ -743,49 +834,15 @@ private fun ListeningWave(color: Color) {
 
 @Composable
 private fun EmptyContent(failed: Boolean) {
-    val palette = rememberPalette()
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = stringResource(if (failed) R.string.search_error else R.string.search_no_results),
-            style = MaterialTheme.typography.titleLarge,
-            color = palette.secondary,
+            style = MaterialTheme.typography.titleLargeEmphasized,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
-        )
-    }
-}
-
-@Composable
-private fun SearchSpinner(
-    size: Dp,
-    strokeWidth: Dp,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
-    val transition = rememberInfiniteTransition(label = "searchSpinner")
-    val angle by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 900, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "searchSpinnerAngle"
-    )
-
-    Canvas(modifier.size(size)) {
-        val stroke = strokeWidth.toPx()
-        val inset = stroke / 2f
-        drawArc(
-            color = color,
-            startAngle = angle,
-            sweepAngle = 270f,
-            useCenter = false,
-            topLeft = Offset(inset, inset),
-            size = Size(this.size.width - stroke, this.size.height - stroke),
-            style = Stroke(width = stroke, cap = StrokeCap.Round)
         )
     }
 }

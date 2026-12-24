@@ -1,6 +1,8 @@
 package com.campsite1191.cove.ui.modern.search
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.TextUtils
 import android.view.KeyEvent
 import android.view.LayoutInflater
@@ -8,9 +10,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
 import com.campsite1191.cove.R
@@ -20,12 +22,12 @@ import com.campsite1191.cove.manager.CrashRestorer
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.model.search.MediaServiceSearchTagProvider
+import com.campsite1191.cove.model.search.SearchFilterSelection
 import com.campsite1191.cove.model.search.vineyard.Tag
 import com.campsite1191.cove.presenter.BrowsePresenter
 import com.campsite1191.cove.presenter.SearchPresenter
 import com.campsite1191.cove.ui.common.LeanbackActivity
 import com.campsite1191.cove.ui.modern.browse.ComposeRowsSection
-import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.modern.common.Rtl
 import com.campsite1191.cove.ui.modern.compose.CoveTheme
 import com.campsite1191.cove.ui.modern.compose.ShellController
@@ -71,6 +73,8 @@ class SearchFragment :
     private val mutableState = MutableStateFlow(SearchUiState())
     val state: StateFlow<SearchUiState> get() = mutableState.asStateFlow()
     private val controller = SearchScreenController()
+    private val handler = Handler(Looper.getMainLooper())
+    private var suggestionsRunnable: Runnable? = null
 
     private var query = ""
     private var searchedQuery: String? = null
@@ -110,7 +114,7 @@ class SearchFragment :
         focusResultsPending = false
         voicePending = false
 
-        results = ComposeRowsSection(requireContext(), presenter)
+        results = ComposeRowsSection(requireContext(), presenter, createView = false)
 
         voice = VoiceSearch(
             requireContext(),
@@ -169,7 +173,7 @@ class SearchFragment :
                         shellState = shellState,
                         shellController = shellController,
                         shellHost = this@SearchFragment,
-                        clock = { TitleClocks(clockUpdater, Color(ColorScheme.textPrimary(requireContext()))) }
+                        clock = { TitleClocks(clockUpdater, MaterialTheme.colorScheme.onSurface) }
                     )
                 }
             }
@@ -215,6 +219,11 @@ class SearchFragment :
 
     override fun onDestroyView() {
         super.onDestroyView()
+        handler.removeCallbacksAndMessages(null)
+        suggestionsRunnable = null
+        if (this::results.isInitialized) {
+            results.dispose()
+        }
         if (this::clockUpdater.isInitialized) {
             clockUpdater.setEnabled(false)
         }
@@ -328,7 +337,21 @@ class SearchFragment :
     }
 
     override fun onFiltersClicked() {
-        presenter.onSearchSettingsClicked()
+        mutableState.update {
+            it.copy(
+                showFilterDialog = true,
+                filterSelection = presenter.getSearchFilterSelection()
+            )
+        }
+    }
+
+    override fun onFilterDialogDismissed() {
+        mutableState.update { it.copy(showFilterDialog = false) }
+    }
+
+    override fun onFilterSelectionChanged(selection: SearchFilterSelection) {
+        mutableState.update { it.copy(filterSelection = selection) }
+        presenter.setSearchFilterSelection(selection)
     }
 
     override fun onSuggestionClicked(query: String) {
@@ -392,12 +415,12 @@ class SearchFragment :
     }
 
     /**
-     * D-pad edges of the results shelves (a separate ComposeView inside AndroidView), handled before the
-     * nested view tree can consume them: left at the first card reaches the rail, up at the first shelf
+     * D-pad edges of the results shelves (rendered directly in the Search Compose tree), handled before the
+     * focus tree can consume them: left at the first card reaches the rail, up at the first shelf
      * returns to the search field.
      */
     fun onKeyDown(keyCode: Int): Boolean {
-        if (!this::results.isInitialized || !results.hasFocus()) {
+        if (!this::results.isInitialized || !results.hasCardFocus) {
             return false
         }
 
@@ -448,14 +471,20 @@ class SearchFragment :
     private fun loadSuggestions(query: String) {
         val tagsProvider = tagsProvider ?: return
 
-        tagsProvider.search(query) { results ->
-            if (context == null || query != this.query) {
-                return@search
-            }
+        suggestionsRunnable?.let(handler::removeCallbacks)
+        val runnable = Runnable {
+            suggestionsRunnable = null
+            tagsProvider.search(query) { results ->
+                if (context == null || query != this.query) {
+                    return@search
+                }
 
-            val suggestions = results?.mapNotNull { it.tag }?.filter { it.isNotEmpty() }?.distinct().orEmpty()
-            mutableState.update { it.copy(suggestions = suggestions) }
+                val suggestions = results?.mapNotNull { it.tag }?.filter { it.isNotEmpty() }?.distinct().orEmpty()
+                mutableState.update { it.copy(suggestions = suggestions) }
+            }
         }
+        suggestionsRunnable = runnable
+        handler.postDelayed(runnable, SUGGESTIONS_DEBOUNCE_MS)
     }
 
     private fun focusFieldWithKeyboard() {
@@ -495,5 +524,10 @@ class SearchFragment :
             clockUpdater.setEnabled(enabled)
         }
         updateShellSections()
+    }
+
+    private companion object {
+        /** Suggestion typing pause before the network request; cancels while the user keeps typing. */
+        const val SUGGESTIONS_DEBOUNCE_MS = 180L
     }
 }

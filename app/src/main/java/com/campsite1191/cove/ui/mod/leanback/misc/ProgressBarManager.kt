@@ -7,19 +7,14 @@ import android.widget.FrameLayout
 import android.widget.ProgressBar
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.getDrawableOrThrow
-import androidx.leanback.app.BrowseFragment
-import androidx.leanback.app.VerticalGridFragment
 import com.campsite1191.cove.R
 import com.campsite1191.cove.util.Utils
 
 /**
- * Manager for showing/hiding progress bar widget. This class lets user specify an initial
- * delay after which the progress bar will be shown. This is currently being used in
- * [BrowseFragment] & [VerticalGridFragment] to show [ProgressBar]
- * while the data is being loaded.
+ * Manager for showing/hiding the player's progress bar widget: the bar shows after a short
+ * delay and hides shortly after it is told to.
  */
 class ProgressBarManager {
-    private var hideTimeMs = 0L
     private var rootView: ViewGroup? = null
     private var progressBarView: View? = null
     private var enableProgressBar = true
@@ -41,15 +36,6 @@ class ProgressBarManager {
         }
     }
 
-    private val hideRunnable = Runnable {
-        if (userProvidedProgressBar) {
-            progressBarView!!.visibility = View.INVISIBLE
-        } else if (progressBarView != null) {
-            rootView!!.removeView(progressBarView)
-            progressBarView = null
-        }
-    }
-
     /**
      * Sets the root view on which the progress bar will be attached. This class assumes the
      * root view to be [FrameLayout] in order to position the progress bar widget
@@ -67,8 +53,7 @@ class ProgressBarManager {
     fun show() {
         if (enableProgressBar) {
             isShowing = true
-            Utils.removeCallbacks(hideRunnable)
-            Utils.postDelayed(showRunnable, if (System.currentTimeMillis() - hideTimeMs > HIDE_DELAY_MS) SHOW_DELAY_MS else 0)
+            Utils.postDelayed(showRunnable, SHOW_DELAY_MS)
         }
     }
 
@@ -76,10 +61,14 @@ class ProgressBarManager {
      * Hides the progress bar.
      */
     fun hide() {
-        hideTimeMs = System.currentTimeMillis()
         isShowing = false
+        if (userProvidedProgressBar) {
+            progressBarView!!.visibility = View.INVISIBLE
+        } else if (progressBarView != null) {
+            rootView?.removeView(progressBarView)
+            progressBarView = null
+        }
         Utils.removeCallbacks(showRunnable)
-        Utils.postDelayed(hideRunnable, HIDE_DELAY_MS)
     }
 
     fun isShowing(): Boolean = isShowing
@@ -119,9 +108,8 @@ class ProgressBarManager {
     companion object {
         // Default delay for progress bar widget.
         private const val SHOW_DELAY_MS = 500L
-        private const val HIDE_DELAY_MS = 50L
 
-        fun setup(manager: androidx.leanback.app.ProgressBarManager, rootView: ViewGroup?) {
+        fun setup(manager: ProgressBarManager, rootView: ViewGroup?) {
             if (rootView != null) {
                 manager.setProgressBarView(createProgressBar(rootView, Gravity.CENTER))
             }

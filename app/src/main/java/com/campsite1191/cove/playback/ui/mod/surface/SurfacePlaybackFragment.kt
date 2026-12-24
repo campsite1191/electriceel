@@ -7,7 +7,6 @@ import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import androidx.leanback.app.PlaybackSupportFragment
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.AspectRatioFrameLayout.ResizeMode
 import androidx.media3.ui.SubtitleView
@@ -15,14 +14,14 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
 import com.campsite1191.cove.playback.models.manager.PlayerEngine
+import com.campsite1191.cove.playback.ui.host.PlaybackHostFragment
 import com.campsite1191.cove.util.ViewUtil
 import com.campsite1191.cove.util.helpers.Helpers
 
 /**
- * Subclass of [PlaybackSupportFragment] that is responsible for providing a [SurfaceView]
- * and rendering video.
+ * Fragment host that provides a [SurfaceView] (or TextureView) and renders the video on it.
  */
-open class SurfacePlaybackFragment : PlaybackSupportFragment() {
+open class SurfacePlaybackFragment : PlaybackHostFragment() {
     private var videoSurfaceWrapper: SurfaceWrapper? = null
     private var videoSurfaceRoot: AspectRatioFrameLayout? = null
 
@@ -33,7 +32,6 @@ open class SurfacePlaybackFragment : PlaybackSupportFragment() {
     private var zoomPercents = 100
     private var leanbackSubtitles: SubtitleView? = null
     private var subtitlesPadding = 0
-    private var backgroundResId = 0
     private var aspectRatio = 0f
     private var pixelRatio = 1.0f
     private var videoAspectRatio = 0f
@@ -68,7 +66,7 @@ open class SurfacePlaybackFragment : PlaybackSupportFragment() {
         videoSurfaceRoot!!.setAspectRatioListener { _, _, _ -> scaleIfNeeded() }
         leanbackSubtitles = root.findViewById(R.id.leanback_subtitles)
         subtitlesPadding = leanbackSubtitles!!.paddingLeft
-        setBackgroundType(BG_LIGHT)
+        setBackgroundType(PlaybackHostFragment.BG_LIGHT)
         return root
     }
 
@@ -280,23 +278,6 @@ open class SurfacePlaybackFragment : PlaybackSupportFragment() {
 
     protected open fun setPixelRatio(pixelRatio: Float) {
         this.pixelRatio = pixelRatio
-    }
-
-    /**
-     * Setup player's background used when controls are showed.
-     * @param resId background
-     */
-    protected open fun setBackgroundResource(resId: Int) {
-        if (resId <= 0 || backgroundResId == resId) {
-            return
-        }
-
-        val backgroundView = Helpers.getField(this, "mBackgroundView") as View?
-
-        if (backgroundView != null) {
-            backgroundView.setBackgroundResource(resId)
-            backgroundResId = resId
-        }
     }
 
     protected open fun setGravity(gravity: Int) {

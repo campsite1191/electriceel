@@ -892,7 +892,7 @@ class AppDialogUtil private constructor() {
 
             // As YouTube gives them, the latest edited first, or by title, so that they don't move around (Sort options). A new list:
             // the player keeps the one given for the next time (see PlayerUIController).
-            val infos = if (MainUIDataEntryPoint.from(context).getAddToPlaylistSorting() == MainUIData.ADD_TO_PLAYLIST_SORTING_NAME) {
+            val infos = if (MainUIDataEntryPoint.from(context).addToPlaylistSorting == MainUIData.ADD_TO_PLAYLIST_SORTING_NAME) {
                 itemService.sortPlaylistsByTitle(playlistInfos)
             } else {
                 playlistInfos

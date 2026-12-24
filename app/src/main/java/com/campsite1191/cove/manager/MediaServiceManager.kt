@@ -689,7 +689,7 @@ class MediaServiceManager @Inject constructor(
         private fun getMinGroupSize(context: Context?, isGrid: Boolean): Int {
             val mainUIData = MainUIDataEntryPoint.from(context)
 
-            val isScaledUIEnabled = mainUIData.getUIScale() < 0.8f || mainUIData.videoGridScale < 0.8f
+            val isScaledUIEnabled = mainUIData.uiScale < 0.8f || mainUIData.videoGridScale < 0.8f
 
             if (isScaledUIEnabled) {
                 return if (isGrid) MIN_SCALED_GRID_GROUP_SIZE else MIN_SCALED_ROW_GROUP_SIZE

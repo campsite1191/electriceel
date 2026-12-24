@@ -62,7 +62,7 @@ fun ComposeView.setPlayerTopBarContent(state: PlayerTopBarState) {
 
 /**
  * The top bar of the modern player: title over the metadata line, at the player's margin. The
- * corner clock isn't here: it keeps its own view over the scrim (see lb_playback_fragment.xml).
+ * corner clock isn't here: it keeps its own view over the scrim (see playback_host.xml).
  */
 @Composable
 fun PlayerTopBar(state: PlayerTopBarState) {

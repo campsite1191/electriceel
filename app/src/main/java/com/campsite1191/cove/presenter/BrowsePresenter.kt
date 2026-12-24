@@ -296,7 +296,7 @@ class BrowsePresenter @Inject constructor(
 
     private fun initSectionMapping() {
         val country = Locale.getDefault().country
-        val uploadsType = if (getMainUIData().isUploadsOldLookEnabled()) BrowseSection.TYPE_GRID else BrowseSection.TYPE_MULTI_GRID
+        val uploadsType = if (getMainUIData().isUploadsOldLookEnabled) BrowseSection.TYPE_GRID else BrowseSection.TYPE_MULTI_GRID
 
         mSectionsMapping[MediaGroup.TYPE_HOME] =
             BrowseSection(MediaGroup.TYPE_HOME, context!!.getString(R.string.header_home), BrowseSection.TYPE_ROW, R.drawable.icon_home, false)
@@ -627,7 +627,7 @@ class BrowsePresenter @Inject constructor(
     }
 
     fun updateChannelSorting() {
-        val sortingType = getMainUIData().getChannelCategorySorting()
+        val sortingType = getMainUIData().channelCategorySorting
 
         when (sortingType) {
             MainUIData.CHANNEL_SORTING_DEFAULT ->
@@ -648,8 +648,8 @@ class BrowsePresenter @Inject constructor(
      * The Playlists section as a grid or as rows, by title or as YouTube gives it, the latest edited first (Sort options)
      */
     fun updatePlaylistsStyle() {
-        val playlistsStyle = getMainUIData().getPlaylistsStyle()
-        val byTitle = getMainUIData().getPlaylistsSorting() == MainUIData.PLAYLISTS_SORTING_NAME
+        val playlistsStyle = getMainUIData().playlistsStyle
+        val byTitle = getMainUIData().playlistsSorting == MainUIData.PLAYLISTS_SORTING_NAME
 
         when (playlistsStyle) {
             MainUIData.PLAYLISTS_STYLE_GRID -> {
@@ -2286,7 +2286,7 @@ class BrowsePresenter @Inject constructor(
         item
     )
 
-    private fun enableRows(item: Video): Boolean = getMainUIData().isPinnedChannelRowsEnabled() && item.hasChannel() && !item.isPlaylistAsChannel()
+    private fun enableRows(item: Video): Boolean = getMainUIData().isPinnedChannelRowsEnabled && item.hasChannel() && !item.isPlaylistAsChannel()
 
     private fun handleLoadError(error: Throwable?) {
         if (view == null) {

@@ -394,7 +394,7 @@ open class MotherActivity : FragmentActivity() {
         // NOTE: Don't replace with getResources().getDisplayMetrics(). Shows wrong metrics here!
         val displayMetrics = DisplayMetrics()
         windowManager.defaultDisplay.getMetrics(displayMetrics)
-        val uiScale = MainUIDataEntryPoint.from(context).getUIScale()
+        val uiScale = MainUIDataEntryPoint.from(context).uiScale
         // Take into the account screen orientation (e.g. when running on phone)
         val widthPixels = Math.max(displayMetrics.widthPixels, displayMetrics.heightPixels)
         // The display mode may change while the app runs (e.g. the AFR resolution switch): the cached density follows it

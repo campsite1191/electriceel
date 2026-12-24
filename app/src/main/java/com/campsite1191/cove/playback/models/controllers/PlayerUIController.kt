@@ -228,7 +228,7 @@ open class PlayerUIController : BasePlayerController() {
             player.setFormat(format)
             getPlayerData().setFormat(format)
             player.setButtonState(
-                androidx.leanback.R.id.lb_control_closed_captioning,
+                com.campsite1191.cove.R.id.action_closed_captioning,
                 if (FormatItem.SUBTITLE_NONE != matchedFormat && !enabled) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF
             )
             enableSubtitleForChannel(!enabled)
@@ -689,7 +689,7 @@ open class PlayerUIController : BasePlayerController() {
         player.setButtonState(R.id.action_thumbs_down, PlayerUI.BUTTON_OFF)
         player.setChannelIcons(null)
         player.setButtonState(R.id.action_playlist_add, PlayerUI.BUTTON_OFF)
-        player.setButtonState(androidx.leanback.R.id.lb_control_closed_captioning, PlayerUI.BUTTON_OFF)
+        player.setButtonState(com.campsite1191.cove.R.id.action_closed_captioning, PlayerUI.BUTTON_OFF)
         player.setButtonState(R.id.action_video_speed, PlayerUI.BUTTON_OFF)
         player.setButtonState(R.id.action_chat, PlayerUI.BUTTON_OFF)
         player.setButtonState(R.id.action_subscribe, PlayerUI.BUTTON_OFF)
@@ -1075,7 +1075,7 @@ open class PlayerUIController : BasePlayerController() {
             onSearchClicked()
         } else if (buttonId == R.id.action_playlist_add) {
             onPlaylistAddClicked()
-        } else if (buttonId == androidx.leanback.R.id.lb_control_closed_captioning) {
+        } else if (buttonId == com.campsite1191.cove.R.id.action_closed_captioning) {
             onSubtitleClicked(buttonState)
         } else if (buttonId == R.id.action_thumbs_down) {
             onDislikeClicked(buttonState)
@@ -1096,7 +1096,7 @@ open class PlayerUIController : BasePlayerController() {
             }
         } else if (buttonId == R.id.action_repeat) {
             showPlaybackModeDialog()
-        } else if (buttonId == androidx.leanback.R.id.lb_control_closed_captioning) {
+        } else if (buttonId == com.campsite1191.cove.R.id.action_closed_captioning) {
             onSubtitleLongClicked()
         }
     }
@@ -1400,7 +1400,7 @@ open class PlayerUIController : BasePlayerController() {
         val player = getPlayer() ?: return
 
         player.setButtonState(
-            androidx.leanback.R.id.lb_control_closed_captioning,
+            com.campsite1191.cove.R.id.action_closed_captioning,
             if (isSubtitleEnabled() && isSubtitleSelected()) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF
         )
     }

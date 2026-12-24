@@ -1240,4 +1240,7 @@
 <string name="no_btn">No</string>
 <string name="player_play">Play</string>
 <string name="player_pause">Pause</string>
+
+    <string name="player_controls_shown">Media controls shown</string>
+    <string name="player_controls_hidden">Media controls hidden, press d-pad to show</string>
 </resources>

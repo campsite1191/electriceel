@@ -33,8 +33,8 @@ object ActionStyle {
         icon(CommonR.id.action_playlist_add, R.drawable.ic_playlist_add, R.drawable.ic_playlist_add_check)
         icon(CommonR.id.action_playback_queue, R.drawable.ic_queue_music, R.drawable.ic_queue_music_filled)
         // HD and CC keep their outline in both states: the solid badge variants read as a fake focus state.
-        icon(androidx.leanback.R.id.lb_control_closed_captioning, R.drawable.ic_closed_caption)
-        icon(androidx.leanback.R.id.lb_control_high_quality, R.drawable.ic_high_quality)
+        icon(com.campsite1191.cove.R.id.action_closed_captioning, R.drawable.ic_closed_caption)
+        icon(com.campsite1191.cove.R.id.action_high_quality, R.drawable.ic_high_quality)
         icon(CommonR.id.action_video_speed, R.drawable.ic_speed, R.drawable.ic_speed_filled)
         icon(CommonR.id.action_search, R.drawable.ic_search, R.drawable.ic_search_filled)
         icon(CommonR.id.action_seek_interval, R.drawable.ic_timer, R.drawable.ic_timer_filled)

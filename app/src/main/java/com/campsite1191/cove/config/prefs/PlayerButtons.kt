@@ -127,7 +127,7 @@ object PlayerButtons {
         button(PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED, R.id.action_video_speed, R.string.action_video_speed)
         button(
             PlayerTweaksData.PLAYER_BUTTON_SUBTITLES,
-            androidx.leanback.R.id.lb_control_closed_captioning,
+            com.campsite1191.cove.R.id.action_closed_captioning,
             R.string.action_subtitles
         )
         button(PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE, R.id.action_subscribe, R.string.action_subscribe)
@@ -140,7 +140,7 @@ object PlayerButtons {
         button(PlayerTweaksData.PLAYER_BUTTON_PREVIOUS, 0, R.string.action_previous)
         button(
             PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY,
-            androidx.leanback.R.id.lb_control_high_quality,
+            com.campsite1191.cove.R.id.action_high_quality,
             R.string.playback_settings
         )
     }

@@ -30,4 +30,12 @@
 <item name="action_audio_only" type="id"/>
 <item name="channel_new_content" type="id"/>
 <item name="linkify_click_handler" type="id"/>
+<item name="action_play_pause" type="id"/>
+<item name="action_fast_forward" type="id"/>
+<item name="action_rewind" type="id"/>
+<item name="action_skip_next" type="id"/>
+<item name="action_skip_previous" type="id"/>
+<item name="action_closed_captioning" type="id"/>
+<item name="action_high_quality" type="id"/>
+<item name="extra_badge" type="id"/>
 </resources>

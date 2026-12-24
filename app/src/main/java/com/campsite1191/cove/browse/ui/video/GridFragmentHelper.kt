@@ -57,7 +57,7 @@ object GridFragmentHelper {
     }
 
     private fun getMaxColsNumFloatInt(context: Context, cardWidthResId: Int, cardScale: Float): Float {
-        val uiScale = MainUIDataEntryPoint.from(context).getUIScale()
+        val uiScale = MainUIDataEntryPoint.from(context).uiScale
 
         val res = context.getResources()
         val displayWidthPx: Int

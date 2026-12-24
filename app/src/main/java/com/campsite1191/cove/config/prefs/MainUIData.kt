@@ -23,39 +23,122 @@ class MainUIData @Inject constructor(
 ) : DataChangeBase(),
     ProfileChangeListener {
     private val context: Context = context
-    private var mIsCardMultilineTitleEnabled = false
-    private var mIsCardMultilineSubtitleEnabled = false
-    private var mIsCardTextAutoScrollEnabled = false
-    private var cardTitleLinesNum = 0
-    private var uiScale = 0f
-    private var mVideoGridScale = 0f
-    private val colorSchemes: MutableList<ColorScheme> = ArrayList()
+    var isCardMultilineTitleEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isCardMultilineSubtitleEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isCardTextAutoScrollEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var cardTitleLinesNum: Int = 0
+        set(lines) {
+            field = lines
+            persistUnlessRestoring()
+        }
+    var uiScale: Float = 0f
+        set(scale) {
+            field = scale
+            persistUnlessRestoring()
+        }
+    var videoGridScale: Float = 0f
+        set(scale) {
+            field = scale
+            persistUnlessRestoring()
+        }
+    private val colorSchemeList: MutableList<ColorScheme> = ArrayList()
+    val colorSchemes: List<ColorScheme> get() = colorSchemeList
     private var colorSchemeId = 0
-    private var channelCategorySorting = 0
-    private var addToPlaylistSorting = 0
-    private var playlistsSorting = 0
-    private var playlistsStyle = 0
-    private var isUploadsOldLookEnabled = false
-    private var mIsUploadsAutoLoadEnabled = false
-    private var mCardTextScrollSpeed = 0f
+    var channelCategorySorting: Int = 0
+        set(type) {
+            field = type
+            persistUnlessRestoring()
+        }
+    var addToPlaylistSorting: Int = 0
+        set(type) {
+            field = type
+            persistUnlessRestoring()
+        }
+    var playlistsSorting: Int = 0
+        set(type) {
+            field = type
+            persistUnlessRestoring()
+        }
+    var playlistsStyle: Int = 0
+        set(type) {
+            field = type
+            persistUnlessRestoring()
+        }
+    var isUploadsOldLookEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isUploadsAutoLoadEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var cardTextScrollSpeed: Float = 0f
+        set(factor) {
+            field = factor
+            isCardTextAutoScrollEnabled = true
+            persistUnlessRestoring()
+        }
 
     // The items of all the menus, from before each had its own (see restoreMenus)
     private var menuItems: Long = 0
     private var topButtons = 0
-    private var mThumbQuality = 0
+    var thumbQuality: Int = 0
+        set(quality) {
+            field = quality
+            persistUnlessRestoring()
+        }
     private var menuItemsOrdered: MutableList<Long> = ArrayList()
 
     // By the menu (see MENU_VIDEOS...): the items on, and all of its items in their order
     private val menuItemsByMenu = LongArray(MENU_COUNT)
     private val menuItemsOrderedByMenu: MutableList<MutableList<Long>> = ArrayList()
-    private var mIsChannelsFilterEnabled = false
-    private var mIsChannelSearchBarEnabled = false
-    private var isPinnedChannelRowsEnabled = false
-    private var mCardPreviewType = 0
+    var isChannelsFilterEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isChannelSearchBarEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isPinnedChannelRowsEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var cardPreviewType: Int = 0
+        set(type) {
+            field = type
+            persistUnlessRestoring()
+        }
     private val pendingSave = PendingSave { persistStateInt() }
-    private var isUnlocalizedTitlesEnabled = false
+    private var isRestoring = false
+    var isUnlocalizedTitlesEnabled: Boolean = false
+        set(enabled) {
+            field = enabled
+            persistUnlessRestoring()
+        }
     private var uiTweaks: Long = 0
-    private var isShortsDateEnabled = false
+    var isShortsDateEnabled: Boolean = false
+        set(enabled) {
+            field = enabled
+            persistUnlessRestoring()
+        }
 
     init {
         prefs.addListener(this)
@@ -63,151 +146,23 @@ class MainUIData @Inject constructor(
         restoreState()
     }
 
-    val isCardMultilineTitleEnabled: Boolean get() = mIsCardMultilineTitleEnabled
-
-    fun setCardMultilineTitleEnabled(enable: Boolean) {
-        mIsCardMultilineTitleEnabled = enable
-        persistState()
-    }
-
-    val isCardMultilineSubtitleEnabled: Boolean get() = mIsCardMultilineSubtitleEnabled
-
-    fun setCardMultilineSubtitleEnabled(enable: Boolean) {
-        mIsCardMultilineSubtitleEnabled = enable
-        persistState()
-    }
-
-    val isCardTextAutoScrollEnabled: Boolean get() = mIsCardTextAutoScrollEnabled
-
-    fun setCardTextAutoScrollEnabled(enable: Boolean) {
-        mIsCardTextAutoScrollEnabled = enable
-        persistState()
-    }
-
-    fun getCardTitleLinesNum(): Int = cardTitleLinesNum
-
-    fun setCartTitleLinesNum(lines: Int) {
-        cardTitleLinesNum = lines
-        persistState()
-    }
-
-    val thumbQuality: Int get() = mThumbQuality
-
-    fun setThumbQuality(quality: Int) {
-        mThumbQuality = quality
-        persistState()
-    }
-
-    val videoGridScale: Float
-        get() = mVideoGridScale
-
-    fun setVideoGridScale(scale: Float) {
-        mVideoGridScale = scale
-
-        persistState()
-    }
-
-    fun getUIScale(): Float = uiScale
-
-    fun setUIScale(scale: Float) {
-        uiScale = scale
-
-        persistState()
-    }
-
-    fun getColorSchemes(): List<ColorScheme> = colorSchemes
-
     /**
      * The one picked.
      */
-    val colorScheme: ColorScheme
+    var colorScheme: ColorScheme
         get() {
-            for (scheme in colorSchemes) {
+            for (scheme in colorSchemeList) {
                 if (scheme.id == colorSchemeId) {
                     return scheme
                 }
             }
 
-            return colorSchemes[0]
+            return colorSchemeList[0]
         }
-
-    fun setColorScheme(scheme: ColorScheme) {
-        colorSchemeId = scheme.id
-        persistState()
-    }
-
-    fun getChannelCategorySorting(): Int = channelCategorySorting
-
-    fun setChannelCategorySorting(type: Int) {
-        channelCategorySorting = type
-        persistState()
-    }
-
-    fun getAddToPlaylistSorting(): Int = addToPlaylistSorting
-
-    fun setAddToPlaylistSorting(type: Int) {
-        addToPlaylistSorting = type
-        persistState()
-    }
-
-    fun getPlaylistsSorting(): Int = playlistsSorting
-
-    fun setPlaylistsSorting(type: Int) {
-        playlistsSorting = type
-        persistState()
-    }
-
-    fun getPlaylistsStyle(): Int = playlistsStyle
-
-    fun setPlaylistsStyle(type: Int) {
-        playlistsStyle = type
-        persistState()
-    }
-
-    fun isUploadsOldLookEnabled(): Boolean = isUploadsOldLookEnabled
-
-    fun setUploadsOldLookEnabled(enable: Boolean) {
-        isUploadsOldLookEnabled = enable
-        persistState()
-    }
-
-    val isChannelsFilterEnabled: Boolean get() = mIsChannelsFilterEnabled
-
-    fun setChannelsFilterEnabled(enable: Boolean) {
-        mIsChannelsFilterEnabled = enable
-        persistState()
-    }
-
-    fun isPinnedChannelRowsEnabled(): Boolean = isPinnedChannelRowsEnabled
-
-    fun setPinnedChannelRowsEnabled(enable: Boolean) {
-        isPinnedChannelRowsEnabled = enable
-        persistState()
-    }
-
-    val isChannelSearchBarEnabled: Boolean get() = mIsChannelSearchBarEnabled
-
-    fun setChannelSearchBarEnabled(enable: Boolean) {
-        mIsChannelSearchBarEnabled = enable
-        persistState()
-    }
-
-    val isUploadsAutoLoadEnabled: Boolean get() = mIsUploadsAutoLoadEnabled
-
-    fun setUploadsAutoLoadEnabled(enable: Boolean) {
-        mIsUploadsAutoLoadEnabled = enable
-        persistState()
-    }
-
-    val cardTextScrollSpeed: Float get() = mCardTextScrollSpeed
-
-    fun setCardTextScrollSpeed(factor: Float) {
-        mCardTextScrollSpeed = factor
-
-        setCardTextAutoScrollEnabled(true)
-
-        persistState()
-    }
+        set(scheme) {
+            colorSchemeId = scheme.id
+            persistUnlessRestoring()
+        }
 
     /**
      * In the menu (see MENU_VIDEOS...). One it doesn't have isn't.
@@ -230,7 +185,7 @@ class MainUIData @Inject constructor(
     /**
      * In each menu that has them, e.g. for Child mode
      */
-    fun setMenuItemsEnabled(menuItems: Long) {
+    fun enableMenuItems(menuItems: Long) {
         for (menu in 0 until MENU_COUNT) {
             menuItemsByMenu[menu] = menuItemsByMenu[menu] or (menuItems and getMenuItems(menu))
         }
@@ -240,7 +195,7 @@ class MainUIData @Inject constructor(
     /**
      * In each menu
      */
-    fun setMenuItemsDisabled(menuItems: Long) {
+    fun disableMenuItems(menuItems: Long) {
         for (menu in 0 until MENU_COUNT) {
             menuItemsByMenu[menu] = menuItemsByMenu[menu] and menuItems.inv()
         }
@@ -251,7 +206,7 @@ class MainUIData @Inject constructor(
      * Every item of each menu, e.g. for Child mode. The ones past the int bits too (see MENU_ITEM_SUBSCRIPTION_GROUP).
      */
     fun setAllMenuItemsDisabled() {
-        setMenuItemsDisabled(-1L) // ~0L
+        disableMenuItems(-1L) // ~0L
     }
 
     /**
@@ -315,55 +270,35 @@ class MainUIData @Inject constructor(
 
     fun isTopButtonEnabled(button: Int): Boolean = (topButtons and button) == button
 
-    fun setTopButtonEnabled(button: Int) {
+    fun enableTopButton(button: Int) {
         topButtons = topButtons or button
         persistState()
     }
 
-    fun setTopButtonDisabled(button: Int) {
+    fun disableTopButton(button: Int) {
         topButtons = topButtons and button.inv()
-        persistState()
-    }
-
-    val cardPreviewType: Int get() = mCardPreviewType
-
-    fun setCardPreviewType(type: Int) {
-        mCardPreviewType = type
-        persistState()
-    }
-
-    fun isUnlocalizedTitlesEnabled(): Boolean = isUnlocalizedTitlesEnabled
-
-    fun setUnlocalizedTitlesEnabled(enabled: Boolean) {
-        isUnlocalizedTitlesEnabled = enabled
         persistState()
     }
 
     /**
      * The cards of shorts show the date, looked up since they come without it (see ShortsDateManager)
      */
-    fun isShortsDateEnabled(): Boolean = isShortsDateEnabled
-
-    fun setShortsDateEnabled(enabled: Boolean) {
-        isShortsDateEnabled = enabled
-        persistState()
-    }
 
     fun isUiTweakEnabled(uiTweaks: Long): Boolean = (this.uiTweaks and uiTweaks) == uiTweaks
 
-    fun setUiTweakEnabled(uiTweaks: Long) {
+    fun enableUiTweak(uiTweaks: Long) {
         this.uiTweaks = this.uiTweaks or uiTweaks
         persistState()
     }
 
-    fun setUiTweakDisabled(uiTweaks: Long) {
+    fun disableUiTweak(uiTweaks: Long) {
         this.uiTweaks = this.uiTweaks and uiTweaks.inv()
         persistState()
     }
 
     // Listed in display order. The id is what gets persisted, so never change or reuse one.
     private fun initColorSchemes() {
-        colorSchemes.add(
+        colorSchemeList.add(
             ColorScheme(
                 8,
                 R.string.color_scheme_electric_blue,
@@ -373,7 +308,7 @@ class MainUIData @Inject constructor(
                 context
             )
         )
-        colorSchemes.add(
+        colorSchemeList.add(
             ColorScheme(
                 2,
                 R.string.color_scheme_red,
@@ -383,7 +318,7 @@ class MainUIData @Inject constructor(
                 context
             )
         )
-        colorSchemes.add(
+        colorSchemeList.add(
             ColorScheme(
                 1,
                 R.string.color_scheme_dark_grey,
@@ -393,7 +328,7 @@ class MainUIData @Inject constructor(
                 context
             )
         )
-        colorSchemes.add(
+        colorSchemeList.add(
             ColorScheme(
                 0,
                 R.string.color_scheme_teal,
@@ -403,7 +338,7 @@ class MainUIData @Inject constructor(
                 context
             )
         )
-        colorSchemes.add(
+        colorSchemeList.add(
             ColorScheme(
                 6,
                 R.string.color_scheme_dark_blue,
@@ -413,7 +348,7 @@ class MainUIData @Inject constructor(
                 context
             )
         )
-        colorSchemes.add(
+        colorSchemeList.add(
             ColorScheme(
                 5,
                 R.string.color_scheme_dark_grey_monochrome,
@@ -423,7 +358,7 @@ class MainUIData @Inject constructor(
                 context
             )
         )
-        colorSchemes.add(
+        colorSchemeList.add(
             ColorScheme(
                 3,
                 R.string.color_scheme_dark_grey_oled,
@@ -433,7 +368,7 @@ class MainUIData @Inject constructor(
                 context
             )
         )
-        colorSchemes.add(
+        colorSchemeList.add(
             ColorScheme(
                 4,
                 R.string.color_scheme_teal_oled,
@@ -443,7 +378,7 @@ class MainUIData @Inject constructor(
                 context
             )
         )
-        colorSchemes.add(
+        colorSchemeList.add(
             ColorScheme(
                 7,
                 R.string.color_scheme_dark_blue_oled,
@@ -456,91 +391,96 @@ class MainUIData @Inject constructor(
     }
 
     private fun restoreState() {
-        val data = prefs.getProfileData(MAIN_UI_DATA)
+        isRestoring = true
+        try {
+            val data = prefs.getProfileData(MAIN_UI_DATA)
 
-        val split = Helpers.splitData(data)
+            val split = Helpers.splitData(data)
 
-        // isCardAnimatedPreviewsEnabled = Helpers.parseBoolean(split, 0, true);
-        mVideoGridScale = Helpers.parseFloat(split, 1, 1.0f) // 4 cards in a row
-        uiScale = Helpers.parseFloat(split, 2, 1.0f)
-        // 3: below, its default is the skin's
-        mIsCardMultilineTitleEnabled = Helpers.parseBoolean(split, 4, true)
-        channelCategorySorting = Helpers.parseInt(split, 5, CHANNEL_SORTING_NEW_CONTENT)
-        playlistsStyle = Helpers.parseInt(split, 6, PLAYLISTS_STYLE_ROWS)
-        cardTitleLinesNum = Helpers.parseInt(split, 7, 1)
-        mIsCardTextAutoScrollEnabled = Helpers.parseBoolean(split, 8, true)
-        isUploadsOldLookEnabled = Helpers.parseBoolean(split, 9, false)
-        mIsUploadsAutoLoadEnabled = Helpers.parseBoolean(split, 10, true)
-        mCardTextScrollSpeed = Helpers.parseFloat(split, 11, 2f)
-        menuItems = Helpers.parseLong(split, 12, MENU_ITEM_DEFAULT)
-        topButtons = Helpers.parseInt(split, 13, TOP_BUTTON_DEFAULT)
-        // The language top button is gone (see FR-008): a profile that had only it shows the default button
-        if (topButtons == TOP_BUTTON_LANGUAGE_REMOVED) {
-            topButtons = TOP_BUTTON_DEFAULT
-        }
-        // 14
-        mThumbQuality = Helpers.parseInt(split, 15, ClickbaitRemover.THUMB_QUALITY_DEFAULT)
-        mIsCardMultilineSubtitleEnabled = Helpers.parseBoolean(split, 16, true)
-        menuItemsOrdered = Helpers.parseLongList(split, 17)
-        mIsChannelsFilterEnabled = Helpers.parseBoolean(split, 18, true)
-        mIsChannelSearchBarEnabled = Helpers.parseBoolean(split, 19, true)
-        isPinnedChannelRowsEnabled = Helpers.parseBoolean(split, 20, true)
-        mCardPreviewType = Helpers.parseInt(split, 21, CARD_PREVIEW_MUTED)
-        isUnlocalizedTitlesEnabled = Helpers.parseBoolean(split, 22, false)
-        uiTweaks = Helpers.parseLong(split, 23, UI_TWEAK_DEFAULT)
-        isShortsDateEnabled = Helpers.parseBoolean(split, 24, true)
-        // 25 - 31: restoreMenus
-        val isNewUser = TextUtils.isEmpty(data) && prefs.isNewProfile()
-        // 32: the skin, when there were several: modern is the only one now
-        colorSchemeId = Helpers.parseInt(split, 3, if (isNewUser) COLOR_SCHEME_DARK_GREY_OLED else getDefaultColorSchemeId())
-        // 33: restoreMenus
-        addToPlaylistSorting = Helpers.parseInt(split, 34, if (isNewUser) ADD_TO_PLAYLIST_SORTING_LAST_EDITED else ADD_TO_PLAYLIST_SORTING_NAME)
-        playlistsSorting = Helpers.parseInt(split, 35, if (isNewUser) PLAYLISTS_SORTING_LAST_EDITED else PLAYLISTS_SORTING_NAME)
-        // 36: the user-created custom theme, when there was one (removed, see FR-008)
+            // isCardAnimatedPreviewsEnabled = Helpers.parseBoolean(split, 0, true);
+            videoGridScale = Helpers.parseFloat(split, 1, 1.0f) // 4 cards in a row
+            uiScale = Helpers.parseFloat(split, 2, 1.0f)
+            // 3: below, its default is the skin's
+            isCardMultilineTitleEnabled = Helpers.parseBoolean(split, 4, true)
+            channelCategorySorting = Helpers.parseInt(split, 5, CHANNEL_SORTING_NEW_CONTENT)
+            playlistsStyle = Helpers.parseInt(split, 6, PLAYLISTS_STYLE_ROWS)
+            cardTitleLinesNum = Helpers.parseInt(split, 7, 1)
+            isCardTextAutoScrollEnabled = Helpers.parseBoolean(split, 8, true)
+            isUploadsOldLookEnabled = Helpers.parseBoolean(split, 9, false)
+            isUploadsAutoLoadEnabled = Helpers.parseBoolean(split, 10, true)
+            cardTextScrollSpeed = Helpers.parseFloat(split, 11, 2f)
+            menuItems = Helpers.parseLong(split, 12, MENU_ITEM_DEFAULT)
+            topButtons = Helpers.parseInt(split, 13, TOP_BUTTON_DEFAULT)
+            // The language top button is gone (see FR-008): a profile that had only it shows the default button
+            if (topButtons == TOP_BUTTON_LANGUAGE_REMOVED) {
+                topButtons = TOP_BUTTON_DEFAULT
+            }
+            // 14
+            thumbQuality = Helpers.parseInt(split, 15, ClickbaitRemover.THUMB_QUALITY_DEFAULT)
+            isCardMultilineSubtitleEnabled = Helpers.parseBoolean(split, 16, true)
+            menuItemsOrdered = Helpers.parseLongList(split, 17)
+            isChannelsFilterEnabled = Helpers.parseBoolean(split, 18, true)
+            isChannelSearchBarEnabled = Helpers.parseBoolean(split, 19, true)
+            isPinnedChannelRowsEnabled = Helpers.parseBoolean(split, 20, true)
+            cardPreviewType = Helpers.parseInt(split, 21, CARD_PREVIEW_MUTED)
+            isUnlocalizedTitlesEnabled = Helpers.parseBoolean(split, 22, false)
+            uiTweaks = Helpers.parseLong(split, 23, UI_TWEAK_DEFAULT)
+            isShortsDateEnabled = Helpers.parseBoolean(split, 24, true)
+            // 25 - 31: restoreMenus
+            val isNewUser = TextUtils.isEmpty(data) && prefs.isNewProfile()
+            // 32: the skin, when there were several: modern is the only one now
+            colorSchemeId = Helpers.parseInt(split, 3, if (isNewUser) COLOR_SCHEME_DARK_GREY_OLED else defaultColorSchemeId)
+            // 33: restoreMenus
+            addToPlaylistSorting = Helpers.parseInt(split, 34, if (isNewUser) ADD_TO_PLAYLIST_SORTING_LAST_EDITED else ADD_TO_PLAYLIST_SORTING_NAME)
+            playlistsSorting = Helpers.parseInt(split, 35, if (isNewUser) PLAYLISTS_SORTING_LAST_EDITED else PLAYLISTS_SORTING_NAME)
+            // 36: the user-created custom theme, when there was one (removed, see FR-008)
 
-        var idx = -1
-        for (menuItem in MENU_ITEM_DEFAULT_ORDER) {
-            idx++
-            if (!menuItemsOrdered.contains(menuItem)) {
-                if (idx < menuItemsOrdered.size) {
-                    menuItemsOrdered.add(idx, menuItem)
-                } else {
-                    menuItemsOrdered.add(menuItem)
+            var idx = -1
+            for (menuItem in MENU_ITEM_DEFAULT_ORDER) {
+                idx++
+                if (!menuItemsOrdered.contains(menuItem)) {
+                    if (idx < menuItemsOrdered.size) {
+                        menuItemsOrdered.add(idx, menuItem)
+                    } else {
+                        menuItemsOrdered.add(menuItem)
+                    }
+
+                    val isEnabled = (MENU_ITEM_DEFAULT and menuItem) == menuItem
+                    if (isEnabled) {
+                        menuItems = menuItems or menuItem
+                    }
                 }
+            }
 
-                val isEnabled = (MENU_ITEM_DEFAULT and menuItem) == menuItem
-                if (isEnabled) {
-                    menuItems = menuItems or menuItem
+            for (provider in ContextMenuManager(context).getProviders()) {
+                if (!menuItemsOrdered.contains(provider.id)) {
+                    menuItemsOrdered.add(provider.id)
                 }
             }
-        }
 
-        for (provider in ContextMenuManager(context).getProviders()) {
-            if (!menuItemsOrdered.contains(provider.id)) {
-                menuItemsOrdered.add(provider.id)
+            updateDefaultValues()
+
+            restoreMenus(split)
+
+            // A fresh install: each menu has the items picked for it as its defaults (see getFreshMenuItems)
+            if (TextUtils.isEmpty(data)) {
+                for (menu in 0 until MENU_COUNT) {
+                    menuItemsByMenu[menu] = getFreshMenuItems(menu) and getMenuItems(menu)
+                }
             }
-        }
 
-        updateDefaultValues()
-
-        restoreMenus(split)
-
-        // A fresh install: each menu has the items picked for it as its defaults (see getFreshMenuItems)
-        if (TextUtils.isEmpty(data)) {
-            for (menu in 0 until MENU_COUNT) {
-                menuItemsByMenu[menu] = getFreshMenuItems(menu) and getMenuItems(menu)
+            if (isNewUser) {
+                pendingSave.post()
             }
-        }
-
-        if (isNewUser) {
-            pendingSave.post()
+        } finally {
+            isRestoring = false
         }
     }
 
     /**
      * Of an account that never saved a color scheme: Electric Blue
      */
-    private fun getDefaultColorSchemeId(): Int = COLOR_SCHEME_ELECTRIC_BLUE
+    private val defaultColorSchemeId: Int get() = COLOR_SCHEME_ELECTRIC_BLUE
 
     /**
      * The items of each menu and their order. Saved before each menu had its own: the ones of all of them, as far as the menu
@@ -645,6 +585,12 @@ class MainUIData @Inject constructor(
         pendingSave.post()
     }
 
+    private fun persistUnlessRestoring() {
+        if (!isRestoring) {
+            persistState()
+        }
+    }
+
     private fun persistState() {
         onDataChange()
         // Saved right away: a save still pending when the account changes is dropped (see onProfileChanged),
@@ -663,11 +609,11 @@ class MainUIData @Inject constructor(
             MAIN_UI_DATA,
             Helpers.mergeData(
                 null,
-                mVideoGridScale, uiScale, colorSchemeId, mIsCardMultilineTitleEnabled,
-                channelCategorySorting, playlistsStyle, cardTitleLinesNum, mIsCardTextAutoScrollEnabled,
-                isUploadsOldLookEnabled, mIsUploadsAutoLoadEnabled, mCardTextScrollSpeed, this.menuItems, topButtons,
-                null, mThumbQuality, mIsCardMultilineSubtitleEnabled, Helpers.mergeList(menuItemsOrdered),
-                mIsChannelsFilterEnabled, mIsChannelSearchBarEnabled, isPinnedChannelRowsEnabled, mCardPreviewType,
+                videoGridScale, uiScale, colorSchemeId, isCardMultilineTitleEnabled,
+                channelCategorySorting, playlistsStyle, cardTitleLinesNum, isCardTextAutoScrollEnabled,
+                isUploadsOldLookEnabled, isUploadsAutoLoadEnabled, cardTextScrollSpeed, this.menuItems, topButtons,
+                null, thumbQuality, isCardMultilineSubtitleEnabled, Helpers.mergeList(menuItemsOrdered),
+                isChannelsFilterEnabled, isChannelSearchBarEnabled, isPinnedChannelRowsEnabled, cardPreviewType,
                 isUnlocalizedTitlesEnabled, uiTweaks, isShortsDateEnabled, Helpers.mergeList(menuItems),
                 Helpers.mergeList(menuItemsOrderedByMenu[MENU_VIDEOS]),
                 Helpers.mergeList(menuItemsOrderedByMenu[MENU_SUBSCRIPTIONS]),

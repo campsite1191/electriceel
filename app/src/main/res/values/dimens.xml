@@ -4,12 +4,10 @@
     <!-- 320dpi, Amazon Fire TV Stick -->
 
     <dimen name="card_width">200dp</dimen>
-    <dimen name="card_height">110dp</dimen>
     <!-- text_badge_image_view.xml, default: 12sp -->
     <dimen name="card_badge_text_size">14sp</dimen>
 
     <dimen name="shorts_card_width">120dp</dimen>
-    <dimen name="shorts_card_height">200dp</dimen>
 
     <dimen name="tiny_card_width">150dp</dimen>
     <dimen name="tiny_card_height">25dp</dimen>
@@ -76,14 +74,8 @@
     <!-- The line under the title of the comments panel: its number of comments -->
     <dimen name="decor_subtitle_text_size">16sp</dimen>
 
-    <!--
-    MOD: Make card's corner rounded. More info:
-    https://stackoverflow.com/questions/42623677/android-tv-verticalgridfragment-shadow-dimension-and-color
-    https://developer.android.com/reference/androidx/leanback/widget/ShadowOverlayHelper
-    https://developer.android.com/reference/kotlin/androidx/leanback/widget/ListRowPresenter#arechildroundedcornersenabled
-    You can also override ShadowOverlayHelper.Options createShadowOverlayOptions() in
-    ListRowPresenter which gives you some ability to change corner radius and focused and unfocused z.
-    -->
+    <!-- MOD: Make the classic card's corners rounded -->
+
     <dimen name="lb_rounded_rect_corner_radius">12dp</dimen>
 
     <!-- MOD: Zoom factor of focused button (SearchOrbView, default: 120%) -->
@@ -99,14 +91,12 @@
     <!--<dimen name="lb_browse_item_horizontal_spacing">15dp</dimen>-->
     <!--<dimen name="lb_browse_item_vertical_spacing">15dp</dimen>-->
     <dimen name="grid_item_horizontal_spacing">15dp</dimen>
-    <dimen name="grid_item_vertical_spacing">15dp</dimen>
     <dimen name="grid_horizontal_margin">25dp</dimen>
     <!-- Between the section message and the first row, clears the zoom of a focused card -->
     <dimen name="grid_message_padding_bottom">16dp</dimen>
 
     <!-- Browse headers spacing. Origin: 21dp -->
     <!--<dimen name="lb_browse_headers_vertical_spacing">10dp</dimen>-->
-    <dimen name="browse_headers_vertical_spacing">10dp</dimen>
 
     <!-- Vine card widget values -->
     <dimen name="lb_basic_card_main_width">140dp</dimen>
@@ -131,13 +121,6 @@
     <dimen name="activity_vertical_margin">16dp</dimen>
 
     <!-- Tooltip MOD: extracted private values -->
-    <dimen name="tooltip_corner_radius_mod">20dp</dimen>
-    <dimen name="tooltip_horizontal_padding_mod">16dp</dimen>
-    <dimen name="tooltip_margin_mod">8dp</dimen>
-    <dimen name="tooltip_precise_anchor_extra_offset_mod">8dp</dimen>
-    <dimen name="tooltip_precise_anchor_threshold_mod">96dp</dimen>
-    <dimen name="tooltip_vertical_padding_mod">6.5dp</dimen>
-    <dimen name="tooltip_y_offset_non_touch_mod">0dp</dimen>
     <dimen name="tooltip_y_offset_touch_mod">16dp</dimen>
 
     <!-- Keyword filtering: the words of a feed on the whole screen (see KeywordWordsFragment) -->
@@ -178,7 +161,7 @@
     <!-- TV safe area: 5% of 960dp -->
     <dimen name="qr_code_url_padding_horizontal">48dp</dimen>
     <dimen name="qr_code_url_text_size">24sp</dimen>
-    <!-- The QR code of sign-in: the width of the guidance icon (Widget.Leanback.GuidanceIconStyle), so it isn't scaled -->
+    <!-- The QR code of sign-in: the width of the guidance icon, so it isn't scaled -->
     <dimen name="sign_in_qr_code_size">140dp</dimen>
     <!-- The end screen cards over the video (EndScreenView) -->
     <dimen name="end_screen_corner_radius">6dp</dimen>
@@ -234,4 +217,20 @@
 <dimen name="player_suggestions_height">50dp</dimen>
 <dimen name="subtitle_text_size">30sp</dimen>
 <dimen name="dialog_text_size">14dp</dimen>
+
+    <!-- Player controls defaults -->
+    <dimen name="player_progress_default_height">4dp</dimen>
+    <dimen name="player_progress_active_height">6dp</dimen>
+    <dimen name="player_progress_active_radius">6dp</dimen>
+    <integer name="player_controls_fade_in_ms">250</integer>
+    <integer name="player_controls_fade_out_ms">325</integer>
+    <integer name="player_bg_fade_in_ms">325</integer>
+    <integer name="player_bg_fade_out_ms">500</integer>
+    <!-- The classic card layout (ComplexImageCardView) -->
+    <dimen name="legacy_card_info_padding_bottom">8dp</dimen>
+    <dimen name="legacy_card_info_padding_horizontal">11dp</dimen>
+    <dimen name="legacy_card_info_padding_top">7dp</dimen>
+    <dimen name="legacy_card_info_badge_margin">4dp</dimen>
+    <dimen name="legacy_card_info_text_margin">1dp</dimen>
+    <dimen name="player_details_title_padding_adjust_bottom">2dp</dimen>
 </resources>

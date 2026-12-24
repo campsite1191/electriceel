@@ -8,12 +8,6 @@ import android.view.KeyEvent
 import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.getDrawableOrThrow
-import androidx.leanback.media.PlaybackGlueHost
-import androidx.leanback.media.PlayerAdapter
-import androidx.leanback.widget.Action
-import androidx.leanback.widget.ArrayObjectAdapter
-import androidx.leanback.widget.ObjectAdapter
-import androidx.leanback.widget.PlaybackControlsRow
 import coil3.asDrawable
 import coil3.imageLoader
 import coil3.request.CachePolicy
@@ -51,6 +45,11 @@ import com.campsite1191.cove.playback.ui.actions.TwoStateAction
 import com.campsite1191.cove.playback.ui.actions.VideoInfoAction
 import com.campsite1191.cove.playback.ui.actions.VideoLinksAction
 import com.campsite1191.cove.playback.ui.actions.VideoSpeedAction
+import com.campsite1191.cove.playback.ui.glue.Action
+import com.campsite1191.cove.playback.ui.glue.ArrayObjectAdapter
+import com.campsite1191.cove.playback.ui.glue.PlaybackControlsRow
+import com.campsite1191.cove.playback.ui.glue.PlaybackGlueHost
+import com.campsite1191.cove.playback.ui.glue.PlayerAdapter
 import com.campsite1191.cove.playback.ui.playerglue.tweaks.MaxControlsVideoPlayerGlue
 import com.campsite1191.cove.ui.mod.leanback.widget.OnActionLongClickedListener
 import com.campsite1191.cove.util.ChannelAvatars
@@ -69,7 +68,7 @@ import java.util.concurrent.TimeUnit
  *  * [PlaybackControlsRow.FastForwardAction]
  *  * [PlaybackControlsRow.RewindAction]
  *
- * Note that the superclass, [androidx.leanback.media.PlaybackTransportControlGlue], manages the playback controls
+ * Note that the superclass, [com.campsite1191.cove.playback.ui.playerglue.framedrops.PlaybackTransportControlGlue], manages the playback controls
  * row.
  */
 open class VideoPlayerGlue(
@@ -85,12 +84,12 @@ open class VideoPlayerGlue(
 
     private val skipPreviousAction = PlaybackControlsRow.SkipPreviousAction(context)
     private val skipNextAction = PlaybackControlsRow.SkipNextAction(context)
-    private val fastForwardAction = PlaybackControlsRow.FastForwardAction(context)
-    private val rewindAction = PlaybackControlsRow.RewindAction(context)
+    private val fastForwardAction = PlaybackControlsRow.FastForwardAction()
+    private val rewindAction = PlaybackControlsRow.RewindAction()
     private val actions = HashMap<Int, PlaybackAction>()
     private val leanbackActions = HashMap<Int, LeanbackPlaybackAction>()
-    private val playerTweaksData = PlayerTweaksDataEntryPoint.from(getContext())
-    private val generalData = GeneralDataEntryPoint.from(getContext())
+    private val playerTweaksData = PlayerTweaksDataEntryPoint.from(context)
+    private val generalData = GeneralDataEntryPoint.from(context)
     private var previousAction = KeyEvent.ACTION_UP
 
     // A load started for an earlier video doesn't replace the avatar of the next one
@@ -222,7 +221,7 @@ open class VideoPlayerGlue(
     }
 
     private fun hasCornerClocks(): Boolean {
-        val playerData = PlayerDataEntryPoint.from(getContext())
+        val playerData = PlayerDataEntryPoint.from(context)
         return playerData.isGlobalClockEnabled() || playerData.isGlobalEndingTimeEnabled()
     }
 
@@ -333,7 +332,7 @@ open class VideoPlayerGlue(
         val request = ++channelIconRequest
 
         if (iconUrls == null || iconUrls.isEmpty()) {
-            channelAction.icon = ContextCompat.getDrawable(getContext(), com.campsite1191.cove.R.drawable.action_channel)
+            channelAction.icon = ContextCompat.getDrawable(context, com.campsite1191.cove.R.drawable.action_channel)
             invalidatePlaybackAction(channelAction)
             return
         }
@@ -342,7 +341,7 @@ open class VideoPlayerGlue(
 
         if (iconUrls.size > 1) {
             ChannelAvatars.loadGroup(
-                getContext(),
+                context,
                 iconUrls,
                 Math.min(originIcon.intrinsicWidth, originIcon.intrinsicHeight)
             ) { avatar ->
@@ -353,8 +352,8 @@ open class VideoPlayerGlue(
             return
         }
 
-        getContext().imageLoader.enqueue(
-            ImageRequest.Builder(getContext())
+        context.imageLoader.enqueue(
+            ImageRequest.Builder(context)
                 .data(iconUrls[0])
                 .size(originIcon.intrinsicWidth, originIcon.intrinsicHeight)
                 .transformations(CircleCropTransformation()) // resize image
@@ -363,7 +362,7 @@ open class VideoPlayerGlue(
                 .target(
                     onSuccess = { image ->
                         if (request == channelIconRequest) {
-                            setChannelIcon(channelAction, image.asDrawable(getContext().resources))
+                            setChannelIcon(channelAction, image.asDrawable(context.resources))
                         }
                     }
                 )
@@ -378,7 +377,7 @@ open class VideoPlayerGlue(
     }
 
     fun setNextTitle(title: CharSequence?) {
-        skipNextAction.setLabel1(title ?: getContext().getString(com.campsite1191.cove.R.string.lb_playback_controls_skip_next))
+        skipNextAction.label1 = title ?: context.getString(com.campsite1191.cove.R.string.lb_playback_controls_skip_next)
         invalidateUi(skipNextAction)
     }
 
@@ -512,13 +511,13 @@ open class VideoPlayerGlue(
             // Notify adapter of action changes to handle primary actions, such as, play/pause.
             notifyActionChanged(
                 action,
-                getControlsRow().getPrimaryActionsAdapter() as ArrayObjectAdapter?
+                getControlsRow().primaryActionsAdapter
             )
 
             // Notify adapter of action changes to handle secondary actions, such as, thumbs up/down and repeat.
             notifyActionChanged(
                 action,
-                getControlsRow().getSecondaryActionsAdapter() as ArrayObjectAdapter?
+                getControlsRow().secondaryActionsAdapter
             )
         }
     }
@@ -547,14 +546,8 @@ open class VideoPlayerGlue(
         var action: Action? = null
         val controlsRow = getControlsRow()
 
-        if (controlsRow != null) {
-            val primaryActionsAdapter: ObjectAdapter = controlsRow.getPrimaryActionsAdapter()
-            action = controlsRow.getActionForKeyCode(primaryActionsAdapter, keyCode)
-
-            if (action == null) {
-                action = controlsRow.getActionForKeyCode(controlsRow.getSecondaryActionsAdapter(), keyCode)
-            }
-        }
+        action = controlsRow.getActionForKeyCode(controlsRow.primaryActionsAdapter, keyCode)
+            ?: controlsRow.getActionForKeyCode(controlsRow.secondaryActionsAdapter, keyCode)
 
         return action
     }
@@ -571,9 +564,9 @@ open class VideoPlayerGlue(
         action.enabled = false
         val icon = action.icon
         action.icon = ActionHelpers.createDrawable(
-            getContext(),
+            context,
             icon as BitmapDrawable?,
-            ActionHelpers.getIconGrayedOutColor(getContext())
+            ActionHelpers.getIconGrayedOutColor(context)
         )
         invalidatePlaybackAction(action)
     }
@@ -586,7 +579,7 @@ open class VideoPlayerGlue(
             return false
         }
 
-        return (action.id == androidx.leanback.R.id.lb_control_closed_captioning || action.id == com.campsite1191.cove.R.id.action_video_speed) &&
+        return (action.id == com.campsite1191.cove.R.id.action_closed_captioning || action.id == com.campsite1191.cove.R.id.action_video_speed) &&
             (action.onLongClick?.invoke(action) ?: false) // replace short with long
     }
 

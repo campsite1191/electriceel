@@ -208,7 +208,7 @@ class UriBackgroundManager(private val activity: Activity) {
     }
 
     /**
-     * @return whether the player's layout has the cover (see lb_playback_fragment)
+     * @return whether the player's layout has the cover (see playback_host)
      */
     private fun setSurfaceCovered(covered: Boolean, color: Int): Boolean {
         val cover: View? = activity.findViewById(R.id.video_surface_cover)

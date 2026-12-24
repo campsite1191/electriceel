@@ -66,7 +66,7 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
     /**
      * Not kept: the option is the account's (see MainUIData)
      */
-    private fun isEnabled(): Boolean = MainUIDataEntryPoint.from(mContext).isShortsDateEnabled()
+    private fun isEnabled(): Boolean = MainUIDataEntryPoint.from(mContext).isShortsDateEnabled
 
     /**
      * Holds until the dates of the shorts that come without are known (see HiddenVideoResolver).

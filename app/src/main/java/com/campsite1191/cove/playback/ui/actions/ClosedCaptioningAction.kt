@@ -5,13 +5,13 @@ import android.content.Context
 /**
  * An action for displaying a CC (Closed Captioning) icon.
  *
- * Its id is the Leanback one: the player's settings and the modern action styles are keyed by it.
+ * The player's settings and the modern action styles are keyed by its id.
  */
 class ClosedCaptioningAction(context: Context) :
     TwoStateAction(
         context,
-        androidx.leanback.R.id.lb_control_closed_captioning,
-        androidx.leanback.R.drawable.lb_ic_cc
+        com.campsite1191.cove.R.id.action_closed_captioning,
+        com.campsite1191.cove.R.drawable.ic_player_cc
     ) {
     init {
         val labels = arrayOfNulls<String>(2)

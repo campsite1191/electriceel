@@ -78,7 +78,7 @@ class StreamedManagerTest {
         mData.setMode(SectionFilterData.MODE_MARK)
         CollaborationsDataEntryPoint.from(mContext).setMode(mCollaborationsMode)
         WatchLaterDataEntryPoint.from(mContext).setMode(mWatchLaterMode)
-        MainUIDataEntryPoint.from(mContext).setShortsDateEnabled(mShortsDateEnabled)
+        MainUIDataEntryPoint.from(mContext).isShortsDateEnabled = mShortsDateEnabled
         deleteVideosFile()
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
@@ -276,8 +276,8 @@ class StreamedManagerTest {
         mWatchLaterMode = watchLaterData.getMode()
         watchLaterData.setMode(SectionFilterData.MODE_SHOW)
         val mainUIData: MainUIData = MainUIDataEntryPoint.from(mContext)
-        mShortsDateEnabled = mainUIData.isShortsDateEnabled()
-        mainUIData.setShortsDateEnabled(false)
+        mShortsDateEnabled = mainUIData.isShortsDateEnabled
+        mainUIData.isShortsDateEnabled = false
         val aiSListData = AiSListFilterDataEntryPoint.from(mContext)
 
         for (list in intArrayOf(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.LIST_WARNLIST)) {

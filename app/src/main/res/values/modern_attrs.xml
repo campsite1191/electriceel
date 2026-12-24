@@ -47,4 +47,12 @@
     <!-- What's drawn pure white (the check marks and boxes, the add and settings icons, the account picker's title): not
          modernTextPrimary, a shade off white. -->
     <attr name="Foreground" format="reference|color" />
+    <!-- Player controls -->
+    <attr name="playerProgressPrimaryColor" format="reference|color" />
+    <attr name="playerProgressSecondaryColor" format="reference|color" />
+    <attr name="playerControlsIconHighlightColor" format="reference|color" />
+    <attr name="playerDetailsTitleStyle" format="reference" />
+    <attr name="playerDetailsSubtitleStyle" format="reference" />
+    <attr name="playerDetailsBodyStyle" format="reference" />
+    <attr name="defaultBrandColor" format="reference|color" />
 </resources>

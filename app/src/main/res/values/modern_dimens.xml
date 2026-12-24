@@ -39,7 +39,6 @@
     <!-- Space after the last column of a grid -->
     <dimen name="grid_end_margin">48dp</dimen>
     <dimen name="first_shelf_y">81dp</dimen>
-    <dimen name="shelf_header_size">18sp</dimen>
     <dimen name="shelf_header_line_height">24dp</dimen>
     <dimen name="shelf_spacing">18dp</dimen>
     <dimen name="shelf_header_top">6dp</dimen>
@@ -196,14 +195,9 @@
     <dimen name="signin_code_size">24sp</dimen>
 
     <!-- Search -->
-    <dimen name="search_field_width">492dp</dimen>
     <dimen name="search_field_text">18sp</dimen>
-    <dimen name="search_panel_top">87dp</dimen>
-    <dimen name="search_results_top">269.5dp</dimen>
-    <dimen name="search_results_height">459dp</dimen>
     <dimen name="search_suggestion_height">33dp</dimen>
     <dimen name="search_suggestion_icon_start">10.5dp</dimen>
-    <dimen name="search_suggestion_text_start">37.5dp</dimen>
 
     <!-- Channel -->
     <dimen name="channel_left">48dp</dimen>
@@ -281,7 +275,6 @@
     <dimen name="dialog_page_preview_summary_size">15sp</dimen>
     <!-- Loading spinner, the same everywhere -->
     <dimen name="spinner_size">48dp</dimen>
-    <dimen name="search_progress_top">300dp</dimen>
     <!-- Lists that scroll under a title (side panels) fade over this length -->
     <dimen name="panel_fading_edge">24dp</dimen>
     <!-- Page states (empty, error, sign in): StatePage -->

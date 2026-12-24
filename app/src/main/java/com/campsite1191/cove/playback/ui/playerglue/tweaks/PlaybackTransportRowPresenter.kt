@@ -34,20 +34,16 @@ import androidx.annotation.ColorInt
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.getColorOrThrow
 import androidx.core.view.isVisible
-import androidx.leanback.R
-import androidx.leanback.widget.AbstractDetailsDescriptionPresenter
-import androidx.leanback.widget.OnActionClickedListener
-import androidx.leanback.widget.PlaybackControlsRow
-import androidx.leanback.widget.PlaybackRowPresenter
-import androidx.leanback.widget.PlaybackSeekDataProvider
-import androidx.leanback.widget.PlaybackSeekUi
-import androidx.leanback.widget.Presenter
-import androidx.leanback.widget.RowPresenter
-import com.campsite1191.cove.R as AppR
-import com.campsite1191.cove.R as CommonR
+import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.di.PlayerDataEntryPoint
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
+import com.campsite1191.cove.playback.ui.glue.AbstractDetailsDescriptionPresenter
+import com.campsite1191.cove.playback.ui.glue.OnActionClickedListener
+import com.campsite1191.cove.playback.ui.glue.PlaybackControlsRow
+import com.campsite1191.cove.playback.ui.glue.PlaybackRowPresenter
+import com.campsite1191.cove.playback.ui.glue.PlaybackSeekDataProvider
+import com.campsite1191.cove.playback.ui.glue.PlaybackSeekUi
 import com.campsite1191.cove.ui.mod.leanback.misc.SeekBar
 import com.campsite1191.cove.util.helpers.DateHelper
 import java.lang.ref.WeakReference
@@ -57,7 +53,7 @@ import kotlin.math.roundToInt
 /**
  * A PlaybackTransportRowPresenter renders a [PlaybackControlsRow] to display a
  * series of playback control buttons. Typically this row will be the first row in a fragment
- * such as the [androidx.leanback.app.PlaybackSupportFragment].
+ * such as the [com.campsite1191.cove.playback.ui.host.PlaybackHostFragment].
  *
  * The detailed description is rendered using a [Presenter] passed in
  * [setDescriptionPresenter]. This can be an instance of
@@ -96,10 +92,10 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
      */
     open inner class ViewHolder(
         rootView: View,
-        descriptionPresenter: Presenter?
+        descriptionPresenter: AbstractDetailsDescriptionPresenter?
     ) : PlaybackRowPresenter.ViewHolder(rootView),
         PlaybackSeekUi {
-        val mDescriptionViewHolder: Presenter.ViewHolder?
+        val mDescriptionViewHolder: AbstractDetailsDescriptionPresenter.ViewHolder?
         val mImageView: ImageView
         val mDescriptionDock: ViewGroup
 
@@ -188,20 +184,20 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             mDescriptionDock = rootView.findViewById(R.id.description_dock)
             mCurrentTime = rootView.findViewById(R.id.current_time)
             mTotalTime = rootView.findViewById(R.id.total_time)
-            mLiveText = rootView.context.getString(CommonR.string.badge_live)
-            mQualityInfo = rootView.findViewById(AppR.id.quality_info)
-            mEndingTime = rootView.findViewById(AppR.id.ending_time)
-            mEndingTimeFormat = rootView.context.getString(CommonR.string.player_ending_time)
-            mRemainingTimeFormat = rootView.context.getString(CommonR.string.player_remaining_time)
-            mTimeInfo = rootView.findViewById(AppR.id.time_info)
-            mQualitySeparator = rootView.findViewById(AppR.id.quality_separator)
-            mTimeSeparator = rootView.findViewById(AppR.id.time_separator)
+            mLiveText = rootView.context.getString(R.string.badge_live)
+            mQualityInfo = rootView.findViewById(R.id.quality_info)
+            mEndingTime = rootView.findViewById(R.id.ending_time)
+            mEndingTimeFormat = rootView.context.getString(R.string.player_ending_time)
+            mRemainingTimeFormat = rootView.context.getString(R.string.player_remaining_time)
+            mTimeInfo = rootView.findViewById(R.id.time_info)
+            mQualitySeparator = rootView.findViewById(R.id.quality_separator)
+            mTimeSeparator = rootView.findViewById(R.id.time_separator)
             mShowsQualityInfo = mQualityInfo != null && mTimeInfo != null &&
-                mTimeInfo.findViewById<View>(AppR.id.quality_info) != null
+                mTimeInfo.findViewById<View>(R.id.quality_info) != null
             if (!mShowsQualityInfo && mQualityInfo != null) {
                 mQualityInfo.visibility = View.GONE
             }
-            mTopEdge = rootView.findViewById(AppR.id.top_edge)
+            mTopEdge = rootView.findViewById(R.id.top_edge)
             mTopEdge.setOnFocusChangeListener { _, hasFocus ->
                 if (hasFocus) {
                     mTopEdge.clearFocus()
@@ -428,7 +424,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         /**
          * @return The ViewHolder for description.
          */
-        fun getDescriptionViewHolder(): Presenter.ViewHolder? = mDescriptionViewHolder
+        fun getDescriptionViewHolder(): AbstractDetailsDescriptionPresenter.ViewHolder? = mDescriptionViewHolder
 
         override fun setPlaybackSeekUiClient(client: PlaybackSeekUi.Client?) {
             mSeekClient = client
@@ -439,12 +435,12 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                 return true
             }
             val seekClient = mSeekClient
-            if (seekClient == null || !seekClient.isSeekEnabled || mTotalTimeInMs <= 0) {
+            if (seekClient == null || !seekClient.isSeekEnabled() || mTotalTimeInMs <= 0) {
                 return false
             }
             mInSeek = true
             seekClient.onSeekStarted()
-            mSeekDataProvider = seekClient.playbackSeekDataProvider
+            mSeekDataProvider = seekClient.getPlaybackSeekDataProvider()
             mPositions = mSeekDataProvider?.seekPositions
             val positions = mPositions
             if (positions != null) {
@@ -507,13 +503,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             }
         }
 
-        fun dispatchItemSelection() {
-            if (!isSelected) {
-                return
-            }
-            onItemViewSelectedListener?.onItemSelected(null, null, this, row)
-        }
-
         /**
          * Returns the TextView that showing total time label. This method might be used in
          * [onSetDurationLabel].
@@ -572,9 +561,9 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                     ContextCompat.getColor(
                         context,
                         if (liveState == LIVE_AT_EDGE) {
-                            AppR.color.player_live_dot
+                            R.color.player_live_dot
                         } else {
-                            AppR.color.player_live_dot_behind
+                            R.color.player_live_dot_behind
                         }
                     )
                 )
@@ -846,15 +835,10 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
     var mSecondaryProgressColor = Color.TRANSPARENT
     var mProgressColorSet = false
     var mSecondaryProgressColorSet = false
-    var mDescriptionPresenter: Presenter? = null
+    var mDescriptionPresenter: AbstractDetailsDescriptionPresenter? = null
     var mOnActionClickedListener: OnActionClickedListener? = null
 
-    private var mRowLayoutId = AppR.layout.playback_transport_row
-
-    init {
-        setHeaderPresenter(null)
-        setSelectEffectEnabled(false)
-    }
+    private var mRowLayoutId = R.layout.playback_transport_row
 
     /**
      * Replace the row layout. Views are bound by id, so a layout must keep the original ids.
@@ -866,7 +850,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
     /**
      * @param descriptionPresenter Presenter for displaying item details.
      */
-    fun setDescriptionPresenter(descriptionPresenter: Presenter?) {
+    fun setDescriptionPresenter(descriptionPresenter: AbstractDetailsDescriptionPresenter?) {
         mDescriptionPresenter = descriptionPresenter
     }
 
@@ -900,7 +884,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
 
     /**
      * Sets the secondary color for the progress bar.  If not set, a default from
-     * the theme [R.attr.playbackProgressSecondaryColor] will be used.
+     * the theme [R.attr.playerProgressSecondaryColor] will be used.
      * @param color Color used to draw secondary progress.
      */
     fun setSecondaryProgressColor(@ColorInt color: Int) {
@@ -915,7 +899,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
     @ColorInt
     fun getSecondaryProgressColor(): Int = mSecondaryProgressColor
 
-    override fun onReappear(rowViewHolder: RowPresenter.ViewHolder) {
+    override fun onReappear(rowViewHolder: PlaybackRowPresenter.ViewHolder) {
         val vh = rowViewHolder as ViewHolder
         if (vh.view.hasFocus()) {
             // Reset position in mode 'Seek with confirmation (play while seeking)'
@@ -927,7 +911,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         }
     }
 
-    override fun createRowViewHolder(parent: ViewGroup): RowPresenter.ViewHolder {
+    override fun createRowViewHolder(parent: ViewGroup): PlaybackRowPresenter.ViewHolder {
         val v = LayoutInflater.from(parent.context).inflate(mRowLayoutId, parent, false)
         val vh = ViewHolder(v, mDescriptionPresenter)
         initRow(vh)
@@ -964,11 +948,11 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             })
     }
 
-    override fun onBindRowViewHolder(holder: RowPresenter.ViewHolder, item: Any) {
+    override fun onBindRowViewHolder(holder: PlaybackRowPresenter.ViewHolder, item: Any) {
         super.onBindRowViewHolder(holder, item)
 
         val vh = holder as ViewHolder
-        val row = vh.row as PlaybackControlsRow
+        val row = vh.row ?: return
 
         if (row.item == null) {
             vh.mDescriptionDock.visibility = View.GONE
@@ -993,9 +977,9 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         row.setOnPlaybackProgressChangedListener(vh.mListener)
     }
 
-    override fun onUnbindRowViewHolder(holder: RowPresenter.ViewHolder) {
+    override fun onUnbindRowViewHolder(holder: PlaybackRowPresenter.ViewHolder) {
         val vh = holder as ViewHolder
-        val row = vh.row as? PlaybackControlsRow
+        val row = vh.row
 
         val descriptionViewHolder = vh.mDescriptionViewHolder
         if (descriptionViewHolder != null) {
@@ -1018,10 +1002,10 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
     protected open fun onProgressBarClicked(vh: ViewHolder?) {
         if (vh != null) {
             val playPauseAction = vh.mPlayPauseAction
-                ?: PlaybackControlsRow.PlayPauseAction(vh.view.context).also {
+                ?: PlaybackControlsRow.PlayPauseAction().also {
                     vh.mPlayPauseAction = it
                 }
-            vh.onItemViewClickedListener?.onItemClicked(vh, playPauseAction, vh, vh.row)
+            vh.onItemClicked?.invoke(playPauseAction)
             mOnActionClickedListener?.onActionClicked(playPauseAction)
         }
     }
@@ -1040,14 +1024,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
      */
     fun getDefaultSeekIncrement(): Float = mDefaultSeekIncrement
 
-    override fun onRowViewSelected(vh: RowPresenter.ViewHolder, selected: Boolean) {
-        super.onRowViewSelected(vh, selected)
-        if (selected) {
-            (vh as ViewHolder).dispatchItemSelection()
-        }
-    }
-
-    override fun onRowViewAttachedToWindow(vh: RowPresenter.ViewHolder) {
+    override fun onRowViewAttachedToWindow(vh: PlaybackRowPresenter.ViewHolder) {
         super.onRowViewAttachedToWindow(vh)
         val descriptionPresenter = mDescriptionPresenter
         val descriptionViewHolder = (vh as ViewHolder).mDescriptionViewHolder
@@ -1056,7 +1033,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         }
     }
 
-    override fun onRowViewDetachedFromWindow(vh: RowPresenter.ViewHolder) {
+    override fun onRowViewDetachedFromWindow(vh: PlaybackRowPresenter.ViewHolder) {
         super.onRowViewDetachedFromWindow(vh)
         val descriptionPresenter = mDescriptionPresenter
         val descriptionViewHolder = (vh as ViewHolder).mDescriptionViewHolder
@@ -1125,20 +1102,20 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         private fun getDefaultProgressColor(context: Context): Int {
             val outValue = TypedValue()
             if (context.theme.resolveAttribute(
-                    R.attr.playbackProgressPrimaryColor,
+                    R.attr.playerProgressPrimaryColor,
                     outValue,
                     true
                 )
             ) {
                 return context.resources.getColor(outValue.resourceId)
             }
-            return context.resources.getColor(R.color.lb_playback_progress_color_no_theme)
+            return context.resources.getColor(R.color.player_progress_default)
         }
 
         private fun getDefaultSecondaryProgressColor(context: Context): Int {
             val outValue = TypedValue()
             if (context.theme.resolveAttribute(
-                    R.attr.playbackProgressSecondaryColor,
+                    R.attr.playerProgressSecondaryColor,
                     outValue,
                     true
                 )
@@ -1146,7 +1123,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                 return context.resources.getColor(outValue.resourceId)
             }
             return context.resources.getColor(
-                R.color.lb_playback_progress_secondary_color_no_theme
+                R.color.player_progress_secondary_default
             )
         }
     }

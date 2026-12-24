@@ -1,20 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- MOD: add image wrapper, move layout_viewType attr from the main image -->
+<!-- MOD: add image wrapper -->
 
-<merge xmlns:android="http://schemas.android.com/apk/res/android"
-       xmlns:app="http://schemas.android.com/apk/res-auto">
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- NOTE: layout_viewType moved from the nested main image -->
     <com.campsite1191.cove.ui.widgets.complexcardview.ComplexImageView
         android:id="@+id/main_image_wrapper"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:layout_viewType="main">
+        android:layout_height="match_parent">
     </com.campsite1191.cove.ui.widgets.complexcardview.ComplexImageView>
 
     <RelativeLayout
         android:id="@+id/info_field"
-        style="?attr/imageCardViewInfoAreaStyle">
+        style="@style/LegacyCard.InfoArea">
     </RelativeLayout>
 
 </merge>

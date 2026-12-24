@@ -23,20 +23,14 @@ import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import androidx.annotation.CallSuper
-import androidx.leanback.media.MediaPlayerAdapter
-import androidx.leanback.media.PlaybackGlue
-import androidx.leanback.media.PlaybackGlueHost
-import androidx.leanback.media.PlayerAdapter
-import androidx.leanback.widget.Action
-import androidx.leanback.widget.ArrayObjectAdapter
-import androidx.leanback.widget.OnActionClickedListener
-import androidx.leanback.widget.PlaybackControlsRow
-import androidx.leanback.widget.PlaybackRowPresenter
-import androidx.leanback.widget.PlaybackTransportRowPresenter
-import androidx.leanback.widget.Presenter
-import com.campsite1191.cove.config.prefs.PlayerData
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-import com.campsite1191.cove.playback.ui.playerglue.tooltips.ControlButtonPresenterSelector
+import com.campsite1191.cove.playback.ui.glue.Action
+import com.campsite1191.cove.playback.ui.glue.ArrayObjectAdapter
+import com.campsite1191.cove.playback.ui.glue.OnActionClickedListener
+import com.campsite1191.cove.playback.ui.glue.PlaybackControlsRow
+import com.campsite1191.cove.playback.ui.glue.PlaybackGlue
+import com.campsite1191.cove.playback.ui.glue.PlaybackGlueHost
+import com.campsite1191.cove.playback.ui.glue.PlaybackRowPresenter
+import com.campsite1191.cove.playback.ui.glue.PlayerAdapter
 
 /**
  * A base abstract class for managing a [PlaybackControlsRow] being displayed in
@@ -257,11 +251,6 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
     open fun isControlsOverlayAutoHideEnabled(): Boolean = mFadeWhenPlaying
 
     /**
-     * Presenter selector of the primary and secondary control buttons.
-     */
-    protected open fun onCreateControlButtonPresenterSelector(): ControlButtonPresenterSelector = ControlButtonPresenterSelector(PlayerDataEntryPoint.from(context).isTooltipsEnabled)
-
-    /**
      * Sets the controls row to be managed by the glue layer. If
      * [PlaybackControlsRow.getPrimaryActionsAdapter] is not provided, a default
      * [ArrayObjectAdapter] will be created and initialized in
@@ -278,13 +267,13 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
         controlsRow.duration = -1L
         controlsRow.bufferedPosition = -1L
         if (controlsRow.primaryActionsAdapter == null) {
-            val adapter = ArrayObjectAdapter(onCreateControlButtonPresenterSelector())
+            val adapter = ArrayObjectAdapter()
             onCreatePrimaryActions(adapter)
             controlsRow.primaryActionsAdapter = adapter
         }
         // Add secondary actions
         if (controlsRow.secondaryActionsAdapter == null) {
-            val secondaryActions = ArrayObjectAdapter(onCreateControlButtonPresenterSelector())
+            val secondaryActions = ArrayObjectAdapter()
             onCreateSecondaryActions(secondaryActions)
             getControlsRow().secondaryActionsAdapter = secondaryActions
         }
@@ -318,9 +307,9 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
         onMetadataChanged()
     }
 
-    final override fun isPlaying(): Boolean = mPlayerAdapter.isPlaying
+    final override fun isPlaying(): Boolean = mPlayerAdapter.isPlaying()
 
-    override fun isPrepared(): Boolean = mPlayerAdapter.isPrepared
+    override fun isPrepared(): Boolean = mPlayerAdapter.isPrepared()
 
     /**
      * Whether a seek to the position is refused (e.g. a rewind past a live stream's start, see PlaybackFragment#refuseRewind).
@@ -392,9 +381,7 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
     }
 
     private fun updateProgress() {
-        mControlsRow?.setCurrentPosition(
-            if (mPlayerAdapter.isPrepared) getCurrentPosition() else -1L
-        )
+        mControlsRow?.currentPosition = if (mPlayerAdapter.isPrepared()) getCurrentPosition() else -1L
     }
 
     @CallSuper
@@ -405,31 +392,29 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
     }
 
     private fun updateBufferedProgress() {
-        mControlsRow?.setBufferedPosition(mPlayerAdapter.bufferedPosition)
+        mControlsRow?.bufferedPosition = mPlayerAdapter.getBufferedPosition()
     }
 
     @CallSuper
     protected open fun onUpdateDuration() {
-        mControlsRow?.setDuration(
-            if (mPlayerAdapter.isPrepared) mPlayerAdapter.duration else -1L
-        )
+        mControlsRow?.duration = if (mPlayerAdapter.isPrepared()) mPlayerAdapter.getDuration() else -1L
     }
 
     /**
      * @return The duration of the media item in milliseconds.
      */
     val duration: Long
-        get() = mPlayerAdapter.duration
+        get() = mPlayerAdapter.getDuration()
 
     /**
      * @return The current position of the media item in milliseconds.
      */
-    open fun getCurrentPosition(): Long = mPlayerAdapter.currentPosition
+    open fun getCurrentPosition(): Long = mPlayerAdapter.getCurrentPosition()
 
     /**
      * @return The current buffered position of the media item in milliseconds.
      */
-    fun getBufferedPosition(): Long = mPlayerAdapter.bufferedPosition
+    fun getBufferedPosition(): Long = mPlayerAdapter.getBufferedPosition()
 
     /**
      * Sets the drawable representing cover image. The drawable will be rendered by default
@@ -442,7 +427,7 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
             return
         }
         mCover = cover
-        mControlsRow?.setImageDrawable(mCover)
+        mControlsRow?.imageDrawable = mCover
         host?.notifyPlaybackRowChanged()
     }
 
@@ -516,7 +501,7 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
 
         if (DEBUG) Log.v(TAG, "updateRowMetadata")
 
-        controlsRow.setImageDrawable(art)
+        controlsRow.imageDrawable = art
         controlsRow.duration = duration
         controlsRow.currentPosition = getCurrentPosition()
 
@@ -564,7 +549,7 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
     /**
      * Returns a bitmask of actions supported by the media player.
      */
-    open fun getSupportedActions(): Long = mPlayerAdapter.supportedActions
+    open fun getSupportedActions(): Long = mPlayerAdapter.getSupportedActions()
 
     companion object {
         /**

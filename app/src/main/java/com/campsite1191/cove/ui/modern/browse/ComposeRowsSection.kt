@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.campsite1191.cove.ui.modern.browse
 
 import android.content.Context
@@ -14,6 +16,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -31,8 +35,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.view.isNotEmpty
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
 import com.campsite1191.cove.R
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.model.Video
@@ -84,7 +86,8 @@ internal data class FocusRequest(val key: String, val generation: Long)
  */
 class ComposeRowsSection(
     context: Context,
-    private val presenter: VideoGroupPresenter
+    private val presenter: VideoGroupPresenter,
+    createView: Boolean = true
 ) : FrameLayout(context),
     Section {
     private var scope = createScope()
@@ -105,14 +108,21 @@ class ComposeRowsSection(
     private var focusGeneration = 0L
     private var focusedShelfIndex = 0
     private var focusedItemIndex = 0
+    private var focusedCardKey: String? = null
     private val lastFocusedItemByShelf = mutableMapOf<Int, Int>()
     private val shelfIds = IdentityHashMap<Any, Int>()
     private var nextShelfId = 0
 
+    /** A card of the rendered rows currently has the focus (including the direct-Compose Search host). */
+    val hasCardFocus: Boolean
+        get() = focusedCardKey != null
+
     init {
-        val composeView = ComposeView(context)
-        composeView.setContent { CoveTheme { RowsContent(this) } }
-        addView(composeView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        if (createView) {
+            val composeView = ComposeView(context)
+            composeView.setContent { CoveTheme { RowsContent(this) } }
+            addView(composeView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        }
     }
 
     private fun createScope() = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -147,8 +157,17 @@ class ComposeRowsSection(
         publish()
         focusedShelfIndex = 0
         focusedItemIndex = 0
+        focusedCardKey = null
         lastFocusedItemByShelf.clear()
         _state.update { it.copy(focusedShelf = 0) }
+    }
+
+    /**
+     * Releases the publishing scope of a section rendered directly in another Compose host.
+     */
+    fun dispose() {
+        scope.cancel()
+        focusedCardKey = null
     }
 
     override fun isEmpty(): Boolean = model.isEmpty()
@@ -238,6 +257,14 @@ class ComposeRowsSection(
         }
     }
 
+    internal fun onCardFocusChanged(key: String, focused: Boolean) {
+        if (focused) {
+            focusedCardKey = key
+        } else if (focusedCardKey == key) {
+            focusedCardKey = null
+        }
+    }
+
     internal fun onCardClicked(video: Video) {
         presenter.onVideoItemClicked(video)
     }
@@ -305,7 +332,7 @@ class ComposeRowsSection(
 }
 
 @Composable
-private fun RowsContent(section: ComposeRowsSection) {
+internal fun RowsContent(section: ComposeRowsSection) {
     val state by section.state.collectAsState()
     val focusRequest by section.focusRequests.collectAsState()
     val listState = rememberLazyListState()
@@ -397,7 +424,8 @@ private fun ShelfRow(
         if (title != null) {
             Text(
                 text = title.sentenceCase() ?: "",
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleLargeEmphasized,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
@@ -471,6 +499,7 @@ private fun ShelfRow(
                     onClick = { section.onCardClicked(video) },
                     onLongClick = { section.onCardLongClicked(video) },
                     onFocusChanged = { focused ->
+                        section.onCardFocusChanged(requesterKey, focused)
                         if (focused) {
                             focusedItemIndex = itemIndex
                             section.onCardFocused(shelfIndex, shelf, itemIndex, video)

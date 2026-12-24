@@ -28,7 +28,7 @@ open class HQDialogController : BasePlayerController() {
     }
 
     override fun onButtonClicked(buttonId: Int, buttonState: Int) {
-        if (buttonId == androidx.leanback.R.id.lb_control_high_quality) {
+        if (buttonId == com.campsite1191.cove.R.id.action_high_quality) {
             onHighQualityClicked()
         }
     }

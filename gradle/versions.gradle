@@ -32,7 +32,6 @@ project.ext {
     kotlinCoreXVersion = '1.20.0' // 1.15+ requires compileSdk 35+, 1.20 requires 37. https://mvnrepository.com/artifact/androidx.core/core-ktx
     coreXVersion = '1.20.0' // keep in step with kotlinCoreXVersion
     appCompatXVersion = '1.8.0'
-    leanbackXVersion = '1.2.0'
     annotationXVersion = '1.11.0' // webkit and tvprovider require 1.8.1+, cronet-okhttp 1.9.1, okhttp 5.4+ 1.10.0
     recyclerviewXVersion = '1.4.0' // 1.4.0 requires compileSdk 35+
     preferenceXVersion = '1.2.1'

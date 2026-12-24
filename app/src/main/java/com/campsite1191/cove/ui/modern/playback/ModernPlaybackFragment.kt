@@ -19,10 +19,6 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.getColorOrThrow
 import androidx.core.view.isVisible
-import androidx.leanback.media.PlayerAdapter
-import androidx.leanback.widget.BaseGridView
-import androidx.leanback.widget.OnChildViewHolderSelectedListener
-import androidx.leanback.widget.VerticalGridView
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.compose.SURFACE_TYPE_SURFACE_VIEW
@@ -35,6 +31,7 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.controllers.VideoLoaderController
 import com.campsite1191.cove.playback.ui.PlaybackFragment
+import com.campsite1191.cove.playback.ui.glue.PlayerAdapter
 import com.campsite1191.cove.playback.ui.other.Media3PlayerAdapter
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue.OnActionClickedListener
@@ -62,17 +59,6 @@ import kotlin.math.min
 class ModernPlaybackFragment : PlaybackFragment() {
     @Inject lateinit var videoMenuPresenter: VideoMenuPresenter
     private val styleProgress = ViewTreeObserver.OnGlobalLayoutListener { styleOverlay() }
-    private val rowSelected = object : OnChildViewHolderSelectedListener() {
-        override fun onChildViewHolderSelected(
-            parent: RecyclerView,
-            child: RecyclerView.ViewHolder?,
-            position: Int,
-            subposition: Int
-        ) {
-            showControlsRow(position)
-        }
-    }
-    private var rowsGrid: VerticalGridView? = null
     private var glue: ModernVideoPlayerGlue? = null
     private var shorts: ShortsOverlay? = null
     private var topBar: ComposeView? = null
@@ -184,12 +170,12 @@ class ModernPlaybackFragment : PlaybackFragment() {
     }
 
     override fun showControlsOverlay(runAnimation: Boolean) {
-        val wasVisible = isControlsOverlayVisible
+        val wasVisible = isControlsOverlayVisible()
         super.showControlsOverlay(runAnimation)
         updateSuggestionsVisibility()
         updateTopBar(
             if (isTopBarShown) 1f else 0f,
-            resources.getInteger(androidx.leanback.R.integer.lb_playback_controls_fade_in_ms)
+            resources.getInteger(R.integer.player_controls_fade_in_ms)
         )
 
         // Like the reference, the controls appear with the focus on play/pause (after the key that showed them has been
@@ -207,7 +193,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
 
     override fun hideControlsOverlay(runAnimation: Boolean) {
         super.hideControlsOverlay(runAnimation)
-        updateTopBar(0f, resources.getInteger(androidx.leanback.R.integer.lb_playback_controls_fade_out_ms))
+        updateTopBar(0f, resources.getInteger(R.integer.player_controls_fade_out_ms))
         suggestionsCompose?.visibility = View.GONE
         suggestionsFocused = false
         isSuggestionsPending = false
@@ -371,7 +357,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
     }
 
     private val isTopBarShown: Boolean
-        get() = isControlsOverlayVisible && !isShortsMode && getPlayerRowIndex() == 0
+        get() = isControlsOverlayVisible() && !isShortsMode && getPlayerRowIndex() == 0
 
     // Suggestions
 
@@ -621,7 +607,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
     override fun setPlayerRowIndex(index: Int) {
         if (index == 0) {
             isSuggestionsPending = false
-            if (isControlsOverlayVisible) {
+            if (isControlsOverlayVisible()) {
                 requestControlsFocus()
             }
             showControlsRow(0)
@@ -664,7 +650,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
         val compose = suggestionsCompose ?: return
 
         // GONE, not just transparent: the host must not take the focus (or a key) while the controls have it
-        val shown = isControlsOverlayVisible && !isShortsMode && getPlayerRowIndex() != 0
+        val shown = isControlsOverlayVisible() && !isShortsMode && getPlayerRowIndex() != 0
         compose.visibility = if (shown) View.VISIBLE else View.GONE
     }
 
@@ -749,7 +735,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
         // a quick up to the progress bar stays there (#166)
         focusPlayOnShow = false
 
-        if (event.keyCode == KeyEvent.KEYCODE_DPAD_UP && !isControlsOverlayVisible &&
+        if (event.keyCode == KeyEvent.KEYCODE_DPAD_UP && !isControlsOverlayVisible() &&
             !mPlayerTweaksData.isQuickSkipVideosAltEnabled && !isDpadUpNextChapter()
         ) {
             notifyKey(event)
@@ -768,7 +754,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
         }
 
         // Down from the controls goes into the suggestions, as it did with the rows; up from their first row back
-        if (event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN && isControlsOverlayVisible && !suggestionsFocused && !isSuggestionsEmpty()) {
+        if (event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN && isControlsOverlayVisible() && !suggestionsFocused && !isSuggestionsEmpty()) {
             notifyKey(event)
             requestSuggestionsFocus(0, 0)
             return true
@@ -949,7 +935,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
     private fun styleOverlay() {
         val root = view ?: return
 
-        styleRowsGrid(root)
+        showControlsRow(0)
         styleDescription(root)
         styleProgress(root)
         styleTransport(root)
@@ -1037,43 +1023,6 @@ class ModernPlaybackFragment : PlaybackFragment() {
     }
 
     /**
-     * Controls row starts at the top of the screen, suggestions peek from the bottom.
-     */
-    private fun styleRowsGrid(root: View) {
-        val view = root.findViewById<View>(androidx.leanback.R.id.container_list)
-
-        if (view !is VerticalGridView) {
-            return
-        }
-
-        if (view !== rowsGrid) {
-            rowsGrid = view
-            view.addOnChildViewHolderSelectedListener(rowSelected)
-        }
-
-        // The base fragment may restore its own alignment (and the rows their alpha) when the overlay is shown again
-        alignRows(view)
-        showControlsRow(view.selectedPosition)
-    }
-
-    /**
-     * One window alignment for every row: suggestions sit in the middle of the screen,
-     * the controls row reaches the top through its own item alignment (see [ModernVideoPlayerGlue]).
-     * Nothing changes while scrolling, so the rows move in one smooth step.
-     */
-    private fun alignRows(grid: VerticalGridView) {
-        val offset = resources.getDimensionPixelSize(R.dimen.player_suggestions_top)
-
-        if (grid.windowAlignment != BaseGridView.WINDOW_ALIGN_NO_EDGE || grid.windowAlignmentOffset != offset) {
-            grid.windowAlignment = BaseGridView.WINDOW_ALIGN_NO_EDGE
-            grid.windowAlignmentOffsetPercent = BaseGridView.WINDOW_ALIGN_OFFSET_PERCENT_DISABLED
-            grid.itemAlignmentOffset = 0
-            grid.itemAlignmentOffsetPercent = 0f
-            grid.windowAlignmentOffset = offset
-        }
-    }
-
-    /**
      * Like the reference, controls and title make room for the suggestions.
      */
     private fun showControlsRow(selectedPosition: Int) {
@@ -1093,7 +1042,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
         }
 
         updateTopBar(
-            if (isControlsOverlayVisible && !isShortsMode && rowIndex <= 0) 1f else 0f,
+            if (isControlsOverlayVisible() && !isShortsMode && rowIndex <= 0) 1f else 0f,
             Theme.ANIM_FAST_MS
         )
     }
@@ -1108,8 +1057,8 @@ class ModernPlaybackFragment : PlaybackFragment() {
      * one line the spacing changes nothing anyway (none after the last line).
      */
     private fun styleDescription(root: View) {
-        val title = root.findViewById<View>(androidx.leanback.R.id.lb_details_description_title)
-        val subtitle = root.findViewById<View>(androidx.leanback.R.id.lb_details_description_subtitle)
+        val title = root.findViewById<View>(R.id.player_details_title)
+        val subtitle = root.findViewById<View>(R.id.player_details_subtitle)
 
         // The Compose top bar shows the same lines: the View card stays for the description presenter's binds, never shown.
         // The whole container, after every layout: the bind makes its views (the image, the dock, the text views) visible
