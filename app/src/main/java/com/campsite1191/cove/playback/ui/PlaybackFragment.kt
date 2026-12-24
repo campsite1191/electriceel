@@ -35,17 +35,7 @@ import androidx.core.graphics.withTranslation
 import androidx.leanback.app.RowsSupportFragment
 import androidx.leanback.media.PlayerAdapter
 import androidx.leanback.widget.ArrayObjectAdapter
-import androidx.leanback.widget.BaseGridView
 import androidx.leanback.widget.ClassPresenterSelector
-import androidx.leanback.widget.HeaderItem
-import androidx.leanback.widget.ListRow
-import androidx.leanback.widget.ListRowPresenter
-import androidx.leanback.widget.ObjectAdapter
-import androidx.leanback.widget.OnItemViewSelectedListener
-import androidx.leanback.widget.Presenter
-import androidx.leanback.widget.Row
-import androidx.leanback.widget.RowPresenter
-import androidx.leanback.widget.RowPresenter.ViewHolder
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.text.CueGroup
@@ -57,15 +47,10 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import com.campsite1191.cove.R
-import com.campsite1191.cove.browse.adapter.LeanbackVideoGroupAdapter
-import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
-import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
 import com.campsite1191.cove.config.prefs.GeneralData
-import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.PlayerClockData
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
-import com.campsite1191.cove.di.MainUIDataEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
@@ -91,24 +76,17 @@ import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue.OnActionClickedListener
 import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.presenter.CardHold
-import com.campsite1191.cove.presenter.CustomListRowPresenter
 import com.campsite1191.cove.presenter.PlaybackPresenter
-import com.campsite1191.cove.presenter.base.LongClickable
-import com.campsite1191.cove.presenter.base.OnItemLongPressedListener
 import com.campsite1191.cove.ui.common.LeanbackActivity
 import com.campsite1191.cove.ui.common.UriBackgroundManager
 import com.campsite1191.cove.ui.mod.leanback.misc.ProgressBarManager
-import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 import com.campsite1191.cove.ui.widgets.chat.LiveChatView
 import com.campsite1191.cove.ui.widgets.endscreen.EndScreenView
 import com.campsite1191.cove.ui.widgets.infocard.InfoCardView
 import com.campsite1191.cove.ui.widgets.time.CornerClocksUpdater
 import com.campsite1191.cove.ui.widgets.time.setCornerClocksContent
 import com.campsite1191.cove.util.CompactInfo
-import com.campsite1191.cove.util.RowContinuation
 import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.util.ViewUtil
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.view.PlaybackView
@@ -116,8 +94,6 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.InputStream
-import java.util.Collections
-import java.util.WeakHashMap
 import javax.inject.Inject
 
 /**
@@ -131,7 +107,6 @@ open class PlaybackFragment :
     private companion object {
         private val TAG = PlaybackFragment::class.java.simpleName
         private const val SELECTED_VIDEO_ID = "SelectedVideoId"
-        private const val SUGGESTIONS_START_INDEX = 1
 
         // The views segment of the line ("23M views", "No views")
         private val VIEWS_PART = Regex("(?i)^(no|[0-9][0-9.,]*[kmb]?)[\\s\\u00A0]+views?$")
@@ -231,19 +206,6 @@ open class PlaybackFragment :
     @Inject
     lateinit var playerClockData: PlayerClockData
     private var rowsAdapter: ArrayObjectAdapter? = null
-    private lateinit var rowPresenter: CustomListRowPresenter
-    private lateinit var cardPresenter: Presenter
-    private lateinit var shortsPresenter: Presenter
-    private var chaptersPresenter: Presenter? = null
-    private lateinit var videoGroupAdapters: HashMap<Int, VideoGroupObjectAdapter>
-    private val rowContinuation = RowContinuation()
-
-    /**
-     * The grids that lay out one item past their ends already (see [ViewUtil.preloadNextItem]): the rows list is the same
-     * one across engine restarts
-     */
-    private val preloadedGrids: MutableSet<BaseGridView> =
-        Collections.newSetFromMap(WeakHashMap<BaseGridView, Boolean>())
 
     private lateinit var exoPlayerController: ExoPlayerController
     private lateinit var playerInitializer: PlayerFactory
@@ -294,7 +256,6 @@ open class PlaybackFragment :
         }
 
         selectedVideoId = savedInstanceState?.getString(SELECTED_VIDEO_ID, null)
-        videoGroupAdapters = HashMap()
         backgroundManager = getLeanbackActivity()!!.getBackgroundManager()
         backgroundManager.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.player_background))
         playerInitializer = PlayerFactory(requireContext())
@@ -306,9 +267,6 @@ open class PlaybackFragment :
         if (playbackPresenter.getVideo() != null) {
             selectedVideoId = null
         }
-
-        initPresenters()
-        setupEventListeners()
     }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
@@ -1070,19 +1028,11 @@ open class PlaybackFragment :
             R.id.playback_controls_dock
         ) as RowsSupportFragment?
 
-        /*
-         * To add a new row to the mPlayerAdapter and not lose the controls row that is provided by the
-         * glue, we need to compose a new row with the controls row and our related videos row.
-         *
-         * We start by creating a new {@link ClassPresenterSelector}. Then add the controls row from
-         * the media player glue, then add the related videos row.
-         */
         val presenterSelector = ClassPresenterSelector()
         presenterSelector.addClassPresenter(
             playerGlue!!.getControlsRow().javaClass,
             playerGlue!!.getPlaybackRowPresenter()
         )
-        presenterSelector.addClassPresenter(ListRow::class.java, rowPresenter)
 
         rowsAdapter = ArrayObjectAdapter(presenterSelector)
 
@@ -1090,159 +1040,6 @@ open class PlaybackFragment :
         rowsAdapter!!.add(playerGlue!!.getControlsRow())
 
         setAdapter(rowsAdapter)
-
-        // The rows past the shown ones are bound (and their cards' images load) before they scroll in
-        rowsSupportFragment?.getVerticalGridView()?.let { preloadNextItem(it) }
-    }
-
-    /**
-     * Lays out one item past each end of the grid once, so the items there are bound and their images load before they
-     * scroll in (see [ViewUtil.preloadNextItem]).
-     */
-    private fun preloadNextItem(gridView: BaseGridView) {
-        if (preloadedGrids.add(gridView)) {
-            ViewUtil.preloadNextItem(gridView)
-        }
-    }
-
-    private fun initPresenters() {
-        // Shared by the rows and their cards, so all bound together shows together
-        val imageHold = CardHold()
-        rowPresenter = object : CustomListRowPresenter(getRowFocusZoomFactor(), isRowFocusDimmerEnabled()) {
-            override fun createRowViewHolder(parent: ViewGroup): RowPresenter.ViewHolder {
-                val holder = super.createRowViewHolder(parent)
-
-                // The cards of the row past its end are bound (and their images load) before they scroll in
-                if (holder is ListRowPresenter.ViewHolder) {
-                    preloadNextItem(holder.gridView)
-                }
-
-                onRowViewHolderCreated(holder)
-                return holder
-            }
-
-            override fun onBindRowViewHolder(holder: RowPresenter.ViewHolder, item: Any) {
-                super.onBindRowViewHolder(holder, item)
-
-                focusPendingSuggestedItem(holder)
-            }
-
-            override fun onRowViewSelected(holder: RowPresenter.ViewHolder, selected: Boolean) {
-                super.onRowViewSelected(holder, selected)
-
-                updatePlayerBackground()
-
-                // Don't select the pending item here because multiple items will be focused.
-                // if (selected) {
-                //    focusPendingSuggestedItem();
-                // }
-            }
-        }
-        rowPresenter.enableImageHold(imageHold)
-        rowPresenter.enableChildRoundedCorners(getMainUIData().isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS))
-        onRowPresenterCreated(rowPresenter)
-
-        cardPresenter = onCreateCardPresenter(imageHold)
-        shortsPresenter = onCreateShortsPresenter(imageHold)
-        chaptersPresenter = onCreateChaptersPresenter(imageHold)
-    }
-
-    protected open fun getRowFocusZoomFactor(): Int = ViewUtil.FOCUS_ZOOM_FACTOR
-
-    protected open fun isRowFocusDimmerEnabled(): Boolean = ViewUtil.FOCUS_DIMMER_ENABLED
-
-    /**
-     * Called once the suggestions row presenter is created, before any row is bound.
-     */
-    protected open fun onRowPresenterCreated(presenter: ListRowPresenter) {
-        // NOP
-    }
-
-    /**
-     * Called for every suggestions row view holder.
-     */
-    protected open fun onRowViewHolderCreated(holder: RowPresenter.ViewHolder) {
-        // NOP
-    }
-
-    /**
-     * @param imageHold shared by the rows and their cards, so all bound together shows together (see CardHold)
-     */
-    protected open fun onCreateCardPresenter(imageHold: CardHold): CardPresenter {
-        val presenter = CardPresenter(R.dimen.card_width, R.dimen.card_height)
-        presenter.enableImageHold(imageHold)
-        return presenter
-    }
-
-    protected open fun onCreateShortsPresenter(imageHold: CardHold): CardPresenter {
-        val presenter = CardPresenter(R.dimen.shorts_card_width, R.dimen.shorts_card_height)
-        presenter.enableImageHold(imageHold)
-        return presenter
-    }
-
-    /**
-     * Presenter of the chapters row. Null to use the card presenter.
-     */
-    protected open fun onCreateChaptersPresenter(imageHold: CardHold): Presenter? = null
-
-    private fun setupEventListeners() {
-        setOnItemViewClickedListener(ItemViewClickedListener())
-        setOnItemViewSelectedListener(ItemViewSelectedListener())
-        (cardPresenter as LongClickable).setOnItemViewLongPressedListener(ItemViewLongPressedListener())
-        (shortsPresenter as LongClickable).setOnItemViewLongPressedListener(ItemViewLongPressedListener())
-        (chaptersPresenter as LongClickable?)?.setOnItemViewLongPressedListener(ItemViewLongPressedListener())
-    }
-
-    private inner class ItemViewLongPressedListener : OnItemLongPressedListener {
-        override fun onItemLongPressed(view: View, item: Any?) {
-            if (item is Video) {
-                playbackPresenter.onSuggestionItemLongClicked(item)
-            }
-        }
-    }
-
-    private inner class ItemViewClickedListener : androidx.leanback.widget.OnItemViewClickedListener {
-        override fun onItemClicked(
-            itemViewHolder: Presenter.ViewHolder?,
-            item: Any?,
-            rowViewHolder: RowPresenter.ViewHolder?,
-            row: Row?
-        ) {
-            if (item is Video) {
-                playbackPresenter.onSuggestionItemClicked(item)
-            }
-        }
-    }
-
-    private inner class ItemViewSelectedListener : OnItemViewSelectedListener {
-        override fun onItemSelected(
-            itemViewHolder: Presenter.ViewHolder?,
-            item: Any?,
-            rowViewHolder: RowPresenter.ViewHolder?,
-            row: Row?
-        ) {
-            if (item is Video) {
-                backgroundManager.setBackgroundFrom(item)
-
-                checkScrollEnd(item)
-            }
-        }
-
-        private fun checkScrollEnd(item: Video) {
-            for (adapter in videoGroupAdapters.values) {
-                val index = adapter.indexOf(item)
-
-                if (index != -1) {
-                    val continuation = rowContinuation.onItemSelected(adapter, index)
-                    if (continuation == RowContinuation.END) {
-                        playbackPresenter.onScrollEnd(item)
-                    } else if (continuation == RowContinuation.NEAR_END) {
-                        playbackPresenter.onScrollNearEnd(item)
-                    }
-                    break
-                }
-            }
-        }
     }
 
     private inner class PlayerActionListener : OnActionClickedListener {
@@ -1934,210 +1731,23 @@ open class PlaybackFragment :
     }
 
     override fun updateSuggestions(group: VideoGroup) {
-        val rowsAdapter = rowsAdapter
-        if (rowsAdapter == null) {
-            Log.e(TAG, "Related videos row not initialized yet.")
-            return
-        }
-
-        if (group.isEmpty()) {
-            Log.e(TAG, "Suggestions row is empty!")
-            return
-        }
-
-        if (group.action == VideoGroup.ACTION_SYNC) {
-            val adapter = videoGroupAdapters[group.id]
-            if (adapter != null) {
-                adapter.sync(group)
-            }
-            return
-        } else if (group.action == VideoGroup.ACTION_REPLACE) {
-            val adapter = videoGroupAdapters[group.id]
-            if (adapter != null) {
-                adapter.clear()
-                adapter.add(group)
-                return
-            }
-        }
-
-        val existingAdapter = GridFragmentHelper.findRelatedAdapter(videoGroupAdapters, group) { frozen -> freeze(frozen) }
-
-        if (existingAdapter == null) {
-            val rowHeader = HeaderItem(group.title)
-            val videoGroupId = group.id // Create unique int from category.
-
-            val presenter: Presenter =
-                if (group.isShorts()) {
-                    shortsPresenter
-                } else if (group.isChapters() && chaptersPresenter != null) {
-                    chaptersPresenter!!
-                } else {
-                    cardPresenter
-                }
-            val videoGroupAdapter = VideoGroupObjectAdapter(group)
-
-            videoGroupAdapters[videoGroupId] = videoGroupAdapter
-            // Its last card hidden by the filters (e.g. a channel blocked): no empty row is left, as after a removal (see
-            // removeSuggestions). The suggestions of the next video come with their rows. Not another row with its id.
-            videoGroupAdapter.setOnFiltered {
-                if (rowsAdapter == null || videoGroupAdapters[videoGroupId] !== videoGroupAdapter || !videoGroupAdapter.isEmpty()) {
-                    return@setOnFiltered
-                }
-
-                val index = getRowAdapterIndex(videoGroupAdapter)
-
-                if (index != -1) {
-                    videoGroupAdapters.remove(videoGroupId)
-                    rowsAdapter.removeItems(index, 1)
-                }
-            }
-
-            val row = ListRow(rowHeader, LeanbackVideoGroupAdapter(videoGroupAdapter, presenter))
-
-            val newPosition = group.position + SUGGESTIONS_START_INDEX
-            if (group.position == -1 || newPosition > rowsAdapter.size()) {
-                rowsAdapter.add(row)
-            } else {
-                rowsAdapter.add(newPosition, row)
-            }
-        } else {
-            Log.d(TAG, String.format("Continue row %s %s", group.title, System.currentTimeMillis()))
-
-            freeze(true)
-
-            existingAdapter.add(group) // continue
-
-            freeze(false)
-        }
+        // The modern skin draws the suggestions in Compose (see ModernPlaybackFragment)
     }
 
     override fun removeSuggestions(group: VideoGroup) {
-        val adapter = videoGroupAdapters[group.id]
-
-        if (adapter != null) {
-            adapter.remove(group)
-
-            if (adapter.isEmpty()) {
-                val position = getSuggestionsIndex(group)
-                if (position != -1) {
-                    videoGroupAdapters.remove(group.id)
-                    rowsAdapter!!.removeItems(position + SUGGESTIONS_START_INDEX, 1)
-                }
-            }
-        }
+        // NOP
     }
 
-    override fun getSuggestionsIndex(group: VideoGroup): Int {
-        val rowsAdapter = rowsAdapter
-        if (rowsAdapter == null) {
-            Log.e(TAG, "Related videos row not initialized yet.")
-            return -1
-        }
+    override fun getSuggestionsIndex(group: VideoGroup): Int = -1
 
-        val existingAdapter = videoGroupAdapters[group.id]
-
-        val index = getRowAdapterIndex(existingAdapter)
-
-        return if (index != -1) index - SUGGESTIONS_START_INDEX else -1
-    }
-
-    private fun getRowAdapterIndex(adapter: VideoGroupObjectAdapter?): Int {
-        var index = -1
-
-        val rowsAdapter = rowsAdapter ?: return index
-
-        for (i in 0 until rowsAdapter.size()) {
-            val row = rowsAdapter.get(i)
-
-            if (row is ListRow) {
-                val current = (row.getAdapter() as? LeanbackVideoGroupAdapter)?.delegate
-
-                if (current === adapter) {
-                    index = rowsAdapter.indexOf(row)
-                    break
-                }
-            }
-        }
-
-        return index
-    }
-
-    override fun getSuggestionsByIndex(rowIndex: Int): VideoGroup? {
-        val video = getVideo()
-        if (video == null || !video.hasVideo()) {
-            return null
-        }
-
-        // NOTE: skip first row. It's PlaybackControlsRow
-        val realIndex = rowIndex + SUGGESTIONS_START_INDEX
-        val row = if (rowsAdapter != null && rowsAdapter!!.size() > realIndex) rowsAdapter!!.get(realIndex) else null
-
-        var result: VideoGroup? = null
-
-        if (row is ListRow) {
-            val adapter = (row.getAdapter() as? LeanbackVideoGroupAdapter)?.delegate
-            if (adapter != null) {
-                result = VideoGroup.from(adapter.all)
-            }
-        }
-
-        return result
-    }
+    override fun getSuggestionsByIndex(rowIndex: Int): VideoGroup? = null
 
     override fun focusSuggestedItem(index: Int) {
-        val rowsSupportFragment = rowsSupportFragment
-        if (rowsSupportFragment != null) {
-            val vh = rowsSupportFragment.getRowViewHolder(SUGGESTIONS_START_INDEX)
-            // Skip PlaybackRowPresenter.ViewHolder
-            if (vh is ListRowPresenter.ViewHolder) {
-                vh.gridView.setSelectedPosition(index)
-            }
-        }
+        // NOP
     }
 
     override fun focusSuggestedItem(video: Video) {
-        if (pendingFocus != null || video.group == null) {
-            return
-        }
-
-        pendingFocus = video
-
-        focusPendingSuggestedItem(null)
-    }
-
-    private fun focusPendingSuggestedItem(holder: ViewHolder?) {
-        val pendingFocus = pendingFocus
-        val rowsSupportFragment = rowsSupportFragment
-        if (pendingFocus == null || rowsSupportFragment == null) {
-            return
-        }
-
-        val group = pendingFocus.group ?: return
-
-        val existingAdapter = videoGroupAdapters[group.id]
-
-        if (existingAdapter == null) {
-            this.pendingFocus = null // probably a leftover from the previous player instance
-            return
-        }
-
-        val rowViewHolder: ViewHolder?
-
-        val row = holder?.getRow()
-
-        if (row is ListRow && (row.getAdapter() as? LeanbackVideoGroupAdapter)?.delegate === existingAdapter) {
-            rowViewHolder = holder
-        } else {
-            val rowIndex = getRowAdapterIndex(existingAdapter)
-            rowViewHolder = rowsSupportFragment.getRowViewHolder(rowIndex)
-        }
-
-        // Skip PlaybackRowPresenter.ViewHolder
-        if (rowViewHolder is ListRowPresenter.ViewHolder) {
-            val index = existingAdapter.indexOf(pendingFocus)
-            rowViewHolder.gridView.setSelectedPosition(index)
-            this.pendingFocus = null
-        }
+        // NOP
     }
 
     override fun resetSuggestedPosition() {
@@ -2145,34 +1755,10 @@ open class PlaybackFragment :
     }
 
     override fun clearSuggestions() {
-        val rowsAdapter = rowsAdapter
-        if (rowsAdapter != null && rowsAdapter.size() > 1) {
-            rowsAdapter.removeItems(SUGGESTIONS_START_INDEX, rowsAdapter.size() - 1)
-        }
-
-        videoGroupAdapters.clear()
-        pendingFocus = null
+        // NOP
     }
 
-    override fun isSuggestionsEmpty(): Boolean {
-        // Ignore first row. It's player controls row.
-        return rowsAdapter == null || rowsAdapter!!.size() <= SUGGESTIONS_START_INDEX
-    }
-
-    /**
-     * Disable scrolling on partially updated rows. This prevent controls from misbehaving.
-     */
-    private fun freeze(freeze: Boolean) {
-        // Disable scrolling on partially updated rows. This prevent controls from misbehaving.
-        val rowsSupportFragment = rowsSupportFragment
-        if (rowsSupportFragment != null) {
-            val vh = rowsSupportFragment.getRowViewHolder(rowsSupportFragment.getSelectedPosition())
-            // Skip PlaybackRowPresenter.ViewHolder
-            if (vh is ListRowPresenter.ViewHolder) {
-                rowPresenter.freeze(vh, freeze)
-            }
-        }
-    }
+    override fun isSuggestionsEmpty(): Boolean = true
 
     /* End PlayerController */
 
@@ -2236,8 +1822,6 @@ open class PlaybackFragment :
         val hideUiSeeking = !show && playerGlue != null && playerGlue!!.isSeeking()
         return showUiInPip || hideUiSeeking
     }
-
-    private fun getMainUIData(): MainUIData = MainUIDataEntryPoint.from(context)
 
     private fun getPlayerData(): PlayerData = mPlayerData
 

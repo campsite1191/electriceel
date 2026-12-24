@@ -21,11 +21,7 @@ import androidx.core.content.res.getColorOrThrow
 import androidx.core.view.isVisible
 import androidx.leanback.media.PlayerAdapter
 import androidx.leanback.widget.BaseGridView
-import androidx.leanback.widget.FocusHighlight
-import androidx.leanback.widget.ListRowPresenter
 import androidx.leanback.widget.OnChildViewHolderSelectedListener
-import androidx.leanback.widget.RowHeaderPresenter
-import androidx.leanback.widget.RowPresenter
 import androidx.leanback.widget.VerticalGridView
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
@@ -42,13 +38,11 @@ import com.campsite1191.cove.playback.ui.PlaybackFragment
 import com.campsite1191.cove.playback.ui.other.Media3PlayerAdapter
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue.OnActionClickedListener
-import com.campsite1191.cove.presenter.CardHold
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter
 import com.campsite1191.cove.ui.mod.leanback.misc.SeekBar
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.modern.common.Spinner
 import com.campsite1191.cove.ui.modern.common.Theme
-import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 import com.campsite1191.cove.util.RowContinuation
 import com.campsite1191.cove.util.Utils
 import dagger.hilt.android.AndroidEntryPoint
@@ -187,78 +181,6 @@ class ModernPlaybackFragment : PlaybackFragment() {
         surfaceState?.player = null
         transportState?.player = null
         clearSuggestions()
-    }
-
-    override fun onCreateCardPresenter(imageHold: CardHold): CardPresenter {
-        val presenter = CardPresenter(R.dimen.player_tile_width, R.dimen.player_tile_thumb_height)
-        presenter.enableImageHold(imageHold)
-        return presenter
-    }
-
-    override fun onCreateShortsPresenter(imageHold: CardHold): CardPresenter = onCreateCardPresenter(imageHold)
-
-    /**
-     * Chapters are many and short: smaller tiles, more of them on screen.
-     */
-    override fun onCreateChaptersPresenter(imageHold: CardHold): CardPresenter? {
-        val presenter = CardPresenter(R.dimen.player_chapter_width, R.dimen.player_chapter_thumb_height)
-        presenter.enableImageHold(imageHold)
-        return presenter
-    }
-
-    /**
-     * The clock and the end time are part of the modern overlay: on, whatever the player setting says.
-     */
-    override fun isCornerClockEnabled(): Boolean = true
-
-    override fun isCornerEndingTimeEnabled(): Boolean = true
-
-    override fun getRowFocusZoomFactor(): Int = FocusHighlight.ZOOM_FACTOR_NONE
-
-    override fun isRowFocusDimmerEnabled(): Boolean = false
-
-    override fun onRowPresenterCreated(presenter: ListRowPresenter) {
-        // Item wrappers clip the focus ring drawn outside of the tile
-        presenter.enableChildRoundedCorners(false)
-        presenter.setShadowEnabled(false)
-        // The suggestions title is a section title, not the label of a focusable row: the modern primary color at all
-        // times, where leanback fades an unselected row's header to half opacity
-        presenter.headerPresenter = object : RowHeaderPresenter() {
-            override fun onSelectLevelChanged(holder: RowHeaderPresenter.ViewHolder) {
-                holder.view.alpha = 1f
-            }
-        }
-    }
-
-    /**
-     * Suggestions behave like home shelves: focused tile aligned to the start, focus ring not clipped.
-     */
-    override fun onRowViewHolderCreated(holder: RowPresenter.ViewHolder) {
-        if (holder !is ListRowPresenter.ViewHolder) {
-            // The controls row: its Compose transport is set up (and the replaced views hidden) before it can
-            // take the focus
-            holder.view?.let { styleTransport(it) }
-            return
-        }
-
-        val grid = holder.gridView
-        val margin = resources.getDimensionPixelSize(R.dimen.player_margin)
-        grid.setPadding(margin, resources.getDimensionPixelSize(R.dimen.tile_top_margin), margin, grid.paddingBottom)
-        grid.clipToPadding = false
-        grid.clipChildren = false
-        grid.horizontalSpacing = resources.getDimensionPixelSize(R.dimen.tile_gap)
-        grid.windowAlignment = BaseGridView.WINDOW_ALIGN_NO_EDGE
-        grid.windowAlignmentOffset = margin
-        grid.windowAlignmentOffsetPercent = BaseGridView.WINDOW_ALIGN_OFFSET_PERCENT_DISABLED
-        grid.itemAlignmentOffset = 0
-        grid.itemAlignmentOffsetPercent = 0f
-
-        var parent: View? = grid.parent as View
-        while (parent is ViewGroup && parent !== holder.view.parent) {
-            parent.clipChildren = false
-            parent.clipToPadding = false
-            parent = parent.parent as? View
-        }
     }
 
     override fun showControlsOverlay(runAnimation: Boolean) {

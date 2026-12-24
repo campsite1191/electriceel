@@ -369,7 +369,7 @@ open class ComplexImageCardView : FrameLayout {
     override fun hasOverlappingRendering(): Boolean = false
 
     /**
-     * Draws nothing while hidden (e.g. till its image is in, see CardHold), keeping its place and its focus.
+     * Draws nothing while hidden (e.g. till its image is in), keeping its place and its focus.
      * Not with the alpha, which the grid's item animations set (e.g. the fade in of the cards added).
      */
     fun setContentHidden(hidden: Boolean) {

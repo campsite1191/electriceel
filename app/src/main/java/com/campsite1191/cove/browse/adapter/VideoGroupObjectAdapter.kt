@@ -12,8 +12,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * The cards of one or more video groups: an app-owned observable list, no Leanback adapter in between.
- * The Compose browse views read it as a data model and listen to its changes (see [Observer]). The
- * classic Leanback path wraps it in a [LeanbackVideoGroupAdapter].
+ * The Compose browse views read it as a data model and listen to its changes (see [Observer]).
  */
 open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
     /**

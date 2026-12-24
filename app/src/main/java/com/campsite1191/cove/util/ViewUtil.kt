@@ -1,6 +1,5 @@
 package com.campsite1191.cove.util
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ColorMatrix
@@ -20,36 +19,15 @@ import androidx.annotation.Nullable
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.getColorOrThrow
 import androidx.core.graphics.drawable.toDrawable
-import androidx.leanback.widget.BaseGridView
-import androidx.leanback.widget.FocusHighlight
-import androidx.leanback.widget.HorizontalGridView
-import androidx.leanback.widget.ListRow
 import androidx.recyclerview.widget.RecyclerView
 import coil3.transition.CrossfadeDrawable
 import com.campsite1191.cove.R
-import com.campsite1191.cove.browse.adapter.LeanbackVideoGroupAdapter
 import com.campsite1191.cove.ui.widgets.marqueetextview.MarqueeTextView
 import com.campsite1191.cove.ui.widgets.marqueetextviewcompat.MarqueeTextViewCompat
 import com.campsite1191.cove.ui.widgets.speedmarquee.SpeedMarquee
 import com.campsite1191.cove.util.helpers.Helpers
 
 object ViewUtil {
-    /**
-     * Focused card zoom factor
-     */
-    const val FOCUS_ZOOM_FACTOR = FocusHighlight.ZOOM_FACTOR_SMALL
-    // const val FOCUS_ZOOM_FACTOR = FocusHighlight.ZOOM_FACTOR_NONE
-
-    /**
-     * Dim focused card?
-     */
-    const val FOCUS_DIMMER_ENABLED = false
-
-    /**
-     * Dim other rows in [androidx.leanback.widget.RowPresenter]
-     */
-    const val ROW_SELECT_EFFECT_ENABLED = false
-
     /**
      * Scroll continue threshold
      */
@@ -159,40 +137,6 @@ object ViewUtil {
                     lp.height = height
                 }
                 view.layoutParams = lp
-            }
-        }
-    }
-
-    fun isListRowEmpty(obj: Any?): Boolean {
-        if (obj is ListRow) {
-            val adapter = obj.adapter as? LeanbackVideoGroupAdapter ?: return true
-            return adapter.delegate.isEmpty()
-        }
-
-        return true
-    }
-
-    /**
-     * Lays out an item past each end of the grid (a row of a vertical one, a card of a horizontal one), so its cards are bound
-     * and their images loaded before it scrolls in. Leanback lays out only the visible items, with the item prefetch off (see GridLayoutManager).
-     */
-    @SuppressLint("RestrictedApi")
-    fun preloadNextItem(gridView: BaseGridView) {
-        val isHorizontal = gridView is HorizontalGridView
-
-        gridView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-            var itemSize = 0
-
-            for (i in 0 until gridView.childCount) {
-                val child = gridView.getChildAt(i)
-                itemSize = Math.max(itemSize, if (isHorizontal) child.width else child.height)
-            }
-
-            val extraSpace = itemSize + (if (isHorizontal) gridView.horizontalSpacing else gridView.verticalSpacing)
-
-            if (itemSize > 0 && extraSpace > gridView.extraLayoutSpace) {
-                // Another layout, so not in this one
-                gridView.post { gridView.extraLayoutSpace = extraSpace }
             }
         }
     }
