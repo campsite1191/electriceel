@@ -492,7 +492,7 @@ class MediaServiceData private constructor() {
     }
 
     private fun restoreData() {
-        val data = mGlobalPrefs!!.getMediaServiceData()
+        val data = mGlobalPrefs!!.mediaServiceData
 
         val split = Helpers.splitData(data)
 
@@ -557,17 +557,15 @@ class MediaServiceData private constructor() {
             return
         }
 
-        mGlobalPrefs!!.setMediaServiceData(
-            Helpers.mergeData(
-                null, mScreenId, mDeviceId, mOldAppVersion,
-                mVideoInfoType, null, null, null, null, null,
-                null, mEnabledFormats, null, null, mPoToken, mAppInfo,
-                null, mClientData, mHiddenContent, mIsMoreSubtitlesUnlocked,
-                null, mVisitorCookie, null, null, mFailedAppInfo, mIsLegacyUIEnabled, mDataApiKey,
-                mIsShortsQuickToggleEnabled, mIsShortsQuickToggleHiding, true,
-                if (mClientOrder.isEmpty()) null else mClientOrder, mKeptAuthHeader, mKeptTvPoToken,
-                mIsWatchedQuickToggleEnabled, mIsWatchedQuickToggleHiding, mAttestationWalls
-            )
+        mGlobalPrefs!!.mediaServiceData = Helpers.mergeData(
+            null, mScreenId, mDeviceId, mOldAppVersion,
+            mVideoInfoType, null, null, null, null, null,
+            null, mEnabledFormats, null, null, mPoToken, mAppInfo,
+            null, mClientData, mHiddenContent, mIsMoreSubtitlesUnlocked,
+            null, mVisitorCookie, null, null, mFailedAppInfo, mIsLegacyUIEnabled, mDataApiKey,
+            mIsShortsQuickToggleEnabled, mIsShortsQuickToggleHiding, true,
+            if (mClientOrder.isEmpty()) null else mClientOrder, mKeptAuthHeader, mKeptTvPoToken,
+            mIsWatchedQuickToggleEnabled, mIsWatchedQuickToggleHiding, mAttestationWalls
         )
     }
 

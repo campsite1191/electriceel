@@ -23,7 +23,6 @@ class DeviceHelpers private constructor() {
         private const val MIME_AV1 = "video/av01"
         private var isTV: Boolean? = null
         private var isFireTV: Boolean? = null
-        private var maxHeapMemoryMb = -1
 
         // volatile: filled on a background thread at the start too (see prefetchCodecCapabilities), each one once with its final value
         @Volatile
@@ -158,50 +157,11 @@ class DeviceHelpers private constructor() {
         }
 
         @Suppress("DEPRECATION")
-        fun getPrimaryAbi(): String? {
-            val abis = Build.SUPPORTED_ABIS
-            return if (abis.isNotEmpty()) abis[0] else Build.CPU_ABI
-        }
-
-        fun getArchType(): ArchType {
-            val abi = getPrimaryAbi()
-
-            if (abi == null) {
-                return ArchType.UNKNOWN
+        val primaryAbi: String?
+            get() {
+                val abis = Build.SUPPORTED_ABIS
+                return if (abis.isNotEmpty()) abis[0] else Build.CPU_ABI
             }
-
-            val lowerAbi = abi.lowercase(Locale.getDefault())
-
-            if (lowerAbi.startsWith("armeabi-v7") || lowerAbi.startsWith("armeabi")) {
-                return ArchType.ARM_V7
-            } else if (lowerAbi.startsWith("arm64")) {
-                return ArchType.ARM_64
-            } else if (lowerAbi.startsWith("x86_64")) {
-                return ArchType.X86_64
-            } else if (lowerAbi.startsWith("x86")) {
-                return ArchType.X86
-            } else if (lowerAbi.startsWith("mips")) {
-                return ArchType.MIPS
-            } else {
-                return ArchType.UNKNOWN
-            }
-        }
-
-        fun getMaxHeapMemoryMB(): Int {
-            if (maxHeapMemoryMb == -1) {
-                val maxMemory = Runtime.getRuntime().maxMemory()
-                maxHeapMemoryMb = (maxMemory / (1024 * 1024)).toInt() // Growth Limit
-            }
-
-            return maxHeapMemoryMb
-        }
-
-        fun getAllocatedHeapMemoryMB(): Int {
-            val allocatedMemory = Runtime.getRuntime().totalMemory()
-            return (allocatedMemory / (1024 * 1024)).toInt()
-        }
-
-        fun isMemoryCritical(): Boolean = getAllocatedHeapMemoryMB().toDouble() > getMaxHeapMemoryMB() * 0.5
 
         fun isVP9Supported(): Boolean {
             if (vp9Supported == null) {
@@ -354,14 +314,5 @@ class DeviceHelpers private constructor() {
 
             return result
         }
-    }
-
-    enum class ArchType {
-        ARM_V7,
-        ARM_64,
-        X86,
-        X86_64,
-        MIPS,
-        UNKNOWN
     }
 }

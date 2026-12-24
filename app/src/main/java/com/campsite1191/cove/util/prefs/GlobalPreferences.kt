@@ -18,31 +18,31 @@ class GlobalPreferences @Inject constructor(@ApplicationContext context: Context
             putString(RECOMMENDED_PLAYLIST_TYPE, type)
         }
 
-    fun getMediaServiceAccountData(): String? = getData(MEDIA_SERVICE_ACCOUNT_DATA)
+    var mediaServiceAccountData: String?
+        get() = getData(MEDIA_SERVICE_ACCOUNT_DATA)
+        set(data) {
+            setData(MEDIA_SERVICE_ACCOUNT_DATA, data)
+        }
 
-    fun setMediaServiceAccountData(data: String?) {
-        setData(MEDIA_SERVICE_ACCOUNT_DATA, data)
-    }
+    var oauth2AccountData: String?
+        get() = getData(OAUTH2_ACCOUNT_DATA)
+        set(data) {
+            setData(OAUTH2_ACCOUNT_DATA, data)
+        }
 
-    fun getOAuth2AccountData(): String? = getData(OAUTH2_ACCOUNT_DATA)
+    var mediaServiceData: String?
+        get() = getData(MEDIA_SERVICE_DATA)
+        set(data) {
+            setData(MEDIA_SERVICE_DATA, data)
+        }
 
-    fun setOAuth2AccountData(data: String?) {
-        setData(OAUTH2_ACCOUNT_DATA, data)
-    }
+    var contentBlockAltServerEnabled: Boolean
+        get() = getBoolean(CONTENT_BLOCK_ALT_SERVER, false)
+        set(enable) {
+            putBoolean(CONTENT_BLOCK_ALT_SERVER, enable)
+        }
 
-    fun getMediaServiceData(): String? = getData(MEDIA_SERVICE_DATA)
-
-    fun setMediaServiceData(data: String?) {
-        setData(MEDIA_SERVICE_DATA, data)
-    }
-
-    fun isContentBlockAltServerEnabled(): Boolean = getBoolean(CONTENT_BLOCK_ALT_SERVER, false)
-
-    fun setContentBlockAltServerEnabled(enable: Boolean) {
-        putBoolean(CONTENT_BLOCK_ALT_SERVER, enable)
-    }
-
-    override fun getPrefsDir(): String = PREFS_DIR
+    override val prefsDir: String get() = PREFS_DIR
 
     companion object {
         private const val PREFS_DIR = "global_prefs"

@@ -60,7 +60,7 @@ class SponsorBlockService private constructor() {
             return false
         }
 
-        return GlobalPreferencesEntryPoint.from(GlobalPreferencesEntryPoint.context()).isContentBlockAltServerEnabled()
+        return GlobalPreferencesEntryPoint.from(GlobalPreferencesEntryPoint.context()).contentBlockAltServerEnabled
     }
 
     companion object {

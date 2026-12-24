@@ -107,5 +107,5 @@ internal object MediaServicePrefs : SharedPreferencesBase(AppService.instance().
 
     private fun getProfileDataKey(dataKey: String) = "${mProfileName}_$dataKey"
 
-    override fun getPrefsDir(): String = PREF_NAME
+    override val prefsDir: String get() = PREF_NAME
 }

@@ -167,10 +167,10 @@ class SponsorBlockData @Inject constructor(
         persistState()
     }
 
-    fun isAltServerEnabled(): Boolean = globalPreferences.isContentBlockAltServerEnabled()
+    fun isAltServerEnabled(): Boolean = globalPreferences.contentBlockAltServerEnabled
 
     fun enableAltServer(enabled: Boolean) {
-        globalPreferences.setContentBlockAltServerEnabled(enabled)
+        globalPreferences.contentBlockAltServerEnabled = enabled
     }
 
     private fun restoreState() {

@@ -277,7 +277,7 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
             return
         }
 
-        GlobalPreferencesEntryPoint.from(context).setMediaServiceAccountData(data)
+        GlobalPreferencesEntryPoint.from(context).mediaServiceAccountData = data
     }
 
     private fun getAccountManagerData(): String? {
@@ -289,7 +289,7 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
             return null
         }
 
-        return GlobalPreferencesEntryPoint.from(context).getMediaServiceAccountData()
+        return GlobalPreferencesEntryPoint.from(context).mediaServiceAccountData
     }
 
     fun init() {

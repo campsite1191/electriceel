@@ -686,7 +686,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
         return profileName + "_" + key
     }
 
-    public override fun getPrefsDir(): String = PREFS_DIR
+    public override val prefsDir: String get() = PREFS_DIR
 
     companion object {
         private const val PREFS_DIR = "app_prefs"

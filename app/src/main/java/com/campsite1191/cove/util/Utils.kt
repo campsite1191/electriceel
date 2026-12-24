@@ -344,7 +344,7 @@ class Utils {
                 return
             }
 
-            if ("D2150 (Nebula-Cosmos-Max)" == Helpers.getDeviceName()) { // A projector
+            if ("D2150 (Nebula-Cosmos-Max)" == Helpers.deviceName) { // A projector
                 globalVolumeFixed = true
                 return
             }
@@ -978,7 +978,7 @@ class Utils {
             return result
         }
 
-        fun isOculusQuest(): Boolean = Helpers.getDeviceName().startsWith("Oculus Quest")
+        fun isOculusQuest(): Boolean = Helpers.deviceName.startsWith("Oculus Quest")
 
         /**
          * Finish the app but remain running services
@@ -1142,7 +1142,7 @@ class Utils {
             }
         }
 
-        fun getFasterDataSource(): Int = if (preferOkHttp()) PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP else PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET
+        val fasterDataSource: Int get() = if (preferOkHttp()) PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP else PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET
 
         /**
          * The id of the engine chosen in the settings (see PlayerTweaksData#getPlayerDataSource)

@@ -84,7 +84,6 @@ class Helpers {
         // Compiled once: String.matches compiles its regex on every call
         private val HAS_WORDS = Regex("^.*[^\\d\\W]+.*$")
         private val HAS_DIGITS = Regex("^.*[-+]?\\d*\\.?\\d+.*$")
-        private var random: Random? = null
         private var androidTVLauncher: Boolean? = null
         private var amazonFireTVDevice: Boolean? = null
         private var androidAuto: Boolean? = null
@@ -128,14 +127,7 @@ class Helpers {
             }
         }
 
-        fun getDeviceName(): String = String.format("%s (%s)", Build.MODEL, Build.PRODUCT)
-
-        /**
-         * Crashlytics shows manufacturer first and then model.<br></br>
-         * E.g. Cvte/Smart, Google/Aosp TV On X86<br></br>
-         * NOTE: the result format is reversed. E.g. Smart (Cvte), Aosp TV On X86 (Google), 4S806_Z51S1 (Panasonic)
-         */
-        fun getCrashlyticsDeviceName(): String = String.format("%s (%s)", Build.MODEL, Build.MANUFACTURER)
+        val deviceName: String get() = String.format("%s (%s)", Build.MODEL, Build.PRODUCT)
 
         /**
          * Source: https://stackoverflow.com/questions/16704597/how-do-you-get-the-user-defined-device-name-in-android
@@ -150,7 +142,7 @@ class Helpers {
 
                 if (bluetoothName == null) {
                     // 3) Require permission
-                    bluetoothName = getBluetoothAdapterName()
+                    bluetoothName = bluetoothAdapterName
 
                     if (bluetoothName == null) {
                         // 4)
@@ -190,24 +182,19 @@ class Helpers {
             return result
         }
 
-        @SuppressLint("MissingPermission")
-        private fun getBluetoothAdapterName(): String? {
-            val myDevice = BluetoothAdapter.getDefaultAdapter() ?: return null
-            var result: String? = null
+        @get:SuppressLint("MissingPermission")
+        private val bluetoothAdapterName: String?
+            get() {
+                val myDevice = BluetoothAdapter.getDefaultAdapter() ?: return null
+                var result: String? = null
 
-            try {
-                result = myDevice.name
-            } catch (ignored: SecurityException) {
+                try {
+                    result = myDevice.name
+                } catch (ignored: SecurityException) {
+                }
+
+                return result
             }
-
-            return result
-        }
-
-        fun getAndroidVersion(): String {
-            val release = Build.VERSION.RELEASE
-            val sdkVersion = Build.VERSION.SDK_INT
-            return "$release ($sdkVersion)"
-        }
 
         fun getDeviceDpi(context: Context?): Int {
             var dpi = 0
@@ -220,15 +207,13 @@ class Helpers {
             return dpi
         }
 
-        fun getCurrentTime(): String = DateTimeFormatter.ofPattern("yyyy.MM.dd HH:mm:ss", Locale.US).format(java.time.LocalDateTime.now())
-
         fun isGenymotion(): Boolean {
-            val deviceName = getDeviceName()
+            val deviceName = deviceName
             return deviceName.contains("(vbox86p)")
         }
 
         fun deviceMatch(devicesToProcess: Array<String>?): Boolean {
-            val thisDeviceName = getDeviceName()
+            val thisDeviceName = deviceName
             for (deviceName in devicesToProcess!!) {
                 val match = matchSubstrNoCase(thisDeviceName, deviceName)
                 if (match) {
@@ -537,7 +522,7 @@ class Helpers {
         fun isAndroidAuto(): Boolean {
             androidAuto?.let { return it }
 
-            val result = equalsAny(getDeviceName(), "rkpx3 (rkpx3)")
+            val result = equalsAny(deviceName, "rkpx3 (rkpx3)")
             androidAuto = result
             return result
         }
@@ -1627,22 +1612,16 @@ class Helpers {
                 return size
             }
 
-            return getRandom().nextInt(size)
+            return random.nextInt(size)
         }
 
-        fun getRandomNumber(min: Int, max: Int): Int = getRandom().nextInt((max - min) + 1) + min
+        fun getRandomNumber(min: Int, max: Int): Int = random.nextInt((max - min) + 1) + min
 
-        fun getRandomNumber(max: Int): Int = getRandom().nextInt(max)
+        fun getRandomNumber(max: Int): Int = random.nextInt(max)
 
         fun <T> getRandomItem(items: Array<T>): T = items[getRandomNumber(0, items.size - 1)]
 
-        fun getRandom(): Random {
-            if (random == null) {
-                random = Random.Default
-            }
-
-            return random!!
-        }
+        val random: Random get() = Random.Default
 
         fun enableActivity(context: Context?, activityClassName: String?, enable: Boolean) {
             context!!.packageManager.setComponentEnabledSetting(

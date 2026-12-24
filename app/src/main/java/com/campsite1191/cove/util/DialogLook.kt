@@ -13,8 +13,8 @@ interface DialogLook {
     /**
      * Its theme, in place of AppDialog's (whose panel color is the background of every view in it)
      */
-    @StyleRes
-    fun getTheme(): Int
+    @get:StyleRes
+    val theme: Int
 
     /**
      * Once it's shown, before it's drawn: its window, its buttons and the views of its layout (the fields, the choices, the texts)

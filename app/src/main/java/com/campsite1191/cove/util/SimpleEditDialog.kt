@@ -57,11 +57,7 @@ class SimpleEditDialog private constructor() {
         @VisibleForTesting
         const val LIST_LINE_SEPARATOR = ", "
 
-        private var lookProvider: LookProvider? = null
-
-        fun setLookProvider(provider: LookProvider?) {
-            lookProvider = provider
-        }
+        var lookProvider: LookProvider? = null
 
         fun show(context: Context?, dialogTitle: String, defaultValue: String?, onChange: OnChange) {
             show(context, dialogTitle, dialogTitle, defaultValue, onChange, null)
@@ -190,7 +186,7 @@ class SimpleEditDialog private constructor() {
          * @param characters the only ones the field takes, typed or pasted, null for any. The keyboard is still the inputType's.
          * @param privateImeOptions for the keyboard (see EditorInfo.privateImeOptions), null for none
          * @param isSearch the search setting turns the keyboard's corrections off (see [TypingCorrection])
-         * @param look of the screen it's shown on, null for the app's default look (see #setLookProvider)
+         * @param look of the screen it's shown on, null for the app's default look (see lookProvider)
          * @param pasteLineSeparator what the lines of a pasted text are joined with
          */
         private fun show(
@@ -209,7 +205,7 @@ class SimpleEditDialog private constructor() {
             pasteLineSeparator: String
         ) {
             val dialogLook = look ?: context?.let { lookProvider?.create(it) }
-            val builder = AlertDialog.Builder(context!!, dialogLook?.getTheme() ?: com.campsite1191.cove.R.style.AppDialog)
+            val builder = AlertDialog.Builder(context!!, dialogLook?.theme ?: com.campsite1191.cove.R.style.AppDialog)
             val inflater = LayoutInflater.from(context)
             val contentView: View = inflater.inflate(R.layout.simple_edit_dialog, null)
 

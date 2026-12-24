@@ -48,11 +48,9 @@ open class DateHelper {
             }
         }
 
-        fun getCurrentDateTimeShort(): String = toShortDate(System.currentTimeMillis(), true, false, true)
+        val currentTimeShort: String get() = toShortDate(System.currentTimeMillis(), false, false, true)
 
-        fun getCurrentTimeShort(): String = toShortDate(System.currentTimeMillis(), false, false, true)
-
-        fun getCurrentDateShort(): String = toShortDate(System.currentTimeMillis(), true, false, false)
+        val currentDateShort: String get() = toShortDate(System.currentTimeMillis(), true, false, false)
 
         fun toShortTime(timeMs: Long): String = toShortDate(timeMs, false, false, true)
 

@@ -67,18 +67,12 @@ object Coroutines {
 
     /**
      * Why the last request on a thread gave nothing, e.g. "HTTP 429 (www.youtube.com)": set by the requests' layer (see
-     * RetrofitHelper), null for none
+     * RetrofitHelper), null for none. A source that gives nothing says why after NULL_RESULT, e.g.
+     * "fromNullable result is null: HTTP 429 (www.youtube.com)": the messages shown said nothing of the server that refused
+     * (electriceel#157)
      */
     @Volatile
-    private var noResultReason: NoResultReason? = null
-
-    /**
-     * A source that gives nothing says why after NULL_RESULT, e.g. "fromNullable result is null: HTTP 429 (www.youtube.com)": the
-     * messages shown said nothing of the server that refused (electriceel#157)
-     */
-    fun setNoResultReason(reason: NoResultReason?) {
-        noResultReason = reason
-    }
+    var noResultReason: NoResultReason? = null
 
     /**
      * NULL_RESULT, with why after it when it's known: the code that tells an empty result by NULL_RESULT still does

@@ -66,7 +66,7 @@ open class ModernDialogLook protected constructor(
         ring = 2 * line
     }
 
-    override fun getTheme(): Int = R.style.Modern_EditDialog
+    override val theme: Int get() = R.style.Modern_EditDialog
 
     override fun apply(dialog: AlertDialog, content: ViewGroup) {
         val context = dialog.context

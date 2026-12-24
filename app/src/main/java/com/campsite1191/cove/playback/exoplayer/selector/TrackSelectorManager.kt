@@ -1315,7 +1315,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
         // Shorts on Fire TV Cube has green screen or crashed
         return mediaTrack.isAV1Codec() &&
             !TrackSelectorUtil.isWideScreen(format) &&
-            Helpers.equals(Helpers.getDeviceName(), "AFTGAZL (gazelle)")
+            Helpers.equals(Helpers.deviceName, "AFTGAZL (gazelle)")
     }
 
     private fun fixLangCode(langCode: String?): String? = when (langCode) {

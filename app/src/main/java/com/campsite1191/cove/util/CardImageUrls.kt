@@ -46,13 +46,13 @@ class CardImageUrls {
     /**
      * The url isn't there (404): it's left out from now on
      */
-    fun setMissing(url: String) {
+    fun markMissing(url: String) {
         missingUrls.add(url)
     }
 
     companion object {
         // The bigger ones of it, tried first: on a 4K screen the main one is upscaled 2x and more. Each may not be there (an old
-        // video has no maxres), so the missing ones are left out from then on (see setMissing).
+        // video has no maxres), so the missing ones are left out from then on (see markMissing).
         private const val MAIN_THUMB_URL = "https://i.ytimg.com/vi/%s/hqdefault.jpg"
         private val HD_THUMB_URLS = arrayOf(
             "https://i.ytimg.com/vi/%s/maxresdefault.jpg", // 1280x720, 16:9, when there's an HD source

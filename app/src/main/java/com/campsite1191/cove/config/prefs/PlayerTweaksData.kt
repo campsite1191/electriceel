@@ -667,7 +667,7 @@ class PlayerTweaksData @Inject constructor(
         isSpeedButtonOldBehaviorEnabled = Helpers.parseBoolean(split, 23, false)
         isButtonLongClickEnabled = Helpers.parseBoolean(split, 24, true)
         isLongSpeedListEnabled = Helpers.parseBoolean(split, 25, true)
-        mPlayerDataSource = Helpers.parseInt(split, 26, Utils.getFasterDataSource())
+        mPlayerDataSource = Helpers.parseInt(split, 26, Utils.fasterDataSource)
         // mPlayerDataSource = Helpers.parseInt(split, 26, PLAYER_DATA_SOURCE_DEFAULT);
         unlockAllFormats = Helpers.parseBoolean(split, 27, false)
         isDashUrlStreamsForced = Helpers.parseBoolean(split, 28, false)

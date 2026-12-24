@@ -138,10 +138,6 @@ open class OkHttpManager private constructor() {
             sharedInstance = null
         }
 
-        fun getConnectTimeoutMs(): Long = OkHttpCommons.CONNECT_TIMEOUT_MS
-
-        fun getReadTimeoutMs(): Long = OkHttpCommons.READ_TIMEOUT_MS
-
-        fun getWriteTimeoutMs(): Long = OkHttpCommons.WRITE_TIMEOUT_MS
+        val connectTimeoutMs: Long get() = OkHttpCommons.CONNECT_TIMEOUT_MS
     }
 }

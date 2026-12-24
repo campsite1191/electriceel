@@ -3543,7 +3543,7 @@ open class ErrorFixerController :
             return false
         }
 
-        getPlayerTweaksData().setPlayerDataSource(Utils.getFasterDataSource())
+        getPlayerTweaksData().setPlayerDataSource(Utils.fasterDataSource)
 
         return true
     }
@@ -3552,7 +3552,7 @@ open class ErrorFixerController :
      * Bad idea. Faster source is different among devices
      */
     private fun isFasterDataSourceEnabled(): Boolean {
-        val fasterDataSource = Utils.getFasterDataSource()
+        val fasterDataSource = Utils.fasterDataSource
         return getPlayerTweaksData().playerDataSource == fasterDataSource
     }
 

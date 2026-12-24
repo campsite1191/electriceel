@@ -210,7 +210,7 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
             return
         }
 
-        GlobalPreferencesEntryPoint.from(context).setOAuth2AccountData(data)
+        GlobalPreferencesEntryPoint.from(context).oauth2AccountData = data
     }
 
     private fun getAccountManagerData(): String? {
@@ -222,7 +222,7 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
             return null
         }
 
-        return GlobalPreferencesEntryPoint.from(context).getOAuth2AccountData()
+        return GlobalPreferencesEntryPoint.from(context).oauth2AccountData
     }
 
     fun init() {

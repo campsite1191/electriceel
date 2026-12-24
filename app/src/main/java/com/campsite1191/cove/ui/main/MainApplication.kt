@@ -68,7 +68,7 @@ class MainApplication :
         // The versions of the images that changed, read off the main thread before a card needs them (see ImageRefresh)
         ImageRefresh.init(this)
         // The app's own dialogs take the look of the app: the shared code has no UI of its own
-        SimpleEditDialog.setLookProvider(ModernDialogLook::ofScheme)
+        SimpleEditDialog.lookProvider = SimpleEditDialog.LookProvider(ModernDialogLook::ofScheme)
         setupViewManager()
 
         // A change of what the filters hide or mark shows at once on the cards of every screen (see ShownVideoFilter)

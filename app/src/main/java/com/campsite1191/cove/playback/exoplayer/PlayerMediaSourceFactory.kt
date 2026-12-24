@@ -369,7 +369,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
      * where OkHttp's connect timeout ends at the connection (4ZGGSAYY: Cronet openings that answered in 5.4-7.5 s).
      */
     private fun buildCronetDataSourceFactory(meter: DefaultBandwidthMeter?, readTimeoutMs: Int): HttpDataSource.Factory {
-        val connectTimeoutMs = OkHttpManager.getConnectTimeoutMs().toInt()
+        val connectTimeoutMs = OkHttpManager.connectTimeoutMs.toInt()
         val fallbackFactory = DefaultHttpDataSource.Factory()
             .setUserAgent(USER_AGENT)
             .setConnectTimeoutMs(connectTimeoutMs)
@@ -403,7 +403,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
     private fun buildDefaultHttpDataSourceFactory(meter: DefaultBandwidthMeter?, readTimeoutMs: Int): HttpDataSource.Factory {
         val dataSourceFactory = DefaultHttpDataSource.Factory()
             .setUserAgent(USER_AGENT)
-            .setConnectTimeoutMs(OkHttpManager.getConnectTimeoutMs().toInt())
+            .setConnectTimeoutMs(OkHttpManager.connectTimeoutMs.toInt())
             .setReadTimeoutMs(readTimeoutMs)
             .setAllowCrossProtocolRedirects(true) // allowCrossProtocolRedirects = true
 

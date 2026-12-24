@@ -17,7 +17,7 @@ object RandomStringFromAlphabetGenerator {
      * @param secure use [SecureRandom] instead of the shared random generator
      */
     fun generate(length: Int, secure: Boolean = false): String {
-        val random: Random = Helpers.getRandom()
+        val random: Random = Helpers.random
         val stringBuilder = StringBuilder(length)
 
         repeat(length) {

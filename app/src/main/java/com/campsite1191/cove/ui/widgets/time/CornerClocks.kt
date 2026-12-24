@@ -138,8 +138,8 @@ class CornerClocksUpdater(context: Context) :
     override fun onDataChange() = update()
 
     fun update() {
-        timeText = DateHelper.getCurrentTimeShort()
-        dateText = DateHelper.getCurrentDateShort()
+        timeText = DateHelper.currentTimeShort
+        dateText = DateHelper.currentDateShort
         endingText = endingTimeText()
     }
 

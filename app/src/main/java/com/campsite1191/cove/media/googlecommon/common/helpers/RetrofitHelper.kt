@@ -55,7 +55,7 @@ object RetrofitHelper {
 
     init {
         // A source of these that gives nothing says why and from which host (see Coroutines#NULL_RESULT)
-        Coroutines.setNoResultReason { takeFailureReason() }
+        Coroutines.noResultReason = Coroutines.NoResultReason { takeFailureReason() }
     }
 
     private fun <T> withJson(clazz: Class<T>): T = buildRetrofit(JsonConverterFactory.create()).create(clazz)

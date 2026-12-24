@@ -56,7 +56,7 @@ class CardImageUrlsTest {
     fun theMissingOnesAreLeftOut() {
         val urls = CardImageUrls()
 
-        urls.setMissing(VARIANT_URL)
+        urls.markMissing(VARIANT_URL)
 
         assertEquals(
             listOf(MAXRES_URL, HQ720_URL, SD_URL, MAIN_THUMB_URL),
@@ -75,8 +75,8 @@ class CardImageUrlsTest {
     fun theLastIsTriedAnyway() {
         val urls = CardImageUrls()
 
-        urls.setMissing(VARIANT_URL)
-        urls.setMissing(MAIN_THUMB_URL)
+        urls.markMissing(VARIANT_URL)
+        urls.markMissing(MAIN_THUMB_URL)
 
         assertEquals(
             listOf(MAXRES_URL, HQ720_URL, SD_URL, MAIN_THUMB_URL),

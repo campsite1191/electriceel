@@ -26,7 +26,7 @@ open class SharedPreferencesBase(
             this.limitMaxSize(context, prefName)
         }
 
-        setContext(context)
+        appContext = context?.applicationContext
 
         if (prefName != null) {
             prefs = context!!.getSharedPreferences(prefName, Context.MODE_PRIVATE)
@@ -76,12 +76,6 @@ open class SharedPreferencesBase(
     open val context: Context?
         get() = appContext
 
-    private fun setContext(context: Context?) {
-        if (context != null) {
-            appContext = context.getApplicationContext()
-        }
-    }
-
     open fun putLong(key: String?, `val`: Long) {
         prefs.edit {
             putLong(key, `val`)
@@ -120,7 +114,7 @@ open class SharedPreferencesBase(
         }
     }
 
-    protected open fun getPrefsDir(): String? = null
+    protected open val prefsDir: String? = null
 
     /**
      * Runs the saves on the caller's thread, and writes the data they set (see setData) on another, each file's newest once: a write
@@ -194,17 +188,17 @@ open class SharedPreferencesBase(
     }
 
     private fun getStorageFile(key: String?): File? {
-        val prefsDir = getPrefsDir()
+        val dir = prefsDir
 
-        if (prefsDir == null) {
-            throw IllegalStateException("$TAG: getPrefsDir() cannot be null. Probably, you forgot to override it.")
+        if (dir == null) {
+            throw IllegalStateException("$TAG: prefsDir cannot be null. Probably, you forgot to override it.")
         }
 
         if (key == null) {
             return null
         }
 
-        return File(FileHelpers.getFilesDir(context), "$prefsDir/$key")
+        return File(FileHelpers.getFilesDir(context), "$dir/$key")
     }
 
     /**

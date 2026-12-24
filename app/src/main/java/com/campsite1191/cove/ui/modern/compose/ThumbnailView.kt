@@ -134,7 +134,7 @@ class ThumbnailView constructor(
                 onError = { request, result ->
                     val model = request.data
                     if (model is String && CardImages.isNotFound(result.throwable)) {
-                        CardImages.getImageUrls().setMissing(model)
+                        CardImages.getImageUrls().markMissing(model)
                     }
                     if (isLast) {
                         pendingKey = null

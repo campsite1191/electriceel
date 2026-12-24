@@ -243,7 +243,7 @@ class ImageRefresh private constructor() {
             val request = Request.Builder().url(url).head().build()
 
             try {
-                getClient().newCall(request).execute().use { response ->
+                client.newCall(request).execute().use { response ->
                     val maxAgeSec = response.cacheControl.maxAgeSeconds
                     val freshMs = if (maxAgeSec > 0) TimeUnit.SECONDS.toMillis(maxAgeSec.toLong()) else DEFAULT_FRESH_MS
 
@@ -266,7 +266,7 @@ class ImageRefresh private constructor() {
             val request = Request.Builder().url(url).build()
 
             try {
-                getClient().newCall(request).execute().use { response ->
+                client.newCall(request).execute().use { response ->
                     if (!response.isSuccessful) {
                         return false
                     }
@@ -318,7 +318,7 @@ class ImageRefresh private constructor() {
         private fun getVersions(context: Context): SharedPreferences = versions
             ?: context.applicationContext.getSharedPreferences(VERSIONS_NAME, Context.MODE_PRIVATE).also { versions = it }
 
-        private fun getClient(): OkHttpClient = httpClient ?: synchronized(ImageRefresh::class.java) {
+        private val client: OkHttpClient get() = httpClient ?: synchronized(ImageRefresh::class.java) {
             httpClient ?: OkHttpClient.Builder()
                 .connectTimeout(TIMEOUT_MS, TimeUnit.MILLISECONDS)
                 .readTimeout(TIMEOUT_MS, TimeUnit.MILLISECONDS)
