@@ -809,7 +809,7 @@ open class VideoLoaderController : BasePlayerController() {
      */
     @Nullable
     private fun getNextOfRow(current: Video): Video? {
-        val group = current.getGroup() ?: return null
+        val group = current.group ?: return null
 
         if (group.isEmpty()) {
             return null
@@ -957,7 +957,7 @@ open class VideoLoaderController : BasePlayerController() {
             player.setTitle(formatInfo.playabilityReason)
             player.showProgressBar(false)
             mSuggestionsController?.loadSuggestions(getVideo())
-            bgImageUrl = getVideo()?.getBackgroundUrl()
+            bgImageUrl = getVideo()?.backgroundUrl
 
             // 18+ video or the video is hidden/removed
             player.showOverlay(true)
@@ -1011,7 +1011,7 @@ open class VideoLoaderController : BasePlayerController() {
                 player.setTitle(reason ?: getContext()!!.getString(R.string.msg_no_media_retry))
                 player.showProgressBar(false)
                 mSuggestionsController?.loadSuggestions(getVideo())
-                bgImageUrl = getVideo()?.getBackgroundUrl()
+                bgImageUrl = getVideo()?.backgroundUrl
                 player.showOverlay(true)
                 reloadVideo(getEmptyFormatsReloadMs(formatInfo, System.currentTimeMillis()), KIND_EMPTY_FORMATS)
             }
@@ -1814,7 +1814,7 @@ open class VideoLoaderController : BasePlayerController() {
     private fun getEndStep(video: Video, playbackMode: Int): Int = when (playbackMode) {
         PlayerConstants.PLAYBACK_MODE_REVERSE_LIST -> {
             if (video.hasPlaylist() || video.belongsToChannelUploads() || video.belongsToChannel()) {
-                val group = video.getGroup()
+                val group = video.group
                 // stop after first
                 if (group != null && group.indexOf(video) != 0) END_PREVIOUS else END_STAY
             } else {
@@ -2164,7 +2164,7 @@ open class VideoLoaderController : BasePlayerController() {
             return
         }
 
-        val group = getVideo()!!.getGroup() // Get the VideoGroup (playlist)
+        val group = getVideo()!!.group // Get the VideoGroup (playlist)
 
         if (group != null && !group.isEmpty() && getVideo()!!.belongsToSamePlaylistGroup()) {
             openVideoInt(group.get(0), TRIGGER_AUTOPLAY)

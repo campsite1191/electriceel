@@ -165,8 +165,8 @@ class ChannelUploadsPresenterSearchTest {
         search("minecraft")
 
         val first = mView.last().videos[0]
-        assertEquals(listOf("v1", "v2", "v3"), ids(first.getGroup()!!.videos))
-        assertSame(first.getGroup(), mView.last().videos[1].getGroup())
+        assertEquals(listOf("v1", "v2", "v3"), ids(first.group!!.videos))
+        assertSame(first.group, mView.last().videos[1].group)
     }
 
     @Test

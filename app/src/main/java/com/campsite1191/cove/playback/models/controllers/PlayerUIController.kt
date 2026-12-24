@@ -740,7 +740,7 @@ open class PlayerUIController : BasePlayerController() {
         }
 
         VideoMenuPresenterEntryPoint.from(getContext()).showMenu(item) { videoItem, action ->
-            val itemGroup = item.getGroup() // read once: a weak reference
+            val itemGroup = item.group // read once: a weak reference
 
             val player = getPlayer()
             if (player == null || itemGroup == null) {
@@ -765,7 +765,7 @@ open class PlayerUIController : BasePlayerController() {
                 group.title = title
                 group.id = id
                 group.setType(MediaGroup.TYPE_PLAYBACK_QUEUE)
-                newItem.setGroup(group)
+                newItem.group = group
                 if (action == VideoMenuCallback.ACTION_PLAY_NEXT) {
                     group.action = VideoGroup.ACTION_PREPEND
                 }
@@ -923,7 +923,7 @@ open class PlayerUIController : BasePlayerController() {
 
         val dialogPresenter = getAppDialogPresenter()
 
-        val title = String.format("%s - %s", video.getTitleFull(), video.displayAuthor())
+        val title = String.format("%s - %s", video.titleFull, video.displayAuthor())
 
         dialogPresenter.appendLongTextCategory(title, UiOptionItem.from(description))
 

@@ -1026,10 +1026,10 @@ open class PlaybackFragment :
         }
 
         val builder = MediaMetadata.Builder()
-            .setTitle(video.getTitleFull())
-            .setDisplayTitle(video.getTitleFull())
+            .setTitle(video.titleFull)
+            .setDisplayTitle(video.titleFull)
             .setArtist(video.displayAuthor())
-            .setAlbumTitle(video.getSecondTitleFull())
+            .setAlbumTitle(video.secondTitleFull)
 
         if (video.preferredImageUrl() != null) {
             builder.setArtworkUri(android.net.Uri.parse(video.preferredImageUrl()))
@@ -1294,7 +1294,7 @@ open class PlaybackFragment :
         if (playerGlue != null && video != null) {
             // Preserve player formatting. A title held (see #holdTitle) stays.
             playerGlue.setTitle(heldTitle ?: getVideoTitle(video))
-            playerGlue.setSubtitle(if (video.getSecondTitleFull() != null) createSubtitle(video) else "...")
+            playerGlue.setSubtitle(if (video.secondTitleFull != null) createSubtitle(video) else "...")
             playerGlue.setVideo(video)
         }
 
@@ -1311,7 +1311,7 @@ open class PlaybackFragment :
 
     private fun createSubtitle(video: Video): CharSequence? {
         var result: CharSequence? =
-            if (video.isShorts) CompactInfo.compact(getShortInfo(video)) else withViewsIcon(video, video.getSecondTitleFull())
+            if (video.isShorts) CompactInfo.compact(getShortInfo(video)) else withViewsIcon(video, video.secondTitleFull)
 
         val context = getContext()
         if (context != null && video.isLive) {
@@ -1499,7 +1499,7 @@ open class PlaybackFragment :
     /**
      * The card's line when it tells the age: the player's has the day alone (e.g. "Published on Oct 7, 2026")
      */
-    private fun getShortInfo(video: Video): CharSequence? = if (CompactInfo.hasAge(video.secondTitle)) video.secondTitle else video.getSecondTitleFull()
+    private fun getShortInfo(video: Video): CharSequence? = if (CompactInfo.hasAge(video.secondTitle)) video.secondTitle else video.secondTitleFull
 
     private fun createNextTitle(video: Video?): CharSequence? {
         var result: CharSequence? = null
@@ -1539,7 +1539,7 @@ open class PlaybackFragment :
         }
     }
 
-    private fun getVideoTitle(video: Video): String = video.getTitleFull() ?: "..."
+    private fun getVideoTitle(video: Video): String = video.titleFull ?: "..."
 
     override fun showProgressBar(show: Boolean) {
         if (getProgressBarManager() == null) {
@@ -1655,7 +1655,7 @@ open class PlaybackFragment :
     override fun getDurationMs(): Long {
         var durationMs = exoPlayerController.getDurationMs()
 
-        val liveDurationMs: Long = if (getVideo() != null) getVideo()!!.getLiveDurationMs() else 0L
+        val liveDurationMs: Long = if (getVideo() != null) getVideo()!!.liveDurationMs else 0L
 
         if (durationMs > Video.MAX_LIVE_DURATION_MS && liveDurationMs != 0L) {
             durationMs = liveDurationMs
@@ -2096,7 +2096,7 @@ open class PlaybackFragment :
     }
 
     override fun focusSuggestedItem(video: Video) {
-        if (pendingFocus != null || video.getGroup() == null) {
+        if (pendingFocus != null || video.group == null) {
             return
         }
 
@@ -2112,7 +2112,7 @@ open class PlaybackFragment :
             return
         }
 
-        val group = pendingFocus.getGroup() ?: return
+        val group = pendingFocus.group ?: return
 
         val existingAdapter = videoGroupAdapters[group.id]
 

@@ -583,7 +583,7 @@ open class VideoStateController : BasePlayerController() {
             // Web state is buggy on short videos (e.g. video clips)
             val isLongVideo = player.getDurationMs() > MUSIC_VIDEO_MAX_DURATION_MS
             if (isLongVideo) {
-                state = State(item, item.getPositionMs())
+                state = State(item, item.positionMs)
             }
         }
 
@@ -838,12 +838,12 @@ open class VideoStateController : BasePlayerController() {
         }
 
         // Web live position is broken. Ignore it.
-        if (item.isLive || item.getPositionMs() <= 0) {
+        if (item.isLive || item.positionMs <= 0) {
             return false
         }
 
         val posPercents1 = state.positionMs * 100f / state.durationMs
-        val posPercents2 = item.getPositionMs() * 100f / item.getDurationMs()
+        val posPercents2 = item.positionMs * 100f / item.durationMs
 
         return (posPercents2 != 0f && Math.abs(posPercents1 - posPercents2) > 3f) && state.timestamp < item.timestamp
     }

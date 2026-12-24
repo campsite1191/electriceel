@@ -136,12 +136,12 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
         // Toggle between pin/unpin while dialog is opened
         val isItemPinned = presenter.isItemPinned(section)
 
-        if (isItemPinned && section.getGroup() == null) { // allow deletion only from the Sidebar
+        if (isItemPinned && section.group == null) { // allow deletion only from the Sidebar
             presenter.unpinItem(section)
             MessageHelpers.showMessage(context, context?.getString(R.string.unpinned_from_sidebar))
         } else {
             presenter.pinItem(section)
-            section.setGroup(null)
+            section.group = null
             MessageHelpers.showMessage(context, context?.getString(R.string.pinned_to_sidebar))
         }
     }
@@ -375,8 +375,8 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
         val video = Video.from(original)
 
         // Need correct playlist title to further comparison (decide whether save or remove)
-        if (original.getGroup() != null && original.belongsToSamePlaylistGroup()) {
-            video.title = original.getGroup()?.title
+        if (original.group != null && original.belongsToSamePlaylistGroup()) {
+            video.title = original.group?.title
         }
 
         if (!original.hasPlaylist() && playlistId != null) {

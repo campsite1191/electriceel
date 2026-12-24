@@ -103,7 +103,7 @@ class VideoTest {
         video.sync(formatInfo(true, "Video unavailable"))
         video.sync(metadata("Title of the video"))
 
-        assertEquals("Video unavailable", video.getTitleFull())
+        assertEquals("Video unavailable", video.titleFull)
     }
 
     @Test
@@ -114,7 +114,7 @@ class VideoTest {
         video.sync(formatInfo(false, null))
         video.sync(metadata("Title of the video"))
 
-        assertEquals("Title of the video", video.getTitleFull())
+        assertEquals("Title of the video", video.titleFull)
     }
 
     /**
@@ -128,7 +128,7 @@ class VideoTest {
         video.sync(formatInfo(true, null))
         video.sync(metadata("Title of the video"))
 
-        assertEquals("Title of the video", video.getTitleFull())
+        assertEquals("Title of the video", video.titleFull)
     }
 
     /**
@@ -145,7 +145,7 @@ class VideoTest {
         video.sync(metadata("Titre traduit du lecteur"))
 
         assertEquals("Original title", video.displayTitle())
-        assertEquals("Original title", video.getTitleFull())
+        assertEquals("Original title", video.titleFull)
     }
 
     /**
@@ -162,7 +162,7 @@ class VideoTest {
         video.deArrowTitle = "Community title"
 
         assertEquals("Community title", video.displayTitle())
-        assertEquals("Community title", video.getTitleFull())
+        assertEquals("Community title", video.titleFull)
     }
 
     /**
@@ -195,7 +195,7 @@ class VideoTest {
 
         assertEquals("Video", video.displayTitle())
         assertEquals("Channel", video.secondTitle.toString())
-        assertEquals("Title of the video", video.getTitleFull())
+        assertEquals("Title of the video", video.titleFull)
     }
 
     private fun formatInfo(isUnplayable: Boolean, reason: String?): MediaItemFormatInfo {
@@ -248,7 +248,7 @@ class VideoTest {
     private fun createVideo(group: VideoGroup): Video {
         val video = Video()
         video.videoId = "video"
-        video.setGroup(group)
+        video.group = group
         return video
     }
 }

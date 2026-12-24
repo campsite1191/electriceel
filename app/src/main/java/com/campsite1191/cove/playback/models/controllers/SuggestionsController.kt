@@ -151,7 +151,7 @@ open class SuggestionsController(
             return
         }
 
-        continueGroup(item.getGroup())
+        continueGroup(item.group)
     }
 
     override fun onScrollNearEnd(item: Video?) {
@@ -160,7 +160,7 @@ open class SuggestionsController(
             return
         }
 
-        continueGroup(item.getGroup(), false)
+        continueGroup(item.group, false)
     }
 
     override fun onSuggestionItemClicked(item: Video?) {
@@ -572,7 +572,7 @@ open class SuggestionsController(
             return null
         }
 
-        val group = video.getGroup() // read once: a weak reference
+        val group = video.group // read once: a weak reference
 
         return if (group != null && group.indexOf(video) >= 0) group else null
     }
@@ -740,7 +740,7 @@ open class SuggestionsController(
         var result: Video? = null
 
         if (current != null) {
-            val group = current.getGroup()
+            val group = current.group
 
             if (group != null && !group.isEmpty()) {
                 var previous: Video? = null
@@ -1024,7 +1024,7 @@ open class SuggestionsController(
             return
         }
 
-        val group = video.getGroup()
+        val group = video.group
 
         if (group != null) {
             // Make the index consistent with the other sections.
@@ -1173,7 +1173,7 @@ open class SuggestionsController(
 
         mNextSectionVideo = null
 
-        val group = video.getGroup()
+        val group = video.group
 
         if (group == null || group.isEmpty()) {
             return
@@ -1192,7 +1192,7 @@ open class SuggestionsController(
 
         mNextSectionVideo = null
 
-        val group = video.getGroup()
+        val group = video.group
 
         if (group == null || group.isEmpty()) {
             return

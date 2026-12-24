@@ -131,7 +131,7 @@ class ChannelPresenter @Inject constructor(
     }
 
     override fun onScrollEnd(item: Video) {
-        val group = item.getGroup() ?: run {
+        val group = item.group ?: run {
             Log.e(TAG, "Can't scroll. Video group is null.")
             return
         }
@@ -142,7 +142,7 @@ class ChannelPresenter @Inject constructor(
     }
 
     override fun onScrollNearEnd(item: Video) {
-        val group = item.getGroup()
+        val group = item.group
         if (group == null) {
             Log.e(TAG, "Can't scroll. Video or its group is null.")
             return

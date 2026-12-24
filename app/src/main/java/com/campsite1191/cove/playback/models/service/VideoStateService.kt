@@ -337,7 +337,7 @@ class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : Prof
                 }
 
                 if (durationMs == -1L) {
-                    durationMs = video.getDurationMs()
+                    durationMs = video.durationMs
                 }
 
                 if (durationMs > 0) {

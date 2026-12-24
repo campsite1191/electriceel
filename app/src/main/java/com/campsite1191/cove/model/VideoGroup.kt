@@ -574,7 +574,7 @@ class VideoGroup {
         // Group position in multi-grid fragments
         video.groupPosition = position
         // A hidden one too: it's asked again when the filters change (see refilter)
-        video.setGroup(this)
+        video.group = this
 
         // Before the filters, which read it: e.g. a card played to the end in the app that YouTube gives without its progress is a
         // watched one, the same when the filters are applied again (see isWatchedSuggestion)
@@ -994,7 +994,7 @@ class VideoGroup {
     private fun getPercentWatchedInApp(video: Video): Float {
         val state = getStateInApp(video) ?: return -1f
 
-        val durationMs = if (state.durationMs != -1L) state.durationMs else video.getDurationMs()
+        val durationMs = if (state.durationMs != -1L) state.durationMs else video.durationMs
 
         return if (durationMs > 0) state.positionMs / (durationMs / 100f) else -1f
     }
@@ -1432,7 +1432,7 @@ class VideoGroup {
             val videoGroup = VideoGroup()
             // Getting topmost element. Could help when syncing multi rows fragments.
             val topItem = findTopmostItemWithGroup(items)
-            val topGroup = topItem?.getGroup()
+            val topGroup = topItem?.group
             if (topGroup != null) {
                 videoGroup.id = topGroup.id
                 videoGroup.title = topGroup.title
@@ -1443,8 +1443,8 @@ class VideoGroup {
 
             for (item in items) {
                 // Section as playlist fix. Don't change the root.
-                if (item.getGroup() == null || section != null) {
-                    item.setGroup(videoGroup)
+                if (item.group == null || section != null) {
+                    item.group = videoGroup
                 }
             }
 
@@ -1576,7 +1576,7 @@ class VideoGroup {
 
             for (i in items.size - 1 downTo 0) {
                 val video = items[i]
-                if (video.getGroup() != null) {
+                if (video.group != null) {
                     return video
                 }
             }

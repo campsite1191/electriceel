@@ -169,7 +169,7 @@ class ChannelUploadsPresenter @Inject constructor(
             return
         }
 
-        val group = item.getGroup()
+        val group = item.group
 
         if (group == null) {
             Log.e(TAG, "Can't scroll. VideoGroup is null.")
@@ -334,7 +334,7 @@ class ChannelUploadsPresenter @Inject constructor(
     private fun update(item: Video) {
         // Liked music fix - not all videos displayed. The behavior with other playlists is buggy.
         if (Helpers.equals(item.playlistId, Video.PLAYLIST_LIKED_MUSIC)) {
-            update(item.getGroup())
+            update(item.group)
         } else {
             update(obtainUploadsObservable(item))
         }
@@ -732,7 +732,7 @@ class ChannelUploadsPresenter @Inject constructor(
 
         // Playback goes on through the playlist, not through the results (see PlaylistSearch.Videos)
         for (video in results.videos) {
-            video.setGroup(found.playlist.getGroup())
+            video.group = found.playlist.getGroup()
         }
 
         if (mSearchQuery == null) {

@@ -83,7 +83,7 @@ class VideoGroupObjectAdapterTest {
         val adapter = VideoGroupObjectAdapter(group)
 
         val next = video("z")
-        next.setGroup(group)
+        next.group = group
         videos.add(0, next)
         group.action = VideoGroup.ACTION_PREPEND
         adapter.add(group)
@@ -136,9 +136,9 @@ class VideoGroupObjectAdapterTest {
      * The group the cards are removed with: the video's own, or a temporary one of its copy (see VideoGroup.from(Video))
      */
     private fun otherGroup(video: Video): VideoGroup {
-        if (video.getGroup() == null) {
+        if (video.group == null) {
             // A copy's: an empty one of its own, as Video#copy gives it
-            video.setGroup(VideoGroup.from(ArrayList<Video>()))
+            video.group = VideoGroup.from(ArrayList<Video>())
         }
 
         val group = VideoGroup.from(listOf(video))
@@ -152,7 +152,7 @@ class VideoGroupObjectAdapterTest {
     private fun nextPage(group: VideoGroup, videos: MutableList<Video>, vararg ids: String) {
         for (id in ids) {
             val video = video(id)
-            video.setGroup(group)
+            video.group = group
             videos.add(video)
         }
     }

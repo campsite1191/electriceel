@@ -91,7 +91,7 @@ class CommentsController : BasePlayerController {
         player?.showControls(false)
 
         val video = player?.getVideo()
-        val title = if (video != null) video.getTitleFull() else mTitle
+        val title = if (video != null) video.titleFull else mTitle
 
         val commentsReceiver = object : AbstractCommentsReceiver(getContext()) {
             override fun onLoadMore(commentGroup: CommentGroup?) {

@@ -240,7 +240,7 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
 
             for (i in videoItems.size - 1 downTo 0) {
                 val origin = videoItems[i]
-                val originGroup = origin.getGroup()
+                val originGroup = origin.group
 
                 if (origin != video || (originGroup != null && originGroup.isHiddenNow(origin))) {
                     continue
@@ -270,7 +270,7 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
 
         for (i in videoItems.size - 1 downTo 0) {
             val video = videoItems[i]
-            val group = video.getGroup()
+            val group = video.group
             // Only where its group is shown: not a card lent to another list (e.g. the first cards of a short row moved to the row
             // before, see GridFragmentHelper.findRelatedAdapter), which its group no longer has
             val groupShown = if (group != null && videoGroups.contains(group)) shown[group] else null
@@ -290,7 +290,7 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
 
         for (i in videoItems.indices) {
             val video = videoItems[i]
-            val changed = video.getGroup()?.let { marksChanged[it] }
+            val changed = video.group?.let { marksChanged[it] }
 
             if (changed != null && changed.contains(video)) {
                 notifyItemRangeChanged(i, 1)
@@ -408,7 +408,7 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
     fun isEmpty(): Boolean = size() == 0
 
     private fun removeFromGroup(video: Video?) {
-        video?.getGroup()?.remove(video)
+        video?.group?.remove(video)
     }
 
     private fun notifyOtherAdapters(group: VideoGroup, type: Int) {
@@ -475,7 +475,7 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
 
                 // A card of another group (e.g. a list of cards of rows, see add(List))
                 for (video in adapter.videoItems) {
-                    val group = video.getGroup()
+                    val group = video.group
 
                     if (group != null && !marksChanged.containsKey(group)) {
                         marksChanged[group] = group.refilter(kept)

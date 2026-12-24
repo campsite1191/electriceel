@@ -222,8 +222,10 @@ class Video {
     var searchQuery: String? = null
 
     private var startSegmentNum = 0
-    private var liveDurationMs = -1L
-    private var durationMs = -1L
+    private var lastLiveDurationMs = -1L
+
+    var durationMs: Long = -1L
+        private set
     private var groupReference: WeakReference<VideoGroup>? = null // Memory leak fix. Used to get next page when scrolling.
 
     var notificationStates: List<NotificationState>? = null
@@ -322,10 +324,10 @@ class Video {
 
     fun displayTitle(): String? = deArrowTitle ?: unlocalizedTitle ?: title
 
-    fun getTitleFull(): String? = deArrowTitle ?: unlocalizedTitle ?: metadataTitle ?: title
+    val titleFull: String? get() = deArrowTitle ?: unlocalizedTitle ?: metadataTitle ?: title
 
-    fun getSecondTitleFull(): CharSequence? = // Don't sync future translation because of not precise info
-        if (metadataSecondTitle != null && !isUpcoming) metadataSecondTitle else secondTitle
+    val secondTitleFull: CharSequence? // Don't sync future translation because of not precise info
+        get() = if (metadataSecondTitle != null && !isUpcoming) metadataSecondTitle else secondTitle
 
     fun resolvedPlaylistId(): String? = if (isRemote && remotePlaylistId != null) remotePlaylistId else playlistId
 
@@ -343,17 +345,18 @@ class Video {
         return if (hasVideo()) extractAuthor(subtitle) else extractAuthor(YouTubeHelper.createInfo(mainTitle, subtitle))
     }
 
-    fun getGroup(): VideoGroup? = groupReference?.get()
+    var group: VideoGroup?
+        get() = groupReference?.get()
+        set(value) {
+            groupReference = if (value != null) WeakReference(value) else null
+        }
 
-    fun setGroup(group: VideoGroup?) {
-        groupReference = if (group != null) WeakReference(group) else null
-    }
+    val positionInsideGroup: Int
+        get() {
+            val currentGroup = group ?: return -1
 
-    fun getPositionInsideGroup(): Int {
-        val group = getGroup() ?: return -1
-
-        return if (!group.isEmpty()) group.videos.indexOf(this) else -1
-    }
+            return if (!currentGroup.isEmpty()) currentGroup.videos.indexOf(this) else -1
+        }
 
     private fun extractAuthor(secondTitle: CharSequence?): String? = extractAuthor(Helpers.toString(secondTitle))
 
@@ -376,8 +379,9 @@ class Video {
         }
 
         // Skip subtitles starting with number of views (e.g. 1.4M views). Usually found in channel uploads.
-        return if (!TextUtils.isEmpty(result) && (!belongsToChannelUploads() || !Helpers.isNumeric(result!!.substring(0, 1)))) {
-            result!!.trim()
+        val text = result
+        return if (text != null && !TextUtils.isEmpty(text) && (!belongsToChannelUploads() || !Helpers.isNumeric(text.substring(0, 1)))) {
+            text.trim()
         } else {
             null
         }
@@ -414,8 +418,9 @@ class Video {
             return playlistId
         }
 
-        return if (channelId != null && channelId!!.length > PLAYLIST_CHANNEL_ID_PREFIX.length && channelId!!.startsWith(PLAYLIST_CHANNEL_ID_PREFIX)) {
-            channelId!!.substring(PLAYLIST_CHANNEL_ID_PREFIX.length)
+        val channel = channelId
+        return if (channel != null && channel.length > PLAYLIST_CHANNEL_ID_PREFIX.length && channel.startsWith(PLAYLIST_CHANNEL_ID_PREFIX)) {
+            channel.substring(PLAYLIST_CHANNEL_ID_PREFIX.length)
         } else {
             null
         }
@@ -431,11 +436,11 @@ class Video {
      */
     fun hasReloadPageKey(): Boolean = resolvedReloadPageKey() != null
 
-    fun hasNextPageKey(): Boolean = getNextPageKey() != null
+    fun hasNextPageKey(): Boolean = nextPageKey != null
 
     fun hasNextItem(): Boolean = nextMediaItem != null
 
-    fun hasNestedItems(): Boolean = mediaItem != null && mediaItem!!.hasUploads()
+    fun hasNestedItems(): Boolean = mediaItem?.hasUploads() == true
 
     fun hasPlaylistIndex(): Boolean = playlistIndex > 0
 
@@ -476,28 +481,28 @@ class Video {
      */
     private fun isMembersOnly(): Boolean = videoId == null && durationMs > 0
 
-    fun getGroupTitle(): String? = getGroup()?.title
+    val groupTitle: String? get() = group?.title
 
     /**
      * Persist on Channels and User playlists sections
      */
     fun resolvedReloadPageKey(): String? {
-        val group = getGroup() // read once: a weak reference, and the history is written off the main thread
-        return reloadPageKey ?: group?.getReloadPageKey()
+        val currentGroup = group // read once: a weak reference, and the history is written off the main thread
+        return reloadPageKey ?: currentGroup?.getReloadPageKey()
     }
 
-    fun getNextPageKey(): String? = getGroup()?.getNextPageKey()
+    val nextPageKey: String? get() = group?.getNextPageKey()
 
-    fun getBackgroundUrl(): String = bgImageUrl ?: BLACK_PLACEHOLDER_URL
+    val backgroundUrl: String get() = bgImageUrl ?: BLACK_PLACEHOLDER_URL
 
     fun belongsToSameAuthorGroup(): Boolean {
-        val group = getGroup() ?: return false
+        val group = this.group ?: return false
         if (group.getSize() < 2) {
             return false
         }
 
-        val first = group.get(0)!!
-        val last = group.get(group.getSize() - 1)!!
+        val first = group.get(0) ?: return false
+        val last = group.get(group.getSize() - 1) ?: return false
 
         val author1 = extractAuthor(first.secondTitle)
         val author2 = extractAuthor(last.secondTitle)
@@ -506,7 +511,7 @@ class Video {
     }
 
     fun belongsToSamePlaylistGroup(): Boolean {
-        val group = getGroup() ?: return false
+        val group = this.group ?: return false
         if (group.getSize() < 2) {
             return false
         }
@@ -528,12 +533,15 @@ class Video {
     }
 
     private fun checkAllVideosHasPlaylist(): Boolean {
-        val group = getGroup() ?: return false
+        val group = this.group ?: return false
         if (group.getSize() < 2) {
             return false
         }
 
-        return playlistId != null && group.get(0)!!.playlistId != null && group.get(1)!!.playlistId != null && group.get(group.getSize() - 1)!!.playlistId != null
+        return playlistId != null &&
+            group.get(0)?.playlistId != null &&
+            group.get(1)?.playlistId != null &&
+            group.get(group.getSize() - 1)?.playlistId != null
     }
 
     fun belongsToHome(): Boolean = belongsToGroup(MediaGroup.TYPE_HOME)
@@ -542,7 +550,7 @@ class Video {
      * Home and the sections loaded by the same API, which get the Home feedback ("Not interested", "Don't recommend channel")
      */
     fun belongsToHomeLikeSection(): Boolean {
-        val group = getGroup() ?: return false
+        val group = this.group ?: return false
         return isHomeLikeType(group.getType())
     }
 
@@ -556,7 +564,7 @@ class Video {
      * A card of a subscription group: of its section or of its row of Home (see VideoGroup.isChannelGroup)
      */
     fun belongsToSubscriptionGroup(): Boolean {
-        val group = getGroup() // read once: a weak reference
+        val group = this.group // read once: a weak reference
 
         return group != null && group.isChannelGroup()
     }
@@ -596,24 +604,25 @@ class Video {
      *
      * @return The channel ID to use for blocking, or null if not available
      */
-    fun getChannelIdOrName(): String? {
-        val currentChannelId = channelId
-        if (currentChannelId != null && currentChannelId.isNotEmpty()) {
-            return currentChannelId
+    val channelIdOrName: String?
+        get() {
+            val currentChannelId = channelId
+            if (currentChannelId != null && currentChannelId.isNotEmpty()) {
+                return currentChannelId
+            }
+
+            // Fallback: use author name if no ID available (less reliable but better than
+            // nothing)
+            val authorName = displayAuthor()
+            return if (authorName != null && authorName.isNotEmpty()) authorName else null
         }
 
-        // Fallback: use author name if no ID available (less reliable but better than
-        // nothing)
-        val authorName = displayAuthor()
-        return if (authorName != null && authorName.isNotEmpty()) authorName else null
-    }
-
     private fun belongsToGroup(groupId: Int): Boolean {
-        val group = getGroup() ?: return false
+        val group = this.group ?: return false
         return group.getType() == groupId
     }
 
-    fun belongsToSection(): Boolean = getGroup()?.getSection() != null
+    fun belongsToSection(): Boolean = group?.getSection() != null
 
     fun sync(video: Video?) {
         if (video == null) {
@@ -755,10 +764,10 @@ class Video {
         video.shuffleMediaItem = shuffleMediaItem
         video.durationMs = durationMs
 
-        val group = getGroup() // read once: a weak reference
+        val group = this.group // read once: a weak reference
 
         if (group != null) {
-            video.setGroup(group.copy()) // Needed for proper multi row fragments sync (row id == group id)
+            video.group = group.copy() // Needed for proper multi row fragments sync (row id == group id)
         }
 
         return video
@@ -781,10 +790,12 @@ class Video {
                 val aiSListManager = AiSListEntryPoint.from(GlobalPreferencesEntryPoint.context())
                 nextVideo = mediaItems?.firstOrNull { item ->
                     // TV cards carry only the channel name: its handle was looked up with the suggestions (see HiddenVideoResolver)
-                    val handle = item?.channelHandle ?: aiSListManager.getCachedHandle(
-                        AiSListManager.getLookupKey(Video.from(item)!!),
-                        AiSListFilterData.SECTION_SUGGESTIONS
-                    )
+                    val handle = item?.channelHandle ?: item?.let { Video.from(it) }?.let { video ->
+                        aiSListManager.getCachedHandle(
+                            AiSListManager.getLookupKey(video),
+                            AiSListFilterData.SECTION_SUGGESTIONS
+                        )
+                    }
 
                     if (aiSListManager.isHidden(handle, AiSListFilterData.SECTION_SUGGESTIONS)) {
                         return@firstOrNull false
@@ -806,7 +817,7 @@ class Video {
 
     fun markFullyViewed() {
         percentWatched = 100f
-        startTimeSeconds = (getDurationMs() / 1_000).toInt()
+        startTimeSeconds = (durationMs / 1_000).toInt()
     }
 
     fun markNotViewed() {
@@ -814,47 +825,48 @@ class Video {
         startTimeSeconds = 0
     }
 
-    fun getLiveDurationMs(): Long {
-        if (startTimeMs == 0L) {
-            return 0
+    val liveDurationMs: Long
+        get() {
+            if (startTimeMs == 0L) {
+                return 0
+            }
+
+            // Disable updates if stream ended while watching
+            if (!isLive) {
+                // Stream ended. We can use real duration now.
+                return if (durationMs > 0) durationMs else lastLiveDurationMs
+            }
+
+            // Is stream real length may exceeds calculated length???
+            lastLiveDurationMs = System.currentTimeMillis() - startTimeMs
+            return if (lastLiveDurationMs > 0) lastLiveDurationMs else 0
         }
 
-        // Disable updates if stream ended while watching
-        if (!isLive) {
-            // Stream ended. We can use real duration now.
-            return if (durationMs > 0) durationMs else liveDurationMs
+    val positionMs: Long
+        get() {
+            if (startTimeSeconds > 0) {
+                return startTimeSeconds * 1_000L
+            }
+
+            return positionFromPercentWatched
         }
 
-        // Is stream real length may exceeds calculated length???
-        liveDurationMs = System.currentTimeMillis() - startTimeMs
-        return if (liveDurationMs > 0) liveDurationMs else 0
-    }
+    private val positionFromPercentWatched: Long
+        get() {
+            // Ignore up to 10% watched because the video might be opened on phone and closed immediately.
+            if (percentWatched <= MIN_WATCHED_PERCENT || percentWatched >= 100) {
+                return 0
+            }
 
-    fun getDurationMs(): Long = durationMs
-
-    fun getPositionMs(): Long {
-        if (startTimeSeconds > 0) {
-            return startTimeSeconds * 1_000L
+            val posMs = (durationMs / 100f * percentWatched).toLong()
+            return if (posMs > 0 && posMs < durationMs) posMs else 0
         }
-
-        return getPositionFromPercentWatched()
-    }
-
-    private fun getPositionFromPercentWatched(): Long {
-        // Ignore up to 10% watched because the video might be opened on phone and closed immediately.
-        if (percentWatched <= MIN_WATCHED_PERCENT || percentWatched >= 100) {
-            return 0
-        }
-
-        val posMs = (durationMs / 100f * percentWatched).toLong()
-        return if (posMs > 0 && posMs < durationMs) posMs else 0
-    }
 
     fun toMediaItem(): MediaItem = SimpleMediaItem.from(this)
 
     fun sync(state: VideoStateService.State?) {
         if (state != null) {
-            val realDurationMs = if (state.durationMs != -1L) state.durationMs else getDurationMs()
+            val realDurationMs = if (state.durationMs != -1L) state.durationMs else durationMs
             if (realDurationMs > 0) {
                 percentWatched = state.positionMs / (realDurationMs / 100f)
             }
@@ -884,8 +896,8 @@ class Video {
         }
 
         // Trying to properly format channel playlists, mixes etc
-        val isChannelPlaylistItem = getGroupTitle() != null && belongsToSameAuthorGroup() && belongsToSamePlaylistGroup()
-        val isUserPlaylistItem = getGroupTitle() != null && belongsToSamePlaylistGroup()
+        val isChannelPlaylistItem = groupTitle != null && belongsToSameAuthorGroup() && belongsToSamePlaylistGroup()
+        val isUserPlaylistItem = groupTitle != null && belongsToSamePlaylistGroup()
         val title = if (isChannelPlaylistItem) {
             displayAuthor()
         } else if (isUserPlaylistItem) {
@@ -893,7 +905,7 @@ class Video {
         } else {
             displayTitle()
         }
-        val subtitle = if (isChannelPlaylistItem || isUserPlaylistItem || belongsToUserPlaylists()) getGroupTitle() else displayAuthor()
+        val subtitle = if (isChannelPlaylistItem || isUserPlaylistItem || belongsToUserPlaylists()) groupTitle else displayAuthor()
         return if (title != null && subtitle != null) String.format("%s - %s", title, subtitle) else String.format("%s", title ?: subtitle)
     }
 
@@ -904,7 +916,7 @@ class Video {
 
         // Trying to properly format channel playlists, mixes etc
         val hasChannel = hasChannel() && !isChannel()
-        val isUserPlaylistItem = getGroupTitle() != null && belongsToSamePlaylistGroup()
+        val isUserPlaylistItem = groupTitle != null && belongsToSamePlaylistGroup()
         val title = if (hasChannel) {
             displayAuthor()
         } else if (isUserPlaylistItem) {
@@ -913,7 +925,7 @@ class Video {
             displayTitle()
         }
         val subtitle = if (isUserPlaylistItem) {
-            getGroupTitle()
+            groupTitle
         } else if (hasChannel || isChannel()) {
             null
         } else {

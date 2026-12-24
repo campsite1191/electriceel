@@ -209,7 +209,7 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
     private fun updateLiveEndingTime() {
         val video = video ?: return
 
-        val liveDurationMs = video.getLiveDurationMs()
+        val liveDurationMs = video.liveDurationMs
 
         if (liveDurationMs == 0L) {
             return

@@ -262,7 +262,7 @@ class BrowsePresenter @Inject constructor(
         val video = if (isSearchShown()) mSearchVideo else mCurrentVideo
 
         // Fix position reset when jumping between sections
-        if (video != null && video.getPositionInsideGroup() == 0 && (System.currentTimeMillis() - video.timestamp) < 10_000) {
+        if (video != null && video.positionInsideGroup == 0 && (System.currentTimeMillis() - video.timestamp) < 10_000) {
             return
         }
 
@@ -874,7 +874,7 @@ class BrowsePresenter @Inject constructor(
             return
         }
 
-        val group = item.getGroup()
+        val group = item.group
 
         continueGroup(group)
     }
@@ -885,7 +885,7 @@ class BrowsePresenter @Inject constructor(
             return
         }
 
-        continueGroup(item.getGroup(), false)
+        continueGroup(item.group, false)
     }
 
     override fun onSectionFocused(sectionId: Int) {
@@ -1059,7 +1059,7 @@ class BrowsePresenter @Inject constructor(
      * The channel of a card of the row of a channel added to Home, which the card doesn't name (see HomeRowsData)
      */
     fun findAddedHomeRowChannelId(video: Video?): String? {
-        val group = video?.getGroup()
+        val group = video?.group
 
         return if (group != null) mAddedHomeRowChannelIds[group] else null
     }

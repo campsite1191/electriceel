@@ -204,7 +204,7 @@ class ChannelUploadsResolver private constructor() {
                 return card
             }
 
-            val group = card.getGroup()
+            val group = card.group
             val cards = group?.videos
 
             if (cards != null) {

@@ -443,7 +443,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
 
             if (isLive && video != null) {
                 val durationMs = getDurationMs()
-                val liveDurationMs = video.getLiveDurationMs()
+                val liveDurationMs = video.liveDurationMs
                 liveEndMs = if (durationMs > Video.MAX_LIVE_DURATION_MS && liveDurationMs != 0L) liveDurationMs else durationMs
             }
 

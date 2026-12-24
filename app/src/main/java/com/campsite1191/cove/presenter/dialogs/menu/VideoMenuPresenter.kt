@@ -276,7 +276,7 @@ class VideoMenuPresenter @Inject constructor(
         }
 
         val manager = WatchLaterEntryPoint.from(context)
-        val isWatchLaterPlaylist = WatchLaterManager.isWatchLaterPlaylist(video.getGroup(), video)
+        val isWatchLaterPlaylist = WatchLaterManager.isWatchLaterPlaylist(video.group, video)
         // A card of the playlist itself is in it, unless the list the app keeps says it went (e.g. removed from the player)
         val isInWatchLater = if (manager.isListKnown()) manager.isInWatchLater(video.videoId) else isWatchLaterPlaylist
 
@@ -869,7 +869,7 @@ class VideoMenuPresenter @Inject constructor(
             UiOptionItem.from(title) {
                 keywordFilterSettingsPresenter.also { it.context = requireContext() }.showWords(title, words) {
                     // Like Block channel: the video goes now, and so do the others with the word, on every screen (see ShownVideoFilter)
-                    val group = video.getGroup()
+                    val group = video.group
 
                     if (callback != null && group != null && group.hasHiddenKeyword(video)) {
                         callback.onItemAction(video, VideoMenuCallback.ACTION_REMOVE)
@@ -903,7 +903,7 @@ class VideoMenuPresenter @Inject constructor(
         }
 
         val context = requireContext()
-        val group = video.getGroup()
+        val group = video.group
         // A section is loaded again, for the videos to show or go. Search and the channel pages have them on their next load.
         val onChanged = if (group != null && group.getSection() != null) {
             Runnable { BrowseEntryPoint.from(context).refresh(false) }
@@ -973,7 +973,7 @@ class VideoMenuPresenter @Inject constructor(
      */
     private fun appendHideButton() {
         val video = video ?: return
-        val group = video.getGroup() // read once: a weak reference
+        val group = video.group // read once: a weak reference
 
         if (group == null || !VideoGroup.isHideableCard(video)) {
             return
@@ -1026,9 +1026,9 @@ class VideoMenuPresenter @Inject constructor(
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.mark_as_watched)) {
-                getServiceManager().updateHistory(video, video.getDurationMs())
+                getServiceManager().updateHistory(video, video.durationMs)
                 video.markFullyViewed()
-                videoStateService.save(State(video, video.getDurationMs()))
+                videoStateService.save(State(video, video.durationMs))
                 Playlist.instance().sync(video)
                 dialogPresenter.closeDialog()
             }
@@ -1623,7 +1623,7 @@ class VideoMenuPresenter @Inject constructor(
          * @return the video is a card of a subscription group
          */
         fun hideFromSubscriptionGroups(context: Context, video: Video?): Boolean {
-            val group = video?.getGroup() // read once: a weak reference
+            val group = video?.group // read once: a weak reference
 
             if (group == null || !group.isChannelGroup()) {
                 return false

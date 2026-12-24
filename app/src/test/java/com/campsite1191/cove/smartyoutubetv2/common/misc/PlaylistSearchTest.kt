@@ -131,8 +131,8 @@ class PlaylistSearchTest {
         val found = playlist.find(PlaylistSearch.getQueryWords("minecraft"))
 
         assertEquals(listOf("v1", "v2", "v3"), ids(playlist.getGroup().videos))
-        assertSame(playlist.getGroup(), found[0].getGroup())
-        assertSame(playlist.getGroup(), found[1].getGroup())
+        assertSame(playlist.getGroup(), found[0].group)
+        assertSame(playlist.getGroup(), found[1].group)
         assertEquals(MediaGroup.TYPE_CHANNEL_UPLOADS, playlist.getGroup().getType())
     }
 

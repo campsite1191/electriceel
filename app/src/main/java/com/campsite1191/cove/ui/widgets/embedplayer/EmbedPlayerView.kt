@@ -236,7 +236,7 @@ class EmbedPlayerView :
     override fun getDurationMs(): Long {
         var durationMs = exoPlayerController!!.getDurationMs()
 
-        val liveDurationMs = videoItem?.getLiveDurationMs() ?: 0L
+        val liveDurationMs = videoItem?.liveDurationMs ?: 0L
 
         if (durationMs > Video.MAX_LIVE_DURATION_MS && liveDurationMs != 0L) {
             durationMs = liveDurationMs

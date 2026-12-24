@@ -650,7 +650,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
     }
 
     override fun focusSuggestedItem(video: Video) {
-        if (pendingSuggestionFocusVideo != null || video.getGroup() == null) {
+        if (pendingSuggestionFocusVideo != null || video.group == null) {
             return
         }
 
@@ -660,7 +660,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
 
     private fun focusPendingSuggestion() {
         val video = pendingSuggestionFocusVideo ?: return
-        val group = video.getGroup() ?: run {
+        val group = video.group ?: run {
             pendingSuggestionFocusVideo = null
             return
         }
@@ -786,7 +786,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
      */
     private fun prefetchNextShort() {
         val video = video ?: return
-        val videos = video.getGroup()?.videos ?: return
+        val videos = video.group?.videos ?: return
         val index = videos.indexOf(video)
 
         if (index != -1 && index + 1 < videos.size) {

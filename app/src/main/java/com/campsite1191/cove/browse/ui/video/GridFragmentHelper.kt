@@ -188,7 +188,7 @@ object GridFragmentHelper {
             return false
         }
 
-        val lastGroup = adapter.all.get(adapter.size() - 1).getGroup()
+        val lastGroup = adapter.all.get(adapter.size() - 1).group
         return lastGroup != null &&
             lastGroup.getMediaGroup() != null &&
             lastGroup.getMediaGroup()?.nextPageKey == null &&

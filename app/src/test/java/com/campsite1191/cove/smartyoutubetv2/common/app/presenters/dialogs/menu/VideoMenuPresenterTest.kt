@@ -250,7 +250,7 @@ class VideoMenuPresenterTest {
         video.itemType = MediaItem.TYPE_VIDEO
         val videoId = "menuVideo" + mGroups.size
         video.videoId = videoId
-        video.setGroup(group)
+        video.group = group
         mHiddenIds.add(videoId)
         return video
     }
