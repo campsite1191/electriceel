@@ -347,6 +347,7 @@ private fun TopBar(
     val kindFirst = kindVisible
     val quickFirst = !kindVisible && quickVisible
     val backgroundFirst = !kindVisible && !quickVisible && backgroundTitle != null
+    val selectedTitle = state.sections.firstOrNull { it.id == state.selectedId }?.title?.sentenceCase()
 
     Box(Modifier.fillMaxWidth().padding(top = Tokens.TopBar.top)) {
         Row(
@@ -361,6 +362,17 @@ private fun TopBar(
             if (leadingTopBar != null) {
                 leadingTopBar()
             } else {
+                if (!selectedTitle.isNullOrEmpty()) {
+                    Text(
+                        text = selectedTitle,
+                        style = MaterialTheme.typography.titleLargeEmphasized,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = Tokens.Control.maxWidth)
+                    )
+                }
+
                 if (kindVisible) {
                     TopBarCircle(
                         iconRes = if (state.kindToggleShorts) R.drawable.ic_shorts else R.drawable.ic_smart_display,
