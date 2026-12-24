@@ -17,19 +17,65 @@ class PlayerTweaksData @Inject constructor(
     @ApplicationContext context: Context,
     private val prefs: AppPrefs
 ) : ProfileChangeListener {
-    private var isAmlogicFixEnabled = false
-    private var isAmazonFrameDropFixEnabled = false
-    private var isSnapToVsyncDisabled = false
-    private var isProfileLevelCheckSkipped = false
-    private var isSWDecoderForced = false
-    private var mIsTextureViewEnabled = false
-    private var isSetOutputSurfaceWorkaroundEnabled = false
-    private var isAudioSyncFixEnabled = false
-    private var isKeepFinishedActivityEnabled = false
-    private var isHlsStreamsForced = false
-    private var isDashUrlStreamsForced = false
-    private var isPlaybackNotificationsDisabled = false
-    private var isTunneledPlaybackEnabled = false
+    var isAmlogicFixEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isAmazonFrameDropFixEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isSnappingToVsyncDisabled: Boolean = false
+        set(disable) {
+            field = disable
+            persistUnlessRestoring()
+        }
+    var isProfileLevelCheckSkipped: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isSWDecoderForced: Boolean = false
+        set(force) {
+            field = force
+            persistUnlessRestoring()
+        }
+    var isTextureViewEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isSetOutputSurfaceWorkaroundEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isAudioSyncFixEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isKeepFinishedActivityEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isHlsStreamsForced: Boolean = false
+        private set
+    var isDashUrlStreamsForced: Boolean = false
+        private set
+    var isPlaybackNotificationsDisabled: Boolean = false
+        set(disable) {
+            field = disable
+            persistUnlessRestoring()
+        }
+    var isTunneledPlaybackEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
     private var playerButtons = 0
 
     /**
@@ -42,170 +88,204 @@ class PlayerTweaksData @Inject constructor(
      * never changed: it has its default one.
      */
     private val playerButtonsOrder: MutableList<MutableList<Long>> = ArrayList()
-    private var isAltPresetsEnabled = false
-    private var isRememberPositionOfShortVideosEnabled = false
-    private var isRememberPositionOfLiveVideosEnabled = false
-    private var isSuggestionsDisabled = false
-    private var isAvcOverVp9Preferred = false
-    private var mIsChatPlacedLeft = false
-    private var mIsCommentsPlacedLeft = false
-    private var isRealChannelIconEnabled = false
-    private var pixelRatio = 0f
-    private var isQualityInfoBitrateEnabled = false
-    private var isAudioTimeStretchingEnabled = false
-    private var isSpeedButtonOldBehaviorEnabled = false
-    private var isButtonLongClickEnabled = false
-    private var isLongSpeedListEnabled = false
-    private var isExtraLongSpeedListEnabled = false
-    private var mPlayerDataSource = 0
-    private var unlockAllFormats = false
-    private var mIsBufferOnStreamsDisabled = false
-    private var isSectionPlaylistEnabled = false
-    private var isUIAnimationsEnabled = false
-    private var isLikesCounterEnabled = false
-    private var isChapterNotificationEnabled = false
-    private var isPlayerUiOnNextEnabled = false
-    private var isPlayerAutoVolumeEnabled = false
-    private var isSyncRowButtonIndexEnabled = false
-    private var isUnsafeAudioFormatsEnabled = false
-    private var isLoopShortsEnabled = false
-    private var isQuickSkipShortsEnabled = false
-    private var isQuickSkipShortsAltEnabled = false
-    private var isQuickSkipVideosEnabled = false
-    private var mIsQuickSkipVideosAltEnabled = false
-    private var isQuickSkipChaptersEnabled = false
-    private var isOculusQuestFixEnabled = false
-    private var isAudioFocusEnabled = false
-    private var isNetworkErrorFixingDisabled = false
-    private var isDontResizeVideoToFitDialogEnabled = false
-    private var isSuggestionsHorizontallyScrolled = false
-    private var isQueueRespectsPlaybackMode = false
+    var isAltPresetsEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isRememberPositionOfShortVideosEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isRememberPositionOfLiveVideosEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isSuggestionsDisabled: Boolean = false
+        set(disable) {
+            field = disable
+            persistUnlessRestoring()
+        }
+    var isAvcOverVp9Preferred: Boolean = false
+        set(prefer) {
+            field = prefer
+            persistUnlessRestoring()
+        }
+    var isChatPlacedLeft: Boolean = false
+        set(left) {
+            field = left
+            persistUnlessRestoring()
+        }
+    var isCommentsPlacedLeft: Boolean = false
+        set(left) {
+            field = left
+            persistUnlessRestoring()
+        }
+    var isRealChannelIconEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var pixelRatio: Float = 0f
+        set(pixelRatio) {
+            field = pixelRatio
+            persistUnlessRestoring()
+        }
+    var isQualityInfoBitrateEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isAudioTimeStretchingEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isSpeedButtonOldBehaviorEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isButtonLongClickEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isLongSpeedListEnabled: Boolean = false
+        private set
+    var isExtraLongSpeedListEnabled: Boolean = false
+        private set
+    var playerDataSource: Int = 0
+        set(dataSource) {
+            field = dataSource
+            persistUnlessRestoring()
+        }
+    var isAllFormatsUnlocked: Boolean = false
+        set(unlock) {
+            field = unlock
+            persistUnlessRestoring()
+        }
+    var isBufferOnStreamsDisabled: Boolean = false
+        set(disable) {
+            field = disable
+            persistUnlessRestoring()
+        }
+    var isSectionPlaylistEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isUIAnimationsEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isLikesCounterEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isChapterNotificationEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isPlayerUiOnNextEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isPlayerAutoVolumeEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isSyncRowButtonIndexEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isUnsafeAudioFormatsEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isLoopShortsEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isQuickSkipShortsEnabled: Boolean = false
+        private set
+    var isQuickSkipShortsAltEnabled: Boolean = false
+        private set
+    var isQuickSkipVideosEnabled: Boolean = false
+        private set
+    var isQuickSkipVideosAltEnabled: Boolean = false
+        private set
+    var isQuickSkipChaptersEnabled: Boolean = false
+        private set
+    var isOculusQuestFixEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isAudioFocusEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isNetworkErrorFixingDisabled: Boolean = false
+        set(disabled) {
+            field = disabled
+            persistUnlessRestoring()
+        }
+    var isDontResizeVideoToFitDialogEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isSuggestionsHorizontallyScrolled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isQueueRespectsPlaybackMode: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
     private val pendingSave = PendingSave { persistDataInt() }
+    private var isRestoring = false
 
     init {
         prefs.addListener(this)
         restoreData()
     }
 
-    fun isAmlogicFixEnabled(): Boolean = isAmlogicFixEnabled
-
-    fun setAmlogicFixEnabled(enable: Boolean) {
-        isAmlogicFixEnabled = enable
-        persistData()
-    }
-
-    fun isAmazonFrameDropFixEnabled(): Boolean = isAmazonFrameDropFixEnabled
-
-    fun setAmazonFrameDropFixEnabled(enable: Boolean) {
-        isAmazonFrameDropFixEnabled = enable
-        persistData()
-    }
-
-    fun isSnappingToVsyncDisabled(): Boolean = isSnapToVsyncDisabled
-
-    fun setSnappingToVsyncDisabled(disable: Boolean) {
-        isSnapToVsyncDisabled = disable
-        persistData()
-    }
-
-    fun isProfileLevelCheckSkipped(): Boolean = isProfileLevelCheckSkipped
-
-    fun setProfileLevelCheckSkipped(enable: Boolean) {
-        isProfileLevelCheckSkipped = enable
-        persistData()
-    }
-
-    fun isSWDecoderForced(): Boolean = isSWDecoderForced
-
-    fun setSWDecoderForced(force: Boolean) {
-        isSWDecoderForced = force
-        persistData()
-    }
-
-    val isTextureViewEnabled: Boolean get() = mIsTextureViewEnabled
-
-    fun setTextureViewEnabled(enable: Boolean) {
-        mIsTextureViewEnabled = enable
-        persistData()
-    }
-
-    fun isSetOutputSurfaceWorkaroundEnabled(): Boolean = isSetOutputSurfaceWorkaroundEnabled
-
-    /**
-     * Need to be enabled on older version of ExoPlayer (e.g. 2.10.6).<br></br>
-     * It's because there's no tweaks for modern devices.
-     */
-    fun setSetOutputSurfaceWorkaroundEnabled(enable: Boolean) {
-        isSetOutputSurfaceWorkaroundEnabled = enable
-        persistData()
-    }
-
-    fun isAudioSyncFixEnabled(): Boolean = isAudioSyncFixEnabled
-
-    fun setAudioSyncFixEnabled(enable: Boolean) {
-        isAudioSyncFixEnabled = enable
-        persistData()
-    }
-
-    /**
-     * Fix crashes on chinese projectors
-     */
-    fun isKeepFinishedActivityEnabled(): Boolean = isKeepFinishedActivityEnabled
-
-    /**
-     * Fix crashes on chinese projectors
-     */
-    fun setKeepFinishedActivityEnabled(enable: Boolean) {
-        isKeepFinishedActivityEnabled = enable
-        persistData()
-    }
-
-    fun isHlsStreamsForced(): Boolean = isHlsStreamsForced
-
-    fun setHlsStreamsForced(enable: Boolean) {
+    fun applyHlsStreamsForced(enable: Boolean) {
         isHlsStreamsForced = enable
         isDashUrlStreamsForced = false
         persistData()
     }
 
-    fun isDashUrlStreamsForced(): Boolean = isDashUrlStreamsForced
-
-    fun setDashUrlStreamsForced(enable: Boolean) {
+    fun applyDashUrlStreamsForced(enable: Boolean) {
         isDashUrlStreamsForced = enable
         isHlsStreamsForced = false
         persistData()
     }
 
-    fun isPlaybackNotificationsDisabled(): Boolean = isPlaybackNotificationsDisabled
-
-    fun setPlaybackNotificationsDisabled(disable: Boolean) {
-        isPlaybackNotificationsDisabled = disable
-        persistData()
-    }
-
-    fun isTunneledPlaybackEnabled(): Boolean = isTunneledPlaybackEnabled
-
-    fun setTunneledPlaybackEnabled(enable: Boolean) {
-        isTunneledPlaybackEnabled = enable
-        persistData()
-    }
-
-    fun isUnsafeAudioFormatsEnabled(): Boolean = isUnsafeAudioFormatsEnabled
-
-    fun setUnsafeAudioFormatsEnabled(enable: Boolean) {
-        isUnsafeAudioFormatsEnabled = enable
-        persistData()
-    }
-
     fun isPlayerButtonEnabled(menuItems: Long): Boolean = (getPlayerButtons() and menuItems) == menuItems
 
-    fun setPlayerButtonEnabled(playerButtons: Long) {
-        setPlayerButtons(getPlayerButtons() or playerButtons)
+    fun enablePlayerButtons(playerButtons: Long) {
+        storePlayerButtons(getPlayerButtons() or playerButtons)
         persistData()
     }
 
-    fun setPlayerButtonDisabled(playerButtons: Long) {
-        setPlayerButtons(getPlayerButtons() and playerButtons.inv())
+    fun disablePlayerButtons(playerButtons: Long) {
+        storePlayerButtons(getPlayerButtons() and playerButtons.inv())
         persistData()
     }
 
@@ -214,7 +294,7 @@ class PlayerTweaksData @Inject constructor(
      */
     private fun getPlayerButtons(): Long = toLong(playerButtons, playerButtons2)
 
-    private fun setPlayerButtons(allPlayerButtons: Long) {
+    private fun storePlayerButtons(allPlayerButtons: Long) {
         playerButtons = allPlayerButtons.toInt()
         playerButtons2 = allPlayerButtons.ushr(32).toInt()
     }
@@ -328,215 +408,25 @@ class PlayerTweaksData @Inject constructor(
         return Helpers.mergeData(*orders)
     }
 
-    val playerDataSource: Int get() = mPlayerDataSource
-
-    fun setPlayerDataSource(dataSource: Int) {
-        mPlayerDataSource = dataSource
-        persistData()
-    }
-
-    fun isAltPresetsEnabled(): Boolean = isAltPresetsEnabled
-
-    fun setAltPresetsEnabled(enable: Boolean) {
-        isAltPresetsEnabled = enable
-        persistData()
-    }
-
-    fun isAvcOverVp9Preferred(): Boolean = isAvcOverVp9Preferred
-
-    fun setAvcOverVp9Preferred(prefer: Boolean) {
-        isAvcOverVp9Preferred = prefer
-        persistData()
-    }
-
-    fun isRememberPositionOfShortVideosEnabled(): Boolean = isRememberPositionOfShortVideosEnabled
-
-    fun setRememberPositionOfShortVideosEnabled(enable: Boolean) {
-        isRememberPositionOfShortVideosEnabled = enable
-        persistData()
-    }
-
-    fun isRememberPositionOfLiveVideosEnabled(): Boolean = isRememberPositionOfLiveVideosEnabled
-
-    fun setRememberPositionOfLiveVideosEnabled(enable: Boolean) {
-        isRememberPositionOfLiveVideosEnabled = enable
-        persistData()
-    }
-
-    fun isSuggestionsDisabled(): Boolean = isSuggestionsDisabled
-
-    fun setSuggestionsDisabled(disable: Boolean) {
-        isSuggestionsDisabled = disable
-        persistData()
-    }
-
-    val isChatPlacedLeft: Boolean get() = mIsChatPlacedLeft
-
-    fun setChatPlacedLeft(left: Boolean) {
-        mIsChatPlacedLeft = left
-        persistData()
-    }
-
-    val isCommentsPlacedLeft: Boolean get() = mIsCommentsPlacedLeft
-
-    fun setCommentsPlacedLeft(left: Boolean) {
-        mIsCommentsPlacedLeft = left
-        persistData()
-    }
-
-    fun isRealChannelIconEnabled(): Boolean = isRealChannelIconEnabled
-
-    fun setRealChannelIconEnabled(enable: Boolean) {
-        isRealChannelIconEnabled = enable
-        persistData()
-    }
-
-    fun getPixelRatio(): Float = pixelRatio
-
-    fun setPixelRatio(pixelRatio: Float) {
-        this.pixelRatio = pixelRatio
-        persistData()
-    }
-
-    fun isQualityInfoBitrateEnabled(): Boolean = isQualityInfoBitrateEnabled
-
-    fun setQualityInfoBitrateEnabled(enable: Boolean) {
-        isQualityInfoBitrateEnabled = enable
-        persistData()
-    }
-
-    fun isAudioTimeStretchingEnabled(): Boolean = isAudioTimeStretchingEnabled
-
-    fun setAudioTimeStretchingEnabled(enable: Boolean) {
-        isAudioTimeStretchingEnabled = enable
-        persistData()
-    }
-
-    fun isSpeedButtonOldBehaviorEnabled(): Boolean = isSpeedButtonOldBehaviorEnabled
-
-    fun setSpeedButtonOldBehaviorEnabled(enable: Boolean) {
-        isSpeedButtonOldBehaviorEnabled = enable
-        persistData()
-    }
-
-    fun isOculusQuestFixEnabled(): Boolean = isOculusQuestFixEnabled
-
-    fun setOculusQuestFixEnabled(enable: Boolean) {
-        isOculusQuestFixEnabled = enable
-        persistData()
-    }
-
-    fun isButtonLongClickEnabled(): Boolean = isButtonLongClickEnabled
-
-    fun setButtonLongClickEnabled(enable: Boolean) {
-        isButtonLongClickEnabled = enable
-        persistData()
-    }
-
-    fun isLongSpeedListEnabled(): Boolean = isLongSpeedListEnabled
-
-    fun setLongSpeedListEnabled(enable: Boolean) {
+    fun applyLongSpeedListEnabled(enable: Boolean) {
         isExtraLongSpeedListEnabled = false
         isLongSpeedListEnabled = enable
         persistData()
     }
 
-    fun isExtraLongSpeedListEnabled(): Boolean = isExtraLongSpeedListEnabled
-
-    fun setExtraLongSpeedListEnabled(enable: Boolean) {
+    fun applyExtraLongSpeedListEnabled(enable: Boolean) {
         isLongSpeedListEnabled = false
         isExtraLongSpeedListEnabled = enable
         persistData()
     }
 
-    fun isAllFormatsUnlocked(): Boolean = unlockAllFormats
-
-    fun setAllFormatsUnlocked(unlock: Boolean) {
-        unlockAllFormats = unlock
-        persistData()
-    }
-
-    val isBufferOnStreamsDisabled: Boolean get() = mIsBufferOnStreamsDisabled
-
-    fun setBufferOnStreamsDisabled(disable: Boolean) {
-        mIsBufferOnStreamsDisabled = disable
-        persistData()
-    }
-
-    fun isSectionPlaylistEnabled(): Boolean = isSectionPlaylistEnabled
-
-    fun setSectionPlaylistEnabled(enable: Boolean) {
-        isSectionPlaylistEnabled = enable
-        persistData()
-    }
-
-    fun isUIAnimationsEnabled(): Boolean = isUIAnimationsEnabled
-
-    fun setUIAnimationsEnabled(enable: Boolean) {
-        isUIAnimationsEnabled = enable
-        persistData()
-    }
-
-    fun isLikesCounterEnabled(): Boolean = isLikesCounterEnabled
-
-    fun setLikesCounterEnabled(enable: Boolean) {
-        isLikesCounterEnabled = enable
-        persistData()
-    }
-
-    fun isChapterNotificationEnabled(): Boolean = isChapterNotificationEnabled
-
-    fun setChapterNotificationEnabled(enable: Boolean) {
-        isChapterNotificationEnabled = enable
-        persistData()
-    }
-
-    fun isPlayerUiOnNextEnabled(): Boolean = isPlayerUiOnNextEnabled
-
-    fun setPlayerUiOnNextEnabled(enable: Boolean) {
-        isPlayerUiOnNextEnabled = enable
-        persistData()
-    }
-
-    fun isPlayerAutoVolumeEnabled(): Boolean = isPlayerAutoVolumeEnabled
-
-    fun setPlayerAutoVolumeEnabled(enable: Boolean) {
-        isPlayerAutoVolumeEnabled = enable
-        persistData()
-    }
-
-    fun isAudioFocusEnabled(): Boolean = isAudioFocusEnabled
-
-    fun setAudioFocusEnabled(enable: Boolean) {
-        isAudioFocusEnabled = enable
-        persistData()
-    }
-
-    fun isSyncRowButtonIndexEnabled(): Boolean = isSyncRowButtonIndexEnabled
-
-    fun setSyncRowButtonIndexEnabled(enable: Boolean) {
-        isSyncRowButtonIndexEnabled = enable
-        persistData()
-    }
-
-    fun isLoopShortsEnabled(): Boolean = isLoopShortsEnabled
-
-    fun setLoopShortsEnabled(enable: Boolean) {
-        isLoopShortsEnabled = enable
-        persistData()
-    }
-
-    fun isQuickSkipShortsEnabled(): Boolean = isQuickSkipShortsEnabled
-
-    fun setQuickSkipShortsEnabled(enable: Boolean) {
+    fun applyQuickSkipShortsEnabled(enable: Boolean) {
         resetSkipShortsSettings()
         isQuickSkipShortsEnabled = enable
         persistData()
     }
 
-    fun isQuickSkipShortsAltEnabled(): Boolean = isQuickSkipShortsAltEnabled
-
-    fun setQuickSkipShortsAltEnabled(enable: Boolean) {
+    fun applyQuickSkipShortsAltEnabled(enable: Boolean) {
         resetSkipShortsSettings()
         isQuickSkipShortsAltEnabled = enable
         persistData()
@@ -547,37 +437,28 @@ class PlayerTweaksData @Inject constructor(
         isQuickSkipShortsAltEnabled = false
     }
 
-    fun isQuickSkipVideosEnabled(): Boolean = isQuickSkipVideosEnabled
-
-    fun setQuickSkipVideosEnabled(enable: Boolean) {
+    fun applyQuickSkipVideosEnabled(enable: Boolean) {
         resetQuickSkipVideosSettings()
         isQuickSkipVideosEnabled = enable
         persistData()
     }
 
-    val isQuickSkipVideosAltEnabled: Boolean get() = mIsQuickSkipVideosAltEnabled
-
-    fun setQuickSkipVideosAltEnabled(enable: Boolean) {
+    fun applyQuickSkipVideosAltEnabled(enable: Boolean) {
         resetQuickSkipVideosSettings()
         if (enable) {
             isQuickSkipChaptersEnabled = false // up skips to the next chapter with it
         }
-        mIsQuickSkipVideosAltEnabled = enable
+        isQuickSkipVideosAltEnabled = enable
         persistData()
     }
-
-    /**
-     * Up skips to the next chapter of a regular video, or to its end after the last one (see PlayerUIController#handleUpSkip)
-     */
-    fun isQuickSkipChaptersEnabled(): Boolean = isQuickSkipChaptersEnabled
 
     /**
      * Only turning it on turns off the other one: the settings list still shows that one checked, unchecking it (or this one)
      * doesn't turn off the one turned on instead
      */
-    fun setQuickSkipChaptersEnabled(enable: Boolean) {
+    fun applyQuickSkipChaptersEnabled(enable: Boolean) {
         if (enable) {
-            mIsQuickSkipVideosAltEnabled = false // up skips to the previous video with it
+            isQuickSkipVideosAltEnabled = false // up skips to the previous video with it
         }
         isQuickSkipChaptersEnabled = enable
         persistData()
@@ -585,7 +466,7 @@ class PlayerTweaksData @Inject constructor(
 
     private fun resetQuickSkipVideosSettings() {
         isQuickSkipVideosEnabled = false
-        mIsQuickSkipVideosAltEnabled = false
+        isQuickSkipVideosAltEnabled = false
     }
 
     fun resetDpadLeftRightSettings() {
@@ -596,7 +477,7 @@ class PlayerTweaksData @Inject constructor(
 
     fun resetDpadUpDownSettings() {
         isQuickSkipShortsAltEnabled = false
-        mIsQuickSkipVideosAltEnabled = false
+        isQuickSkipVideosAltEnabled = false
         isQuickSkipChaptersEnabled = false
         persistData()
     }
@@ -606,130 +487,113 @@ class PlayerTweaksData @Inject constructor(
      */
     fun isHighBitrateFormatsEnabled(): Boolean = true
 
-    fun isNetworkErrorFixingDisabled(): Boolean = isNetworkErrorFixingDisabled
-
-    fun setNetworkErrorFixingDisabled(disabled: Boolean) {
-        isNetworkErrorFixingDisabled = disabled
-        persistData()
-    }
-
-    fun isDontResizeVideoToFitDialogEnabled(): Boolean = isDontResizeVideoToFitDialogEnabled
-
-    fun setDontResizeVideoToFitDialogEnabled(enable: Boolean) {
-        isDontResizeVideoToFitDialogEnabled = enable
-        persistData()
-    }
-
-    fun isSuggestionsHorizontallyScrolled(): Boolean = isSuggestionsHorizontallyScrolled
-
-    fun setSuggestionsHorizontallyScrolled(enable: Boolean) {
-        isSuggestionsHorizontallyScrolled = enable
-        persistData()
-    }
-
-    fun isQueueRespectsPlaybackMode(): Boolean = isQueueRespectsPlaybackMode
-
-    fun setQueueRespectsPlaybackMode(enable: Boolean) {
-        isQueueRespectsPlaybackMode = enable
-        persistData()
-    }
-
     private fun restoreData() {
-        val data = prefs.getProfileData(VIDEO_PLAYER_TWEAKS_DATA)
+        isRestoring = true
+        try {
+            val data = prefs.getProfileData(VIDEO_PLAYER_TWEAKS_DATA)
 
-        val split = Helpers.splitData(data)
+            val split = Helpers.splitData(data)
 
-        isAmlogicFixEnabled = Helpers.parseBoolean(split, 0, false)
-        isAmazonFrameDropFixEnabled = Helpers.parseBoolean(split, 1, false)
-        isSnapToVsyncDisabled = Helpers.parseBoolean(split, 2, false)
-        isProfileLevelCheckSkipped = Helpers.parseBoolean(split, 3, false)
-        isSWDecoderForced = Helpers.parseBoolean(split, 4, false)
-        // TextureView could fix ExoPlayer crashes on older Android
-        mIsTextureViewEnabled = Helpers.parseBoolean(split, 5, false)
-        // Need to be enabled (?) on older version of ExoPlayer (e.g. 2.10.6).
-        // It's because there's no tweaks for modern devices.
-        isSetOutputSurfaceWorkaroundEnabled = Helpers.parseBoolean(split, 7, true)
-        isAudioSyncFixEnabled = Helpers.parseBoolean(split, 8, false)
-        isKeepFinishedActivityEnabled = Helpers.parseBoolean(split, 9, false)
-        isHlsStreamsForced = Helpers.parseBoolean(split, 10, false)
-        isPlaybackNotificationsDisabled = Helpers.parseBoolean(split, 11, false)
-        isTunneledPlaybackEnabled = Helpers.parseBoolean(split, 12, false)
-        playerButtons = Helpers.parseInt(split, 13, PLAYER_BUTTON_DEFAULT.toInt())
-        // Buffering fix was there.
-        isAltPresetsEnabled = Helpers.parseBoolean(split, 15, false)
-        isRememberPositionOfShortVideosEnabled = Helpers.parseBoolean(split, 16, false)
-        isSuggestionsDisabled = Helpers.parseBoolean(split, 17, false)
-        isAvcOverVp9Preferred = Helpers.parseBoolean(split, 18, false)
-        mIsChatPlacedLeft = Helpers.parseBoolean(split, 19, false)
-        isRealChannelIconEnabled = Helpers.parseBoolean(split, 20, true)
-        pixelRatio = Helpers.parseFloat(split, 21, 1.0f)
-        isQualityInfoBitrateEnabled = Helpers.parseBoolean(split, 22, false)
-        isSpeedButtonOldBehaviorEnabled = Helpers.parseBoolean(split, 23, false)
-        isButtonLongClickEnabled = Helpers.parseBoolean(split, 24, true)
-        isLongSpeedListEnabled = Helpers.parseBoolean(split, 25, true)
-        mPlayerDataSource = Helpers.parseInt(split, 26, Utils.fasterDataSource)
-        // mPlayerDataSource = Helpers.parseInt(split, 26, PLAYER_DATA_SOURCE_DEFAULT);
-        unlockAllFormats = Helpers.parseBoolean(split, 27, false)
-        isDashUrlStreamsForced = Helpers.parseBoolean(split, 28, false)
-        // Frame drop fix #1 was there.
-        mIsBufferOnStreamsDisabled = Helpers.parseBoolean(split, 30, false)
-        // Cause severe garbage collector stuttering
-        isSectionPlaylistEnabled = Helpers.parseBoolean(split, 31, Utils.isEnoughRam())
-        // 32, 33: the player screen-off timeout (removed, see FR-008)
-        isUIAnimationsEnabled = Helpers.parseBoolean(split, 34, true)
-        isLikesCounterEnabled = Helpers.parseBoolean(split, 35, true)
-        isChapterNotificationEnabled = Helpers.parseBoolean(split, 36, true)
-        // 37, 38: the player screen-off dimming (removed, see FR-008)
-        isPlayerUiOnNextEnabled = Helpers.parseBoolean(split, 39, true)
-        isPlayerAutoVolumeEnabled = Helpers.parseBoolean(split, 40, true)
-        isSyncRowButtonIndexEnabled = Helpers.parseBoolean(split, 41, true)
-        isUnsafeAudioFormatsEnabled = Helpers.parseBoolean(split, 42, true)
-        // isHighBitrateFormatsEnabled = Helpers.parseBoolean(split, 43, false);
-        isLoopShortsEnabled = Helpers.parseBoolean(split, 44, true)
-        isQuickSkipShortsEnabled = Helpers.parseBoolean(split, 45, true)
-        isRememberPositionOfLiveVideosEnabled = Helpers.parseBoolean(split, 46, true)
-        isOculusQuestFixEnabled = Helpers.parseBoolean(split, 47, Utils.isOculusQuest())
-        // mPlayerDataSource was here
-        // Cronet is buffering too, unfortunately, so leave the default as a safest method (e.g. for "strtarmenia")
-        // mPlayerDataSource = Helpers.parseInt(split, 48, PLAYER_DATA_SOURCE_DEFAULT);
-        isExtraLongSpeedListEnabled = Helpers.parseBoolean(split, 49, false)
-        isQuickSkipVideosEnabled = Helpers.parseBoolean(split, 50, false)
-        isNetworkErrorFixingDisabled = Helpers.parseBoolean(split, 51, true)
-        mIsCommentsPlacedLeft = Helpers.parseBoolean(split, 52, false)
-        // isPersistentAntiBotFixEnabled = Helpers.parseBoolean(split, 53, false);
-        isAudioFocusEnabled = Helpers.parseBoolean(split, 54, false)
-        isDontResizeVideoToFitDialogEnabled = Helpers.parseBoolean(split, 55, false)
-        isSuggestionsHorizontallyScrolled = Helpers.parseBoolean(split, 56, false)
-        isQuickSkipShortsAltEnabled = Helpers.parseBoolean(split, 57, false)
-        mIsQuickSkipVideosAltEnabled = Helpers.parseBoolean(split, 58, false)
-        isAudioTimeStretchingEnabled = Helpers.parseBoolean(split, 59, true)
-        isQueueRespectsPlaybackMode = Helpers.parseBoolean(split, 60, false)
-        // 61 and 62 are SmartTube's (SABR live, Keep up with live): this one is where it keeps it too
-        isQuickSkipChaptersEnabled = Helpers.parseBoolean(split, 63, false)
+            isAmlogicFixEnabled = Helpers.parseBoolean(split, 0, false)
+            isAmazonFrameDropFixEnabled = Helpers.parseBoolean(split, 1, false)
+            isSnappingToVsyncDisabled = Helpers.parseBoolean(split, 2, false)
+            isProfileLevelCheckSkipped = Helpers.parseBoolean(split, 3, false)
+            isSWDecoderForced = Helpers.parseBoolean(split, 4, false)
+            // TextureView could fix ExoPlayer crashes on older Android
+            isTextureViewEnabled = Helpers.parseBoolean(split, 5, false)
+            // Need to be enabled (?) on older version of ExoPlayer (e.g. 2.10.6).
+            // It's because there's no tweaks for modern devices.
+            isSetOutputSurfaceWorkaroundEnabled = Helpers.parseBoolean(split, 7, true)
+            isAudioSyncFixEnabled = Helpers.parseBoolean(split, 8, false)
+            isKeepFinishedActivityEnabled = Helpers.parseBoolean(split, 9, false)
+            isHlsStreamsForced = Helpers.parseBoolean(split, 10, false)
+            isPlaybackNotificationsDisabled = Helpers.parseBoolean(split, 11, false)
+            isTunneledPlaybackEnabled = Helpers.parseBoolean(split, 12, false)
+            playerButtons = Helpers.parseInt(split, 13, PLAYER_BUTTON_DEFAULT.toInt())
+            // Buffering fix was there.
+            isAltPresetsEnabled = Helpers.parseBoolean(split, 15, false)
+            isRememberPositionOfShortVideosEnabled = Helpers.parseBoolean(split, 16, false)
+            isSuggestionsDisabled = Helpers.parseBoolean(split, 17, false)
+            isAvcOverVp9Preferred = Helpers.parseBoolean(split, 18, false)
+            isChatPlacedLeft = Helpers.parseBoolean(split, 19, false)
+            isRealChannelIconEnabled = Helpers.parseBoolean(split, 20, true)
+            pixelRatio = Helpers.parseFloat(split, 21, 1.0f)
+            isQualityInfoBitrateEnabled = Helpers.parseBoolean(split, 22, false)
+            isSpeedButtonOldBehaviorEnabled = Helpers.parseBoolean(split, 23, false)
+            isButtonLongClickEnabled = Helpers.parseBoolean(split, 24, true)
+            isLongSpeedListEnabled = Helpers.parseBoolean(split, 25, true)
+            playerDataSource = Helpers.parseInt(split, 26, Utils.fasterDataSource)
+            // playerDataSource = Helpers.parseInt(split, 26, PLAYER_DATA_SOURCE_DEFAULT);
+            isAllFormatsUnlocked = Helpers.parseBoolean(split, 27, false)
+            isDashUrlStreamsForced = Helpers.parseBoolean(split, 28, false)
+            // Frame drop fix #1 was there.
+            isBufferOnStreamsDisabled = Helpers.parseBoolean(split, 30, false)
+            // Cause severe garbage collector stuttering
+            isSectionPlaylistEnabled = Helpers.parseBoolean(split, 31, Utils.isEnoughRam())
+            // 32, 33: the player screen-off timeout (removed, see FR-008)
+            isUIAnimationsEnabled = Helpers.parseBoolean(split, 34, true)
+            isLikesCounterEnabled = Helpers.parseBoolean(split, 35, true)
+            isChapterNotificationEnabled = Helpers.parseBoolean(split, 36, true)
+            // 37, 38: the player screen-off dimming (removed, see FR-008)
+            isPlayerUiOnNextEnabled = Helpers.parseBoolean(split, 39, true)
+            isPlayerAutoVolumeEnabled = Helpers.parseBoolean(split, 40, true)
+            isSyncRowButtonIndexEnabled = Helpers.parseBoolean(split, 41, true)
+            isUnsafeAudioFormatsEnabled = Helpers.parseBoolean(split, 42, true)
+            // isHighBitrateFormatsEnabled = Helpers.parseBoolean(split, 43, false);
+            isLoopShortsEnabled = Helpers.parseBoolean(split, 44, true)
+            isQuickSkipShortsEnabled = Helpers.parseBoolean(split, 45, true)
+            isRememberPositionOfLiveVideosEnabled = Helpers.parseBoolean(split, 46, true)
+            isOculusQuestFixEnabled = Helpers.parseBoolean(split, 47, Utils.isOculusQuest())
+            // playerDataSource was here
+            // Cronet is buffering too, unfortunately, so leave the default as a safest method (e.g. for "strtarmenia")
+            // playerDataSource = Helpers.parseInt(split, 48, PLAYER_DATA_SOURCE_DEFAULT);
+            isExtraLongSpeedListEnabled = Helpers.parseBoolean(split, 49, false)
+            isQuickSkipVideosEnabled = Helpers.parseBoolean(split, 50, false)
+            isNetworkErrorFixingDisabled = Helpers.parseBoolean(split, 51, true)
+            isCommentsPlacedLeft = Helpers.parseBoolean(split, 52, false)
+            // isPersistentAntiBotFixEnabled = Helpers.parseBoolean(split, 53, false);
+            isAudioFocusEnabled = Helpers.parseBoolean(split, 54, false)
+            isDontResizeVideoToFitDialogEnabled = Helpers.parseBoolean(split, 55, false)
+            isSuggestionsHorizontallyScrolled = Helpers.parseBoolean(split, 56, false)
+            isQuickSkipShortsAltEnabled = Helpers.parseBoolean(split, 57, false)
+            isQuickSkipVideosAltEnabled = Helpers.parseBoolean(split, 58, false)
+            isAudioTimeStretchingEnabled = Helpers.parseBoolean(split, 59, true)
+            isQueueRespectsPlaybackMode = Helpers.parseBoolean(split, 60, false)
+            // 61 and 62 are SmartTube's (SABR live, Keep up with live): this one is where it keeps it too
+            isQuickSkipChaptersEnabled = Helpers.parseBoolean(split, 63, false)
 
-        // Video links was on by default before the second field was stored: settings that never saved it keep it on. A profile with
-        // no settings yet gets the default of the player buttons.
-        playerButtons2 = Helpers.parseInt(
-            Helpers.splitData(prefs.getProfileData(PLAYER_BUTTONS2_DATA)),
-            0,
-            (if (TextUtils.isEmpty(data)) PLAYER_BUTTON_DEFAULT else PLAYER_BUTTON_VIDEO_LINKS).ushr(32).toInt()
-        )
-        // Before anything is saved (addNewDefaultButtons): saving saves it too
-        restorePlayerButtonsOrder()
+            // Video links was on by default before the second field was stored: settings that never saved it keep it on. A profile with
+            // no settings yet gets the default of the player buttons.
+            playerButtons2 = Helpers.parseInt(
+                Helpers.splitData(prefs.getProfileData(PLAYER_BUTTONS2_DATA)),
+                0,
+                (if (TextUtils.isEmpty(data)) PLAYER_BUTTON_DEFAULT else PLAYER_BUTTON_VIDEO_LINKS).ushr(32).toInt()
+            )
+            // Before anything is saved (addNewDefaultButtons): saving saves it too
+            restorePlayerButtonsOrder()
 
-        updateDefaultValues()
-        addNewDefaultButtons()
+            updateDefaultValues()
+            addNewDefaultButtons()
 
-        // High-bitrate formats have no opt-in setting anymore: always unlocked (the legacy
-        // iOS HLS fetch in MediaServiceCore keys off this flag)
-        val mediaServiceData = MediaServiceData.instance()
-        if (!mediaServiceData.isFormatEnabled(MediaServiceData.FORMATS_EXTENDED_HLS)) {
-            mediaServiceData.setFormatEnabled(MediaServiceData.FORMATS_EXTENDED_HLS, true)
+            // High-bitrate formats have no opt-in setting anymore: always unlocked (the legacy
+            // iOS HLS fetch in MediaServiceCore keys off this flag)
+            val mediaServiceData = MediaServiceData.instance()
+            if (!mediaServiceData.isFormatEnabled(MediaServiceData.FORMATS_EXTENDED_HLS)) {
+                mediaServiceData.setFormatEnabled(MediaServiceData.FORMATS_EXTENDED_HLS, true)
+            }
+        } finally {
+            isRestoring = false
         }
     }
 
     fun persistNow() {
         pendingSave.post()
+    }
+
+    private fun persistUnlessRestoring() {
+        if (!isRestoring) {
+            persistData()
+        }
     }
 
     private fun persistData() {
@@ -740,20 +604,20 @@ class PlayerTweaksData @Inject constructor(
         prefs.setProfileData(
             VIDEO_PLAYER_TWEAKS_DATA,
             Helpers.mergeData(
-                isAmlogicFixEnabled, isAmazonFrameDropFixEnabled, isSnapToVsyncDisabled,
-                isProfileLevelCheckSkipped, isSWDecoderForced, mIsTextureViewEnabled,
+                isAmlogicFixEnabled, isAmazonFrameDropFixEnabled, isSnappingToVsyncDisabled,
+                isProfileLevelCheckSkipped, isSWDecoderForced, isTextureViewEnabled,
                 null, isSetOutputSurfaceWorkaroundEnabled, isAudioSyncFixEnabled, isKeepFinishedActivityEnabled, isHlsStreamsForced,
                 isPlaybackNotificationsDisabled, isTunneledPlaybackEnabled, playerButtons,
                 null, isAltPresetsEnabled, isRememberPositionOfShortVideosEnabled, isSuggestionsDisabled,
-                isAvcOverVp9Preferred, mIsChatPlacedLeft, isRealChannelIconEnabled, pixelRatio, isQualityInfoBitrateEnabled,
-                isSpeedButtonOldBehaviorEnabled, isButtonLongClickEnabled, isLongSpeedListEnabled, mPlayerDataSource, unlockAllFormats,
-                isDashUrlStreamsForced, null, mIsBufferOnStreamsDisabled, isSectionPlaylistEnabled,
+                isAvcOverVp9Preferred, isChatPlacedLeft, isRealChannelIconEnabled, pixelRatio, isQualityInfoBitrateEnabled,
+                isSpeedButtonOldBehaviorEnabled, isButtonLongClickEnabled, isLongSpeedListEnabled, playerDataSource, isAllFormatsUnlocked,
+                isDashUrlStreamsForced, null, isBufferOnStreamsDisabled, isSectionPlaylistEnabled,
                 null, null, isUIAnimationsEnabled, isLikesCounterEnabled, isChapterNotificationEnabled,
                 null, null, isPlayerUiOnNextEnabled, isPlayerAutoVolumeEnabled, isSyncRowButtonIndexEnabled,
                 isUnsafeAudioFormatsEnabled, null, isLoopShortsEnabled, isQuickSkipShortsEnabled, isRememberPositionOfLiveVideosEnabled,
-                isOculusQuestFixEnabled, null, isExtraLongSpeedListEnabled, isQuickSkipVideosEnabled, isNetworkErrorFixingDisabled, mIsCommentsPlacedLeft,
+                isOculusQuestFixEnabled, null, isExtraLongSpeedListEnabled, isQuickSkipVideosEnabled, isNetworkErrorFixingDisabled, isCommentsPlacedLeft,
                 null, isAudioFocusEnabled, isDontResizeVideoToFitDialogEnabled, isSuggestionsHorizontallyScrolled,
-                isQuickSkipShortsAltEnabled, mIsQuickSkipVideosAltEnabled, isAudioTimeStretchingEnabled, isQueueRespectsPlaybackMode, null,
+                isQuickSkipShortsAltEnabled, isQuickSkipVideosAltEnabled, isAudioTimeStretchingEnabled, isQueueRespectsPlaybackMode, null,
                 null, isQuickSkipChaptersEnabled
             )
         )
@@ -788,7 +652,7 @@ class PlayerTweaksData @Inject constructor(
 
         // Saved before it's marked as added: cut short in between, it's turned on again next time
         if (buttons != getPlayerButtons()) {
-            setPlayerButtons(buttons)
+            storePlayerButtons(buttons)
             persistDataInt()
         }
 

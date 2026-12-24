@@ -407,7 +407,7 @@ open class VideoLoaderController : BasePlayerController() {
 
         openVideoInt(mSuggestionsController?.getPrevious(), TRIGGER_PREVIOUS)
 
-        if (getPlayerTweaksData().isPlayerUiOnNextEnabled()) {
+        if (getPlayerTweaksData().isPlayerUiOnNextEnabled) {
             getPlayer()!!.showOverlay(true)
         }
     }
@@ -435,7 +435,7 @@ open class VideoLoaderController : BasePlayerController() {
             waitMetadataSync(getVideo()!!, trigger)
         }
 
-        if (getPlayerTweaksData().isPlayerUiOnNextEnabled()) {
+        if (getPlayerTweaksData().isPlayerUiOnNextEnabled) {
             getPlayer()!!.showOverlay(true)
         }
     }
@@ -1826,7 +1826,7 @@ open class VideoLoaderController : BasePlayerController() {
 
         // Except when playing from queue
         PlayerConstants.PLAYBACK_MODE_CLOSE, PlayerConstants.PLAYBACK_MODE_PAUSE ->
-            if (hasQueuedNext() && !getPlayerTweaksData().isQueueRespectsPlaybackMode()) END_NEXT else END_STAY
+            if (hasQueuedNext() && !getPlayerTweaksData().isQueueRespectsPlaybackMode) END_NEXT else END_STAY
 
         // if video has a playlist load next
         PlayerConstants.PLAYBACK_MODE_LIST -> if (video.hasNextPlaylist() || mPlaylist.next != null) END_NEXT else END_STAY
@@ -2179,7 +2179,7 @@ open class VideoLoaderController : BasePlayerController() {
             return false
         }
 
-        if (getPlayerTweaksData().isHlsStreamsForced() && formatInfo.isLive && formatInfo.containsHlsUrl()) {
+        if (getPlayerTweaksData().isHlsStreamsForced && formatInfo.isLive && formatInfo.containsHlsUrl()) {
             return false
         }
 
@@ -2190,11 +2190,11 @@ open class VideoLoaderController : BasePlayerController() {
 
         // Live dash url doesn't work with None buffer
         // if (formatInfo.isLive() && (getPlayerTweaksData().isDashUrlStreamsForced() || getPlayerData().getVideoBufferType() == PlayerData.BUFFER_NONE)) {
-        if (formatInfo.isLive && getPlayerTweaksData().isDashUrlStreamsForced() && formatInfo.containsDashUrl()) {
+        if (formatInfo.isLive && getPlayerTweaksData().isDashUrlStreamsForced && formatInfo.containsDashUrl()) {
             return false
         }
 
-        if (formatInfo.isLive && getPlayerTweaksData().isHlsStreamsForced() && formatInfo.containsHlsUrl()) {
+        if (formatInfo.isLive && getPlayerTweaksData().isHlsStreamsForced && formatInfo.containsHlsUrl()) {
             return false
         }
 
@@ -2202,7 +2202,7 @@ open class VideoLoaderController : BasePlayerController() {
     }
 
     private fun acceptDashLive(formatInfo: MediaItemFormatInfo): Boolean {
-        if (getPlayerTweaksData().isHlsStreamsForced() && formatInfo.isLive && formatInfo.containsHlsUrl()) {
+        if (getPlayerTweaksData().isHlsStreamsForced && formatInfo.isLive && formatInfo.containsHlsUrl()) {
             return false
         }
 
@@ -2393,7 +2393,7 @@ open class VideoLoaderController : BasePlayerController() {
 
         if (video != null && video.finishOnEnded) {
             playbackMode = PlayerConstants.PLAYBACK_MODE_CLOSE
-        } else if (video != null && video.isShorts && getPlayerTweaksData().isLoopShortsEnabled()) {
+        } else if (video != null && video.isShorts && getPlayerTweaksData().isLoopShortsEnabled) {
             playbackMode = PlayerConstants.PLAYBACK_MODE_ONE
         }
         return playbackMode

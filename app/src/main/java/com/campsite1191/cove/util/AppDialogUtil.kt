@@ -559,9 +559,9 @@ class AppDialogUtil private constructor() {
             val items: MutableList<OptionItem> = ArrayList()
 
             val data = PlayerTweaksDataEntryPoint.from(context)
-            for (speed in if (data.isLongSpeedListEnabled()) {
+            for (speed in if (data.isLongSpeedListEnabled) {
                 Utils.SPEED_LIST_LONG
-            } else if (data.isExtraLongSpeedListEnabled()) {
+            } else if (data.isExtraLongSpeedListEnabled) {
                 Utils.SPEED_LIST_EXTRA_LONG
             } else {
                 Utils.SPEED_LIST_SHORT
@@ -637,16 +637,16 @@ class AppDialogUtil private constructor() {
             options.add(
                 UiOptionItem.from(
                     context.getString(R.string.player_long_speed_list),
-                    { option -> playerTweaksData.setLongSpeedListEnabled(option.isSelected()) },
-                    playerTweaksData.isLongSpeedListEnabled()
+                    { option -> playerTweaksData.applyLongSpeedListEnabled(option.isSelected()) },
+                    playerTweaksData.isLongSpeedListEnabled
                 )
             )
 
             options.add(
                 UiOptionItem.from(
                     context.getString(R.string.player_extra_long_speed_list),
-                    { option -> playerTweaksData.setExtraLongSpeedListEnabled(option.isSelected()) },
-                    playerTweaksData.isExtraLongSpeedListEnabled()
+                    { option -> playerTweaksData.applyExtraLongSpeedListEnabled(option.isSelected()) },
+                    playerTweaksData.isExtraLongSpeedListEnabled
                 )
             )
 
@@ -712,7 +712,7 @@ class AppDialogUtil private constructor() {
                     context.getString(R.string.default_lang),
                     context.getString(R.string.default_stack_desc),
                     { _ ->
-                        playerTweaksData.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT)
+                        playerTweaksData.playerDataSource = PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT
                         onModeSelected.run()
                     },
                     playerTweaksData.playerDataSource == PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT
@@ -724,7 +724,7 @@ class AppDialogUtil private constructor() {
                     "Cronet",
                     context.getString(R.string.cronet_desc),
                     { _ ->
-                        playerTweaksData.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET)
+                        playerTweaksData.playerDataSource = PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET
                         onModeSelected.run()
                     },
                     playerTweaksData.playerDataSource == PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET
@@ -736,7 +736,7 @@ class AppDialogUtil private constructor() {
                     "OkHttp",
                     context.getString(R.string.okhttp_desc),
                     { _ ->
-                        playerTweaksData.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP)
+                        playerTweaksData.playerDataSource = PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP
                         onModeSelected.run()
                     },
                     playerTweaksData.playerDataSource == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP

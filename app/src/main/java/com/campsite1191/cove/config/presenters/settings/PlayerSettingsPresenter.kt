@@ -249,16 +249,16 @@ class PlayerSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_ui_on_next),
-                { option -> playerTweaksData.setPlayerUiOnNextEnabled(option.isSelected()) },
-                playerTweaksData.isPlayerUiOnNextEnabled()
+                { option -> playerTweaksData.isPlayerUiOnNextEnabled = option.isSelected() },
+                playerTweaksData.isPlayerUiOnNextEnabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_likes_count),
-                { option -> playerTweaksData.setLikesCounterEnabled(option.isSelected()) },
-                playerTweaksData.isLikesCounterEnabled()
+                { option -> playerTweaksData.isLikesCounterEnabled = option.isSelected() },
+                playerTweaksData.isLikesCounterEnabled
             )
         )
 
@@ -273,8 +273,8 @@ class PlayerSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.real_channel_icon),
-                { option -> playerTweaksData.setRealChannelIconEnabled(option.isSelected()) },
-                playerTweaksData.isRealChannelIconEnabled()
+                { option -> playerTweaksData.isRealChannelIconEnabled = option.isSelected() },
+                playerTweaksData.isRealChannelIconEnabled
             )
         )
 
@@ -319,7 +319,7 @@ class PlayerSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.place_chat_left),
-                { option -> playerTweaksData.setChatPlacedLeft(option.isSelected()) },
+                { option -> playerTweaksData.isChatPlacedLeft = option.isSelected() },
                 playerTweaksData.isChatPlacedLeft
             )
         )
@@ -327,7 +327,7 @@ class PlayerSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.place_comments_left),
-                { option -> playerTweaksData.setCommentsPlacedLeft(option.isSelected()) },
+                { option -> playerTweaksData.isCommentsPlacedLeft = option.isSelected() },
                 playerTweaksData.isCommentsPlacedLeft
             )
         )
@@ -356,8 +356,8 @@ class PlayerSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_disable_suggestions),
-                { option -> playerTweaksData.setSuggestionsDisabled(option.isSelected()) },
-                playerTweaksData.isSuggestionsDisabled()
+                { option -> playerTweaksData.isSuggestionsDisabled = option.isSelected() },
+                playerTweaksData.isSuggestionsDisabled
             )
         )
 
@@ -365,8 +365,8 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.playback_notifications_fix),
                 context!!.getString(R.string.playback_notifications_fix_desc),
-                { option -> playerTweaksData.setPlaybackNotificationsDisabled(option.isSelected()) },
-                playerTweaksData.isPlaybackNotificationsDisabled()
+                { option -> playerTweaksData.isPlaybackNotificationsDisabled = option.isSelected() },
+                playerTweaksData.isPlaybackNotificationsDisabled
             )
         )
 
@@ -374,8 +374,8 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.disable_network_error_fixing),
                 context!!.getString(R.string.disable_network_error_fixing_desc),
-                { option -> playerTweaksData.setNetworkErrorFixingDisabled(option.isSelected()) },
-                playerTweaksData.isNetworkErrorFixingDisabled()
+                { option -> playerTweaksData.isNetworkErrorFixingDisabled = option.isSelected() },
+                playerTweaksData.isNetworkErrorFixingDisabled
             )
         )
 
@@ -383,7 +383,7 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.disable_stream_buffer),
                 context!!.getString(R.string.disable_stream_buffer_desc),
-                { option -> playerTweaksData.setBufferOnStreamsDisabled(option.isSelected()) },
+                { option -> playerTweaksData.isBufferOnStreamsDisabled = option.isSelected() },
                 playerTweaksData.isBufferOnStreamsDisabled
             )
         )
@@ -392,8 +392,8 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.disable_vsync),
                 context!!.getString(R.string.disable_vsync_desc),
-                { option -> playerTweaksData.setSnappingToVsyncDisabled(option.isSelected()) },
-                playerTweaksData.isSnappingToVsyncDisabled()
+                { option -> playerTweaksData.isSnappingToVsyncDisabled = option.isSelected() },
+                playerTweaksData.isSnappingToVsyncDisabled
             )
         )
 
@@ -421,8 +421,8 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.unlock_all_formats),
                 context!!.getString(R.string.unlock_all_formats_desc),
-                { option -> playerTweaksData.setAllFormatsUnlocked(option.isSelected()) },
-                playerTweaksData.isAllFormatsUnlocked()
+                { option -> playerTweaksData.isAllFormatsUnlocked = option.isSelected() },
+                playerTweaksData.isAllFormatsUnlocked
             )
         )
 
@@ -450,8 +450,8 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.amlogic_fix),
                 context!!.getString(R.string.amlogic_fix_desc),
-                { option -> playerTweaksData.setAmlogicFixEnabled(option.isSelected()) },
-                playerTweaksData.isAmlogicFixEnabled()
+                { option -> playerTweaksData.isAmlogicFixEnabled = option.isSelected() },
+                playerTweaksData.isAmlogicFixEnabled
             )
         )
 
@@ -459,8 +459,8 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.amazon_frame_drop_fix),
                 context!!.getString(R.string.amazon_frame_drop_fix_desc),
-                { option -> playerTweaksData.setAmazonFrameDropFixEnabled(option.isSelected()) },
-                playerTweaksData.isAmazonFrameDropFixEnabled()
+                { option -> playerTweaksData.isAmazonFrameDropFixEnabled = option.isSelected() },
+                playerTweaksData.isAmazonFrameDropFixEnabled
             )
         )
 
@@ -489,10 +489,10 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.oculus_quest_fix),
                 { option ->
-                    playerTweaksData.setOculusQuestFixEnabled(option.isSelected())
+                    playerTweaksData.isOculusQuestFixEnabled = option.isSelected()
                     restartApp = true
                 },
-                playerTweaksData.isOculusQuestFixEnabled()
+                playerTweaksData.isOculusQuestFixEnabled
             )
         )
 
@@ -501,10 +501,10 @@ class PlayerSettingsPresenter @Inject constructor(
                 context!!.getString(R.string.ambilight_ratio_fix),
                 context!!.getString(R.string.ambilight_ratio_fix_desc),
                 { option ->
-                    playerTweaksData.setTextureViewEnabled(option.isSelected())
+                    playerTweaksData.isTextureViewEnabled = option.isSelected()
                     if (option.isSelected()) {
                         // Tunneled playback works only with SurfaceView
-                        playerTweaksData.setTunneledPlaybackEnabled(false)
+                        playerTweaksData.isTunneledPlaybackEnabled = false
                     }
                 },
                 playerTweaksData.isTextureViewEnabled
@@ -516,9 +516,9 @@ class PlayerSettingsPresenter @Inject constructor(
                 context!!.getString(R.string.live_stream_fix),
                 context!!.getString(R.string.live_stream_fix_desc),
                 { option ->
-                    playerTweaksData.setHlsStreamsForced(option.isSelected())
+                    playerTweaksData.applyHlsStreamsForced(option.isSelected())
                 },
-                playerTweaksData.isHlsStreamsForced()
+                playerTweaksData.isHlsStreamsForced
             )
         )
 
@@ -527,9 +527,9 @@ class PlayerSettingsPresenter @Inject constructor(
                 context!!.getString(R.string.live_stream_fix_4k),
                 context!!.getString(R.string.live_stream_fix_4k_desc),
                 { option ->
-                    playerTweaksData.setDashUrlStreamsForced(option.isSelected())
+                    playerTweaksData.applyDashUrlStreamsForced(option.isSelected())
                 },
-                playerTweaksData.isDashUrlStreamsForced()
+                playerTweaksData.isDashUrlStreamsForced
             )
         )
 
@@ -635,16 +635,16 @@ class PlayerSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_audio_focus),
-                { option -> playerTweaksData.setAudioFocusEnabled(option.isSelected()) },
-                playerTweaksData.isAudioFocusEnabled()
+                { option -> playerTweaksData.isAudioFocusEnabled = option.isSelected() },
+                playerTweaksData.isAudioFocusEnabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_auto_volume),
-                { option -> playerTweaksData.setPlayerAutoVolumeEnabled(option.isSelected()) },
-                playerTweaksData.isPlayerAutoVolumeEnabled()
+                { option -> playerTweaksData.isPlayerAutoVolumeEnabled = option.isSelected() },
+                playerTweaksData.isPlayerAutoVolumeEnabled
             )
         )
 
@@ -652,8 +652,8 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.player_time_stretching),
                 context!!.getString(R.string.player_time_stretching_desc),
-                { option -> playerTweaksData.setAudioTimeStretchingEnabled(option.isSelected()) },
-                playerTweaksData.isAudioTimeStretchingEnabled()
+                { option -> playerTweaksData.isAudioTimeStretchingEnabled = option.isSelected() },
+                playerTweaksData.isAudioTimeStretchingEnabled
             )
         )
 
@@ -661,16 +661,16 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.audio_sync_fix),
                 context!!.getString(R.string.audio_sync_fix_desc),
-                { option -> playerTweaksData.setAudioSyncFixEnabled(option.isSelected()) },
-                playerTweaksData.isAudioSyncFixEnabled()
+                { option -> playerTweaksData.isAudioSyncFixEnabled = option.isSelected() },
+                playerTweaksData.isAudioSyncFixEnabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.unlock_high_bitrate_audio_formats),
-                { option -> playerTweaksData.setUnsafeAudioFormatsEnabled(option.isSelected()) },
-                playerTweaksData.isUnsafeAudioFormatsEnabled()
+                { option -> playerTweaksData.isUnsafeAudioFormatsEnabled = option.isSelected() },
+                playerTweaksData.isUnsafeAudioFormatsEnabled
             )
         )
 
@@ -883,9 +883,9 @@ class PlayerSettingsPresenter @Inject constructor(
                     context!!.getString(PlayerButtons.getTitle(button)),
                     { optionItem ->
                         if (optionItem.isSelected()) {
-                            playerTweaksData.setPlayerButtonEnabled(button)
+                            playerTweaksData.enablePlayerButtons(button)
                         } else {
-                            playerTweaksData.setPlayerButtonDisabled(button)
+                            playerTweaksData.disablePlayerButtons(button)
                         }
                     },
                     playerTweaksData.isPlayerButtonEnabled(button)
@@ -1058,9 +1058,9 @@ class PlayerSettingsPresenter @Inject constructor(
                 context!!.getString(R.string.player_corner_clocks_button),
                 { option ->
                     if (option.isSelected()) {
-                        playerTweaksData.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS)
+                        playerTweaksData.enablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_CLOCKS)
                     } else {
-                        playerTweaksData.setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS)
+                        playerTweaksData.disablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_CLOCKS)
                     }
                 },
                 playerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS)
@@ -1085,8 +1085,8 @@ class PlayerSettingsPresenter @Inject constructor(
             options.add(
                 UiOptionItem.from(
                     pair.first,
-                    { playerTweaksData.setPixelRatio(pair.second) },
-                    Helpers.floatEquals(playerTweaksData.getPixelRatio(), pair.second)
+                    { playerTweaksData.pixelRatio = pair.second },
+                    Helpers.floatEquals(playerTweaksData.pixelRatio, pair.second)
                 )
             )
         }
@@ -1174,32 +1174,32 @@ class PlayerSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.suggestions_horizontally_scrolled),
-                { option -> playerTweaksData.setSuggestionsHorizontallyScrolled(option.isSelected()) },
-                playerTweaksData.isSuggestionsHorizontallyScrolled()
+                { option -> playerTweaksData.isSuggestionsHorizontallyScrolled = option.isSelected() },
+                playerTweaksData.isSuggestionsHorizontallyScrolled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.dont_resize_video_to_fit_dialog),
-                { option -> playerTweaksData.setDontResizeVideoToFitDialogEnabled(option.isSelected()) },
-                playerTweaksData.isDontResizeVideoToFitDialogEnabled()
+                { option -> playerTweaksData.isDontResizeVideoToFitDialogEnabled = option.isSelected() },
+                playerTweaksData.isDontResizeVideoToFitDialogEnabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_section_playlist),
-                { option -> playerTweaksData.setSectionPlaylistEnabled(option.isSelected()) },
-                playerTweaksData.isSectionPlaylistEnabled()
+                { option -> playerTweaksData.isSectionPlaylistEnabled = option.isSelected() },
+                playerTweaksData.isSectionPlaylistEnabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_chapter_notification2),
-                { option -> playerTweaksData.setChapterNotificationEnabled(option.isSelected()) },
-                playerTweaksData.isChapterNotificationEnabled()
+                { option -> playerTweaksData.isChapterNotificationEnabled = option.isSelected() },
+                playerTweaksData.isChapterNotificationEnabled
             )
         )
 
@@ -1214,8 +1214,8 @@ class PlayerSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_loop_shorts),
-                { option -> playerTweaksData.setLoopShortsEnabled(option.isSelected()) },
-                playerTweaksData.isLoopShortsEnabled()
+                { option -> playerTweaksData.isLoopShortsEnabled = option.isSelected() },
+                playerTweaksData.isLoopShortsEnabled
             )
         )
 
@@ -1237,24 +1237,24 @@ class PlayerSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.remember_position_of_live_videos),
-                { option -> playerTweaksData.setRememberPositionOfLiveVideosEnabled(option.isSelected()) },
-                playerTweaksData.isRememberPositionOfLiveVideosEnabled()
+                { option -> playerTweaksData.isRememberPositionOfLiveVideosEnabled = option.isSelected() },
+                playerTweaksData.isRememberPositionOfLiveVideosEnabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.remember_position_of_short_videos),
-                { option -> playerTweaksData.setRememberPositionOfShortVideosEnabled(option.isSelected()) },
-                playerTweaksData.isRememberPositionOfShortVideosEnabled()
+                { option -> playerTweaksData.isRememberPositionOfShortVideosEnabled = option.isSelected() },
+                playerTweaksData.isRememberPositionOfShortVideosEnabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_speed_button_old_behavior),
-                { option -> playerTweaksData.setSpeedButtonOldBehaviorEnabled(option.isSelected()) },
-                playerTweaksData.isSpeedButtonOldBehaviorEnabled()
+                { option -> playerTweaksData.isSpeedButtonOldBehaviorEnabled = option.isSelected() },
+                playerTweaksData.isSpeedButtonOldBehaviorEnabled
             )
         )
 
@@ -1262,16 +1262,16 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.player_global_focus),
                 context!!.getString(R.string.player_global_focus_desc),
-                { option -> playerTweaksData.setSyncRowButtonIndexEnabled(option.isSelected()) },
-                playerTweaksData.isSyncRowButtonIndexEnabled()
+                { option -> playerTweaksData.isSyncRowButtonIndexEnabled = option.isSelected() },
+                playerTweaksData.isSyncRowButtonIndexEnabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_ui_animations),
-                { option -> playerTweaksData.setUIAnimationsEnabled(option.isSelected()) },
-                playerTweaksData.isUIAnimationsEnabled()
+                { option -> playerTweaksData.isUIAnimationsEnabled = option.isSelected() },
+                playerTweaksData.isUIAnimationsEnabled
             )
         )
 
@@ -1286,16 +1286,16 @@ class PlayerSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_button_long_click),
-                { option -> playerTweaksData.setButtonLongClickEnabled(option.isSelected()) },
-                playerTweaksData.isButtonLongClickEnabled()
+                { option -> playerTweaksData.isButtonLongClickEnabled = option.isSelected() },
+                playerTweaksData.isButtonLongClickEnabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.queue_respects_playback_mode),
-                { option -> playerTweaksData.setQueueRespectsPlaybackMode(option.isSelected()) },
-                playerTweaksData.isQueueRespectsPlaybackMode()
+                { option -> playerTweaksData.isQueueRespectsPlaybackMode = option.isSelected() },
+                playerTweaksData.isQueueRespectsPlaybackMode
             )
         )
 
@@ -1316,7 +1316,7 @@ class PlayerSettingsPresenter @Inject constructor(
 
         // On, but suspended on the device after it froze the picture in two runs (see TunnelingFallback): said, and set again, tried again
         // till it freezes once more (see TunnelingFallback#reset, which keeps when)
-        val isTunnelingSuspended = playerTweaksData.isTunneledPlaybackEnabled() && TunnelingFallback.isSuspended(context!!)
+        val isTunnelingSuspended = playerTweaksData.isTunneledPlaybackEnabled && TunnelingFallback.isSuspended(context!!)
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.tunneled_video_playback),
@@ -1328,14 +1328,14 @@ class PlayerSettingsPresenter @Inject constructor(
                     }
                 ),
                 { option ->
-                    playerTweaksData.setTunneledPlaybackEnabled(option.isSelected())
+                    playerTweaksData.isTunneledPlaybackEnabled = option.isSelected()
                     TunnelingFallback.reset(context!!)
                     if (option.isSelected()) {
                         // Tunneled playback works only with SurfaceView
-                        playerTweaksData.setTextureViewEnabled(false)
+                        playerTweaksData.isTextureViewEnabled = false
                     }
                 },
-                playerTweaksData.isTunneledPlaybackEnabled()
+                playerTweaksData.isTunneledPlaybackEnabled
             )
         )
 
@@ -1343,8 +1343,8 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.skip_codec_profile_check),
                 context!!.getString(R.string.skip_codec_profile_check_desc),
-                { option -> playerTweaksData.setProfileLevelCheckSkipped(option.isSelected()) },
-                playerTweaksData.isProfileLevelCheckSkipped()
+                { option -> playerTweaksData.isProfileLevelCheckSkipped = option.isSelected() },
+                playerTweaksData.isProfileLevelCheckSkipped
             )
         )
 
@@ -1352,16 +1352,16 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.force_sw_codec),
                 context!!.getString(R.string.force_sw_codec_desc),
-                { option -> playerTweaksData.setSWDecoderForced(option.isSelected()) },
-                playerTweaksData.isSWDecoderForced()
+                { option -> playerTweaksData.isSWDecoderForced = option.isSelected() },
+                playerTweaksData.isSWDecoderForced
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.keep_finished_activities),
-                { option -> playerTweaksData.setKeepFinishedActivityEnabled(option.isSelected()) },
-                playerTweaksData.isKeepFinishedActivityEnabled()
+                { option -> playerTweaksData.isKeepFinishedActivityEnabled = option.isSelected() },
+                playerTweaksData.isKeepFinishedActivityEnabled
             )
         )
 

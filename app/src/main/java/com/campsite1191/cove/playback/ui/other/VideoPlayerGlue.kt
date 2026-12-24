@@ -575,7 +575,7 @@ open class VideoPlayerGlue(
      * Long press actions usually more important than short ones. So, try to use it first in case long click is disabled.
      */
     private fun checkShortActionDisabled(action: PlaybackAction): Boolean {
-        if (!generalData.isOkButtonLongPressDisabled && playerTweaksData.isButtonLongClickEnabled()) {
+        if (!generalData.isOkButtonLongPressDisabled && playerTweaksData.isButtonLongClickEnabled) {
             return false
         }
 
@@ -584,7 +584,7 @@ open class VideoPlayerGlue(
     }
 
     private fun checkLongActionDisabled(action: PlaybackAction): Boolean {
-        if (!generalData.isOkButtonLongPressDisabled && playerTweaksData.isButtonLongClickEnabled()) {
+        if (!generalData.isOkButtonLongPressDisabled && playerTweaksData.isButtonLongClickEnabled) {
             return false
         }
 

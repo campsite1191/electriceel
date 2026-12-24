@@ -571,14 +571,14 @@ class GeneralSettingsPresenter @Inject constructor(
 
         // Remove all
         mainUIData.disableTopButton(Int.MAX_VALUE)
-        playerTweaksData.setPlayerButtonDisabled(Long.MAX_VALUE)
+        playerTweaksData.disablePlayerButtons(Long.MAX_VALUE)
         mainUIData.setAllMenuItemsDisabled()
         BrowseEntryPoint.from(context).enableAllSections(false)
         searchData.isPopularSearchesDisabled = true
 
         if (enable) {
             // apply child tweaks. No top buttons: no search and no other account (see NavigateTitleView)
-            playerTweaksData.setPlayerButtonEnabled(playerButtons.toLong())
+            playerTweaksData.enablePlayerButtons(playerButtons.toLong())
             mainUIData.enableMenuItems(menuItems)
             playerData.setPlaybackMode(PlayerConstants.PLAYBACK_MODE_LIST)
             BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_HISTORY, true)
@@ -588,12 +588,12 @@ class GeneralSettingsPresenter @Inject constructor(
         } else {
             // apply default tweaks
             mainUIData.enableTopButton(MainUIData.TOP_BUTTON_DEFAULT)
-            playerTweaksData.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_DEFAULT)
+            playerTweaksData.enablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_DEFAULT)
             mainUIData.setDefaultMenuItemsEnabled()
             BrowseEntryPoint.from(context).enableAllSections(true)
             // Each one is enabled again at its default index in a shorter list (see SidebarService.enableSection), so they're out of order
             BrowseEntryPoint.from(context).sortSectionsByDefault()
-            playerTweaksData.setSuggestionsDisabled(false)
+            playerTweaksData.isSuggestionsDisabled = false
             playerData.setPlaybackMode(PlayerConstants.PLAYBACK_MODE_ALL)
             searchData.isPopularSearchesDisabled = false
         }

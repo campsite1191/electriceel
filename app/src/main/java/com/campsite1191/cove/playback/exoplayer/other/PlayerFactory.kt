@@ -191,7 +191,7 @@ class PlayerFactory(context: Context) {
     private fun setupVolumeBoost(player: ExoPlayer) {
         // 5.1 audio cannot be boosted (format isn't supported error)
         // also, other 2.0 tracks in 5.1 group is already too loud. so cancel them too.
-        val volume = if (playerTweaksData.isPlayerAutoVolumeEnabled()) {
+        val volume = if (playerTweaksData.isPlayerAutoVolumeEnabled) {
             playerData.playerVolume * 2.0f
         } else {
             playerData.playerVolume
@@ -208,7 +208,7 @@ class PlayerFactory(context: Context) {
      * Manage audio focus. E.g. use Spotify when audio is disabled.
      */
     private fun setupAudioFocus(player: ExoPlayer) {
-        if (playerTweaksData.isAudioFocusEnabled()) {
+        if (playerTweaksData.isAudioFocusEnabled) {
             try {
                 player.setAudioAttributes(getAudioAttributes(), true)
             } catch (e: SecurityException) { // uid 10390 not allowed to perform TAKE_AUDIO_FOCUS

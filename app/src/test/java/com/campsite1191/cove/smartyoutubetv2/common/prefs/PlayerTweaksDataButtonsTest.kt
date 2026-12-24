@@ -68,7 +68,7 @@ class PlayerTweaksDataButtonsTest {
     @Test
     fun turnedOffStaysOff() {
         saveButtons(OLD_BUTTONS)
-        getData().setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
+        getData().disablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
         restart()
 
         assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong()))
@@ -79,7 +79,7 @@ class PlayerTweaksDataButtonsTest {
      */
     @Test
     fun turnedOffByANewUserStaysOff() {
-        getData().setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
+        getData().disablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
         restart()
 
         assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong()))
@@ -89,7 +89,7 @@ class PlayerTweaksDataButtonsTest {
     fun eachAccountTurnsItOnOnce() {
         selectAccount(FIRST_ACCOUNT)
         saveButtons(OLD_BUTTONS)
-        getData().setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
+        getData().disablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
         ShadowLooper.shadowMainLooper().idle() // saved before the account changes
 
         selectAccount(SECOND_ACCOUNT)
@@ -112,7 +112,7 @@ class PlayerTweaksDataButtonsTest {
         val prefs = getPrefs()
 
         selectAccount(FIRST_ACCOUNT)
-        getData().setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
+        getData().disablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
         ShadowLooper.shadowMainLooper().idle() // saved before the account changes
 
         selectAccount(SECOND_ACCOUNT)
@@ -147,7 +147,7 @@ class PlayerTweaksDataButtonsTest {
     @Test
     fun videoLinksTurnedOffStaysOff() {
         saveTimestampsVersionButtons(OLD_BUTTONS or PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
-        getData().setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS)
+        getData().disablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS)
         restart()
 
         val data = getData()
@@ -166,7 +166,7 @@ class PlayerTweaksDataButtonsTest {
     fun clocksButtonOffByDefaultAndSavedInTheSecondField() {
         assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS))
 
-        getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS)
+        getData().enablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_CLOCKS)
         restart()
 
         val data = getData()
@@ -186,13 +186,13 @@ class PlayerTweaksDataButtonsTest {
     fun fieldsApart() {
         val data = getData()
 
-        data.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS)
-        data.setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
+        data.enablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS)
+        data.disablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
 
         assertTrue(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS))
 
-        data.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
-        data.setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS)
+        data.enablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong())
+        data.disablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS)
 
         assertTrue(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong()))
         assertFalse(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS.toLong() or PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS))
@@ -205,12 +205,12 @@ class PlayerTweaksDataButtonsTest {
     fun allOffAndTheDefaultsBack() {
         val data = getData()
 
-        data.setPlayerButtonDisabled(Long.MAX_VALUE)
+        data.disablePlayerButtons(Long.MAX_VALUE)
 
         assertFalse(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS))
         assertFalse(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_SEARCH.toLong()))
 
-        data.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_DEFAULT)
+        data.enablePlayerButtons(PlayerTweaksData.PLAYER_BUTTON_DEFAULT)
 
         assertTrue(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_DEFAULT))
     }

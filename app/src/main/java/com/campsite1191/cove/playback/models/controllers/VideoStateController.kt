@@ -327,7 +327,7 @@ open class VideoStateController : BasePlayerController() {
             getStateService().save(State(state.video, state.positionMs, state.durationMs, if (enabled) 1.0f else lastSpeed))
         }
 
-        if (Helpers.floatEquals(lastSpeed, 1.0f) || getPlayerTweaksData().isSpeedButtonOldBehaviorEnabled()) {
+        if (Helpers.floatEquals(lastSpeed, 1.0f) || getPlayerTweaksData().isSpeedButtonOldBehaviorEnabled) {
             onSpeedLongClicked(enabled)
         } else {
             player.setSpeed(if (enabled) 1.0f else lastSpeed)
@@ -387,11 +387,11 @@ open class VideoStateController : BasePlayerController() {
 
         // Reset position of music videos
         var isShort = state != null && state.durationMs < MUSIC_VIDEO_MAX_DURATION_MS &&
-            !getPlayerTweaksData().isRememberPositionOfShortVideosEnabled()
+            !getPlayerTweaksData().isRememberPositionOfShortVideosEnabled
         val isVideoEnded = !isReload && state != null && state.durationMs - state.positionMs < 3_000
         var isLive = item.isLive
 
-        if (getPlayerTweaksData().isRememberPositionOfLiveVideosEnabled() && item.isFullLive()) {
+        if (getPlayerTweaksData().isRememberPositionOfLiveVideosEnabled && item.isFullLive()) {
             isLive = false
         }
 
@@ -786,7 +786,7 @@ open class VideoStateController : BasePlayerController() {
 
         var newVolume = getPlayerData().playerVolume
 
-        if (getPlayerTweaksData().isPlayerAutoVolumeEnabled()) {
+        if (getPlayerTweaksData().isPlayerAutoVolumeEnabled) {
             // newVolume *= getVideo().volume;
             // newVolume = getVideo().volume;
             if (newVolume < 1f) {

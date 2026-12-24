@@ -815,7 +815,7 @@ open class SuggestionsController(
 
         var suggestRows = -1
 
-        if (GeneralDataEntryPoint.from(getContext()).isChildModeEnabled || getPlayerTweaksData().isSuggestionsDisabled()) {
+        if (GeneralDataEntryPoint.from(getContext()).isChildModeEnabled || getPlayerTweaksData().isSuggestionsDisabled) {
             suggestRows = if (video.hasPlaylist()) 1 else 0
         }
 
@@ -853,7 +853,7 @@ open class SuggestionsController(
 
                 if (TextUtils.isEmpty(videoGroup.title)) {
                     videoGroup.title = getContext()?.getString(R.string.suggestions)
-                    if (getPlayerTweaksData().isSuggestionsHorizontallyScrolled()) {
+                    if (getPlayerTweaksData().isSuggestionsHorizontallyScrolled) {
                         videoGroup.id = videoGroup.title!!.hashCode() // merge by the id
                     }
                 }
@@ -979,7 +979,7 @@ open class SuggestionsController(
     }
 
     private fun startChapterNotificationServiceIfNeeded() {
-        if (getPlayerTweaksData().isChapterNotificationEnabled()) {
+        if (getPlayerTweaksData().isChapterNotificationEnabled) {
             Utils.postDelayed(mChapterHandler, 1_000) // small delay to give a chance to complete dialog transitions
         }
     }
@@ -1325,7 +1325,7 @@ open class SuggestionsController(
             return
         }
 
-        if (!getPlayerTweaksData().isLikesCounterEnabled()) {
+        if (!getPlayerTweaksData().isLikesCounterEnabled) {
             video.likeCount = null
             video.dislikeCount = null
             getPlayer()?.setVideo(video)

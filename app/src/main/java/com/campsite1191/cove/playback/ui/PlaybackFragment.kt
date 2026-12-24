@@ -459,7 +459,7 @@ open class PlaybackFragment :
     protected open fun isDpadUpNextChapter(): Boolean {
         val video = getVideo()
 
-        return getPlayerTweaksData().isQuickSkipChaptersEnabled() && video != null && !video.belongsToShortsGroup()
+        return getPlayerTweaksData().isQuickSkipChaptersEnabled && video != null && !video.belongsToShortsGroup()
     }
 
     /**
@@ -720,7 +720,7 @@ open class PlaybackFragment :
         playerGlue!!.setControlsOverlayAutoHideEnabled(false) // don't show controls on some player events like play/pause/end
         hideControlsOverlay(true) // fix player ui not synced correctly
 
-        isUIAnimationsEnabled = getPlayerTweaksData().isUIAnimationsEnabled()
+        isUIAnimationsEnabled = getPlayerTweaksData().isUIAnimationsEnabled
 
         exoPlayerController.setPlayerView(playerGlue)
     }
@@ -862,7 +862,7 @@ open class PlaybackFragment :
     }
 
     private fun initializePixelRatio() {
-        setPixelRatio(getPlayerTweaksData().getPixelRatio())
+        setPixelRatio(getPlayerTweaksData().pixelRatio)
     }
 
     private fun createMediaSession() {
@@ -872,7 +872,7 @@ open class PlaybackFragment :
 
         // NOTE: No way to disable only a notifications. We need to disable the media session instead: with no session, the
         // system shows none and routes no media keys to this player. Media3's session has no setActive to merely deactivate it.
-        if (getPlayerTweaksData().isPlaybackNotificationsDisabled()) {
+        if (getPlayerTweaksData().isPlaybackNotificationsDisabled) {
             return
         }
 

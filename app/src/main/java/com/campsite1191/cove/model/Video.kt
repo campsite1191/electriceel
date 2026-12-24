@@ -886,7 +886,7 @@ class Video {
     /**
      * The section playlist intended (as a backup replacement) for cases when regular playlist not available
      */
-    fun isSectionPlaylistEnabled(context: Context?): Boolean = PlayerTweaksDataEntryPoint.from(context).isSectionPlaylistEnabled() && !belongsToSuggestions() && !belongsToPlaybackQueue() &&
+    fun isSectionPlaylistEnabled(context: Context?): Boolean = PlayerTweaksDataEntryPoint.from(context).isSectionPlaylistEnabled && !belongsToSuggestions() && !belongsToPlaybackQueue() &&
         (!checkAllVideosHasPlaylist() || nextMediaItem == null || !isMix()) && // skip hidden playlists (music videos usually)
         (!isRemote || remotePlaylistId == null)
 

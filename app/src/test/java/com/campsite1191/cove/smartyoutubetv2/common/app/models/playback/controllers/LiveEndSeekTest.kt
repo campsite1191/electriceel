@@ -43,7 +43,7 @@ class LiveEndSeekTest {
     @After
     fun tearDown() {
         getStateService().clear()
-        getTweaksData().setBufferOnStreamsDisabled(false)
+        getTweaksData().isBufferOnStreamsDisabled = false
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
@@ -53,7 +53,7 @@ class LiveEndSeekTest {
      */
     @Test
     fun aStartAtTheEndWithoutTheBufferIsntSentThereAgainWhileItBuffers() {
-        getTweaksData().setBufferOnStreamsDisabled(true)
+        getTweaksData().isBufferOnStreamsDisabled = true
         val controller = TestStateController()
 
         controller.open(live())
@@ -75,7 +75,7 @@ class LiveEndSeekTest {
      */
     @Test
     fun aPlayedStreamAtTheEndWithoutTheBufferIsntSentToTheEnd() {
-        getTweaksData().setBufferOnStreamsDisabled(true)
+        getTweaksData().isBufferOnStreamsDisabled = true
         val controller = TestStateController()
         controller.open(live())
         controller.onPlay()

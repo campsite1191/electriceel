@@ -171,7 +171,7 @@ open class PlaybackActivity : LeanbackActivity() {
             getViewManager().blockTop(this)
             getViewManager().startParentView(this)
         } else {
-            if (getPlayerTweaksData().isKeepFinishedActivityEnabled()) {
+            if (getPlayerTweaksData().isKeepFinishedActivityEnabled) {
                 // moveTaskToBack(true); // Don't do this or you'll have problems when player overlaps other apps (e.g. casting)
                 getViewManager().startParentView(this)
 

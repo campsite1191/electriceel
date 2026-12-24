@@ -79,7 +79,7 @@ open class MotherActivity : FragmentActivity() {
 
         Log.d(TAG, String.format("Starting %s...", javaClass.simpleName))
 
-        mIsOculusQuestFixEnabled = PlayerTweaksDataEntryPoint.from(this).isOculusQuestFixEnabled()
+        mIsOculusQuestFixEnabled = PlayerTweaksDataEntryPoint.from(this).isOculusQuestFixEnabled
         mIsFullscreenModeEnabled = GeneralDataEntryPoint.from(this).isFullscreenModeEnabled
 
         sInstances.add(this)

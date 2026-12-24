@@ -891,7 +891,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
     /**
      * The setting is on, and it wasn't turned off in this run (see TunnelingFallback)
      */
-    private fun isTunnelingAllowed(): Boolean = trackSelector != null && PlayerTweaksDataEntryPoint.from(context).isTunneledPlaybackEnabled() &&
+    private fun isTunnelingAllowed(): Boolean = trackSelector != null && PlayerTweaksDataEntryPoint.from(context).isTunneledPlaybackEnabled &&
         !TunnelingFallback.isOff(context)
 
     /**
@@ -1186,7 +1186,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         return if (pitch > 0) pitch else 1.0f
     }
 
-    private fun isTimeStretching(): Boolean = PlayerTweaksDataEntryPoint.from(context).isAudioTimeStretchingEnabled()
+    private fun isTimeStretching(): Boolean = PlayerTweaksDataEntryPoint.from(context).isAudioTimeStretchingEnabled
 
     fun setVolume(volume: Float) {
         val player = player

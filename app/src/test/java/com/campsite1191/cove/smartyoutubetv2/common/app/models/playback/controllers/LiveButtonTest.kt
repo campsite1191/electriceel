@@ -38,14 +38,14 @@ class LiveButtonTest {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         getStateService().clear()
-        isRememberLivePositionEnabled = getTweaksData().isRememberPositionOfLiveVideosEnabled()
+        isRememberLivePositionEnabled = getTweaksData().isRememberPositionOfLiveVideosEnabled
     }
 
     @After
     fun tearDown() {
         getStateService().clear()
-        getTweaksData().setBufferOnStreamsDisabled(false)
-        getTweaksData().setRememberPositionOfLiveVideosEnabled(isRememberLivePositionEnabled)
+        getTweaksData().isBufferOnStreamsDisabled = false
+        getTweaksData().isRememberPositionOfLiveVideosEnabled = isRememberLivePositionEnabled
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
@@ -64,7 +64,7 @@ class LiveButtonTest {
      */
     @Test
     fun aStreamOpenedWhereItWasLeftGoesToItsLivePosition() {
-        getTweaksData().setRememberPositionOfLiveVideosEnabled(true)
+        getTweaksData().isRememberPositionOfLiveVideosEnabled = true
         val live = live()
         getStateService().save(VideoStateService.State(live, DURATION_MS - 600_000, DURATION_MS))
         val controller = TestStateController()
@@ -81,7 +81,7 @@ class LiveButtonTest {
      */
     @Test
     fun aStreamBehindWithoutTheBufferGoesToTheEnd() {
-        getTweaksData().setBufferOnStreamsDisabled(true)
+        getTweaksData().isBufferOnStreamsDisabled = true
         val controller = playing(live())
         controller.player.positionMs = DURATION_MS - 60_000
 

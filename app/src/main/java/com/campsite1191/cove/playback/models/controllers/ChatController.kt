@@ -175,9 +175,9 @@ class ChatController : BasePlayerController() {
 
     private fun placeChatLeft(left: Boolean) {
         if (mLiveChatKey != null) {
-            getPlayerTweaksData().setChatPlacedLeft(left)
+            getPlayerTweaksData().isChatPlacedLeft = left
         } else {
-            getPlayerTweaksData().setCommentsPlacedLeft(left)
+            getPlayerTweaksData().isCommentsPlacedLeft = left
         }
     }
 

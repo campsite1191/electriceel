@@ -3081,7 +3081,7 @@ open class ErrorFixerController :
             } else {
                 lowerVideoQuality() // NOTE: restart engine required
             }
-        } else if (isCronetError && !getPlayerTweaksData().isNetworkErrorFixingDisabled()) {
+        } else if (isCronetError && !getPlayerTweaksData().isNetworkErrorFixingDisabled) {
             // Cronet's own, not its connection's (e.g. QUIC's protocol, XPE94F8T #4, on a network that breaks QUIC): OkHttp for this
             // video only (see NetworkEngineFallback), the user's engine kept in the settings. It set the default engine for good.
             val video = getVideo()
@@ -3178,8 +3178,8 @@ open class ErrorFixerController :
             // same format again, and failed the same way. MZX5291X #84-#86: 24 reloads of a VP9 4K30 the decoder had no memory for, in
             // a minute; HYWXH932 #1-#3: 9 of an AV1 720p30 with no AV1 decoder.
             mVideoFallback = FormatItem.VIDEO_FHD_AVC_30
-            if (getPlayerTweaksData().isSWDecoderForced()) {
-                getPlayerTweaksData().setSWDecoderForced(false)
+            if (getPlayerTweaksData().isSWDecoderForced) {
+                getPlayerTweaksData().isSWDecoderForced = false
             } else {
                 restartEngine = false
             }
@@ -3543,7 +3543,7 @@ open class ErrorFixerController :
             return false
         }
 
-        getPlayerTweaksData().setPlayerDataSource(Utils.fasterDataSource)
+        getPlayerTweaksData().playerDataSource = Utils.fasterDataSource
 
         return true
     }
@@ -4933,7 +4933,7 @@ open class ErrorFixerController :
      * the player's connections anew (see PlayerMediaSourceFactory#releaseIfEngineChanged).
      */
     private fun applyOkHttpFallback(video: Video, failure: PlaybackIssue) {
-        if (getPlayerTweaksData().isNetworkErrorFixingDisabled()) {
+        if (getPlayerTweaksData().isNetworkErrorFixingDisabled) {
             return
         }
 

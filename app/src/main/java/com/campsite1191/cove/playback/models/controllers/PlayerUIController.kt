@@ -725,7 +725,7 @@ open class PlayerUIController : BasePlayerController() {
         mMetadata = metadata
         mConfirmedLikeStatus = -1
         setLikeButtons(metadata?.likeStatus ?: 0)
-        if (getPlayerTweaksData().isRealChannelIconEnabled()) {
+        if (getPlayerTweaksData().isRealChannelIconEnabled) {
             player.setChannelIcons(getChannelIconUrls(metadata))
         }
         setPlaylistAddButtonStateCached()
@@ -1294,8 +1294,8 @@ open class PlayerUIController : BasePlayerController() {
 
         if (player.isOverlayShown() ||
             (
-                (video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipShortsEnabled()) ||
-                    (!video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipVideosEnabled())
+                (video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipShortsEnabled) ||
+                    (!video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipVideosEnabled)
                 )
         ) {
             return false
@@ -1320,7 +1320,7 @@ open class PlayerUIController : BasePlayerController() {
 
         if (player.isOverlayShown() ||
             (
-                (video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipShortsAltEnabled()) ||
+                (video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipShortsAltEnabled) ||
                     (!video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipVideosAltEnabled)
                 )
         ) {
@@ -1348,7 +1348,7 @@ open class PlayerUIController : BasePlayerController() {
         val player = getPlayer() ?: return false
         val video = getVideo() ?: return false
 
-        if (player.isOverlayShown() || video.belongsToShortsGroup() || !getPlayerTweaksData().isQuickSkipChaptersEnabled()) {
+        if (player.isOverlayShown() || video.belongsToShortsGroup() || !getPlayerTweaksData().isQuickSkipChaptersEnabled) {
             return false
         }
 

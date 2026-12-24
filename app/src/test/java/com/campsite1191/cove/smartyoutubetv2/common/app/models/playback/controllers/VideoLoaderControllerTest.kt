@@ -65,12 +65,12 @@ class VideoLoaderControllerTest {
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         // Cronet can't load under Robolectric
         mSavedEngine = PlayerTweaksDataEntryPoint.from(RuntimeEnvironment.getApplication()).playerDataSource
-        PlayerTweaksDataEntryPoint.from(RuntimeEnvironment.getApplication()).setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP)
+        PlayerTweaksDataEntryPoint.from(RuntimeEnvironment.getApplication()).playerDataSource = PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP
     }
 
     @After
     fun tearDown() {
-        PlayerTweaksDataEntryPoint.from(RuntimeEnvironment.getApplication()).setPlayerDataSource(mSavedEngine)
+        PlayerTweaksDataEntryPoint.from(RuntimeEnvironment.getApplication()).playerDataSource = mSavedEngine
         YouTubeServiceManager.instance().clearPickedClient()
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }

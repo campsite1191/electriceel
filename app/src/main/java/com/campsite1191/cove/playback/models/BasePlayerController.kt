@@ -54,7 +54,7 @@ abstract class BasePlayerController : PlayerEventListener {
     private val mFitVideoStart = Runnable {
         val settingsPresenter = getAppDialogPresenter()
         val player = getPlayer()
-        if (player == null || settingsPresenter.isOverlay() || getPlayerTweaksData().isDontResizeVideoToFitDialogEnabled()) {
+        if (player == null || settingsPresenter.isOverlay() || getPlayerTweaksData().isDontResizeVideoToFitDialogEnabled) {
             return@Runnable
         }
         player.showControls(false)
@@ -68,7 +68,7 @@ abstract class BasePlayerController : PlayerEventListener {
     }
     private val mFitVideoFinish = Runnable {
         val player = getPlayer()
-        if (player == null || getPlayerTweaksData().isDontResizeVideoToFitDialogEnabled()) {
+        if (player == null || getPlayerTweaksData().isDontResizeVideoToFitDialogEnabled) {
             return@Runnable
         }
         player.setVideoGravity(Gravity.CENTER)
