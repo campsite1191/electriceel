@@ -6,13 +6,16 @@ import android.content.Context
 import android.text.Editable
 import android.text.InputType
 import android.text.method.DigitsKeyListener
+import android.view.Gravity
 import android.view.KeyEvent
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import androidx.annotation.VisibleForTesting
+import androidx.core.content.ContextCompat
+import android.content.res.ColorStateList
 import androidx.appcompat.app.AlertDialog
 import com.campsite1191.cove.R
 import com.campsite1191.cove.util.helpers.KeyHelpers
@@ -205,16 +208,30 @@ class SimpleEditDialog private constructor() {
             pasteLineSeparator: String
         ) {
             val dialogLook = look ?: context?.let { lookProvider?.create(it) }
-            val builder = AlertDialog.Builder(requireNotNull(context), dialogLook?.theme ?: com.campsite1191.cove.R.style.AppDialog)
-            val inflater = LayoutInflater.from(context)
-            val contentView: View = inflater.inflate(R.layout.simple_edit_dialog, null)
-
-            val editField: EditText = contentView.findViewById(R.id.simple_edit_value)
+            val dialogContext = requireNotNull(context)
+            val builder = AlertDialog.Builder(dialogContext, dialogLook?.theme ?: com.campsite1191.cove.R.style.AppDialog)
+            val padding = (10 * dialogContext.resources.displayMetrics.scaledDensity).toInt()
+            val editField = EditText(dialogContext).apply {
+                id = R.id.simple_edit_value
+                setHint(R.string.simple_edit_value_hint)
+                setImeOptions(EditorInfo.IME_ACTION_DONE)
+                setTextColor(ContextCompat.getColor(dialogContext, R.color.dialog_text_color))
+                setHintTextColor(ContextCompat.getColor(dialogContext, R.color.white_20))
+                backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(dialogContext, R.color.dialog_text_color))
+            }
+            val contentView: View = LinearLayout(dialogContext).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(padding, padding, padding, padding)
+                addView(editField, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            }
 
             if (characters != null) {
                 setCharacters(editField, characters, inputType)
             } else if (inputType != InputType.TYPE_NULL) {
                 editField.setInputType(inputType)
+            } else {
+                editField.setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI or InputType.TYPE_TEXT_VARIATION_PERSON_NAME)
             }
 
             if (isSearch) {

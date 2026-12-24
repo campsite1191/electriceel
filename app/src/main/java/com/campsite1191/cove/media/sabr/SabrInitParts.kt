@@ -14,7 +14,7 @@ object SabrInitParts {
      */
     @VisibleForTesting
     internal const val MAX_REQUESTS = 16
-    private val sParts = LinkedHashMap<String, String>()
+    private val partsByUrl = LinkedHashMap<String, String>()
 
     @Synchronized
     internal fun put(requestUrl: String?, parts: String?) {
@@ -22,10 +22,10 @@ object SabrInitParts {
             return
         }
 
-        sParts[requestUrl] = parts
-        val oldest = sParts.keys.iterator()
+        partsByUrl[requestUrl] = parts
+        val oldest = partsByUrl.keys.iterator()
 
-        while (sParts.size > MAX_REQUESTS && oldest.hasNext()) {
+        while (partsByUrl.size > MAX_REQUESTS && oldest.hasNext()) {
             oldest.next()
             oldest.remove()
         }
@@ -36,11 +36,11 @@ object SabrInitParts {
      * Taken: asked again, null.
      */
     @Synchronized
-    fun take(requestUrl: String?): String? = if (requestUrl != null) sParts.remove(requestUrl) else null
+    fun take(requestUrl: String?): String? = if (requestUrl != null) partsByUrl.remove(requestUrl) else null
 
     @Synchronized
     @VisibleForTesting
     fun clearForTesting() {
-        sParts.clear()
+        partsByUrl.clear()
     }
 }

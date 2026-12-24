@@ -533,9 +533,6 @@
 <string name="quick_toggle_watch_later">Hide Watch later videos</string>
 <string name="quick_toggle_watch_later_on">Hiding Watch later videos</string>
 <string name="quick_toggle_watch_later_off">Marking Watch later videos</string>
-<string name="quick_toggle_ai">Hide AI videos (AiSList)</string>
-<string name="quick_toggle_ai_on">Hiding AI videos</string>
-<string name="quick_toggle_ai_off">Marking AI videos</string>
 <string name="quick_toggle_streamed">Hide streamed and live videos</string>
 <string name="quick_toggle_streamed_on">Hiding streamed and live videos</string>
 <string name="quick_toggle_streamed_off">Marking streamed and live videos</string>
@@ -1101,20 +1098,12 @@
         <item quantity="one">%s hour</item>
         <item quantity="other">%s hours</item>
     </plurals>
-<string name="header_blocked_ai_channels">Blocked AI Channels</string>
-<string name="blocked_ai_channels_message">Channels whose videos AiSList hid from your feeds since the app started, not the whole list</string>
 <string name="blocked_channel_not_found">Not found on YouTube</string>
 <string name="blocked_channel_several">More than one found</string>
-<string name="aislist_mark_videos">Mark videos</string>
-<string name="aislist_mark_off">Off</string>
-<string name="aislist_mark_in_mark_only">Mark videos only in mark only sections</string>
-<string name="aislist_mark_instead_of_hide">Mark videos instead of hiding them</string>
-<string name="aislist_mark_instead_of_hide_desc">Listed videos stay in the feeds with an \"AI\" label and aren\'t added to Blocked AI Channels</string>
 <string name="aislist_mark">AI</string>
 <string name="aislist_mark_color">Marker color</string>
 <string name="aislist_sections">Sections</string>
 <string name="aislist_watch_later">Watch later</string>
-<string name="aislist_mark_only">%s (Mark only)</string>
 <string name="aislist_everything">Everything</string>
 <string name="aislist_mark_color_off">Off (same as the card text)</string>
 <string name="aislist_color_red">Red</string>
@@ -1217,7 +1206,7 @@
 <string name="card_desc_filtering">Hides or marks collaborations, Watch later, shows, live streams and the suggested rows of Home</string>
 <string name="card_desc_hide_content">Hides Shorts, mixes, and watched, upcoming, duplicate, old or keyword-matched videos</string>
 <string name="card_desc_sponsorblock">Skips sponsors, intros, self-promotion and other parts of videos that the community has marked</string>
-<string name="card_desc_aislist">Hides or marks videos from channels that a community list flags as posting AI-generated content</string>
+<string name="card_desc_aislist">Marks videos from channels that a community list flags as posting AI-generated content</string>
 <string name="card_desc_auto_frame_rate">Switches the TV\'s refresh rate to match the video, so fast camera moves don\'t judder</string>
 <string name="card_desc_network_engine">Picks the network library that loads videos. Try another if videos buffer or won\'t load.</string>
 <string name="card_desc_client_order">The order the app tries YouTube\'s clients in to get the streams of a video, until one plays</string>

@@ -70,6 +70,12 @@ class PlayerFactory(context: Context) {
             .setTrackSelector(trackSelector)
             .setLoadControl(TimedLoadControl(loadControl))
             .setBandwidthMeter(bandwidthMeter)
+            // Pause rather than route audio to the TV speakers when a headset disconnects.
+            .setHandleAudioBecomingNoisy(true)
+            // This app doesn't support screen-off playback, so don't hold a CPU wake lock for it.
+            .setWakeMode(C.WAKE_MODE_NONE)
+            // Keep playback metrics in the app's local diagnostics, not Android platform diagnostics.
+            .setUsePlatformDiagnostics(false)
             // The app owns Surface#setFrameRate (see ExoPlayerController#setVideoFrameRateHint and AutoFrameRateController):
             // Media3's own helper must not overwrite the AFR target rate with the media's estimated rate.
             .setVideoChangeFrameRateStrategy(C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF)

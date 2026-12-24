@@ -404,17 +404,17 @@ class SabrExtractorInput : ExtractorInput {
          * segment (see fetchData): set by the app, null for never
          */
         @Volatile
-        private var sInitReadPolicy: InitReadPolicy? = null
+        private var initReadPolicy: InitReadPolicy? = null
 
         /**
          * @param policy null: cut at the init segment always
          */
         fun setInitReadPolicy(policy: InitReadPolicy?) {
-            sInitReadPolicy = policy
+            initReadPolicy = policy
         }
 
         private fun isInitReadToEnd(): Boolean {
-            val policy = sInitReadPolicy
+            val policy = initReadPolicy
 
             return policy != null && policy.isReadToEnd()
         }

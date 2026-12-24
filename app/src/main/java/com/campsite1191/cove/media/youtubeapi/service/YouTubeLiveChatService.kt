@@ -12,12 +12,12 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 
 internal class YouTubeLiveChatService private constructor() : LiveChatService {
-    private val mLiveChatServiceInt: LiveChatServiceInt = LiveChatServiceInt
+    private val liveChatServiceInt: LiveChatServiceInt = LiveChatServiceInt
 
     override fun openLiveChatObserve(chatKey: String?): Flow<ChatItem> = callbackFlow {
         // A thread of its own: the chat reads forever (see the old createLong)
         launch(start = CoroutineStart.UNDISPATCHED) {
-            mLiveChatServiceInt.openLiveChat(
+            liveChatServiceInt.openLiveChat(
                 chatKey!!,
                 object : LiveChatServiceInt.OnChatItem {
                     override fun onChatItem(chatItem: ChatItem) {
@@ -31,14 +31,14 @@ internal class YouTubeLiveChatService private constructor() : LiveChatService {
     }.flowOn(Dispatchers.IO)
 
     companion object {
-        private var sInstance: YouTubeLiveChatService? = null
+        private var instance: YouTubeLiveChatService? = null
 
         fun instance(): YouTubeLiveChatService {
-            if (sInstance == null) {
-                sInstance = YouTubeLiveChatService()
+            if (instance == null) {
+                instance = YouTubeLiveChatService()
             }
 
-            return sInstance!!
+            return instance!!
         }
     }
 }

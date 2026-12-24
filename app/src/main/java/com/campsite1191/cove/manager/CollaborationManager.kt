@@ -40,31 +40,31 @@ import kotlinx.coroutines.flow.onCompletion
  */
 @Singleton
 class CollaborationManager @Inject constructor(
-    @ApplicationContext private val mContext: Context,
+    @ApplicationContext private val context: Context,
     // Lazy: the app preferences reach the media service manager, which needs this manager's consumer, HiddenVideoResolver,
     // and the collaborations' data reads the app preferences
-    private val mCollaborationsData: Lazy<CollaborationsData>
+    private val collaborationsData: Lazy<CollaborationsData>
 ) {
-    private val mNamesFile: File = File(FileHelpers.getFilesDir(mContext), NAMES_FILE)
-    private var mChannelSearch: ChannelSearch = ChannelSearch { query ->
+    private val namesFile: File = File(FileHelpers.getFilesDir(context), NAMES_FILE)
+    private var channelSearch: ChannelSearch = ChannelSearch { query ->
         YouTubeServiceManager.instance().getContentService().getChannelNamesObserve(query)
     }
-    private var mClock: Clock = Clock { System.currentTimeMillis() }
+    private var clock: Clock = Clock { System.currentTimeMillis() }
 
     // Name key -> what the search told. Access order, so the names unused the longest are dropped first.
-    private val mAnswers: MutableMap<String, Answer> = Collections.synchronizedMap(object : LinkedHashMap<String, Answer>(16, 0.75f, true) {
+    private val answers: MutableMap<String, Answer> = Collections.synchronizedMap(object : LinkedHashMap<String, Answer>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Answer>): Boolean = size > CollaborationManager.MAX_NAMES
     })
 
     // The search failed, don't repeat it this session
-    private val mFailedNames: MutableSet<String> = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
-    private val mRunningSearches = ConcurrentHashMap<String, Flow<Boolean>>()
-    private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val failedNames: MutableSet<String> = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
+    private val runningSearches = ConcurrentHashMap<String, Flow<Boolean>>()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     // Key -> the name, of the answers waiting to be searched again (see #recheck). Guards mIsRechecking too.
-    private val mRecheckNames = LinkedHashMap<String, String>()
-    private var mIsRechecking = false
-    private val mSaveNames: Runnable = Runnable { Coroutines.runAsync(Runnable { saveNames() }) }
+    private val recheckNames = LinkedHashMap<String, String>()
+    private var isRechecking = false
+    private val saveNames: Runnable = Runnable { Coroutines.runAsync(Runnable { saveNames() }) }
 
     init {
         Coroutines.runAsync(Runnable { restoreNames() })
@@ -125,7 +125,7 @@ class CollaborationManager @Inject constructor(
 
     fun isMarked(sectionId: Int): Boolean = getData().isMarkingEnabled(sectionId)
 
-    private fun getData(): CollaborationsData = mCollaborationsData.get()
+    private fun getData(): CollaborationsData = collaborationsData.get()
 
     /**
      * @return null while a name it needs hasn't been looked up
@@ -143,7 +143,7 @@ class CollaborationManager @Inject constructor(
     fun resolve(authors: Collection<String>): Flow<Boolean> {
         val names = LinkedHashMap<String, String>() // key -> the name searched
         val staleNames = LinkedHashMap<String, String>() // key -> the name searched again
-        val nowMs = mClock.now()
+        val nowMs = clock.now()
 
         for (author in authors) {
             if (!needsSearch(judge(author, NameCheck { getKnown(it, nowMs, staleNames) }))) {
@@ -153,7 +153,7 @@ class CollaborationManager @Inject constructor(
             for (name in getSearchNames(author)) {
                 val key = getKey(name)!!
 
-                if (getKnown(name) == null && !mFailedNames.contains(key)) {
+                if (getKnown(name) == null && !failedNames.contains(key)) {
                     names.putIfAbsent(key, name)
                 }
             }
@@ -184,16 +184,16 @@ class CollaborationManager @Inject constructor(
             return
         }
 
-        synchronized(mRecheckNames) {
+        synchronized(recheckNames) {
             for ((key, value) in names.entries) {
-                mRecheckNames.putIfAbsent(key, value)
+                recheckNames.putIfAbsent(key, value)
             }
 
-            if (mIsRechecking) {
+            if (isRechecking) {
                 return
             }
 
-            mIsRechecking = true
+            isRechecking = true
         }
 
         recheckNext()
@@ -202,22 +202,22 @@ class CollaborationManager @Inject constructor(
     private fun recheckNext() {
         var name: String? = null
 
-        synchronized(mRecheckNames) {
-            val iterator = mRecheckNames.entries.iterator()
+        synchronized(recheckNames) {
+            val iterator = recheckNames.entries.iterator()
 
             while (name == null && iterator.hasNext()) {
                 val entry = iterator.next()
                 iterator.remove()
-                val answer = mAnswers[entry.key]
+                val answer = answers[entry.key]
 
                 // Searched since it was queued, dropped, or its search failed this session
-                if (answer != null && answer.isStale(mClock.now()) && !mFailedNames.contains(entry.key)) {
+                if (answer != null && answer.isStale(clock.now()) && !failedNames.contains(entry.key)) {
                     name = entry.value
                 }
             }
 
             if (name == null) {
-                mIsRechecking = false
+                isRechecking = false
                 return
             }
         }
@@ -236,7 +236,7 @@ class CollaborationManager @Inject constructor(
         return names
     }
 
-    private fun needsSearch(verdict: Verdict): Boolean = verdict.isCollaboration == null && !mFailedNames.contains(getKey(verdict.neededName)!!)
+    private fun needsSearch(verdict: Verdict): Boolean = verdict.isCollaboration == null && !failedNames.contains(getKey(verdict.neededName)!!)
 
     /**
      * One search per name at a time, shared by the cards that need it. A failed one isn't repeated this session.
@@ -244,25 +244,25 @@ class CollaborationManager @Inject constructor(
     private fun search(name: String): Flow<Boolean> {
         val key = getKey(name)!!
 
-        return mRunningSearches.computeIfAbsent(key) {
-            mChannelSearch.getChannelNames(name)
+        return runningSearches.computeIfAbsent(key) {
+            channelSearch.getChannelNames(name)
                 .map { names ->
-                    mAnswers[key] = Answer(containsName(names, name), mClock.now())
-                    Utils.postDelayed(mSaveNames, SAVE_DELAY_MS)
+                    answers[key] = Answer(containsName(names, name), clock.now())
+                    Utils.postDelayed(saveNames, SAVE_DELAY_MS)
                     true
                 }
                 .catch { error ->
                     Log.e(TAG, String.format("Can't search for the channel %s: %s", name, error.message))
-                    mFailedNames.add(key) // a stale answer keeps its old one
+                    failedNames.add(key) // a stale answer keeps its old one
                     emit(true)
                 }
-                .onCompletion { mRunningSearches.remove(key) }
-                .cacheIn(mScope)
+                .onCompletion { runningSearches.remove(key) }
+                .cacheIn(scope)
         }
     }
 
     private fun getKnown(name: String): Boolean? {
-        val answer = mAnswers[getKey(name)!!]
+        val answer = answers[getKey(name)!!]
         return answer?.isChannel
     }
 
@@ -271,9 +271,9 @@ class CollaborationManager @Inject constructor(
      */
     private fun getKnown(name: String, nowMs: Long, staleNames: MutableMap<String, String>): Boolean? {
         val key = getKey(name)!!
-        val answer = mAnswers[key]
+        val answer = answers[key]
 
-        if (answer != null && answer.isStale(nowMs) && !mFailedNames.contains(key)) {
+        if (answer != null && answer.isStale(nowMs) && !failedNames.contains(key)) {
             staleNames.putIfAbsent(key, name)
         }
 
@@ -291,32 +291,32 @@ class CollaborationManager @Inject constructor(
      * As [.resetForTesting], the answers are timed by the given clock
      */
     fun resetForTesting(search: ChannelSearch, clock: Clock) {
-        mChannelSearch = search
-        mClock = clock
-        mAnswers.clear()
-        mFailedNames.clear()
-        mRunningSearches.clear()
+        channelSearch = search
+        this.clock = clock
+        answers.clear()
+        failedNames.clear()
+        runningSearches.clear()
 
-        synchronized(mRecheckNames) {
-            mRecheckNames.clear()
-            mIsRechecking = false
+        synchronized(recheckNames) {
+            recheckNames.clear()
+            isRechecking = false
         }
     }
 
     private fun restoreNames() {
-        val content = FileHelpers.getFileContents(mNamesFile)
+        val content = FileHelpers.getFileContents(namesFile)
 
         if (content != null) {
-            readNames(content, mAnswers)
+            readNames(content, answers)
         }
     }
 
     private fun saveNames() {
-        val content = synchronized(mAnswers) { writeNames(mAnswers) }
-        val parent = mNamesFile.parentFile
+        val content = synchronized(answers) { writeNames(answers) }
+        val parent = namesFile.parentFile
 
         if (parent != null && (parent.exists() || parent.mkdirs())) {
-            FileHelpers.stringToFile(content, mNamesFile)
+            FileHelpers.stringToFile(content, namesFile)
         }
     }
 

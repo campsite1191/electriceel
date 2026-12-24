@@ -15,7 +15,6 @@ import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.di.ChannelEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
-import com.campsite1191.cove.manager.AiSListManager
 import com.campsite1191.cove.manager.AppDataSourceManager
 import com.campsite1191.cove.manager.BlockedChannelResolver
 import com.campsite1191.cove.manager.BrowseProcessor
@@ -93,14 +92,13 @@ class BrowsePresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mVideoActionPresenter: VideoActionPresenter,
     private val mChannelUploadsMenuPresenter: ChannelUploadsMenuPresenter,
-    private val mMediaServiceManager: MediaServiceManager,
+    private val mediaServiceManager: MediaServiceManager,
     private val mVideoCategoryManager: VideoCategoryManager,
-    private val mAiSListManager: AiSListManager,
-    private val mHiddenVideoResolver: HiddenVideoResolver,
-    private val mPlaylistOrderKeeper: PlaylistOrderKeeper,
+    private val hiddenVideoResolver: HiddenVideoResolver,
+    private val playlistOrderKeeper: PlaylistOrderKeeper,
     private val mVideoMenuPresenter: VideoMenuPresenter,
     private val mSectionMenuPresenter: SectionMenuPresenter,
-    private val mBlockedChannelResolver: BlockedChannelResolver,
+    private val blockedChannelResolver: BlockedChannelResolver,
     private val mHomeRowOrderer: HomeRowOrderer,
     browseProcessorManager: BrowseProcessorManager,
     private val mGroupReferences: GroupReferences,
@@ -149,7 +147,7 @@ class BrowsePresenter @Inject constructor(
 
     // The cards of the Blocked channels section last shown: the ids, avatars and statuses found are filled into them
     // (see onBlockedChannelsFound)
-    private var mBlockedChannels: List<Video>? = null
+    private var blockedChannels: List<Video>? = null
     private var mLastUpdateTimeMs = -1L
 
     // The search of the section shown, History, Subscriptions, Watch later or My videos (see searchSection): the query whose results are
@@ -180,8 +178,8 @@ class BrowsePresenter @Inject constructor(
 
     init {
         mBrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
-        mMediaServiceManager.addAccountListener(this)
-        mBlockedChannelResolver.addListener { onBlockedChannelsFound() }
+        mediaServiceManager.addAccountListener(this)
+        blockedChannelResolver.addListener { onBlockedChannelsFound() }
         initSectionMappings()
         // Read above: the Home rows and the pinned items refer to the groups by the ids they have now, before the sections are made
         mGroupReferences.update()
@@ -242,7 +240,7 @@ class BrowsePresenter @Inject constructor(
         }
 
         refreshIfNeeded()
-        mMediaServiceManager.warmUpPlaybackIfExpired()
+        mediaServiceManager.warmUpPlaybackIfExpired()
     }
 
     private fun refreshIfNeeded() {
@@ -328,11 +326,6 @@ class BrowsePresenter @Inject constructor(
             BrowseSection(MediaGroup.TYPE_WATCH_LATER, context!!.getString(R.string.watch_later), getKindType(MediaGroup.TYPE_WATCH_LATER), R.drawable.icon_watch_later, true)
         mSectionsMapping[MediaGroup.TYPE_BLOCKED_CHANNELS] =
             BrowseSection(MediaGroup.TYPE_BLOCKED_CHANNELS, context!!.getString(R.string.header_blocked_channels), BrowseSection.TYPE_GRID, R.drawable.icon_blocked_channels, false)
-        val blockedAiChannels =
-            BrowseSection(MediaGroup.TYPE_BLOCKED_AI_CHANNELS, context!!.getString(R.string.header_blocked_ai_channels), BrowseSection.TYPE_GRID, R.drawable.icon_blocked_channels, false)
-        // Easily taken for the whole AiSList
-        blockedAiChannels.message = context!!.getString(R.string.blocked_ai_channels_message)
-        mSectionsMapping[MediaGroup.TYPE_BLOCKED_AI_CHANNELS] = blockedAiChannels
         mSectionsMapping[MediaGroup.TYPE_HIDDEN_VIDEOS] =
             BrowseSection(MediaGroup.TYPE_HIDDEN_VIDEOS, context!!.getString(R.string.unhide), BrowseSection.TYPE_ROW, R.drawable.icon_unhide, false)
         mSectionsMapping[MediaGroup.TYPE_USER_PLAYLISTS] =
@@ -367,7 +360,7 @@ class BrowsePresenter @Inject constructor(
         // Their videos, or their shorts (see getGridObservable)
         mGridMapping[MediaGroup.TYPE_HISTORY] = getContentService().getHistoryVideosObserve()
         mGridMapping[MediaGroup.TYPE_MY_VIDEOS] = getContentService().getMyVideosGridObserve()
-        mGridMapping[MediaGroup.TYPE_WATCH_LATER] = mPlaylistOrderKeeper.beforeLoad(
+        mGridMapping[MediaGroup.TYPE_WATCH_LATER] = playlistOrderKeeper.beforeLoad(
             WatchLaterManager.WATCH_LATER_PLAYLIST_ID,
             getContentService().getWatchLaterObserve()
         )
@@ -473,7 +466,6 @@ class BrowsePresenter @Inject constructor(
     private fun initLocalGridMapping() {
         mLocalGridMappings[MediaGroup.TYPE_PLAYBACK_QUEUE] = Callable { Playlist.instance().allReversed }
         mLocalGridMappings[MediaGroup.TYPE_BLOCKED_CHANNELS] = Callable { getBlockedChannels() }
-        mLocalGridMappings[MediaGroup.TYPE_BLOCKED_AI_CHANNELS] = Callable { mAiSListManager.getBlockedChannels() }
     }
 
     /**
@@ -490,15 +482,15 @@ class BrowsePresenter @Inject constructor(
             videos.add(video)
         }
 
-        mBlockedChannels = videos
+        blockedChannels = videos
         // The ones without an id or an avatar yet: the cards are filled in once they're found
-        mBlockedChannelResolver.onSectionShown()
+        blockedChannelResolver.onSectionShown()
 
         return videos
     }
 
     private fun applyBlockedChannel(video: Video, channelId: String?, channelName: String?) {
-        val resolver = mBlockedChannelResolver
+        val resolver = blockedChannelResolver
         // Not a playlist page's "VL..." id (blocked from a playlist's card by the name): it would open the playlist
         val hasId = BlockedChannelData.isChannelId(channelId)
 
@@ -523,7 +515,7 @@ class BrowsePresenter @Inject constructor(
      * The section is loaded again when the list changed meanwhile.
      */
     private fun onBlockedChannelsFound() {
-        val shown = mBlockedChannels
+        val shown = blockedChannels
 
         if (view == null || context == null || shown == null || mCurrentSection == null ||
             mCurrentSection!!.id != MediaGroup.TYPE_BLOCKED_CHANNELS
@@ -757,7 +749,7 @@ class BrowsePresenter @Inject constructor(
                 if (isShorts) getContentService().getMyShortsObserve() else getContentService().getMyVideosGridObserve()
 
             MediaGroup.TYPE_WATCH_LATER ->
-                mPlaylistOrderKeeper.beforeLoad(
+                playlistOrderKeeper.beforeLoad(
                     WatchLaterManager.WATCH_LATER_PLAYLIST_ID,
                     if (isShorts) getContentService().getWatchLaterShortsObserve() else getContentService().getWatchLaterVideosObserve()
                 )
@@ -969,7 +961,6 @@ class BrowsePresenter @Inject constructor(
         // Hidden by default (see SidebarService.initPinnedItems): only ever hidden here
         if (!enable) {
             enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, false)
-            enableSection(MediaGroup.TYPE_BLOCKED_AI_CHANNELS, false)
         }
     }
 
@@ -1182,7 +1173,7 @@ class BrowsePresenter @Inject constructor(
                 val found = videos.find(results.queryWords)
                 val group: Flow<MediaGroup> = flowOf(PlaylistSearch.toMediaGroup(found, MediaGroup.TYPE_WATCH_LATER))
 
-                mHiddenVideoResolver.resolveGroup(
+                hiddenVideoResolver.resolveGroup(
                     mVideoCategoryManager.resolveGroup(group)!!,
                     results.section
                 ).map { found }
@@ -1242,7 +1233,7 @@ class BrowsePresenter @Inject constructor(
         }
 
         // As the section's pages are (see updateVideoGrid): what hides some of their videos is known before they're matched
-        mSearchAction = mHiddenVideoResolver.resolveGroup(
+        mSearchAction = hiddenVideoResolver.resolveGroup(
             mVideoCategoryManager.resolveGroup(page)!!,
             results.section
         )
@@ -1561,7 +1552,7 @@ class BrowsePresenter @Inject constructor(
         }
 
         // While it loads, not after: the first video's player can take longer than the section
-        mMediaServiceManager.warmUpPlaybackOnLoad()
+        mediaServiceManager.warmUpPlaybackOnLoad()
 
         // Not where Home is loaded: a load of its content elsewhere (e.g. the preview of KeywordFilterSettingsPresenter) runs alongside
         if (section.id == MediaGroup.TYPE_HOME) {
@@ -1575,7 +1566,7 @@ class BrowsePresenter @Inject constructor(
         // The rows of this load share it: a video is kept by the first row that has it
         val duplicateFilter = if (duplicatesData.isSectionEnabled(section.id)) mDuplicateFilterProvider.get() else null
 
-        val updateAction = mHiddenVideoResolver.resolveGroups(
+        val updateAction = hiddenVideoResolver.resolveGroups(
             mVideoCategoryManager.resolveGroups(groups)!!,
             section
         )
@@ -1584,7 +1575,7 @@ class BrowsePresenter @Inject constructor(
             .flatMapConcat { mediaGroups ->
                 val rows = createRowGroups(section, mediaGroups, groupIndex, isTopRowPending, duplicateFilter)
 
-                mMediaServiceManager.fillRowGroups(context, getShownRows(rows)) { group ->
+                mediaServiceManager.fillRowGroups(context, getShownRows(rows)) { group ->
                     continueGroupObserve(group)
                 }.map { rows }
             }
@@ -1608,7 +1599,7 @@ class BrowsePresenter @Inject constructor(
 
                         view!!.updateSection(videoGroup)
                         mBrowseProcessor.process(videoGroup)
-                        mMediaServiceManager.warmUpPlaybackIfNeeded(videoGroup)
+                        mediaServiceManager.warmUpPlaybackIfNeeded(videoGroup)
 
                         continueGroupIfNeeded(videoGroup, false)
                     }
@@ -1780,12 +1771,12 @@ class BrowsePresenter @Inject constructor(
         }
 
         // While it loads, not after: the first video's player can take longer than the section
-        mMediaServiceManager.warmUpPlaybackOnLoad()
+        mediaServiceManager.warmUpPlaybackOnLoad()
         // The first page has no card to show and its next pages are read for some (e.g. Watch later's shorts further down): its end
         // isn't an empty section, the end of that reading is (see continueGroup)
         val isReadOn = AtomicBoolean()
 
-        val updateAction = mHiddenVideoResolver.resolveGroup(
+        val updateAction = hiddenVideoResolver.resolveGroup(
             mVideoCategoryManager.resolveGroup(group)!!,
             section
         )
@@ -1810,7 +1801,7 @@ class BrowsePresenter @Inject constructor(
                     )
                     view!!.updateSection(videoGroup)
                     mBrowseProcessor.process(videoGroup)
-                    mMediaServiceManager.warmUpPlaybackIfNeeded(videoGroup)
+                    mediaServiceManager.warmUpPlaybackIfNeeded(videoGroup)
 
                     isReadOn.set(continueGroupIfNeeded(videoGroup) && videoGroup.isEmpty())
                 },
@@ -1934,7 +1925,7 @@ class BrowsePresenter @Inject constructor(
         //    continuation = getContentService().continueGroupObserve(mediaGroup);
         // }
 
-        return mHiddenVideoResolver.resolveGroup(
+        return hiddenVideoResolver.resolveGroup(
             mVideoCategoryManager.resolveGroup(getContentService().continueGroupObserve(mediaGroup))!!,
             group.section
         )
@@ -1970,7 +1961,7 @@ class BrowsePresenter @Inject constructor(
      * @return its next page is read
      */
     private fun continueGroupIfNeeded(group: VideoGroup, showLoading: Boolean): Boolean {
-        if (mMediaServiceManager.shouldContinueTheGroup(context, group, isGridSection())) {
+        if (mediaServiceManager.shouldContinueTheGroup(context, group, isGridSection())) {
             continueGroup(group, showLoading)
             return true
         }

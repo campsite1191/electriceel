@@ -5,7 +5,6 @@ import android.content.SharedPreferences
 import android.util.Log
 import androidx.core.content.edit
 import androidx.core.view.isNotEmpty
-import androidx.preference.PreferenceManager
 import com.campsite1191.cove.util.helpers.FileHelpers
 import java.io.File
 
@@ -33,7 +32,7 @@ open class SharedPreferencesBase(
         prefs = if (prefName != null) {
             ctx.getSharedPreferences(prefName, Context.MODE_PRIVATE)
         } else {
-            PreferenceManager.getDefaultSharedPreferences(ctx)
+            ctx.getSharedPreferences("${ctx.packageName}_preferences", Context.MODE_PRIVATE)
         }
 
         // XML preference defaults are not supported for custom-named SharedPreferences. Use explicit code-based initialization instead.

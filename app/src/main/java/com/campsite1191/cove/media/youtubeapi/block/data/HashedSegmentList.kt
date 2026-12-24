@@ -15,9 +15,9 @@ import kotlinx.serialization.json.JsonElement
  */
 @Serializable(with = HashedSegmentList.JsonSerializer::class)
 class HashedSegmentList {
-    private var mEntries: List<HashedSegments>? = null
+    private var entries: List<HashedSegments>? = null
 
-    fun getEntries(): List<HashedSegments>? = mEntries
+    fun getEntries(): List<HashedSegments>? = entries
 
     internal object JsonSerializer : KSerializer<HashedSegmentList> {
         override val descriptor: SerialDescriptor = JsonElement.serializer().descriptor
@@ -29,7 +29,7 @@ class HashedSegmentList {
                 val list = element.mapNotNull { item ->
                     runCatching { APP_JSON.decodeFromJsonElement(HashedSegments.serializer(), item) }.getOrNull()
                 }
-                if (list.isNotEmpty()) result.mEntries = list
+                if (list.isNotEmpty()) result.entries = list
             }
             return result
         }

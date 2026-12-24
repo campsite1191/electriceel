@@ -105,14 +105,14 @@ class FormatInfoWrapperYieldLockTest {
         try {
             executor.execute {
                 synchronized(lock) {
-                    setStatic("mLockHolder", holder)
-                    setStatic("mLockTakenMs", takenMs)
-                    setStatic("mLockHolderScope", holderScope)
+                    setStatic("lockHolderValue", holder)
+                    setStatic("lockTakenMs", takenMs)
+                    setStatic("lockHolderScope", holderScope)
                     holding.countDown()
                     release.await(5, TimeUnit.SECONDS)
-                    setStatic("mLockHolder", null)
-                    setStatic("mLockTakenMs", -1L)
-                    setStatic("mLockHolderScope", null)
+                    setStatic("lockHolderValue", null)
+                    setStatic("lockTakenMs", -1L)
+                    setStatic("lockHolderScope", null)
                 }
             }
             assertTrue(holding.await(5, TimeUnit.SECONDS))

@@ -1,4 +1,4 @@
-package com.campsite1191.cove.ui.modern.common
+package com.campsite1191.cove.ui.components
 
 import android.content.Context
 import android.content.res.Resources
@@ -122,7 +122,7 @@ class SchemesTest {
             val themedContext = ContextThemeWrapper(context, themeResId)
             val state = LayoutInflater.from(themedContext).inflate(R.layout.state, null, false)
 
-            assertNotNull(state.findViewById(R.id.modern_state_icon))
+            assertNotNull(state.findViewById(R.id.state_icon))
             assertTrue(
                 context.resources.getResourceEntryName(themeResId) + ": " + ShadowLog.getLogsForTag("ThemeUtils"),
                 ShadowLog.getLogsForTag("ThemeUtils").isEmpty()

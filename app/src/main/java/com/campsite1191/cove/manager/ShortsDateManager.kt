@@ -35,18 +35,18 @@ import kotlinx.coroutines.flow.take
  */
 @Singleton
 class ShortsDateManager @Inject constructor(@ApplicationContext context: Context) {
-    private val mContext: Context = context
-    private val mDatesFile: File
-    private var mLookup: Lookup
+    private val context: Context = context
+    private val datesFile: File
+    private var lookup: Lookup
 
     // Access order, so the least recently seen video is dropped first
-    private val mDateById: MutableMap<String, Long> = object : LinkedHashMap<String, Long>(16, 0.75f, true) {
+    private val dateById: MutableMap<String, Long> = object : LinkedHashMap<String, Long>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean = size > MAX_DATES
     }
 
     // The dates saved on disk are known
-    private val mRestored = MutableSharedFlow<Boolean>(replay = 1)
-    private val mSaveDates: Runnable = Runnable { Coroutines.runAsync(Runnable { saveDates() }) }
+    private val restoredSignal = MutableSharedFlow<Boolean>(replay = 1)
+    private val saveDates: Runnable = Runnable { Coroutines.runAsync(Runnable { saveDates() }) }
 
     fun interface Lookup {
         /**
@@ -56,17 +56,17 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
     }
 
     init {
-        mLookup = Lookup { videoIds ->
+        lookup = Lookup { videoIds ->
             YouTubeServiceManager.instance().getMediaItemService().getPublishedDatesObserve(videoIds)
         }
-        mDatesFile = File(FileHelpers.getFilesDir(context), DATES_FILE)
+        datesFile = File(FileHelpers.getFilesDir(context), DATES_FILE)
         Coroutines.runAsync(Runnable { restoreDates() })
     }
 
     /**
      * Not kept: the option is the account's (see MainUIData)
      */
-    private fun isEnabled(): Boolean = MainUIDataEntryPoint.from(mContext).isShortsDateEnabled
+    private fun isEnabled(): Boolean = MainUIDataEntryPoint.from(context).isShortsDateEnabled
 
     /**
      * Holds until the dates of the shorts that come without are known (see HiddenVideoResolver).
@@ -77,13 +77,13 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
             return flowOf(true)
         }
 
-        return mRestored.take(1).flatMapConcat {
+        return restoredSignal.take(1).flatMapConcat {
             val videoIds = getUnknownVideoIds(mediaGroups)
 
             if (videoIds.isEmpty()) {
                 flowOf(true)
             } else {
-                mLookup.getDates(videoIds)
+                lookup.getDates(videoIds)
                     .map { dates ->
                         onResolved(dates)
                         true
@@ -103,7 +103,7 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
     private fun getUnknownVideoIds(mediaGroups: List<MediaGroup?>): List<String> {
         val result: MutableSet<String> = LinkedHashSet()
 
-        synchronized(mDateById) {
+        synchronized(dateById) {
             for (mediaGroup in mediaGroups) {
                 val items = mediaGroup?.mediaItems
 
@@ -114,7 +114,7 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
                 for (item in items) {
                     val videoId = if (item != null && item.isDateMissing) item.videoId else null
 
-                    if (videoId != null && !mDateById.containsKey(videoId)) {
+                    if (videoId != null && !dateById.containsKey(videoId)) {
                         result.add(videoId)
                     }
                 }
@@ -129,11 +129,11 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
             return
         }
 
-        synchronized(mDateById) {
-            mDateById.putAll(dates)
+        synchronized(dateById) {
+            dateById.putAll(dates)
         }
 
-        Utils.postDelayed(mSaveDates, SAVE_DELAY_MS)
+        Utils.postDelayed(saveDates, SAVE_DELAY_MS)
     }
 
     /**
@@ -156,7 +156,7 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
             return
         }
 
-        video.secondTitle = addDate(video.secondTitle, getDateText(mContext, publishedMs, System.currentTimeMillis()))
+        video.secondTitle = addDate(video.secondTitle, getDateText(context, publishedMs, System.currentTimeMillis()))
         video.isDateAdded = true
     }
 
@@ -165,8 +165,8 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
             return null
         }
 
-        synchronized(mDateById) {
-            return mDateById[videoId]
+        synchronized(dateById) {
+            return dateById[videoId]
         }
     }
 
@@ -174,24 +174,24 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
      * Looks up with the given one from now on and forgets the dates
      */
     fun resetForTesting(lookup: Lookup) {
-        mLookup = lookup
+        this.lookup = lookup
 
-        synchronized(mDateById) {
-            mDateById.clear()
+        synchronized(dateById) {
+            dateById.clear()
         }
 
-        mRestored.tryEmit(true)
+        restoredSignal.tryEmit(true)
     }
 
-    fun getDatesFileForTesting(): File = mDatesFile
+    fun getDatesFileForTesting(): File = datesFile
 
     fun saveDatesForTesting() {
         saveDates()
     }
 
     fun restoreDatesForTesting() {
-        synchronized(mDateById) {
-            mDateById.clear()
+        synchronized(dateById) {
+            dateById.clear()
         }
 
         restoreDates()
@@ -201,7 +201,7 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
         val restored: MutableMap<String, Long> = LinkedHashMap()
 
         try {
-            val content = FileHelpers.getFileContents(mDatesFile)
+            val content = FileHelpers.getFileContents(datesFile)
 
             for (line in content?.split("\n") ?: emptyList()) {
                 // Video id, publish time (ms)
@@ -213,22 +213,22 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
                 }
             }
         } catch (e: RuntimeException) {
-            Log.e(TAG, String.format("Can't read %s: %s", mDatesFile, e.message))
+            Log.e(TAG, String.format("Can't read %s: %s", datesFile, e.message))
         }
 
         // Always emitted, on the main thread like the lookups: the cards wait for it
         Utils.post(
             Runnable {
-                synchronized(mDateById) {
+                synchronized(dateById) {
                     for (entry in restored.entries) {
                         // Found this session meanwhile: the same date
-                        if (!mDateById.containsKey(entry.key)) {
-                            mDateById[entry.key] = entry.value
+                        if (!dateById.containsKey(entry.key)) {
+                            dateById[entry.key] = entry.value
                         }
                     }
                 }
 
-                mRestored.tryEmit(true)
+                restoredSignal.tryEmit(true)
             }
         )
     }
@@ -236,8 +236,8 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
     private fun saveDates() {
         val content = StringBuilder()
 
-        synchronized(mDateById) {
-            for (entry in mDateById.entries) {
+        synchronized(dateById) {
+            for (entry in dateById.entries) {
                 val publishedMs: Long? = entry.value
 
                 // Without a date the video is looked up again next session
@@ -249,10 +249,10 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
             }
         }
 
-        val parent = mDatesFile.parentFile
+        val parent = datesFile.parentFile
 
         if (parent != null && (parent.exists() || parent.mkdirs())) {
-            FileHelpers.stringToFile(content.toString(), mDatesFile)
+            FileHelpers.stringToFile(content.toString(), datesFile)
         }
     }
 

@@ -12,7 +12,7 @@
     android:paddingEnd="@dimen/shorts_padding">
 
     <ImageView
-        android:id="@+id/modern_shorts_row_icon"
+        android:id="@+id/shorts_row_icon"
         android:layout_width="@dimen/rail_avatar_size"
         android:layout_height="@dimen/rail_avatar_size"
         android:layout_marginEnd="@dimen/shorts_padding"
@@ -21,7 +21,7 @@
         android:scaleType="centerInside" />
 
     <TextView
-        android:id="@+id/modern_shorts_row_text"
+        android:id="@+id/shorts_row_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:duplicateParentState="true"

@@ -12,13 +12,13 @@ import kotlinx.serialization.encoding.Encoder
  */
 @Serializable(with = HashedSegments.JsonSerializer2::class)
 class HashedSegments {
-    private var mVideoId: String? = null
+    private var videoId: String? = null
 
-    private var mSegments: List<Segment>? = null
+    private var segmentsValue: List<Segment>? = null
 
-    fun getVideoId(): String? = mVideoId
+    fun getVideoId(): String? = videoId
 
-    fun getSegments(): List<Segment>? = mSegments
+    fun getSegments(): List<Segment>? = segmentsValue
 
     @Serializable
     internal data class JsonWire(
@@ -36,9 +36,9 @@ class HashedSegments {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.videoID }.firstOrNull()
-        value0?.let { mVideoId = it }
+        value0?.let { videoId = it }
         val value1 = listOf(wire).mapNotNull { it?.segments }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
         val value2 = value1?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value2?.let { mSegments = it }
+        value2?.let { segmentsValue = it }
     }
 }

@@ -7,10 +7,10 @@ import java.util.Collections
 import java.util.WeakHashMap
 
 class TickleManager private constructor() {
-    private val mUpdateHandler: Runnable = Runnable { updateTickle() }
+    private val updateHandler: Runnable = Runnable { updateTickle() }
 
     // Usually listener is a view. So use weak refs to not hold it forever.
-    private val mListeners: MutableSet<TickleListener> = Collections.newSetFromMap(WeakHashMap())
+    private val listeners: MutableSet<TickleListener> = Collections.newSetFromMap(WeakHashMap())
 
     var isEnabled: Boolean = true
         set(value) {
@@ -23,8 +23,8 @@ class TickleManager private constructor() {
     }
 
     fun addListener(listener: TickleListener) {
-        if (synchronized(mListeners) { mListeners.add(listener) }) {
-            if (synchronized(mListeners) { mListeners.size } == 1) { // periodic callback not started yet
+        if (synchronized(listeners) { listeners.add(listener) }) {
+            if (synchronized(listeners) { listeners.size } == 1) { // periodic callback not started yet
                 updateTickle()
             } else if (isEnabled) {
                 listener.onTickle() // first run
@@ -33,11 +33,11 @@ class TickleManager private constructor() {
     }
 
     fun removeListener(listener: TickleListener) {
-        synchronized(mListeners) { mListeners.remove(listener) }
+        synchronized(listeners) { listeners.remove(listener) }
     }
 
     fun clear() {
-        synchronized(mListeners) { mListeners.clear() }
+        synchronized(listeners) { listeners.clear() }
         updateTickle()
     }
 
@@ -47,9 +47,9 @@ class TickleManager private constructor() {
     }
 
     private fun updateTickle() {
-        Utils.removeCallbacks(mUpdateHandler)
+        Utils.removeCallbacks(updateHandler)
 
-        val listeners = synchronized(mListeners) { mListeners.toList() }
+        val listeners = synchronized(listeners) { listeners.toList() }
 
         if (isEnabled && listeners.isNotEmpty()) {
             listeners.forEach { listener -> listener.onTickle() }
@@ -58,14 +58,14 @@ class TickleManager private constructor() {
             val timeMillis = System.currentTimeMillis()
             val delayMs = 60_000 - timeMillis % 60_000
             Log.d(TAG, String.format("Updating tickle in %s ms...", delayMs))
-            Utils.postDelayed(mUpdateHandler, delayMs)
+            Utils.postDelayed(updateHandler, delayMs)
         }
     }
 
     companion object {
         private val TAG: String = TickleManager::class.java.simpleName
-        private var sInstance: TickleManager? = null
+        private var instance: TickleManager? = null
 
-        fun instance(): TickleManager = sInstance ?: TickleManager().also { sInstance = it }
+        fun instance(): TickleManager = instance ?: TickleManager().also { instance = it }
     }
 }

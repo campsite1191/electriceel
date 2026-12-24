@@ -271,7 +271,6 @@ class SidebarService @Inject constructor(
         defaultSections[R.string.watch_later] = MediaGroup.TYPE_WATCH_LATER
         defaultSections[R.string.header_notifications] = MediaGroup.TYPE_NOTIFICATIONS
         defaultSections[R.string.header_blocked_channels] = MediaGroup.TYPE_BLOCKED_CHANNELS
-        defaultSections[R.string.header_blocked_ai_channels] = MediaGroup.TYPE_BLOCKED_AI_CHANNELS
         defaultSections[R.string.unhide] = MediaGroup.TYPE_HIDDEN_VIDEOS
         defaultSections[R.string.header_playlists] = MediaGroup.TYPE_USER_PLAYLISTS
         defaultSections[R.string.my_videos] = MediaGroup.TYPE_MY_VIDEOS

@@ -1,4 +1,4 @@
-package com.campsite1191.cove.ui.modern.playback
+package com.campsite1191.cove.ui.playback
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

@@ -521,7 +521,7 @@ open class PlaybackFragment :
 
     /**
      * A suggestion got the focus: the background follows it (the classic rows and the Compose ones, see
-     * ModernPlaybackFragment).
+     * ComposePlaybackFragment).
      */
     protected fun setSuggestionBackground(item: Video) {
         backgroundManager.setBackgroundFrom(item)
@@ -767,10 +767,10 @@ open class PlaybackFragment :
         updateCornerClocksUpdater()
     }
 
-    /** A skin can keep the corner clock on whatever the setting says (see ModernPlaybackFragment). */
+    /** A skin can keep the corner clock on whatever the setting says (see ComposePlaybackFragment). */
     protected open fun isCornerClockEnabled(): Boolean = getPlayerData().isGlobalClockEnabled
 
-    /** A skin can keep the ending time on whatever the setting says (see ModernPlaybackFragment). */
+    /** A skin can keep the ending time on whatever the setting says (see ComposePlaybackFragment). */
     protected open fun isCornerEndingTimeEnabled(): Boolean = getPlayerData().isGlobalEndingTimeEnabled
 
     private fun initializeGlobalEndingTime() {
@@ -806,7 +806,7 @@ open class PlaybackFragment :
     /**
      * The top right corner clocks (see initializeGlobalClock) show and hide with the controls when they auto-hide (see
      * PlayerClockData, and the clocks button for the video playing). By the alpha of the corner, not its visibility: what goes
-     * below them, the quality info of the modern controls (see ModernPlaybackFragment.placeAdditionalInfo) and the info card (see
+     * below them, the quality info of the modern controls (see ComposePlaybackFragment.placeAdditionalInfo) and the info card (see
      * InfoCardView), stays where it is.
      */
     private fun updateCornerClocks() {
@@ -1263,7 +1263,7 @@ open class PlaybackFragment :
 
     /**
      * The video's metadata is in. The seek preview is the Compose transport's now: the modern
-     * player inits it here (see ModernPlaybackFragment), and no Leanback seek provider is wired.
+     * player inits it here (see ComposePlaybackFragment), and no Leanback seek provider is wired.
      */
     override fun loadStoryboard() {
         // NOP
@@ -1680,7 +1680,7 @@ open class PlaybackFragment :
     }
 
     override fun updateSuggestions(group: VideoGroup) {
-        // The modern skin draws the suggestions in Compose (see ModernPlaybackFragment)
+        // The modern skin draws the suggestions in Compose (see ComposePlaybackFragment)
     }
 
     override fun removeSuggestions(group: VideoGroup) {

@@ -9,7 +9,6 @@ import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
-import com.campsite1191.cove.playback.ui.PlaybackActivity
 import com.campsite1191.cove.ui.common.keyhandler.DoubleBackManager
 import com.campsite1191.cove.util.Utils
 
@@ -30,13 +29,8 @@ abstract class LeanbackActivity : MotherActivity() {
         super.onCreate(savedInstanceState)
         backgroundManager = UriBackgroundManager(this)
         modeSyncManager = ModeSyncManager.instance()
-        if (this is PlaybackActivity) {
-            // Starts on the mode kept, if any: the AFR's from then on
-            modeSyncManager.startPlayer(this)
-        } else {
-            // Asks for the video's mode kept after the player, if any. Not the player: its mode is the AFR's.
-            modeSyncManager.register(this)
-        }
+        // Asks for the video's mode kept after the player, if any
+        modeSyncManager.register(this)
         doubleBackManager = DoubleBackManager(this)
     }
 
@@ -64,11 +58,6 @@ abstract class LeanbackActivity : MotherActivity() {
         super.onResume()
 
         // PIP fix: While entering/exiting PIP mode only Pause/Resume is called
-
-        // Replaced by the activity of another skin (see Skins)
-        if (!isFinishing) {
-            getViewManager().addTop(this)
-        }
 
         Utils.postDelayed(restoreWindowFocus, WINDOW_FOCUS_CHECK_MS)
     }
@@ -113,11 +102,6 @@ abstract class LeanbackActivity : MotherActivity() {
             when (getGeneralData().appExitShortcut) {
                 GeneralData.EXIT_DOUBLE_BACK -> doubleBackManager.enableDoubleBackExit(Runnable { finishTheApp() })
                 GeneralData.EXIT_SINGLE_BACK -> finishTheApp()
-            }
-        } else if (this is PlaybackActivity) {
-            when (getGeneralData().playerExitShortcut) {
-                GeneralData.EXIT_DOUBLE_BACK -> doubleBackManager.enableDoubleBackExit(Runnable { finishReally() })
-                GeneralData.EXIT_SINGLE_BACK -> finishReally()
             }
         } else if (isSearchScreen()) {
             when (getGeneralData().searchExitShortcut) {

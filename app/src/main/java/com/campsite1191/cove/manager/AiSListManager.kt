@@ -4,7 +4,6 @@ import android.content.Context
 import android.util.Log
 import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.config.prefs.AiSListFilterData
-import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.AiSListData
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
@@ -44,13 +43,12 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 
 /**
- * Hides videos from channels listed by AiSList (https://github.com/Override92/AiSList).<br></br>
- * Lists are matched by channel handle. They're downloaded at start even while every filter is off,
+ * Marks videos from channels listed by AiSList (https://github.com/Override92/AiSList).<br></br>
+ * Lists are matched by channel handle. They're downloaded at start even while every section is off,
  * so the settings show them ready.<br></br>
- * Hidden channels are collected for the Blocked AI Channels section (this session only).<br></br>
- * Most TV Home cards carry only the channel name. The handle of such a channel is looked up once
- * (one watch-next request for one of its videos), before the card is shown (see HiddenVideoResolver),
- * and cached on disk by the channel name. A collaboration ("X and Y") gets the handle of each of its channels.
+ * Most TV Home cards carry only the channel name, so its handle is looked up after the card appears (see HiddenVideoResolver).
+ * Handles are cached on disk by channel name.
+ * A collaboration ("X and Y") gets the handle of each of its channels.
  * With the user's own Data API key, the channels of a row batch are looked up together instead (see [startBatchLookup]).
  * The names are looked up for the blocked channels too, with every list off (see BlockedChannelManager).<br></br>
  * A channel card is never hidden, only marked (see [getChannelMarkedList]).<br></br>
@@ -59,51 +57,44 @@ import kotlinx.coroutines.launch
 @Singleton
 class AiSListManager @Inject constructor(
     @ApplicationContext context: Context,
-    private val mFilterData: AiSListFilterData
-) : OnDataChange {
-    private val mItemService: MediaItemService
-    private var mHandleLookup: HandleLookup
-    private var mBatchHandleLookup: BatchHandleLookup?
-    private val mHandlesFile: File
-    private val mReportedFile: File
+    private val filterData: AiSListFilterData
+) {
+    private val itemService: MediaItemService
+    private var handleLookup: HandleLookup
+    private var batchHandleLookup: BatchHandleLookup?
+    private val handlesFile: File
+    private val reportedFile: File
 
     // Lowercase handles of the channels reported from this device, the most recent last
-    private val mReportedChannels: MutableSet<String> = LinkedHashSet()
+    private val reportedChannels: MutableSet<String> = LinkedHashSet()
 
     // Channel name -> the handles of its channels (one, or one per channel of a collaboration) -> their channel ids or null
-    private val mHandlesByAuthor: ConcurrentHashMap<String, Map<String, String>> = ConcurrentHashMap()
+    private val handlesByAuthor: ConcurrentHashMap<String, Map<String, String>> = ConcurrentHashMap()
 
     // see resolveHandles
-    private val mRunningLookups: ConcurrentHashMap<String, Flow<Map<String, String>>> = ConcurrentHashMap()
+    private val runningLookups: ConcurrentHashMap<String, Flow<Map<String, String>>> = ConcurrentHashMap()
 
-    private val mSaveHandles: Runnable = Runnable { Coroutines.runAsync(Runnable { saveHandles() }) }
-
-    @Volatile
-    private var mBlocklist: Set<String> = emptySet()
+    private val saveHandles: Runnable = Runnable { Coroutines.runAsync(Runnable { saveHandles() }) }
 
     @Volatile
-    private var mWarnlist: Set<String> = emptySet()
+    private var blocklist: Set<String> = emptySet()
 
-    private var mUpdatedTimeMs: Long = 0
+    @Volatile
+    private var warnlist: Set<String> = emptySet()
 
-    private var mLastCheckMs: Long = 0
+    private var updatedTimeMs: Long = 0
 
-    private var mLoadAction: Job? = null
+    private var lastCheckMs: Long = 0
+
+    private var loadAction: Job? = null
 
     // The first download ended, well or not: the lists the cards are checked against are known
-    private val mFirstLoadEnded = MutableSharedFlow<Boolean>(replay = 1)
-    private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val firstLoadEnded = MutableSharedFlow<Boolean>(replay = 1)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     // The file is read before it's written: both run on one thread, in the order they're asked
-    private val mFileDispatcher = FILE_DISPATCHER
+    private val fileDispatcher = FILE_DISPATCHER
 
-    private var mIsBlocklistMarked: Boolean = false
-    private var mIsWarnlistMarked: Boolean = false
-
-    // Access order, so the most recently hidden channel is the last one
-    private val mBlockedChannels: MutableMap<String, Video> = object : LinkedHashMap<String, Video>(16, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Video>): Boolean = size > MAX_BLOCKED_CHANNELS
-    }
 
     fun interface HandleLookup {
         /**
@@ -122,146 +113,35 @@ class AiSListManager @Inject constructor(
     }
 
     init {
-        mFilterData.registerOnChange(this)
-        mIsBlocklistMarked = isNeverHidden(AiSListFilterData.LIST_BLOCKLIST)
-        mIsWarnlistMarked = isNeverHidden(AiSListFilterData.LIST_WARNLIST)
-        mItemService = YouTubeServiceManager.instance().getMediaItemService()
+        itemService = YouTubeServiceManager.instance().getMediaItemService()
 
         // The service's map may hold null channel ids, which the Java-visible Map<String, String> allows: the types are erased
         @Suppress("UNCHECKED_CAST")
         val handleLookup = HandleLookup { videoId ->
-            mItemService.getChannelHandlesObserve(videoId) as Flow<Map<String, String>>
+            itemService.getChannelHandlesObserve(videoId) as Flow<Map<String, String>>
         }
 
-        mHandleLookup = handleLookup
-        mBatchHandleLookup = BatchHandleLookup { videoIds -> mItemService.getVideoChannelsObserve(videoIds) }
-        mHandlesFile = File(FileHelpers.getFilesDir(context), HANDLES_FILE)
-        mReportedFile = File(FileHelpers.getFilesDir(context), REPORTED_FILE)
+        this.handleLookup = handleLookup
+        batchHandleLookup = BatchHandleLookup { videoIds -> itemService.getVideoChannelsObserve(videoIds) }
+        handlesFile = File(FileHelpers.getFilesDir(context), HANDLES_FILE)
+        reportedFile = File(FileHelpers.getFilesDir(context), REPORTED_FILE)
         Coroutines.runAsync(Runnable { restoreHandles() })
         runInOrder(Runnable { restoreReported() })
         loadIfNeeded()
     }
 
-    override fun onDataChange() {
-        val isBlocklistMarked = isNeverHidden(AiSListFilterData.LIST_BLOCKLIST)
-        val isWarnlistMarked = isNeverHidden(AiSListFilterData.LIST_WARNLIST)
-
-        if ((isBlocklistMarked && !mIsBlocklistMarked) || (isWarnlistMarked && !mIsWarnlistMarked)) {
-            // Marked channels aren't blocked
-            synchronized(mBlockedChannels) {
-                mBlockedChannels.clear()
-            }
-        }
-
-        mIsBlocklistMarked = isBlocklistMarked
-        mIsWarnlistMarked = isWarnlistMarked
-
-        loadIfNeeded()
-    }
-
-    /**
-     * The video should be removed from the section
-     * @param handle channel handle with the leading "@"
-     * @param section one of AiSListFilterData.SECTION_* or -1
-     */
-    fun isHidden(handle: String?, section: Int): Boolean {
-        val list = getListedIn(handle, section)
-
-        return list != -1 && !isMarkOnly(section) && !isNeverHidden(list)
-    }
-
-    /**
-     * The video should stay in the section with a label
-     * @param handle channel handle with the leading "@"
-     * @param section one of AiSListFilterData.SECTION_* or -1
-     */
-    fun isMarked(handle: String?, section: Int): Boolean = getMarkedList(handle, section) != -1
-
     /**
      * The list the video is marked for (the blocklist wins when the channel is on both)
+     * @param handle channel handle with the leading "@"
+     * @param section one of AiSListFilterData.SECTION_* or -1
      * @return AiSListFilterData.LIST_* or -1 when not marked
      */
-    fun getMarkedList(handle: String?, section: Int): Int {
-        val list = getListedIn(handle, section)
-
-        return if (list != -1 && isMarkedIn(list, section)) list else -1
-    }
+    fun getMarkedList(handle: String?, section: Int): Int = getListedIn(handle, section)
 
     /**
-     * The list a channel card is marked for. A channel card is never hidden: it's marked wherever the list marks anything,
-     * as in a mark only section.
-     * @return AiSListFilterData.LIST_* or -1 when not marked
+     * Whether a listed channel should be marked in this section
      */
-    fun getChannelMarkedList(handle: String?, section: Int): Int {
-        val list = getListedIn(handle, section)
-
-        if (list == -1) {
-            return -1
-        }
-
-        // While the quick toggle is off, the list marks where it hid
-        return if (mFilterData.getMarkMode(list) != AiSListFilterData.MARK_MODE_OFF || mFilterData.isHidingPaused()) list else -1
-    }
-
-    /**
-     * The list's videos are marked in the section instead of hidden (or left alone in a mark only section).
-     * While the quick toggle is off, they're marked where they'd be hidden. A mark only section stays as the list is set.
-     */
-    private fun isMarkedIn(list: Int, section: Int): Boolean {
-        val mode = mFilterData.getMarkMode(list)
-
-        return mode == AiSListFilterData.MARK_MODE_ALL ||
-            (mode == AiSListFilterData.MARK_MODE_MARK_ONLY_SECTIONS && isMarkOnly(section)) ||
-            (mFilterData.isHidingPaused() && !isMarkOnly(section))
-    }
-
-    private fun isMarkedEverywhere(list: Int): Boolean = mFilterData.getMarkMode(list) == AiSListFilterData.MARK_MODE_ALL
-
-    /**
-     * The list's videos are hidden nowhere: it marks them everywhere, or the quick toggle is off
-     */
-    private fun isNeverHidden(list: Int): Boolean = isMarkedEverywhere(list) || mFilterData.isHidingPaused()
-
-    /**
-     * Remember the channel of a hidden video for the Blocked AI Channels section
-     */
-    fun onHidden(video: Video?) {
-        if (video == null || video.channelHandle == null) {
-            return
-        }
-
-        val channelHandle = video.channelHandle!!
-        val key = channelHandle.lowercase(Locale.ROOT)
-
-        synchronized(mBlockedChannels) {
-            if (mBlockedChannels[key] != null) { // refresh the order
-                return
-            }
-
-            val lookupKey = getLookupKey(video)
-            val handles = if (lookupKey != null) mHandlesByAuthor[lookupKey] else null
-            // A collaboration's card has the names of all its channels and the channel of the uploader
-            val isCollaboration = handles != null && handles.size > 1
-            val author = if (isCollaboration) null else video.displayAuthor()
-
-            val channel = Video()
-            channel.channelId = if (!isCollaboration && video.channelId != null) video.channelId else handles?.get(channelHandle)
-            channel.channelHandle = channelHandle
-            channel.title = author ?: channelHandle
-            channel.secondTitle = if (author != null) channelHandle else null
-            mBlockedChannels[key] = channel
-        }
-    }
-
-    /**
-     * Channels hidden during this session, the most recent first
-     */
-    fun getBlockedChannels(): List<Video> {
-        val result: MutableList<Video> = synchronized(mBlockedChannels) { ArrayList(mBlockedChannels.values) }
-
-        result.reverse()
-        return result
-    }
+    fun isMarked(handle: String?, section: Int): Boolean = getMarkedList(handle, section) != -1
 
     /**
      * The channel is on the blocklist, whatever the sections the list applies to
@@ -270,7 +150,7 @@ class AiSListManager @Inject constructor(
     fun isBlocklisted(handle: String?): Boolean {
         loadIfNeeded()
 
-        return handle != null && mBlocklist.contains(handle.lowercase(Locale.ROOT))
+        return handle != null && blocklist.contains(handle.lowercase(Locale.ROOT))
     }
 
     /**
@@ -282,8 +162,8 @@ class AiSListManager @Inject constructor(
             return false
         }
 
-        synchronized(mReportedChannels) {
-            return mReportedChannels.contains(handle.lowercase(Locale.ROOT))
+        synchronized(reportedChannels) {
+            return reportedChannels.contains(handle.lowercase(Locale.ROOT))
         }
     }
 
@@ -296,7 +176,7 @@ class AiSListManager @Inject constructor(
             return
         }
 
-        synchronized(mReportedChannels) {
+        synchronized(reportedChannels) {
             addReported(handle!!.lowercase(Locale.ROOT))
         }
 
@@ -309,7 +189,7 @@ class AiSListManager @Inject constructor(
      */
     fun getChannelHandles(video: Video): Flow<Map<String, String>> {
         val key = getLookupKey(video)
-        val handles = if (key != null) mHandlesByAuthor[key] else null
+        val handles = if (key != null) handlesByAuthor[key] else null
 
         // The card of a collaboration has the handle of one of its channels at most
         if (handles != null && handles.isNotEmpty() && (handles.size > 1 || video.channelHandle == null)) {
@@ -332,7 +212,7 @@ class AiSListManager @Inject constructor(
         val lookup: Flow<Map<String, String>> = if (key != null) {
             getHandleLookup(key, video.videoId)
         } else {
-            mHandleLookup.getChannelHandles(video.videoId) // nothing to keep it by
+            handleLookup.getChannelHandles(video.videoId) // nothing to keep it by
                 .map { found -> copyHandles(found) }
                 .catch { emit(NO_HANDLES) }
         }
@@ -341,33 +221,15 @@ class AiSListManager @Inject constructor(
     }
 
     /**
-     * Any list is enabled for the section
+     * Any list is enabled for marking in the section
      */
     fun isSectionEnabled(section: Int): Boolean = isListEnabled(AiSListFilterData.LIST_BLOCKLIST, section) || isListEnabled(AiSListFilterData.LIST_WARNLIST, section)
 
     /**
-     * A list is set to hide its videos from the section, whether the quick toggle is on or not
+     * The list applies to the section
      * @param section one of AiSListFilterData.SECTION_* or -1
      */
-    fun isSetToHide(section: Int): Boolean {
-        if (isMarkOnly(section)) {
-            return false
-        }
-
-        return (isListEnabled(AiSListFilterData.LIST_BLOCKLIST, section) && !isMarkedEverywhere(AiSListFilterData.LIST_BLOCKLIST)) ||
-            (isListEnabled(AiSListFilterData.LIST_WARNLIST, section) && !isMarkedEverywhere(AiSListFilterData.LIST_WARNLIST))
-    }
-
-    /**
-     * The list applies to the section. A mark only section needs the list's marking there.
-     */
-    private fun isListEnabled(list: Int, section: Int): Boolean {
-        if (section == -1 || (isMarkOnly(section) && !isMarkedIn(list, section))) {
-            return false
-        }
-
-        return mFilterData.isHideEnabled(list, toPrefsSection(section))
-    }
+    private fun isListEnabled(list: Int, section: Int): Boolean = section != -1 && filterData.isSectionEnabled(list, toPrefsSection(section))
 
     /**
      * @return the enabled list that contains the channel (the blocklist first) or -1
@@ -377,10 +239,10 @@ class AiSListManager @Inject constructor(
             return -1
         }
 
-        val hideBlocklisted = isListEnabled(AiSListFilterData.LIST_BLOCKLIST, section)
-        val hideWarnlisted = isListEnabled(AiSListFilterData.LIST_WARNLIST, section)
+        val checkBlocklist = isListEnabled(AiSListFilterData.LIST_BLOCKLIST, section)
+        val checkWarnlist = isListEnabled(AiSListFilterData.LIST_WARNLIST, section)
 
-        if (!hideBlocklisted && !hideWarnlisted) {
+        if (!checkBlocklist && !checkWarnlist) {
             return -1
         }
 
@@ -388,11 +250,11 @@ class AiSListManager @Inject constructor(
 
         val key = handle.lowercase(Locale.ROOT)
 
-        if (hideBlocklisted && mBlocklist.contains(key)) {
+        if (checkBlocklist && blocklist.contains(key)) {
             return AiSListFilterData.LIST_BLOCKLIST
         }
 
-        return if (hideWarnlisted && mWarnlist.contains(key)) AiSListFilterData.LIST_WARNLIST else -1
+        return if (checkWarnlist && warnlist.contains(key)) AiSListFilterData.LIST_WARNLIST else -1
     }
 
     /**
@@ -402,7 +264,7 @@ class AiSListManager @Inject constructor(
      * @return null when none is known
      */
     fun getCachedHandle(author: String?, section: Int): String? {
-        val handles = if (author != null) mHandlesByAuthor[author] else null
+        val handles = if (author != null) handlesByAuthor[author] else null
 
         if (handles == null || handles.isEmpty()) {
             return null
@@ -435,7 +297,7 @@ class AiSListManager @Inject constructor(
      * @return null when none is known
      */
     fun getCachedChannelId(author: String?): String? {
-        val handles = if (author != null) mHandlesByAuthor[author] else null
+        val handles = if (author != null) handlesByAuthor[author] else null
 
         return if (handles != null && handles.isNotEmpty()) handles.values.iterator().next() else null
     }
@@ -445,7 +307,7 @@ class AiSListManager @Inject constructor(
      * @return null when no such card was looked up
      */
     fun getCachedChannelName(handle: String): String? {
-        for ((author, handles) in mHandlesByAuthor) {
+        for ((author, handles) in handlesByAuthor) {
             if (handles.size == 1 && handles.containsKey(handle) && !author.startsWith(CHANNEL_ID_KEY_PREFIX)) {
                 return author
             }
@@ -460,7 +322,7 @@ class AiSListManager @Inject constructor(
      * @return empty when none is known
      */
     fun getCachedChannelIds(author: String?): List<String> {
-        val handles = if (author != null) mHandlesByAuthor[author] else null
+        val handles = if (author != null) handlesByAuthor[author] else null
         val result: MutableList<String> = ArrayList()
 
         if (handles != null) {
@@ -486,7 +348,7 @@ class AiSListManager @Inject constructor(
         val unknown = LinkedHashMap<String, String>()
 
         for ((key, videoId) in videoIdByKey) {
-            if (!mHandlesByAuthor.containsKey(key)) {
+            if (!handlesByAuthor.containsKey(key)) {
                 unknown[key] = videoId
             }
         }
@@ -519,7 +381,7 @@ class AiSListManager @Inject constructor(
      * @param videoIdByKey the key of the handle cache -> a video of the channel
      */
     private fun startBatchLookup(videoIdByKey: Map<String, String>) {
-        val batchLookup = mBatchHandleLookup ?: return
+        val batchLookup = batchHandleLookup ?: return
 
         if (!VideoCategoryManager.isAvailable()) {
             return
@@ -528,7 +390,7 @@ class AiSListManager @Inject constructor(
         val batched = LinkedHashMap<String, String>()
 
         for ((key, videoId) in videoIdByKey) {
-            if (!mRunningLookups.containsKey(key)) {
+            if (!runningLookups.containsKey(key)) {
                 batched[key] = videoId
             }
         }
@@ -542,16 +404,16 @@ class AiSListManager @Inject constructor(
                 Log.e(TAG, String.format("Can't find the handles of %s channels: %s", batched.size, error.message))
                 emit(emptyMap())
             }
-            .cacheIn(mScope)
+            .cacheIn(scope)
 
         for ((key, videoId) in batched) {
-            mRunningLookups.computeIfAbsent(key) {
+            runningLookups.computeIfAbsent(key) {
                 createLookup(
                     key,
                     batch.flatMapConcat { found ->
                         val handles = getBatchHandles(key, found[videoId])
 
-                        if (handles != null) flowOf(handles) else mHandleLookup.getChannelHandles(videoId)
+                        if (handles != null) flowOf(handles) else handleLookup.getChannelHandles(videoId)
                     }
                 )
             }
@@ -587,7 +449,7 @@ class AiSListManager @Inject constructor(
         }
 
         val other = CollaborationManager.getOtherChannelName(author, channel.title)
-        val otherHandles = if (other != null) mHandlesByAuthor[other] else null
+        val otherHandles = if (other != null) handlesByAuthor[other] else null
 
         if (otherHandles == null || otherHandles.isEmpty()) {
             return null
@@ -603,8 +465,8 @@ class AiSListManager @Inject constructor(
     /**
      * One lookup per channel name at a time, shared by the groups that need it
      */
-    private fun getHandleLookup(author: String, videoId: String?): Flow<Map<String, String>> = mRunningLookups.computeIfAbsent(author) {
-        createLookup(author, mHandleLookup.getChannelHandles(videoId))
+    private fun getHandleLookup(author: String, videoId: String?): Flow<Map<String, String>> = runningLookups.computeIfAbsent(author) {
+        createLookup(author, handleLookup.getChannelHandles(videoId))
     }
 
     /**
@@ -617,17 +479,17 @@ class AiSListManager @Inject constructor(
             emit(NO_HANDLES)
         }
         .onEach { handles ->
-            mHandlesByAuthor[author] = handles
+            handlesByAuthor[author] = handles
 
             if (handles.isNotEmpty()) {
-                Utils.postDelayed(mSaveHandles, SAVE_DELAY_MS)
+                Utils.postDelayed(saveHandles, SAVE_DELAY_MS)
             }
         }
-        .onCompletion { mRunningLookups.remove(author) }
-        .cacheIn(mScope)
+        .onCompletion { runningLookups.remove(author) }
+        .cacheIn(scope)
 
     private fun restoreHandles() {
-        val content = FileHelpers.getFileContents(mHandlesFile) ?: return
+        val content = FileHelpers.getFileContents(handlesFile) ?: return
 
         for (line in content.split("\n")) {
             // As Java's split: the trailing empty parts are dropped
@@ -635,7 +497,7 @@ class AiSListManager @Inject constructor(
             val handles = if (pair.size == 2 && pair[0].isNotEmpty()) parseHandles(pair[1]) else null
 
             if (handles != null) {
-                mHandlesByAuthor[pair[0]] = handles
+                handlesByAuthor[pair[0]] = handles
             }
         }
     }
@@ -643,7 +505,7 @@ class AiSListManager @Inject constructor(
     private fun saveHandles() {
         val content = StringBuilder()
 
-        for ((author, handles) in mHandlesByAuthor) {
+        for ((author, handles) in handlesByAuthor) {
             if (handles.isEmpty() || author.contains("\t") || author.contains("\n")) {
                 continue
             }
@@ -651,10 +513,10 @@ class AiSListManager @Inject constructor(
             content.append(author).append('\t').append(formatHandles(handles)).append('\n')
         }
 
-        val parent = mHandlesFile.parentFile
+        val parent = handlesFile.parentFile
 
         if (parent != null && (parent.exists() || parent.mkdirs())) {
-            FileHelpers.stringToFile(content.toString(), mHandlesFile)
+            FileHelpers.stringToFile(content.toString(), handlesFile)
         }
     }
 
@@ -662,7 +524,7 @@ class AiSListManager @Inject constructor(
      * The file is read before it's written: both run on one thread, in the order they're asked
      */
     private fun runInOrder(task: Runnable) {
-        mScope.launch(mFileDispatcher) {
+        scope.launch(fileDispatcher) {
             try {
                 task.run()
             } catch (error: Throwable) {
@@ -675,11 +537,11 @@ class AiSListManager @Inject constructor(
      * Before the ones reported since the start
      */
     private fun restoreReported() {
-        val content = FileHelpers.getFileContents(mReportedFile) ?: return
+        val content = FileHelpers.getFileContents(reportedFile) ?: return
 
-        synchronized(mReportedChannels) {
-            val reportedSinceStart = ArrayList(mReportedChannels)
-            mReportedChannels.clear()
+        synchronized(reportedChannels) {
+            val reportedSinceStart = ArrayList(reportedChannels)
+            reportedChannels.clear()
 
             for (line in content.split("\n")) {
                 if (isHandle(line)) {
@@ -696,16 +558,16 @@ class AiSListManager @Inject constructor(
     private fun saveReported() {
         val content = StringBuilder()
 
-        synchronized(mReportedChannels) {
-            for (handle in mReportedChannels) {
+        synchronized(reportedChannels) {
+            for (handle in reportedChannels) {
                 content.append(handle).append('\n')
             }
         }
 
-        val parent = mReportedFile.parentFile
+        val parent = reportedFile.parentFile
 
         if (parent != null && (parent.exists() || parent.mkdirs())) {
-            FileHelpers.stringToFile(content.toString(), mReportedFile)
+            FileHelpers.stringToFile(content.toString(), reportedFile)
         }
     }
 
@@ -713,12 +575,12 @@ class AiSListManager @Inject constructor(
      * As the most recent, dropping the oldest past [MAX_REPORTED_CHANNELS]. Under the lock.
      */
     private fun addReported(key: String) {
-        mReportedChannels.remove(key)
-        mReportedChannels.add(key)
+        reportedChannels.remove(key)
+        reportedChannels.add(key)
 
-        val oldest = mReportedChannels.iterator()
+        val oldest = reportedChannels.iterator()
 
-        while (mReportedChannels.size > MAX_REPORTED_CHANNELS && oldest.hasNext()) {
+        while (reportedChannels.size > MAX_REPORTED_CHANNELS && oldest.hasNext()) {
             oldest.next()
             oldest.remove()
         }
@@ -739,42 +601,42 @@ class AiSListManager @Inject constructor(
         return if (result.isEmpty()) NO_HANDLES else result.toMap()
     }
 
-    fun getBlocklistSize(): Int = mBlocklist.size
+    fun getBlocklistSize(): Int = blocklist.size
 
-    fun getWarnlistSize(): Int = mWarnlist.size
+    fun getWarnlistSize(): Int = warnlist.size
 
-    fun getUpdatedTimeMs(): Long = mUpdatedTimeMs
+    fun getUpdatedTimeMs(): Long = updatedTimeMs
 
     /**
      * Downloads the lists unless they're fresh (the service caches them on disk for 4 hours)
      */
     fun loadIfNeeded() {
-        if (Coroutines.isAnyActionRunning(mLoadAction)) {
+        if (Coroutines.isAnyActionRunning(loadAction)) {
             return
         }
 
         val now = System.currentTimeMillis()
-        val isLoaded = mBlocklist.isNotEmpty() || mWarnlist.isNotEmpty()
+        val isLoaded = blocklist.isNotEmpty() || warnlist.isNotEmpty()
 
-        if (mLastCheckMs != 0L && now - mLastCheckMs < (if (isLoaded) CHECK_PERIOD_MS else RETRY_PERIOD_MS)) {
+        if (lastCheckMs != 0L && now - lastCheckMs < (if (isLoaded) CHECK_PERIOD_MS else RETRY_PERIOD_MS)) {
             return
         }
 
-        mLastCheckMs = now
+        lastCheckMs = now
 
         // In its own scope, not the app's: the download never ends, and a job rooted in the app scope would keep this manager
         // (and its application) for the life of the process. The tests make one manager per application.
-        mLoadAction = mScope.launch {
+        loadAction = scope.launch {
             try {
-                mItemService.getAiSListDataObserve().collect { data ->
+                itemService.getAiSListDataObserve().collect { data ->
                     applyData(data!!)
-                    mFirstLoadEnded.tryEmit(true)
+                    firstLoadEnded.tryEmit(true)
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (error: Throwable) {
                 Log.e(TAG, String.format("Can't load AiSList: %s", error.message))
-                mFirstLoadEnded.tryEmit(true)
+                firstLoadEnded.tryEmit(true)
             }
         }
     }
@@ -782,42 +644,42 @@ class AiSListManager @Inject constructor(
     /**
      * Completes once the first download ended (see HiddenVideoResolver), right away after that
      */
-    fun awaitLists(): Flow<Boolean> = mFirstLoadEnded.take(1)
+    fun awaitLists(): Flow<Boolean> = firstLoadEnded.take(1)
 
     /**
      * Looks up with the given one from now on, a video at a time (see [setBatchHandleLookupForTesting]),
      * and forgets every handle found
      */
     fun setHandleLookupForTesting(lookup: HandleLookup) {
-        mHandleLookup = lookup
-        mBatchHandleLookup = null
-        mHandlesByAuthor.clear()
-        mRunningLookups.clear()
+        handleLookup = lookup
+        batchHandleLookup = null
+        handlesByAuthor.clear()
+        runningLookups.clear()
     }
 
     /**
      * Looks up the channels together with the given one first (with a Data API key, see VideoCategoryManager.isAvailable)
      */
     fun setBatchHandleLookupForTesting(lookup: BatchHandleLookup) {
-        mBatchHandleLookup = lookup
+        batchHandleLookup = lookup
     }
 
     /**
      * Replaces the lists without a download.
      */
-    fun setListsForTesting(blocklist: Set<String>, warnlist: Set<String>) {
-        Coroutines.disposeActions(mLoadAction) // the download started at creation would replace them
-        mBlocklist = blocklist
-        mWarnlist = warnlist
-        mUpdatedTimeMs = System.currentTimeMillis()
-        mLastCheckMs = mUpdatedTimeMs
-        mFirstLoadEnded.tryEmit(true)
+    fun setListsForTesting(blocklistValues: Set<String>, warnlistValues: Set<String>) {
+        Coroutines.disposeActions(loadAction) // the download started at creation would replace them
+        blocklist = blocklistValues
+        warnlist = warnlistValues
+        updatedTimeMs = System.currentTimeMillis()
+        lastCheckMs = updatedTimeMs
+        firstLoadEnded.tryEmit(true)
     }
 
     private fun applyData(data: AiSListData) {
-        mBlocklist = data.blocklist
-        mWarnlist = data.warnlist
-        mUpdatedTimeMs = data.updatedTimeMs
+        blocklist = data.blocklist
+        warnlist = data.warnlist
+        updatedTimeMs = data.updatedTimeMs
     }
 
     companion object {
@@ -826,10 +688,9 @@ class AiSListManager @Inject constructor(
         // the service itself refreshes the lists every 4 hours
         private const val CHECK_PERIOD_MS = 60 * 60 * 1_000L
         private const val RETRY_PERIOD_MS = 60 * 1_000L
-        private const val MAX_BLOCKED_CHANNELS = 500
 
         /**
-         * A channel page is never hidden (it would be empty), only marked. Uses the Channels switches.
+         * A channel page uses the Channels switches.
          */
         const val SECTION_CHANNEL_PAGE = 100
 
@@ -856,8 +717,6 @@ class AiSListManager @Inject constructor(
         private val FILE_DISPATCHER = Executors.newSingleThreadExecutor { task ->
             Thread(task, "AiSList files").apply { isDaemon = true }
         }.asCoroutineDispatcher()
-
-        private fun isMarkOnly(section: Int): Boolean = section == SECTION_CHANNEL_PAGE || AiSListFilterData.isMarkOnly(section)
 
         /**
          * The key of the handle cache: the channel name or, when a card has no name, the channel id

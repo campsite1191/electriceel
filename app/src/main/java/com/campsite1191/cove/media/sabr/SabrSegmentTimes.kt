@@ -15,7 +15,7 @@ object SabrSegmentTimes {
      */
     @VisibleForTesting
     internal const val MAX_REQUESTS = 16
-    private val sStartMs = LinkedHashMap<String, Long>()
+    private val startTimesByUrl = LinkedHashMap<String, Long>()
 
     /**
      * @param startMs where its segment began in the player's time, ignored when negative
@@ -26,10 +26,10 @@ object SabrSegmentTimes {
             return
         }
 
-        sStartMs[requestUrl] = startMs
-        val oldest = sStartMs.keys.iterator()
+        startTimesByUrl[requestUrl] = startMs
+        val oldest = startTimesByUrl.keys.iterator()
 
-        while (sStartMs.size > MAX_REQUESTS && oldest.hasNext()) {
+        while (startTimesByUrl.size > MAX_REQUESTS && oldest.hasNext()) {
             oldest.next()
             oldest.remove()
         }
@@ -41,7 +41,7 @@ object SabrSegmentTimes {
      */
     @Synchronized
     fun take(requestUrl: String?): Long {
-        val startMs = if (requestUrl != null) sStartMs.remove(requestUrl) else null
+        val startMs = if (requestUrl != null) startTimesByUrl.remove(requestUrl) else null
 
         return startMs ?: -1
     }
@@ -49,6 +49,6 @@ object SabrSegmentTimes {
     @Synchronized
     @VisibleForTesting
     fun clearForTesting() {
-        sStartMs.clear()
+        startTimesByUrl.clear()
     }
 }

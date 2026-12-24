@@ -45,14 +45,14 @@ internal class YouTubeContentService private constructor() : ContentService {
          */
         const val MAX_SECTION_LIST_PAGES = 30
 
-        private var sInstance: YouTubeContentService? = null
+        private var instance: YouTubeContentService? = null
 
         fun instance(): ContentService {
-            if (sInstance == null) {
-                sInstance = YouTubeContentService()
+            if (instance == null) {
+                instance = YouTubeContentService()
             }
 
-            return sInstance!!
+            return instance!!
         }
 
         private fun getSignInService(): YouTubeSignInService = YouTubeSignInService.instance()

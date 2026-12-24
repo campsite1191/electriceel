@@ -73,14 +73,14 @@ class ActionsServiceWrapper private constructor() :
     }
 
     companion object {
-        private var sInstance: ActionsServiceWrapper? = null
+        private var instance: ActionsServiceWrapper? = null
 
         fun instance(): ActionsServiceWrapper {
-            if (sInstance == null) {
-                sInstance = ActionsServiceWrapper()
+            if (instance == null) {
+                instance = ActionsServiceWrapper()
             }
 
-            return sInstance!!
+            return instance!!
         }
 
         /**
@@ -89,7 +89,7 @@ class ActionsServiceWrapper private constructor() :
          * @return the like status (see MediaItemMetadata) the video got in the app in the last minutes, null when it got none
          */
         fun getRecentLikeStatus(videoId: String?): Int? {
-            val wrapper = sInstance
+            val wrapper = instance
 
             // Nothing is rated before the first action
             return if (wrapper != null && videoId != null) wrapper.mRecentRatings.get(videoId) else null

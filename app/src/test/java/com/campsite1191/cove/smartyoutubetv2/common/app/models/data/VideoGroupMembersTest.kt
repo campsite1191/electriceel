@@ -25,15 +25,15 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])
 class VideoGroupMembersTest {
-    private lateinit var mContext: Context
+    private lateinit var context: Context
     private lateinit var mData: MembersData
 
     @Before
     fun setUp() {
-        mContext = RuntimeEnvironment.getApplication()
+        context = RuntimeEnvironment.getApplication()
         // Reaches this test application's graph: the legacy static helpers keep its context.
-        GlobalPreferencesEntryPoint.from(mContext)
-        mData = MembersDataEntryPoint.from(mContext)
+        GlobalPreferencesEntryPoint.from(context)
+        mData = MembersDataEntryPoint.from(context)
         mData.applyMode(SectionFilterData.MODE_HIDE)
         MembersVideos.resetForTesting()
     }
@@ -124,12 +124,12 @@ class VideoGroupMembersTest {
 
         assertTrue(MembersVideos.contains("members1"))
         assertFalse(MembersVideos.contains("video1"))
-        assertTrue(MembersVideos.isHidden(mContext, Video.from("members1")))
-        assertFalse(MembersVideos.isHidden(mContext, Video.from("video1")))
+        assertTrue(MembersVideos.isHidden(context, Video.from("members1")))
+        assertFalse(MembersVideos.isHidden(context, Video.from("video1")))
 
         mData.applyMode(SectionFilterData.MODE_MARK)
 
-        assertFalse(MembersVideos.isHidden(mContext, Video.from("members1")))
+        assertFalse(MembersVideos.isHidden(context, Video.from("members1")))
     }
 
     @Test

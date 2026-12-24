@@ -244,14 +244,14 @@ class AppService private constructor() {
     fun getAppInfo(userAgent: String?): AppInfo? = mAppServiceCore.getAppInfo(userAgent)
 
     companion object {
-        private var sInstance: AppService? = null
+        private var instance: AppService? = null
 
         fun instance(): AppService {
-            if (sInstance == null) {
-                sInstance = AppService()
+            if (instance == null) {
+                instance = AppService()
             }
 
-            return sInstance!!
+            return instance!!
         }
     }
 }

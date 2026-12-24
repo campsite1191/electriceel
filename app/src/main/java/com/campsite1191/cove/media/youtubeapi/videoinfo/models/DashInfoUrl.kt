@@ -13,73 +13,73 @@ class DashInfoUrl : DashInfo {
      * yt:earliestMediaSequence="1769487"
      */
     @RegExp("yt\\:earliestMediaSequence=\"(.*?)\"")
-    private var mEarliestMediaSequence: String? = null
+    private var earliestMediaSequence: String? = null
 
     /**
      * startNumber="122185"
      */
     @RegExp("startNumber=\"(.*?)\"")
-    private var mStartNumber: String? = null // usually the same as above but may be different on non-seekable streams
+    private var startNumber: String? = null // usually the same as above but may be different on non-seekable streams
 
     /**
      * Period start="PT14185.270S"
      */
     // @RegExp("Period start=\"PT(.*?)S\"")
-    private var mPeriodStartSec: String? = null // start segment in seconds
+    private var periodStartSec: String? = null // start segment in seconds
 
     /**
      * minimumUpdatePeriod="PT5.000S"
      */
     @RegExp("minimumUpdatePeriod=\"PT(.*?)S\"")
-    private var mMinimumUpdatePeriodSec: String? = null
+    private var minimumUpdatePeriodSec: String? = null
 
     /**
      * yt:mpdRequestTime="2022-09-16T23:04:59.728"
      */
     @RegExp("yt\\:mpdRequestTime=\"(.*?)\"")
-    private var mMpdRequestTime: String? = null // use System.currentTime instead?
+    private var mpdRequestTime: String? = null // use System.currentTime instead?
 
     /**
      * timeShiftBufferDepth="PT14400.000S"
      */
     @RegExp("timeShiftBufferDepth=\"PT(.*?)S\"")
-    private var mTimeShiftBufferDepthSec: String? = null // not useful. always 4hrs
+    private var timeShiftBufferDepthSec: String? = null // not useful. always 4hrs
 
     /**
      * availabilityStartTime="2022-09-15T07:31:41"
      */
     @RegExp("availabilityStartTime=\"(.*?)\"")
-    private var mAvailabilityStartTime: String? = null // not useful. truncated to 4hrs.
+    private var availabilityStartTime: String? = null // not useful. truncated to 4hrs.
 
     /**
      * yt:segmentIngestTime="2022-09-25T11:40:58.028"
      */
     // @RegExp("yt:segmentIngestTime=\"(.*?)\"")
-    private var mSegmentIngestTime: String? = null // start of period???
+    private var segmentIngestTime: String? = null // start of period???
 
-    private var mStartTimeMs = -1L
-    private var mStartSegmentNum = -1
-    private var mEarliestMediaSequenceNum = -1
-    private var mSequenceStartNumber = -1
-    private var mMpdRequestTimeMs = -1L
-    private var mPeriodStartTimeMs = -1L
-    private var mAvailabilityStartTimeMs = -1L
-    private var mSegmentIngestTimeMs = -1L
-    private var mMinimumUpdatePeriodMs = -1
-    private var mTimeShiftBufferDepthMs = -1
+    private var startTimeMs = -1L
+    private var startSegmentNumValue = -1
+    private var earliestMediaSequenceNumValue = -1
+    private var sequenceStartNumberValue = -1
+    private var mpdRequestTimeMsValue = -1L
+    private var periodStartTimeMsValue = -1L
+    private var availabilityStartTimeMsValue = -1L
+    private var segmentIngestTimeMsValue = -1L
+    private var minimumUpdatePeriodMsValue = -1
+    private var timeShiftBufferDepthMsValue = -1
 
     override fun getSegmentDurationUs(): Int = getMinimumUpdatePeriodMs() * 1_000
 
     override fun getStartSegmentNum(): Int {
         calculateTimings()
 
-        return mStartSegmentNum
+        return startSegmentNumValue
     }
 
     override fun getStartTimeMs(): Long {
         calculateTimings()
 
-        return mStartTimeMs
+        return startTimeMs
     }
 
     override fun getStartSegmentTimeUs(): Long {
@@ -89,82 +89,82 @@ class DashInfoUrl : DashInfo {
     override fun isSeekable(): Boolean = getEarliestMediaSequenceNum() == getSequenceStartNumber()
 
     private fun getMpdRequestTimeMs(): Long {
-        if (mMpdRequestTimeMs == -1L) {
-            mMpdRequestTimeMs = DateHelper.toUnixTimeMs(mMpdRequestTime)
+        if (mpdRequestTimeMsValue == -1L) {
+            mpdRequestTimeMsValue = DateHelper.toUnixTimeMs(mpdRequestTime)
         }
 
-        return mMpdRequestTimeMs
+        return mpdRequestTimeMsValue
     }
 
     private fun getAvailabilityStartTimeMs(): Long {
-        if (mAvailabilityStartTimeMs == -1L) {
-            mAvailabilityStartTimeMs = DateHelper.toUnixTimeMs(mAvailabilityStartTime)
+        if (availabilityStartTimeMsValue == -1L) {
+            availabilityStartTimeMsValue = DateHelper.toUnixTimeMs(availabilityStartTime)
         }
 
-        return mAvailabilityStartTimeMs
+        return availabilityStartTimeMsValue
     }
 
     private fun getSegmentIngestTimeMs(): Long {
-        if (mSegmentIngestTimeMs == -1L) {
-            mSegmentIngestTimeMs = DateHelper.toUnixTimeMs(mSegmentIngestTime)
+        if (segmentIngestTimeMsValue == -1L) {
+            segmentIngestTimeMsValue = DateHelper.toUnixTimeMs(segmentIngestTime)
         }
 
-        return mSegmentIngestTimeMs
+        return segmentIngestTimeMsValue
     }
 
     private fun getPeriodStartTimeMs(): Long {
-        if (mPeriodStartTimeMs == -1L) {
+        if (periodStartTimeMsValue == -1L) {
             if (getSequenceStartNumber() == 0) { // stream length < 4hrs
-                mPeriodStartTimeMs = getAvailabilityStartTimeMs()
+                periodStartTimeMsValue = getAvailabilityStartTimeMs()
             } else if (!isSeekable()) { // non-seekable stream
-                mPeriodStartTimeMs = getMpdRequestTimeMs()
+                periodStartTimeMsValue = getMpdRequestTimeMs()
             } else { // stream length > 4hrs
-                mPeriodStartTimeMs = getMpdRequestTimeMs() - getTimeShiftBufferDepthMs()
+                periodStartTimeMsValue = getMpdRequestTimeMs() - getTimeShiftBufferDepthMs()
             }
         }
 
-        return mPeriodStartTimeMs
+        return periodStartTimeMsValue
     }
 
     private fun getMinimumUpdatePeriodMs(): Int {
-        if (mMinimumUpdatePeriodMs == -1) {
-            mMinimumUpdatePeriodMs = (Helpers.parseFloat(mMinimumUpdatePeriodSec) * 1_000).toInt()
+        if (minimumUpdatePeriodMsValue == -1) {
+            minimumUpdatePeriodMsValue = (Helpers.parseFloat(minimumUpdatePeriodSec) * 1_000).toInt()
         }
 
-        return mMinimumUpdatePeriodMs
+        return minimumUpdatePeriodMsValue
     }
 
     private fun getTimeShiftBufferDepthMs(): Int {
-        if (mTimeShiftBufferDepthMs == -1) {
-            mTimeShiftBufferDepthMs = (Helpers.parseFloat(mTimeShiftBufferDepthSec) * 1_000).toInt()
+        if (timeShiftBufferDepthMsValue == -1) {
+            timeShiftBufferDepthMsValue = (Helpers.parseFloat(timeShiftBufferDepthSec) * 1_000).toInt()
         }
 
-        return mTimeShiftBufferDepthMs
+        return timeShiftBufferDepthMsValue
     }
 
     private fun getEarliestMediaSequenceNum(): Int {
-        if (mEarliestMediaSequenceNum == -1) {
-            mEarliestMediaSequenceNum = Helpers.parseInt(mEarliestMediaSequence)
+        if (earliestMediaSequenceNumValue == -1) {
+            earliestMediaSequenceNumValue = Helpers.parseInt(earliestMediaSequence)
         }
 
-        return mEarliestMediaSequenceNum
+        return earliestMediaSequenceNumValue
     }
 
     private fun getSequenceStartNumber(): Int {
-        if (mSequenceStartNumber == -1) {
-            mSequenceStartNumber = Helpers.parseInt(mStartNumber)
+        if (sequenceStartNumberValue == -1) {
+            sequenceStartNumberValue = Helpers.parseInt(startNumber)
         }
 
-        return mSequenceStartNumber
+        return sequenceStartNumberValue
     }
 
     private fun calculateTimings() {
-        if (mStartTimeMs != -1L && mStartSegmentNum != -1) {
+        if (startTimeMs != -1L && startSegmentNumValue != -1) {
             return
         }
 
-        mStartTimeMs = getPeriodStartTimeMs()
-        mStartSegmentNum = getSequenceStartNumber()
+        startTimeMs = getPeriodStartTimeMs()
+        startSegmentNumValue = getSequenceStartNumber()
 
         val shortDurationMs = (getMpdRequestTimeMs() - getPeriodStartTimeMs()).toInt()
 
@@ -176,12 +176,12 @@ class DashInfoUrl : DashInfo {
             val startSegmentNum = getSequenceStartNumber() - additionalSegmentsNum
 
             if (startSegmentNum > 0) {
-                mStartSegmentNum = startSegmentNum
+                startSegmentNumValue = startSegmentNum
                 // mStartTimeMs = getPeriodStartTimeMs() - (getSequenceStartNumber() * getMinimumUpdatePeriodMs());
-                mStartTimeMs = getPeriodStartTimeMs() - additionalDurationMs
+                startTimeMs = getPeriodStartTimeMs() - additionalDurationMs
             } else {
-                mStartSegmentNum = 0
-                mStartTimeMs = getPeriodStartTimeMs() - (getSequenceStartNumber().toLong() * getMinimumUpdatePeriodMs())
+                startSegmentNumValue = 0
+                startTimeMs = getPeriodStartTimeMs() - (getSequenceStartNumber().toLong() * getMinimumUpdatePeriodMs())
             }
         }
     }

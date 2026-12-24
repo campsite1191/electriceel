@@ -9,7 +9,7 @@ import java.util.WeakHashMap
  * thread.
  */
 class BusyState {
-    private val mListeners: MutableSet<Runnable> = Collections.newSetFromMap(WeakHashMap())
+    private val listeners: MutableSet<Runnable> = Collections.newSetFromMap(WeakHashMap())
     private var mIsBusy = false
 
     fun isBusy(): Boolean = mIsBusy
@@ -20,7 +20,7 @@ class BusyState {
         }
 
         mIsBusy = isBusy
-        val listeners = synchronized(mListeners) { mListeners.toList() }
+        val listeners = synchronized(listeners) { listeners.toList() }
         listeners.forEach { it.run() }
     }
 
@@ -29,6 +29,6 @@ class BusyState {
      * and nothing here keeps the row.
      */
     fun addListener(onChange: Runnable) {
-        synchronized(mListeners) { mListeners.add(onChange) }
+        synchronized(listeners) { listeners.add(onChange) }
     }
 }

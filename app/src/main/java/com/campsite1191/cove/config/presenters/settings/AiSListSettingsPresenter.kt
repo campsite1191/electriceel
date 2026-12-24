@@ -43,7 +43,6 @@ class AiSListSettingsPresenter @Inject constructor(
     fun appendRows(settingsPresenter: SettingsRows) {
         appendListMenu(settingsPresenter, AiSListFilterData.LIST_BLOCKLIST, R.string.aislist_blocklist)
         appendListMenu(settingsPresenter, AiSListFilterData.LIST_WARNLIST, R.string.aislist_warnlist)
-        appendQuickToggleSwitch(settingsPresenter)
         appendReportsMenu(settingsPresenter)
         appendStatus(settingsPresenter)
         appendLinks(settingsPresenter)
@@ -54,7 +53,7 @@ class AiSListSettingsPresenter @Inject constructor(
     }
 
     /**
-     * A list's own menu: where it applies, whether it marks instead of hiding, and the marker color
+     * A list's own menu: where it applies and its marker color
      */
     private fun appendListMenu(settingsPresenter: SettingsRows, list: Int, titleResId: Int) {
         val title = context!!.getString(titleResId)
@@ -63,27 +62,6 @@ class AiSListSettingsPresenter @Inject constructor(
         listMenu.setMenu(true)
         listMenu.setPanel(settingsPanel { rows -> appendListMenuRows(rows, list) })
         settingsPresenter.appendSingleButton(listMenu)
-    }
-
-    /**
-     * The button on the main screen that turns the hiding of both lists off and on (see QuickTogglePresenter).
-     * Shown there while a list is set to hide.
-     */
-    private fun appendQuickToggleSwitch(settingsPresenter: SettingsRows) {
-        settingsPresenter.appendSingleSwitch(
-            UiOptionItem.from(
-                context!!.getString(R.string.quick_toggle),
-                { option ->
-                    if (option.isSelected()) {
-                        // Starts on: the videos are hidden as before
-                        filterData.applyQuickToggleHiding(true)
-                    }
-
-                    filterData.applyQuickToggleEnabled(option.isSelected())
-                },
-                filterData.isQuickToggleEnabled()
-            )
-        )
     }
 
     private fun showListMenu(list: Int, title: String) {
@@ -96,8 +74,7 @@ class AiSListSettingsPresenter @Inject constructor(
      */
     private fun appendListMenuRows(settingsPresenter: SettingsRows, list: Int) {
         appendSectionsCategory(settingsPresenter, list)
-        val markModes = appendMarkMode(settingsPresenter, list)
-        appendMarkColor(settingsPresenter, list, markModes)
+        appendMarkColor(settingsPresenter, list)
     }
 
     private fun appendSectionsCategory(settingsPresenter: SettingsRows, list: Int) {
@@ -113,8 +90,8 @@ class AiSListSettingsPresenter @Inject constructor(
 
         for (pair in SECTIONS) {
             val section: OptionItem = UiOptionItem.from(
-                getSectionTitle(pair[0], pair[1]),
-                { optionItem -> filterData.setHideEnabled(list, pair[0], optionItem.isSelected()) },
+                context!!.getString(pair[1]),
+                { optionItem -> filterData.setSectionEnabled(list, pair[0], optionItem.isSelected()) },
                 filterData.isSectionChecked(list, pair[0])
             )
             section.setDisabledBy(everything)
@@ -124,42 +101,7 @@ class AiSListSettingsPresenter @Inject constructor(
         settingsPresenter.appendCheckedCategory(context!!.getString(R.string.aislist_sections), options)
     }
 
-    private fun getSectionTitle(section: Int, titleResId: Int): String {
-        val title = context!!.getString(titleResId)
-
-        return if (AiSListFilterData.isMarkOnly(section)) context!!.getString(R.string.aislist_mark_only, title) else title
-    }
-
-    /**
-     * @return the modes that mark videos
-     */
-    private fun appendMarkMode(settingsPresenter: SettingsRows, list: Int): Array<OptionItem> {
-        val options = mutableListOf<OptionItem>()
-        val markingModes = mutableListOf<OptionItem>()
-
-        for (pair in MARK_MODES) {
-            val description = if (pair[1] == AiSListFilterData.MARK_MODE_ALL) context!!.getString(R.string.aislist_mark_instead_of_hide_desc) else null
-            val option: OptionItem = UiOptionItem.from(
-                context!!.getString(pair[0]),
-                description,
-                { filterData.setMarkMode(list, pair[1]) },
-                filterData.getMarkMode(list) == pair[1]
-            )
-            options.add(option)
-
-            if (pair[1] != AiSListFilterData.MARK_MODE_OFF) {
-                markingModes.add(option)
-            }
-        }
-
-        settingsPresenter.appendRadioCategory(context!!.getString(R.string.aislist_mark_videos), options)
-        return markingModes.toTypedArray()
-    }
-
-    /**
-     * Greyed out while the list's marking is off
-     */
-    private fun appendMarkColor(settingsPresenter: SettingsRows, list: Int, markModes: Array<OptionItem>) {
+    private fun appendMarkColor(settingsPresenter: SettingsRows, list: Int) {
         val options = mutableListOf<OptionItem>()
 
         for (pair in MARK_COLORS) {
@@ -168,7 +110,6 @@ class AiSListSettingsPresenter @Inject constructor(
                 { filterData.setMarkColor(list, pair[1]) },
                 filterData.getMarkColor(list) == pair[1]
             )
-            option.setRequired(*markModes)
             options.add(option)
         }
 
@@ -257,11 +198,6 @@ class AiSListSettingsPresenter @Inject constructor(
             intArrayOf(AiSListFilterData.SECTION_PLAYLISTS, R.string.header_playlists),
             intArrayOf(AiSListFilterData.SECTION_WATCH_LATER, R.string.aislist_watch_later),
             intArrayOf(AiSListFilterData.SECTION_CHANNEL_GROUPS, R.string.subscription_groups)
-        )
-        private val MARK_MODES = arrayOf(
-            intArrayOf(R.string.aislist_mark_off, AiSListFilterData.MARK_MODE_OFF),
-            intArrayOf(R.string.aislist_mark_in_mark_only, AiSListFilterData.MARK_MODE_MARK_ONLY_SECTIONS),
-            intArrayOf(R.string.aislist_mark_instead_of_hide, AiSListFilterData.MARK_MODE_ALL)
         )
         private val REPORT_AS = arrayOf(
             intArrayOf(R.string.aislist_report_as_anonymous, AiSListFilterData.REPORT_AS_ANONYMOUS),

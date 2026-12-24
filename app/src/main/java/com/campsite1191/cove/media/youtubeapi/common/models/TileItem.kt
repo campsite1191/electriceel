@@ -27,7 +27,7 @@ class TileItem {
 
     private var mPlaylistId: String? = null
 
-    private var mVideoIds: List<String>? = null
+    private var videoIds: List<String>? = null
 
     private var mPlaylistIds: List<String>? = null
 
@@ -45,7 +45,7 @@ class TileItem {
 
     fun getMetadata(): Metadata? = mMetadata
 
-    fun getVideoId(): String? = mVideoId ?: ServiceHelper.getFirst(mVideoIds)
+    fun getVideoId(): String? = mVideoId ?: ServiceHelper.getFirst(videoIds)
 
     fun getTitle(): String? = mMetadata?.getTitle() ?: mHeader?.getTitle()
 
@@ -383,7 +383,7 @@ class TileItem {
         val value17 = listOf(wire).mapNotNull { it?.onLongPressCommand }.mapNotNull { it?.showMenuCommand }.mapNotNull { it?.menu }.mapNotNull { it?.menuRenderer }.mapNotNull { it?.items }.flatMap { it ?: emptyList() }.mapNotNull { it?.menuNavigationItemRenderer }.mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.videoId }.takeIf { it.isNotEmpty() }
         val value18 = value16 ?: value17
         val value19 = value18?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value19?.let { mVideoIds = it }
+        value19?.let { videoIds = it }
         val value20 = listOf(wire).mapNotNull { it?.menu }.mapNotNull { it?.menuRenderer }.mapNotNull { it?.items }.flatMap { it ?: emptyList() }.mapNotNull { it?.menuNavigationItemRenderer }.mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.playlistId }.takeIf { it.isNotEmpty() }
         val value21 = listOf(wire).mapNotNull { it?.onLongPressCommand }.mapNotNull { it?.showMenuCommand }.mapNotNull { it?.menu }.mapNotNull { it?.menuRenderer }.mapNotNull { it?.items }.flatMap { it ?: emptyList() }.mapNotNull { it?.menuNavigationItemRenderer }.mapNotNull { it?.navigationEndpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.playlistId }.takeIf { it.isNotEmpty() }
         val value22 = value20 ?: value21

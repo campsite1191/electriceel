@@ -28,10 +28,10 @@ class FormatInfoWrapperLockWaitTest {
         try {
             executor.execute {
                 synchronized(lock) {
-                    setStatic("mLockHolder", HOLDER)
+                    setStatic("lockHolderValue", HOLDER)
                     holding.countDown()
                     release.await(5, TimeUnit.SECONDS)
-                    setStatic("mLockHolder", null)
+                    setStatic("lockHolderValue", null)
                 }
             }
             assertTrue(holding.await(5, TimeUnit.SECONDS))

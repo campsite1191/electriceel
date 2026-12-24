@@ -300,24 +300,24 @@ class SettingsSearch private constructor() {
     private class Query(typed: String) {
         val text: String = typed
         val words: List<String> = SettingsSearch.getWords(listOf(text))
-        private val mLetters: Array<Letters>
-        private val mLimits: IntArray
-        private val mNear: MutableList<MutableMap<String, Boolean>> = ArrayList()
+        private val queryLetters: Array<Letters>
+        private val limits: IntArray
+        private val nearCache: MutableList<MutableMap<String, Boolean>> = ArrayList()
 
         /**
          * The letters of a word already paired with a letter typed (see countMissing)
          */
-        private var mPaired = BooleanArray(0)
+        private var pairedLetters = BooleanArray(0)
 
         init {
-            mLetters = Array(words.size) { i ->
+            queryLetters = Array(words.size) { i ->
                 val word = words[i]
                 Letters(Letters.of(word), word.length)
             }
-            mLimits = IntArray(words.size) { i -> getTypoLimit(words[i].length) }
+            limits = IntArray(words.size) { i -> getTypoLimit(words[i].length) }
 
             for (i in words.indices) {
-                mNear.add(HashMap())
+                nearCache.add(HashMap())
             }
         }
 
@@ -326,11 +326,11 @@ class SettingsSearch private constructor() {
          * than its length allows
          */
         fun isNear(index: Int, words: List<String>): Boolean {
-            if (mLimits[index] == 0) {
+            if (limits[index] == 0) {
                 return false
             }
 
-            val near = mNear[index]
+            val near = nearCache[index]
 
             for (word in words) {
                 var isNear = near[word]
@@ -349,7 +349,7 @@ class SettingsSearch private constructor() {
         }
 
         private fun isNear(index: Int, word: String): Boolean {
-            val limit = mLimits[index]
+            val limit = limits[index]
             val text = words[index]
 
             // Shorter than the word typed by more than its typos: neither the word nor the start of one
@@ -364,7 +364,7 @@ class SettingsSearch private constructor() {
             }
 
             val distance = if (limit == 1) ONE_TYPO else TWO_TYPOS
-            val typed = mLetters[index]
+            val typed = queryLetters[index]
             val letters = Letters.of(word)
 
             // Over the limit: -1
@@ -388,11 +388,11 @@ class SettingsSearch private constructor() {
          * max
          */
         private fun countMissing(text: String, word: String, length: Int, max: Int): Int {
-            if (mPaired.size < length) {
-                mPaired = BooleanArray(length)
+            if (pairedLetters.size < length) {
+                pairedLetters = BooleanArray(length)
             }
 
-            mPaired.fill(false, 0, length)
+            pairedLetters.fill(false, 0, length)
             var missing = 0
 
             for (i in text.indices) {
@@ -400,8 +400,8 @@ class SettingsSearch private constructor() {
                 var isPaired = false
 
                 for (j in 0 until length) {
-                    if (!mPaired[j] && word[j] == letter) {
-                        mPaired[j] = true
+                    if (!pairedLetters[j] && word[j] == letter) {
+                        pairedLetters[j] = true
                         isPaired = true
                         break
                     }
@@ -445,10 +445,10 @@ class SettingsSearch private constructor() {
      * The letters of a word for DamerauLevenshteinDistance, the same letter always the same object. commons-text 1.15.0 compares
      * the letters with ==, so boxed letters past ASCII never matched (e.g. "субтитр" to "субтитры" was 8 edits, not 1).
      */
-    private class Letters(private val mLetters: Array<Any?>, private val mLength: Int) : SimilarityInput<Character> {
-        override fun at(index: Int): Character = cast(mLetters[index])
+    private class Letters(private val queryLetters: Array<Any?>, private val letterCount: Int) : SimilarityInput<Character> {
+        override fun at(index: Int): Character = cast(queryLetters[index])
 
-        override fun length(): Int = mLength
+        override fun length(): Int = letterCount
 
         companion object {
             private val SHARED: ConcurrentHashMap<Char, Any> = ConcurrentHashMap()

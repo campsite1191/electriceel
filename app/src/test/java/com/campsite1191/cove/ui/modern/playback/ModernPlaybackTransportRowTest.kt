@@ -1,4 +1,4 @@
-package com.campsite1191.cove.ui.modern.playback
+package com.campsite1191.cove.ui.playback
 
 import android.app.Activity
 import android.app.Application
@@ -16,7 +16,7 @@ import org.robolectric.annotation.ConscryptMode
 
 /**
  * The modern controls row keeps what the transport presenter binds, but the View description card never draws: the Compose
- * top bar shows the title and the metadata line (see ModernPlaybackFragment).
+ * top bar shows the title and the metadata line (see ComposePlaybackFragment).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31], application = Application::class, qualifiers = "w960dp-h540dp-mdpi")

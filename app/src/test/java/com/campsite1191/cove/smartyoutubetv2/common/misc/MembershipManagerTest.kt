@@ -32,26 +32,26 @@ import org.robolectric.shadows.ShadowLooper
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])
 class MembershipManagerTest {
-    private val mContext: Context = RuntimeEnvironment.getApplication()
+    private val context: Context = RuntimeEnvironment.getApplication()
 
     // The channels each account is a member of
     private val mMemberships = HashMap<String, List<String>>()
     private val mReads = ArrayList<String>() // the account of each read
     private lateinit var mManager: MembershipManager
-    private var mAccount: String? = ACCOUNT
+    private var account: String? = ACCOUNT
     private var mIsNetworkDown = false
     private var mPendingRead: TestSubject<List<String>>? = null // the next reads end when the test says
 
     @Before
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
-        GlobalPreferencesEntryPoint.from(mContext)
+        GlobalPreferencesEntryPoint.from(context)
         clearSaved()
-        AppPrefsEntryPoint.from(mContext).onAccountChanged(null) // the anonymous account
+        AppPrefsEntryPoint.from(context).onAccountChanged(null) // the anonymous account
         mMemberships[ACCOUNT] = listOf(CHANNEL)
         mMemberships[OTHER_ACCOUNT] = emptyList()
-        mManager = MembershipManager(mContext, dagger.Lazy { MembersDataEntryPoint.from(mContext) })
-        mManager.resetForTesting({ read() }, { mAccount })
+        mManager = MembershipManager(context, dagger.Lazy { MembersDataEntryPoint.from(context) })
+        mManager.resetForTesting({ read() }, { account })
     }
 
     @After
@@ -80,7 +80,7 @@ class MembershipManagerTest {
 
     @Test
     fun notMemberDoesNot() {
-        mAccount = OTHER_ACCOUNT
+        account = OTHER_ACCOUNT
 
         assertTrue(resolve())
 
@@ -92,7 +92,7 @@ class MembershipManagerTest {
      */
     @Test
     fun readOncePerAccount() {
-        mAccount = OTHER_ACCOUNT
+        account = OTHER_ACCOUNT
 
         resolve()
         resolve()
@@ -102,7 +102,7 @@ class MembershipManagerTest {
 
     @Test
     fun signedOutReadsNothing() {
-        mAccount = null
+        account = null
 
         assertTrue(resolve())
 
@@ -203,14 +203,14 @@ class MembershipManagerTest {
         mPendingRead = read
         TestFlows.subscribe(mManager.resolve())
 
-        mAccount = OTHER_ACCOUNT
+        account = OTHER_ACCOUNT
         read.onNext(mMemberships.getValue(ACCOUNT))
         read.onComplete()
 
         assertEquals(SectionFilterData.MODE_HIDE, getData().mode)
 
         // The one left is read again when picked again
-        mAccount = ACCOUNT
+        account = ACCOUNT
         mPendingRead = null
 
         assertTrue(resolve())
@@ -249,7 +249,7 @@ class MembershipManagerTest {
     }
 
     private fun read(): Flow<List<String>> {
-        mReads.add(mAccount!!)
+        mReads.add(account!!)
 
         val pending = mPendingRead
         if (pending != null) {
@@ -260,10 +260,10 @@ class MembershipManagerTest {
             return TestFlows.error(IllegalStateException("No network"))
         }
 
-        return TestFlows.just(mMemberships.getValue(mAccount!!))
+        return TestFlows.just(mMemberships.getValue(account!!))
     }
 
-    private fun getData(): MembersData = MembersDataEntryPoint.from(mContext)
+    private fun getData(): MembersData = MembersDataEntryPoint.from(context)
 
     private fun createGroup(vararg videos: Video): MediaGroup = HiddenVideoResolverTest.createGroup(MediaGroup.TYPE_HOME, null, *videos)
 

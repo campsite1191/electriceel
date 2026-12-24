@@ -48,38 +48,38 @@ import kotlinx.coroutines.withTimeoutOrNull
  */
 @Singleton
 class WatchLaterManager @Inject constructor(
-    @ApplicationContext private val mContext: Context,
+    @ApplicationContext private val context: Context,
     private val watchLaterData: WatchLaterData
 ) {
-    private val mIdsFile: File
-    private var mLoader: Loader
-    private var mAccountSource: AccountSource
+    private val idsFile: File
+    private var loader: Loader
+    private var accountSource: AccountSource
 
     @Volatile
-    private var mSnapshot: Snapshot? = null // null while no list is known
-    private val mRunningLoads = ConcurrentHashMap<String, Flow<Boolean>>() // by account
-    private val mLoadStartTimes: MutableMap<String, Long> = ConcurrentHashMap() // by account
+    private var snapshot: Snapshot? = null // null while no list is known
+    private val runningLoads = ConcurrentHashMap<String, Flow<Boolean>>() // by account
+    private val loadStartTimes: MutableMap<String, Long> = ConcurrentHashMap() // by account
 
     // Added (true) or removed while a load runs: the list it reads might be older
-    private val mPendingEdits: MutableMap<String, Boolean> = ConcurrentHashMap()
+    private val pendingEdits: MutableMap<String, Boolean> = ConcurrentHashMap()
 
     // The accounts whose running load might read the list as it was before YouTube changed it (see reload)
-    private val mStaleLoads: MutableSet<String> = ConcurrentHashMap.newKeySet<String>()
-    private var mFailedAccount: String? = null
-    private var mFailedTimeMs: Long = 0
+    private val staleLoads: MutableSet<String> = ConcurrentHashMap.newKeySet<String>()
+    private var failedAccount: String? = null
+    private var failedTimeMs: Long = 0
 
     // The list saved on disk is known
-    private val mRestored = MutableSharedFlow<Boolean>(replay = 1)
-    private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val mSaveIds: Runnable = Runnable { Coroutines.runAsync(Runnable { saveIds() }) }
-    private var mOnChanged: OnChanged? = null
+    private val restored = MutableSharedFlow<Boolean>(replay = 1)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val saveIds: Runnable = Runnable { Coroutines.runAsync(Runnable { saveIds() }) }
+    private var onChanged: OnChanged? = null
 
     init {
-        mLoader = Loader { YouTubeServiceManager.instance().getContentService().getWatchLaterVideoIdsObserve() }
-        mAccountSource = AccountSource {
-            getAccountKey(MediaServiceEntryPoint.from(mContext).getSelectedAccount())
+        loader = Loader { YouTubeServiceManager.instance().getContentService().getWatchLaterVideoIdsObserve() }
+        accountSource = AccountSource {
+            getAccountKey(MediaServiceEntryPoint.from(context).getSelectedAccount())
         }
-        mIdsFile = File(FileHelpers.getFilesDir(mContext), IDS_FILE)
+        idsFile = File(FileHelpers.getFilesDir(context), IDS_FILE)
         Coroutines.runAsync(Runnable { restoreIds() })
     }
 
@@ -123,10 +123,10 @@ class WatchLaterManager @Inject constructor(
      * The video is in the signed-in account's Watch later, as far as it's known
      */
     fun contains(videoId: String?): Boolean {
-        val snapshot = mSnapshot
+        val snapshot = snapshot
 
         return videoId != null && snapshot != null && snapshot.videoIds.contains(videoId) &&
-            snapshot.account == mAccountSource.getAccount()
+            snapshot.account == accountSource.getAccount()
     }
 
     /**
@@ -139,10 +139,10 @@ class WatchLaterManager @Inject constructor(
      * have isn't in Watch later
      */
     fun isListKnown(): Boolean {
-        val snapshot = mSnapshot
+        val snapshot = snapshot
 
         return watchLaterData.mode != SectionFilterData.MODE_SHOW && snapshot != null &&
-            snapshot.account == mAccountSource.getAccount()
+            snapshot.account == accountSource.getAccount()
     }
 
     /**
@@ -150,17 +150,17 @@ class WatchLaterManager @Inject constructor(
      * A known list is used as it is and read again in the background once it's old.
      * Completes once the list is known or can't be read.
      */
-    fun resolve(): Flow<Boolean> = mRestored.take(1).flatMapConcat { resolveNow() }
+    fun resolve(): Flow<Boolean> = restored.take(1).flatMapConcat { resolveNow() }
 
     private fun resolveNow(): Flow<Boolean> {
-        val account = mAccountSource.getAccount()
+        val account = accountSource.getAccount()
 
         // Signed out: there's no Watch later
         if (account == null) {
             return flowOf(true)
         }
 
-        val snapshot = mSnapshot
+        val snapshot = snapshot
         val now = System.currentTimeMillis()
 
         if (snapshot != null && account == snapshot.account) {
@@ -185,7 +185,7 @@ class WatchLaterManager @Inject constructor(
      */
     private fun hold(account: String): Flow<Boolean> {
         val loadObservable = load(account)
-        val startTimeMs = mLoadStartTimes[account]
+        val startTimeMs = loadStartTimes[account]
         val leftMs = if (startTimeMs != null) MAX_HOLD_MS - (System.currentTimeMillis() - startTimeMs) else MAX_HOLD_MS
 
         if (leftMs <= 0) {
@@ -199,20 +199,20 @@ class WatchLaterManager @Inject constructor(
         }
     }
 
-    private fun isRetryPending(account: String, now: Long): Boolean = account == mFailedAccount && now - mFailedTimeMs < RETRY_PERIOD_MS
+    private fun isRetryPending(account: String, now: Long): Boolean = account == failedAccount && now - failedTimeMs < RETRY_PERIOD_MS
 
     /**
      * One load per account at a time, shared by the groups that need it. It ends even when nobody waits for it anymore (cache).
      */
-    private fun load(account: String): Flow<Boolean> = mRunningLoads.computeIfAbsent(account) { _ ->
-        mPendingEdits.clear()
-        mStaleLoads.remove(account)
-        mLoadStartTimes[account] = System.currentTimeMillis()
+    private fun load(account: String): Flow<Boolean> = runningLoads.computeIfAbsent(account) { _ ->
+        pendingEdits.clear()
+        staleLoads.remove(account)
+        loadStartTimes[account] = System.currentTimeMillis()
 
-        mLoader.getVideoIds()
+        loader.getVideoIds()
             .map { videoIds ->
                 // Read again once it ends (see doFinally)
-                if (!mStaleLoads.contains(account)) {
+                if (!staleLoads.contains(account)) {
                     apply(account, videoIds)
                 }
 
@@ -220,20 +220,20 @@ class WatchLaterManager @Inject constructor(
             }
             .catch { error ->
                 Log.e(TAG, String.format("Can't read Watch later: %s", error.message))
-                mFailedAccount = account
-                mFailedTimeMs = System.currentTimeMillis()
+                failedAccount = account
+                failedTimeMs = System.currentTimeMillis()
                 emit(true)
             }
             .onCompletion {
-                mRunningLoads.remove(account)
-                mLoadStartTimes.remove(account)
+                runningLoads.remove(account)
+                loadStartTimes.remove(account)
 
                 // Not for an account left meanwhile: the list read would be the one picked now's (see apply)
-                if (mStaleLoads.contains(account) && account == mAccountSource.getAccount()) {
+                if (staleLoads.contains(account) && account == accountSource.getAccount()) {
                     Coroutines.execute(load(account))
                 }
             }
-            .cacheIn(mScope)
+            .cacheIn(scope)
     }
 
     /**
@@ -242,33 +242,33 @@ class WatchLaterManager @Inject constructor(
      * A load already running might read it as it was, so what that one reads is dropped and it's read again after.
      */
     fun reload() {
-        val account = mAccountSource.getAccount() ?: return
+        val account = accountSource.getAccount() ?: return
 
         // Nothing needs it while the setting shows them: it's read again at its next use (see resolveNow)
         if (watchLaterData.mode == SectionFilterData.MODE_SHOW) {
-            val snapshot = mSnapshot
+            val currentSnapshot = snapshot
 
-            if (snapshot != null) {
-                mSnapshot = Snapshot(snapshot.account, snapshot.videoIds, 0)
-                Utils.postDelayed(mSaveIds, SAVE_DELAY_MS)
+            if (currentSnapshot != null) {
+                snapshot = Snapshot(currentSnapshot.account, currentSnapshot.videoIds, 0)
+                Utils.postDelayed(saveIds, SAVE_DELAY_MS)
             }
 
             return
         }
 
-        mStaleLoads.add(account)
+        staleLoads.add(account)
         Coroutines.execute(load(account))
     }
 
     private fun apply(account: String, videoIds: List<String>) {
         // Another account was picked while it loaded
-        if (account != mAccountSource.getAccount()) {
+        if (account != accountSource.getAccount()) {
             return
         }
 
         val result = HashSet(videoIds)
 
-        for ((videoId, isAdded) in mPendingEdits.entries) {
+        for ((videoId, isAdded) in pendingEdits.entries) {
             if (isAdded) {
                 result.add(videoId)
             } else {
@@ -276,29 +276,29 @@ class WatchLaterManager @Inject constructor(
             }
         }
 
-        mPendingEdits.clear()
-        val previous = mSnapshot
-        mSnapshot = Snapshot(account, result.toSet(), System.currentTimeMillis())
-        mFailedAccount = null
-        Utils.postDelayed(mSaveIds, SAVE_DELAY_MS)
+        pendingEdits.clear()
+        val previous = snapshot
+        snapshot = Snapshot(account, result.toSet(), System.currentTimeMillis())
+        failedAccount = null
+        Utils.postDelayed(saveIds, SAVE_DELAY_MS)
         // The cards shown meanwhile were marked by the list before
         notifyChanged(getChanges(previous, account, result))
     }
 
     private fun onWatchLaterEdited(videoId: String, isAdded: Boolean) {
-        if (mRunningLoads.isNotEmpty()) {
-            mPendingEdits[videoId] = isAdded
+        if (runningLoads.isNotEmpty()) {
+            pendingEdits[videoId] = isAdded
         }
 
-        val snapshot = mSnapshot
+        val currentSnapshot = snapshot
 
-        if (snapshot == null || snapshot.account != mAccountSource.getAccount() ||
-            snapshot.videoIds.contains(videoId) == isAdded
+        if (currentSnapshot == null || currentSnapshot.account != accountSource.getAccount() ||
+            currentSnapshot.videoIds.contains(videoId) == isAdded
         ) {
             return
         }
 
-        val videoIds = HashSet(snapshot.videoIds)
+        val videoIds = HashSet(currentSnapshot.videoIds)
 
         if (isAdded) {
             videoIds.add(videoId)
@@ -306,39 +306,39 @@ class WatchLaterManager @Inject constructor(
             videoIds.remove(videoId)
         }
 
-        mSnapshot = Snapshot(snapshot.account, videoIds.toSet(), snapshot.loadedTimeMs)
-        Utils.postDelayed(mSaveIds, SAVE_DELAY_MS)
+        snapshot = Snapshot(currentSnapshot.account, videoIds.toSet(), currentSnapshot.loadedTimeMs)
+        Utils.postDelayed(saveIds, SAVE_DELAY_MS)
     }
 
     /**
      * Reads with the given ones from now on and forgets the list
      */
     fun resetForTesting(loader: Loader, accountSource: AccountSource) {
-        mLoader = loader
-        mAccountSource = accountSource
-        mSnapshot = null
-        mRunningLoads.clear()
-        mLoadStartTimes.clear()
-        mPendingEdits.clear()
-        mStaleLoads.clear()
-        mFailedAccount = null
-        mRestored.tryEmit(true)
+        this.loader = loader
+        this.accountSource = accountSource
+        snapshot = null
+        runningLoads.clear()
+        loadStartTimes.clear()
+        pendingEdits.clear()
+        staleLoads.clear()
+        failedAccount = null
+        restored.tryEmit(true)
     }
 
     /**
      * Makes the list look read the given time ago
      */
     fun setLoadedTimeForTesting(agoMs: Long) {
-        val snapshot = mSnapshot ?: return
+        val currentSnapshot = snapshot ?: return
 
-        mSnapshot = Snapshot(snapshot.account, snapshot.videoIds, System.currentTimeMillis() - agoMs)
+        snapshot = Snapshot(currentSnapshot.account, currentSnapshot.videoIds, System.currentTimeMillis() - agoMs)
     }
 
     private fun restoreIds() {
         val result = try {
             readIds()
         } catch (e: RuntimeException) {
-            Log.e(TAG, String.format("Can't read %s: %s", mIdsFile, e.message))
+            Log.e(TAG, String.format("Can't read %s: %s", idsFile, e.message))
             null
         }
 
@@ -346,11 +346,11 @@ class WatchLaterManager @Inject constructor(
         Utils.post(
             Runnable {
                 // A list read from the network meanwhile is newer
-                if (mSnapshot == null && result != null) {
-                    mSnapshot = result
+                if (snapshot == null && result != null) {
+                    snapshot = result
                 }
 
-                mRestored.tryEmit(true)
+                restored.tryEmit(true)
             }
         )
     }
@@ -359,7 +359,7 @@ class WatchLaterManager @Inject constructor(
      * The file: the account, the time the list was read, then a video id per line
      */
     private fun readIds(): Snapshot? {
-        val content = FileHelpers.getFileContents(mIdsFile)
+        val content = FileHelpers.getFileContents(idsFile)
         // As String.split: the last newline doesn't add an empty line
         val lines: List<String> = content?.split("\n")?.dropLastWhile { it.isEmpty() } ?: emptyList()
 
@@ -380,7 +380,7 @@ class WatchLaterManager @Inject constructor(
     }
 
     private fun saveIds() {
-        val snapshot = mSnapshot ?: return
+        val snapshot = snapshot ?: return
 
         if (snapshot.account.contains("\n")) {
             return
@@ -394,10 +394,10 @@ class WatchLaterManager @Inject constructor(
             content.append(videoId).append('\n')
         }
 
-        val parent = mIdsFile.parentFile
+        val parent = idsFile.parentFile
 
         if (parent != null && (parent.exists() || parent.mkdirs())) {
-            FileHelpers.stringToFile(content.toString(), mIdsFile)
+            FileHelpers.stringToFile(content.toString(), idsFile)
         }
     }
 
@@ -405,7 +405,7 @@ class WatchLaterManager @Inject constructor(
      * Told about each change of Watch later, to show it on the cards at once. Called when the app starts.
      */
     fun setOnChanged(listener: OnChanged?) {
-        mOnChanged = listener
+        onChanged = listener
     }
 
     /**
@@ -424,7 +424,7 @@ class WatchLaterManager @Inject constructor(
     }
 
     private fun notifyChanged(changes: Map<String, Boolean>) {
-        val listener = mOnChanged
+        val listener = onChanged
 
         if (listener != null && changes.isNotEmpty()) {
             listener.onChanged(changes)

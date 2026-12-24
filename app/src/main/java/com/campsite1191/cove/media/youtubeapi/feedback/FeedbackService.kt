@@ -28,14 +28,14 @@ class FeedbackService private constructor() {
     }
 
     companion object {
-        private var sInstance: FeedbackService? = null
+        private var instance: FeedbackService? = null
 
         fun instance(): FeedbackService {
-            if (sInstance == null) {
-                sInstance = FeedbackService()
+            if (instance == null) {
+                instance = FeedbackService()
             }
 
-            return sInstance!!
+            return instance!!
         }
 
         private fun getFeedbackReasons(feedbackResponse: FeedbackResponse?): FeedbackReasons {

@@ -128,13 +128,13 @@ class FormatInfoWrapperStartHoldTest {
             .invoke(FormatInfoWrapper)
     }
 
-    private fun isPostponed(): Boolean = field("mIsPoTokenRefreshPostponed").getBoolean(null)
+    private fun isPostponed(): Boolean = field("isPoTokenRefreshPostponed").getBoolean(null)
 
-    private fun refreshing(): AtomicBoolean = field("mPoTokenRefresh").get(null) as AtomicBoolean
+    private fun refreshing(): AtomicBoolean = field("poTokenRefresh").get(null) as AtomicBoolean
 
     private fun resetStartHold() {
-        field("mStartBeganMs").setLong(null, -1)
-        field("mIsPoTokenRefreshPostponed").setBoolean(null, false)
+        field("startBeganMsValue").setLong(null, -1)
+        field("isPoTokenRefreshPostponed").setBoolean(null, false)
     }
 
     private fun getStaticLong(name: String): Long = field(name).getLong(null)

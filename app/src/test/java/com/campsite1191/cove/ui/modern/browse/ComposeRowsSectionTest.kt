@@ -1,4 +1,4 @@
-package com.campsite1191.cove.ui.modern.browse
+package com.campsite1191.cove.ui.browse
 
 import android.app.Activity
 import android.app.Application
@@ -84,16 +84,42 @@ class ComposeRowsSectionTest {
     }
 
     @Test
-    fun updateAndClear_notifiesFirstShelfTitleChanges() {
+    fun updateAndClear_notifiesTopBarShelfTitleChanges() {
         val titles = mutableListOf<String?>()
         val section = section(RecordingPresenter()).apply {
-            onFirstShelfTitleChanged = titles::add
+            onActiveShelfTitleChanged = titles::add
         }
 
         section.update(group(1, "Subscriptions", "a"))
         section.clear()
 
         assertEquals(listOf("Subscriptions", null), titles)
+    }
+
+    @Test
+    fun topBarShelfTitle_tracksVisibleShelf() {
+        val titles = mutableListOf<String?>()
+        val section = section(RecordingPresenter()).apply {
+            shelfHeaderInTopBar = true
+            onActiveShelfTitleChanged = titles::add
+        }
+
+        section.update(group(1, "Subscriptions", "a"))
+        section.update(group(2, "Recommended", "b"))
+        section.onVisibleShelfChanged(1)
+
+        assertEquals("Recommended", titles.last())
+    }
+
+    @Test
+    fun tileSizeScale_scalesRowDimensions() {
+        val section = section(RecordingPresenter())
+
+        assertEquals(264, section.scaleTileSize(264))
+
+        section.tileSizeScale = 1.1f
+
+        assertEquals(290, section.scaleTileSize(264))
     }
 
     @Test

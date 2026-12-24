@@ -5,16 +5,16 @@ import androidx.annotation.VisibleForTesting
 import com.campsite1191.cove.util.Utils
 
 class BufferingDetector(callback: OnLongBuffering) {
-    private var mBeginTimeMs = 0L
-    private var mStartTimeMs = 0L
-    private var mTotalDurationMs = 0L
-    private var mHungStartMs = -1L
-    private var mHopelessStallMs = -1L
-    private val mOnLongBuffering = Runnable { onLongBuffering() }
-    private val mCheckHungStart = Runnable { checkHungStart() }
-    private val mCheckHopelessStall = Runnable { checkHopelessStall() }
-    private val mCallback: OnLongBuffering = callback
-    private var mIsPlayable = false
+    private var beginTimeMs = 0L
+    private var startTimeMs = 0L
+    private var totalDurationMs = 0L
+    private var hungStartMs = -1L
+    private var hopelessStallMs = -1L
+    private val onLongBuffering = Runnable { onLongBuffering() }
+    private val checkHungStart = Runnable { checkHungStart() }
+    private val checkHopelessStall = Runnable { checkHopelessStall() }
+    private val callback: OnLongBuffering = callback
+    private var isPlayable = false
 
     fun interface OnLongBuffering {
         fun onLongBuffering()
@@ -42,41 +42,41 @@ class BufferingDetector(callback: OnLongBuffering) {
         // The device's uptime: a wall clock set meanwhile (e.g. at boot) would move the totals
         val currentTimeMs = SystemClock.elapsedRealtime()
 
-        if (mBeginTimeMs == 0L || currentTimeMs - mBeginTimeMs > BUFFERING_WINDOW_MS) {
-            mBeginTimeMs = currentTimeMs
-            mTotalDurationMs = 0
+        if (beginTimeMs == 0L || currentTimeMs - beginTimeMs > BUFFERING_WINDOW_MS) {
+            beginTimeMs = currentTimeMs
+            totalDurationMs = 0
         }
 
-        mStartTimeMs = currentTimeMs
-        Utils.postDelayed(mOnLongBuffering, Math.max(0L, BUFFERING_DURATION_MS - mTotalDurationMs))
+        startTimeMs = currentTimeMs
+        Utils.postDelayed(onLongBuffering, Math.max(0L, BUFFERING_DURATION_MS - totalDurationMs))
 
-        if (!mIsPlayable) {
-            Utils.postDelayed(mCheckHungStart, HUNG_START_MS)
+        if (!isPlayable) {
+            Utils.postDelayed(checkHungStart, HUNG_START_MS)
         } else {
-            Utils.postDelayed(mCheckHopelessStall, HOPELESS_STALL_MS)
+            Utils.postDelayed(checkHopelessStall, HOPELESS_STALL_MS)
         }
     }
 
     fun onStopBuffering() {
-        Utils.removeCallbacks(mOnLongBuffering, mCheckHungStart, mCheckHopelessStall)
+        Utils.removeCallbacks(onLongBuffering, checkHungStart, checkHopelessStall)
 
-        if (!mIsPlayable) {
+        if (!isPlayable) {
             // The start's own loading: it had its own timer, and the stalls after it are added up from here. XH499Y5E #2: a 29.8 s
             // start's 18 s of loading counted, and a format switch's 1.2 s rebuffer 15 s later was called a stall and reloaded.
-            mBeginTimeMs = 0
-            mStartTimeMs = 0
-            mTotalDurationMs = 0
-        } else if (mStartTimeMs > 0) {
+            beginTimeMs = 0
+            startTimeMs = 0
+            totalDurationMs = 0
+        } else if (startTimeMs > 0) {
             val stopTimeMs = SystemClock.elapsedRealtime()
-            mTotalDurationMs += (stopTimeMs - mStartTimeMs)
-            mStartTimeMs = 0
+            totalDurationMs += (stopTimeMs - startTimeMs)
+            startTimeMs = 0
         }
 
-        mIsPlayable = true
+        isPlayable = true
     }
 
     fun start() {
-        mIsPlayable = false
+        isPlayable = false
         reset()
     }
 
@@ -84,18 +84,18 @@ class BufferingDetector(callback: OnLongBuffering) {
      * Reset buffering stats
      */
     fun reset() {
-        mBeginTimeMs = 0
-        mStartTimeMs = 0
-        mTotalDurationMs = 0
-        Utils.removeCallbacks(mOnLongBuffering, mCheckHungStart, mCheckHopelessStall)
+        beginTimeMs = 0
+        startTimeMs = 0
+        totalDurationMs = 0
+        Utils.removeCallbacks(onLongBuffering, checkHungStart, checkHopelessStall)
     }
 
-    fun isPlayable(): Boolean = mIsPlayable
+    fun isPlayable(): Boolean = isPlayable
 
     /**
      * The video hasn't played since it was set (see #start), and its loading is timed (see #onStartBuffering)
      */
-    fun isStartBuffering(): Boolean = !mIsPlayable && mStartTimeMs > 0
+    fun isStartBuffering(): Boolean = !isPlayable && startTimeMs > 0
 
     /**
      * The start showed a frame and seeks on (see AFTER_FIRST_FRAME_MS): its long buffering comes no sooner than AFTER_FIRST_FRAME_MS
@@ -106,11 +106,11 @@ class BufferingDetector(callback: OnLongBuffering) {
             return
         }
 
-        val leftMs = BUFFERING_DURATION_MS - (SystemClock.elapsedRealtime() - mStartTimeMs)
+        val leftMs = BUFFERING_DURATION_MS - (SystemClock.elapsedRealtime() - startTimeMs)
 
         if (leftMs < AFTER_FIRST_FRAME_MS) {
-            Utils.removeCallbacks(mOnLongBuffering)
-            Utils.postDelayed(mOnLongBuffering, AFTER_FIRST_FRAME_MS)
+            Utils.removeCallbacks(onLongBuffering)
+            Utils.postDelayed(onLongBuffering, AFTER_FIRST_FRAME_MS)
         }
     }
 
@@ -119,8 +119,8 @@ class BufferingDetector(callback: OnLongBuffering) {
      * Read once, in the long buffering it came with.
      */
     fun takeHungStartMs(): Long {
-        val result = mHungStartMs
-        mHungStartMs = -1
+        val result = hungStartMs
+        hungStartMs = -1
 
         return result
     }
@@ -130,25 +130,25 @@ class BufferingDetector(callback: OnLongBuffering) {
      * buffering of its full time. Read once, in the long buffering it came with.
      */
     fun takeHopelessStallMs(): Long {
-        val result = mHopelessStallMs
-        mHopelessStallMs = -1
+        val result = hopelessStallMs
+        hopelessStallMs = -1
 
         return result
     }
 
     private fun checkHopelessStall() {
-        if (!mIsPlayable || mStartTimeMs <= 0) {
+        if (!isPlayable || startTimeMs <= 0) {
             return
         }
 
-        val stallMs = SystemClock.elapsedRealtime() - mStartTimeMs
+        val stallMs = SystemClock.elapsedRealtime() - startTimeMs
 
-        if (mCallback.isStallHopeless()) {
-            mHopelessStallMs = stallMs
+        if (callback.isStallHopeless()) {
+            hopelessStallMs = stallMs
             onLongBuffering()
-            mHopelessStallMs = -1
-        } else if (mTotalDurationMs + stallMs + HUNG_START_CHECK_MS < BUFFERING_DURATION_MS) {
-            Utils.postDelayed(mCheckHopelessStall, HUNG_START_CHECK_MS)
+            hopelessStallMs = -1
+        } else if (totalDurationMs + stallMs + HUNG_START_CHECK_MS < BUFFERING_DURATION_MS) {
+            Utils.postDelayed(checkHopelessStall, HUNG_START_CHECK_MS)
         }
     }
 
@@ -157,20 +157,20 @@ class BufferingDetector(callback: OnLongBuffering) {
             return
         }
 
-        val loadingMs = SystemClock.elapsedRealtime() - mStartTimeMs
+        val loadingMs = SystemClock.elapsedRealtime() - startTimeMs
 
-        if (mCallback.isStartHung()) {
-            mHungStartMs = loadingMs
+        if (callback.isStartHung()) {
+            hungStartMs = loadingMs
             onLongBuffering()
         } else if (loadingMs + HUNG_START_CHECK_MS < BUFFERING_DURATION_MS) {
-            Utils.postDelayed(mCheckHungStart, HUNG_START_CHECK_MS)
+            Utils.postDelayed(checkHungStart, HUNG_START_CHECK_MS)
         }
     }
 
     private fun onLongBuffering() {
         reset()
-        mCallback.onLongBuffering()
-        mHungStartMs = -1
+        callback.onLongBuffering()
+        hungStartMs = -1
     }
 
     companion object {

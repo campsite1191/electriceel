@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
  * A row that's first in the order waits for nothing, one after a row of a later page of YouTube waits for that page.
  */
 @Singleton
-class HomeRowOrderer(private val mHiddenKinds: Set<Int>, order: List<Row>) {
+class HomeRowOrderer(private val hiddenKinds: Set<Int>, order: List<Row>) {
     /**
      * The instance of the graph: it only runs [order], which builds its own orderer for each load. The orderer of a
      * load is made with the constructor above, from the rows of HomeRowsData read at that load.
@@ -32,26 +32,26 @@ class HomeRowOrderer(private val mHiddenKinds: Set<Int>, order: List<Row>) {
     @Inject
     constructor() : this(emptySet(), emptyList())
 
-    private val mPlaces: MutableList<Place> = ArrayList()
-    private val mPlacesByKind: MutableMap<Int, Place> = HashMap()
-    private val mPlacesByRow: MutableMap<Row, Place> = HashMap()
-    private val mYouTubePlace: Place
-    private var mCurrent = 0 // the first place not let through whole
+    private val places: MutableList<Place> = ArrayList()
+    private val placesByKind: MutableMap<Int, Place> = HashMap()
+    private val placesByRow: MutableMap<Row, Place> = HashMap()
+    private val youTubePlace: Place
+    private var current = 0 // the first place not let through whole
 
     /**
      * Where the rows of an entry of the order go
      */
-    private class Place(private val mIsSingle: Boolean) {
-        val mRows: MutableList<MediaGroup> = ArrayList()
-        var mReleased = 0
-        var mIsClosed = false
+    private class Place(private val isSingle: Boolean) {
+        val rows: MutableList<MediaGroup> = ArrayList()
+        var released = 0
+        var isClosed = false
 
         fun add(row: MediaGroup) {
-            mRows.add(row)
+            rows.add(row)
 
             // The next one of the kind goes with the rest of YouTube's rows
-            if (mIsSingle) {
-                mIsClosed = true
+            if (isSingle) {
+                isClosed = true
             }
         }
     }
@@ -76,25 +76,25 @@ class HomeRowOrderer(private val mHiddenKinds: Set<Int>, order: List<Row>) {
         for (row in order) {
             // There can be more than one Shorts row
             val place = Place(row.type == Row.TYPE_KIND && row.kind != MediaGroup.ROW_KIND_SHORTS)
-            mPlaces.add(place)
+            places.add(place)
 
             if (row.type == Row.TYPE_YOUTUBE) {
                 youTubePlace = place
             } else if (row.type == Row.TYPE_KIND) {
                 // Taken out of Home, nothing comes to it (see addYouTubeRows): the rows after it don't wait for YouTube's last page
-                place.mIsClosed = mHiddenKinds.contains(row.kind)
-                mPlacesByKind[row.kind] = place
+                place.isClosed = hiddenKinds.contains(row.kind)
+                placesByKind[row.kind] = place
             } else {
-                mPlacesByRow[row] = place
+                placesByRow[row] = place
             }
         }
 
         if (youTubePlace == null) {
             youTubePlace = Place(false)
-            mPlaces.add(youTubePlace)
+            places.add(youTubePlace)
         }
 
-        mYouTubePlace = youTubePlace
+        this.youTubePlace = youTubePlace
     }
 
     /**
@@ -111,12 +111,12 @@ class HomeRowOrderer(private val mHiddenKinds: Set<Int>, order: List<Row>) {
 
                 val kind = row.rowKind
 
-                if (mHiddenKinds.contains(kind)) {
+                if (hiddenKinds.contains(kind)) {
                     continue
                 }
 
-                val place = mPlacesByKind[kind]
-                (if (place != null && !place.mIsClosed) place else mYouTubePlace).add(row)
+                val place = placesByKind[kind]
+                (if (place != null && !place.isClosed) place else youTubePlace).add(row)
             }
         }
 
@@ -129,10 +129,10 @@ class HomeRowOrderer(private val mHiddenKinds: Set<Int>, order: List<Row>) {
      * @return the rows let through
      */
     fun completeYouTube(): List<MediaGroup> {
-        mYouTubePlace.mIsClosed = true
+        youTubePlace.isClosed = true
 
-        for (place in mPlacesByKind.values) {
-            place.mIsClosed = true
+        for (place in placesByKind.values) {
+            place.isClosed = true
         }
 
         return release()
@@ -143,9 +143,9 @@ class HomeRowOrderer(private val mHiddenKinds: Set<Int>, order: List<Row>) {
      * @return the rows let through
      */
     fun addRow(row: Row, group: MediaGroup?): List<MediaGroup> {
-        val place = mPlacesByRow[row]
+        val place = placesByRow[row]
 
-        if (place == null || place.mIsClosed) {
+        if (place == null || place.isClosed) {
             return emptyList()
         }
 
@@ -153,7 +153,7 @@ class HomeRowOrderer(private val mHiddenKinds: Set<Int>, order: List<Row>) {
             place.add(group)
         }
 
-        place.mIsClosed = true
+        place.isClosed = true
 
         return release()
     }
@@ -161,22 +161,22 @@ class HomeRowOrderer(private val mHiddenKinds: Set<Int>, order: List<Row>) {
     /**
      * Every row has been let through
      */
-    fun isComplete(): Boolean = mCurrent == mPlaces.size
+    fun isComplete(): Boolean = current == places.size
 
     private fun release(): List<MediaGroup> {
         val result: MutableList<MediaGroup> = ArrayList()
 
-        while (mCurrent < mPlaces.size) {
-            val place = mPlaces[mCurrent]
+        while (current < places.size) {
+            val place = places[current]
 
-            result.addAll(place.mRows.subList(place.mReleased, place.mRows.size))
-            place.mReleased = place.mRows.size
+            result.addAll(place.rows.subList(place.released, place.rows.size))
+            place.released = place.rows.size
 
-            if (!place.mIsClosed) {
+            if (!place.isClosed) {
                 break
             }
 
-            mCurrent++
+            current++
         }
 
         return result

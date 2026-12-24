@@ -44,25 +44,25 @@ import kotlinx.coroutines.flow.onEach
 class BlockedChannelManager @Inject constructor(
     @ApplicationContext context: Context,
     // Lazy: the resolver is created when a channel is blocked, as before
-    private val mBlockedChannelResolver: Lazy<BlockedChannelResolver>,
+    private val blockedChannelResolver: Lazy<BlockedChannelResolver>,
     private val blockedChannelData: BlockedChannelData
 ) {
-    private val mContext: Context = context
+    private val context: Context = context
 
     // The service's map may hold null channel ids, which the Java-visible Map<String, String> allows: the types are erased
     @Suppress("UNCHECKED_CAST")
-    private var mLookup: AiSListManager.HandleLookup = AiSListManager.HandleLookup { videoId ->
+    private var lookup: AiSListManager.HandleLookup = AiSListManager.HandleLookup { videoId ->
         YouTubeServiceManager.instance().getMediaItemService().getChannelHandlesObserve(videoId) as Flow<Map<String, String>>
     }
 
     // Video id -> its channels' ids or nulls, the uploader's first: one per channel of a collaboration. Access order, so the least
     // recently seen video goes first.
-    private val mChannelIdsByVideoId: LinkedHashMap<String, List<String>> =
+    private val channelIdsByVideoId: LinkedHashMap<String, List<String>> =
         object : LinkedHashMap<String, List<String>>(16, 0.75f, true) {
             override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<String>>?): Boolean = size > MAX_VIDEOS
         }
-    private val mRunningLookups = ConcurrentHashMap<String, Flow<Map<String, String>>>() // see lookUp
-    private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val runningLookups = ConcurrentHashMap<String, Flow<Map<String, String>>>() // see lookUp
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     /**
      * The cards without a channel id are looked up: a channel is blocked with its id
@@ -140,7 +140,7 @@ class BlockedChannelManager @Inject constructor(
         val channelId = getChannelId(video)
 
         // Before the list changes, which starts the resolver
-        mBlockedChannelResolver.get().onBlocked(video, channelId)
+        blockedChannelResolver.get().onBlocked(video, channelId)
         getData().addChannel(channelId, channelName)
 
         if (BlockedChannelData.isChannelId(channelId) || !isCandidate(video)) {
@@ -198,7 +198,7 @@ class BlockedChannelManager @Inject constructor(
 
         val videoId = video.videoId
         val found: List<String>? = if (videoId != null) {
-            synchronized(mChannelIdsByVideoId) { mChannelIdsByVideoId[videoId] }
+            synchronized(channelIdsByVideoId) { channelIdsByVideoId[videoId] }
         } else {
             null
         }
@@ -220,7 +220,7 @@ class BlockedChannelManager @Inject constructor(
 
         val videoId = video.videoId
         val found: List<String>? = if (videoId != null) {
-            synchronized(mChannelIdsByVideoId) { mChannelIdsByVideoId[videoId] }
+            synchronized(channelIdsByVideoId) { channelIdsByVideoId[videoId] }
         } else {
             null
         }
@@ -262,36 +262,36 @@ class BlockedChannelManager @Inject constructor(
     /**
      * The id found for the card's channel name (see AiSListManager.resolveHandles), maybe another channel's of the same name
      */
-    private fun getNameChannelId(video: Video): String? = AiSListEntryPoint.from(mContext).getCachedChannelId(AiSListManager.getLookupKey(video))
+    private fun getNameChannelId(video: Video): String? = AiSListEntryPoint.from(context).getCachedChannelId(AiSListManager.getLookupKey(video))
 
     /**
      * The ids found for the card's channel name: one per channel of a collaboration (see AiSListManager.resolveHandles)
      */
-    private fun getNameChannelIds(video: Video): List<String> = AiSListEntryPoint.from(mContext).getCachedChannelIds(AiSListManager.getLookupKey(video))
+    private fun getNameChannelIds(video: Video): List<String> = AiSListEntryPoint.from(context).getCachedChannelIds(AiSListManager.getLookupKey(video))
 
     private fun isFound(videoId: String): Boolean {
-        synchronized(mChannelIdsByVideoId) {
-            return mChannelIdsByVideoId.containsKey(videoId)
+        synchronized(channelIdsByVideoId) {
+            return channelIdsByVideoId.containsKey(videoId)
         }
     }
 
     /**
      * One lookup per video at a time, shared by the groups and the block that need it
      */
-    private fun lookUp(videoId: String): Flow<Map<String, String>> = mRunningLookups.computeIfAbsent(videoId) {
-        mLookup.getChannelHandles(videoId)
+    private fun lookUp(videoId: String): Flow<Map<String, String>> = runningLookups.computeIfAbsent(videoId) {
+        lookup.getChannelHandles(videoId)
             .catch { error ->
                 Log.e(TAG, String.format("Can't find the channel of %s: %s", videoId, error.message))
                 emit(NO_HANDLES)
             }
             .onEach { handles ->
                 // The uploader first. Not found either: not looked up again for the rows (see resolve).
-                synchronized(mChannelIdsByVideoId) {
-                    mChannelIdsByVideoId[videoId] = ArrayList(handles.values)
+                synchronized(channelIdsByVideoId) {
+                    channelIdsByVideoId[videoId] = ArrayList(handles.values)
                 }
             }
-            .onCompletion { mRunningLookups.remove(videoId) }
-            .cacheIn(mScope)
+            .onCompletion { runningLookups.remove(videoId) }
+            .cacheIn(scope)
     }
 
     private fun getData(): BlockedChannelData = blockedChannelData
@@ -300,11 +300,11 @@ class BlockedChannelManager @Inject constructor(
      * Looks up with the given one from now on and forgets the videos
      */
     fun resetForTesting(lookup: AiSListManager.HandleLookup) {
-        mLookup = lookup
-        mRunningLookups.clear()
+        this.lookup = lookup
+        runningLookups.clear()
 
-        synchronized(mChannelIdsByVideoId) {
-            mChannelIdsByVideoId.clear()
+        synchronized(channelIdsByVideoId) {
+            channelIdsByVideoId.clear()
         }
     }
 

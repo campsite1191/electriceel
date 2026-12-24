@@ -10,7 +10,7 @@ import com.campsite1191.cove.media.youtubeapi.comments.gen.getUnLikeParams
 import com.campsite1191.cove.media.youtubeapi.comments.impl.CommentGroupImpl
 
 internal object CommentsServiceInt {
-    private val mApi = RetrofitHelper.create(CommentsApi::class.java)
+    private val api = RetrofitHelper.create(CommentsApi::class.java)
 
     fun getComments(key: String): CommentGroup? {
         val commentsResult = NextExchanges.purpose(NextExchanges.PURPOSE_COMMENTS) { getCommentsResult(key) }
@@ -30,7 +30,7 @@ internal object CommentsServiceInt {
         likeParam?.let { getActionResult(it) }
     }
 
-    private fun getCommentsResult(commentsKey: String) = RetrofitHelper.get(mApi.getComments(CommentsApiParams.getCommentsQuery(commentsKey)))
+    private fun getCommentsResult(commentsKey: String) = RetrofitHelper.get(api.getComments(CommentsApiParams.getCommentsQuery(commentsKey)))
 
-    private fun getActionResult(actionKey: String) = RetrofitHelper.get(mApi.commentAction(CommentsApiParams.getActionQuery(actionKey)))
+    private fun getActionResult(actionKey: String) = RetrofitHelper.get(api.commentAction(CommentsApiParams.getActionQuery(actionKey)))
 }

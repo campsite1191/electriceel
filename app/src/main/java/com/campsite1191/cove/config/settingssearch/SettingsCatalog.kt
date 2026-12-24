@@ -36,8 +36,8 @@ class SettingsCatalog private constructor(entriesList: List<SettingEntry>) {
     val entries: List<SettingEntry> = entriesList.toList()
 
     companion object {
-        private var sCached: SettingsCatalog? = null
-        private var sCachedLocale: String? = null
+        private var catalogCache: SettingsCatalog? = null
+        private var cachedLocale: String? = null
 
         /**
          * Built on the first search, then kept, as the search index of most apps: built again after [clearCache] (the settings
@@ -47,16 +47,16 @@ class SettingsCatalog private constructor(entriesList: List<SettingEntry>) {
          */
         fun get(context: Context): SettingsCatalog {
             val locale = context.resources.configuration.locale.toString()
-            val cached = sCached
+            val cached = catalogCache
 
-            if (cached != null && locale == sCachedLocale) {
+            if (cached != null && locale == cachedLocale) {
                 return cached
             }
 
             val start = System.currentTimeMillis()
             val built = build(context)
-            sCached = built
-            sCachedLocale = locale
+            catalogCache = built
+            cachedLocale = locale
             Log.d(TAG, "Settings listed: ${built.entries.size} in ${System.currentTimeMillis() - start} ms")
             return built
         }
@@ -72,8 +72,8 @@ class SettingsCatalog private constructor(entriesList: List<SettingEntry>) {
          * Built again on the next search
          */
         fun clearCache() {
-            sCached = null
-            sCachedLocale = null
+            catalogCache = null
+            cachedLocale = null
         }
 
         /**
@@ -88,7 +88,7 @@ class SettingsCatalog private constructor(entriesList: List<SettingEntry>) {
                 builder.addCard(cards[i], intArrayOf(i), ArrayList())
             }
 
-            return SettingsCatalog(builder.mEntries)
+            return SettingsCatalog(builder.builderEntries)
         }
 
         /**
@@ -276,19 +276,19 @@ private fun toText(text: CharSequence?): String? {
     return if (result.isEmpty()) null else result
 }
 
-private class Builder(private val mContext: Context, private val mEnglish: SettingsEnglishNames?) {
-    val mEntries: MutableList<SettingEntry> = ArrayList()
+private class Builder(private val context: Context, private val english: SettingsEnglishNames?) {
+    val builderEntries: MutableList<SettingEntry> = ArrayList()
 
     /**
      * While a menu of a panel is looked through: the row that opens it
      */
-    private var mMenuCategoryTitle: String? = null
-    private var mMenuItemTitle: String? = null
+    private var menuCategoryTitle: String? = null
+    private var builderMenuItemTitle: String? = null
 
     /**
      * The rows of the menus looked through: a menu of the same rows (e.g. Sections, of each filter) isn't listed again
      */
-    private val mMenus: MutableList<Set<String>> = ArrayList()
+    private val menus: MutableList<Set<String>> = ArrayList()
 
     fun addCard(card: SettingsItem, cards: IntArray, path: List<String>) {
         val title = toText(card.title) ?: return
@@ -307,7 +307,7 @@ private class Builder(private val mContext: Context, private val mEnglish: Setti
 
         if (section != null && cards.size < MAX_DEPTH) {
             val items = try {
-                section.getItems(mContext)
+                section.getItems(context)
             } catch (e: RuntimeException) {
                 Log.e(TAG, "Can't get the cards of $title: $e")
                 return
@@ -477,7 +477,7 @@ private class Builder(private val mContext: Context, private val mEnglish: Setti
     private fun collectMenu(item: OptionItem): List<OptionCategory>? {
         val panel = item.getPanel()
 
-        if (!item.isMenu() || panel == null || isDisabled(item) || mMenuItemTitle != null) {
+        if (!item.isMenu() || panel == null || isDisabled(item) || builderMenuItemTitle != null) {
             return null
         }
 
@@ -520,14 +520,14 @@ private class Builder(private val mContext: Context, private val mEnglish: Setti
             return
         }
 
-        mMenuCategoryTitle = categoryTitle
-        mMenuItemTitle = title
+        menuCategoryTitle = categoryTitle
+        builderMenuItemTitle = title
 
         try {
             addPanel(panel, cards, path)
         } finally {
-            mMenuCategoryTitle = null
-            mMenuItemTitle = null
+            menuCategoryTitle = null
+            builderMenuItemTitle = null
         }
     }
 
@@ -541,10 +541,10 @@ private class Builder(private val mContext: Context, private val mEnglish: Setti
         categoryTitle: String?,
         itemTitle: String?
     ) {
-        mEntries.add(
+        builderEntries.add(
             SettingEntry(
-                kind, title, path, choices, cards, isRow, categoryTitle, itemTitle, mMenuCategoryTitle,
-                mMenuItemTitle, mEnglish
+                kind, title, path, choices, cards, isRow, categoryTitle, itemTitle, menuCategoryTitle,
+                builderMenuItemTitle, english
             )
         )
     }
@@ -554,7 +554,7 @@ private class Builder(private val mContext: Context, private val mEnglish: Setti
      * the row that opens it is listed. Otherwise it's kept, as listed.
      */
     private fun isListed(titles: Set<String>): Boolean {
-        for (menu in mMenus) {
+        for (menu in menus) {
             var same = 0
 
             for (title in titles) {
@@ -568,7 +568,7 @@ private class Builder(private val mContext: Context, private val mEnglish: Setti
             }
         }
 
-        mMenus.add(titles)
+        menus.add(titles)
         return false
     }
 

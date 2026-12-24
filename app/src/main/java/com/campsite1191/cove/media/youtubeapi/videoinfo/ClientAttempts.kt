@@ -172,7 +172,7 @@ class ClientAttempts private constructor() {
          */
         private const val DIRECTION_MARKS = "[\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]"
 
-        private val sAttempts = object : LinkedHashMap<String, MutableList<Attempt>>() {
+        private val attemptsValue = object : LinkedHashMap<String, MutableList<Attempt>>() {
             override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, MutableList<Attempt>>?): Boolean = size > MAX_VIDEOS
         }
 
@@ -185,7 +185,7 @@ class ClientAttempts private constructor() {
             }
 
             synchronized(ClientAttempts::class.java) {
-                sAttempts.remove(videoId)
+                attemptsValue.remove(videoId)
             }
         }
 
@@ -198,7 +198,7 @@ class ClientAttempts private constructor() {
             }
 
             synchronized(ClientAttempts::class.java) {
-                val attempts = sAttempts.getOrPut(videoId) { ArrayList() }
+                val attempts = attemptsValue.getOrPut(videoId) { ArrayList() }
 
                 if (attempts.size < MAX_ATTEMPTS) {
                     attempts.add(attempt)
@@ -243,7 +243,7 @@ class ClientAttempts private constructor() {
 
         fun resetForTesting() {
             synchronized(ClientAttempts::class.java) {
-                sAttempts.clear()
+                attemptsValue.clear()
             }
         }
 
@@ -252,7 +252,7 @@ class ClientAttempts private constructor() {
          */
         fun get(videoId: String?): List<Attempt> {
             synchronized(ClientAttempts::class.java) {
-                val attempts = if (videoId != null) sAttempts[videoId] else null
+                val attempts = if (videoId != null) attemptsValue[videoId] else null
 
                 return if (attempts != null) ArrayList(attempts).toList() else emptyList()
             }

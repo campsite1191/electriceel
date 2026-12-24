@@ -43,77 +43,77 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
             val formatInfo = YouTubeMediaItemFormatInfo()
 
             if (videoInfo.getAdaptiveFormats() != null) {
-                formatInfo.mContainsAdaptiveVideoFormats = videoInfo.containsAdaptiveVideoInfo()
+                formatInfo.containsAdaptiveVideoFormatsValue = videoInfo.containsAdaptiveVideoInfo()
 
-                formatInfo.mAdaptiveFormats = ArrayList()
+                formatInfo.adaptiveFormatsValue = ArrayList()
 
                 for (format in videoInfo.getAdaptiveFormats()!!) {
-                    formatInfo.mAdaptiveFormats!!.add(YouTubeMediaFormat.from(format))
+                    formatInfo.adaptiveFormatsValue!!.add(YouTubeMediaFormat.from(format))
                 }
             }
 
             if (videoInfo.getRegularFormats() != null) {
-                formatInfo.mUrlFormats = ArrayList()
+                formatInfo.urlFormatsValue = ArrayList()
 
                 for (format in videoInfo.getRegularFormats()!!) {
-                    formatInfo.mUrlFormats!!.add(YouTubeMediaFormat.from(format))
+                    formatInfo.urlFormatsValue!!.add(YouTubeMediaFormat.from(format))
                 }
             }
 
             val videoDetails = videoInfo.getVideoDetails()
 
             if (videoDetails != null) {
-                formatInfo.mLengthSeconds = videoDetails.getLengthSeconds()
-                formatInfo.mVideoId = videoDetails.getVideoId()
-                formatInfo.mViewCount = videoDetails.getViewCount()
-                formatInfo.mTitle = videoDetails.getTitle()
-                formatInfo.mDescription = videoDetails.getShortDescription()
-                formatInfo.mChannelId = videoDetails.getChannelId()
-                formatInfo.mAuthor = videoDetails.getAuthor()
-                formatInfo.mIsLive = videoDetails.isLive()
-                formatInfo.mIsLiveContent = videoDetails.isLiveContent()
-                formatInfo.mIsLiveDvrDisabled = videoDetails.isLiveDvrDisabled()
-                formatInfo.mIsLowLatencyLiveStream = videoDetails.isLowLatencyLiveStream()
+                formatInfo.lengthSecondsValue = videoDetails.getLengthSeconds()
+                formatInfo.videoIdValue = videoDetails.getVideoId()
+                formatInfo.viewCountValue = videoDetails.getViewCount()
+                formatInfo.titleValue = videoDetails.getTitle()
+                formatInfo.descriptionValue = videoDetails.getShortDescription()
+                formatInfo.channelIdValue = videoDetails.getChannelId()
+                formatInfo.authorValue = videoDetails.getAuthor()
+                formatInfo.isLiveValue = videoDetails.isLive()
+                formatInfo.isLiveContentValue = videoDetails.isLiveContent()
+                formatInfo.isLiveDvrDisabledValue = videoDetails.isLiveDvrDisabled()
+                formatInfo.isLowLatencyLiveStreamValue = videoDetails.isLowLatencyLiveStream()
             }
 
-            formatInfo.mDashManifestUrl = videoInfo.getDashManifestUrl()
-            formatInfo.mHlsManifestUrl = videoInfo.getHlsManifestUrl()
+            formatInfo.dashManifestUrlValue = videoInfo.getDashManifestUrl()
+            formatInfo.hlsManifestUrlValue = videoInfo.getHlsManifestUrl()
             // BEGIN Tracking params
-            formatInfo.mEventId = videoInfo.getEventId()
-            formatInfo.mVisitorMonitoringData = videoInfo.getVisitorMonitoringData()
-            formatInfo.mOfParam = videoInfo.getOfParam()
+            formatInfo.eventIdValue = videoInfo.getEventId()
+            formatInfo.visitorMonitoringDataValue = videoInfo.getVisitorMonitoringData()
+            formatInfo.ofParamValue = videoInfo.getOfParam()
             // END Tracking params
-            formatInfo.mStoryboardSpec = videoInfo.getStoryboardSpec()
-            formatInfo.mIsUnplayable = videoInfo.isUnplayable() && !formatInfo.containsUrlFormats()
-            formatInfo.mIsAuth = videoInfo.isAuth()
-            formatInfo.mIsUnknownError = videoInfo.isUnknownRestricted()
-            formatInfo.mPlayabilityReason = videoInfo.getPlayabilityStatus()
-            formatInfo.mPlayabilityStatus = videoInfo.getPlayabilityStatusName()
-            formatInfo.mIsStreamSeekable = videoInfo.isHfr() || videoInfo.isStreamSeekable()
-            formatInfo.mStartTimestamp = videoInfo.getStartTimestamp()
-            formatInfo.mUploadDate = videoInfo.getUploadDate()
-            formatInfo.mStartTimeMs = videoInfo.getStartTimeMs()
-            formatInfo.mStartSegmentNum = videoInfo.getStartSegmentNum()
-            formatInfo.mStartSegmentTimeUs = videoInfo.getStartSegmentTimeUs()
-            formatInfo.mSegmentDurationUs = videoInfo.getSegmentDurationUs()
-            formatInfo.mHasExtendedHlsFormats = videoInfo.hasExtendedHlsFormats()
-            formatInfo.mLoudnessDb = videoInfo.getLoudnessDb()
-            formatInfo.mPaidContentText = videoInfo.getPaidContentText()
+            formatInfo.storyboardSpecValue = videoInfo.getStoryboardSpec()
+            formatInfo.isUnplayableValue = videoInfo.isUnplayable() && !formatInfo.containsUrlFormats()
+            formatInfo.isAuthValue = videoInfo.isAuth()
+            formatInfo.isUnknownErrorValue = videoInfo.isUnknownRestricted()
+            formatInfo.playabilityReasonValue = videoInfo.getPlayabilityStatus()
+            formatInfo.playabilityStatusValue = videoInfo.getPlayabilityStatusName()
+            formatInfo.isStreamSeekableValue = videoInfo.isHfr() || videoInfo.isStreamSeekable()
+            formatInfo.startTimestampValue = videoInfo.getStartTimestamp()
+            formatInfo.uploadDateValue = videoInfo.getUploadDate()
+            formatInfo.startTimeMsValue = videoInfo.getStartTimeMs()
+            formatInfo.startSegmentNumValue = videoInfo.getStartSegmentNum()
+            formatInfo.startSegmentTimeUsValue = videoInfo.getStartSegmentTimeUs()
+            formatInfo.segmentDurationUsValue = videoInfo.getSegmentDurationUs()
+            formatInfo.hasExtendedHlsFormatsValue = videoInfo.hasExtendedHlsFormats()
+            formatInfo.loudnessDb = videoInfo.getLoudnessDb()
+            formatInfo.paidContentTextValue = videoInfo.getPaidContentText()
             val endScreen = videoInfo.getEndScreen()
-            formatInfo.mEndScreen = endScreen?.let { ArrayList<EndScreenItem>(it) }
-            formatInfo.mVideoPlaybackUstreamerConfig = videoInfo.getVideoPlaybackUstreamerConfig()
-            formatInfo.mServerAbrStreamingUrl = videoInfo.getServerAbrStreamingUrl()
-            formatInfo.mPoToken = videoInfo.getPoToken()
-            formatInfo.mVisitorCookie = videoInfo.getVisitorCookie()
-            formatInfo.mClient = videoInfo.getClient()
+            formatInfo.endScreenValue = endScreen?.let { ArrayList<EndScreenItem>(it) }
+            formatInfo.videoPlaybackUstreamerConfigValue = videoInfo.getVideoPlaybackUstreamerConfig()
+            formatInfo.serverAbrStreamingUrlValue = videoInfo.getServerAbrStreamingUrl()
+            formatInfo.poTokenValue = videoInfo.getPoToken()
+            formatInfo.visitorCookieValue = videoInfo.getVisitorCookie()
+            formatInfo.client = videoInfo.getClient()
 
             val captionTracks = videoInfo.getCaptionTracks()
 
             if (captionTracks != null) {
-                formatInfo.mSubtitles = ArrayList()
+                formatInfo.subtitlesValue = ArrayList()
 
                 for (track in captionTracks) {
-                    formatInfo.mSubtitles!!.add(YouTubeMediaSubtitle.from(track))
+                    formatInfo.subtitlesValue!!.add(YouTubeMediaSubtitle.from(track))
                 }
             }
 
@@ -159,126 +159,126 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
         fun isStreamsExpiring(expireTimeMs: Long): Boolean = expireTimeMs > 0 && System.currentTimeMillis() >= expireTimeMs - MediaItemFormatInfo.STREAMS_EXPIRE_MARGIN_MS
     }
 
-    private var mLengthSeconds: String? = null
-    private var mTitle: String? = null
-    private var mAuthor: String? = null
-    private var mViewCount: String? = null
-    private var mDescription: String? = null
-    private var mVideoId: String? = null
-    private var mChannelId: String? = null
-    private var mIsLive: Boolean = false
-    private var mIsLiveContent: Boolean = false
-    private var mIsLiveDvrDisabled: Boolean = false
-    private var mIsLowLatencyLiveStream: Boolean = false
-    private var mIsStreamSeekable: Boolean = false
-    private var mAdaptiveFormats: MutableList<MediaFormat>? = null
-    private var mUrlFormats: MutableList<MediaFormat>? = null
-    private var mSubtitles: MutableList<MediaSubtitle>? = null
+    private var lengthSecondsValue: String? = null
+    private var titleValue: String? = null
+    private var authorValue: String? = null
+    private var viewCountValue: String? = null
+    private var descriptionValue: String? = null
+    private var videoIdValue: String? = null
+    private var channelIdValue: String? = null
+    private var isLiveValue: Boolean = false
+    private var isLiveContentValue: Boolean = false
+    private var isLiveDvrDisabledValue: Boolean = false
+    private var isLowLatencyLiveStreamValue: Boolean = false
+    private var isStreamSeekableValue: Boolean = false
+    private var adaptiveFormatsValue: MutableList<MediaFormat>? = null
+    private var urlFormatsValue: MutableList<MediaFormat>? = null
+    private var subtitlesValue: MutableList<MediaSubtitle>? = null
 
     /**
      * Asked of another client (see #setSubtitles), set on the main thread while the player's fetch may read it: null for none
      */
     @Volatile
-    private var mSetSubtitles: List<MediaSubtitle>? = null
-    private var mDashManifestUrl: String? = null
-    private var mHlsManifestUrl: String? = null
-    private var mEventId: String? = null // used in tracking
-    private var mVisitorMonitoringData: String? = null // used in tracking
-    private var mOfParam: String? = null // used in tracking
-    private var mStoryboardSpec: String? = null
-    private var mIsUnplayable: Boolean = false
-    private var mPlayabilityReason: String? = null
-    private var mPlayabilityStatus: String? = null
-    private var mStartTimestamp: String? = null
-    private var mUploadDate: String? = null
-    private var mStartTimeMs: Long = 0
-    private var mStartSegmentNum: Int = 0
-    private var mStartSegmentTimeUs: Long = -1
-    private var mSegmentDurationUs: Int = 0
-    private var mHasExtendedHlsFormats: Boolean = false
-    private var mLoudnessDb: Float = 0f
-    private var mContainsAdaptiveVideoFormats: Boolean = false
-    private var mIsAuth: Boolean = false
-    private var mIsSynced: Boolean = false
-    private var mIsUnknownError: Boolean = false
-    private var mPaidContentText: String? = null
-    private var mEndScreen: List<EndScreenItem>? = null
-    private var mClickTrackingParams: String? = null
-    private var mVideoPlaybackUstreamerConfig: String? = null
-    private var mServerAbrStreamingUrl: String? = null
-    private var mPoToken: String? = null
-    private var mVisitorCookie: String? = null
-    private var mClient: AppClient? = null
+    private var setSubtitlesValue: List<MediaSubtitle>? = null
+    private var dashManifestUrlValue: String? = null
+    private var hlsManifestUrlValue: String? = null
+    private var eventIdValue: String? = null // used in tracking
+    private var visitorMonitoringDataValue: String? = null // used in tracking
+    private var ofParamValue: String? = null // used in tracking
+    private var storyboardSpecValue: String? = null
+    private var isUnplayableValue: Boolean = false
+    private var playabilityReasonValue: String? = null
+    private var playabilityStatusValue: String? = null
+    private var startTimestampValue: String? = null
+    private var uploadDateValue: String? = null
+    private var startTimeMsValue: Long = 0
+    private var startSegmentNumValue: Int = 0
+    private var startSegmentTimeUsValue: Long = -1
+    private var segmentDurationUsValue: Int = 0
+    private var hasExtendedHlsFormatsValue: Boolean = false
+    private var loudnessDb: Float = 0f
+    private var containsAdaptiveVideoFormatsValue: Boolean = false
+    private var isAuthValue: Boolean = false
+    private var isSyncedValue: Boolean = false
+    private var isUnknownErrorValue: Boolean = false
+    private var paidContentTextValue: String? = null
+    private var endScreenValue: List<EndScreenItem>? = null
+    private var clickTrackingParamsValue: String? = null
+    private var videoPlaybackUstreamerConfigValue: String? = null
+    private var serverAbrStreamingUrlValue: String? = null
+    private var poTokenValue: String? = null
+    private var visitorCookieValue: String? = null
+    private var client: AppClient? = null
 
     /**
      * On this device's clock: its streams' lifetime counts from here (see #getStreamsExpireTimeMs)
      */
-    private val mCreatedTimeMs: Long = System.currentTimeMillis()
+    private val createdTimeMsValue: Long = System.currentTimeMillis()
 
-    override val adaptiveFormats: List<MediaFormat>? get() = mAdaptiveFormats
+    override val adaptiveFormats: List<MediaFormat>? get() = adaptiveFormatsValue
 
-    override val urlFormats: List<MediaFormat>? get() = mUrlFormats
+    override val urlFormats: List<MediaFormat>? get() = urlFormatsValue
 
-    override val subtitles: List<MediaSubtitle>? get() = mSetSubtitles ?: mSubtitles
+    override val subtitles: List<MediaSubtitle>? get() = setSubtitlesValue ?: subtitlesValue
 
     override fun setSubtitles(subtitles: List<MediaSubtitle>?) {
-        mSetSubtitles = subtitles
+        setSubtitlesValue = subtitles
     }
 
     override val lengthSeconds: String? get() {
         ensureLengthIsSet()
 
-        return mLengthSeconds
+        return lengthSecondsValue
     }
 
-    override val title: String? get() = mTitle
+    override val title: String? get() = titleValue
 
-    override val author: String? get() = mAuthor
+    override val author: String? get() = authorValue
 
-    override val viewCount: String? get() = mViewCount
+    override val viewCount: String? get() = viewCountValue
 
-    override val description: String? get() = mDescription
+    override val description: String? get() = descriptionValue
 
-    override val videoId: String? get() = mVideoId
+    override val videoId: String? get() = videoIdValue
 
-    override val channelId: String? get() = mChannelId
+    override val channelId: String? get() = channelIdValue
 
-    override val isLive: Boolean get() = mIsLive
+    override val isLive: Boolean get() = isLiveValue
 
-    override val isLiveContent: Boolean get() = mIsLiveContent
+    override val isLiveContent: Boolean get() = isLiveContentValue
 
-    override val isLiveDvrDisabled: Boolean get() = mIsLiveDvrDisabled
+    override val isLiveDvrDisabled: Boolean get() = isLiveDvrDisabledValue
 
-    fun isLowLatencyStream(): Boolean = mIsLowLatencyLiveStream
+    fun isLowLatencyStream(): Boolean = isLowLatencyLiveStreamValue
 
     override fun containsMedia(): Boolean = containsDashUrl() || containsHlsUrl() || containsAdaptiveVideoFormats() || containsUrlFormats()
 
-    override fun containsSabrFormats(): Boolean = mContainsAdaptiveVideoFormats &&
+    override fun containsSabrFormats(): Boolean = containsAdaptiveVideoFormatsValue &&
         (
-            mAdaptiveFormats!![0].formatType == MediaFormat.FORMAT_TYPE_SABR ||
-                (mServerAbrStreamingUrl != null && mVideoPlaybackUstreamerConfig != null)
+            adaptiveFormatsValue!![0].formatType == MediaFormat.FORMAT_TYPE_SABR ||
+                (serverAbrStreamingUrlValue != null && videoPlaybackUstreamerConfigValue != null)
             )
 
-    override fun containsDashFormats(): Boolean = mContainsAdaptiveVideoFormats && mAdaptiveFormats!![0].formatType == MediaFormat.FORMAT_TYPE_DASH
+    override fun containsDashFormats(): Boolean = containsAdaptiveVideoFormatsValue && adaptiveFormatsValue!![0].formatType == MediaFormat.FORMAT_TYPE_DASH
 
-    private fun containsAdaptiveVideoFormats(): Boolean = mContainsAdaptiveVideoFormats
+    private fun containsAdaptiveVideoFormats(): Boolean = containsAdaptiveVideoFormatsValue
 
-    override fun containsHlsUrl(): Boolean = mHlsManifestUrl != null
+    override fun containsHlsUrl(): Boolean = hlsManifestUrlValue != null
 
-    override fun containsDashUrl(): Boolean = mDashManifestUrl != null
+    override fun containsDashUrl(): Boolean = dashManifestUrlValue != null
 
-    override fun containsUrlFormats(): Boolean = mUrlFormats != null
+    override fun containsUrlFormats(): Boolean = urlFormatsValue != null
 
-    override fun hasExtendedHlsFormats(): Boolean = mHasExtendedHlsFormats
+    override fun hasExtendedHlsFormats(): Boolean = hasExtendedHlsFormatsValue
 
     override val volumeLevel: Float get() {
         var result = 1.0f // the live loudness
 
-        if (mLoudnessDb != 0f) {
+        if (loudnessDb != 0f) {
             // Original tv web: Math.min(1, 10 ** (-loudnessDb / 20))
             // -5db...5db (0.7...1.4) Base formula: normalLevel*10^(-db/20)
             // Low test - R.E.M. and high test - Lindemann
-            var normalLevel = Math.pow(10.0, (mLoudnessDb / 20.0f).toDouble()).toFloat()
+            var normalLevel = Math.pow(10.0, (loudnessDb / 20.0f).toDouble()).toFloat()
             if (normalLevel > 1.95) { // don't normalize?
                 // System of a Down - Lonely Day
                 // normalLevel = 1.0f;
@@ -291,9 +291,9 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
         return result / 2
     }
 
-    override val hlsManifestUrl: String? get() = mHlsManifestUrl
+    override val hlsManifestUrl: String? get() = hlsManifestUrlValue
 
-    override val dashManifestUrl: String? get() = mDashManifestUrl
+    override val dashManifestUrl: String? get() = dashManifestUrlValue
 
     override fun createMpdStream(): InputStream? = YouTubeMPDBuilder.from(this).build()
 
@@ -302,7 +302,7 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
     override fun createUrlList(): List<String>? = YouTubeUrlListBuilder.from(this).buildUriList()
 
     override fun createStoryboard(): MediaItemStoryboard? {
-        val storyboardSpec = mStoryboardSpec ?: return null
+        val storyboardSpec = storyboardSpecValue ?: return null
 
         val storyParser = YouTubeStoryParser.from(storyboardSpec)
         storyParser.setSegmentDurationUs(segmentDurationUs)
@@ -313,59 +313,59 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
         return YouTubeMediaItemStoryboard.from(storyboard)
     }
 
-    override val isUnplayable: Boolean get() = mIsUnplayable
+    override val isUnplayable: Boolean get() = isUnplayableValue
 
-    override val isAuth: Boolean get() = mIsAuth
+    override val isAuth: Boolean get() = isAuthValue
 
-    override val isSynced: Boolean get() = mIsSynced
+    override val isSynced: Boolean get() = isSyncedValue
 
-    override val isUnknownError: Boolean get() = mIsUnknownError
+    override val isUnknownError: Boolean get() = isUnknownErrorValue
 
-    override val playabilityReason: String? get() = mPlayabilityReason
+    override val playabilityReason: String? get() = playabilityReasonValue
 
-    override val playabilityStatus: String? get() = mPlayabilityStatus
+    override val playabilityStatus: String? get() = playabilityStatusValue
 
-    override val isStreamSeekable: Boolean get() = mIsStreamSeekable
+    override val isStreamSeekable: Boolean get() = isStreamSeekableValue
 
-    override val startTimestamp: String? get() = mStartTimestamp
+    override val startTimestamp: String? get() = startTimestampValue
 
-    override val uploadDate: String? get() = mUploadDate
+    override val uploadDate: String? get() = uploadDateValue
 
-    override val startTimeMs: Long get() = mStartTimeMs
+    override val startTimeMs: Long get() = startTimeMsValue
 
-    override val startSegmentNum: Int get() = mStartSegmentNum
+    override val startSegmentNum: Int get() = startSegmentNumValue
 
-    override val startSegmentTimeUs: Long get() = mStartSegmentTimeUs
+    override val startSegmentTimeUs: Long get() = startSegmentTimeUsValue
 
-    override val segmentDurationUs: Int get() = mSegmentDurationUs
+    override val segmentDurationUs: Int get() = segmentDurationUsValue
 
-    override val paidContentText: String? get() = mPaidContentText
+    override val paidContentText: String? get() = paidContentTextValue
 
-    override val endScreen: List<EndScreenItem>? get() = mEndScreen
+    override val endScreen: List<EndScreenItem>? get() = endScreenValue
 
-    override val videoPlaybackUstreamerConfig: String? get() = mVideoPlaybackUstreamerConfig
+    override val videoPlaybackUstreamerConfig: String? get() = videoPlaybackUstreamerConfigValue
 
-    override val serverAbrStreamingUrl: String? get() = mServerAbrStreamingUrl
+    override val serverAbrStreamingUrl: String? get() = serverAbrStreamingUrlValue
 
-    override val createdTimeMs: Long get() = mCreatedTimeMs
+    override val createdTimeMs: Long get() = createdTimeMsValue
 
     override val streamsExpireTimeMs: Long get() {
         val lifetimeMs = getStreamsLifetimeMs(getStreamsUrl())
 
-        return if (lifetimeMs > 0) mCreatedTimeMs + lifetimeMs else 0
+        return if (lifetimeMs > 0) createdTimeMsValue + lifetimeMs else 0
     }
 
     /**
      * Of a URL its streams are got by: SABR's, a format's or a manifest's
      */
     private fun getStreamsUrl(): String? {
-        val serverAbrStreamingUrl = mServerAbrStreamingUrl
+        val serverAbrStreamingUrl = serverAbrStreamingUrlValue
 
         if (serverAbrStreamingUrl != null) {
             return serverAbrStreamingUrl
         }
 
-        for (formats in listOf(mAdaptiveFormats, mUrlFormats)) {
+        for (formats in listOf(adaptiveFormatsValue, urlFormatsValue)) {
             if (formats == null) {
                 continue
             }
@@ -379,25 +379,25 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
             }
         }
 
-        return mDashManifestUrl ?: mHlsManifestUrl
+        return dashManifestUrlValue ?: hlsManifestUrlValue
     }
 
-    override val poToken: String? get() = mPoToken
+    override val poToken: String? get() = poTokenValue
 
-    override val visitorCookie: String? get() = mVisitorCookie
+    override val visitorCookie: String? get() = visitorCookieValue
 
-    override val clientInfo: MediaItemFormatInfo.ClientInfo get() = mClient!!
+    override val clientInfo: MediaItemFormatInfo.ClientInfo get() = client!!
 
-    override val eventId: String? get() = mEventId
+    override val eventId: String? get() = eventIdValue
 
-    override val visitorMonitoringData: String? get() = mVisitorMonitoringData
+    override val visitorMonitoringData: String? get() = visitorMonitoringDataValue
 
-    override val ofParam: String? get() = mOfParam
+    override val ofParam: String? get() = ofParamValue
 
-    override val clickTrackingParams: String? get() = mClickTrackingParams
+    override val clickTrackingParams: String? get() = clickTrackingParamsValue
 
     override fun setClickTrackingParams(clickTrackingParams: String?) {
-        mClickTrackingParams = clickTrackingParams
+        clickTrackingParamsValue = clickTrackingParams
     }
 
     /**
@@ -409,8 +409,8 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
         // Check app cipher first. It's not robust check (cipher may be updated not by us).
         // So, also check internal cache state.
         // Future translations (no media) should be polled constantly.
-        return containsMedia() && AppService.instance().isPlayerCacheActual() && !PoTokenGate.isPotExpired(mClient!!) &&
-            !isStreamsExpiring() && !isLiveCacheStale(mIsLive, mCreatedTimeMs)
+        return containsMedia() && AppService.instance().isPlayerCacheActual() && !PoTokenGate.isPotExpired(client!!) &&
+            !isStreamsExpiring() && !isLiveCacheStale(isLiveValue, createdTimeMsValue)
     }
 
     private fun isStreamsExpiring(): Boolean = isStreamsExpiring(streamsExpireTimeMs)
@@ -420,7 +420,7 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
      * Intended to merge signed and unsigned infos (no-playback fix)
      */
     override fun sync(formatInfo: MediaItemFormatInfo?) {
-        mIsSynced = true
+        isSyncedValue = true
 
         if (formatInfo == null ||
             listOf(formatInfo.eventId, formatInfo.visitorMonitoringData, formatInfo.ofParam).any { it == null }
@@ -429,22 +429,22 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
         }
 
         // Intended to merge signed and unsigned infos (no-playback fix)
-        mEventId = formatInfo.eventId
-        mVisitorMonitoringData = formatInfo.visitorMonitoringData
-        mOfParam = formatInfo.ofParam
-        mIsAuth = formatInfo.isAuth
+        eventIdValue = formatInfo.eventId
+        visitorMonitoringDataValue = formatInfo.visitorMonitoringData
+        ofParamValue = formatInfo.ofParam
+        isAuthValue = formatInfo.isAuth
     }
 
     /**
      * MPD file is not valid without duration
      */
     private fun ensureLengthIsSet() {
-        if (mLengthSeconds != null) {
+        if (lengthSecondsValue != null) {
             return
         }
 
         // try to get duration from video url
-        mLengthSeconds = extractDurationFromTrack()
+        lengthSecondsValue = extractDurationFromTrack()
     }
 
     /**
@@ -458,13 +458,13 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
      * @return duration as string
      */
     private fun extractDurationFromTrack(): String? {
-        if (mAdaptiveFormats == null && mUrlFormats == null) {
+        if (adaptiveFormatsValue == null && urlFormatsValue == null) {
             return null
         }
 
         var url: String? = null
         // mMP4Videos
-        val videos: List<MediaFormat> = mAdaptiveFormats ?: mUrlFormats!!
+        val videos: List<MediaFormat> = adaptiveFormatsValue ?: urlFormatsValue!!
         for (item in videos) {
             url = item.url
             break // get first item

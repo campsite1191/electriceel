@@ -38,88 +38,88 @@ import retrofit2.Call
 import retrofit2.Response
 
 class VideoInfoService private constructor() : VideoInfoServiceBase() {
-    private val mVideoInfoApi: VideoInfoApi
+    private val videoInfoApi: VideoInfoApi
 
     init {
-        mVideoInfoApi = RetrofitHelper.create(VideoInfoApi::class.java)
+        videoInfoApi = RetrofitHelper.create(VideoInfoApi::class.java)
     }
 
-    private var mActualInfoType: AppClient? = null
-    private var mNextInfoType: AppClient? = null
+    private var actualInfoType: AppClient? = null
+    private var nextInfoType: AppClient? = null
 
     /**
      * Of one video, the client its formats are asked of first (see pickClient), null for none. Picked on the main thread, read by the
      * fetch.
      */
     @Volatile
-    private var mPickedClient: PickedClient? = null
-    private var mUseAuth = false
+    private var pickedClient: PickedClient? = null
+    private var useAuth = false
 
     /**
      * Off (e.g. Child mode): the videos are fetched without the account, see ServiceManager#allowRestrictedVideos
      */
     @Volatile
-    private var mIsRestrictedVideosAllowed = true
+    private var isRestrictedVideosAllowedValue = true
 
     /**
      * The languages that subtitles translate to: the ones kept by a run before, till this run's check gets them (see
      * checkTranslationLanguages)
      */
     @Volatile
-    private var mCachedTranslationLanguages: List<TranslationLanguage>? = null
+    private var cachedTranslationLanguages: List<TranslationLanguage>? = null
 
     /**
      * This run's check of the languages got them
      */
     @Volatile
-    private var mAreTranslationLanguagesChecked = false
+    private var areTranslationLanguagesChecked = false
 
     /**
      * The check running, one at a time
      */
-    private var mTranslationLanguagesCheck: FutureTask<Void>? = null
-    private val mTranslationLanguagesLock = Any()
-    private var mIsUnplayable = false
+    private var translationLanguagesCheck: FutureTask<Void>? = null
+    private val translationLanguagesLock = Any()
+    private var isUnplayableValue = false
 
     /**
      * Of the resets of the client (see resetInfoTypeToDefault): a state taken before one isn't put back (see setFetchState). A reset
      * runs on any thread (e.g. the settings', an account switch), the state is put back on a fetch's: both under mFetchStateLock.
      */
-    private var mInfoTypeResets = 0
-    private val mFetchStateLock = Any()
+    private var infoTypeResets = 0
+    private val fetchStateLock = Any()
 
     /**
      * Of the first client's refusals (see LOGIN_REFUSALS_TO_SKIP): the fetches of the next video run on other threads
      */
-    private val mLoginSkipLock = Any()
-    private var mLoginRefusals = 0
-    private var mLoginSkipClient: AppClient? = null
-    private var mLoginSkipUntilMs = 0L
+    private val loginSkipLock = Any()
+    private var loginRefusals = 0
+    private var loginSkipClient: AppClient? = null
+    private var loginSkipUntilMs = 0L
 
     /**
      * Of each client at the bot check (see noteBotChecks), till when it's asked after the others, elapsed realtime. The fetches of the
      * next video run on other threads: guarded by itself.
      */
-    private val mBotChecks: MutableMap<AppClient, Long> = HashMap()
+    private val botChecks: MutableMap<AppClient, Long> = HashMap()
 
     /**
      * Of each client at the attestation wall (see onAttestationWall), till when it's asked last, on the device's clock: read from the
      * data kept by the runs before once, null till then
      */
-    private var mWalls: MutableMap<AppClient, Long>? = null
-    private val mWallLock = Any()
+    private var wallsValue: MutableMap<AppClient, Long>? = null
+    private val wallLock = Any()
 
     /**
      * Of the last video info request on the thread, 0 when it got no response (see firstInfoWith). Per thread: the history's
      * auth info (see getAuthVideoInfo) is fetched while the next video's formats are.
      */
-    private val mLastResponseCode = ThreadLocal<Int>()
+    private val lastResponseCode = ThreadLocal<Int>()
 
     /**
      * Of the last video info request on the thread that the server answered with an error: how (see #describeErrorAnswer), null for
      * none
      */
-    private val mLastErrorAnswer = ThreadLocal<String>()
+    private val lastErrorAnswer = ThreadLocal<String>()
 
     fun getVideoInfo(videoId: String?, clickTrackingParams: String?): VideoInfo? {
         if (videoId == null) {
@@ -128,7 +128,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
 
         AppService.instance().resetClientPlaybackNonce() // history fix: unique value per each video info
 
-        mUseAuth = mIsRestrictedVideosAllowed
+        useAuth = isRestrictedVideosAllowedValue
 
         val result = firstPlayable(videoId, clickTrackingParams)
 
@@ -151,7 +151,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
 
         persistRecentTypeIfNeeded(result)
 
-        mIsUnplayable = result.isUnplayable()
+        isUnplayableValue = result.isUnplayable()
 
         return result
     }
@@ -306,8 +306,8 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
                 continue
             }
 
-            mLastResponseCode.set(0)
-            mLastErrorAnswer.remove()
+            lastResponseCode.set(0)
+            lastErrorAnswer.remove()
             // Of a request before (e.g. another client's): this attempt's is its own
             RetrofitHelper.takeConnectException()
             PoTokenGate.takePoTokenConnectionFailure()
@@ -415,7 +415,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
      * backoffs of WEB's (4.8 s each), its wall a minute in, then TV.
      */
     fun onAttestationWall(client: AppClient) {
-        synchronized(mWallLock) {
+        synchronized(wallLock) {
             val walls = getWalls()
             walls[client] = System.currentTimeMillis() + WALL_SKIP_MS
 
@@ -437,13 +437,13 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
     fun noteBotChecks(answers: Map<AppClient, VideoInfo?>, played: AppClient) {
         val untilMs = SystemClock.elapsedRealtime() + BOT_CHECK_SKIP_MS
 
-        synchronized(mBotChecks) {
-            mBotChecks.remove(played)
+        synchronized(botChecks) {
+            botChecks.remove(played)
 
             for ((client, answer) in answers) {
                 if (client != played && isBotCheck(answer)) {
                     Log.d(TAG, String.format("%s is at the bot check: asked after the others for %s min", client, BOT_CHECK_SKIP_MS / 60_000))
-                    mBotChecks[client] = untilMs
+                    botChecks[client] = untilMs
                 }
             }
         }
@@ -456,8 +456,8 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
      * Asked for a sign-in of a video another client played, lately (see noteBotChecks)
      */
     fun isAtBotCheck(client: AppClient): Boolean {
-        synchronized(mBotChecks) {
-            val untilMs = mBotChecks[client]
+        synchronized(botChecks) {
+            val untilMs = botChecks[client]
 
             return untilMs != null && SystemClock.elapsedRealtime() < untilMs
         }
@@ -473,9 +473,9 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         val clients = ArrayList<String>()
         var lastNotedMs = -1L
 
-        synchronized(mBotChecks) {
+        synchronized(botChecks) {
             for (client in AppClient.values()) {
-                val untilMs = mBotChecks[client]
+                val untilMs = botChecks[client]
 
                 if (untilMs != null && nowMs < untilMs) {
                     clients.add(client.name)
@@ -495,14 +495,14 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
 
     @VisibleForTesting
     fun clearBotChecks() {
-        synchronized(mBotChecks) {
-            mBotChecks.clear()
+        synchronized(botChecks) {
+            botChecks.clear()
         }
     }
 
     @VisibleForTesting
     fun isAtAttestationWall(client: AppClient): Boolean {
-        synchronized(mWallLock) {
+        synchronized(wallLock) {
             val untilMs = getWalls()[client]
 
             return untilMs != null && System.currentTimeMillis() < untilMs
@@ -511,7 +511,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
 
     @VisibleForTesting
     fun clearAttestationWalls() {
-        synchronized(mWallLock) {
+        synchronized(wallLock) {
             getWalls().clear()
 
             if (GlobalPreferencesEntryPoint.isInitialized()) {
@@ -521,11 +521,11 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
     }
 
     private fun getWalls(): MutableMap<AppClient, Long> {
-        if (mWalls == null) {
-            mWalls = readWalls(if (GlobalPreferencesEntryPoint.isInitialized()) VideoInfoServiceBase.getData().getAttestationWalls() else null)
+        if (wallsValue == null) {
+            wallsValue = readWalls(if (GlobalPreferencesEntryPoint.isInitialized()) VideoInfoServiceBase.getData().getAttestationWalls() else null)
         }
 
-        return mWalls!!
+        return wallsValue!!
     }
 
     /**
@@ -538,7 +538,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         }
 
         if (result == null) {
-            val code: Int? = mLastResponseCode.get()
+            val code: Int? = lastResponseCode.get()
             // No response: it couldn't connect, which RetrofitHelper doesn't throw. Not the server answering with nothing.
             val connectException: ConnectException? = if (code == null || code == 0) RetrofitHelper.takeConnectException() else null
 
@@ -547,7 +547,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             }
 
             return if (code != null && code != 0 && code != 200) {
-                Attempt.http(client.name, code, mLastErrorAnswer.get())
+                Attempt.http(client.name, code, lastErrorAnswer.get())
             } else {
                 Attempt.nullResponse(client.name)
             }
@@ -573,14 +573,14 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
 
     fun switchNextFormat(force: Boolean): Boolean {
         // Try to reset pot cache for the last video
-        if (!force && !mIsUnplayable && mActualInfoType != null && PoTokenGate.resetCache(mActualInfoType!!)) {
+        if (!force && !isUnplayableValue && actualInfoType != null && PoTokenGate.resetCache(actualInfoType!!)) {
             return false
         }
 
         // And last, try to switch the client. Past the one picked for the video too: it failed, the ones after it are tried.
-        mPickedClient = null
+        pickedClient = null
         nextVideoInfoType()
-        return mNextInfoType == getVideoInfoTypes()[0]
+        return nextInfoType == getVideoInfoTypes()[0]
     }
 
     /**
@@ -599,26 +599,26 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
      * switchNextFormat). One that isn't of the order is left out (see getFirstClient).
      */
     fun pickClient(videoId: String?, client: AppClient?) {
-        mPickedClient = if (videoId != null && client != null) PickedClient(videoId, client) else null
+        pickedClient = if (videoId != null && client != null) PickedClient(videoId, client) else null
     }
 
     /**
      * The videos are asked of the order's clients again, from the next one (see pickClient)
      */
     fun clearPickedClient() {
-        mPickedClient = null
+        pickedClient = null
     }
 
     /**
      * For a video, any (see pickClient)
      */
-    fun hasPickedClient(): Boolean = mPickedClient != null
+    fun hasPickedClient(): Boolean = pickedClient != null
 
     /**
      * The client picked for the video (see pickClient), null for none
      */
     fun getPickedClient(videoId: String?): AppClient? {
-        val picked = mPickedClient
+        val picked = pickedClient
 
         return if (picked != null && picked.videoId == videoId) picked.client else null
     }
@@ -635,8 +635,8 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             return picked
         }
 
-        if (mNextInfoType != null) {
-            return mNextInfoType!!
+        if (nextInfoType != null) {
+            return nextInfoType!!
         }
 
         val loginSkip = getLoginSkipClient(types)
@@ -660,11 +660,11 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
      */
     @VisibleForTesting
     fun noteAnswers(videoId: String, accepted: AppClient, first: AppClient, isFirstRefused: Boolean) {
-        synchronized(mLoginSkipLock) {
+        synchronized(loginSkipLock) {
             if (accepted == first) {
                 // It plays again: the refusal is over
-                mLoginRefusals = 0
-                mLoginSkipClient = null
+                loginRefusals = 0
+                loginSkipClient = null
                 return
             }
 
@@ -672,19 +672,19 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
                 return
             }
 
-            if (++mLoginRefusals >= LOGIN_REFUSALS_TO_SKIP) {
+            if (++loginRefusals >= LOGIN_REFUSALS_TO_SKIP) {
                 Log.d(
                     TAG,
                     String.format(
                         "%s refused %s videos running (LOGIN_REQUIRED or ERROR): %s is asked first for %s min",
                         first,
-                        mLoginRefusals,
+                        loginRefusals,
                         accepted,
                         LOGIN_SKIP_MS / 60_000
                     )
                 )
-                mLoginSkipClient = accepted
-                mLoginSkipUntilMs = SystemClock.elapsedRealtime() + LOGIN_SKIP_MS
+                loginSkipClient = accepted
+                loginSkipUntilMs = SystemClock.elapsedRealtime() + LOGIN_SKIP_MS
             }
         }
     }
@@ -693,10 +693,10 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
      * The client the fetches begin at while the order's first one refuses the session (see noteAnswers), null for none
      */
     private fun getLoginSkipClient(types: Array<AppClient>): AppClient? {
-        synchronized(mLoginSkipLock) {
-            val skip = mLoginSkipClient
+        synchronized(loginSkipLock) {
+            val skip = loginSkipClient
 
-            if (skip == null || SystemClock.elapsedRealtime() >= mLoginSkipUntilMs || !types.contains(skip)) {
+            if (skip == null || SystemClock.elapsedRealtime() >= loginSkipUntilMs || !types.contains(skip)) {
                 return null
             }
 
@@ -705,9 +705,9 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
     }
 
     private fun clearLoginSkip() {
-        synchronized(mLoginSkipLock) {
-            mLoginRefusals = 0
-            mLoginSkipClient = null
+        synchronized(loginSkipLock) {
+            loginRefusals = 0
+            loginSkipClient = null
         }
     }
 
@@ -730,15 +730,15 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
      * @return the check running, null when this run has checked them
      */
     fun checkTranslationLanguages(videoId: String?, fork: FetchStages.Fork?): FutureTask<Void>? {
-        if (videoId == null || mAreTranslationLanguagesChecked) {
+        if (videoId == null || areTranslationLanguagesChecked) {
             return null
         }
 
         val check: FutureTask<Void>
 
-        synchronized(mTranslationLanguagesLock) {
-            if (mTranslationLanguagesCheck != null && !mTranslationLanguagesCheck!!.isDone) {
-                return mTranslationLanguagesCheck
+        synchronized(translationLanguagesLock) {
+            if (translationLanguagesCheck != null && !translationLanguagesCheck!!.isDone) {
+                return translationLanguagesCheck
             }
 
             check = FutureTask<Void>(
@@ -752,7 +752,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
                     null
                 }
             )
-            mTranslationLanguagesCheck = check
+            translationLanguagesCheck = check
         }
 
         Coroutines.runAsync(check)
@@ -821,9 +821,9 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             return false
         }
 
-        synchronized(mTranslationLanguagesLock) {
-            mCachedTranslationLanguages = languages
-            mAreTranslationLanguagesChecked = true
+        synchronized(translationLanguagesLock) {
+            cachedTranslationLanguages = languages
+            areTranslationLanguagesChecked = true
         }
 
         TranslationLanguagesCache.store(languages!!)
@@ -853,7 +853,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
      * The client switched to (tried first next), else the one the last formats came from, else the first of the order
      */
     fun getClientName(): String {
-        val client = mNextInfoType ?: mActualInfoType
+        val client = nextInfoType ?: actualInfoType
 
         return client?.name ?: getVideoInfoTypes()[0].name
     }
@@ -879,10 +879,10 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         clearLoginSkip()
     }
 
-    fun isRestrictedVideosAllowed(): Boolean = mIsRestrictedVideosAllowed
+    fun isRestrictedVideosAllowed(): Boolean = isRestrictedVideosAllowedValue
 
     fun setRestrictedVideosAllowed(allow: Boolean) {
-        mIsRestrictedVideosAllowed = allow
+        isRestrictedVideosAllowedValue = allow
     }
 
     // The names of the clients in their default order
@@ -892,7 +892,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
      */
 
     private fun nextVideoInfoType() {
-        mNextInfoType = Helpers.getNextValue(getVideoInfoTypes(), mActualInfoType)
+        nextInfoType = Helpers.getNextValue(getVideoInfoTypes(), actualInfoType)
     }
 
     private fun getVideoInfoWithRentFix(client: AppClient, videoId: String, clickTrackingParams: String?): VideoInfo? {
@@ -910,7 +910,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         val result: VideoInfo?
 
         if (client == AppClient.INITIAL) {
-            result = InitialResponseService.getVideoInfo(videoId, client.isAuthSupported && mUseAuth)
+            result = InitialResponseService.getVideoInfo(videoId, client.isAuthSupported && useAuth)
         } else {
             val videoInfoQuery = VideoInfoApiHelper.getVideoInfoQuery(client, videoId, clickTrackingParams)
             result = getVideoInfo(client, videoInfoQuery)
@@ -923,13 +923,13 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         return result
     }
 
-    private fun getVideoInfo(client: AppClient, videoInfoQuery: InnertubeRequest): VideoInfo? = getVideoInfo(client, videoInfoQuery, client.isAuthSupported && mUseAuth)
+    private fun getVideoInfo(client: AppClient, videoInfoQuery: InnertubeRequest): VideoInfo? = getVideoInfo(client, videoInfoQuery, client.isAuthSupported && useAuth)
 
     private fun getVideoInfo(client: AppClient, videoInfoQuery: InnertubeRequest, auth: Boolean): VideoInfo? {
         val visitorData = getVisitorData(client)
 
         if (client.isReelClient) {
-            val wrapper = mVideoInfoApi.getVideoInfoReel(
+            val wrapper = videoInfoApi.getVideoInfoReel(
                 videoInfoQuery,
                 visitorData,
                 client.userAgent,
@@ -939,7 +939,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             return FetchStages.time("request", null) { getVideoInfoReel(wrapper, auth) }
         }
 
-        val wrapper = mVideoInfoApi.getVideoInfo(
+        val wrapper = videoInfoApi.getVideoInfo(
             videoInfoQuery,
             visitorData,
             client.userAgent,
@@ -959,7 +959,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         // (see YtCfgService#getCachedEmbedVisitorData)
         val embedVisitorData = if (client.isEmbedded) YtCfgService.getCachedEmbedVisitorData() else null
 
-        return embedVisitorData ?: FetchStages.time("visitor data", null) { mAppService.getVisitorData() }
+        return embedVisitorData ?: FetchStages.time("visitor data", null) { appService.getVisitorData() }
     }
 
     private fun getVideoInfo(wrapper: Call<VideoInfo>, auth: Boolean): VideoInfo? {
@@ -987,8 +987,8 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
      * The code is kept for the client's attempt (see firstInfoWith)
      */
     private fun <T> getBody(response: Response<T>?): T? {
-        mLastResponseCode.set(response?.code() ?: 0)
-        mLastErrorAnswer.set(if (response != null && !response.isSuccessful) describeErrorAnswer(response) else null)
+        lastResponseCode.set(response?.code() ?: 0)
+        lastErrorAnswer.set(if (response != null && !response.isSuccessful) describeErrorAnswer(response) else null)
 
         return response?.body()
     }
@@ -1007,15 +1007,15 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
     }
 
     private fun getVideoInfoHls(client: AppClient, videoInfoQuery: InnertubeRequest): VideoInfoHls? {
-        val wrapper = mVideoInfoApi.getVideoInfoHls(
+        val wrapper = videoInfoApi.getVideoInfoHls(
             videoInfoQuery,
-            mAppService.getVisitorData(),
+            appService.getVisitorData(),
             client.userAgent,
             client.innerTubeName,
             client.clientVersion
         )
 
-        return RetrofitHelper.get(wrapper, client.isAuthSupported && mUseAuth)
+        return RetrofitHelper.get(wrapper, client.isAuthSupported && useAuth)
     }
 
     private fun applyFixesIfNeeded(result: VideoInfo?, videoId: String?, clickTrackingParams: String?) {
@@ -1023,7 +1023,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             return
         }
 
-        val oldUseAuth = mUseAuth
+        val oldUseAuth = useAuth
 
         // The high bitrate formats come in the iOS client's HLS manifest, which the player plays only merged with DASH formats (see the
         // app's VideoLoaderController#processFormatInfo): with SABR formats, which a SABR start plays without it, its request was waited
@@ -1034,7 +1034,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
 
         if (isFormatsFix || isStoryboardFix) {
             Log.d(TAG, "Enable high bitrate formats...")
-            mUseAuth = false
+            useAuth = false
             // What it's for: the high bitrate formats, the seek previews the response lacks, or both
             val reason = if (isFormatsFix && isStoryboardFix) {
                 "formats, storyboard"
@@ -1054,7 +1054,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
 
         applyTranslationLanguagesFix(result, videoId)
 
-        mUseAuth = oldUseAuth
+        useAuth = oldUseAuth
     }
 
     /**
@@ -1088,7 +1088,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             }
         }
 
-        val languages = mCachedTranslationLanguages
+        val languages = cachedTranslationLanguages
 
         if (languages != null) {
             result.setTranslationLanguages(languages)
@@ -1115,8 +1115,8 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             return
         }
 
-        val oldUseAuth = mUseAuth
-        mUseAuth = false
+        val oldUseAuth = useAuth
+        useAuth = false
 
         try {
             val videoInfoHls = FetchStages.time("HLS fix", "live start") { getVideoInfoIOSHls(videoId, clickTrackingParams) }
@@ -1126,7 +1126,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
                 result.setHlsManifestUrl(videoInfoHls.getHlsManifestUrl())
             }
         } finally {
-            mUseAuth = oldUseAuth
+            useAuth = oldUseAuth
         }
     }
 
@@ -1135,26 +1135,26 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
      */
 
     private fun hasTranslationLanguages(): Boolean {
-        if (mCachedTranslationLanguages == null) {
+        if (cachedTranslationLanguages == null) {
             // The ones kept by a run before, till this run's check gets them
             val kept = TranslationLanguagesCache.load()
 
-            synchronized(mTranslationLanguagesLock) {
+            synchronized(translationLanguagesLock) {
                 // Not over the ones the check got meanwhile
-                if (mCachedTranslationLanguages == null) {
-                    mCachedTranslationLanguages = kept
+                if (cachedTranslationLanguages == null) {
+                    cachedTranslationLanguages = kept
                 }
             }
         }
 
-        return !mCachedTranslationLanguages.isNullOrEmpty()
+        return !cachedTranslationLanguages.isNullOrEmpty()
     }
 
     private fun resetInfoTypeToDefault() {
-        synchronized(mFetchStateLock) {
-            mInfoTypeResets++
-            mNextInfoType = null
-            mActualInfoType = getVideoInfoTypes()[0]
+        synchronized(fetchStateLock) {
+            infoTypeResets++
+            nextInfoType = null
+            actualInfoType = getVideoInfoTypes()[0]
         }
 
         persistVideoInfoType()
@@ -1164,11 +1164,18 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
      * What the last video info request left for the error fixer of its video: the client its formats came from, and whether it was
      * unplayable (see switchNextFormat, getClientName)
      */
-    class FetchState(val mActualInfoType: AppClient?, val mIsUnplayable: Boolean, val mResets: Int)
+    class FetchState(
+        @get:JvmName("getMActualInfoType")
+        val actualInfoType: AppClient?,
+        @get:JvmName("getMIsUnplayable")
+        val isUnplayableValue: Boolean,
+        @get:JvmName("getMResets")
+        val resets: Int
+    )
 
     fun getFetchState(): FetchState {
-        synchronized(mFetchStateLock) {
-            return FetchState(mActualInfoType, mIsUnplayable, mInfoTypeResets)
+        synchronized(fetchStateLock) {
+            return FetchState(actualInfoType, isUnplayableValue, infoTypeResets)
         }
     }
 
@@ -1179,14 +1186,14 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
     fun setFetchState(state: FetchState) {
         var isClientChanged = false
 
-        synchronized(mFetchStateLock) {
-            if (state.mResets != mInfoTypeResets) {
+        synchronized(fetchStateLock) {
+            if (state.resets != infoTypeResets) {
                 return
             }
 
-            mIsUnplayable = state.mIsUnplayable
-            isClientChanged = mActualInfoType != state.mActualInfoType
-            mActualInfoType = state.mActualInfoType
+            isUnplayableValue = state.isUnplayableValue
+            isClientChanged = actualInfoType != state.actualInfoType
+            actualInfoType = state.actualInfoType
         }
 
         if (isClientChanged) {
@@ -1199,15 +1206,15 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             return
         }
 
-        VideoInfoServiceBase.getData().videoInfoType = mActualInfoType?.ordinal ?: -1
+        VideoInfoServiceBase.getData().videoInfoType = actualInfoType?.ordinal ?: -1
     }
 
     private fun persistRecentTypeIfNeeded(videoInfo: VideoInfo?) {
-        if (videoInfo == null || videoInfo.isUnplayable() || videoInfo.getClient() == mActualInfoType) {
+        if (videoInfo == null || videoInfo.isUnplayable() || videoInfo.getClient() == actualInfoType) {
             return
         }
 
-        mActualInfoType = videoInfo.getClient()
+        actualInfoType = videoInfo.getClient()
         persistVideoInfoType()
     }
 
@@ -1251,7 +1258,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         val SUBTITLES_CLIENT = AppClient.VISIONOS
         private val TV_CLIENT = AppClient.TV_DOWNGRADED
         private val WEB_CLIENT = AppClient.WEB_EMBED
-        private var sInstance: VideoInfoService? = null
+        private var instance: VideoInfoService? = null
 
         // TODO: TV clients are broken because of recently introduced '-tcl' player variant (different nParam and nSignature)
         // The default order. The one chosen in the settings is the one used (see getVideoInfoTypes)
@@ -1558,11 +1565,11 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         ): Boolean = isLive && !isUnplayable && startTimeMs <= 0 && !hasHls && !hasDash && hasAdaptiveFormats
 
         fun instance(): VideoInfoService {
-            if (sInstance == null) {
-                sInstance = VideoInfoService()
+            if (instance == null) {
+                instance = VideoInfoService()
             }
 
-            return sInstance!!
+            return instance!!
         }
     }
 }

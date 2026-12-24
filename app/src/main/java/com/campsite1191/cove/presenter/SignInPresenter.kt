@@ -15,6 +15,7 @@ open class SignInPresenter @Inject constructor(
 ) : BasePresenter<SignInView>(context) {
     private var presenter: SignInPresenter? = null
     private var waiting = false
+    var openHandler: (() -> Boolean)? = null
 
     override fun onViewInitialized() {
         if (javaClass != SignInPresenter::class.java) {
@@ -72,7 +73,9 @@ open class SignInPresenter @Inject constructor(
     protected fun isWaiting(): Boolean = waiting
 
     open fun start() {
-        getViewManager().startView(SignInView::class.java)
         doWait(true)
+        if (openHandler?.invoke() != true) {
+            getViewManager().startView(SignInView::class.java)
+        }
     }
 }

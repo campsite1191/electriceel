@@ -10,7 +10,7 @@ class UiOptionItem : OptionItem {
     private var mDescription: CharSequence? = null
     private var mIsSelected = false
     private var mFormat: FormatItem? = null
-    private var mCallback: OptionCallback? = null
+    private var callback: OptionCallback? = null
     private var mData: Any? = null
     private var mRequiredItems: Array<OptionItem>? = null
     private var mRadioItems: Array<OptionItem>? = null
@@ -58,7 +58,7 @@ class UiOptionItem : OptionItem {
     override fun onSelect(isSelected: Boolean) {
         mIsSelected = isSelected
 
-        mCallback?.onSelect(this)
+        callback?.onSelect(this)
     }
 
     override fun setSelected(isSelected: Boolean) {
@@ -195,7 +195,7 @@ class UiOptionItem : OptionItem {
             uiOptionItem.mTitle = if (format.isDefault) defaultTitle else format.title
             uiOptionItem.mIsSelected = format.isSelected
             uiOptionItem.mFormat = format
-            uiOptionItem.mCallback = callback
+            uiOptionItem.callback = callback
 
             return uiOptionItem
         }
@@ -210,7 +210,7 @@ class UiOptionItem : OptionItem {
             uiOptionItem.mTitle = title
             uiOptionItem.mIsSelected = isChecked
             uiOptionItem.mFormat = format
-            uiOptionItem.mCallback = callback
+            uiOptionItem.callback = callback
 
             return uiOptionItem
         }
@@ -248,7 +248,7 @@ class UiOptionItem : OptionItem {
             uiOptionItem.mTitle = title
             uiOptionItem.mDescription = description
             uiOptionItem.mIsSelected = isChecked
-            uiOptionItem.mCallback = callback
+            uiOptionItem.callback = callback
             uiOptionItem.mData = data
 
             return uiOptionItem

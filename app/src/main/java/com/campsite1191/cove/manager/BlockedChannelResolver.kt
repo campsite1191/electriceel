@@ -60,57 +60,57 @@ class BlockedChannelResolver @Inject constructor(
     @ApplicationContext context: Context,
     private val blockedChannelData: BlockedChannelData
 ) {
-    private val mContext: Context = context
-    private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val mFileDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
-    private val mLookupsFile: File = File(FileHelpers.getFilesDir(context), LOOKUPS_FILE)
-    private var mChannelSearch: ChannelSearch =
+    private val context: Context = context
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val fileDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+    private val lookupsFile: File = File(FileHelpers.getFilesDir(context), LOOKUPS_FILE)
+    private var channelSearch: ChannelSearch =
         YouTubeServiceManager.instance().getContentService().let { contentService ->
             ChannelSearch { name -> contentService.getChannelsByNameObserve(name) }
         }
-    private var mVideoLookup: VideoLookup =
-        VideoLookup { videoId -> BlockedChannelManagerEntryPoint.from(mContext).lookUpChannelId(videoId) }
+    private var videoLookup: VideoLookup =
+        VideoLookup { videoId -> BlockedChannelManagerEntryPoint.from(context).lookUpChannelId(videoId) }
 
     // Channel id -> its avatar (its url null when the search didn't find the channel)
-    private val mAvatars = HashMap<String, Avatar>()
+    private val avatars = HashMap<String, Avatar>()
 
     // The name (see toKey) of a channel blocked without its id -> the video it was blocked from
-    private val mPendingVideoIds = HashMap<String?, String?>()
+    private val pendingVideoIds = HashMap<String?, String?>()
 
     // The name (see toKey) of a channel blocked without its id -> what the last search for it found
-    private val mChecks = HashMap<String?, Check>()
+    private val checks = HashMap<String?, Check>()
 
     // The videos looked up since the start: again at the next one, the name is searched meanwhile
-    private val mTriedVideoIds = HashSet<String?>()
-    private val mListeners = ArrayList<Runnable>()
+    private val triedVideoIds = HashSet<String?>()
+    private val listeners = ArrayList<Runnable>()
 
     // Re-blocked by the name before the file was read: its status of before isn't restored
-    private val mClearedKeys = HashSet<String>()
-    private val mResolve = Runnable { resolve() }
-    private val mSave = Runnable { save() }
-    private var mIsRestored = false
-    private var mResolveWhenRestored = false
+    private val clearedKeys = HashSet<String>()
+    private val resolve = Runnable { resolve() }
+    private val save = Runnable { save() }
+    private var isRestored = false
+    private var resolveWhenRestored = false
 
     // Giving a channel its id: the list's change is its own (read by the list's listener, maybe on the storage sync's thread)
     @Volatile
-    private var mIsApplying = false
+    private var isApplying = false
 
     // The Blocked channels section was shown: the avatars are looked up too
-    private var mWantsAvatars = false
-    private var mIsResolving = false
-    private var mResolveAgain = false
+    private var wantsAvatars = false
+    private var isResolving = false
+    private var resolveAgain = false
 
     // Of the pass running: more lookups wait for the next one, and a request was answered (the network works)
-    private var mHasMore = false
-    private var mIsAnswered = false
+    private var hasMore = false
+    private var isAnswered = false
 
     init {
         restoreAsync()
         // Blocked, unblocked, another account's list or synced: after the change (e.g. block's own lookup), on the main thread.
         // Not an id it gave itself: the next lookups would start at once, not a minute later.
         getData().addListener {
-            if (!mIsApplying) {
-                Utils.postDelayed(mResolve, RESOLVE_DELAY_MS)
+            if (!isApplying) {
+                Utils.postDelayed(resolve, RESOLVE_DELAY_MS)
             }
         }
     }
@@ -137,20 +137,20 @@ class BlockedChannelResolver @Inject constructor(
      * Called on the main thread once ids, avatars or statuses were found
      */
     fun addListener(listener: Runnable) {
-        if (!mListeners.contains(listener)) {
-            mListeners.add(listener)
+        if (!listeners.contains(listener)) {
+            listeners.add(listener)
         }
     }
 
     fun removeListener(listener: Runnable) {
-        mListeners.remove(listener)
+        listeners.remove(listener)
     }
 
     /**
      * @return the avatar of the blocked channel, null while it isn't known
      */
     fun getAvatarUrl(channelId: String?): String? {
-        val avatar = if (channelId != null) mAvatars[channelId] else null
+        val avatar = if (channelId != null) avatars[channelId] else null
         return avatar?.url
     }
 
@@ -159,7 +159,7 @@ class BlockedChannelResolver @Inject constructor(
      */
     fun getStatus(channelName: String?): Int {
         val key = toKey(channelName)
-        val check = if (key != null) mChecks[key] else null
+        val check = if (key != null) checks[key] else null
         return check?.status ?: STATUS_NONE
     }
 
@@ -183,15 +183,15 @@ class BlockedChannelResolver @Inject constructor(
 
         val key = toKey(video.displayAuthor()) ?: return
 
-        mChecks.remove(key)
+        checks.remove(key)
 
-        if (!mIsRestored) {
-            mClearedKeys.add(key)
+        if (!isRestored) {
+            clearedKeys.add(key)
         }
 
         if (BlockedChannelManager.isCandidate(video)) {
-            mPendingVideoIds[key] = video.videoId
-            mTriedVideoIds.remove(video.videoId)
+            pendingVideoIds[key] = video.videoId
+            triedVideoIds.remove(video.videoId)
         }
 
         scheduleSave()
@@ -201,7 +201,7 @@ class BlockedChannelResolver @Inject constructor(
      * The Blocked channels section is shown: its avatars are looked up from now on, with the ids
      */
     fun onSectionShown() {
-        mWantsAvatars = true
+        wantsAvatars = true
         resolve()
     }
 
@@ -210,28 +210,28 @@ class BlockedChannelResolver @Inject constructor(
      * after the lookups running, when asked meanwhile (e.g. the list changed).
      */
     fun resolve() {
-        Utils.removeCallbacks(mResolve)
+        Utils.removeCallbacks(resolve)
 
-        if (!mIsRestored) {
-            mResolveWhenRestored = true
+        if (!isRestored) {
+            resolveWhenRestored = true
             return
         }
 
-        if (mIsResolving) {
-            mResolveAgain = true
+        if (isResolving) {
+            resolveAgain = true
             return
         }
 
-        mHasMore = false
-        mIsAnswered = false
+        hasMore = false
+        isAnswered = false
         val lookups = getLookups()
 
         if (lookups.isEmpty()) {
             return
         }
 
-        mIsResolving = true
-        mResolveAgain = false
+        isResolving = true
+        resolveAgain = false
 
         // Each lookup tells its own failure as no change
         Coroutines.execute(
@@ -265,9 +265,9 @@ class BlockedChannelResolver @Inject constructor(
             }
 
             val hasId = BlockedChannelData.isChannelId(channelId)
-            val videoId = if (hasId) null else mPendingVideoIds[key]
-            val byVideo = videoId != null && !mTriedVideoIds.contains(videoId)
-            val byName = if (hasId) mWantsAvatars && needsAvatar(channelId!!, now) else !byVideo && needsSearch(key, now)
+            val videoId = if (hasId) null else pendingVideoIds[key]
+            val byVideo = videoId != null && !triedVideoIds.contains(videoId)
+            val byName = if (hasId) wantsAvatars && needsAvatar(channelId!!, now) else !byVideo && needsSearch(key, now)
 
             if (!byVideo && !byName) {
                 continue
@@ -275,7 +275,7 @@ class BlockedChannelResolver @Inject constructor(
 
             // Before the lookup is made: a video looked up is marked tried
             if (lookups.size >= MAX_LOOKUPS_PER_PASS) {
-                mHasMore = true
+                hasMore = true
                 break
             }
 
@@ -287,23 +287,23 @@ class BlockedChannelResolver @Inject constructor(
     }
 
     private fun onResolved(changed: Boolean) {
-        mIsResolving = false
+        isResolving = false
 
         if (changed) {
             notifyListeners()
         }
 
-        if (mResolveAgain) {
-            mResolveAgain = false
+        if (resolveAgain) {
+            resolveAgain = false
             resolve()
-        } else if (mHasMore && mIsAnswered) {
+        } else if (hasMore && isAnswered) {
             // Not while no request is answered (e.g. offline): the next start, change or showing of the section tries again
-            Utils.postDelayed(mResolve, NEXT_PASS_DELAY_MS)
+            Utils.postDelayed(resolve, NEXT_PASS_DELAY_MS)
         }
     }
 
     private fun notifyListeners() {
-        for (listener in ArrayList(mListeners)) {
+        for (listener in ArrayList(listeners)) {
             listener.run()
         }
     }
@@ -313,18 +313,18 @@ class BlockedChannelResolver @Inject constructor(
      * @return the section shows something new
      */
     private fun lookUpVideo(name: String, videoId: String): Flow<Boolean> {
-        mTriedVideoIds.add(videoId)
+        triedVideoIds.add(videoId)
 
-        return mVideoLookup.getChannelId(videoId)
+        return videoLookup.getChannelId(videoId)
             .catch { emit("") }
             .flatMapConcat { channelId ->
                 val now = System.currentTimeMillis()
 
                 if (BlockedChannelData.isChannelId(channelId)) {
-                    mIsAnswered = true
+                    isAnswered = true
                     setChannelId(name, channelId)
                     // Its avatar: the search finds the channel by the id
-                    if (mWantsAvatars && needsAvatar(channelId!!, now)) search(name).map { true } else flowOf(true)
+                    if (wantsAvatars && needsAvatar(channelId!!, now)) search(name).map { true } else flowOf(true)
                 } else {
                     if (needsSearch(toKey(name), now)) search(name) else flowOf(false)
                 }
@@ -334,7 +334,7 @@ class BlockedChannelResolver @Inject constructor(
     /**
      * @return the section shows something new
      */
-    private fun search(name: String): Flow<Boolean> = mChannelSearch.getChannels(name)
+    private fun search(name: String): Flow<Boolean> = channelSearch.getChannels(name)
         .catch { error ->
             // Searched again next time
             Log.e(TAG, String.format("Can't search for the blocked channel %s: %s", name, ErrorMessages.describe(error)))
@@ -351,7 +351,7 @@ class BlockedChannelResolver @Inject constructor(
         val data = getData()
         val now = System.currentTimeMillis()
         var changed = false
-        mIsAnswered = true
+        isAnswered = true
         val foundIds = HashSet<String>()
         val named = ArrayList<MediaItem>()
 
@@ -401,7 +401,7 @@ class BlockedChannelResolver @Inject constructor(
         }
 
         val status = if (named.isEmpty()) STATUS_NOT_FOUND else STATUS_SEVERAL
-        val old = mChecks.put(toKey(name), Check(status, now))
+        val old = checks.put(toKey(name), Check(status, now))
         scheduleSave()
 
         return changed || old == null || old.status != status
@@ -417,16 +417,16 @@ class BlockedChannelResolver @Inject constructor(
     private fun setChannelId(name: String, channelId: String, currentName: String?) {
         val key = toKey(name)
         // The list notifies its listeners before it returns
-        mIsApplying = true
+        isApplying = true
 
         try {
             getData().setChannelId(name, channelId, currentName)
         } finally {
-            mIsApplying = false
+            isApplying = false
         }
 
-        mPendingVideoIds.remove(key)
-        mChecks.remove(key)
+        pendingVideoIds.remove(key)
+        checks.remove(key)
         scheduleSave()
     }
 
@@ -435,40 +435,40 @@ class BlockedChannelResolver @Inject constructor(
      * @return the avatar changed
      */
     private fun putAvatar(channelId: String, url: String?, now: Long): Boolean {
-        val old = mAvatars[channelId]
+        val old = avatars[channelId]
         val newUrl = url ?: old?.url
-        mAvatars[channelId] = Avatar(newUrl, now)
+        avatars[channelId] = Avatar(newUrl, now)
         scheduleSave()
 
         return !Helpers.equals(old?.url, newUrl)
     }
 
     private fun needsAvatar(channelId: String, now: Long): Boolean {
-        val avatar = mAvatars[channelId]
+        val avatar = avatars[channelId]
         return avatar == null ||
             isDue(avatar.checkedMs, if (avatar.url != null) AVATAR_REFRESH_MS else RECHECK_MS, now)
     }
 
     private fun needsSearch(key: String?, now: Long): Boolean {
-        val check = if (key != null) mChecks[key] else null
+        val check = if (key != null) checks[key] else null
         return check == null || isDue(check.checkedMs, RECHECK_MS, now)
     }
 
     private fun getData(): BlockedChannelData = blockedChannelData
 
     private fun scheduleSave() {
-        Utils.postDelayed(mSave, SAVE_DELAY_MS)
+        Utils.postDelayed(save, SAVE_DELAY_MS)
     }
 
     /**
      * Read once, at the start, off the main thread (the app starts with it): before the saves, on their thread
      */
     private fun restoreAsync() {
-        val file = mLookupsFile
+        val file = lookupsFile
 
-        mScope.launch {
+        scope.launch {
             try {
-                val content = withContext(mFileDispatcher) { FileHelpers.getFileContents(file) ?: "" }
+                val content = withContext(fileDispatcher) { FileHelpers.getFileContents(file) ?: "" }
                 onRestored(content)
             } catch (e: CancellationException) {
                 throw e
@@ -488,29 +488,29 @@ class BlockedChannelResolver @Inject constructor(
         for (line in content.split("\n")) {
             val fields = line.split("\t")
 
-            if (fields.size == 4 && AVATAR_LINE == fields[0] && fields[1].isNotEmpty() && !mAvatars.containsKey(fields[1])) {
-                mAvatars[fields[1]] = Avatar(if (fields[3].isEmpty()) null else fields[3], Helpers.parseLong(fields[2]))
+            if (fields.size == 4 && AVATAR_LINE == fields[0] && fields[1].isNotEmpty() && !avatars.containsKey(fields[1])) {
+                avatars[fields[1]] = Avatar(if (fields[3].isEmpty()) null else fields[3], Helpers.parseLong(fields[2]))
                 restored = true
             } else if (fields.size == 3 && PENDING_LINE == fields[0] && fields[1].isNotEmpty() && fields[2].isNotEmpty()) {
-                restored = (mPendingVideoIds.putIfAbsent(fields[1], fields[2]) == null) or restored
-            } else if (fields.size == 4 && STATUS_LINE == fields[0] && fields[1].isNotEmpty() && !mClearedKeys.contains(fields[1]) &&
-                !mChecks.containsKey(fields[1])
+                restored = (pendingVideoIds.putIfAbsent(fields[1], fields[2]) == null) or restored
+            } else if (fields.size == 4 && STATUS_LINE == fields[0] && fields[1].isNotEmpty() && !clearedKeys.contains(fields[1]) &&
+                !checks.containsKey(fields[1])
             ) {
-                mChecks[fields[1]] = Check(Helpers.parseInt(fields[2]), Helpers.parseLong(fields[3]))
+                checks[fields[1]] = Check(Helpers.parseInt(fields[2]), Helpers.parseLong(fields[3]))
                 restored = true
             }
         }
 
-        mIsRestored = true
-        mClearedKeys.clear()
+        isRestored = true
+        clearedKeys.clear()
 
         // The section may be shown already, without the avatars and statuses read
         if (restored) {
             notifyListeners()
         }
 
-        if (mResolveWhenRestored) {
-            mResolveWhenRestored = false
+        if (resolveWhenRestored) {
+            resolveWhenRestored = false
             resolve()
         }
     }
@@ -519,29 +519,29 @@ class BlockedChannelResolver @Inject constructor(
      * Written in the background, one save at a time, in the order they're made. Not before the file is read: it would lose it.
      */
     private fun save() {
-        if (!mIsRestored) {
+        if (!isRestored) {
             scheduleSave()
             return
         }
 
         val content = StringBuilder()
 
-        for ((channelId, avatar) in mAvatars) {
+        for ((channelId, avatar) in avatars) {
             appendLine(content, AVATAR_LINE, channelId, avatar.checkedMs.toString(), avatar.url ?: "")
         }
 
-        for ((key, videoId) in mPendingVideoIds) {
+        for ((key, videoId) in pendingVideoIds) {
             appendLine(content, PENDING_LINE, key, videoId)
         }
 
-        for ((key, check) in mChecks) {
+        for ((key, check) in checks) {
             appendLine(content, STATUS_LINE, key, check.status.toString(), check.checkedMs.toString())
         }
 
         val text = content.toString()
-        val file = mLookupsFile
+        val file = lookupsFile
 
-        mScope.launch(mFileDispatcher) {
+        scope.launch(fileDispatcher) {
             try {
                 val parent = file.parentFile
 
@@ -560,8 +560,8 @@ class BlockedChannelResolver @Inject constructor(
      * Searches and looks up with the given ones from now on
      */
     fun resetForTesting(channelSearch: ChannelSearch, videoLookup: VideoLookup) {
-        mChannelSearch = channelSearch
-        mVideoLookup = videoLookup
+        this.channelSearch = channelSearch
+        this.videoLookup = videoLookup
     }
 
     companion object {

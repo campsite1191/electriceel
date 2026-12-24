@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Modern controls row. Keeps every id bound by the transport row presenter. -->
-<com.campsite1191.cove.ui.modern.playback.TransportRowLayout
+<com.campsite1191.cove.ui.playback.TransportRowLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -9,7 +9,7 @@
     android:clipToPadding="false">
 
     <!-- Title and metadata, top start (width set by the row). Never shown: the Compose top bar
-         (see ModernPlaybackFragment) draws the same lines. The description presenter keeps binding
+         (see ComposePlaybackFragment) draws the same lines. The description presenter keeps binding
          it, so its views stay. Hidden from inflation, not only once the first layout runs. -->
     <LinearLayout
         android:id="@+id/controls_card"
@@ -38,7 +38,7 @@
 
     <!-- The transport in Compose (times, seek bar, play/pause). Before the row below so its pills draw over it. -->
     <androidx.compose.ui.platform.ComposeView
-        android:id="@+id/modern_transport_compose"
+        android:id="@+id/transport_compose"
         android:layout_width="match_parent"
         android:layout_height="@dimen/player_transport_height"
         android:layout_gravity="bottom" />
@@ -144,8 +144,8 @@
                     style="@style/Modern.Player.Time"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/modern_player_live_focus"
-                    android:textColor="@color/modern_player_live_text" />
+                    android:background="@drawable/player_live_focus"
+                    android:textColor="@color/player_live_text" />
             </LinearLayout>
         </RelativeLayout>
 
@@ -158,4 +158,4 @@
             android:focusableInTouchMode="true" />
 
     </com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowView>
-</com.campsite1191.cove.ui.modern.playback.TransportRowLayout>
+</com.campsite1191.cove.ui.playback.TransportRowLayout>

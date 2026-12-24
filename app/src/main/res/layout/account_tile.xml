@@ -8,8 +8,8 @@
     android:gravity="center_horizontal"
     android:orientation="vertical">
 
-    <com.campsite1191.cove.ui.modern.widgets.RingFrame
-        android:id="@+id/modern_account_avatar_frame"
+    <com.campsite1191.cove.ui.components.RingFrame
+        android:id="@+id/account_avatar_frame"
         android:layout_width="@dimen/picker_avatar"
         android:layout_height="@dimen/picker_avatar"
         android:background="@drawable/account_circle"
@@ -17,14 +17,14 @@
         android:focusableInTouchMode="true">
 
         <ImageView
-            android:id="@+id/modern_account_avatar"
+            android:id="@+id/account_avatar"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:importantForAccessibility="no"
             android:scaleType="centerCrop" />
 
         <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/modern_account_add"
+            android:id="@+id/account_add"
             android:layout_width="@dimen/picker_add_icon"
             android:layout_height="@dimen/picker_add_icon"
             android:layout_gravity="center"
@@ -32,10 +32,10 @@
             android:src="@drawable/ic_add"
             app:tint="?attr/Foreground"
             android:visibility="gone" />
-    </com.campsite1191.cove.ui.modern.widgets.RingFrame>
+    </com.campsite1191.cove.ui.components.RingFrame>
 
     <TextView
-        android:id="@+id/modern_account_name"
+        android:id="@+id/account_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/picker_name_top"
@@ -48,7 +48,7 @@
         android:textSize="@dimen/picker_name_size" />
 
     <TextView
-        android:id="@+id/modern_account_handle"
+        android:id="@+id/account_handle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/picker_handle_top"
@@ -59,7 +59,7 @@
         android:textSize="@dimen/picker_handle_size" />
 
     <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/modern_account_settings"
+        android:id="@+id/account_settings"
         android:layout_width="@dimen/picker_gear"
         android:layout_height="@dimen/picker_gear"
         android:layout_marginTop="@dimen/picker_gear_top"

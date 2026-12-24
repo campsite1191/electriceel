@@ -47,14 +47,14 @@ class SplashPresenter @Inject constructor(
     // Lazy: the manager reads the settings, which are initialized in runOnceTasks first (see initAiSList)
     private val mAiSListManager: Lazy<AiSListManager>,
     // Lazy: created when the background tasks run, as before
-    private val mBlockedChannelResolver: Lazy<BlockedChannelResolver>,
+    private val blockedChannelResolver: Lazy<BlockedChannelResolver>,
     private val mYTSignInPresenter: YTSignInPresenter,
-    private val mGeneralData: GeneralData,
+    private val generalData: GeneralData,
     // Lazy: created in runOnceTasks, after the global preferences are initialized, as before (see initHideContentData)
     private val mHideContentData: Lazy<HideContentData>,
     private val accountsData: AccountsData,
     // Lazy: created in runOnceTasks, after the global preferences are initialized, as before (see initVideoStateService)
-    private val mVideoStateService: Lazy<VideoStateService>,
+    private val videoStateService: Lazy<VideoStateService>,
     // Lazy: made when a player's display mode is released, as before
     private val mAutoFrameRateHelper: Lazy<AutoFrameRateHelper>
 ) : BasePresenter<SplashView>(context) {
@@ -224,7 +224,7 @@ class SplashPresenter @Inject constructor(
         YouTubeServiceManager.instance().refreshCacheIfNeeded() // warm up player engine
         if (context != null) {
             // The blocked channels without an id (e.g. blocked by a version before the ids) get it, the avatars are found
-            mBlockedChannelResolver.get().resolve()
+            blockedChannelResolver.get().resolve()
         }
     }
 
@@ -243,7 +243,7 @@ class SplashPresenter @Inject constructor(
     }
 
     private fun initVideoStateService() {
-        mVideoStateService.get()
+        videoStateService.get()
     }
 
     private fun initAiSList() {
@@ -380,7 +380,7 @@ class SplashPresenter @Inject constructor(
 
         // NOTE: doesn't work very well. E.g. there's problems with focus or conflicts with 'boot to' section option.
         mIntentChain.add { intent ->
-            if (!mGeneralData.isSelectChannelSectionEnabled) {
+            if (!generalData.isSelectChannelSectionEnabled) {
                 return@add false
             }
 
@@ -410,7 +410,9 @@ class SplashPresenter @Inject constructor(
         // Should come last
         mIntentChain.add { intent ->
             val viewManager = getViewManager()
-            viewManager.startDefaultView()
+            if (view?.isNavigationHost() != true) {
+                viewManager.startDefaultView()
+            }
 
             // For debug purpose when using ATV bridge.
             if (IntentExtractor.hasData(intent) && !IntentExtractor.isATVChannelUrl(intent) && !IntentExtractor.isRootUrl(intent)) {
@@ -475,7 +477,7 @@ class SplashPresenter @Inject constructor(
         val isExternalIntent = !isATVIntent && !isTopViewVisible
 
         viewManager.enablePlayerOnlyMode(
-            (isATVIntent && mGeneralData.isReturnToLauncherEnabled) || isExternalIntent
+            (isATVIntent && generalData.isReturnToLauncherEnabled) || isExternalIntent
         )
     }
 

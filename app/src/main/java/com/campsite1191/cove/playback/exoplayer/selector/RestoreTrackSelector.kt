@@ -18,7 +18,7 @@ import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack
  * selection runs, and the tracks it selected are reported back.
  */
 class RestoreTrackSelector(context: Context) : DefaultTrackSelector(context) {
-    private var mCallback: TrackSelectorCallback? = null
+    private var callback: TrackSelectorCallback? = null
 
     interface TrackSelectorCallback {
         fun onSelectVideoTrack(groups: TrackGroupArray, params: Parameters): Pair<Definition, MediaTrack>?
@@ -30,7 +30,7 @@ class RestoreTrackSelector(context: Context) : DefaultTrackSelector(context) {
     }
 
     fun setOnTrackSelectCallback(callback: TrackSelectorCallback?) {
-        mCallback = callback
+        this.callback = callback
     }
 
     // Media3's select*Track returns the renderer's index as the pair's second (definitions[second] in selectAllTracks):
@@ -53,7 +53,7 @@ class RestoreTrackSelector(context: Context) : DefaultTrackSelector(context) {
         selectedAudioLanguage: String?
     ): Pair<Definition, Int>? {
         val groups = groupsForType(mappedTrackInfo, C.TRACK_TYPE_VIDEO)
-        val callback = mCallback
+        val callback = callback
 
         if (callback != null) {
             val resultPair = callback.onSelectVideoTrack(groups, params)
@@ -91,7 +91,7 @@ class RestoreTrackSelector(context: Context) : DefaultTrackSelector(context) {
         params: Parameters
     ): Pair<Definition, Int>? {
         val groups = groupsForType(mappedTrackInfo, C.TRACK_TYPE_AUDIO)
-        val callback = mCallback
+        val callback = callback
 
         if (callback != null) {
             val resultPair = callback.onSelectAudioTrack(groups, params)
@@ -127,7 +127,7 @@ class RestoreTrackSelector(context: Context) : DefaultTrackSelector(context) {
         selectedAudioLanguage: String?
     ): Pair<Definition, Int>? {
         val groups = groupsForType(mappedTrackInfo, C.TRACK_TYPE_TEXT)
-        val callback = mCallback
+        val callback = callback
 
         if (callback != null) {
             val resultPair = callback.onSelectSubtitleTrack(groups, params)

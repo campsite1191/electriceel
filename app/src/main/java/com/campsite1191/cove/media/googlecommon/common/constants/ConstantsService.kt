@@ -4,7 +4,7 @@ import com.campsite1191.cove.media.googlecommon.common.constants.data.ConstantsR
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 
 internal object ConstantsService {
-    private val mConstantsApi = RetrofitHelper.create(ConstantsApi::class.java)
+    private val constantsApi = RetrofitHelper.create(ConstantsApi::class.java)
 
-    val constants: ConstantsResult? by lazy { RetrofitHelper.get(mConstantsApi.getConstants()) }
+    val constants: ConstantsResult? by lazy { RetrofitHelper.get(constantsApi.getConstants()) }
 }

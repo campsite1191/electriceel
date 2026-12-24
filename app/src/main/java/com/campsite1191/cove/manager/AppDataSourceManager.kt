@@ -153,17 +153,17 @@ class AppDataSourceManager private constructor() {
     }
 
     companion object {
-        private var sInstance: AppDataSourceManager? = null
+        private var instance: AppDataSourceManager? = null
 
         fun instance(): AppDataSourceManager {
-            var instance = sInstance
+            var currentInstance = instance
 
-            if (instance == null) {
-                instance = AppDataSourceManager()
-                sInstance = instance
+            if (currentInstance == null) {
+                currentInstance = AppDataSourceManager()
+                instance = currentInstance
             }
 
-            return instance
+            return currentInstance
         }
 
         private fun addAudioFormat(formats: MutableList<FormatItem?>, iTag: String, codecs: String, bitrate: Int, hasCopies: Boolean) {

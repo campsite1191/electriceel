@@ -15,9 +15,11 @@ import com.campsite1191.cove.di.BrowseProcessorManagerEntryPoint
 import com.campsite1191.cove.di.GeneralDataEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.manager.BrowseProcessor
+import com.campsite1191.cove.manager.EpisodeOrderResolver
 import com.campsite1191.cove.manager.HiddenVideoResolver
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.MembersVideos
+import com.campsite1191.cove.manager.WatchLaterManager
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.NoAnswerException
 import com.campsite1191.cove.media.mediaserviceinterfaces.ContentService
@@ -25,6 +27,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ChapterItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.model.Playlist
 import com.campsite1191.cove.model.Video
@@ -39,17 +42,30 @@ import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import java.io.IOException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 
 open class SuggestionsController(
     private val hiddenVideoResolver: HiddenVideoResolver
 ) : BasePlayerController() {
     private val mActions: MutableList<Job?> = ArrayList()
     private lateinit var mMediaItemService: MediaItemService
-    private lateinit var mContentService: ContentService
+    private lateinit var contentService: ContentService
     private lateinit var mBrowseProcessor: BrowseProcessor
     private var mNextSectionVideo: Video? = null
+    private var mEpisodeOrderAction: Job? = null
+    private var mEpisodeOrderVideoId: String? = null
+    private var mEpisodeOrder: List<Video>? = null
 
     /**
      * Of the video playing, as its metadata gave them: a video to play instead of the next one the Members setting hides (see getNext)
@@ -110,13 +126,14 @@ open class SuggestionsController(
         mBrowseProcessor = BrowseProcessorManagerEntryPoint.from(getContext())
             .create(PlaybackEntryPoint.from(getContext()!!)::syncItem)
         mMediaItemService = YouTubeServiceManager.instance().getMediaItemService()
-        mContentService = YouTubeServiceManager.instance().getContentService()
+        contentService = YouTubeServiceManager.instance().getContentService()
     }
 
     override fun onNewVideo(video: Video?) {
         // Remote control fix. Slow network fix. Suggestions may still be loading.
         // This could lead to changing current video info (title, id etc) to wrong one.
         disposeActions()
+        disposeEpisodeOrder()
         // mCurrentGroup = video.getGroup(); // disable garbage collected
         // appendNextSectionVideoIfNeeded(video); // ConcurrentModificationException error
     }
@@ -126,6 +143,7 @@ open class SuggestionsController(
      */
     override fun onVideoLoaded(item: Video?) {
         loadSuggestions(item, METADATA_START)
+        resolveEpisodeOrder(item)
         continueShortsGroupIfNeeded(item)
     }
 
@@ -137,11 +155,13 @@ open class SuggestionsController(
 
     override fun onEngineReleased() {
         disposeActions()
+        disposeEpisodeOrder()
         disposeShortsActions()
     }
 
     override fun onFinish() {
         disposeActions()
+        disposeEpisodeOrder()
         disposeShortsActions()
     }
 
@@ -248,7 +268,7 @@ open class SuggestionsController(
 
         val mediaGroup = group.mediaGroup
 
-        val continueAction = hiddenVideoResolver.resolveGroup(mContentService.continueGroupObserve(mediaGroup), group.section)
+        val continueAction = hiddenVideoResolver.resolveGroup(contentService.continueGroupObserve(mediaGroup), group.section)
             .subscribe(
                 { continueMediaGroup ->
                     getPlayer()?.showProgressBar(false)
@@ -528,11 +548,120 @@ open class SuggestionsController(
         return null
     }
 
+    private fun resolveEpisodeOrder(video: Video?) {
+        disposeEpisodeOrder()
+
+        val current = video ?: return
+        val videoId = current.videoId ?: return
+        if (current.isLive || current.isUpcoming || isEmbedPlayer()) {
+            return
+        }
+
+        val activePlaylistId = current.findPlaylistId()
+        val orderFlow: Flow<List<Video>?> = when {
+            activePlaylistId != null && !isEpisodePlaylistId(activePlaylistId) -> flowOf(null)
+            activePlaylistId != null -> contentService.getPlaylistVideosObserve(activePlaylistId).map { group ->
+                findEpisodeOrder(current, group, current.group?.title ?: current.playlistInfo?.title)
+            }
+            else -> discoverEpisodeOrder(current)
+        }
+
+        mEpisodeOrderAction = orderFlow.subscribe(
+            { order ->
+                if (getVideo()?.videoId == videoId) {
+                    mEpisodeOrderVideoId = videoId.takeIf { order != null }
+                    mEpisodeOrder = order
+                    getPlayer()?.setNextTitle(getNext())
+                }
+            },
+            { error -> Log.e(TAG, String.format("episode order lookup error: %s", error.message)) }
+        )
+    }
+
+    private fun discoverEpisodeOrder(video: Video): Flow<List<Video>?> = flow {
+        val videoId = video.videoId
+        if (videoId == null) {
+            emit(null)
+            return@flow
+        }
+
+        val playlists = mMediaItemService.getPlaylistsInfoObserve(videoId).first()
+            .filter { it.isSelected && isEpisodePlaylistId(it.playlistId) }
+        val semaphore = Semaphore(MAX_EPISODE_PLAYLIST_LOOKUPS)
+        val orders = coroutineScope {
+            playlists.map { playlist ->
+                async {
+                    semaphore.withPermit { loadEpisodeOrder(video, playlist) }
+                }
+            }.awaitAll().filterNotNull()
+        }
+        val nextVideoId = EpisodeOrderResolver.agreeingNextVideoId(videoId, orders.map { order -> order.mapNotNull { it.videoId } })
+        emit(orders.firstOrNull { order -> order.any { it.videoId == nextVideoId } }.takeIf { nextVideoId != null })
+    }
+
+    private suspend fun loadEpisodeOrder(video: Video, playlist: PlaylistInfo): List<Video>? {
+        val playlistId = playlist.playlistId ?: return null
+
+        return try {
+            val group = contentService.getPlaylistVideosObserve(playlistId).first()
+            findEpisodeOrder(video, group, playlist.title)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Throwable) {
+            Log.e(TAG, String.format("episode playlist lookup error: %s", error.message))
+            null
+        }
+    }
+
+    private fun findEpisodeOrder(video: Video, group: MediaGroup, playlistTitle: String?): List<Video>? {
+        val videos = group.mediaItems.orEmpty().mapNotNull { item -> Video.from(item) }
+        val indexes = EpisodeOrderResolver.resolve(
+            playlistTitle ?: group.title,
+            videos.map { item ->
+                EpisodeOrderResolver.Episode(
+                    item.unlocalizedTitle ?: item.title,
+                    item.hasVideo() && !item.isLive && !item.isUpcoming && !item.isChapter
+                )
+            }
+        ) ?: return null
+        val order = indexes.map(videos::get)
+
+        return order.takeIf { episodes -> episodes.any { isSameVideo(it.videoId, video) } }
+    }
+
+    private fun getEpisodeNextVideo(current: Video): Video? {
+        if (current.isShuffled || !Helpers.equals(mEpisodeOrderVideoId, current.videoId)) {
+            return null
+        }
+
+        val order = mEpisodeOrder ?: return null
+        val currentIndex = order.indexOfFirst { isSameVideo(it.videoId, current) }
+        if (currentIndex < 0) {
+            return null
+        }
+
+        return order.drop(currentIndex + 1).firstOrNull { item ->
+            item.hasVideo() && !item.isLive && !item.isUpcoming && !isSameVideo(item.videoId, current)
+        }
+    }
+
+    private fun isEpisodePlaylistId(playlistId: String?): Boolean = playlistId != null &&
+        !Helpers.equalsAny(playlistId, WatchLaterManager.WATCH_LATER_PLAYLIST_ID, LIKED_PLAYLIST_ID, Video.PLAYLIST_LIKED_MUSIC) &&
+        !playlistId.startsWith(MIX_PLAYLIST_PREFIX)
+
+    private fun disposeEpisodeOrder() {
+        Coroutines.disposeActions(mEpisodeOrderAction)
+        mEpisodeOrderAction = null
+        mEpisodeOrderVideoId = null
+        mEpisodeOrder = null
+    }
+
     private fun getNextInt(): Video? {
         val current = getVideo() ?: return null
         var result: Video? = null
         val next = Playlist.instance().next
         val shortsGroup = getShortsGroup(current)
+        val episodeNext = getEpisodeNextVideo(current)
         // YouTube's next video, but the one playing (see isSameVideo)
         val hasNextItem = current.nextMediaItem != null && !isSameVideo(current.nextMediaItem?.videoId, current)
 
@@ -542,10 +671,12 @@ open class SuggestionsController(
         } else if (shortsGroup != null) {
             result = getNextFromGroup(current, shortsGroup)
         } else if (!current.isShuffled &&
-            Helpers.startsWith(current.resolvedPlaylistId(), "RD") &&
+            Helpers.startsWith(current.resolvedPlaylistId(), MIX_PLAYLIST_PREFIX) &&
             current.hasNextPlaylist() && hasNextItem
         ) {
             result = current.nextMediaItem?.let { Video.from(it) }
+        } else if (episodeNext != null) {
+            result = episodeNext
         } else if (mNextSectionVideo != null && !current.isShuffled) {
             result = mNextSectionVideo
         } else if (hasNextItem) {
@@ -656,7 +787,7 @@ open class SuggestionsController(
         Log.d(TAG, String.format("continueShortsGroup: %s", group.title))
 
         mShortsContinueAction = hiddenVideoResolver.resolveGroup(
-            mContentService.continueGroupObserve(group.mediaGroup),
+            contentService.continueGroupObserve(group.mediaGroup),
             group.section
         )
             .subscribe(
@@ -1348,6 +1479,9 @@ open class SuggestionsController(
     companion object {
         private val TAG = SuggestionsController::class.java.simpleName
         private const val MAX_PLAYLIST_CONTINUATIONS = 20
+        private const val MAX_EPISODE_PLAYLIST_LOOKUPS = 4
+        private const val MIX_PLAYLIST_PREFIX = "RD"
+        private const val LIKED_PLAYLIST_ID = "LL"
         private const val CHAPTER_NOTIFICATION_ID = 565
 
         /**

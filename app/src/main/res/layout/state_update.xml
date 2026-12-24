@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The pinned Update section (StatePage, UpdateFoundData): Install update at the top, where a grid's first tile is, the version
      and its changes under it, left-justified. The changes scroll with Up and Down (see UpdateChangelog). Their width keeps them on the
-     screen while the rail is open, which moves the page by modern_rail_content_shift_expanded. On a right-to-left page the changes stay
+     screen while the rail is open, which moves the page by rail_content_shift_expanded. On a right-to-left page the changes stay
      left-justified, in the changelog's direction (textStart), as wide as their widest line at the column's right edge. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -13,13 +13,13 @@
     android:paddingBottom="@dimen/grid_end_margin">
 
     <LinearLayout
-        android:id="@+id/modern_state_actions"
+        android:id="@+id/state_actions"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal" />
 
     <TextView
-        android:id="@+id/modern_state_title"
+        android:id="@+id/state_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/state_actions_gap"
@@ -31,7 +31,7 @@
         android:textStyle="bold" />
 
     <ScrollView
-        android:id="@+id/modern_state_scroll"
+        android:id="@+id/state_scroll"
         android:layout_width="wrap_content"
         android:layout_height="0dp"
         android:layout_marginTop="@dimen/state_text_gap"
@@ -41,7 +41,7 @@
         android:scrollbars="none">
 
         <com.campsite1191.cove.ui.widgets.shrinkwrap.ShrinkWrapTextView
-            android:id="@+id/modern_state_text"
+            android:id="@+id/state_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:lineSpacingExtra="3sp"

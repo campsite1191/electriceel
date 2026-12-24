@@ -38,13 +38,13 @@ class SabrLiveHead(val headSequenceNumber: Int, val headTimeMs: Long, val wallTi
 
     companion object {
         @Volatile
-        private var sSource: Source? = null
+        private var sourceValue: Source? = null
 
         fun setSource(source: Source?) {
-            sSource = source
+            sourceValue = source
         }
 
-        fun getSource(): Source? = sSource
+        fun getSource(): Source? = sourceValue
     }
 
     override fun toString(): String = "head $headSequenceNumber at $headTimeMs ms"

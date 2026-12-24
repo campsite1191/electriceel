@@ -4,65 +4,65 @@ import java.util.Locale
 import java.util.TimeZone
 
 class LocaleManager private constructor() {
-    private var mLang: String? = null
-    private var mCountry: String? = null
-    private var mOffsetFromUtcMinutes: Int = 0
+    private var languageTag: String? = null
+    private var countryCode: String? = null
+    private var offsetFromUtcMinutes: Int = 0
 
     init {
         initLang()
         initUtcOffset()
     }
 
-    fun getLanguage(): String? = mLang
+    fun getLanguage(): String? = languageTag
 
     /**
      * Used in tests only
      */
     fun setLanguage(lang: String?) {
-        mLang = lang
+        languageTag = lang
     }
 
-    fun getCountry(): String? = mCountry
+    fun getCountry(): String? = countryCode
 
     /**
      * Used in tests only
      */
     fun setCountry(country: String?) {
-        mCountry = country
+        countryCode = country
     }
 
-    fun getUtcOffsetMinutes(): Int = mOffsetFromUtcMinutes
+    fun getUtcOffsetMinutes(): Int = offsetFromUtcMinutes
 
     private fun initLang() {
         val locale = getLocale()
 
         // Use BCP-47 code for language code to get content with correct language.
         // For example, BCP-47 has zn-CN for simplified Chinese and zh-TW for traditional Chinese.
-        mLang = locale.toLanguageTag()
+        languageTag = locale.toLanguageTag()
 
-        mCountry = locale.country
+        countryCode = locale.country
     }
 
     private fun initUtcOffset() {
         val tz = TimeZone.getDefault()
-        mOffsetFromUtcMinutes = tz.getOffset(System.currentTimeMillis()) / 1_000 / 60
+        offsetFromUtcMinutes = tz.getOffset(System.currentTimeMillis()) / 1_000 / 60
     }
 
     private fun getLocale(): Locale = Locale.getDefault()
 
     companion object {
-        private var sInstance: LocaleManager? = null
+        private var instance: LocaleManager? = null
 
         fun instance(): LocaleManager {
-            if (sInstance == null) {
-                sInstance = LocaleManager()
+            if (instance == null) {
+                instance = LocaleManager()
             }
 
-            return sInstance!!
+            return instance!!
         }
 
         fun unhold() {
-            sInstance = null
+            instance = null
         }
     }
 }

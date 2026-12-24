@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Panel over the browse content: it paints its own background (the scheme's color) and takes the touches meant for the
      content below (its account tiles are the focusable items) -->
-<com.campsite1191.cove.ui.modern.browse.AccountPickerView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.campsite1191.cove.ui.browse.AccountPickerView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -11,7 +11,7 @@
     tools:ignore="Overdraw,KeyboardInaccessibleWidget">
 
     <TextView
-        android:id="@+id/modern_picker_title"
+        android:id="@+id/picker_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
@@ -24,8 +24,8 @@
 
     <!-- The accounts in a row that scrolls with the focus when they don't fit, centered when they do (fillViewport). The
          focus rings are drawn by the picker (see AccountPickerView#dispatchDraw) -->
-    <com.campsite1191.cove.ui.modern.widgets.ModernScrollRow
-        android:id="@+id/modern_picker_scroll"
+    <com.campsite1191.cove.ui.components.ModernScrollRow
+        android:id="@+id/picker_scroll"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/picker_row_top"
@@ -35,7 +35,7 @@
 
         <!-- The screen margin as padding: the first and last accounts keep it, the row scrolls to keep it around the focus -->
         <LinearLayout
-            android:id="@+id/modern_picker_accounts"
+            android:id="@+id/picker_accounts"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:clipChildren="false"
@@ -44,10 +44,10 @@
             android:orientation="horizontal"
             android:paddingStart="@dimen/content_left"
             android:paddingEnd="@dimen/content_left" />
-    </com.campsite1191.cove.ui.modern.widgets.ModernScrollRow>
+    </com.campsite1191.cove.ui.components.ModernScrollRow>
 
     <TextView
-        android:id="@+id/modern_picker_guest"
+        android:id="@+id/picker_guest"
         android:layout_width="@dimen/picker_guest_width"
         android:layout_height="@dimen/player_button"
         android:layout_gravity="center_horizontal"
@@ -61,4 +61,4 @@
         android:text="@string/watch_as_guest"
         android:textColor="@color/pill_text"
         android:textSize="@dimen/player_pill_text" />
-</com.campsite1191.cove.ui.modern.browse.AccountPickerView>
+</com.campsite1191.cove.ui.browse.AccountPickerView>

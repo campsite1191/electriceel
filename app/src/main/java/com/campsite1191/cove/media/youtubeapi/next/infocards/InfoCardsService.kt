@@ -43,14 +43,14 @@ class InfoCardsService private constructor() {
 
     companion object {
         private val CLIENT: AppClient = AppClient.WEB_DUMMY
-        private var sInstance: InfoCardsService? = null
+        private var instance: InfoCardsService? = null
 
         fun instance(): InfoCardsService {
-            if (sInstance == null) {
-                sInstance = InfoCardsService()
+            if (instance == null) {
+                instance = InfoCardsService()
             }
 
-            return sInstance!!
+            return instance!!
         }
     }
 }

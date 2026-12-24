@@ -28,15 +28,16 @@ import java.net.URISyntaxException
 import retrofit2.Response
 
 abstract class VideoInfoServiceBase protected constructor() {
-    private val mDashInfoApi: DashInfoApi
-    private val mFileApi: FileApi
+    private val dashInfoApi: DashInfoApi
+    private val fileApi: FileApi
 
-    protected val mAppService: AppService
+    @get:JvmName("getMAppService")
+    protected val appService: AppService
 
     init {
-        mAppService = AppService.instance()
-        mDashInfoApi = RetrofitHelper.create(DashInfoApi::class.java)
-        mFileApi = RetrofitHelper.create(FileApi::class.java)
+        appService = AppService.instance()
+        dashInfoApi = RetrofitHelper.create(DashInfoApi::class.java)
+        fileApi = RetrofitHelper.create(FileApi::class.java)
     }
 
     protected fun transformFormats(videoInfo: VideoInfo?) {
@@ -75,7 +76,7 @@ abstract class VideoInfoServiceBase protected constructor() {
         }
         urlHolders.add(videoInfo.getUrlHolder())
 
-        val result = mAppService.bulkSigExtract(videoInfo.getClient(), extractNParams(urlHolders), extractSParams(urlHolders))
+        val result = appService.bulkSigExtract(videoInfo.getClient(), extractNParams(urlHolders), extractSParams(urlHolders))
 
         if (result != null) {
             val nParams = result.first
@@ -115,7 +116,7 @@ abstract class VideoInfoServiceBase protected constructor() {
         /**
          * By media server (the SABR URL's host): when its live head last timed out on both tries, elapsed realtime. Guarded by itself.
          */
-        private val sSabrHeadTimeouts = HashMap<String, Long>()
+        private val sabrHeadTimeouts = HashMap<String, Long>()
         private const val HTTP_FORBIDDEN = 403
 
         private fun extractSParams(urlHolders: List<VideoUrlHolder>): List<String?> {
@@ -184,12 +185,12 @@ abstract class VideoInfoServiceBase protected constructor() {
                 return -1
             }
 
-            synchronized(sSabrHeadTimeouts) {
-                val atMs = sSabrHeadTimeouts[host]
+            synchronized(sabrHeadTimeouts) {
+                val atMs = sabrHeadTimeouts[host]
                 val agoMs = if (atMs != null) SystemClock.elapsedRealtime() - atMs else -1L
 
                 if (agoMs >= SABR_HEAD_SKIP_MS) {
-                    sSabrHeadTimeouts.remove(host)
+                    sabrHeadTimeouts.remove(host)
                     return -1
                 }
 
@@ -202,13 +203,13 @@ abstract class VideoInfoServiceBase protected constructor() {
                 return
             }
 
-            synchronized(sSabrHeadTimeouts) {
+            synchronized(sabrHeadTimeouts) {
                 // A few servers a run: the ones before were of streams long gone
-                if (sSabrHeadTimeouts.size >= 16) {
-                    sSabrHeadTimeouts.clear()
+                if (sabrHeadTimeouts.size >= 16) {
+                    sabrHeadTimeouts.clear()
                 }
 
-                sSabrHeadTimeouts[host] = SystemClock.elapsedRealtime()
+                sabrHeadTimeouts[host] = SystemClock.elapsedRealtime()
             }
         }
 
@@ -235,7 +236,7 @@ abstract class VideoInfoServiceBase protected constructor() {
             return null
         }
 
-        return RetrofitHelper.get(mDashInfoApi.getDashInfoUrl(url))
+        return RetrofitHelper.get(dashInfoApi.getDashInfoUrl(url))
     }
 
     private fun getDashInfoContent(url: String?): DashInfoContent? {
@@ -243,7 +244,7 @@ abstract class VideoInfoServiceBase protected constructor() {
             return null
         }
 
-        return RetrofitHelper.get(mDashInfoApi.getDashInfoContent(url))
+        return RetrofitHelper.get(dashInfoApi.getDashInfoContent(url))
     }
 
     private fun getDashInfoHeaders(url: String?): DashInfoHeaders? {
@@ -253,7 +254,7 @@ abstract class VideoInfoServiceBase protected constructor() {
 
         // Range doesn't work???
         // return RetrofitHelper.getHeaders(mFileApi.getHeaders(url + SMALL_RANGE));
-        val response = RetrofitHelper.getResponse(mFileApi.getHeaders(url))
+        val response = RetrofitHelper.getResponse(fileApi.getHeaders(url))
 
         if (response != null && response.code() == HTTP_FORBIDDEN) {
             throw FormatUrlRefusedException(response.code())

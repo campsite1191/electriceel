@@ -242,7 +242,7 @@ class PlayerDataDefaultFormatTest {
 
         @Suppress("UNCHECKED_CAST")
         private fun subtitlesOffUntil(): MutableMap<String, Long> {
-            val field = PlayerData::class.java.getDeclaredField("mSubtitlesOffUntil")
+            val field = PlayerData::class.java.getDeclaredField("subtitlesOffByVideo")
             field.isAccessible = true
 
             return field.get(getData()) as MutableMap<String, Long>

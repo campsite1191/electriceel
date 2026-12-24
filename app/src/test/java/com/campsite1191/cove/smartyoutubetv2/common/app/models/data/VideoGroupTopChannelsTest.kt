@@ -142,17 +142,17 @@ class VideoGroupTopChannelsTest {
 
     private class TestMediaGroup(channelRow: Boolean, vararg videos: Video) : MediaGroup {
         private val mIsChannelRow = channelRow
-        private val mItems = ArrayList<MediaItem?>()
+        private val items = ArrayList<MediaItem?>()
 
         init {
             for (video in videos) {
-                mItems.add(SimpleMediaItem.from(video))
+                items.add(SimpleMediaItem.from(video))
             }
         }
 
         override val type: Int get() = MediaGroup.TYPE_HOME
 
-        override val mediaItems: List<MediaItem?> get() = mItems
+        override val mediaItems: List<MediaItem?> get() = items
 
         override val title: String get() = "Top channels you watch"
 
@@ -166,7 +166,7 @@ class VideoGroupTopChannelsTest {
 
         override val channelUrl: String? get() = null
 
-        override fun isEmpty(): Boolean = mItems.isEmpty()
+        override fun isEmpty(): Boolean = items.isEmpty()
 
         override val topic: Int get() = MediaGroup.TOPIC_NONE
 

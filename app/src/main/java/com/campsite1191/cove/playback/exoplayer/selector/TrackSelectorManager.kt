@@ -32,7 +32,7 @@ import java.util.TreeSet
  * (see VideoTrack#compareByPolicy, AudioTrack#compareByPolicy) and the tracks' own limits.
  */
 open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
-    private val mContext: Context = context.applicationContext
+    private val context: Context = context.applicationContext
     private val mBlacklist = HashMap<String, Int>()
 
     private var mTrackSelector: DefaultTrackSelector? = null
@@ -183,9 +183,9 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
                     continue
                 }
 
-                if (!PlayerTweaksDataEntryPoint.from(mContext).isAllFormatsUnlocked && !Utils.isFormatSupported(mContext, mediaTrack)) {
+                if (!PlayerTweaksDataEntryPoint.from(context).isAllFormatsUnlocked && !Utils.isFormatSupported(context, mediaTrack)) {
                     // The formats dialog says why its HDR ones are missing (see hasHiddenHdrFormats)
-                    renderer.hasHiddenHdr = renderer.hasHiddenHdr || Utils.isHdrUndecodable(mContext, mediaTrack)
+                    renderer.hasHiddenHdr = renderer.hasHiddenHdr || Utils.isHdrUndecodable(context, mediaTrack)
                     continue
                 }
 
@@ -591,7 +591,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
         // display's viewport, so it never picks above what the screen shows
         selector.setParameters(
             selector.buildUponParameters()
-                .setViewportSizeToPhysicalDisplaySize(mContext, true)
+                .setViewportSizeToPhysicalDisplaySize(context, true)
         )
     }
 
@@ -693,7 +693,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
 
     private fun bestByVideoPolicy(candidates: List<MediaTrack>): MediaTrack {
         // Unlocking all formats adds the device's unsupported ones to the dialog only: the auto pick stays playable
-        val skipUnsupported = PlayerTweaksDataEntryPoint.from(mContext).isAllFormatsUnlocked
+        val skipUnsupported = PlayerTweaksDataEntryPoint.from(context).isAllFormatsUnlocked
         var result: MediaTrack? = null
         var best: MediaTrack? = null
 
@@ -702,7 +702,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
                 best = candidate
             }
 
-            if (skipUnsupported && !Utils.isFormatSupported(mContext, candidate)) {
+            if (skipUnsupported && !Utils.isFormatSupported(context, candidate)) {
                 continue
             }
 
@@ -969,7 +969,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
             return trackGroups
         }
 
-        val preferredLanguage = fixLangCode(PlayerDataEntryPoint.from(mContext).audioLanguage)
+        val preferredLanguage = fixLangCode(PlayerDataEntryPoint.from(context).audioLanguage)
         val hasPreferred = !preferredLanguage.isNullOrEmpty()
 
         val original = ArrayList<TrackRow?>()
@@ -1173,7 +1173,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
             return trackGroupList
         }
 
-        val audioLanguage = fixLangCode(PlayerDataEntryPoint.from(mContext).audioLanguage)
+        val audioLanguage = fixLangCode(PlayerDataEntryPoint.from(context).audioLanguage)
 
         var resultLanguage: String? = null
         var originLanguage: String? = null
@@ -1328,7 +1328,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
     private fun isErrorInAudio(mediaTrack: MediaTrack): Boolean {
         val format = mediaTrack.format ?: return false
 
-        if (!PlayerTweaksDataEntryPoint.from(mContext).isUnsafeAudioFormatsEnabled) {
+        if (!PlayerTweaksDataEntryPoint.from(context).isUnsafeAudioFormatsEnabled) {
             return isUnsafeFormat(mediaTrack)
         }
 

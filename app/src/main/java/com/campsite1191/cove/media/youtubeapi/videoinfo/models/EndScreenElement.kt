@@ -84,72 +84,72 @@ class EndScreenElement : EndScreenItem {
         }
     }
 
-    private var mStyle: String? = null
+    private var styleValue: String? = null
 
-    private var mTitle: TextItem? = null
+    private var titleValue: TextItem? = null
 
-    private var mMetadata: TextItem? = null
+    private var metadataValue: TextItem? = null
 
-    private var mBadge: TextItem? = null
+    private var badgeValue: TextItem? = null
 
-    private var mThumbnails: List<Thumbnail>? = null
+    private var thumbnailsValue: List<Thumbnail>? = null
 
-    private var mVideoId: String? = null
+    private var videoIdValue: String? = null
 
-    private var mPlaylistId: String? = null
+    private var playlistIdValue: String? = null
 
-    private var mBrowseId: String? = null
+    private var browseIdValue: String? = null
 
-    private var mUrl: String? = null
+    private var urlValue: String? = null
 
-    private var mIsSubscribe = false
+    private var isSubscribeValue = false
 
-    private var mLeft = 0f
+    private var leftValue = 0f
 
-    private var mTop = 0f
+    private var topValue = 0f
 
-    private var mWidth = 0f
+    private var widthValue = 0f
 
-    private var mAspectRatio = 0f
+    private var aspectRatioValue = 0f
 
-    private var mStartMs: String? = null
+    private var startMsValue: String? = null
 
-    private var mEndMs: String? = null
+    private var endMsValue: String? = null
 
     override val type: Int get() {
-        if (mUrl != null) {
+        if (urlValue != null) {
             return EndScreenItem.TYPE_LINK
         }
 
-        if (mVideoId != null) {
-            return if (STYLE_PLAYLIST == mStyle && mPlaylistId != null) EndScreenItem.TYPE_PLAYLIST else EndScreenItem.TYPE_VIDEO
+        if (videoIdValue != null) {
+            return if (STYLE_PLAYLIST == styleValue && playlistIdValue != null) EndScreenItem.TYPE_PLAYLIST else EndScreenItem.TYPE_VIDEO
         }
 
-        if (mBrowseId != null) {
-            return if (mBrowseId!!.startsWith(PLAYLIST_BROWSE_PREFIX)) EndScreenItem.TYPE_PLAYLIST else EndScreenItem.TYPE_CHANNEL
+        if (browseIdValue != null) {
+            return if (browseIdValue!!.startsWith(PLAYLIST_BROWSE_PREFIX)) EndScreenItem.TYPE_PLAYLIST else EndScreenItem.TYPE_CHANNEL
         }
 
         return -1
     }
 
     override val title: String? get() {
-        return mTitle?.let { Helpers.toString(it.getText()) }
+        return titleValue?.let { Helpers.toString(it.getText()) }
     }
 
     override val metadata: String? get() {
-        return mMetadata?.let { Helpers.toString(it.getText()) }
+        return metadataValue?.let { Helpers.toString(it.getText()) }
     }
 
     override val badge: String? get() {
         val type = type
-        return if (mBadge != null && (type == EndScreenItem.TYPE_VIDEO || type == EndScreenItem.TYPE_PLAYLIST)) Helpers.toString(mBadge!!.getText()) else null
+        return if (badgeValue != null && (type == EndScreenItem.TYPE_VIDEO || type == EndScreenItem.TYPE_PLAYLIST)) Helpers.toString(badgeValue!!.getText()) else null
     }
 
     /**
      * The smallest image at least [MIN_IMAGE_WIDTH] wide, else the largest
      */
     override val imageUrl: String? get() {
-        val thumbnails = mThumbnails ?: return null
+        val thumbnails = thumbnailsValue ?: return null
         var result: Thumbnail? = null
 
         for (thumbnail in thumbnails) {
@@ -166,51 +166,51 @@ class EndScreenElement : EndScreenItem {
     }
 
     override val videoId: String? get() {
-        return mVideoId
+        return videoIdValue
     }
 
     override val playlistId: String? get() {
-        if (mPlaylistId != null) {
-            return mPlaylistId
+        if (playlistIdValue != null) {
+            return playlistIdValue
         }
 
-        return if (mBrowseId != null && mBrowseId!!.startsWith(PLAYLIST_BROWSE_PREFIX)) mBrowseId!!.substring(PLAYLIST_BROWSE_PREFIX.length) else null
+        return if (browseIdValue != null && browseIdValue!!.startsWith(PLAYLIST_BROWSE_PREFIX)) browseIdValue!!.substring(PLAYLIST_BROWSE_PREFIX.length) else null
     }
 
     override val channelId: String? get() {
-        return if (type == EndScreenItem.TYPE_CHANNEL) mBrowseId else null
+        return if (type == EndScreenItem.TYPE_CHANNEL) browseIdValue else null
     }
 
     override val url: String? get() {
-        return unwrapRedirect(mUrl)
+        return unwrapRedirect(urlValue)
     }
 
     override val isSubscribe: Boolean get() {
-        return mIsSubscribe
+        return isSubscribeValue
     }
 
     override val left: Float get() {
-        return mLeft
+        return leftValue
     }
 
     override val top: Float get() {
-        return mTop
+        return topValue
     }
 
     override val width: Float get() {
-        return mWidth
+        return widthValue
     }
 
     override val aspectRatio: Float get() {
-        return mAspectRatio
+        return aspectRatioValue
     }
 
     override val startMs: Long get() {
-        return parseMs(mStartMs)
+        return parseMs(startMsValue)
     }
 
     override val endMs: Long get() {
-        return parseMs(mEndMs)
+        return parseMs(endMsValue)
     }
 
     @Serializable
@@ -281,41 +281,41 @@ class EndScreenElement : EndScreenItem {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.style }.firstOrNull()
-        value0?.let { mStyle = it }
+        value0?.let { styleValue = it }
         val value1 = listOf(wire).mapNotNull { it?.title }.firstOrNull()
-        value1?.let { mTitle = it }
+        value1?.let { titleValue = it }
         val value2 = listOf(wire).mapNotNull { it?.metadata }.firstOrNull()
-        value2?.let { mMetadata = it }
+        value2?.let { metadataValue = it }
         val value3 = listOf(wire).mapNotNull { it?.thumbnailOverlays }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.thumbnailOverlayTimeStatusRenderer }.mapNotNull { it?.text }.firstOrNull()
         val value4 = listOf(wire).mapNotNull { it?.videoDuration }.firstOrNull()
         val value5 = listOf(wire).mapNotNull { it?.playlistLength }.firstOrNull()
         val value6 = value3 ?: value4
         val value7 = value6 ?: value5
-        value7?.let { mBadge = it }
+        value7?.let { badgeValue = it }
         val value8 = listOf(wire).mapNotNull { it?.image }.mapNotNull { it?.thumbnails }.flatMap { it ?: emptyList() }.takeIf { it.isNotEmpty() }
         val value9 = value8?.filterNotNull()?.takeIf { it.isNotEmpty() }
-        value9?.let { mThumbnails = it }
+        value9?.let { thumbnailsValue = it }
         val value10 = listOf(wire).mapNotNull { it?.endpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.videoId }.firstOrNull()
-        value10?.let { mVideoId = it }
+        value10?.let { videoIdValue = it }
         val value11 = listOf(wire).mapNotNull { it?.endpoint }.mapNotNull { it?.watchEndpoint }.mapNotNull { it?.playlistId }.firstOrNull()
-        value11?.let { mPlaylistId = it }
+        value11?.let { playlistIdValue = it }
         val value12 = listOf(wire).mapNotNull { it?.endpoint }.mapNotNull { it?.browseEndpoint }.mapNotNull { it?.browseId }.firstOrNull()
-        value12?.let { mBrowseId = it }
+        value12?.let { browseIdValue = it }
         val value13 = listOf(wire).mapNotNull { it?.endpoint }.mapNotNull { it?.urlEndpoint }.mapNotNull { it?.url }.firstOrNull()
-        value13?.let { mUrl = it }
+        value13?.let { urlValue = it }
         val value14 = listOf(wire).mapNotNull { it?.isSubscribe }.firstOrNull()
-        value14?.let { mIsSubscribe = it }
+        value14?.let { isSubscribeValue = it }
         val value15 = listOf(wire).mapNotNull { it?.left }.firstOrNull()
-        value15?.let { mLeft = it }
+        value15?.let { leftValue = it }
         val value16 = listOf(wire).mapNotNull { it?.top }.firstOrNull()
-        value16?.let { mTop = it }
+        value16?.let { topValue = it }
         val value17 = listOf(wire).mapNotNull { it?.width }.firstOrNull()
-        value17?.let { mWidth = it }
+        value17?.let { widthValue = it }
         val value18 = listOf(wire).mapNotNull { it?.aspectRatio }.firstOrNull()
-        value18?.let { mAspectRatio = it }
+        value18?.let { aspectRatioValue = it }
         val value19 = listOf(wire).mapNotNull { it?.startMs }.firstOrNull()
-        value19?.let { mStartMs = it }
+        value19?.let { startMsValue = it }
         val value20 = listOf(wire).mapNotNull { it?.endMs }.firstOrNull()
-        value20?.let { mEndMs = it }
+        value20?.let { endMsValue = it }
     }
 }

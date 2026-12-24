@@ -8,9 +8,9 @@ import kotlinx.serialization.encoding.Encoder
 
 @Serializable(with = RegularVideoFormat.JsonSerializer2::class)
 class RegularVideoFormat : VideoFormat() {
-    private var mAudioQuality: String? = null
+    private var audioQualityValue: String? = null
 
-    fun getAudioQuality(): String? = mAudioQuality
+    fun getAudioQuality(): String? = audioQualityValue
 
     @Serializable
     internal data class JsonWire(
@@ -67,64 +67,64 @@ class RegularVideoFormat : VideoFormat() {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.itag }.firstOrNull()
-        value0?.let { mITag = it }
+        value0?.let { iTag = it }
         val value1 = listOf(wire).mapNotNull { it?.url }.firstOrNull()
-        value1?.let { mUrl = it }
+        value1?.let { url = it }
         val value2 = listOf(wire).mapNotNull { it?.cipher }.firstOrNull()
-        value2?.let { mCipher = it }
+        value2?.let { cipher = it }
         val value3 = listOf(wire).mapNotNull { it?.signatureCipher }.firstOrNull()
-        value3?.let { mSignatureCipher = it }
+        value3?.let { signatureCipher = it }
         val value4 = listOf(wire).mapNotNull { it?.mimeType }.firstOrNull()
-        value4?.let { mMimeType = it }
+        value4?.let { mimeType = it }
         val value5 = listOf(wire).mapNotNull { it?.contentLength }.firstOrNull()
-        value5?.let { mContentLength = it }
+        value5?.let { contentLength = it }
         val value6 = listOf(wire).mapNotNull { it?.bitrate }.firstOrNull()
-        value6?.let { mBitrate = it }
+        value6?.let { bitrate = it }
         val value7 = listOf(wire).mapNotNull { it?.averageBitrate }.firstOrNull()
-        value7?.let { mAverageBitrate = it }
+        value7?.let { averageBitrate = it }
         val value8 = listOf(wire).mapNotNull { it?.projectionType }.firstOrNull()
-        value8?.let { mProjectionType = it }
+        value8?.let { projectionType = it }
         val value9 = listOf(wire).mapNotNull { it?.xtags }.firstOrNull()
-        value9?.let { mXtags = it }
+        value9?.let { xtags = it }
         val value10 = listOf(wire).mapNotNull { it?.audioTrack }.mapNotNull { it?.id }.firstOrNull()
-        value10?.let { mAudioTrackId = it }
+        value10?.let { audioTrackId = it }
         val value11 = listOf(wire).mapNotNull { it?.audioTrack }.mapNotNull { it?.audioIsDefault }.firstOrNull()
-        value11?.let { mIsDefaultAudio = it }
+        value11?.let { isDefaultAudio = it }
         val value12 = listOf(wire).mapNotNull { it?.audioTrack }.mapNotNull { it?.isAutoDubbed }.firstOrNull()
-        value12?.let { mIsAutoDubbed = it }
+        value12?.let { isAutoDubbed = it }
         val value13 = listOf(wire).mapNotNull { it?.width }.firstOrNull()
-        value13?.let { mWidth = it }
+        value13?.let { width = it }
         val value14 = listOf(wire).mapNotNull { it?.height }.firstOrNull()
-        value14?.let { mHeight = it }
+        value14?.let { height = it }
         val value15 = listOf(wire).mapNotNull { it?.fps }.firstOrNull()
-        value15?.let { mFps = it }
+        value15?.let { fps = it }
         val value16 = listOf(wire).mapNotNull { it?.qualityLabel }.firstOrNull()
-        value16?.let { mQualityLabel = it }
+        value16?.let { qualityLabel = it }
         val value17 = listOf(wire).mapNotNull { it?.quality }.firstOrNull()
-        value17?.let { mQuality = it }
+        value17?.let { quality = it }
         val value18 = listOf(wire).mapNotNull { it?.audioSampleRate }.firstOrNull()
-        value18?.let { mAudioSamplingRate = it }
+        value18?.let { audioSamplingRate = it }
         val value19 = listOf(wire).mapNotNull { it?.type }.firstOrNull()
-        value19?.let { mFormat = it }
+        value19?.let { format = it }
         val value20 = listOf(wire).mapNotNull { it?.approxDurationMs }.firstOrNull()
-        value20?.let { mApproxDurationMs = it }
+        value20?.let { approxDurationMs = it }
         val value21 = listOf(wire).mapNotNull { it?.lastModified }.firstOrNull()
-        value21?.let { mLastModified = it }
+        value21?.let { lastModified = it }
         val value22 = listOf(wire).mapNotNull { it?.targetDurationSec }.firstOrNull()
-        value22?.let { mTargetDurationSec = it }
+        value22?.let { targetDurationSec = it }
         val value23 = listOf(wire).mapNotNull { it?.maxDvrDurationSec }.firstOrNull()
-        value23?.let { mMaxDvrDurationSec = it }
+        value23?.let { maxDvrDurationSec = it }
         val value24 = listOf(wire).mapNotNull { it?.isDrc }.firstOrNull()
-        value24?.let { mIsDrc = it }
+        value24?.let { isDrc = it }
         val value25 = listOf(wire).mapNotNull { it?.isVb }.firstOrNull()
-        value25?.let { mIsVb = it }
+        value25?.let { isVb = it }
         val value26 = listOf(wire).mapNotNull { it?.captionTrack }.mapNotNull { it?.displayName }.firstOrNull()
-        value26?.let { mCaptionName = it }
+        value26?.let { captionName = it }
         val value27 = listOf(wire).mapNotNull { it?.captionTrack }.mapNotNull { it?.vssId }.firstOrNull()
-        value27?.let { mCaptionVssId = it }
+        value27?.let { captionVssId = it }
         val value28 = listOf(wire).mapNotNull { it?.captionTrack }.mapNotNull { it?.kind }.firstOrNull()
-        value28?.let { mCaptionKind = it }
+        value28?.let { captionKind = it }
         val value29 = listOf(wire).mapNotNull { it?.audioQuality }.firstOrNull()
-        value29?.let { mAudioQuality = it }
+        value29?.let { audioQualityValue = it }
     }
 }

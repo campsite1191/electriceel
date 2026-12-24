@@ -8,9 +8,9 @@ import kotlinx.serialization.encoding.Encoder
 
 @Serializable(with = VideoInfoReel.JsonSerializer2::class)
 class VideoInfoReel {
-    private var mVideoInfo: VideoInfo? = null
+    private var videoInfoValue: VideoInfo? = null
 
-    fun getVideoInfo(): VideoInfo? = mVideoInfo
+    fun getVideoInfo(): VideoInfo? = videoInfoValue
 
     @Serializable
     internal data class JsonWire(
@@ -27,6 +27,6 @@ class VideoInfoReel {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.playerResponse }.firstOrNull()
-        value0?.let { mVideoInfo = it }
+        value0?.let { videoInfoValue = it }
     }
 }

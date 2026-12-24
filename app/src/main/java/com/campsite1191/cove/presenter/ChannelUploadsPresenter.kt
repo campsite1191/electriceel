@@ -53,15 +53,15 @@ import kotlinx.coroutines.flow.onEach
 class ChannelUploadsPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mVideoActionPresenter: VideoActionPresenter,
-    private val mMediaServiceManager: MediaServiceManager,
-    private val mHiddenVideoResolver: HiddenVideoResolver,
-    private val mPlaylistOrderKeeper: PlaylistOrderKeeper,
+    private val mediaServiceManager: MediaServiceManager,
+    private val hiddenVideoResolver: HiddenVideoResolver,
+    private val playlistOrderKeeper: PlaylistOrderKeeper,
     private val mVideoMenuPresenter: VideoMenuPresenter,
     browseProcessorManager: BrowseProcessorManager
 ) : BasePresenter<ChannelUploadsView>(context),
     VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
-    private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var mUpdateAction: Job? = null
     private var mScrollAction: Job? = null
     private var mChannel: Video? = null
@@ -99,7 +99,7 @@ class ChannelUploadsPresenter @Inject constructor(
 
     // Holds the found videos until what hides some of them after a lookup is known (see HiddenVideoResolver). Replaced in tests.
     var mHiddenResolver: HiddenResolver =
-        HiddenResolver { _, found -> mHiddenVideoResolver.resolveGroup(found, null) }
+        HiddenResolver { _, found -> hiddenVideoResolver.resolveGroup(found, null) }
 
     fun interface PlaylistReader {
         fun read(playlistId: String): Flow<MediaGroup>
@@ -239,7 +239,7 @@ class ChannelUploadsPresenter @Inject constructor(
         }
 
         // A playlist, e.g. a pinned one or one opened with Open playlist (a card of the Playlists section: see MediaServiceManager.loadChannelRows)
-        return mPlaylistOrderKeeper.beforeLoad(item.findPlaylistId(), uploads)
+        return playlistOrderKeeper.beforeLoad(item.findPlaylistId(), uploads)
     }
 
     fun getChannel(): Video? = mChannel
@@ -280,7 +280,7 @@ class ChannelUploadsPresenter @Inject constructor(
 
     private fun disposeActions() {
         Coroutines.disposeActions(mUpdateAction, mScrollAction)
-        mMediaServiceManager.disposeActions()
+        mediaServiceManager.disposeActions()
         mBrowseProcessor.dispose()
     }
 
@@ -303,7 +303,7 @@ class ChannelUploadsPresenter @Inject constructor(
 
         val mediaGroup = group.mediaGroup
 
-        val continuation = mHiddenVideoResolver.resolveGroup(
+        val continuation = hiddenVideoResolver.resolveGroup(
             markShorts(getContentService().continueGroupObserve(mediaGroup))!!,
             group.section
         )
@@ -348,7 +348,7 @@ class ChannelUploadsPresenter @Inject constructor(
         view!!.showProgressBar(true)
 
         // The uploads group has no sidebar section (see update(MediaGroup))
-        mUpdateAction = mHiddenVideoResolver.resolveGroup(markShorts(group)!!, null)
+        mUpdateAction = hiddenVideoResolver.resolveGroup(markShorts(group)!!, null)
             .subscribe(
                 { mediaGroup -> update(mediaGroup) },
                 { error ->
@@ -584,7 +584,7 @@ class ChannelUploadsPresenter @Inject constructor(
         val lastPage = group?.mediaGroup
 
         if (getKind() != null && view != null && mSearchQuery == null && lastPage != null && lastPage.nextPageKey != null &&
-            mMediaServiceManager.shouldContinueTheGroup(context, group, true)
+            mediaServiceManager.shouldContinueTheGroup(context, group, true)
         ) {
             continueGroup(group)
         }
@@ -773,7 +773,7 @@ class ChannelUploadsPresenter @Inject constructor(
                         mLoadedVideos = videos
                     }
                 }
-                .cacheIn(mScope)
+                .cacheIn(scope)
         }
 
         return mPlaylistVideos!!

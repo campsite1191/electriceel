@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Left to right in every language, as the player controls: the video at the left, its panel at the right (the player
-     places the video with the same left offset, see ModernPlaybackFragment) -->
-<com.campsite1191.cove.ui.modern.playback.ShortsOverlay xmlns:android="http://schemas.android.com/apk/res/android"
+     places the video with the same left offset, see ComposePlaybackFragment) -->
+<com.campsite1191.cove.ui.playback.ShortsOverlay xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -9,7 +9,7 @@
     android:visibility="gone">
 
     <LinearLayout
-        android:id="@+id/modern_shorts_panel"
+        android:id="@+id/shorts_panel"
         android:layout_width="@dimen/shorts_panel_width"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/shorts_panel_left"
@@ -17,7 +17,7 @@
         android:orientation="vertical">
 
         <TextView
-            android:id="@+id/modern_shorts_title"
+            android:id="@+id/shorts_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
@@ -29,15 +29,15 @@
             android:textStyle="bold" />
 
         <include
-            android:id="@+id/modern_shorts_channel"
+            android:id="@+id/shorts_channel"
             layout="@layout/shorts_row" />
 
         <include
-            android:id="@+id/modern_shorts_subscribe"
+            android:id="@+id/shorts_subscribe"
             layout="@layout/shorts_row" />
 
         <LinearLayout
-            android:id="@+id/modern_shorts_actions"
+            android:id="@+id/shorts_actions"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/shorts_row_gap"
@@ -48,7 +48,7 @@
 
     <!-- Playback state over the video (placed by setVideoRect): play icon in the middle and time while paused -->
     <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/modern_shorts_state"
+        android:id="@+id/shorts_state"
         android:layout_width="@dimen/shorts_state_size"
         android:layout_height="@dimen/shorts_state_size"
         android:background="@drawable/shorts_state_bg"
@@ -59,7 +59,7 @@
         android:visibility="gone" />
 
     <TextView
-        android:id="@+id/modern_shorts_time"
+        android:id="@+id/shorts_time"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@drawable/duration_bg"
@@ -72,4 +72,4 @@
         android:textSize="@dimen/tile_meta_size"
         android:textStyle="bold"
         android:visibility="gone" />
-</com.campsite1191.cove.ui.modern.playback.ShortsOverlay>
+</com.campsite1191.cove.ui.playback.ShortsOverlay>

@@ -31,7 +31,7 @@ class InfoCardController :
     private var mVideoId: String? = null
 
     // Of mVideoId, null while not known
-    private var mItems: List<InfoCardItem>? = null
+    private var items: List<InfoCardItem>? = null
     private var mIsFetchStarted = false
 
     private var mShown: InfoCardItem? = null
@@ -102,7 +102,7 @@ class InfoCardController :
     private fun reset(videoId: String?) {
         Coroutines.disposeActions(mFetchAction)
         mVideoId = videoId
-        mItems = null
+        items = null
         mIsFetchStarted = false
         mTeaserTimer = TeaserTimer()
     }
@@ -116,7 +116,7 @@ class InfoCardController :
 
         // Not outside the player (e.g. the setting changed with the account): the next video starts it
         val player = getPlayer()
-        val items = mItems
+        val items = items
 
         if (player == null || !player.isEngineInitialized() || !isEnabled() || mVideoId == null ||
             (items != null && items.isEmpty())
@@ -125,7 +125,7 @@ class InfoCardController :
             return
         }
 
-        if (mItems == null) {
+        if (items == null) {
             fetch()
         }
 
@@ -152,7 +152,7 @@ class InfoCardController :
             return
         }
 
-        val items = mItems ?: return
+        val items = items ?: return
 
         val positionMs = player.getPositionMs()
         val item = mTeaserTimer.update(items, positionMs, SystemClock.elapsedRealtime(), player.isInfoCardShown())
@@ -175,7 +175,7 @@ class InfoCardController :
                     }
 
                     val cards = filterCards(items)
-                    mItems = cards
+                    this@InfoCardController.items = cards
                     Log.d(TAG, String.format("%s: %s info cards", videoId, cards.size))
 
                     if (cards.isEmpty()) {
@@ -189,7 +189,7 @@ class InfoCardController :
                     Log.e(TAG, String.format("%s: can't load the info cards: %s", videoId, error.message))
 
                     if (Helpers.equals(videoId, mVideoId)) {
-                        mItems = emptyList()
+                        items = emptyList()
                         stopPolling()
                     }
                 }

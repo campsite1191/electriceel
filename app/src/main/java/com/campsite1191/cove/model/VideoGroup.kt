@@ -751,7 +751,7 @@ class VideoGroup {
     }
 
     /**
-     * Also marks the video when the marking is enabled instead of hiding. A channel card is only marked.
+     * Marks a listed video in this section. A channel card is marked too.
      */
     private fun isAiListed(video: Video): Boolean {
         val isChannel = isChannelCard(video)
@@ -775,16 +775,6 @@ class VideoGroup {
         }
 
         val channelHandle = video.channelHandle ?: return false
-
-        if (isChannel) {
-            video.aiMarkList = manager.getChannelMarkedList(channelHandle, section)
-            return false
-        }
-
-        if (manager.isHidden(channelHandle, section)) {
-            manager.onHidden(video)
-            return true
-        }
 
         video.aiMarkList = manager.getMarkedList(channelHandle, section)
 

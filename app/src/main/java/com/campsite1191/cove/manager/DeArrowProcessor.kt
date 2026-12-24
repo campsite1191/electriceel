@@ -17,15 +17,15 @@ import kotlinx.coroutines.Job
  */
 @Singleton
 class DeArrowProcessor @Inject constructor(
-    private val mDeArrowData: DeArrowData,
-    private val mItemService: MediaItemService
+    private val deArrowData: DeArrowData,
+    private val itemService: MediaItemService
 ) : OnDataChange {
     private val tag = DeArrowProcessor::class.java.simpleName
-    private var mIsReplaceTitlesEnabled = false
-    private var mIsReplaceThumbnailsEnabled = false
+    private var isReplaceTitlesEnabled = false
+    private var isReplaceThumbnailsEnabled = false
 
     init {
-        mDeArrowData.registerOnChange(this)
+        deArrowData.registerOnChange(this)
         initData()
     }
 
@@ -34,8 +34,8 @@ class DeArrowProcessor @Inject constructor(
     }
 
     private fun initData() {
-        mIsReplaceTitlesEnabled = mDeArrowData.isReplaceTitlesEnabled
-        mIsReplaceThumbnailsEnabled = mDeArrowData.isReplaceThumbnailsEnabled
+        isReplaceTitlesEnabled = deArrowData.isReplaceTitlesEnabled
+        isReplaceThumbnailsEnabled = deArrowData.isReplaceThumbnailsEnabled
     }
 
     /**
@@ -44,7 +44,7 @@ class DeArrowProcessor @Inject constructor(
     fun create(onItemReady: BrowseProcessor.OnItemReady): BrowseProcessor = Session(onItemReady)
 
     private fun process(videoGroup: VideoGroup?, onItemReady: BrowseProcessor.OnItemReady): Job? {
-        if ((!mIsReplaceTitlesEnabled && !mIsReplaceThumbnailsEnabled) || videoGroup == null || videoGroup.isEmpty()) {
+        if ((!isReplaceTitlesEnabled && !isReplaceThumbnailsEnabled) || videoGroup == null || videoGroup.isEmpty()) {
             return null
         }
 
@@ -55,17 +55,17 @@ class DeArrowProcessor @Inject constructor(
             return null
         }
 
-        return mItemService.getDeArrowDataObserve(videoIds)
+        return itemService.getDeArrowDataObserve(videoIds)
             .subscribe({ deArrowData ->
                 val video = videoGroup.findVideoById(deArrowData.videoId)
                 // Gone from the group meanwhile (e.g. removed with the menu)
                 if (video == null) {
                     return@subscribe
                 }
-                if (mIsReplaceTitlesEnabled) {
+                if (isReplaceTitlesEnabled) {
                     video.deArrowTitle = deArrowData.title
                 }
-                if (mIsReplaceThumbnailsEnabled) {
+                if (isReplaceThumbnailsEnabled) {
                     video.altCardImageUrl = deArrowData.thumbnailUrl
                 }
                 onItemReady.onItemReady(video)
@@ -89,16 +89,16 @@ class DeArrowProcessor @Inject constructor(
         return result
     }
 
-    private inner class Session(private val mOnItemReady: BrowseProcessor.OnItemReady) : BrowseProcessor {
-        private var mResult: Job? = null
+    private inner class Session(private val onItemReady: BrowseProcessor.OnItemReady) : BrowseProcessor {
+        private var result: Job? = null
 
         override fun process(videoGroup: VideoGroup?) {
             // Kept when nothing was asked, as the processor's own request was
-            this@DeArrowProcessor.process(videoGroup, mOnItemReady)?.let { mResult = it }
+            this@DeArrowProcessor.process(videoGroup, onItemReady)?.let { result = it }
         }
 
         override fun dispose() {
-            Coroutines.disposeActions(mResult)
+            Coroutines.disposeActions(result)
         }
     }
 }

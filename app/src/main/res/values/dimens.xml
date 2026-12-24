@@ -123,13 +123,13 @@
     <!-- Tooltip MOD: extracted private values -->
     <dimen name="tooltip_y_offset_touch_mod">16dp</dimen>
 
-    <!-- Keyword filtering: the words of a feed on the whole screen (see KeywordWordsFragment) -->
+    <!-- Keyword filtering: the words of a feed on the whole screen (see KeywordWordsDestination) -->
     <!-- TV safe area: 5% of 960x540dp -->
     <dimen name="keyword_words_padding_horizontal">48dp</dimen>
     <dimen name="keyword_words_padding_vertical">27dp</dimen>
     <dimen name="keyword_words_section_spacing">16dp</dimen>
     <!-- The search bar of the settings screens, and the list of the settings it finds: the same in both skins, the gap under
-         the title's text, where the text starts. Its field is 32dp high (see modern_settings_list_top_under_search). -->
+         the title's text, where the text starts. Its field is 32dp high (see settings_list_top_under_search). -->
     <dimen name="settings_search_width">404dp</dimen>
     <dimen name="settings_search_title_gap">12dp</dimen>
     <!-- The button of the settings search history, at the end of the field: as high as the field (32dp), round -->
@@ -154,7 +154,7 @@
     <!-- A channel's avatar at the start of a side panel row, e.g. in Collaborators (see ButtonPreference) -->
     <dimen name="preference_avatar_size">32dp</dimen>
     <!-- The spinner at the end of a side panel row while its button's work runs, e.g. Check for updates (see
-         preference_widget_busy): the size of the marks of the modern pages' rows (modern_dialog_page_indicator), the gap of the
+         preference_widget_busy): the size of the marks of the modern pages' rows (dialog_page_indicator), the gap of the
          classic rows' icons (lb_preference_item_icon_margin_end) -->
     <dimen name="preference_busy_size">20dp</dimen>
     <dimen name="preference_busy_margin_start">16dp</dimen>
@@ -186,7 +186,7 @@
     <dimen name="info_card_subtitle_text_size">12sp</dimen>
     <dimen name="info_card_badge_text_size">11sp</dimen>
     <dimen name="info_card_badge_padding">2dp</dimen>
-    <!-- The changelog of the pinned Update section, in every skin (modern_state_update, fragment_update_found) -->
+    <!-- The changelog of the pinned Update section, in every skin (state_update, fragment_update_found) -->
     <dimen name="update_changelog_text_size">12sp</dimen>
     <!-- The classic skin's (fragment_update_found): from Install update to the version, from the version to its changes -->
     <dimen name="update_changelog_title_gap">24dp</dimen>

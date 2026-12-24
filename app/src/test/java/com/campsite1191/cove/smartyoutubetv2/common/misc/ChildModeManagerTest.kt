@@ -33,34 +33,34 @@ class ChildModeManagerTest {
     // What each account is subscribed to
     private val mSubscriptions: MutableMap<String?, List<String>> = HashMap()
     private val mLoads = ArrayList<String?>() // the account of each load
-    private lateinit var mContext: Context
+    private lateinit var context: Context
     private lateinit var mManager: ChildModeManager
-    private lateinit var mGeneralData: GeneralData
-    private var mAccount: String? = ACCOUNT
+    private lateinit var generalData: GeneralData
+    private var account: String? = ACCOUNT
     private var mIsNetworkDown = false
 
     @Before
     fun setUp() {
-        mContext = RuntimeEnvironment.getApplication()
+        context = RuntimeEnvironment.getApplication()
         // Reaches this test application's graph: the legacy static helpers keep its context.
-        GlobalPreferencesEntryPoint.from(mContext)
-        mGeneralData = GeneralDataEntryPoint.from(mContext)
-        mGeneralData.isChildModeEnabled = true
+        GlobalPreferencesEntryPoint.from(context)
+        generalData = GeneralDataEntryPoint.from(context)
+        generalData.isChildModeEnabled = true
         mSubscriptions[ACCOUNT] = listOf(SUBSCRIBED)
         mSubscriptions[OTHER_ACCOUNT] = listOf(NOT_SUBSCRIBED)
-        mManager = ChildModeEntryPoint.from(mContext)
-        mManager.resetForTesting({ load() }, { mAccount })
+        mManager = ChildModeEntryPoint.from(context)
+        mManager.resetForTesting({ load() }, { account })
     }
 
     @After
     fun tearDown() {
-        mGeneralData.isChildModeEnabled = false
+        generalData.isChildModeEnabled = false
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test
     fun everyChannelOpensWithoutChildMode() {
-        mGeneralData.isChildModeEnabled = false
+        generalData.isChildModeEnabled = false
 
         assertTrue(opens(NOT_SUBSCRIBED))
         assertFalse(mManager.isHidden(NOT_SUBSCRIBED))
@@ -151,7 +151,7 @@ class ChildModeManagerTest {
     @Test
     fun subscriptionsAreTheSelectedAccounts() {
         assertTrue(opens(SUBSCRIBED))
-        mAccount = OTHER_ACCOUNT
+        account = OTHER_ACCOUNT
 
         assertTrue(mManager.isHidden(NOT_SUBSCRIBED))
         assertTrue(opens(NOT_SUBSCRIBED))
@@ -161,7 +161,7 @@ class ChildModeManagerTest {
 
     @Test
     fun signedOutUsesTheChannelsOnTheDevice() {
-        mAccount = null
+        account = null
         mSubscriptions[null] = listOf(SUBSCRIBED)
 
         assertTrue(opens(SUBSCRIBED))
@@ -204,7 +204,7 @@ class ChildModeManagerTest {
 
     @Test
     fun channelCardsStayWithoutChildMode() {
-        mGeneralData.isChildModeEnabled = false
+        generalData.isChildModeEnabled = false
 
         val channelPage = createGroup(MediaGroup.TYPE_CHANNEL)
         channelPage.add(createChannel(NOT_SUBSCRIBED))
@@ -227,13 +227,13 @@ class ChildModeManagerTest {
     }
 
     private fun load(): Flow<List<String>> {
-        mLoads.add(mAccount)
+        mLoads.add(account)
 
         if (mIsNetworkDown) {
             return TestFlows.error(IllegalStateException("No network"))
         }
 
-        return TestFlows.just(mSubscriptions.getValue(mAccount))
+        return TestFlows.just(mSubscriptions.getValue(account))
     }
 
     /**
@@ -241,7 +241,7 @@ class ChildModeManagerTest {
      */
     private fun opens(channelId: String?): Boolean {
         val isOpened = booleanArrayOf(false)
-        mManager.checkChannel(mContext, channelId) { isOpened[0] = true }
+        mManager.checkChannel(context, channelId) { isOpened[0] = true }
         return isOpened[0]
     }
 

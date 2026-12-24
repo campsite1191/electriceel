@@ -1,4 +1,4 @@
-package com.campsite1191.cove.ui.modern.widgets
+package com.campsite1191.cove.ui.components
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

@@ -40,8 +40,8 @@ class TestHelpers : TestHelpersBase() {
         // Google Drive's (OAuth2Service): another client and scope than YouTube's. Written by signInDrive().
         private val TEST_DRIVE_TOKEN_FILE = File(System.getProperty("user.home"), ".config/MediaServiceCore/test_drive_refresh_token")
 
-        private var mAuthorization: String? = null // type: Bearer
-        private var mOAuth2Authorization: String? = null // type: Bearer
+        private var cachedAuthorization: String? = null // type: Bearer
+        private var oAuth2Authorization: String? = null // type: Bearer
 
         fun getPageIdToken(): String = "102307470137119736718"
 
@@ -49,7 +49,7 @@ class TestHelpers : TestHelpersBase() {
          * The account in ApiKeys or, when there's none, the one signed in with [signIn]
          */
         fun getAuthorization(): String {
-            mAuthorization?.let { return it }
+            cachedAuthorization?.let { return it }
 
             val refreshToken = readRefreshToken()
                 ?: throw IllegalStateException("No test account is signed in. Sign one in once with TestAccountSignIn.")
@@ -65,9 +65,9 @@ class TestHelpers : TestHelpersBase() {
                 throw IllegalStateException("Authorization is null: " + token.getError())
             }
 
-            mAuthorization = String.format("%s %s", token.getTokenType(), token.getAccessToken())
+            cachedAuthorization = String.format("%s %s", token.getTokenType(), token.getAccessToken())
 
-            return mAuthorization!!
+            return cachedAuthorization!!
         }
 
         /**
@@ -106,7 +106,7 @@ class TestHelpers : TestHelpersBase() {
             }
 
             writeRefreshToken(token.getRefreshToken())
-            mAuthorization = authorization
+            cachedAuthorization = authorization
 
             System.out.printf("Signed in to %s. The token is in %s%n", signedInEmail, TEST_TOKEN_FILE)
         }
@@ -201,13 +201,13 @@ class TestHelpers : TestHelpersBase() {
 
             val token: AccessToken = service.getAccessTokenWait(userCode.getDeviceCode())
             writeRefreshToken(TEST_DRIVE_TOKEN_FILE, token.getRefreshToken())
-            mOAuth2Authorization = String.format("%s %s", token.getTokenType(), token.getAccessToken())
+            oAuth2Authorization = String.format("%s %s", token.getTokenType(), token.getAccessToken())
 
             System.out.printf("Signed in to Google Drive. The token is in %s%n", TEST_DRIVE_TOKEN_FILE)
         }
 
         fun getOAuth2Authorization(): String {
-            mOAuth2Authorization?.let { return it }
+            oAuth2Authorization?.let { return it }
 
             val token: AccessToken? = OAuth2Service.instance().updateAccessToken(getDriveRefreshToken())
 
@@ -219,9 +219,9 @@ class TestHelpers : TestHelpersBase() {
                 throw IllegalStateException("Authorization is null")
             }
 
-            mOAuth2Authorization = String.format("%s %s", token.getTokenType(), token.getAccessToken())
+            oAuth2Authorization = String.format("%s %s", token.getTokenType(), token.getAccessToken())
 
-            return mOAuth2Authorization!!
+            return oAuth2Authorization!!
         }
 
         fun urlExists(url: String?): Boolean {

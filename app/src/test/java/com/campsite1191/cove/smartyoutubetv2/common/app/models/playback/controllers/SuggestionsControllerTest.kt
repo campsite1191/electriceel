@@ -23,6 +23,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.Playlist
@@ -34,6 +35,7 @@ import com.campsite1191.cove.view.PlaybackView
 import java.lang.reflect.Proxy
 import java.net.SocketTimeoutException
 import java.time.Duration
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -111,12 +113,90 @@ class SuggestionsControllerTest {
 
         val controller = TestController(current)
         controller.onNewVideo(current)
-
-        val field = SuggestionsController::class.java.getDeclaredField("mNextSectionVideo")
-        field.isAccessible = true
-        field.set(controller, video("section", null))
+        setEpisodeOrder(controller, current, video("episodeNext", null))
+        setField(controller, "mNextSectionVideo", video("section", null))
 
         assertEquals("mixNext", controller.getNext()!!.videoId)
+    }
+
+    @Test
+    fun inferredEpisodeOrderPrecedesSectionAndYoutubeSuggestions() {
+        val current = video("current", null)
+        current.nextMediaItem = SimpleMediaItem.from(video("youtubeNext", null))
+        val controller = TestController(current)
+        val episodeNext = video("episodeNext", null)
+
+        setEpisodeOrder(controller, current, episodeNext)
+        setField(controller, "mNextSectionVideo", video("sectionNext", null))
+
+        assertEquals("episodeNext", controller.getNext()!!.videoId)
+    }
+
+    @Test
+    fun playbackQueuePrecedesInferredEpisodeOrder() {
+        val current = video("current", null)
+        val queued = video("queued", null)
+        Playlist.instance().current = current
+        Playlist.instance().add(queued)
+        val controller = TestController(current)
+
+        setEpisodeOrder(controller, current, video("episodeNext", null))
+
+        assertEquals("queued", controller.getNext()!!.videoId)
+    }
+
+    @Test
+    fun shuffledPlaybackKeepsYoutubeNextInsteadOfInferredEpisodeOrder() {
+        val current = video("current", null).apply { isShuffled = true }
+        current.nextMediaItem = SimpleMediaItem.from(video("youtubeNext", null))
+        val controller = TestController(current)
+
+        setEpisodeOrder(controller, current, video("episodeNext", null))
+
+        assertEquals("youtubeNext", controller.getNext()!!.videoId)
+    }
+
+    @Test
+    fun aJumbledMembershipPlaylistSuppliesTheNextEpisode() {
+        val current = video("current", null).apply { title = "The Show S01E02" }
+        current.nextMediaItem = SimpleMediaItem.from(video("youtubeNext", null))
+        val controller = TestController(current)
+        val playlists = listOf(playlistInfo("The Show", "PLshow"))
+        val group = playlistGroup(
+            video("episode3", null).apply { title = "The Show S01E03" },
+            current,
+            video("episode1", null).apply { title = "The Show S01E01" }
+        )
+        setEpisodeServices(controller, playlists, mapOf("PLshow" to group))
+
+        resolveEpisodeOrder(controller, current)
+        pumpUntil { episodeOrderResolved(controller) }
+
+        assertEquals("episode3", controller.getNext()!!.videoId)
+    }
+
+    @Test
+    fun conflictingMembershipPlaylistsKeepTheExistingNextVideo() {
+        val current = video("current", null).apply { title = "The Show S01E02" }
+        current.nextMediaItem = SimpleMediaItem.from(video("youtubeNext", null))
+        val controller = TestController(current)
+        val playlists = listOf(playlistInfo("The Show", "PLone"), playlistInfo("The Show", "PLtwo"))
+        val first = playlistGroup(
+            video("episode1", null).apply { title = "The Show S01E01" },
+            current,
+            video("episode3", null).apply { title = "The Show S01E03" }
+        )
+        val second = playlistGroup(
+            video("episode1", null).apply { title = "The Show S01E01" },
+            current,
+            video("episode4", null).apply { title = "The Show S01E04" }
+        )
+        setEpisodeServices(controller, playlists, mapOf("PLone" to first, "PLtwo" to second))
+
+        resolveEpisodeOrder(controller, current)
+        pumpUntil { episodeOrderResolved(controller) }
+
+        assertEquals("youtubeNext", controller.getNext()!!.videoId)
     }
 
     /**
@@ -180,6 +260,7 @@ class SuggestionsControllerTest {
             val current = group.get(0)!!
             current.nextMediaItem = SimpleMediaItem.from(video("regular", null))
             val controller = ShortsController(current)
+            setEpisodeOrder(controller, current, video("episodeNext", null))
 
             assertTrue("type $type", controller.isShortsGroupPlaying())
             assertEquals("type $type", "s2", controller.getNext()!!.videoId)
@@ -449,6 +530,72 @@ class SuggestionsControllerTest {
         method.invoke(controller, video)
     }
 
+    private fun setEpisodeOrder(controller: SuggestionsController, current: Video, vararg episodes: Video) {
+        setField(controller, "mEpisodeOrderVideoId", current.videoId)
+        setField(controller, "mEpisodeOrder", listOf(current, *episodes))
+    }
+
+    private fun setField(controller: SuggestionsController, name: String, value: Any?) {
+        val field = SuggestionsController::class.java.getDeclaredField(name)
+        field.isAccessible = true
+        field.set(controller, value)
+    }
+
+    private fun episodeOrderResolved(controller: SuggestionsController): Boolean {
+        val field = SuggestionsController::class.java.getDeclaredField("mEpisodeOrderAction")
+        field.isAccessible = true
+        return (field.get(controller) as? Job)?.isCompleted == true
+    }
+
+    private fun resolveEpisodeOrder(controller: SuggestionsController, video: Video) {
+        val method = SuggestionsController::class.java.getDeclaredMethod("resolveEpisodeOrder", Video::class.java)
+        method.isAccessible = true
+        method.invoke(controller, video)
+    }
+
+    private fun setEpisodeServices(controller: SuggestionsController, playlists: List<PlaylistInfo>, groups: Map<String, MediaGroup>) {
+        val defaultMediaItemService = stub(MediaItemService::class.java, emptyMap())
+        val mediaItemService = Proxy.newProxyInstance(
+            MediaItemService::class.java.classLoader,
+            arrayOf(MediaItemService::class.java)
+        ) { _, method, args ->
+            if (method.name == "getPlaylistsInfoObserve") {
+                return@newProxyInstance TestFlows.just(playlists)
+            }
+
+            method.invoke(defaultMediaItemService, *(args ?: emptyArray<Any?>()))
+        } as MediaItemService
+        val defaultContentService = stub(ContentService::class.java, emptyMap())
+        val contentService = Proxy.newProxyInstance(
+            ContentService::class.java.classLoader,
+            arrayOf(ContentService::class.java)
+        ) { _, method, args ->
+            if (method.name == "getPlaylistVideosObserve") {
+                return@newProxyInstance TestFlows.just(groups[args?.get(0)]!!)
+            }
+
+            method.invoke(defaultContentService, *(args ?: emptyArray<Any?>()))
+        } as ContentService
+
+        setField(controller, "mMediaItemService", mediaItemService)
+        setField(controller, "contentService", contentService)
+    }
+
+    private fun playlistInfo(title: String, playlistId: String): PlaylistInfo = stub(
+        PlaylistInfo::class.java,
+        mapOf("getTitle" to title, "getPlaylistId" to playlistId, "isSelected" to true)
+    )
+
+    private fun playlistGroup(vararg videos: Video): MediaGroup = stub(
+        MediaGroup::class.java,
+        mapOf(
+            "getTitle" to "The Show",
+            "getType" to MediaGroup.TYPE_CHANNEL_UPLOADS,
+            "getMediaItems" to videos.map { SimpleMediaItem.from(it) },
+            "isEmpty" to videos.isEmpty()
+        )
+    )
+
     private fun video(videoId: String?, playlistId: String?): Video = Video().apply {
         this.videoId = videoId
         this.playlistId = playlistId
@@ -548,7 +695,11 @@ class SuggestionsControllerTest {
         private val player: PlaybackView = Proxy.newProxyInstance(
             PlaybackView::class.java.classLoader,
             arrayOf(PlaybackView::class.java)
-        ) { _, _, _ -> null } as PlaybackView
+        ) { _, method, _ -> if (method.name == "isEmbed") false else null } as PlaybackView
+
+        init {
+            setAltContext(RuntimeEnvironment.getApplication())
+        }
 
         override fun getPlayer(): PlaybackView? = player
 
@@ -582,7 +733,7 @@ class SuggestionsControllerTest {
             } as ContentService
 
             try {
-                setField("mContentService", service)
+                setField("contentService", service)
                 setField("mBrowseProcessor", BrowseProcessorManagerEntryPoint.from(RuntimeEnvironment.getApplication()).create { })
             } catch (e: Exception) {
                 throw IllegalStateException(e)

@@ -9,27 +9,27 @@ import kotlinx.serialization.encoding.Encoder
 
 @Serializable(with = TranslationLanguage.JsonSerializer2::class)
 class TranslationLanguage {
-    private var mLanguageCode: String? = null
+    private var languageCodeValue: String? = null
 
-    private var mLanguageName: TextItem? = null
+    private var languageNameValue: TextItem? = null
 
     /**
      * Of one kept between the runs (see TranslationLanguagesCache)
      */
-    private var mKeptLanguageName: String? = null
+    private var keptLanguageName: String? = null
 
     constructor()
 
     constructor(languageCode: String?, languageName: String?) {
-        mLanguageCode = languageCode
-        mKeptLanguageName = languageName
+        languageCodeValue = languageCode
+        keptLanguageName = languageName
     }
 
     val languageCode: String?
-        get() = mLanguageCode
+        get() = languageCodeValue
 
     val languageName: String?
-        get() = if (mLanguageName != null) mLanguageName.toString() else mKeptLanguageName
+        get() = if (languageNameValue != null) languageNameValue.toString() else keptLanguageName
 
     @Serializable
     internal data class JsonWire(
@@ -47,8 +47,8 @@ class TranslationLanguage {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.languageCode }.firstOrNull()
-        value0?.let { mLanguageCode = it }
+        value0?.let { languageCodeValue = it }
         val value1 = listOf(wire).mapNotNull { it?.languageName }.firstOrNull()
-        value1?.let { mLanguageName = it }
+        value1?.let { languageNameValue = it }
     }
 }

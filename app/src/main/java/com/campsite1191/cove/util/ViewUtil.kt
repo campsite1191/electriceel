@@ -171,56 +171,6 @@ object ViewUtil {
         return state?.newDrawable(view.resources)
     }
 
-    fun enableTransparentDialog(context: Context?, rootView: View?) {
-        if (context == null || rootView == null) {
-            return
-        }
-
-        // Usually null. Present only on parent fragment.
-        val mainContainer = rootView.findViewById<View>(R.id.dialog_panel_fragment_container)
-        val mainFrame = rootView.findViewById<View>(R.id.main_frame)
-        val itemsContainer = rootView.findViewById<View>(android.R.id.list)
-        val title = rootView.findViewById<View>(R.id.decor_title_container)
-        val transparent = ContextCompat.getColor(context, com.campsite1191.cove.R.color.transparent)
-        val semiTransparent = ContextCompat.getColor(context, com.campsite1191.cove.R.color.semi_grey)
-
-        // Disable shadow outline on parent fragment
-        if (mainContainer is FrameLayout) {
-            mainContainer.outlineProvider = ViewOutlineProvider.BACKGROUND
-        }
-        if (mainFrame is LinearLayout) {
-            mainFrame.setBackgroundColor(transparent)
-        }
-        if (itemsContainer is RecyclerView) {
-            // Set background for individual buttons in the list.
-            // This is the only way to do this because items haven't been added yet to the container.
-            itemsContainer.addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
-                override fun onChildViewAttachedToWindow(view: View) {
-                    view.setBackgroundResource(R.drawable.transparent_dialog_item_bg)
-                }
-
-                override fun onChildViewDetachedFromWindow(view: View) = Unit
-            })
-        }
-        if (title is FrameLayout) {
-            title.setBackgroundColor(transparent)
-            title.visibility = View.GONE
-        }
-    }
-
-    fun enableLeftDialog(context: Context?, rootView: View?) {
-        if (context == null || rootView == null) {
-            return
-        }
-
-        // Usually null. Present only on parent fragment.
-        val mainContainer = rootView.findViewById<View>(R.id.dialog_panel_fragment_container)
-
-        if (mainContainer is FrameLayout) {
-            (mainContainer.layoutParams as FrameLayout.LayoutParams).gravity = Gravity.START
-        }
-    }
-
     fun makeMonochrome(iconView: ImageView) {
         val colorMatrix = ColorMatrix()
         colorMatrix.setSaturation(0f)

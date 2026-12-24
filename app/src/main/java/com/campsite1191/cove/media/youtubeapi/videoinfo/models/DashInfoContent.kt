@@ -8,13 +8,13 @@ class DashInfoContent : DashInfoBase() {
      * Sequence-Number: 309188 (inaccurate???)
      */
     @RegExp("Sequence-Number: (\\d*)")
-    private var mLastSegmentNumStr: String? = null
+    private var lastSegmentNumStr: String? = null
 
     /**
      * Ingestion-Walltime-Us: 1664281048614296
      */
     @RegExp("Ingestion-Walltime-Us: (\\d*)")
-    private var mLastSegmentTimeUs: String? = null
+    private var lastSegmentTimeUs: String? = null
 
     // NOTE: may be absent on some streams<br></br>
     // First-Frame-Time-Us: 1664281048614296
@@ -25,7 +25,7 @@ class DashInfoContent : DashInfoBase() {
      * Stream-Duration-Us: 16642810
      */
     @RegExp("Stream-Duration-Us: (\\d*)")
-    private var mStreamDurationUs: String? = null
+    private var streamDurationUs: String? = null
 
     /**
      * Target-Duration-Us: 2000000 (inaccurate???)
@@ -33,9 +33,9 @@ class DashInfoContent : DashInfoBase() {
     // @RegExp("Target-Duration-Us: (\\d*)")
     // private String mSegmentDurationUs;
 
-    private var mLastSegmentNum = -1
-    private var mLastSegmentTimeMs = -1L
-    private var mStreamDurationMs = -1L
+    private var lastSegmentNumValue = -1
+    private var lastSegmentTimeMsValue = -1L
+    private var streamDurationMsValue = -1L
 
     /**
      * Of a field the segment doesn't have (a pattern matches only some, or an empty number), -1, as the headers' parse fails (see
@@ -43,26 +43,26 @@ class DashInfoContent : DashInfoBase() {
      * VideoInfo#sync). Parsed when it's read, the NumberFormatException failed the fetch, as the zero duration did (RFH1606Q #28).
      */
     override fun getLastSegmentNum(): Int {
-        if (mLastSegmentNum == -1) {
-            mLastSegmentNum = Helpers.parseInt(mLastSegmentNumStr)
+        if (lastSegmentNumValue == -1) {
+            lastSegmentNumValue = Helpers.parseInt(lastSegmentNumStr)
         }
 
-        return mLastSegmentNum
+        return lastSegmentNumValue
     }
 
     override fun getLastSegmentTimeMs(): Long {
-        if (mLastSegmentTimeMs == -1L) {
-            mLastSegmentTimeMs = Helpers.parseLong(mLastSegmentTimeUs) / 1_000
+        if (lastSegmentTimeMsValue == -1L) {
+            lastSegmentTimeMsValue = Helpers.parseLong(lastSegmentTimeUs) / 1_000
         }
 
-        return mLastSegmentTimeMs
+        return lastSegmentTimeMsValue
     }
 
     override fun getStreamDurationMs(): Long {
-        if (mStreamDurationMs == -1L) {
-            mStreamDurationMs = Helpers.parseLong(mStreamDurationUs) / 1_000
+        if (streamDurationMsValue == -1L) {
+            streamDurationMsValue = Helpers.parseLong(streamDurationUs) / 1_000
         }
 
-        return mStreamDurationMs
+        return streamDurationMsValue
     }
 }

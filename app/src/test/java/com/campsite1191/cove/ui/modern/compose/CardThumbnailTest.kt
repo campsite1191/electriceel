@@ -1,4 +1,4 @@
-package com.campsite1191.cove.ui.modern.compose
+package com.campsite1191.cove.ui.components
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Test

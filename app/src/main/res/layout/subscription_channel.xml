@@ -11,7 +11,7 @@
     android:paddingEnd="@dimen/search_suggestion_icon_start">
 
     <ImageView
-        android:id="@+id/modern_subs_avatar"
+        android:id="@+id/subs_avatar"
         android:layout_width="@dimen/subs_avatar"
         android:layout_height="@dimen/subs_avatar"
         android:layout_marginEnd="@dimen/search_suggestion_icon_start"
@@ -19,7 +19,7 @@
         android:importantForAccessibility="no" />
 
     <TextView
-        android:id="@+id/modern_subs_name"
+        android:id="@+id/subs_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:duplicateParentState="true"

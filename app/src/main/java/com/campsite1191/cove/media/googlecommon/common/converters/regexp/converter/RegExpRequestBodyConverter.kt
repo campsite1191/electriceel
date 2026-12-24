@@ -7,7 +7,7 @@ import okhttp3.RequestBody
 import retrofit2.Converter
 import retrofit2.internal.EverythingIsNonNull
 
-class RegExpRequestBodyConverter<T> constructor(private val mAdapter: RegExpTypeAdapter<T>) : Converter<T, RequestBody> {
+class RegExpRequestBodyConverter<T> constructor(private val adapter: RegExpTypeAdapter<T>) : Converter<T, RequestBody> {
     @EverythingIsNonNull
     override fun convert(value: T): RequestBody = RequestBody.create(MEDIA_TYPE, value!!.toString())
 

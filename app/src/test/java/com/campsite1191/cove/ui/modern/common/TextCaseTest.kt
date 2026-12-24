@@ -1,4 +1,4 @@
-package com.campsite1191.cove.ui.modern.common
+package com.campsite1191.cove.ui.components
 
 import java.util.Locale
 import org.junit.Assert.assertEquals

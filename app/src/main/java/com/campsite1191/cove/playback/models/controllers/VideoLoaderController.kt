@@ -57,7 +57,7 @@ open class VideoLoaderController : BasePlayerController() {
     private var mPlayerUIController: PlayerUIController? = null
     private var mVideoStateController: VideoStateController? = null
     private var mSponsorBlockController: SponsorBlockController? = null
-    private var mFormatInfoAction: Job? = null
+    private var formatInfoAction: Job? = null
 
     /**
      * The streams of the SABR video playing, fetched again to play on with (see refreshStreams)
@@ -68,7 +68,7 @@ open class VideoLoaderController : BasePlayerController() {
      * Fetched while the engine starts (see prefetchFormatInfo), for the video in mPrefetchVideoId
      */
     private var mPrefetchedFormatInfo: Flow<MediaItemFormatInfo>? = null
-    private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var mPrefetchVideoId: String? = null
 
     /**
@@ -859,7 +859,7 @@ open class VideoLoaderController : BasePlayerController() {
             mFormatsAskedMs = mPrefetchAskedMs
         }
 
-        mFormatInfoAction = takeFormatInfoObserve(video)
+        formatInfoAction = takeFormatInfoObserve(video)
             .subscribe(
                 { processFormatInfo(it) },
                 { error ->
@@ -887,7 +887,7 @@ open class VideoLoaderController : BasePlayerController() {
 
         mPrefetchAskedMs = System.currentTimeMillis()
         // Cached: its fetch isn't disposed with the load, which waits for it rather than fetching again
-        val prefetched = getFormatInfoObserve(videoId).cacheIn(mScope)
+        val prefetched = getFormatInfoObserve(videoId).cacheIn(scope)
         mPrefetchedFormatInfo = prefetched
         mPrefetchVideoId = videoId
         Coroutines.execute(prefetched, { }) // the load handles the error
@@ -1703,11 +1703,11 @@ open class VideoLoaderController : BasePlayerController() {
      */
     fun isMembersSkipPending(@Nullable video: Video?): Boolean = video != null && mMembersSkipVideoId != null && mMembersSkipVideoId == video.videoId
 
-    private fun isActionsRunning(): Boolean = Coroutines.isAnyActionRunning(mFormatInfoAction)
+    private fun isActionsRunning(): Boolean = Coroutines.isAnyActionRunning(formatInfoAction)
 
     private fun disposeActions() {
         getServiceManager().disposeActions()
-        Coroutines.disposeActions(mFormatInfoAction, mMusicAutoplayAction, mRefreshStreamsAction)
+        Coroutines.disposeActions(formatInfoAction, mMusicAutoplayAction, mRefreshStreamsAction)
         Utils.removeCallbacks(mReloadVideo, mLoadNext, mRestartEngine, mMetadataSync, mPrefetchNext, mRefreshStreams, mStopEndedLive)
         mReloadDueMs = -1
         mIsReloadWait = false

@@ -70,7 +70,7 @@ class ChannelUploadsResolver private constructor() {
 
         // The collaborations whose channels are read (a request each), of the first of the uploads
         private const val MAX_COLLABORATIONS = 5
-        private var sResolveAction: Job? = null
+        private var resolveAction: Job? = null
 
         /**
          * Once the subscriptions are known (see SubscriptionsManager.resolve). A newer call takes the place of a running one.
@@ -84,7 +84,7 @@ class ChannelUploadsResolver private constructor() {
 
             val cardItem = card
 
-            Coroutines.disposeActions(sResolveAction)
+            Coroutines.disposeActions(resolveAction)
 
             if (cardItem.channelId != null) {
                 callback.onChannelId(cardItem.channelId)
@@ -94,7 +94,7 @@ class ChannelUploadsResolver private constructor() {
             val name = getName(cardItem)
             LoadingManager.showLoading(context, true)
 
-            sResolveAction = SubscriptionsEntryPoint.from(context).resolve()
+            resolveAction = SubscriptionsEntryPoint.from(context).resolve()
                 .take(1)
                 .flatMapConcat {
                     val channelId = findSubscribedId(SubscriptionsEntryPoint.from(context).getChannelIds(name))
@@ -122,12 +122,12 @@ class ChannelUploadsResolver private constructor() {
 
             val cardItem = card
 
-            Coroutines.disposeActions(sResolveAction)
+            Coroutines.disposeActions(resolveAction)
 
             val name = getName(cardItem)
             LoadingManager.showLoading(context, true)
 
-            sResolveAction = SubscriptionsEntryPoint.from(context).resolve()
+            resolveAction = SubscriptionsEntryPoint.from(context).resolve()
                 .take(1)
                 .flatMapConcat {
                     val uploads = ChannelUploadsEntryPoint.from(context!!).obtainUploadsObservable(cardItem)

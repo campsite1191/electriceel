@@ -6,13 +6,13 @@
     android:paddingTop="@dimen/topbar_top">
 
     <LinearLayout
-        android:id="@+id/modern_top_bar_search_group"
+        android:id="@+id/top_bar_search_group"
         android:layout_width="wrap_content"
         android:layout_height="@dimen/search_box_height"
         android:layout_marginStart="@dimen/content_left"
         android:orientation="horizontal">
 
-        <!-- Also on the channel screen, on the same pixels (see modern_channel) -->
+        <!-- Also on the channel screen, on the same pixels (see channel) -->
         <include layout="@layout/search_box" />
 
         <!-- Watch later, History and My videos (Electric Eel): the Videos/Shorts toggle (see BrowsePresenter.toggleKind). Gone on
@@ -21,7 +21,7 @@
 
         <!-- While a filter has its quick toggle on (Electric Eel): the state of the filter, or the panel with them all -->
         <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/modern_top_bar_quick_toggle"
+            android:id="@+id/top_bar_quick_toggle"
             android:layout_width="@dimen/search_mic_size"
             android:layout_height="@dimen/search_mic_size"
             android:layout_marginStart="@dimen/search_box_gap"
@@ -36,7 +36,7 @@
 
         <!-- While a video plays in the background: back to it -->
         <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/modern_top_bar_background_video"
+            android:id="@+id/top_bar_background_video"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/search_box_height"
             android:layout_marginStart="@dimen/search_box_gap"
@@ -72,14 +72,14 @@
 
         <!-- Time over date, like the classic clock (Compose, see TitleClocks) -->
         <androidx.compose.ui.platform.ComposeView
-            android:id="@+id/modern_top_bar_clock"
+            android:id="@+id/top_bar_clock"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/clock_logo_gap"
             android:visibility="gone" />
 
         <ImageView
-            android:id="@+id/modern_top_bar_logo"
+            android:id="@+id/top_bar_logo"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/logo_height"
             android:adjustViewBounds="true"

@@ -22,14 +22,14 @@ class YouTubeSignInService private constructor() : SignInService {
     companion object {
         private val TAG = YouTubeSignInService::class.java.simpleName
         private const val MAX_REJECTED_HEADERS = 8
-        private var sInstance: YouTubeSignInService? = null
+        private var instance: YouTubeSignInService? = null
 
         fun instance(): YouTubeSignInService {
-            if (sInstance == null) {
-                sInstance = YouTubeSignInService()
+            if (instance == null) {
+                instance = YouTubeSignInService()
             }
 
-            return sInstance!!
+            return instance!!
         }
 
         private fun getAuthService(): AuthService = AuthService.instance()
@@ -37,58 +37,58 @@ class YouTubeSignInService private constructor() : SignInService {
         private fun getProfileName(account: Account?): String? = account?.profileName
     }
 
-    private val mAccountManager: YouTubeAccountManager = YouTubeAccountManager.instance(this)
+    private val accountManager: YouTubeAccountManager = YouTubeAccountManager.instance(this)
 
     /**
      * Of the selected account, made again before it expires (see AuthHeader#isFresh)
      */
-    private var mAuthHeader: AuthHeader? = null
+    private var authHeaderValue: AuthHeader? = null
 
     /**
      * One update of the authorization header at a time, the others wait for it. Not this object's lock, which selectAccount takes:
      * the update makes requests, which can take long (e.g. a slow network), and the account is changed on the main thread.
      */
-    private val mAuthHeadersLock: Any = Any()
+    private val authHeadersLock: Any = Any()
 
     /**
      * Changes when the header is invalidated, e.g. with the account (see invalidateCache): an update made before isn't used
      */
-    private var mAuthHeadersVersion: Int = 0
+    private var authHeadersVersion: Int = 0
 
     /**
      * Of the header the stored accounts are being synced with (see syncAccounts), -1 for none: one sync per header at a time
      */
-    private var mAccountsSyncVersion: Int = -1
+    private var accountsSyncVersion: Int = -1
 
     /**
      * The header kept by a run before may be taken (see KeptTokens), till one this run had is invalidated: then a new one is made
      */
-    private var mMayTakeKeptHeader: Boolean = true
+    private var mayTakeKeptHeaderValue: Boolean = true
 
     /**
      * The account of the requests made on this thread, when it has one of its own (see callAs)
      */
-    private val mCallAccount: ThreadLocal<CallAccount> = ThreadLocal()
+    private val callAccountValue: ThreadLocal<CallAccount> = ThreadLocal()
 
     /**
      * The authorization header of each refresh token the calls used (see callAs)
      */
-    private val mCallAuthorizations: MutableMap<String, AuthHeader> = HashMap()
+    private val callAuthorizations: MutableMap<String, AuthHeader> = HashMap()
 
     /**
      * Of the headers a request got 401 with, the refresh token each was made from, null for the selected account's: a request made with
      * one later (e.g. by a call that had it already) is retried with the one made instead (see onUnauthorized)
      */
-    private val mRejectedHeaders: MutableMap<String, String?> = object : LinkedHashMap<String, String?>() {
+    private val rejectedHeaders: MutableMap<String, String?> = object : LinkedHashMap<String, String?>() {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String?>?): Boolean = size > MAX_REJECTED_HEADERS
     }
 
     /**
      * When a 401 last made a header be made again (see AuthHeader#MIN_UNAUTHORIZED_INTERVAL_MS). Guarded by mRejectedHeaders.
      */
-    private var mUnauthorizedTimeMs: Long = 0
+    private var unauthorizedTimeMs: Long = 0
 
-    private val mCallAuthorizationsLock: Any = Any()
+    private val callAuthorizationsLock: Any = Any()
 
     private class CallAccount(val account: Account?)
 
@@ -96,7 +96,7 @@ class YouTubeSignInService private constructor() : SignInService {
         RetrofitOkHttpHelper.addUnauthorizedHandler(this::onUnauthorized)
 
         GlobalPreferencesEntryPoint.setOnInit {
-            mAccountManager.init()
+            accountManager.init()
             try {
                 updateAuthHeadersIfNeeded()
             } catch (e: Exception) {
@@ -106,14 +106,14 @@ class YouTubeSignInService private constructor() : SignInService {
         }
     }
 
-    override fun signInObserve(): Flow<String> = mAccountManager.signInObserve()
+    override fun signInObserve(): Flow<String> = accountManager.signInObserve()
 
     fun checkAuth() {
         updateAuthHeadersIfNeeded()
     }
 
     private fun updateAuthHeadersIfNeeded() {
-        synchronized(mAuthHeadersLock) {
+        synchronized(authHeadersLock) {
             while (!updateAuthHeaders()) {
                 Log.d(TAG, "Authorization header invalidated while updated. Updating again...")
             }
@@ -130,7 +130,7 @@ class YouTubeSignInService private constructor() : SignInService {
         var mayTakeKeptHeader = false
 
         synchronized(this) {
-            val authHeader = mAuthHeader
+            val authHeader = authHeaderValue
 
             if (authHeader != null &&
                 Helpers.equals(authHeader.header, RetrofitOkHttpHelper.authHeaders["Authorization"]) &&
@@ -139,9 +139,9 @@ class YouTubeSignInService private constructor() : SignInService {
                 return true
             }
 
-            version = mAuthHeadersVersion
-            account = mAccountManager.getSelectedAccount()
-            mayTakeKeptHeader = mMayTakeKeptHeader
+            version = authHeadersVersion
+            account = accountManager.getSelectedAccount()
+            mayTakeKeptHeader = mayTakeKeptHeaderValue
         }
 
         val refreshToken = if (account != null) (account as YouTubeAccount).getRefreshToken() else null
@@ -155,11 +155,11 @@ class YouTubeSignInService private constructor() : SignInService {
         }
 
         synchronized(this) {
-            if (version != mAuthHeadersVersion) {
+            if (version != authHeadersVersion) {
                 return false
             }
 
-            mAuthHeader = authHeader
+            authHeaderValue = authHeader
             syncWithRetrofit()
         }
 
@@ -175,26 +175,26 @@ class YouTubeSignInService private constructor() : SignInService {
      */
     private fun syncAccounts(version: Int) {
         synchronized(this) {
-            if (mAccountsSyncVersion == version || mAccountManager.isStorageSynced()) {
+            if (accountsSyncVersion == version || accountManager.isStorageSynced()) {
                 return
             }
 
-            mAccountsSyncVersion = version
+            accountsSyncVersion = version
         }
 
         Coroutines.runAsync {
             try {
-                val accounts: List<AccountInt>? = mAccountManager.getAccountsToSync()
+                val accounts: List<AccountInt>? = accountManager.getAccountsToSync()
 
                 synchronized(this) {
-                    if (version == mAuthHeadersVersion) {
-                        mAccountManager.syncStorage(accounts)
+                    if (version == authHeadersVersion) {
+                        accountManager.syncStorage(accounts)
                     }
                 }
             } finally {
                 synchronized(this) {
-                    if (mAccountsSyncVersion == version) {
-                        mAccountsSyncVersion = -1
+                    if (accountsSyncVersion == version) {
+                        accountsSyncVersion = -1
                     }
                 }
             }
@@ -203,33 +203,33 @@ class YouTubeSignInService private constructor() : SignInService {
 
     override fun isSigned(): Boolean {
         // Condition created for the case when a device in offline mode.
-        return mAccountManager.getSelectedAccount() != null
+        return accountManager.getSelectedAccount() != null
     }
 
-    override fun getAccounts(): List<Account> = mAccountManager.getAccounts() ?: emptyList()
+    override fun getAccounts(): List<Account> = accountManager.getAccounts() ?: emptyList()
 
-    override fun getSelectedAccount(): Account? = mAccountManager.getSelectedAccount()
+    override fun getSelectedAccount(): Account? = accountManager.getSelectedAccount()
 
     @Synchronized
     fun invalidateCache() {
-        if (mAuthHeader != null) {
-            mMayTakeKeptHeader = false
+        if (authHeaderValue != null) {
+            mayTakeKeptHeaderValue = false
         }
 
-        mAuthHeader = null
-        mAuthHeadersVersion++
+        authHeaderValue = null
+        authHeadersVersion++
     }
 
     // Fix empty content when quickly switch accounts???
     // An update of the header isn't waited for (see updateAuthHeaders): one made for the account before isn't used.
     @Synchronized
     override fun selectAccount(account: Account?) {
-        mAccountManager.selectAccount(account)
+        accountManager.selectAccount(account)
     }
 
     @Synchronized
     override fun removeAccount(account: Account?) {
-        mAccountManager.removeAccount(account)
+        accountManager.removeAccount(account)
     }
 
     override fun printDebugInfo(): String {
@@ -237,7 +237,7 @@ class YouTubeSignInService private constructor() : SignInService {
         var header = "none"
         var token = "none"
 
-        if (mAuthHeader != null) {
+        if (authHeaderValue != null) {
             header = "ok"
         }
 
@@ -297,7 +297,7 @@ class YouTubeSignInService private constructor() : SignInService {
         headers.clear()
 
         val selectedAccount = getSelectedAccount()
-        val authHeader = mAuthHeader
+        val authHeader = authHeaderValue
 
         if (authHeader != null && selectedAccount != null) {
             headers["Authorization"] = authHeader.header!!
@@ -311,16 +311,16 @@ class YouTubeSignInService private constructor() : SignInService {
 
     @Throws(Exception::class)
     override fun <T> callAs(account: Account?, callable: Callable<T>): T {
-        val previous = mCallAccount.get()
-        mCallAccount.set(CallAccount(account))
+        val previous = callAccountValue.get()
+        callAccountValue.set(CallAccount(account))
 
         try {
             return RetrofitOkHttpHelper.callWithAuthHeaders(createCallAuthHeaders(account), callable)
         } finally {
             if (previous != null) {
-                mCallAccount.set(previous)
+                callAccountValue.set(previous)
             } else {
-                mCallAccount.remove()
+                callAccountValue.remove()
             }
         }
     }
@@ -330,7 +330,7 @@ class YouTubeSignInService private constructor() : SignInService {
      */
     val isSelectedAccountCall: Boolean
         get() {
-            val callAccount = mCallAccount.get()
+            val callAccount = callAccountValue.get()
 
             if (callAccount == null) {
                 return true
@@ -372,8 +372,8 @@ class YouTubeSignInService private constructor() : SignInService {
         }
 
         // Not the lock of the selected account's: its header isn't held up by these
-        synchronized(mCallAuthorizationsLock) {
-            val authorization = mCallAuthorizations[refreshToken]
+        synchronized(callAuthorizationsLock) {
+            val authorization = callAuthorizations[refreshToken]
 
             if (authorization != null && authorization.isFresh()) {
                 return authorization.header
@@ -382,7 +382,7 @@ class YouTubeSignInService private constructor() : SignInService {
             val authHeader = createAuthHeader(refreshToken)
 
             if (authHeader != null) {
-                mCallAuthorizations[refreshToken] = authHeader
+                callAuthorizations[refreshToken] = authHeader
             }
 
             return authHeader?.header
@@ -400,18 +400,18 @@ class YouTubeSignInService private constructor() : SignInService {
         var refreshToken: String?
         var isRejected: Boolean
 
-        synchronized(mCallAuthorizationsLock) {
-            synchronized(mRejectedHeaders) {
-                isRejected = mRejectedHeaders.containsKey(header)
-                refreshToken = if (isRejected) mRejectedHeaders[header] else findCallRefreshToken(header)
+        synchronized(callAuthorizationsLock) {
+            synchronized(rejectedHeaders) {
+                isRejected = rejectedHeaders.containsKey(header)
+                refreshToken = if (isRejected) rejectedHeaders[header] else findCallRefreshToken(header)
 
                 if (!isRejected && refreshToken != null) {
                     if (!mayRemakeOnUnauthorized()) {
                         return null
                     }
 
-                    mCallAuthorizations.remove(refreshToken)
-                    mRejectedHeaders[header] = refreshToken
+                    callAuthorizations.remove(refreshToken)
+                    rejectedHeaders[header] = refreshToken
                     isRejected = true
                 }
             }
@@ -419,12 +419,12 @@ class YouTubeSignInService private constructor() : SignInService {
 
         if (!isRejected) {
             synchronized(this) {
-                synchronized(mRejectedHeaders) {
-                    if (mRejectedHeaders.containsKey(header)) {
+                synchronized(rejectedHeaders) {
+                    if (rejectedHeaders.containsKey(header)) {
                         // By another request meanwhile
-                        refreshToken = mRejectedHeaders[header]
-                    } else if (mAuthHeader != null && header == mAuthHeader!!.header && mayRemakeOnUnauthorized()) {
-                        mRejectedHeaders[header] = null
+                        refreshToken = rejectedHeaders[header]
+                    } else if (authHeaderValue != null && header == authHeaderValue!!.header && mayRemakeOnUnauthorized()) {
+                        rejectedHeaders[header] = null
                         invalidateCache()
                     } else {
                         return null
@@ -440,7 +440,7 @@ class YouTubeSignInService private constructor() : SignInService {
         }
 
         updateAuthHeadersIfNeeded()
-        val authHeader = mAuthHeader
+        val authHeader = authHeaderValue
 
         return authHeader?.header
     }
@@ -451,11 +451,11 @@ class YouTubeSignInService private constructor() : SignInService {
     private fun mayRemakeOnUnauthorized(): Boolean {
         val nowMs = System.currentTimeMillis()
 
-        if (nowMs >= mUnauthorizedTimeMs && nowMs - mUnauthorizedTimeMs < AuthHeader.MIN_UNAUTHORIZED_INTERVAL_MS) {
+        if (nowMs >= unauthorizedTimeMs && nowMs - unauthorizedTimeMs < AuthHeader.MIN_UNAUTHORIZED_INTERVAL_MS) {
             return false
         }
 
-        mUnauthorizedTimeMs = nowMs
+        unauthorizedTimeMs = nowMs
 
         return true
     }
@@ -464,7 +464,7 @@ class YouTubeSignInService private constructor() : SignInService {
      * Of a call's header (see callAs), null for another one
      */
     private fun findCallRefreshToken(header: String): String? {
-        for ((refreshToken, authHeader) in mCallAuthorizations) {
+        for ((refreshToken, authHeader) in callAuthorizations) {
             if (header == authHeader.header) {
                 return refreshToken
             }
@@ -474,6 +474,6 @@ class YouTubeSignInService private constructor() : SignInService {
     }
 
     override fun addOnAccountChange(listener: SignInService.OnAccountChange?) {
-        mAccountManager.addOnAccountChange(listener)
+        accountManager.addOnAccountChange(listener)
     }
 }

@@ -63,7 +63,7 @@ class VideoInfoSabrOnlyTest {
     @Test
     fun formatsWithUrlsArePlayable() {
         val format = sabrFormat(null)
-        set(format, "mUrl", "https://rr1---sn-test.googlevideo.com/videoplayback?itag=140&source=yt_live_broadcast")
+        set(format, "url", "https://rr1---sn-test.googlevideo.com/videoplayback?itag=140&source=yt_live_broadcast")
 
         assertFalse(info(false, true, format).isUnplayable())
     }
@@ -75,7 +75,7 @@ class VideoInfoSabrOnlyTest {
     @Test
     fun aRefusedFormatUrlLeavesTheSabrUrl() {
         val format = sabrFormat(null)
-        set(format, "mUrl", "https://rr1---sn-test.googlevideo.com/videoplayback?itag=140&source=yt_live_broadcast&live=1")
+        set(format, "url", "https://rr1---sn-test.googlevideo.com/videoplayback?itag=140&source=yt_live_broadcast&live=1")
         val videoInfo = info(true, true, format)
         assertFalse(format.isBroken())
 
@@ -100,9 +100,9 @@ class VideoInfoSabrOnlyTest {
     @Test
     fun formatsWithUrlsOrCiphersAreNotSabrFormats() {
         val withUrl = sabrFormat("221-7064")
-        set(withUrl, "mUrl", "https://rr1---sn-test.googlevideo.com/videoplayback?itag=248")
+        set(withUrl, "url", "https://rr1---sn-test.googlevideo.com/videoplayback?itag=248")
         val withCipher = sabrFormat("221-7064")
-        set(withCipher, "mSignatureCipher", "s=abc&sp=sig&url=https%3A%2F%2Frr1---sn-test.googlevideo.com%2Fvideoplayback")
+        set(withCipher, "signatureCipher", "s=abc&sp=sig&url=https%3A%2F%2Frr1---sn-test.googlevideo.com%2Fvideoplayback")
 
         assertFalse(info(false, false, withUrl).isSabrFormats())
         assertFalse(info(false, false, withCipher).isSabrFormats())
@@ -113,27 +113,27 @@ class VideoInfoSabrOnlyTest {
         val none = VideoInfo()
         assertFalse(none.isSabrFormats())
 
-        set(none, "mAdaptiveFormats", emptyList<AdaptiveVideoFormat>())
+        set(none, "adaptiveFormatsValue", emptyList<AdaptiveVideoFormat>())
         assertFalse(none.isSabrFormats())
     }
 
     companion object {
         private fun info(isLive: Boolean, isLiveContent: Boolean, format: AdaptiveVideoFormat): VideoInfo {
             val details = VideoDetails()
-            set(details, "mIsLive", isLive)
-            set(details, "mIsLiveContent", isLiveContent)
+            set(details, "isLiveValue", isLive)
+            set(details, "isLiveContentValue", isLiveContent)
             val info = VideoInfo()
-            set(info, "mVideoDetails", details)
-            set(info, "mAdaptiveFormats", listOf(format))
+            set(info, "videoDetailsValue", details)
+            set(info, "adaptiveFormatsValue", listOf(format))
 
             return info
         }
 
         private fun sabrFormat(index: String?): AdaptiveVideoFormat {
             val format = AdaptiveVideoFormat()
-            set(format, "mMimeType", "video/webm; codecs=\"vp9\"")
+            set(format, "mimeType", "video/webm; codecs=\"vp9\"")
             if (index != null) {
-                set(format, "mIndex", index)
+                set(format, "indexValue", index)
             }
 
             return format

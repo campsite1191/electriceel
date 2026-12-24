@@ -19,7 +19,7 @@ class WarmUpsTest {
     @Before
     fun setUp() {
         WarmUps.resetForTesting()
-        WarmUps.sClock = WarmUps.Clock { now.get() }
+        WarmUps.clock = WarmUps.Clock { now.get() }
     }
 
     @After

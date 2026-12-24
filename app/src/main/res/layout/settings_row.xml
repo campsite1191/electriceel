@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A card of a settings screen (modern_settings_page), or a menu of a page of menus only (modern_dialog_page): a line high, more
+<!-- A card of a settings screen (settings_page), or a menu of a page of menus only (dialog_page): a line high, more
      for a title that wraps, never cut -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -15,7 +15,7 @@
     android:paddingBottom="@dimen/settings_row_padding">
 
     <TextView
-        android:id="@+id/modern_settings_row_text"
+        android:id="@+id/settings_row_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical|start"

@@ -206,7 +206,7 @@ class VideoGroupHideWatchedTest {
     }
 
     private class TestMediaGroup(type: Int, vararg videos: Video) : MediaGroup {
-        private val mType = type
+        private val groupType = type
         private val items = ArrayList<MediaItem?>()
 
         init {
@@ -215,7 +215,7 @@ class VideoGroupHideWatchedTest {
             }
         }
 
-        override val type: Int get() = mType
+        override val type: Int get() = groupType
 
         override val mediaItems: List<MediaItem?> get() = items
 

@@ -5,9 +5,9 @@ abstract class DashInfoBase : DashInfo {
         private const val MAX_DURATION_MS = 24 * 60 * 60 * 1_000
     }
 
-    private var mSegmentDurationUs = -1
-    private var mStartSegmentNum = -1
-    private var mStartTimeMs = -1L
+    private var segmentDurationUsValue = -1
+    private var startSegmentNumValue = -1
+    private var startTimeMs = -1L
 
     protected abstract fun getLastSegmentNum(): Int
 
@@ -16,12 +16,12 @@ abstract class DashInfoBase : DashInfo {
     protected abstract fun getStreamDurationMs(): Long
 
     override fun getSegmentDurationUs(): Int {
-        if (mSegmentDurationUs == -1) {
+        if (segmentDurationUsValue == -1) {
             // mSegmentDurationMs = (int) (getStreamDurationMs() / getLastSegmentNum());
-            mSegmentDurationUs = (getStreamDurationMs() / getLastSegmentNum().toFloat() * 1_000).toInt()
+            segmentDurationUsValue = (getStreamDurationMs() / getLastSegmentNum().toFloat() * 1_000).toInt()
         }
 
-        return mSegmentDurationUs
+        return segmentDurationUsValue
     }
 
     // override fun getStartTimeMs(): Long {
@@ -43,7 +43,7 @@ abstract class DashInfoBase : DashInfo {
      * fetch (RFH1606Q #28 l8WR0U2umJU). The dash info is asked again then (see VideoInfoServiceBase#getDashInfo).
      */
     override fun getStartSegmentNum(): Int {
-        if (mStartSegmentNum == -1) {
+        if (startSegmentNumValue == -1) {
             val segmentDurationUs = getSegmentDurationUs()
 
             if (segmentDurationUs <= 0) {
@@ -52,10 +52,10 @@ abstract class DashInfoBase : DashInfo {
 
             val maxSegmentCount = (MAX_DURATION_MS * 1_000L / segmentDurationUs).toInt()
             val startSegment = getLastSegmentNum() - maxSegmentCount
-            mStartSegmentNum = Math.max(startSegment, 0)
+            startSegmentNumValue = Math.max(startSegment, 0)
         }
 
-        return mStartSegmentNum
+        return startSegmentNumValue
     }
 
     /**

@@ -60,7 +60,7 @@ class SecondSubtitlesController :
     // Of mKey, null till loaded
     @Nullable
     private var mLoaded: Subtitle? = null
-    private var mLoadAction: Job? = null
+    private var loadAction: Job? = null
 
     /**
      * A language the second subtitles can be shown in
@@ -165,7 +165,7 @@ class SecondSubtitlesController :
     fun getLanguages(): List<Language> = listLanguages(mSubtitles)
 
     private fun reset(@Nullable videoId: String?) {
-        Coroutines.disposeActions(mLoadAction)
+        Coroutines.disposeActions(loadAction)
         mVideoId = videoId
         mSubtitles = null
         mIsLive = false
@@ -185,7 +185,7 @@ class SecondSubtitlesController :
 
         if (source == null) {
             if (mKey != null) {
-                Coroutines.disposeActions(mLoadAction)
+                Coroutines.disposeActions(loadAction)
                 mKey = null
                 mLoaded = null
                 apply()
@@ -197,11 +197,11 @@ class SecondSubtitlesController :
         // The video's loaded again (e.g. the error fixer's reload): the second subtitles are the same, with other URLs
         val key = mFirstLanguage + "|" + language
 
-        if (key == mKey && (mLoaded != null || Coroutines.isAnyActionRunning(mLoadAction) || !retry)) {
+        if (key == mKey && (mLoaded != null || Coroutines.isAnyActionRunning(loadAction) || !retry)) {
             return
         }
 
-        Coroutines.disposeActions(mLoadAction)
+        Coroutines.disposeActions(loadAction)
 
         // Not under other first subtitles than theirs
         if (key != mKey && mLoaded != null) {
@@ -214,7 +214,7 @@ class SecondSubtitlesController :
         val visitorCookie = mVisitorCookie
         val context = getContext()
 
-        mLoadAction = Coroutines.fromCallable { load(source, visitorCookie) }
+        loadAction = Coroutines.fromCallable { load(source, visitorCookie) }
             .subscribe(
                 { subtitle ->
                     Log.d(TAG, String.format("%s: %s second subtitle events", videoId, subtitle.eventTimeCount))

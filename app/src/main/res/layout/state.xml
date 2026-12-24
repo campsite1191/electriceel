@@ -10,14 +10,14 @@
     android:paddingEnd="@dimen/grid_end_margin">
 
     <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/modern_state_icon"
+        android:id="@+id/state_icon"
         android:layout_width="@dimen/state_icon_size"
         android:layout_height="@dimen/state_icon_size"
         android:importantForAccessibility="no"
         app:tint="?attr/TextSecondary" />
 
     <TextView
-        android:id="@+id/modern_state_title"
+        android:id="@+id/state_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/state_gap"
@@ -29,7 +29,7 @@
         android:textStyle="bold" />
 
     <TextView
-        android:id="@+id/modern_state_text"
+        android:id="@+id/state_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/state_text_gap"
@@ -39,7 +39,7 @@
         android:textSize="@dimen/state_text_size" />
 
     <TextView
-        android:id="@+id/modern_state_details"
+        android:id="@+id/state_details"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/state_text_gap"
@@ -51,7 +51,7 @@
         android:textSize="@dimen/tile_meta_size" />
 
     <LinearLayout
-        android:id="@+id/modern_state_actions"
+        android:id="@+id/state_actions"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/state_actions_gap"

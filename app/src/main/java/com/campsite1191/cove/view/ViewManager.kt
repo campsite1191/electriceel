@@ -1,52 +1,54 @@
 package com.campsite1191.cove.view
 
 import android.app.Activity
-import android.app.Fragment
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
 import android.util.Log
-import androidx.annotation.NonNull
-import androidx.core.view.isNotEmpty
-import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.di.ChannelEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
-import com.campsite1191.cove.di.MediaServiceEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.SearchEntryPoint
-import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.MotherActivity
+import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.helpers.FileHelpers
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.lang.ref.WeakReference
 import java.util.Collections
-import java.util.Stack
 import java.util.WeakHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * Navigation of the app's screens. There is one activity; the screens are Navigation Compose destinations.
+ * Directions come from the presenters (by view class), the single activity's navigator turns them into routes.
+ */
 @Singleton
 class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
+    /** Turns the app's view transitions into NavHost work. */
+    interface ViewNavigator {
+        fun open(viewClass: Class<*>, forceStart: Boolean): Boolean
+        fun back(): Boolean
+        fun canGoBack(): Boolean
+    }
+
     private val context: Context = appContext
-    private val viewMapping: MutableMap<Class<*>, Class<out Activity>> = HashMap()
-    private val parentMapping: MutableMap<Class<out Activity>, Class<out Activity>> = HashMap()
-    private val activityStack = Stack<Class<out Activity>>()
-    private var rootActivity: Class<out Activity>? = null
-    private var defaultTop: Class<out Activity>? = null
+    private var navigator: ViewNavigator? = null
+    private var currentTopView: Class<*>? = null
+    private var rootView: Class<*>? = null
+    private var defaultTop: Class<*>? = null
     private var isMoveToBackEnabled = false
     private var isFinished = false
     private var isPlayerOnlyModeEnabled = false
-    private var pendingActivityMs = 0L
-    private var pendingActivityClass: Class<*>? = null
+    private var pendingViewMs = 0L
+    private var pendingViewClass: Class<*>? = null
     private var onFinish: MutableSet<Runnable>? = null
 
     /**
@@ -57,26 +59,28 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
         MotherActivity.invalidate()
     }
 
-    @Suppress("UNUSED_PARAMETER")
+    fun setNavigator(navigator: ViewNavigator?) {
+        this.navigator = navigator
+    }
+
+    /** The destination shown is now [viewClass], or null between destinations. */
+    fun onViewChanged(viewClass: Class<*>?) {
+        currentTopView = viewClass
+    }
+
     fun startView(viewClass: Class<*>, forceStart: Boolean) {
-        // Skip starting activity twice to get rid of pausing/resuming activity cycle
-        if (Utils.isAppInForegroundFixed(context) && topView == viewClass) {
+        // Skip starting the same screen twice to get rid of duplicate navigation
+        if (!forceStart && Utils.isAppInForegroundFixed(context) && topView == viewClass) {
             return
         }
 
-        isMoveToBackEnabled = false // Essential part or new view will be pause immediately
+        isMoveToBackEnabled = false
 
-        // if (!forceStart && doThrottle()) {
-        //    Log.d(TAG, "Too many events. Skipping startView...");
-        //    return;
-        // }
+        pendingViewMs = System.currentTimeMillis()
+        pendingViewClass = viewClass
 
-        val activityClass = viewMapping[viewClass]
-
-        if (activityClass != null) {
-            startActivity(activityClass)
-        } else {
-            Log.e(TAG, "Activity not registered for view " + viewClass.simpleName)
+        if (navigator?.open(viewClass, forceStart) != true) {
+            Log.e(TAG, "No navigator for view " + viewClass.simpleName)
         }
     }
 
@@ -84,218 +88,35 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
         startView(viewClass, false)
     }
 
-    fun register(
-        viewClass: Class<*>,
-        activityClass: Class<out Activity>,
-        parentActivityClass: Class<out Activity>? = null
-    ) {
-        viewMapping[viewClass] = activityClass
-
-        if (parentActivityClass != null) {
-            parentMapping[activityClass] = parentActivityClass
-        }
+    fun setRoot(viewClass: Class<*>) {
+        rootView = viewClass
     }
 
-    fun unregister(viewClass: Class<*>) {
-        viewMapping.remove(viewClass)
-    }
-
-    /**
-     * Before the activities of another skin are registered (see Skins): a parent of the old ones would match the new ones too
-     * when they extend them
-     */
-    fun unregisterAll() {
-        viewMapping.clear()
-        parentMapping.clear()
-    }
-
-    /**
-     * The activities of another skin show the same views (see Skins): the ones to go back to are the new ones
-     *
-     * @param replacements the new activity of each old one
-     */
-    fun replaceActivities(replacements: Map<Class<out Activity>, Class<out Activity>>) {
-        for (i in activityStack.indices) {
-            val replacement = replacements[activityStack[i]]
-
-            if (replacement != null) {
-                activityStack[i] = replacement
-            }
-        }
-
-        // The new one may be in the stack already
-        val added = HashSet<Class<out Activity>>()
-        for (i in activityStack.indices.reversed()) {
-            if (!added.add(activityStack[i])) {
-                activityStack.removeAt(i)
-            }
-        }
-
-        val defaultTop = defaultTop
-        if (defaultTop != null && replacements.containsKey(defaultTop)) {
-            this.defaultTop = replacements[defaultTop]
-        }
-    }
-
-    fun getActivity(viewClass: Class<*>): Class<out Activity>? = viewMapping[viewClass]
-
-    fun getView(activityClass: Class<out Activity>): Class<*>? = Helpers.getKey(viewMapping, activityClass)
-
-    fun getRootActivity(): Class<out Activity>? = rootActivity
-
-    /**
-     * Use carefully<br></br>
-     * On running activity, this method invokes standard activity lifecycle: pause, resume etc...
-     */
     fun startParentView(activity: Activity) {
-        if (activity.intent != null) {
-            removeTopActivity()
+        if (navigator?.back() == true) {
+            return
+        }
 
-            var parentActivity: Class<*>? = topActivity
-
-            if (parentActivity == null && !isPlayerOnlyModeEnabled()) {
-                parentActivity = getDefaultParent(activity)
-            }
-
-            if (parentActivity == null || isPlayerOnlyModeEnabled()) {
-                Log.d(TAG, "Parent activity name doesn't stored in registry. Exiting to Home...")
-
-                isMoveToBackEnabled = true
-
-                if (isPlayerOnlyModeEnabled()) {
-                    safeMoveTaskToBack(activity)
-                }
-            } else {
-                try {
-                    Log.d(TAG, "Launching parent activity: " + parentActivity.simpleName)
-                    val intent = Intent(activity, parentActivity)
-                    skipStaleSnapshot(intent, parentActivity)
-
-                    safeStartActivity(activity, intent)
-                } catch (e: ActivityNotFoundException) {
-                    e.printStackTrace()
-                    Log.e(TAG, "Parent activity not found.")
-                }
-            }
+        if (isPlayerOnlyModeEnabled) {
+            isMoveToBackEnabled = true
+            safeMoveTaskToBack(activity)
         }
     }
 
-    fun hasParentView(activity: Activity): Boolean = activityStack.size > 1 || getDefaultParent(activity) != null
+    fun hasParentView(activity: Activity): Boolean = navigator?.canGoBack() == true
 
     fun startDefaultView() {
         isMoveToBackEnabled = false
         isPlayerOnlyModeEnabled = false
 
-        // Check that PIP window isn't closed by the user
-        val lastActivity: Class<*>? = if (defaultTop != null && PlaybackEntryPoint.from(context).isRunningInBackground()) {
-            defaultTop
-        } else if (activityStack.isNotEmpty()) {
-            activityStack.peek()
-        } else {
-            rootActivity
-        }
-
-        Log.d(TAG, "Launching default activity: " + lastActivity?.simpleName)
-
-        if (lastActivity != null) {
-            startActivity(lastActivity)
-        }
-    }
-
-    private fun startActivity(activityClass: Class<*>) {
-        Log.d(TAG, "Launching activity: " + activityClass.simpleName)
-
-        pendingActivityMs = System.currentTimeMillis()
-        pendingActivityClass = activityClass
-
-        val intent = Intent(context, activityClass)
-
-        // Fix: Calling startActivity() from outside of an Activity  context requires the FLAG_ACTIVITY_NEW_TASK flag
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        skipStaleSnapshot(intent, activityClass)
-
-        safeStartActivity(context, intent)
-    }
-
-    /**
-     * An activity coming back in an old skin or color scheme (picked since it was hidden): Android 11 shows the screenshot of
-     * its task while it comes back (taken in the old colors, for half a second before the new ones on the Shield). An intent
-     * with extras makes it skip that screenshot (ActivityRecord#allowTaskSnapshot): the screen before stays until the activity
-     * draws, in the new colors (see MotherActivity#recreateIfThemeOrLocaleChanged).
-     */
-    private fun skipStaleSnapshot(intent: Intent, activityClass: Class<*>) {
-        if (MotherActivity.hasStaleInstance(activityClass)) {
-            intent.putExtra(EXTRA_THEME_CHANGED, true)
-        }
-    }
-
-    fun addTop(activity: Activity) {
-        if (checkMoveViewsToBack(activity)) {
-            // NOTE: Unknown purpose of commented code!
-
-            // Maybe finish whole app?
-            // Move task to back is active.
-            // So finishing the activity only.
-            // ((MotherActivity) activity).finishReally();
-            return
-        }
-
-        val activityClass = activity.javaClass
-
-        // Open from phone's history fix. Not parent? Make the root then.
-        if (parentMapping[activityClass] == null) {
-            activityStack.clear()
-        }
-
-        // reorder activity
-        activityStack.remove(activityClass)
-        activityStack.push(activityClass)
-    }
-
-    private fun removeTopActivity() {
-        if (activityStack.isNotEmpty()) {
-            activityStack.pop()
-        }
-    }
-
-    private val topActivity: Class<out Activity>?
-        get() = if (activityStack.isNotEmpty()) activityStack.peek() else null
-
-    fun setRoot(rootActivity: Class<out Activity>) {
-        this.rootActivity = rootActivity
-    }
-
-    private fun getDefaultParent(activity: Activity): Class<*>? {
-        var parentActivity: Class<*>? = null
-
-        for (activityClass in parentMapping.keys) {
-            if (activityClass.isInstance(activity)) {
-                parentActivity = parentMapping[activityClass]
-            }
-        }
-
-        return parentActivity
+        startView(rootView ?: BrowseView::class.java, true)
     }
 
     fun blockTop(activity: Activity?) {
         defaultTop = activity?.javaClass
     }
 
-    fun getBlockedTop(): Class<out Activity>? = defaultTop
-
-    fun removeTop(activity: Activity) {
-        activityStack.remove(activity.javaClass)
-    }
-
-    private fun checkMoveViewsToBack(activity: Activity): Boolean {
-        if (isMoveToBackEnabled) {
-            safeMoveTaskToBack(activity)
-
-            return true
-        }
-
-        return false
-    }
+    fun getBlockedTop(): Class<*>? = defaultTop
 
     fun enablePlayerOnlyMode(enable: Boolean) {
         // Ensure that we're not opening tube link from description dialog
@@ -310,10 +131,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
 
     fun clearCaches() {
         YouTubeServiceManager.instance().invalidateCache()
-        // The poToken went with them: made again by the warm-up when the app is opened again (see MediaServiceManager#onCachesCleared)
-        Utils.post { MediaServiceEntryPoint.from(context).onCachesCleared() }
-        // Note, also deletes cached flags (internal cache)
-        // Note, deletes cached apks (external cache)
+        Utils.post { com.campsite1191.cove.di.MediaServiceEntryPoint.from(context).onCachesCleared() }
         deleteCacheButImages()
     }
 
@@ -333,15 +151,12 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
     /**
      * Finishes the app without killing it (by moves tasks to back).<br></br>
      * The app continue to run in the background.
-     * @param activity this activity
      */
     fun properlyFinishTheApp(activity: Context) {
         if (activity is MotherActivity) {
             Log.d(TAG, "Trying finish the app...")
             isMoveToBackEnabled = true // close all activities below current one
             isFinished = true
-
-            activityStack.clear()
 
             // FIX: the mode kept after the player is the app's run's: the process outlives the exit, and the next launch switched the
             // display to the last video's mode before anything played (one after the process was ended didn't)
@@ -351,12 +166,6 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
 
             PlaybackEntryPoint.from(activity).forceFinish()
 
-            // NOTE: The device may hung (SecurityException: requires android.permission.BIND_ACCESSIBILITY_SERVICE)
-            // exitToHomeScreen(); // fix open another app from the history stack
-
-            // Fix: can't start finished app activity from history.
-            // Do reset state because the app should continue to run in the background.
-            // NOTE: Don't rely on MotherActivity.onDestroy() because activity can be killed silently.
             Utils.postDelayed(resetPresenters, 1_000L)
             Coroutines.runAsync({
                 clearCaches()
@@ -367,88 +176,25 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
     }
 
     val topView: Class<*>?
-        get() {
-            val topActivity = topActivity ?: return null
+        get() = currentTopView
 
-            for (entry in viewMapping.entries) {
-                if (entry.value == topActivity) {
-                    return entry.key
-                }
-            }
-
-            return null
-        }
-
-    /**
-     * Fix: java.lang.NullPointerException Attempt to read from field<br></br>
-     * 'com.android.server.am.TaskRecord com.android.server.am.ActivityRecord.task'<br></br>
-     * on a null object reference<br></br>
-     * <br></br>
-     * Fix: java.lang.IllegalArgumentException<br></br>
-     * View=android.widget.TextView not attached to window manager
-     */
     private fun safeMoveTaskToBack(activity: Activity) {
         try {
             activity.moveTaskToBack(true)
         } catch (e: NullPointerException) {
-            // Pinned stack isn't top stack (IllegalStateException)
-            Log.e(TAG, String.format("Error when moving task to back: %s", e.message))
+            Log.e(TAG, "Error when moving task to back: " + e.message)
         } catch (e: IllegalArgumentException) {
-            Log.e(TAG, String.format("Error when moving task to back: %s", e.message))
+            Log.e(TAG, "Error when moving task to back: " + e.message)
         } catch (e: IllegalStateException) {
-            Log.e(TAG, String.format("Error when moving task to back: %s", e.message))
-        }
-    }
-
-    /**
-     * Small delay to fix PIP transition bug (UI become unresponsive)
-     */
-    private fun safeStartActivity(context: Context, intent: Intent) {
-        isFinished = false
-        Utils.removeCallbacks(resetPresenters)
-
-        if (PlaybackEntryPoint.from(this.context).isEngineBlocked()) { // Android 14 no-pip fix???
-            Utils.postDelayed({ safeStartActivityInt(context, intent) }, 0L) // 50 ms old val
-        } else {
-            safeStartActivityInt(context, intent)
-        }
-    }
-
-    /**
-     * Fix: java.lang.IllegalArgumentException<br></br>
-     * View=android.widget.TextView not attached to window manager
-     */
-    private fun safeStartActivityInt(context: Context, intent: Intent) {
-        try {
-            context.startActivity(intent)
-        } catch (e: IllegalArgumentException) {
-            // NPE: Attempt to write to field 'boolean com.android.server.am.ActivityStack.mConfigWillChange' on a null object reference
-            Log.e(TAG, String.format("Error when starting activity: %s", e.message))
-            MessageHelpers.showLongMessage(context, e.localizedMessage)
-        } catch (e: ActivityNotFoundException) {
-            Log.e(TAG, String.format("Error when starting activity: %s", e.message))
-            MessageHelpers.showLongMessage(context, e.localizedMessage)
-        } catch (e: IndexOutOfBoundsException) {
-            Log.e(TAG, String.format("Error when starting activity: %s", e.message))
-            MessageHelpers.showLongMessage(context, e.localizedMessage)
-        } catch (e: NullPointerException) {
-            Log.e(TAG, String.format("Error when starting activity: %s", e.message))
-            MessageHelpers.showLongMessage(context, e.localizedMessage)
-        } catch (e: SecurityException) {
-            Log.e(TAG, String.format("Error when starting activity: %s", e.message))
-            MessageHelpers.showLongMessage(context, e.localizedMessage)
+            Log.e(TAG, "Error when moving task to back: " + e.message)
         }
     }
 
     fun isFinished(): Boolean = isFinished
 
-    // public void enableMoveToBack(boolean enable) {
-    //    mIsMoveToBackEnabled = enable;
-    // }
+    fun isNewViewPending(): Boolean = System.currentTimeMillis() - pendingViewMs < 1_000
 
-    fun isNewViewPending(): Boolean = System.currentTimeMillis() - pendingActivityMs < 1_000
-
-    fun isViewPending(viewClass: Class<*>): Boolean = isNewViewPending() && viewMapping[viewClass] == pendingActivityClass
+    fun isViewPending(viewClass: Class<*>): Boolean = isNewViewPending() && pendingViewClass == viewClass
 
     fun refreshCurrentView() {
         val topView = topView
@@ -460,16 +206,19 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
     }
 
     fun isVisible(view: Any?): Boolean {
-        if (view is Fragment) {
-            return view.isVisible
+        if (view == null) {
+            return false
         }
 
         if (view is androidx.fragment.app.Fragment) {
-            // Proper way to check the visibility
             return view.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
         }
 
-        return false
+        val activity = currentActivity?.get()
+        val topVisible = activity != null && !activity.isFinishing &&
+            activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+
+        return topVisible && topPresenter?.view === view
     }
 
     fun isTopViewVisible(): Boolean {
@@ -496,7 +245,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
 
     fun moveAppToForeground() {
         if (!Utils.isAppInForegroundFixed(context)) {
-            startView(SplashView::class.java)
+            startView(BrowseView::class.java)
         }
     }
 
@@ -531,31 +280,24 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
         callbacks.forEach { it.run() }
     }
 
+    fun attachActivity(activity: MotherActivity) {
+        currentActivity = WeakReference(activity)
+        currentActivityLifecycle = WeakReference(activity)
+    }
+
+    fun detachActivity(activity: MotherActivity) {
+        if (currentActivity?.get() === activity) {
+            currentActivity = null
+        }
+    }
+
     companion object {
-        /**
-         * Marks the intent of an activity coming back in an old theme (see skipStaleSnapshot)
-         */
-        private const val EXTRA_THEME_CHANGED = "theme_changed"
         private const val TAG = "ViewManager"
+        private var currentActivity: WeakReference<MotherActivity>? = null
+        private var currentActivityLifecycle: WeakReference<MotherActivity>? = null
 
         fun getMotherActivity(view: Any?): MotherActivity? {
-            var motherActivity: MotherActivity? = null
-
-            if (view is Fragment) {
-                val activity = view.activity
-                if (activity is MotherActivity) {
-                    motherActivity = activity
-                }
-            }
-
-            if (view is androidx.fragment.app.Fragment) {
-                val activity = view.activity
-                if (activity is MotherActivity) {
-                    motherActivity = activity
-                }
-            }
-
-            return motherActivity
+            return currentActivity?.get()
         }
     }
 }

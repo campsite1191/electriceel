@@ -7,9 +7,9 @@ import com.campsite1191.cove.media.youtubeapi.videoinfo.SabrLiveHead
  * format URL's headers
  */
 class DashInfoSabr(head: SabrLiveHead) : DashInfoBase() {
-    private val mLastSegmentNum: Int
-    private val mStreamDurationMs: Long
-    private val mLastSegmentTimeMs: Long
+    private val lastSegmentNumValue: Int
+    private val streamDurationMsValue: Long
+    private val lastSegmentTimeMsValue: Long
 
     init {
         if (head.headSequenceNumber <= 0 || head.headTimeMs <= 0) {
@@ -17,14 +17,14 @@ class DashInfoSabr(head: SabrLiveHead) : DashInfoBase() {
             throw IllegalStateException("No live head: $head")
         }
 
-        mLastSegmentNum = head.headSequenceNumber
-        mStreamDurationMs = head.headTimeMs
-        mLastSegmentTimeMs = head.wallTimeMs
+        lastSegmentNumValue = head.headSequenceNumber
+        streamDurationMsValue = head.headTimeMs
+        lastSegmentTimeMsValue = head.wallTimeMs
     }
 
-    override fun getLastSegmentNum(): Int = mLastSegmentNum
+    override fun getLastSegmentNum(): Int = lastSegmentNumValue
 
-    override fun getLastSegmentTimeMs(): Long = mLastSegmentTimeMs
+    override fun getLastSegmentTimeMs(): Long = lastSegmentTimeMsValue
 
-    override fun getStreamDurationMs(): Long = mStreamDurationMs
+    override fun getStreamDurationMs(): Long = streamDurationMsValue
 }

@@ -33,7 +33,7 @@ class EndScreenController :
     private var mIsSupported = false
 
     // Of mVideoId, null while not known
-    private var mItems: List<EndScreenItem>? = null
+    private var items: List<EndScreenItem>? = null
     private var mIsFetchStarted = false
     private var mShown: List<EndScreenItem> = emptyList()
     private var mPollAction: Job? = null
@@ -65,7 +65,7 @@ class EndScreenController :
 
         // A reload from a client that doesn't send them keeps the ones asked for
         if (items != null) {
-            mItems = filterCards(items)
+            this.items = filterCards(items)
         }
     }
 
@@ -108,7 +108,7 @@ class EndScreenController :
     private fun reset(videoId: String?) {
         Coroutines.disposeActions(mFetchAction)
         mVideoId = videoId
-        mItems = null
+        items = null
         mIsFetchStarted = false
         mIsSupported = false
     }
@@ -121,7 +121,7 @@ class EndScreenController :
 
         // Not outside the player (e.g. the setting changed with the account): the next video starts it
         val player = getPlayer()
-        val items = mItems
+        val items = items
 
         if (player == null || !player.isEngineInitialized() || !isEnabled() || mVideoId == null ||
             (items != null && items.isEmpty())
@@ -156,7 +156,7 @@ class EndScreenController :
 
         val positionMs = player.getPositionMs()
 
-        val items = mItems
+        val items = items
 
         if (items == null) {
             if (positionMs >= durationMs - FETCH_BEFORE_END_MS) {
@@ -184,7 +184,7 @@ class EndScreenController :
                     }
 
                     val cards = filterCards(items)
-                    mItems = cards
+                    this@EndScreenController.items = cards
                     Log.d(TAG, String.format("%s: %s end screen cards", videoId, cards.size))
 
                     if (cards.isEmpty()) {
@@ -197,7 +197,7 @@ class EndScreenController :
                     Log.e(TAG, String.format("%s: can't load the end screen: %s", videoId, error.message))
 
                     if (Helpers.equals(videoId, mVideoId)) {
-                        mItems = emptyList()
+                        items = emptyList()
                         stopPolling()
                     }
                 }

@@ -1,4 +1,4 @@
-package com.campsite1191.cove.ui.modern.search
+package com.campsite1191.cove.ui.search
 
 import android.app.Application
 import android.content.Context
@@ -6,7 +6,7 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Looper
 import android.widget.ImageView
-import com.campsite1191.cove.ui.modern.common.ColorScheme
+import com.campsite1191.cove.ui.components.ColorScheme
 import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

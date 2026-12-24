@@ -4,56 +4,56 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.CaptionTrack
 
 class YouTubeMediaSubtitle : MediaSubtitle {
-    private var mBaseUrl: String? = null
-    private var mIsTranslatable: Boolean = false
-    private var mLanguageCode: String? = null
-    private var mVssId: String? = null
-    private var mName: String? = null
-    private var mType: String? = null
-    private var mMimeType: String? = null
-    private var mCodecs: String? = null
-    private var mIsOriginal: Boolean = false
-    private var mIsOriginalAuto: Boolean = false
-    private var mIsAutoDub: Boolean = false
+    private var baseUrlValue: String? = null
+    private var isTranslatableValue: Boolean = false
+    private var languageCodeValue: String? = null
+    private var vssIdValue: String? = null
+    private var nameValue: String? = null
+    private var subtitleType: String? = null
+    private var mimeTypeValue: String? = null
+    private var codecsValue: String? = null
+    private var isOriginalValue: Boolean = false
+    private var isOriginalAutoValue: Boolean = false
+    private var isAutoDubValue: Boolean = false
 
-    override val baseUrl: String? get() = mBaseUrl
+    override val baseUrl: String? get() = baseUrlValue
 
-    override val isTranslatable: Boolean get() = mIsTranslatable
+    override val isTranslatable: Boolean get() = isTranslatableValue
 
-    override val languageCode: String? get() = mLanguageCode
+    override val languageCode: String? get() = languageCodeValue
 
-    override val vssId: String? get() = mVssId
+    override val vssId: String? get() = vssIdValue
 
-    override val name: String? get() = mName
+    override val name: String? get() = nameValue
 
-    override val mimeType: String get() = mMimeType ?: ""
+    override val mimeType: String get() = mimeTypeValue ?: ""
 
-    override val codecs: String get() = mCodecs ?: ""
+    override val codecs: String get() = codecsValue ?: ""
 
-    override val type: String? get() = mType
+    override val type: String? get() = subtitleType
 
-    override val isOriginal: Boolean get() = mIsOriginal
+    override val isOriginal: Boolean get() = isOriginalValue
 
-    override val isOriginalAuto: Boolean get() = mIsOriginalAuto
+    override val isOriginalAuto: Boolean get() = isOriginalAutoValue
 
-    override val isAutoDub: Boolean get() = mIsAutoDub
+    override val isAutoDub: Boolean get() = isAutoDubValue
 
     companion object {
         fun from(track: CaptionTrack): MediaSubtitle {
             val subtitle = YouTubeMediaSubtitle()
 
-            subtitle.mBaseUrl = track.getBaseUrl()
-            subtitle.mIsTranslatable = track.isTranslatable()
-            subtitle.mLanguageCode = track.getLanguageCode()
-            subtitle.mVssId = track.getVssId()
-            subtitle.mName = track.getName()
-            subtitle.mType = track.getType()
-            subtitle.mMimeType = track.getMimeType()
-            subtitle.mCodecs = track.getCodecs()
-            subtitle.mIsOriginal = track.isOriginal()
-            subtitle.mIsOriginalAuto = track.isOriginalAuto()
+            subtitle.baseUrlValue = track.getBaseUrl()
+            subtitle.isTranslatableValue = track.isTranslatable()
+            subtitle.languageCodeValue = track.getLanguageCode()
+            subtitle.vssIdValue = track.getVssId()
+            subtitle.nameValue = track.getName()
+            subtitle.subtitleType = track.getType()
+            subtitle.mimeTypeValue = track.getMimeType()
+            subtitle.codecsValue = track.getCodecs()
+            subtitle.isOriginalValue = track.isOriginal()
+            subtitle.isOriginalAutoValue = track.isOriginalAuto()
             // Of the track's own URL: a translation has none (see TranslatedCaptionTrack#getBaseUrl)
-            subtitle.mIsAutoDub = track.isDubTranscript()
+            subtitle.isAutoDubValue = track.isDubTranscript()
 
             return subtitle
         }

@@ -11,19 +11,19 @@ class ActionResult {
     /**
      * Serves as result health checking
      */
-    private var mTrackingParams: String? = null
+    private var trackingParams: String? = null
 
     /**
      * Serves as result health checking
      */
-    private var mVisitorData: String? = null
+    private var visitorDataValue: String? = null
 
     /**
      * Serves as result health checking (playlist/create on the TV embedded client answers without the two above)
      */
-    private var mPlaylistId: String? = null
+    private var playlistIdValue: String? = null
 
-    fun getPlaylistId(): String? = mPlaylistId
+    fun getPlaylistId(): String? = playlistIdValue
 
     @Serializable
     internal data class JsonWire(
@@ -53,10 +53,10 @@ class ActionResult {
 
     private fun applyWire(wire: JsonWire) {
         val value0 = listOf(wire).mapNotNull { it?.responseContext }.mapNotNull { it?.serviceTrackingParams }.mapNotNull { it?.getOrNull(0) }.mapNotNull { it?.service }.firstOrNull()
-        value0?.let { mTrackingParams = it }
+        value0?.let { trackingParams = it }
         val value1 = listOf(wire).mapNotNull { it?.responseContext }.mapNotNull { it?.visitorData }.firstOrNull()
-        value1?.let { mVisitorData = it }
+        value1?.let { visitorDataValue = it }
         val value2 = listOf(wire).mapNotNull { it?.playlistId }.firstOrNull()
-        value2?.let { mPlaylistId = it }
+        value2?.let { playlistIdValue = it }
     }
 }

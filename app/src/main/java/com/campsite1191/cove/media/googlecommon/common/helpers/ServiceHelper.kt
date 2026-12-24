@@ -21,7 +21,7 @@ object ServiceHelper {
     private const val TIME_TEXT_DELIM = ":"
 
     // Regex to extract hours, minutes, and seconds
-    private val sIsoDurationPattern = Regex("PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?")
+    private val isoDurationPattern = Regex("PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?")
 
     fun videoIdToFullUrl(videoId: String?): String? {
         if (videoId == null) {
@@ -267,7 +267,7 @@ object ServiceHelper {
             return null
         }
 
-        val match = sIsoDurationPattern.matchEntire(duration)
+        val match = isoDurationPattern.matchEntire(duration)
 
         if (match != null) {
             // Extract hours, minutes, and seconds (default to 0 if null)

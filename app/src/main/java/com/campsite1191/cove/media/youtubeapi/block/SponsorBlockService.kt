@@ -13,7 +13,7 @@ import java.security.NoSuchAlgorithmException
 import retrofit2.Call
 
 class SponsorBlockService private constructor() {
-    private val mSponsorBlockApi: SponsorBlockApi = RetrofitHelper.create(SponsorBlockApi::class.java)
+    private val sponsorBlockApi: SponsorBlockApi = RetrofitHelper.create(SponsorBlockApi::class.java)
 
     fun getSegmentList(videoId: String?): SegmentList? = getSegmentList(videoId, null)
 
@@ -29,15 +29,15 @@ class SponsorBlockService private constructor() {
 
         val wrapper: Call<HashedSegmentList> = if (isAltServerEnabled()) {
             if (categoriesJsonArray != null) {
-                mSponsorBlockApi.getSegments2(hashPrefix, categoriesJsonArray)
+                sponsorBlockApi.getSegments2(hashPrefix, categoriesJsonArray)
             } else {
-                mSponsorBlockApi.getSegments2(hashPrefix)
+                sponsorBlockApi.getSegments2(hashPrefix)
             }
         } else {
             if (categoriesJsonArray != null) {
-                mSponsorBlockApi.getSegments(hashPrefix, categoriesJsonArray)
+                sponsorBlockApi.getSegments(hashPrefix, categoriesJsonArray)
             } else {
-                mSponsorBlockApi.getSegments(hashPrefix)
+                sponsorBlockApi.getSegments(hashPrefix)
             }
         }
 
@@ -64,14 +64,14 @@ class SponsorBlockService private constructor() {
     }
 
     companion object {
-        private var sInstance: SponsorBlockService? = null
+        private var instance: SponsorBlockService? = null
 
         fun instance(): SponsorBlockService {
-            if (sInstance == null) {
-                sInstance = SponsorBlockService()
+            if (instance == null) {
+                instance = SponsorBlockService()
             }
 
-            return sInstance!!
+            return instance!!
         }
 
         private fun sha256Hex(value: String): String {

@@ -688,21 +688,21 @@ class VideoCategoryManagerTest {
     }
 
     private inner class TestMediaGroup(type: Int, topic: Int, vararg videoIds: String?) : MediaGroup {
-        private val mType = type
+        private val groupType = type
         private val mTopic = topic
-        private val mItems = ArrayList<MediaItem?>()
+        private val items = ArrayList<MediaItem?>()
 
         init {
             for (videoId in videoIds) {
-                mItems.add(SimpleMediaItem.from(createVideo(videoId)))
+                items.add(SimpleMediaItem.from(createVideo(videoId)))
             }
         }
 
         override val type: Int
-            get() = mType
+            get() = groupType
 
         override val mediaItems: List<MediaItem?>
-            get() = mItems
+            get() = items
 
         override val title: String?
             get() = "Row"
@@ -722,7 +722,7 @@ class VideoCategoryManagerTest {
         override val channelUrl: String?
             get() = null
 
-        override fun isEmpty(): Boolean = mItems.isEmpty()
+        override fun isEmpty(): Boolean = items.isEmpty()
 
         override val topic: Int
             get() = mTopic

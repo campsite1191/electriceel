@@ -34,8 +34,8 @@ internal object MediaServicePrefs : SharedPreferencesBase(AppService.instance().
         PlaylistGroupServiceImpl.PLAYLIST_GROUP_DATA,
         SearchTagStorage.SEARCH_TAG_DATA
     )
-    private val mListeners: MutableSet<ProfileChangeListener> = Collections.newSetFromMap(WeakHashMap())
-    private lateinit var mProfileName: String
+    private val listeners: MutableSet<ProfileChangeListener> = Collections.newSetFromMap(WeakHashMap())
+    private lateinit var profileNameValue: String
 
     interface ProfileChangeListener {
         fun onProfileChanged()
@@ -79,16 +79,16 @@ internal object MediaServicePrefs : SharedPreferencesBase(AppService.instance().
     }
 
     private fun notifyListeners() {
-        val listeners = synchronized(mListeners) { mListeners.toList() }
+        val listeners = synchronized(listeners) { listeners.toList() }
         listeners.forEach { it.onProfileChanged() }
     }
 
     private fun setProfileName(account: Account?) {
-        mProfileName = account?.profileName ?: ANONYMOUS_PROFILE_NAME
+        profileNameValue = account?.profileName ?: ANONYMOUS_PROFILE_NAME
     }
 
     fun addListener(listener: ProfileChangeListener) {
-        synchronized(mListeners) { mListeners.add(listener) }
+        synchronized(listeners) { listeners.add(listener) }
     }
 
     // fun getData(key: String): String? {
@@ -105,7 +105,7 @@ internal object MediaServicePrefs : SharedPreferencesBase(AppService.instance().
         setData(getProfileDataKey(key), data)
     }
 
-    private fun getProfileDataKey(dataKey: String) = "${mProfileName}_$dataKey"
+    private fun getProfileDataKey(dataKey: String) = "${profileNameValue}_$dataKey"
 
     override val prefsDir: String get() = PREF_NAME
 }

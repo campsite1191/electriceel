@@ -94,11 +94,11 @@ class SettingsCardsPresenterTest {
     class FakeView :
         Activity(),
         SettingsCardsView {
-        private var mItems: List<SettingsItem> = ArrayList()
+        private var items: List<SettingsItem> = ArrayList()
         private var mSelectedPosition = 0
 
         override fun update(title: String, cardsTitle: String, items: List<SettingsItem>, selectedPosition: Int) {
-            mItems = items
+            this.items = items
             mSelectedPosition = selectedPosition
         }
 
@@ -106,8 +106,8 @@ class SettingsCardsPresenterTest {
             get() = mSelectedPosition
 
         fun select(title: String) {
-            for (i in mItems.indices) {
-                if (mItems[i].title == title) {
+            for (i in items.indices) {
+                if (items[i].title == title) {
                     mSelectedPosition = i
                     return
                 }
@@ -116,6 +116,6 @@ class SettingsCardsPresenterTest {
             throw IllegalArgumentException(title)
         }
 
-        fun getSelectedTitle(): String = mItems[mSelectedPosition].title
+        fun getSelectedTitle(): String = items[mSelectedPosition].title
     }
 }

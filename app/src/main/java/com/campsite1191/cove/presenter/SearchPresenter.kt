@@ -37,8 +37,8 @@ import kotlinx.coroutines.Job
 class SearchPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mVideoActionPresenter: VideoActionPresenter,
-    private val mMediaServiceManager: MediaServiceManager,
-    private val mHiddenVideoResolver: HiddenVideoResolver,
+    private val mediaServiceManager: MediaServiceManager,
+    private val hiddenVideoResolver: HiddenVideoResolver,
     private val mVideoMenuPresenter: VideoMenuPresenter,
     browseProcessorManager: BrowseProcessorManager,
     private val mSearchData: SearchData,
@@ -50,7 +50,7 @@ class SearchPresenter @Inject constructor(
 
     // Loads a row's next page before it's needed. Apart, so it never holds up the one the user waits for.
     private var mPreloadAction: Job? = null
-    private var mLoadAction: Job? = null
+    private var loadAction: Job? = null
     private var mSearchText: String? = null
     private var mIsVoice = false
     private var mStartPlay = false
@@ -163,7 +163,7 @@ class SearchPresenter @Inject constructor(
     private fun appendRemoveSearchTagButton(settingsPresenter: AppDialogPresenter, item: Tag) {
         settingsPresenter.appendSingleButton(
             UiOptionItem.from(context!!.getString(R.string.remove_from_search_history)) { _ ->
-                mMediaServiceManager.removeSearchTag(item.tag)
+                mediaServiceManager.removeSearchTag(item.tag)
                 view!!.removeSearchTag(item)
                 settingsPresenter.closeDialog()
             }
@@ -178,7 +178,7 @@ class SearchPresenter @Inject constructor(
                     currentContext,
                     currentContext.getString(R.string.clear_search_history)
                 ) {
-                    mMediaServiceManager.clearSearchHistory()
+                    mediaServiceManager.clearSearchHistory()
                     view!!.clearSearchTags()
                     settingsPresenter.closeDialog()
                 }
@@ -187,16 +187,16 @@ class SearchPresenter @Inject constructor(
     }
 
     fun removeSearchTag(query: String) {
-        mMediaServiceManager.removeSearchTag(query)
+        mediaServiceManager.removeSearchTag(query)
         view?.removeSearchTag(Tag(query))
     }
 
     fun clearSearchHistory() {
-        mMediaServiceManager.clearSearchHistory()
+        mediaServiceManager.clearSearchHistory()
         view?.clearSearchTags()
     }
 
-    override fun hasPendingActions(): Boolean = Coroutines.isAnyActionRunning(mLoadAction, mScrollAction)
+    override fun hasPendingActions(): Boolean = Coroutines.isAnyActionRunning(loadAction, mScrollAction)
 
     fun onSearch(searchText: String?) {
         // Restore the search in case the view unloaded from the memory
@@ -221,7 +221,7 @@ class SearchPresenter @Inject constructor(
 
         view!!.clearSearch()
 
-        mLoadAction = mHiddenVideoResolver.resolveGroups(
+        loadAction = hiddenVideoResolver.resolveGroups(
             contentService.getSearchObserve(
                 searchText,
                 mFilterSelection.options
@@ -276,7 +276,7 @@ class SearchPresenter @Inject constructor(
 
         val contentService = getContentService()
 
-        val action = mHiddenVideoResolver.resolveGroup(contentService.continueGroupObserve(mediaGroup), group.section)
+        val action = hiddenVideoResolver.resolveGroup(contentService.continueGroupObserve(mediaGroup), group.section)
             .subscribe(
                 { continueMediaGroup ->
                     val newGroup = VideoGroup.from(group, continueMediaGroup)
@@ -366,12 +366,12 @@ class SearchPresenter @Inject constructor(
     }
 
     fun disposeActions() {
-        Coroutines.disposeActions(mLoadAction, mScrollAction, mPreloadAction)
+        Coroutines.disposeActions(loadAction, mScrollAction, mPreloadAction)
         if (view != null) {
             view!!.showProgressBar(false)
         }
         if (getSearchData().isSearchHistoryDisabled) {
-            mMediaServiceManager.clearSearchHistory()
+            mediaServiceManager.clearSearchHistory()
         }
         mBrowseProcessor.dispose()
     }

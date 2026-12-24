@@ -50,7 +50,7 @@ import com.campsite1191.cove.view.ViewManager
 
 abstract class BasePlayerController : PlayerEventListener {
     private var mMainController: PlaybackPresenter? = null
-    private var mContext: Context? = null
+    private var context: Context? = null
     private val mFitVideoStart = Runnable {
         val settingsPresenter = getAppDialogPresenter()
         val player = getPlayer()
@@ -87,10 +87,10 @@ abstract class BasePlayerController : PlayerEventListener {
     open fun getVideo(): Video? = mMainController?.getVideo()
 
     protected open fun setAltContext(context: Context?) {
-        mContext = context
+        this.context = context
     }
 
-    open fun getContext(): Context? = mMainController?.context ?: mContext
+    open fun getContext(): Context? = mMainController?.context ?: context
 
     open fun getActivity(): Activity? = mMainController?.activity
 

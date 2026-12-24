@@ -38,17 +38,17 @@ class StreamedManager @Inject constructor(
     // streamed data reads the app preferences. A direct dependency would cycle back and hang.
     private val streamedData: Lazy<StreamedData>
 ) {
-    private val mVideosFile: File
-    private var mLookup: Lookup
+    private val videosFile: File
+    private var lookup: Lookup
 
     // Video id -> it's a live stream that ended. Access order, so the least recently seen video is dropped first.
-    private val mIsStreamedById: MutableMap<String, Boolean> = object : LinkedHashMap<String, Boolean>(16, 0.75f, true) {
+    private val isStreamedById: MutableMap<String, Boolean> = object : LinkedHashMap<String, Boolean>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>?): Boolean = size > MAX_VIDEOS
     }
 
     // The videos saved on disk are known
-    private val mRestored = MutableSharedFlow<Boolean>(replay = 1)
-    private val mSaveVideos: Runnable = Runnable { Coroutines.runAsync(Runnable { saveVideos() }) }
+    private val restoredSignal = MutableSharedFlow<Boolean>(replay = 1)
+    private val saveVideos: Runnable = Runnable { Coroutines.runAsync(Runnable { saveVideos() }) }
 
     fun interface Lookup {
         /**
@@ -58,10 +58,10 @@ class StreamedManager @Inject constructor(
     }
 
     init {
-        mLookup = Lookup { videoIds ->
+        lookup = Lookup { videoIds ->
             YouTubeServiceManager.instance().getMediaItemService().getStreamedObserve(videoIds)
         }
-        mVideosFile = File(FileHelpers.getFilesDir(context), VIDEOS_FILE)
+        videosFile = File(FileHelpers.getFilesDir(context), VIDEOS_FILE)
         Coroutines.runAsync(Runnable { restoreVideos() })
     }
 
@@ -80,13 +80,13 @@ class StreamedManager @Inject constructor(
             return flowOf(true)
         }
 
-        return mRestored.take(1).flatMapConcat {
+        return restoredSignal.take(1).flatMapConcat {
             val unknownIds = getUnknownVideoIds(videoIds)
 
             if (unknownIds.isEmpty()) {
                 flowOf(true)
             } else {
-                mLookup.getStreamed(unknownIds)
+                lookup.getStreamed(unknownIds)
                     .map { streamed ->
                         onResolved(streamed)
                         true
@@ -103,9 +103,9 @@ class StreamedManager @Inject constructor(
     private fun getUnknownVideoIds(videoIds: Collection<String?>): List<String> {
         val result: MutableSet<String> = LinkedHashSet()
 
-        synchronized(mIsStreamedById) {
+        synchronized(isStreamedById) {
             for (videoId in videoIds) {
-                if (videoId != null && !mIsStreamedById.containsKey(videoId)) {
+                if (videoId != null && !isStreamedById.containsKey(videoId)) {
                     result.add(videoId)
                 }
             }
@@ -119,11 +119,11 @@ class StreamedManager @Inject constructor(
             return
         }
 
-        synchronized(mIsStreamedById) {
-            mIsStreamedById.putAll(streamed)
+        synchronized(isStreamedById) {
+            isStreamedById.putAll(streamed)
         }
 
-        Utils.postDelayed(mSaveVideos, SAVE_DELAY_MS)
+        Utils.postDelayed(saveVideos, SAVE_DELAY_MS)
     }
 
     /**
@@ -134,8 +134,8 @@ class StreamedManager @Inject constructor(
             return false
         }
 
-        synchronized(mIsStreamedById) {
-            return mIsStreamedById[videoId] == true
+        synchronized(isStreamedById) {
+            return isStreamedById[videoId] == true
         }
     }
 
@@ -143,24 +143,24 @@ class StreamedManager @Inject constructor(
      * Looks up with the given one from now on and forgets the videos
      */
     fun resetForTesting(lookup: Lookup) {
-        mLookup = lookup
+        this.lookup = lookup
 
-        synchronized(mIsStreamedById) {
-            mIsStreamedById.clear()
+        synchronized(isStreamedById) {
+            isStreamedById.clear()
         }
 
-        mRestored.tryEmit(true)
+        restoredSignal.tryEmit(true)
     }
 
-    fun getVideosFileForTesting(): File = mVideosFile
+    fun getVideosFileForTesting(): File = videosFile
 
     fun saveVideosForTesting() {
         saveVideos()
     }
 
     fun restoreVideosForTesting() {
-        synchronized(mIsStreamedById) {
-            mIsStreamedById.clear()
+        synchronized(isStreamedById) {
+            isStreamedById.clear()
         }
 
         restoreVideos()
@@ -170,7 +170,7 @@ class StreamedManager @Inject constructor(
         val restored: MutableMap<String, Boolean> = LinkedHashMap()
 
         try {
-            val content = FileHelpers.getFileContents(mVideosFile)
+            val content = FileHelpers.getFileContents(videosFile)
 
             for (line in content?.split("\n") ?: emptyList()) {
                 // Video id, it's a live stream that ended
@@ -181,22 +181,22 @@ class StreamedManager @Inject constructor(
                 }
             }
         } catch (e: RuntimeException) {
-            Log.e(TAG, String.format("Can't read %s: %s", mVideosFile, e.message))
+            Log.e(TAG, String.format("Can't read %s: %s", videosFile, e.message))
         }
 
         // Always emitted, on the main thread like the lookups: the cards wait for it
         Utils.post(
             Runnable {
-                synchronized(mIsStreamedById) {
+                synchronized(isStreamedById) {
                     for (entry in restored.entries) {
                         // Found this session meanwhile: the same answer
-                        if (!mIsStreamedById.containsKey(entry.key)) {
-                            mIsStreamedById[entry.key] = entry.value
+                        if (!isStreamedById.containsKey(entry.key)) {
+                            isStreamedById[entry.key] = entry.value
                         }
                     }
                 }
 
-                mRestored.tryEmit(true)
+                restoredSignal.tryEmit(true)
             }
         )
     }
@@ -204,8 +204,8 @@ class StreamedManager @Inject constructor(
     private fun saveVideos() {
         val content = StringBuilder()
 
-        synchronized(mIsStreamedById) {
-            for (entry in mIsStreamedById.entries) {
+        synchronized(isStreamedById) {
+            for (entry in isStreamedById.entries) {
                 val isStreamed: Boolean? = entry.value
 
                 if (isStreamed == null || entry.key.contains("\t") || entry.key.contains("\n")) {
@@ -216,10 +216,10 @@ class StreamedManager @Inject constructor(
             }
         }
 
-        val parent = mVideosFile.parentFile
+        val parent = videosFile.parentFile
 
         if (parent != null && (parent.exists() || parent.mkdirs())) {
-            FileHelpers.stringToFile(content.toString(), mVideosFile)
+            FileHelpers.stringToFile(content.toString(), videosFile)
         }
     }
 

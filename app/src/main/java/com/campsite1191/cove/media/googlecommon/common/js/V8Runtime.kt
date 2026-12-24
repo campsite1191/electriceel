@@ -46,19 +46,19 @@ class V8Runtime private constructor() {
 
     companion object {
         private val TAG = V8Runtime::class.java.simpleName
-        private var sInstance: V8Runtime? = null
+        private var instance: V8Runtime? = null
 
         fun instance(): V8Runtime {
-            if (sInstance == null) {
-                sInstance = V8Runtime()
+            if (instance == null) {
+                instance = V8Runtime()
             }
 
-            return sInstance!!
+            return instance!!
         }
 
         fun unhold() {
-            sInstance?.engine?.release()
-            sInstance = null
+            instance?.engine?.release()
+            instance = null
         }
     }
 }

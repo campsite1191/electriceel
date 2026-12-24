@@ -1,4 +1,4 @@
-package com.campsite1191.cove.ui.modern.browse
+package com.campsite1191.cove.ui.browse
 
 import android.app.Activity
 import com.campsite1191.cove.R

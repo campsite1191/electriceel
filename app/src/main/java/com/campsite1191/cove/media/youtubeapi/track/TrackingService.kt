@@ -199,14 +199,14 @@ class TrackingService private constructor() {
         private val TAG = TrackingService::class.java.simpleName
         private const val START_THRESHOLD_SEC = 3 * 60
         private const val HISTORY_RENEW_MS = 30 * 60_000L
-        private var sInstance: TrackingService? = null
+        private var instance: TrackingService? = null
 
         fun instance(): TrackingService {
-            if (sInstance == null) {
-                sInstance = TrackingService()
+            if (instance == null) {
+                instance = TrackingService()
             }
 
-            return sInstance!!
+            return instance!!
         }
 
         private fun getAppService(): AppService = AppService.instance()

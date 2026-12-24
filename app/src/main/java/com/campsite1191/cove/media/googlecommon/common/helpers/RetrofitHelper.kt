@@ -31,22 +31,22 @@ object RetrofitHelper {
     /**
      * Of the last request on each thread that couldn't connect (see takeConnectException)
      */
-    private val sConnectException = ThreadLocal<ConnectException?>()
+    private val lastConnectException = ThreadLocal<ConnectException?>()
 
     /**
      * Of the last request on each thread whose answer wasn't a success: its HTTP code (see takeNoAnswerReason)
      */
-    private val sErrorCode = ThreadLocal<Int?>()
+    private val errorCode = ThreadLocal<Int?>()
 
     /**
      * Of the last request on each thread: the host that answered it, or that it couldn't connect to (see takeNoAnswerReason)
      */
-    private val sHost = ThreadLocal<String?>()
+    private val lastHost = ThreadLocal<String?>()
 
     /**
      * Why the last request on this thread gave nothing, as its caller told it (see #setFailureReason): null for none
      */
-    private val sToldReason = ThreadLocal<String?>()
+    private val lastToldReason = ThreadLocal<String?>()
 
     private val TAG = RetrofitHelper::class.java.simpleName
 
@@ -132,10 +132,10 @@ object RetrofitHelper {
     }
 
     fun <T> getResponse(wrapper: Call<T>?): Response<T>? {
-        sConnectException.remove()
-        sErrorCode.remove()
-        sHost.remove()
-        sToldReason.remove()
+        lastConnectException.remove()
+        errorCode.remove()
+        lastHost.remove()
+        lastToldReason.remove()
         // A /next it makes is recorded (see NextExchanges): its response, or why none came
         val outerExchange = NextExchanges.begin()
         var answered: Response<T>? = null
@@ -147,10 +147,10 @@ object RetrofitHelper {
 
             if (response != null) {
                 // The one that answered, after any redirect
-                sHost.set(response.raw().request.url.host)
+                lastHost.set(response.raw().request.url.host)
 
                 if (!response.isSuccessful) {
-                    sErrorCode.set(response.code())
+                    errorCode.set(response.code())
                 }
             }
 
@@ -158,9 +158,9 @@ object RetrofitHelper {
         } catch (e: ConnectException) {
             // ConnectException - server is down or address is banned (returnyoutubedislikeapi.com)
             e.printStackTrace()
-            sConnectException.set(e)
+            lastConnectException.set(e)
             val url = urlOf(wrapper)
-            sHost.set(url?.host)
+            lastHost.set(url?.host)
             failure = if (url != null) IllegalStateException("$e, request to $url", e) else e
         } catch (e: IOException) {
             // SocketException - no internet
@@ -201,8 +201,8 @@ object RetrofitHelper {
      * null_response, see VideoInfoService#toAttempt). Taken once.
      */
     fun takeConnectException(): ConnectException? {
-        val result = sConnectException.get()
-        sConnectException.remove()
+        val result = lastConnectException.get()
+        lastConnectException.remove()
 
         return result
     }
@@ -228,10 +228,10 @@ object RetrofitHelper {
      */
     fun takeFailureReason(): String? {
         val connectException = takeConnectException()
-        val code = sErrorCode.get()
-        sErrorCode.remove()
-        val toldReason = sToldReason.get()
-        sToldReason.remove()
+        val code = errorCode.get()
+        errorCode.remove()
+        val toldReason = lastToldReason.get()
+        lastToldReason.remove()
 
         if (toldReason != null) {
             takeHost()
@@ -256,15 +256,15 @@ object RetrofitHelper {
      * own error. Kept till taken, or till the next request on the thread.
      */
     fun setFailureReason(reason: String?) {
-        sToldReason.set(reason)
+        lastToldReason.set(reason)
     }
 
     /**
      * Of the last request on this thread, taken once (see takeNoAnswerReason)
      */
     private fun takeHost(): String? {
-        val host = sHost.get()
-        sHost.remove()
+        val host = lastHost.get()
+        lastHost.remove()
 
         return host
     }

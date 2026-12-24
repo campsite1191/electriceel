@@ -28,17 +28,17 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])
 class BlockedChannelManagerTest {
-    private val mContext: Context = RuntimeEnvironment.getApplication()
+    private val context: Context = RuntimeEnvironment.getApplication()
 
     @Before
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
-        GlobalPreferencesEntryPoint.from(mContext)
+        GlobalPreferencesEntryPoint.from(context)
         getData().clear()
-        val aiSListManager = AiSListEntryPoint.from(mContext)
+        val aiSListManager = AiSListEntryPoint.from(context)
         aiSListManager.setListsForTesting(emptySet(), emptySet())
         aiSListManager.setHandleLookupForTesting(this::lookUp)
-        BlockedChannelManagerEntryPoint.from(mContext).resetForTesting(this::lookUp)
+        BlockedChannelManagerEntryPoint.from(context).resetForTesting(this::lookUp)
     }
 
     @After
@@ -96,7 +96,7 @@ class BlockedChannelManagerTest {
     @Test
     fun renamedChannelIsBlockedWhenItsVideoIsNotFound() {
         getData().addChannel(NEWS_ID, "News")
-        TestFlows.subscribe(AiSListEntryPoint.from(mContext).resolveHandles(mapOf("News Daily" to "renamed")))
+        TestFlows.subscribe(AiSListEntryPoint.from(context).resolveHandles(mapOf("News Daily" to "renamed")))
         val unknown = createVideo("unknown", "News Daily")
 
         TestFlows.subscribe(getManager().resolve(listOf(unknown)))
@@ -184,7 +184,7 @@ class BlockedChannelManagerTest {
     @Test
     fun collaborationIsBlockedWhenItsVideoIsNotFound() {
         getData().addChannel(FREQUENSI_ID, "Frequensi")
-        TestFlows.subscribe(AiSListEntryPoint.from(mContext).resolveHandles(mapOf(COLLABORATION to "collab")))
+        TestFlows.subscribe(AiSListEntryPoint.from(context).resolveHandles(mapOf(COLLABORATION to "collab")))
         val unknown = createVideo("unknown", COLLABORATION)
 
         TestFlows.subscribe(getManager().resolve(listOf(unknown)))
@@ -242,7 +242,7 @@ class BlockedChannelManagerTest {
             videoIdByKey.putIfAbsent(AiSListManager.getLookupKey(video)!!, video.videoId!!)
         }
 
-        TestFlows.subscribe(AiSListEntryPoint.from(mContext).resolveHandles(videoIdByKey))
+        TestFlows.subscribe(AiSListEntryPoint.from(context).resolveHandles(videoIdByKey))
         TestFlows.subscribe(getManager().resolve(videos.toList()))
     }
 
@@ -252,9 +252,9 @@ class BlockedChannelManagerTest {
         return if (handles != null) TestFlows.just(handles) else TestFlows.error(IllegalStateException("No handle"))
     }
 
-    private fun getManager(): BlockedChannelManager = BlockedChannelManagerEntryPoint.from(mContext)
+    private fun getManager(): BlockedChannelManager = BlockedChannelManagerEntryPoint.from(context)
 
-    private fun getData(): BlockedChannelData = BlockedChannelDataEntryPoint.from(mContext)
+    private fun getData(): BlockedChannelData = BlockedChannelDataEntryPoint.from(context)
 
     /**
      * A card of Home: the channel name alone

@@ -22,8 +22,8 @@ class SwitchNextFormatTest {
     @Before
     fun setUp() {
         VideoInfoService.instance().resetClient()
-        setField(VideoInfoService.instance(), "mIsUnplayable", false)
-        setStatic(FormatInfoWrapper::class.java, "mTryInnertubeFirst", false)
+        setField(VideoInfoService.instance(), "isUnplayableValue", false)
+        setStatic(FormatInfoWrapper::class.java, "tryInnertubeFirst", false)
         setStatic(PoTokenGate::class.java, "mTvPotRejected", false)
     }
 

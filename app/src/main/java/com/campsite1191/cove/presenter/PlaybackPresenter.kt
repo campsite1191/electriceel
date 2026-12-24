@@ -45,8 +45,8 @@ import javax.inject.Singleton
 @Singleton
 class PlaybackPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mMediaServiceManager: MediaServiceManager,
-    private val mHiddenVideoResolver: HiddenVideoResolver
+    private val mediaServiceManager: MediaServiceManager,
+    private val hiddenVideoResolver: HiddenVideoResolver
 ) : BasePresenter<PlaybackView>(context),
     PlayerEventListener {
     private val mEventListeners: MutableList<PlayerEventListener> =
@@ -66,7 +66,7 @@ class PlaybackPresenter @Inject constructor(
     init {
         // NOTE: position matters!!!
         mEventListeners.add(VideoStateController())
-        mEventListeners.add(SuggestionsController(mHiddenVideoResolver))
+        mEventListeners.add(SuggestionsController(hiddenVideoResolver))
         mEventListeners.add(VideoLoaderController())
         mEventListeners.add(ErrorFixerController())
         mEventListeners.add(PlayerUIController())
@@ -272,7 +272,7 @@ class PlaybackPresenter @Inject constructor(
         process(ViewEventListener::onViewResumed)
         // Back after a long time, the next video needn't wait for the poToken or the player's data (see
         // MediaServiceManager#warmUpPlaybackIfExpired), as from the browse screen
-        mMediaServiceManager.warmUpPlaybackIfExpired()
+        mediaServiceManager.warmUpPlaybackIfExpired()
     }
 
     // End common events

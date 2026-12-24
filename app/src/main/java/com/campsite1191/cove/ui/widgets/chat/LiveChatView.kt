@@ -11,9 +11,9 @@ import androidx.compose.ui.platform.ComposeView
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
 import com.campsite1191.cove.playback.models.ui.ChatReceiver
-import com.campsite1191.cove.ui.modern.chat.ChatListState
-import com.campsite1191.cove.ui.modern.chat.ChatMessageList
-import com.campsite1191.cove.ui.modern.compose.CoveTheme
+import com.campsite1191.cove.ui.components.ChatListState
+import com.campsite1191.cove.ui.components.ChatMessageList
+import com.campsite1191.cove.ui.components.CoveTheme
 
 /**
  * The live chat beside the player: the newest messages first, the newest few kept.

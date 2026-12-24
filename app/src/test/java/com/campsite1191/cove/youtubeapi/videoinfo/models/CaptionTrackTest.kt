@@ -62,7 +62,7 @@ class CaptionTrackTest {
     @Test
     fun aTranslationToTheOriginsLanguageIsTheOrigin() {
         val origin = track(BASE_URL)
-        set(origin, "mLanguageCode", "en")
+        set(origin, "languageCodeValue", "en")
 
         assertEquals(origin.getBaseUrl(), TranslatedCaptionTrack(origin, language("en")).getBaseUrl())
     }
@@ -84,8 +84,8 @@ class CaptionTrackTest {
 
     private fun track(baseUrl: String?): CaptionTrack {
         val track = CaptionTrack()
-        set(track, "mBaseUrl", baseUrl)
-        set(track, "mLanguageCode", "en")
+        set(track, "baseUrlValue", baseUrl)
+        set(track, "languageCodeValue", "en")
         return track
     }
 

@@ -58,14 +58,14 @@ import kotlinx.coroutines.flow.Flow
 class YouTubeMediaItemService private constructor() : MediaItemService {
     companion object {
         private val TAG = YouTubeMediaItemService::class.java.simpleName
-        private var sInstance: YouTubeMediaItemService? = null
+        private var instance: YouTubeMediaItemService? = null
 
         fun instance(): YouTubeMediaItemService {
-            if (sInstance == null) {
-                sInstance = YouTubeMediaItemService()
+            if (instance == null) {
+                instance = YouTubeMediaItemService()
             }
 
-            return sInstance!!
+            return instance!!
         }
 
         private fun getSignInService(): YouTubeSignInService = YouTubeSignInService.instance()

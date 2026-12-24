@@ -6,7 +6,7 @@ import com.campsite1191.cove.util.helpers.Helpers
  * The videos rated in the app: liked, disliked, or the rating taken away. YouTube tells about a rating only a while after it's
  * saved, so these come before what it tells, for a few minutes or until another account is picked.
  */
-internal class RecentRatings internal constructor(private val mClock: Clock) {
+internal class RecentRatings internal constructor(private val clock: Clock) {
     internal fun interface Clock {
         fun nowMs(): Long
     }
@@ -24,7 +24,7 @@ internal class RecentRatings internal constructor(private val mClock: Clock) {
         internal var isFailed: Boolean = false
     )
 
-    private val mRatings: MutableMap<String, Rating> = HashMap()
+    private val ratings: MutableMap<String, Rating> = HashMap()
 
     internal constructor() : this(Clock { System.currentTimeMillis() })
 
@@ -50,13 +50,13 @@ internal class RecentRatings internal constructor(private val mClock: Clock) {
      */
     @Synchronized
     fun put(videoId: String, likeStatus: Int): Rating {
-        val nowMs = mClock.nowMs()
+        val nowMs = clock.nowMs()
 
         // The ones YouTube tells about by now
-        mRatings.values.removeAll { rating -> isExpired(rating, nowMs) }
+        ratings.values.removeAll { rating -> isExpired(rating, nowMs) }
 
-        val rating = Rating(likeStatus, nowMs, mRatings[videoId])
-        mRatings[videoId] = rating
+        val rating = Rating(likeStatus, nowMs, ratings[videoId])
+        ratings[videoId] = rating
         return rating
     }
 
@@ -68,7 +68,7 @@ internal class RecentRatings internal constructor(private val mClock: Clock) {
     fun undo(videoId: String, rating: Rating) {
         rating.isFailed = true
 
-        if (mRatings[videoId] !== rating) {
+        if (ratings[videoId] !== rating) {
             return
         }
 
@@ -79,9 +79,9 @@ internal class RecentRatings internal constructor(private val mClock: Clock) {
         }
 
         if (previous != null) {
-            mRatings[videoId] = previous
+            ratings[videoId] = previous
         } else {
-            mRatings.remove(videoId)
+            ratings.remove(videoId)
         }
     }
 
@@ -90,13 +90,13 @@ internal class RecentRatings internal constructor(private val mClock: Clock) {
      */
     @Synchronized
     fun get(videoId: String): Int? {
-        val rating = mRatings[videoId]
-        return if (rating != null && !isExpired(rating, mClock.nowMs())) rating.likeStatus else null
+        val rating = ratings[videoId]
+        return if (rating != null && !isExpired(rating, clock.nowMs())) rating.likeStatus else null
     }
 
     @Synchronized
     fun clear() {
-        mRatings.clear()
+        ratings.clear()
     }
 
     companion object {

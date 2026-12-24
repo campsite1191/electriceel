@@ -49,7 +49,7 @@ import org.robolectric.shadows.ShadowLooper
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])
 class StreamedManagerTest {
-    private val mContext: Context = RuntimeEnvironment.getApplication()
+    private val context: Context = RuntimeEnvironment.getApplication()
     private val mLookups = ArrayList<List<String>>()
     private val mStreams = HashMap<String, Boolean>()
     private lateinit var mData: StreamedData
@@ -61,11 +61,11 @@ class StreamedManagerTest {
     @Before
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
-        GlobalPreferencesEntryPoint.from(mContext)
-        mData = StreamedDataEntryPoint.from(mContext)
+        GlobalPreferencesEntryPoint.from(context)
+        mData = StreamedDataEntryPoint.from(context)
         mData.applyMode(SectionFilterData.MODE_MARK)
         disableOtherLookups()
-        mManager = StreamedManagerEntryPoint.from(mContext)
+        mManager = StreamedManagerEntryPoint.from(context)
         mManager.resetForTesting { videoIds -> lookup(videoIds!!) }
         deleteVideosFile()
         mStreams["stream"] = true
@@ -76,9 +76,9 @@ class StreamedManagerTest {
     fun tearDown() {
         // The defaults
         mData.applyMode(SectionFilterData.MODE_MARK)
-        CollaborationsDataEntryPoint.from(mContext).applyMode(mCollaborationsMode)
-        WatchLaterDataEntryPoint.from(mContext).applyMode(mWatchLaterMode)
-        MainUIDataEntryPoint.from(mContext).isShortsDateEnabled = mShortsDateEnabled
+        CollaborationsDataEntryPoint.from(context).applyMode(mCollaborationsMode)
+        WatchLaterDataEntryPoint.from(context).applyMode(mWatchLaterMode)
+        MainUIDataEntryPoint.from(context).isShortsDateEnabled = mShortsDateEnabled
         deleteVideosFile()
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
@@ -92,13 +92,13 @@ class StreamedManagerTest {
 
         TestFlows.subscribe(
             HiddenVideoResolver(
-                mContext,
+                context,
                 mManager,
-                ShortsDateManagerEntryPoint.from(mContext),
-                MembershipManager(mContext, dagger.Lazy { MembersDataEntryPoint.from(mContext) }),
-                CollaborationManagerEntryPoint.from(mContext),
-                dagger.Lazy { MembersDataEntryPoint.from(mContext) },
-                { ChannelGroupFilterDataEntryPoint.from(mContext) }
+                ShortsDateManagerEntryPoint.from(context),
+                MembershipManager(context, dagger.Lazy { MembersDataEntryPoint.from(context) }),
+                CollaborationManagerEntryPoint.from(context),
+                dagger.Lazy { MembersDataEntryPoint.from(context) },
+                { ChannelGroupFilterDataEntryPoint.from(context) }
             ).resolveGroup(TestFlows.just(createGrid(createVideo("stream"), createVideo("video"))), history),
             { shown.add(it) }
         )
@@ -252,13 +252,13 @@ class StreamedManagerTest {
         val shown = ArrayList<MediaGroup>()
         TestFlows.subscribe(
             HiddenVideoResolver(
-                mContext,
+                context,
                 mManager,
-                ShortsDateManagerEntryPoint.from(mContext),
-                MembershipManager(mContext, dagger.Lazy { MembersDataEntryPoint.from(mContext) }),
-                CollaborationManagerEntryPoint.from(mContext),
-                dagger.Lazy { MembersDataEntryPoint.from(mContext) },
-                { ChannelGroupFilterDataEntryPoint.from(mContext) }
+                ShortsDateManagerEntryPoint.from(context),
+                MembershipManager(context, dagger.Lazy { MembersDataEntryPoint.from(context) }),
+                CollaborationManagerEntryPoint.from(context),
+                dagger.Lazy { MembersDataEntryPoint.from(context) },
+                { ChannelGroupFilterDataEntryPoint.from(context) }
             ).resolveGroup(TestFlows.just(grid), createSection(sectionType)),
             { shown.add(it) }
         )
@@ -269,16 +269,16 @@ class StreamedManagerTest {
      * Nothing else holds the cards (see HiddenVideoResolver)
      */
     private fun disableOtherLookups() {
-        val collaborationsData = CollaborationsDataEntryPoint.from(mContext)
+        val collaborationsData = CollaborationsDataEntryPoint.from(context)
         mCollaborationsMode = collaborationsData.mode
         collaborationsData.applyMode(SectionFilterData.MODE_SHOW)
-        val watchLaterData = WatchLaterDataEntryPoint.from(mContext)
+        val watchLaterData = WatchLaterDataEntryPoint.from(context)
         mWatchLaterMode = watchLaterData.mode
         watchLaterData.applyMode(SectionFilterData.MODE_SHOW)
-        val mainUIData: MainUIData = MainUIDataEntryPoint.from(mContext)
+        val mainUIData: MainUIData = MainUIDataEntryPoint.from(context)
         mShortsDateEnabled = mainUIData.isShortsDateEnabled
         mainUIData.isShortsDateEnabled = false
-        val aiSListData = AiSListFilterDataEntryPoint.from(mContext)
+        val aiSListData = AiSListFilterDataEntryPoint.from(context)
 
         for (list in intArrayOf(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.LIST_WARNLIST)) {
             aiSListData.setEverythingEnabled(list, false)
@@ -347,12 +347,12 @@ class StreamedManagerTest {
         return video
     }
 
-    private class TestMediaGroup(private val mItems: List<MediaItem?>) : MediaGroup {
+    private class TestMediaGroup(private val items: List<MediaItem?>) : MediaGroup {
         override val type: Int
             get() = MediaGroup.TYPE_HISTORY
 
         override val mediaItems: List<MediaItem?>
-            get() = mItems
+            get() = items
 
         override val title: String?
             get() = "History"
@@ -372,7 +372,7 @@ class StreamedManagerTest {
         override val channelUrl: String?
             get() = null
 
-        override fun isEmpty(): Boolean = mItems.isEmpty()
+        override fun isEmpty(): Boolean = items.isEmpty()
 
         override val topic: Int
             get() = MediaGroup.TOPIC_NONE

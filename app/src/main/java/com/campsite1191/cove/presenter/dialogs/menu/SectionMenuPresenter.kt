@@ -21,7 +21,7 @@ import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.view.SplashView
+import com.campsite1191.cove.view.BrowseView
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -213,7 +213,7 @@ class SectionMenuPresenter @Inject constructor(
         dialogPresenter.appendSingleButton(
             // Assume that the Playback view already blocked and remembered.
             UiOptionItem.from(requireContext().getString(R.string.return_to_background_video)) {
-                getViewManager().startView(SplashView::class.java)
+                getViewManager().startView(BrowseView::class.java)
             }
         )
     }

@@ -24,14 +24,14 @@ import kotlinx.coroutines.Job
 class YouTubeServiceManager private constructor() : ServiceManager {
     companion object {
         private val TAG = YouTubeServiceManager::class.java.simpleName
-        private var sInstance: YouTubeServiceManager? = null
+        private var instance: YouTubeServiceManager? = null
 
         fun instance(): ServiceManager {
-            if (sInstance == null) {
-                sInstance = YouTubeServiceManager()
+            if (instance == null) {
+                instance = YouTubeServiceManager()
             }
 
-            return sInstance!!
+            return instance!!
         }
 
         /**
@@ -40,18 +40,18 @@ class YouTubeServiceManager private constructor() : ServiceManager {
         fun getCurrentClientName(): String = FormatInfoWrapper.getClientName()
 
         @Volatile
-        private var sRunClientListener: RunClientListener? = null
+        private var runClientListenerValue: RunClientListener? = null
 
         /**
          * The diagnostics' (see the app's RunClient): a start fetched with the run's client says since when and how it is that one.
          * 5YFMM1P1: two starts on VISIONOS as "the run's client", the settings saying TV, and nothing told what had switched it.
          */
         fun setRunClientListener(listener: RunClientListener?) {
-            sRunClientListener = listener
+            runClientListenerValue = listener
         }
 
         private fun onRunClientChanged(client: String?, how: String) {
-            val listener = sRunClientListener
+            val listener = runClientListenerValue
 
             if (listener != null) {
                 listener.onRunClientChanged(client, how)
@@ -59,8 +59,8 @@ class YouTubeServiceManager private constructor() : ServiceManager {
         }
     }
 
-    private var mRefreshCoreDataAction: Job? = null
-    private var mWarmUpPlaybackAction: Job? = null
+    private var refreshCoreDataAction: Job? = null
+    private var warmUpPlaybackAction: Job? = null
 
     init {
         Log.d(TAG, "Starting...")
@@ -98,7 +98,7 @@ class YouTubeServiceManager private constructor() : ServiceManager {
     }
 
     override fun warmUpPlayback(videoId: String?) {
-        if (Coroutines.isAnyActionRunning(mWarmUpPlaybackAction)) {
+        if (Coroutines.isAnyActionRunning(warmUpPlaybackAction)) {
             // E.g. the one started with no video when the first section began to load: it runs again after it, the video's languages
             // are checked now
             Coroutines.runAsync { FormatInfoWrapper.warmUpAgain(videoId) }
@@ -107,7 +107,7 @@ class YouTubeServiceManager private constructor() : ServiceManager {
 
         // On an io thread, not one of the bounded pool: it waits for requests and the poToken. Called on the main thread (the first
         // section's load), it ran there while that pool was full, and froze the app (an ANR).
-        mWarmUpPlaybackAction = Coroutines.runAsync { FormatInfoWrapper.warmUp(videoId) }
+        warmUpPlaybackAction = Coroutines.runAsync { FormatInfoWrapper.warmUp(videoId) }
     }
 
     override fun isPoTokenToMake(): Boolean = FormatInfoWrapper.isPoTokenToMake()
@@ -237,11 +237,11 @@ class YouTubeServiceManager private constructor() : ServiceManager {
     }
 
     private fun refreshCacheIfNeededInt() {
-        if (Coroutines.isAnyActionRunning(mRefreshCoreDataAction)) {
+        if (Coroutines.isAnyActionRunning(refreshCoreDataAction)) {
             return
         }
 
-        mRefreshCoreDataAction = Coroutines.execute(Coroutines.fromRunnable(getAppService()::refreshCacheIfNeeded))
+        refreshCoreDataAction = Coroutines.execute(Coroutines.fromRunnable(getAppService()::refreshCacheIfNeeded))
     }
 
     /**

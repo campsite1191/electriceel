@@ -7,17 +7,17 @@ package com.campsite1191.cove.media.sabr
  */
 object ValidatedNetwork {
     @Volatile
-    private var sSupplier: (() -> Boolean)? = null
+    private var networkAvailabilitySupplier: (() -> Boolean)? = null
 
     fun setSupplier(supplier: (() -> Boolean)?) {
-        sSupplier = supplier
+        networkAvailabilitySupplier = supplier
     }
 
     /**
      * True when the app didn't say (e.g. in tests): today's behaviour
      */
     fun isAvailable(): Boolean {
-        val supplier = sSupplier
+        val supplier = networkAvailabilitySupplier
 
         return supplier == null || supplier()
     }

@@ -25,7 +25,7 @@ class SabrRefusedRequest private constructor(
          * of isn't always the last, and the error told nothing of its request. The last few are kept.
          */
         private const val MAX_KEPT = 4
-        private val sKept = ArrayDeque<SabrRefusedRequest>()
+        private val keptRefusals = ArrayDeque<SabrRefusedRequest>()
 
         /**
          * A load of the track failed: kept when its server refused it
@@ -34,11 +34,11 @@ class SabrRefusedRequest private constructor(
             val refusal = findRefusal(error)
 
             if (refusal != null) {
-                synchronized(sKept) {
-                    sKept.addLast(SabrRefusedRequest(refusal, request, sessionAgeMs))
+                synchronized(keptRefusals) {
+                    keptRefusals.addLast(SabrRefusedRequest(refusal, request, sessionAgeMs))
 
-                    while (sKept.size > MAX_KEPT) {
-                        sKept.removeFirst()
+                    while (keptRefusals.size > MAX_KEPT) {
+                        keptRefusals.removeFirst()
                     }
                 }
             }
@@ -50,8 +50,8 @@ class SabrRefusedRequest private constructor(
         fun of(error: Throwable?): SabrRefusedRequest? {
             val kept: List<SabrRefusedRequest>
 
-            synchronized(sKept) {
-                kept = ArrayList(sKept)
+            synchronized(keptRefusals) {
+                kept = ArrayList(keptRefusals)
             }
 
             var cause = error
@@ -94,8 +94,8 @@ class SabrRefusedRequest private constructor(
          * For the tests: none kept
          */
         fun resetForTesting() {
-            synchronized(sKept) {
-                sKept.clear()
+            synchronized(keptRefusals) {
+                keptRefusals.clear()
             }
         }
     }

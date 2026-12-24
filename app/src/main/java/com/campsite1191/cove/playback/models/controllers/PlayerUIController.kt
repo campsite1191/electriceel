@@ -91,7 +91,7 @@ open class PlayerUIController : BasePlayerController() {
     @Nullable
     private var mOriginalSubtitlesVideoId: String? = null
     private var mPlaylistInfos: List<PlaylistInfo>? = null
-    private var mPlaylistInfosAction: Job? = null
+    private var playlistInfosAction: Job? = null
     private var mEngineReady = false
     private var mIsMetadataLoaded = false
     private var mRatingCount = 0 // the like and dislike presses
@@ -1366,8 +1366,8 @@ open class PlayerUIController : BasePlayerController() {
         val videoId = video.videoId
         mPlaylistInfos = null
         // The answer for the previous video, when it comes late, isn't this one's
-        Coroutines.disposeActions(mPlaylistInfosAction)
-        mPlaylistInfosAction =
+        Coroutines.disposeActions(playlistInfosAction)
+        playlistInfosAction =
             YouTubeServiceManager.instance().getMediaItemService().getPlaylistsInfoObserve(videoId)
                 .subscribe(
                     { videoPlaylistInfos ->

@@ -101,7 +101,7 @@ internal class SabrLivePrefetcher(
 
         val fetch = Fetch(sequenceNumber)
         fetches[sequenceNumber] = fetch
-        sExecutor.execute {
+        prefetchExecutor.execute {
             fetch.load(dataSource, dataSpec, maxBytes) {
                 pausedUntilMs = SystemClock.elapsedRealtime() + BURST_PAUSE_MS
             }
@@ -355,7 +355,7 @@ internal class SabrLivePrefetcher(
          */
         private const val WAIT_MS = 10_000L
         private const val READ_BUFFER_BYTES = 32 * 1024
-        private val sExecutor: Executor = createExecutor()
+        private val prefetchExecutor: Executor = createExecutor()
 
         /**
          * Of a response asked for ahead: about its segments of the format, a few more at most (see MAX_RESPONSE_SEGMENTS)

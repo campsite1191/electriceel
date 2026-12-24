@@ -170,7 +170,7 @@ class LoginSkipTest {
 
     private fun answer(status: String?): VideoInfo {
         val info = VideoInfo()
-        val field = VideoInfo::class.java.getDeclaredField("mPlayabilityStatus")
+        val field = VideoInfo::class.java.getDeclaredField("playabilityStatusValue")
         field.isAccessible = true
         field.set(info, status)
 

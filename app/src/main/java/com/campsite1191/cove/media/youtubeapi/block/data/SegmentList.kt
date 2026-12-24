@@ -12,14 +12,14 @@ import kotlinx.serialization.json.JsonElement
 
 @Serializable(with = SegmentList.JsonSerializer::class)
 class SegmentList {
-    private var mSegments: List<Segment>? = null
+    private var segmentsValue: List<Segment>? = null
 
-    fun getSegments(): List<Segment>? = mSegments
+    fun getSegments(): List<Segment>? = segmentsValue
 
     companion object {
         fun from(segments: List<Segment>?): SegmentList {
             val list = SegmentList()
-            list.mSegments = segments
+            list.segmentsValue = segments
             return list
         }
     }
@@ -34,7 +34,7 @@ class SegmentList {
                 val list = element.mapNotNull { item ->
                     runCatching { APP_JSON.decodeFromJsonElement(Segment.serializer(), item) }.getOrNull()
                 }
-                if (list.isNotEmpty()) result.mSegments = list
+                if (list.isNotEmpty()) result.segmentsValue = list
             }
             return result
         }

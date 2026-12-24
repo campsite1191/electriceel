@@ -1,4 +1,4 @@
-package com.campsite1191.cove.ui.modern.common
+package com.campsite1191.cove.ui.components
 
 import com.campsite1191.cove.R
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup

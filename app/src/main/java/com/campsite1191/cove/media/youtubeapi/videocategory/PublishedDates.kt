@@ -21,20 +21,20 @@ internal object PublishedDates {
     private const val NO_DATE = 0L // the video has none (e.g. private): not looked up again this run, not kept
 
     // Access order, so the least recently used one is dropped first
-    private val mDateById = object : LinkedHashMap<String, Long>(16, 0.75f, true) {
+    private val dateById = object : LinkedHashMap<String, Long>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean = size > MAX_DATES
     }
-    private var mIsRestored = false
-    private var mLookup: (List<String>) -> Map<String, Long> = VideoCategoryService::getPublishedDates
+    private var isRestored = false
+    private var lookup: (List<String>) -> Map<String, Long> = VideoCategoryService::getPublishedDates
 
     /**
      * @return video id -> publish time (ms) of the ones known. The ones without a date are left out.
      */
     fun getKnown(videoIds: Collection<String>): Map<String, Long> {
-        synchronized(mDateById) {
+        synchronized(dateById) {
             restoreIfNeeded()
 
-            return videoIds.mapNotNull { id -> mDateById[id]?.takeIf { it != NO_DATE }?.let { id to it } }.toMap()
+            return videoIds.mapNotNull { id -> dateById[id]?.takeIf { it != NO_DATE }?.let { id to it } }.toMap()
         }
     }
 
@@ -42,10 +42,10 @@ internal object PublishedDates {
      * Whether the video was looked up before, with or without a date
      */
     fun isLookedUp(videoId: String): Boolean {
-        synchronized(mDateById) {
+        synchronized(dateById) {
             restoreIfNeeded()
 
-            return mDateById.containsKey(videoId)
+            return dateById.containsKey(videoId)
         }
     }
 
@@ -58,10 +58,10 @@ internal object PublishedDates {
             return emptyMap()
         }
 
-        val found = mLookup(videoIds)
+        val found = lookup(videoIds)
 
-        synchronized(mDateById) {
-            mDateById.putAll(found)
+        synchronized(dateById) {
+            dateById.putAll(found)
 
             if (found.values.any { it != NO_DATE }) {
                 save()
@@ -72,11 +72,11 @@ internal object PublishedDates {
     }
 
     private fun restoreIfNeeded() {
-        if (mIsRestored) {
+        if (isRestored) {
             return
         }
 
-        mIsRestored = true
+        isRestored = true
 
         val content = load() ?: return
 
@@ -86,7 +86,7 @@ internal object PublishedDates {
             val publishedMs = fields.getOrNull(1)?.toLongOrNull() ?: continue
 
             if (fields.size == 2 && fields[0].isNotEmpty() && publishedMs != NO_DATE) {
-                mDateById[fields[0]] = publishedMs
+                dateById[fields[0]] = publishedMs
             }
         }
     }
@@ -111,7 +111,7 @@ internal object PublishedDates {
 
         val content = StringBuilder()
 
-        for ((videoId, publishedMs) in mDateById) {
+        for ((videoId, publishedMs) in dateById) {
             // Without a date the video is looked up again next run
             if (publishedMs != NO_DATE && !videoId.contains('\t') && !videoId.contains('\n')) {
                 content.append(videoId).append('\t').append(publishedMs).append('\n')
@@ -129,17 +129,17 @@ internal object PublishedDates {
      * Looks up with the given one from now on, and forgets the dates in memory: the kept ones are read again
      */
     fun resetForTesting(lookup: (List<String>) -> Map<String, Long>) {
-        synchronized(mDateById) {
-            mLookup = lookup
-            mDateById.clear()
-            mIsRestored = false
+        synchronized(dateById) {
+            this.lookup = lookup
+            dateById.clear()
+            isRestored = false
         }
     }
 
     fun clearForTesting() {
-        synchronized(mDateById) {
-            mDateById.clear()
-            mIsRestored = false
+        synchronized(dateById) {
+            dateById.clear()
+            isRestored = false
             CacheService.clear(SECTION)
         }
     }

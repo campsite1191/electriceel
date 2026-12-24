@@ -12,8 +12,8 @@ import javax.inject.Singleton
  */
 @Singleton
 class BrowseProcessorManager @Inject constructor(
-    @ApplicationContext private val mContext: Context,
-    private val mDeArrowProcessor: DeArrowProcessor
+    @ApplicationContext private val context: Context,
+    private val deArrowProcessor: DeArrowProcessor
 ) {
     /**
      * The processing of one screen: it holds that screen's callback and requests in flight, disposed with the screen.
@@ -22,21 +22,21 @@ class BrowseProcessorManager @Inject constructor(
         // Only changes cards, never removes one: what hides a video is known before its card is shown (see HiddenVideoResolver)
         val processors = ArrayList<BrowseProcessor>()
 
-        processors.add(mDeArrowProcessor.create(onItemReady))
-        processors.add(UnlocalizedTitleProcessor(mContext, onItemReady))
+        processors.add(deArrowProcessor.create(onItemReady))
+        processors.add(UnlocalizedTitleProcessor(context, onItemReady))
 
         return Session(processors)
     }
 
-    private class Session(private val mProcessors: List<BrowseProcessor>) : BrowseProcessor {
+    private class Session(private val processors: List<BrowseProcessor>) : BrowseProcessor {
         override fun process(videoGroup: VideoGroup?) {
-            for (processor in mProcessors) {
+            for (processor in processors) {
                 processor.process(videoGroup)
             }
         }
 
         override fun dispose() {
-            for (processor in mProcessors) {
+            for (processor in processors) {
                 processor.dispose()
             }
         }

@@ -12,7 +12,7 @@ import java.net.SocketTimeoutException
 
 internal object LiveChatServiceInt {
     private val TAG = LiveChatServiceInt::class.simpleName
-    private val mApi = RetrofitHelper.create(LiveChatApi::class.java)
+    private val api = RetrofitHelper.create(LiveChatApi::class.java)
 
     fun openLiveChat(chatKey: String, onChatItem: OnChatItem) {
         // It's common to stream to be interrupted multiple times
@@ -63,7 +63,7 @@ internal object LiveChatServiceInt {
 
     private fun getLiveChatResult(chatKey: String): LiveChatResult? {
         val chatQuery = LiveChatApiParams.getLiveChatQuery(chatKey)
-        val wrapper = mApi.getLiveChat(chatQuery)
+        val wrapper = api.getLiveChat(chatQuery)
         return RetrofitHelper.get(wrapper)
     }
 

@@ -387,14 +387,14 @@ class PlaylistServiceWrapper private constructor() :
     companion object {
         private val TAG = PlaylistServiceWrapper::class.java.simpleName
         private const val LOCAL_PLAYLIST_ID_MAX_LENGTH = 12 // ItemGroupImpl GROUP_ID_LENGTH
-        private var sInstance: PlaylistServiceWrapper? = null
+        private var instance: PlaylistServiceWrapper? = null
 
         fun instance(): PlaylistServiceWrapper {
-            if (sInstance == null) {
-                sInstance = PlaylistServiceWrapper()
+            if (instance == null) {
+                instance = PlaylistServiceWrapper()
             }
 
-            return sInstance!!
+            return instance!!
         }
 
         private fun createCachedPlaylist(playlistName: String?, videoId: String?) {

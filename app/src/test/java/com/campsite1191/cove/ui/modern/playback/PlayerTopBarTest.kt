@@ -1,4 +1,4 @@
-package com.campsite1191.cove.ui.modern.playback
+package com.campsite1191.cove.ui.playback
 
 import android.graphics.Bitmap
 import android.graphics.Canvas

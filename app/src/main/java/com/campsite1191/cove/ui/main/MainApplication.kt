@@ -8,7 +8,6 @@ import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
 import coil3.imageLoader
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
-import com.campsite1191.cove.browse.ui.keywords.KeywordWordsActivity
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.di.BrowseEntryPoint
@@ -20,33 +19,15 @@ import com.campsite1191.cove.media.googlecommon.common.js.WebViewJsHost
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.playback.exoplayer.PlayerMediaSourceFactory
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
-import com.campsite1191.cove.ui.modern.browse.BrowseActivity
-import com.campsite1191.cove.ui.modern.channel.ChannelActivity
-import com.campsite1191.cove.ui.modern.channel.ChannelUploadsActivity
-import com.campsite1191.cove.ui.modern.dialogs.DialogActivity
-import com.campsite1191.cove.ui.modern.dialogs.ModernDialogLook
-import com.campsite1191.cove.ui.modern.playback.ModernPlaybackActivity
-import com.campsite1191.cove.ui.modern.search.SearchActivity
-import com.campsite1191.cove.ui.modern.settings.SettingsCardsActivity
-import com.campsite1191.cove.ui.modern.signin.SignInActivity
-import com.campsite1191.cove.ui.webbrowser.WebBrowserActivity
+import com.campsite1191.cove.ui.dialogs.DialogLook
 import com.campsite1191.cove.util.ImageRefresh
 import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.util.proxy.ProxySettings
-import com.campsite1191.cove.view.AppDialogView
 import com.campsite1191.cove.view.BrowseView
-import com.campsite1191.cove.view.ChannelUploadsView
-import com.campsite1191.cove.view.ChannelView
-import com.campsite1191.cove.view.KeywordWordsView
 import com.campsite1191.cove.view.PlaybackView
-import com.campsite1191.cove.view.SearchView
-import com.campsite1191.cove.view.SettingsCardsView
-import com.campsite1191.cove.view.SignInView
-import com.campsite1191.cove.view.SplashView
 import com.campsite1191.cove.view.ViewManager
-import com.campsite1191.cove.view.WebBrowserView
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -68,7 +49,7 @@ class MainApplication :
         // The versions of the images that changed, read off the main thread before a card needs them (see ImageRefresh)
         ImageRefresh.init(this)
         // The app's own dialogs take the look of the app: the shared code has no UI of its own
-        SimpleEditDialog.lookProvider = SimpleEditDialog.LookProvider(ModernDialogLook::ofScheme)
+        SimpleEditDialog.lookProvider = SimpleEditDialog.LookProvider(DialogLook::ofScheme)
         setupViewManager()
 
         // A change of what the filters hide or mark shows at once on the cards of every screen (see ShownVideoFilter)
@@ -101,23 +82,10 @@ class MainApplication :
     }
 
     /**
-     * Each view with its activity. The modern look is the app's only one.
+     * One activity, one navigation graph: the screens are Navigation Compose destinations (see CoveNavHost).
      */
     private fun setupViewManager() {
-        viewManager.unregisterAll()
-        viewManager.setRoot(BrowseActivity::class.java)
-
-        viewManager.register(SplashView::class.java, SplashActivity::class.java, null) // no parent, because it's root activity
-        viewManager.register(BrowseView::class.java, BrowseActivity::class.java, null) // no parent, because it's root activity
-        viewManager.register(PlaybackView::class.java, ModernPlaybackActivity::class.java, BrowseActivity::class.java)
-        viewManager.register(AppDialogView::class.java, DialogActivity::class.java, BrowseActivity::class.java)
-        viewManager.register(SearchView::class.java, SearchActivity::class.java, BrowseActivity::class.java)
-        viewManager.register(SignInView::class.java, SignInActivity::class.java, BrowseActivity::class.java)
-        viewManager.register(ChannelView::class.java, ChannelActivity::class.java, BrowseActivity::class.java)
-        viewManager.register(ChannelUploadsView::class.java, ChannelUploadsActivity::class.java, BrowseActivity::class.java)
-        viewManager.register(WebBrowserView::class.java, WebBrowserActivity::class.java, BrowseActivity::class.java)
-        viewManager.register(KeywordWordsView::class.java, KeywordWordsActivity::class.java, BrowseActivity::class.java)
-        viewManager.register(SettingsCardsView::class.java, SettingsCardsActivity::class.java, BrowseActivity::class.java)
+        viewManager.setRoot(BrowseView::class.java)
     }
 
     private fun setupGlobalExceptionHandler() {

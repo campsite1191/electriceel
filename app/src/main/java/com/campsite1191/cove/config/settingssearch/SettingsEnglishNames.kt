@@ -21,7 +21,7 @@ internal class SettingsEnglishNames(english: Map<String, List<String>>) {
     /**
      * Normalized (see SettingsSearch.normalize): a text of the app to the English texts of its strings, when they differ
      */
-    private val mEnglish: Map<String, List<String>> = english
+    private val englishNamesByText: Map<String, List<String>> = english
 
     /**
      * @param texts normalized
@@ -31,7 +31,7 @@ internal class SettingsEnglishNames(english: Map<String, List<String>>) {
         var result: MutableList<String>? = null
 
         for (text in texts) {
-            val english = mEnglish[text] ?: continue
+            val english = englishNamesByText[text] ?: continue
 
             for (item in english) {
                 if (!texts.contains(item) && (result == null || !result.contains(item))) {
@@ -53,8 +53,8 @@ internal class SettingsEnglishNames(english: Map<String, List<String>>) {
         /**
          * Of the language read last: the strings don't change while the app runs, the settings do (the catalog is listed again)
          */
-        private var sCached: SettingsEnglishNames? = null
-        private var sCachedLocale: String? = null
+        private var englishNamesCache: SettingsEnglishNames? = null
+        private var cachedLocale: String? = null
 
         /**
          * Read in the background as the settings show (see [prefetch]), so the first search doesn't wait for them
@@ -80,9 +80,9 @@ internal class SettingsEnglishNames(english: Map<String, List<String>>) {
                 return null
             }
 
-            val cached = sCached
+            val cached = englishNamesCache
 
-            if (cached != null && locale.toString() == sCachedLocale) {
+            if (cached != null && locale.toString() == cachedLocale) {
                 return cached
             }
 
@@ -121,8 +121,8 @@ internal class SettingsEnglishNames(english: Map<String, List<String>>) {
                 }
 
                 val names = SettingsEnglishNames(result)
-                sCached = names
-                sCachedLocale = locale.toString()
+                englishNamesCache = names
+                cachedLocale = locale.toString()
                 return names
             } catch (e: IllegalAccessException) {
                 Log.e(TAG, "Can't read the English names: $e")

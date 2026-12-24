@@ -8,7 +8,7 @@ import com.campsite1191.cove.media.googlecommon.common.models.auth.UserCode
 import retrofit2.Call
 
 class OAuth2Service private constructor() {
-    private val mOAuth2Api: OAuth2Api = RetrofitHelper.create(OAuth2Api::class.java)
+    private val oauth2Api: OAuth2Api = RetrofitHelper.create(OAuth2Api::class.java)
 
     /**
      * Returns user code that user should apply on the page<br></br>
@@ -16,7 +16,7 @@ class OAuth2Service private constructor() {
      * @return response with user code and device code
      */
     fun getUserCode(): UserCode? {
-        val wrapper: Call<UserCode> = mOAuth2Api.getUserCode(getClientId(), OAuth2ApiHelper.DRIVE_SCOPE)
+        val wrapper: Call<UserCode> = oauth2Api.getUserCode(getClientId(), OAuth2ApiHelper.DRIVE_SCOPE)
         return RetrofitHelper.get(wrapper)
     }
 
@@ -28,7 +28,7 @@ class OAuth2Service private constructor() {
      */
     private fun getAccessToken(deviceCode: String?): AccessToken? {
         val wrapper: Call<AccessToken> =
-            mOAuth2Api.getAccessToken(getClientId(), getClientSecret(), deviceCode, OAuth2ApiHelper.GRANT_TYPE)
+            oauth2Api.getAccessToken(getClientId(), getClientSecret(), deviceCode, OAuth2ApiHelper.GRANT_TYPE)
         return RetrofitHelper.get(wrapper)
     }
 
@@ -38,7 +38,7 @@ class OAuth2Service private constructor() {
      * @return temporal access token
      */
     fun updateAccessToken(refreshToken: String?): AccessToken? {
-        val wrapper: Call<AccessToken> = mOAuth2Api.updateAccessToken(
+        val wrapper: Call<AccessToken> = oauth2Api.updateAccessToken(
             getClientId(),
             getClientSecret(),
             OAuth2ApiHelper.GRANT_TYPE_REFRESH,
@@ -93,16 +93,16 @@ class OAuth2Service private constructor() {
 
     companion object {
         private val TAG = OAuth2Service::class.java.simpleName
-        private var sInstance: OAuth2Service? = null
+        private var instance: OAuth2Service? = null
         private const val REFRESH_TOKEN_ATTEMPTS = 200
         private const val REFRESH_TOKEN_ATTEMPT_INTERVAL_MS = 5_000L
 
         fun instance(): OAuth2Service {
-            if (sInstance == null) {
-                sInstance = OAuth2Service()
+            if (instance == null) {
+                instance = OAuth2Service()
             }
 
-            return sInstance!!
+            return instance!!
         }
     }
 }

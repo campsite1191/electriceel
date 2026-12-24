@@ -36,7 +36,7 @@ internal object ChannelFeedService {
     private const val MAX_DATE_LOOKUPS = 200
     private const val DAY_MS = 24 * 60 * 60 * 1_000L
     private const val EXACT_DATE_MAX_AGE_MS = 30 * DAY_MS // the older ones are put in order by their age (e.g. "2 months ago")
-    private var mBrowseService: BrowseService = BrowseServiceWrapper
+    private var channelBrowseService: BrowseService = BrowseServiceWrapper
 
     /**
      * A channel's videos and live streams, each newest first: from its playlists
@@ -94,12 +94,12 @@ internal object ChannelFeedService {
      */
     private fun readChannel(channelId: String): ChannelItems? {
         return try {
-            val playlistVideos = readTwice { mBrowseService.getChannelVideos(channelId) }?.let { toItems(it, channelId) }
+            val playlistVideos = readTwice { channelBrowseService.getChannelVideos(channelId) }?.let { toItems(it, channelId) }
             val videos = playlistVideos
                 // E.g. the id isn't one of a channel ("UC...")
-                ?: mBrowseService.getChannelAsGrid(channelId)?.mediaItems?.filterNotNull()
+                ?: channelBrowseService.getChannelAsGrid(channelId)?.mediaItems?.filterNotNull()
                     ?.filter { it.videoId != null && !YouTubeHelper.isShort(it, isLegacyUI) }
-            val liveStreams = readTwice { mBrowseService.getChannelLiveStreams(channelId) }?.let { toItems(it, channelId) }
+            val liveStreams = readTwice { channelBrowseService.getChannelLiveStreams(channelId) }?.let { toItems(it, channelId) }
 
             if (videos == null && liveStreams == null) {
                 Log.e(TAG, String.format("Can't read the channel %s", channelId))
@@ -242,6 +242,6 @@ internal object ChannelFeedService {
     }
 
     fun setBrowseService(browseService: BrowseService) {
-        mBrowseService = browseService
+        channelBrowseService = browseService
     }
 }

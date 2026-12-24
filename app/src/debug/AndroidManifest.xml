@@ -8,7 +8,7 @@
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
 
         <activity
-            android:name="com.campsite1191.cove.ui.modern.compose.ModernShellDemoActivity"
+            android:name="com.campsite1191.cove.ui.components.ModernShellDemoActivity"
             android:exported="true"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
@@ -16,7 +16,7 @@
             android:theme="@style/Theme.Modern" />
 
         <activity
-            android:name="com.campsite1191.cove.ui.modern.compose.ModernRowsDemoActivity"
+            android:name="com.campsite1191.cove.ui.components.ModernRowsDemoActivity"
             android:exported="true"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"

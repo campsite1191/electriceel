@@ -1,6 +1,8 @@
 package com.campsite1191.cove.manager
 
 import android.content.Context
+import android.os.Looper
+import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
@@ -21,6 +23,7 @@ import com.campsite1191.cove.di.CollaborationsDataEntryPoint
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.di.MembersDataEntryPoint
 import com.campsite1191.cove.di.ShortsDateManagerEntryPoint
+import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
 import com.campsite1191.cove.di.StreamedManagerEntryPoint
 import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint
@@ -42,6 +45,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 
@@ -50,14 +54,14 @@ import org.robolectric.annotation.LooperMode
 // The synchronous looper these tests were written against: posted tasks run at once, as on API 28
 @LooperMode(LooperMode.Mode.LEGACY)
 class HiddenVideoResolverTest {
-    private val mContext: Context = RuntimeEnvironment.getApplication()
-    private lateinit var mHiddenVideoResolver: HiddenVideoResolver
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private lateinit var hiddenVideoResolver: HiddenVideoResolver
     private lateinit var mMembershipManager: MembershipManager
     private lateinit var mCollaborationManager: CollaborationManager
     private val mSearches = ArrayList<String?>()
     private val mHandleLookups = ArrayList<String?>()
     private var mWatchLaterLoads = 0
-    private lateinit var mCollaborationsData: CollaborationsData
+    private lateinit var collaborationsData: CollaborationsData
     private lateinit var mWatchLaterData: WatchLaterData
     private lateinit var mAiSListData: AiSListFilterData
     private var mIsNetworkDown = false
@@ -70,49 +74,49 @@ class HiddenVideoResolverTest {
     @Before
     fun setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
-        GlobalPreferencesEntryPoint.from(mContext)
-        mMembershipManager = MembershipManager(mContext) { MembersDataEntryPoint.from(mContext) }
-        mCollaborationManager = CollaborationManagerEntryPoint.from(mContext)
-        mHiddenVideoResolver = HiddenVideoResolver(
-            mContext,
-            StreamedManagerEntryPoint.from(mContext),
-            ShortsDateManagerEntryPoint.from(mContext),
+        GlobalPreferencesEntryPoint.from(context)
+        mMembershipManager = MembershipManager(context) { MembersDataEntryPoint.from(context) }
+        mCollaborationManager = CollaborationManagerEntryPoint.from(context)
+        hiddenVideoResolver = HiddenVideoResolver(
+            context,
+            StreamedManagerEntryPoint.from(context),
+            ShortsDateManagerEntryPoint.from(context),
             mMembershipManager,
             mCollaborationManager,
-            dagger.Lazy { MembersDataEntryPoint.from(mContext) },
-            { ChannelGroupFilterDataEntryPoint.from(mContext) }
+            dagger.Lazy { MembersDataEntryPoint.from(context) },
+            { ChannelGroupFilterDataEntryPoint.from(context) }
         )
-        mCollaborationsData = CollaborationsDataEntryPoint.from(mContext)
-        setMode(mCollaborationsData, SectionFilterData.MODE_SHOW)
+        collaborationsData = CollaborationsDataEntryPoint.from(context)
+        setMode(collaborationsData, SectionFilterData.MODE_SHOW)
         mCollaborationManager.resetForTesting { query -> search(query) }
 
-        mWatchLaterData = WatchLaterDataEntryPoint.from(mContext)
+        mWatchLaterData = WatchLaterDataEntryPoint.from(context)
         setMode(mWatchLaterData, SectionFilterData.MODE_SHOW)
-        WatchLaterEntryPoint.from(mContext).resetForTesting({ loadWatchLater() }, { "one@example.com" })
+        WatchLaterEntryPoint.from(context).resetForTesting({ loadWatchLater() }, { "one@example.com" })
 
-        mAiSListData = AiSListFilterDataEntryPoint.from(mContext)
+        mAiSListData = AiSListFilterDataEntryPoint.from(context)
         disableAiSList()
         // Toggling the mark mode also clears the channels collected for Blocked AI Channels
         mAiSListData.setMarkMode(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.MARK_MODE_ALL)
         mAiSListData.setMarkMode(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.MARK_MODE_OFF)
-        val aiSListManager = AiSListEntryPoint.from(mContext)
+        val aiSListManager = AiSListEntryPoint.from(context)
         aiSListManager.setListsForTesting(hashSetOf(AI_HANDLE.lowercase()), emptySet())
         aiSListManager.setHandleLookupForTesting { videoId -> lookupHandle(videoId) }
-        BlockedChannelDataEntryPoint.from(mContext).clear()
-        BlockedChannelManagerEntryPoint.from(mContext).resetForTesting { videoId -> lookupHandle(videoId) }
+        BlockedChannelDataEntryPoint.from(context).clear()
+        BlockedChannelManagerEntryPoint.from(context).resetForTesting { videoId -> lookupHandle(videoId) }
         clearSavedMembersData()
         mMembershipManager.resetForTesting({ readMemberships() }, { "one@example.com" })
-        SubscriptionsEntryPoint.from(mContext).resetForTesting({ readSubscriptions() }, { "one@example.com" })
+        SubscriptionsEntryPoint.from(context).resetForTesting({ readSubscriptions() }, { "one@example.com" })
     }
 
     @After
     fun tearDown() {
-        mCollaborationsData.applyMode(SectionFilterData.MODE_SHOW)
+        collaborationsData.applyMode(SectionFilterData.MODE_SHOW)
         mWatchLaterData.applyMode(SectionFilterData.MODE_SHOW)
         disableAiSList()
-        BlockedChannelDataEntryPoint.from(mContext).clear()
+        BlockedChannelDataEntryPoint.from(context).clear()
         clearSavedMembersData()
-        val channelGroups = ChannelGroupFilterDataEntryPoint.from(mContext)
+        val channelGroups = ChannelGroupFilterDataEntryPoint.from(context)
 
         for (area in 0..ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW) {
             channelGroups.setHidden(area, false)
@@ -127,14 +131,14 @@ class HiddenVideoResolverTest {
      */
     @Test
     fun subscribedChannelNeverAppears() {
-        ChannelGroupFilterDataEntryPoint.from(mContext).setSubscribedHidden(MediaGroup.TYPE_HOME, true)
+        ChannelGroupFilterDataEntryPoint.from(context).setSubscribedHidden(MediaGroup.TYPE_HOME, true)
         val subscriptions = TestSubject<Map<String, String>>()
         mPendingSubscriptions = subscriptions
         val home = createSection(MediaGroup.TYPE_HOME)
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(createRow(createVideo("fexl", "Fexl"), createVideo("human", HUMAN_CHANNEL))),
                 home
             )
@@ -157,11 +161,11 @@ class HiddenVideoResolverTest {
      */
     @Test
     fun groupChannelsWaitForTheSubscriptions() {
-        ChannelGroupFilterDataEntryPoint.from(mContext).setHidden(ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW, true)
+        ChannelGroupFilterDataEntryPoint.from(context).setHidden(ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW, true)
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))),
                 createSection(MediaGroup.TYPE_HOME)
             )
@@ -177,20 +181,20 @@ class HiddenVideoResolverTest {
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))),
                 createSection(MediaGroup.TYPE_HOME)
             )
         ) { shown.add(it) }
-        ChannelGroupFilterDataEntryPoint.from(mContext).setSubscribedHidden(MediaGroup.TYPE_HOME, true)
+        ChannelGroupFilterDataEntryPoint.from(context).setSubscribedHidden(MediaGroup.TYPE_HOME, true)
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))),
                 createSection(MediaGroup.TYPE_GAMING)
             )
         ) { shown.add(it) }
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))), null)
+            hiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))), null)
         ) { shown.add(it) }
 
         assertEquals(3, shown.size)
@@ -208,7 +212,7 @@ class HiddenVideoResolverTest {
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(createRow(createMembersVideo("members1"), createVideo("human", HUMAN_CHANNEL))),
                 home
             )
@@ -232,7 +236,7 @@ class HiddenVideoResolverTest {
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(createRow(createMembersVideo("members1"), createVideo("human", HUMAN_CHANNEL))),
                 home
             )
@@ -254,7 +258,7 @@ class HiddenVideoResolverTest {
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))), home)
+            hiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))), home)
         ) { shown.add(it) }
 
         assertEquals(1, shown.size)
@@ -266,14 +270,14 @@ class HiddenVideoResolverTest {
      */
     @Test
     fun membersVideoWaitsAlongTheOtherLookups() {
-        setMode(mCollaborationsData, SectionFilterData.MODE_HIDE)
+        setMode(collaborationsData, SectionFilterData.MODE_HIDE)
         val memberships = TestSubject<List<String>>()
         mPendingMemberships = memberships
         val home = createSection(MediaGroup.TYPE_HOME)
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(createRow(createMembersVideo("members1"), createVideo("collab", COLLABORATION))),
                 home
             )
@@ -295,12 +299,12 @@ class HiddenVideoResolverTest {
     fun collaborationNeverAppears() {
         val firstSearch = TestSubject<List<String>>() // ends when the test says
         mCollaborationManager.resetForTesting { query -> if (COLLABORATION == query) firstSearch else search(query) }
-        setMode(mCollaborationsData, SectionFilterData.MODE_HIDE)
+        setMode(collaborationsData, SectionFilterData.MODE_HIDE)
         val home = createSection(MediaGroup.TYPE_HOME)
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(createRow(createVideo("collab", COLLABORATION), createVideo("solo", "Sidemen"))),
                 home
             )
@@ -320,12 +324,12 @@ class HiddenVideoResolverTest {
 
     @Test
     fun collaborationIsMarkedWhenShown() {
-        setMode(mCollaborationsData, SectionFilterData.MODE_MARK)
+        setMode(collaborationsData, SectionFilterData.MODE_MARK)
         val home = createSection(MediaGroup.TYPE_HOME)
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(createRow(createVideo("collab", COLLABORATION), createVideo("duo", DUO))),
                 home
             )
@@ -340,13 +344,13 @@ class HiddenVideoResolverTest {
     @Test
     fun watchLaterVideoNeverAppears() {
         val load = TestSubject<List<String>>() // ends when the test says
-        WatchLaterEntryPoint.from(mContext).resetForTesting({ load }, { "one@example.com" })
+        WatchLaterEntryPoint.from(context).resetForTesting({ load }, { "one@example.com" })
         setMode(mWatchLaterData, SectionFilterData.MODE_HIDE)
         val home = createSection(MediaGroup.TYPE_HOME)
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(createRow(createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))),
                 home
             )
@@ -371,7 +375,7 @@ class HiddenVideoResolverTest {
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(createRow(createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))),
                 home
             )
@@ -386,13 +390,13 @@ class HiddenVideoResolverTest {
     @Test
     fun listedChannelNeverAppears() {
         val aiLookup = TestSubject<Map<String, String>>()
-        AiSListEntryPoint.from(mContext).setHandleLookupForTesting { videoId -> if ("ai" == videoId) aiLookup else lookupHandle(videoId) }
+        AiSListEntryPoint.from(context).setHandleLookupForTesting { videoId -> if ("ai" == videoId) aiLookup else lookupHandle(videoId) }
         mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
         val home = createSection(MediaGroup.TYPE_HOME)
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(createRow(createVideo("ai", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL))),
                 home
             )
@@ -411,9 +415,39 @@ class HiddenVideoResolverTest {
     }
 
     @Test
+    fun markedChannelDoesNotHoldGroupAndIsMarkedAfterLookup() {
+        val aiLookup = TestSubject<Map<String, String>>()
+        val aiSListManager = AiSListEntryPoint.from(context)
+        aiSListManager.setHandleLookupForTesting { videoId -> if ("ai" == videoId) aiLookup else lookupHandle(videoId) }
+        mAiSListData.setMarkMode(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.MARK_MODE_ALL)
+        mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
+        aiSListManager.setListsForTesting(hashSetOf(AI_HANDLE.lowercase()), emptySet())
+        ShownVideoFilterEntryPoint.from(context).setApplier(VideoGroupObjectAdapter::refilterAll)
+
+        val home = createSection(MediaGroup.TYPE_HOME)
+        val shown = ArrayList<MediaGroup>()
+        TestFlows.subscribe(
+            hiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("ai", AI_CHANNEL))), home)
+        ) { shown.add(it) }
+
+        assertEquals(1, shown.size)
+        val group = VideoGroup.from(shown.single(), home)
+        val adapter = VideoGroupObjectAdapter(group)
+        assertEquals(1, adapter.size())
+        assertEquals(-1, group.get(0)!!.aiMarkList)
+        assertTrue(aiLookup.hasObservers())
+
+        aiLookup.onNext(HANDLES.getValue("ai"))
+        aiLookup.onComplete()
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, group.get(0)!!.aiMarkList)
+    }
+
+    @Test
     fun listedChannelNeverAppearsInSuggestions() {
         val aiLookup = TestSubject<Map<String, String>>()
-        AiSListEntryPoint.from(mContext).setHandleLookupForTesting { videoId -> if ("ai" == videoId) aiLookup else lookupHandle(videoId) }
+        AiSListEntryPoint.from(context).setHandleLookupForTesting { videoId -> if ("ai" == videoId) aiLookup else lookupHandle(videoId) }
         mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_SUGGESTIONS, true)
         val suggestions = TestMediaGroup(
             MediaGroup.TYPE_SUGGESTIONS,
@@ -423,7 +457,7 @@ class HiddenVideoResolverTest {
         val shown = ArrayList<List<MediaGroup>>()
 
         // The player's rows have no sidebar section (see SuggestionsController)
-        TestFlows.subscribe(mHiddenVideoResolver.resolveGroups(TestFlows.just(listOf(suggestions)), null)) { shown.add(it) }
+        TestFlows.subscribe(hiddenVideoResolver.resolveGroups(TestFlows.just(listOf(suggestions)), null)) { shown.add(it) }
 
         assertTrue(shown.isEmpty())
 
@@ -438,12 +472,12 @@ class HiddenVideoResolverTest {
     @Test
     fun eachChannelIsLookedUpOnce() {
         mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
-        setMode(mCollaborationsData, SectionFilterData.MODE_HIDE)
+        setMode(collaborationsData, SectionFilterData.MODE_HIDE)
         val home = createSection(MediaGroup.TYPE_HOME)
         val row = createRow(createVideo("ai", AI_CHANNEL), createVideo("ai2", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL))
 
-        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(row), home))
-        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(row), home))
+        TestFlows.subscribe(hiddenVideoResolver.resolveGroup(TestFlows.just(row), home))
+        TestFlows.subscribe(hiddenVideoResolver.resolveGroup(TestFlows.just(row), home))
 
         // One lookup per channel name, not per card, and none the second time
         assertEquals(listOf("ai", "human"), mHandleLookups)
@@ -455,13 +489,13 @@ class HiddenVideoResolverTest {
     fun failedLookupsShowTheGroup() {
         mIsNetworkDown = true
         mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
-        setMode(mCollaborationsData, SectionFilterData.MODE_HIDE)
+        setMode(collaborationsData, SectionFilterData.MODE_HIDE)
         setMode(mWatchLaterData, SectionFilterData.MODE_HIDE)
         val home = createSection(MediaGroup.TYPE_HOME)
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(
                     createRow(
                         createVideo("ai", AI_CHANNEL),
@@ -483,16 +517,16 @@ class HiddenVideoResolverTest {
         val shown = ArrayList<MediaGroup>()
 
         // Both are off
-        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(row), createSection(MediaGroup.TYPE_HOME))) { shown.add(it) }
+        TestFlows.subscribe(hiddenVideoResolver.resolveGroup(TestFlows.just(row), createSection(MediaGroup.TYPE_HOME))) { shown.add(it) }
 
         // Not picked there: collaborations and Watch later only in Home, AiSList only in Search
-        setMode(mCollaborationsData, SectionFilterData.MODE_HIDE)
+        setMode(collaborationsData, SectionFilterData.MODE_HIDE)
         setMode(mWatchLaterData, SectionFilterData.MODE_HIDE)
         mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_SEARCH, true)
-        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(row), createSection(MediaGroup.TYPE_GAMING))) { shown.add(it) }
+        TestFlows.subscribe(hiddenVideoResolver.resolveGroup(TestFlows.just(row), createSection(MediaGroup.TYPE_GAMING))) { shown.add(it) }
 
         // No sidebar section, and neither search nor a channel page
-        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(row), null)) { shown.add(it) }
+        TestFlows.subscribe(hiddenVideoResolver.resolveGroup(TestFlows.just(row), null)) { shown.add(it) }
 
         assertEquals(3, shown.size)
         assertTrue(mSearches.isEmpty())
@@ -504,12 +538,12 @@ class HiddenVideoResolverTest {
     fun rowsKeepTheirOrder() {
         val firstSearch = TestSubject<List<String>>()
         mCollaborationManager.resetForTesting { query -> if (COLLABORATION == query) firstSearch else search(query) }
-        setMode(mCollaborationsData, SectionFilterData.MODE_HIDE)
+        setMode(collaborationsData, SectionFilterData.MODE_HIDE)
         val first = listOf<MediaGroup>(createRow(createVideo("collab", COLLABORATION)))
         val second = listOf<MediaGroup>(createRow(createVideo("solo", "Sidemen")))
         val shown = ArrayList<List<MediaGroup>>()
 
-        TestFlows.subscribe(mHiddenVideoResolver.resolveGroups(TestFlows.just(first, second), createSection(MediaGroup.TYPE_HOME))) { shown.add(it) }
+        TestFlows.subscribe(hiddenVideoResolver.resolveGroups(TestFlows.just(first, second), createSection(MediaGroup.TYPE_HOME))) { shown.add(it) }
 
         // The second needs nothing but waits for the first
         assertTrue(shown.isEmpty())
@@ -523,14 +557,14 @@ class HiddenVideoResolverTest {
     @Test
     fun nextRowsAreLookedUpWhileTheOnesBeforeAreHeld() {
         val aiLookup = TestSubject<Map<String, String>>() // ends when the test says
-        AiSListEntryPoint.from(mContext).setHandleLookupForTesting { videoId -> if ("ai" == videoId) aiLookup else lookupHandle(videoId) }
+        AiSListEntryPoint.from(context).setHandleLookupForTesting { videoId -> if ("ai" == videoId) aiLookup else lookupHandle(videoId) }
         mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true)
         val first = listOf<MediaGroup>(createRow(createVideo("ai", AI_CHANNEL)))
         val second = listOf<MediaGroup>(createRow(createVideo("human", HUMAN_CHANNEL)))
         val third = listOf<MediaGroup>(createRow(createVideo("solo", "Sidemen")))
         val shown = ArrayList<List<MediaGroup>>()
 
-        TestFlows.subscribe(mHiddenVideoResolver.resolveGroups(TestFlows.just(first, second, third), createSection(MediaGroup.TYPE_HOME))) { shown.add(it) }
+        TestFlows.subscribe(hiddenVideoResolver.resolveGroups(TestFlows.just(first, second, third), createSection(MediaGroup.TYPE_HOME))) { shown.add(it) }
 
         // The second is looked up meanwhile, the third waits for a place
         assertTrue(shown.isEmpty())
@@ -551,12 +585,12 @@ class HiddenVideoResolverTest {
      */
     @Test
     fun collaborationIsMarkedInSearchAndOnChannelPages() {
-        setMode(mCollaborationsData, SectionFilterData.MODE_MARK)
+        setMode(collaborationsData, SectionFilterData.MODE_MARK)
         val shown = ArrayList<List<MediaGroup>>()
         val search = createGroup(MediaGroup.TYPE_SEARCH, null, createVideo("collab", COLLABORATION), createVideo("duo", DUO))
         val channel = createGroup(MediaGroup.TYPE_CHANNEL, "UCsidemen", createVideo("collab", COLLABORATION))
 
-        TestFlows.subscribe(mHiddenVideoResolver.resolveGroups(TestFlows.just(listOf(search, channel)), null)) { shown.add(it) }
+        TestFlows.subscribe(hiddenVideoResolver.resolveGroups(TestFlows.just(listOf(search, channel)), null)) { shown.add(it) }
 
         val searchGroup = VideoGroup.from(shown[0][0])
         assertEquals(2, searchGroup.size)
@@ -567,11 +601,11 @@ class HiddenVideoResolverTest {
 
     @Test
     fun collaborationNeverAppearsOnChannelPage() {
-        setMode(mCollaborationsData, SectionFilterData.MODE_HIDE)
+        setMode(collaborationsData, SectionFilterData.MODE_HIDE)
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(
                     createGroup(
                         MediaGroup.TYPE_CHANNEL_UPLOADS,
@@ -591,20 +625,20 @@ class HiddenVideoResolverTest {
 
     @Test
     fun searchAndChannelPagesFollowTheirSwitches() {
-        setMode(mCollaborationsData, SectionFilterData.MODE_MARK)
-        mCollaborationsData.setMode(MediaGroup.TYPE_SEARCH, SectionFilterData.MODE_SHOW)
-        mCollaborationsData.setMode(MediaGroup.TYPE_CHANNEL, SectionFilterData.MODE_SHOW)
+        setMode(collaborationsData, SectionFilterData.MODE_MARK)
+        collaborationsData.setMode(MediaGroup.TYPE_SEARCH, SectionFilterData.MODE_SHOW)
+        collaborationsData.setMode(MediaGroup.TYPE_CHANNEL, SectionFilterData.MODE_SHOW)
         val shown = ArrayList<MediaGroup>()
 
         try {
             TestFlows.subscribe(
-                mHiddenVideoResolver.resolveGroup(
+                hiddenVideoResolver.resolveGroup(
                     TestFlows.just(createGroup(MediaGroup.TYPE_SEARCH, null, createVideo("collab", COLLABORATION))),
                     null
                 )
             ) { shown.add(it) }
             TestFlows.subscribe(
-                mHiddenVideoResolver.resolveGroup(
+                hiddenVideoResolver.resolveGroup(
                     TestFlows.just(createGroup(MediaGroup.TYPE_CHANNEL, "UCsidemen", createVideo("collab", COLLABORATION))),
                     null
                 )
@@ -614,8 +648,8 @@ class HiddenVideoResolverTest {
             assertFalse(VideoGroup.from(shown[0]).get(0)!!.isCollaboration)
             assertFalse(VideoGroup.from(shown[1]).get(0)!!.isCollaboration)
         } finally {
-            mCollaborationsData.setMode(MediaGroup.TYPE_SEARCH, SectionFilterData.MODE_MARK)
-            mCollaborationsData.setMode(MediaGroup.TYPE_CHANNEL, SectionFilterData.MODE_MARK)
+            collaborationsData.setMode(MediaGroup.TYPE_SEARCH, SectionFilterData.MODE_MARK)
+            collaborationsData.setMode(MediaGroup.TYPE_CHANNEL, SectionFilterData.MODE_MARK)
         }
     }
 
@@ -624,12 +658,12 @@ class HiddenVideoResolverTest {
      */
     @Test
     fun playlistPagesAreNotChannelPages() {
-        setMode(mCollaborationsData, SectionFilterData.MODE_HIDE)
+        setMode(collaborationsData, SectionFilterData.MODE_HIDE)
         setMode(mWatchLaterData, SectionFilterData.MODE_HIDE)
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(
                     createGroup(
                         MediaGroup.TYPE_CHANNEL_UPLOADS,
@@ -653,7 +687,7 @@ class HiddenVideoResolverTest {
      */
     @Test
     fun suggestionsAreLookedUpAndHidden() {
-        setMode(mCollaborationsData, SectionFilterData.MODE_HIDE)
+        setMode(collaborationsData, SectionFilterData.MODE_HIDE)
         setMode(mWatchLaterData, SectionFilterData.MODE_HIDE)
         val collabInPlaylist = createVideo("collab2", COLLABORATION)
         collabInPlaylist.playlistId = "PLplaying"
@@ -662,7 +696,7 @@ class HiddenVideoResolverTest {
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(
                     createGroup(
                         MediaGroup.TYPE_SUGGESTIONS,
@@ -676,7 +710,7 @@ class HiddenVideoResolverTest {
             )
         ) { shown.add(it) }
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(createGroup(MediaGroup.TYPE_SUGGESTIONS, null, collabInPlaylist, laterInPlaylist)),
                 null
             )
@@ -709,9 +743,9 @@ class HiddenVideoResolverTest {
         val playing = suggestions.get(1)!!
 
         // The list is read, then both are added to it in the app
-        TestFlows.subscribe(WatchLaterEntryPoint.from(mContext).resolve())
-        WatchLaterEntryPoint.from(mContext).onPlaylistEdited(WatchLaterManager.WATCH_LATER_PLAYLIST_ID, fresh, true)
-        WatchLaterEntryPoint.from(mContext).onPlaylistEdited(WatchLaterManager.WATCH_LATER_PLAYLIST_ID, playing, true)
+        TestFlows.subscribe(WatchLaterEntryPoint.from(context).resolve())
+        WatchLaterEntryPoint.from(context).onPlaylistEdited(WatchLaterManager.WATCH_LATER_PLAYLIST_ID, fresh, true)
+        WatchLaterEntryPoint.from(context).onPlaylistEdited(WatchLaterManager.WATCH_LATER_PLAYLIST_ID, playing, true)
 
         val changed = suggestions.refilter(null)!!
 
@@ -735,7 +769,7 @@ class HiddenVideoResolverTest {
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(
                     createGroup(
                         MediaGroup.TYPE_SUGGESTIONS,
@@ -769,7 +803,7 @@ class HiddenVideoResolverTest {
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(
                     createGroup(
                         MediaGroup.TYPE_SEARCH,
@@ -799,7 +833,7 @@ class HiddenVideoResolverTest {
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(createRow(collaboration, createVideo("human", HUMAN_CHANNEL))),
                 home
             )
@@ -810,7 +844,7 @@ class HiddenVideoResolverTest {
         assertEquals("human", group.get(0)!!.videoId)
 
         // Blocked AI Channels opens the guest, not the uploader of the card
-        val blocked = AiSListEntryPoint.from(mContext).getBlockedChannels()[0]
+        val blocked = AiSListEntryPoint.from(context).getBlockedChannels()[0]
         assertEquals(AI_HANDLE, blocked.channelHandle)
         assertEquals("UCai", blocked.channelId)
         assertEquals(AI_HANDLE, blocked.title)
@@ -820,12 +854,12 @@ class HiddenVideoResolverTest {
     fun collaborationWithListedGuestIsMarkedInSearch() {
         mAiSListData.setHideEnabled(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.SECTION_SEARCH, true)
         mAiSListData.setMarkMode(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.MARK_MODE_ALL)
-        AiSListEntryPoint.from(mContext).setListsForTesting(emptySet(), hashSetOf(AI_HANDLE.lowercase()))
+        AiSListEntryPoint.from(context).setListsForTesting(emptySet(), hashSetOf(AI_HANDLE.lowercase()))
         val shown = ArrayList<MediaGroup>()
 
         try {
             TestFlows.subscribe(
-                mHiddenVideoResolver.resolveGroup(
+                hiddenVideoResolver.resolveGroup(
                     TestFlows.just(
                         createGroup(
                             MediaGroup.TYPE_SEARCH,
@@ -861,7 +895,7 @@ class HiddenVideoResolverTest {
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("ai", AI_CHANNEL), channel)), home)
+            hiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("ai", AI_CHANNEL), channel)), home)
         ) { shown.add(it) }
 
         // The video is hidden, the channel only marked, though the list hides there
@@ -883,12 +917,12 @@ class HiddenVideoResolverTest {
      */
     @Test
     fun renamedBlockedChannelNeverAppears() {
-        BlockedChannelDataEntryPoint.from(mContext).addChannel(NEWS_ID, NEWS)
+        BlockedChannelDataEntryPoint.from(context).addChannel(NEWS_ID, NEWS)
         val home = createSection(MediaGroup.TYPE_HOME)
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(
                     createRow(createVideo("renamed", "News Daily"), createVideo("human", HUMAN_CHANNEL))
                 ),
@@ -906,12 +940,12 @@ class HiddenVideoResolverTest {
      */
     @Test
     fun otherChannelOfBlockedNameAppears() {
-        BlockedChannelDataEntryPoint.from(mContext).addChannel(NEWS_ID, NEWS)
+        BlockedChannelDataEntryPoint.from(context).addChannel(NEWS_ID, NEWS)
         val home = createSection(MediaGroup.TYPE_HOME)
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(createRow(createVideo("fake", NEWS), createVideo("news", NEWS))),
                 home
             )
@@ -925,13 +959,13 @@ class HiddenVideoResolverTest {
     @Test
     fun cardOfBlockedNameIsHeldWhileItsVideoIsLookedUp() {
         val fakeLookup = TestSubject<Map<String, String>>()
-        BlockedChannelManagerEntryPoint.from(mContext).resetForTesting { videoId -> if ("fake" == videoId) fakeLookup else lookupHandle(videoId) }
-        BlockedChannelDataEntryPoint.from(mContext).addChannel(NEWS_ID, NEWS)
+        BlockedChannelManagerEntryPoint.from(context).resetForTesting { videoId -> if ("fake" == videoId) fakeLookup else lookupHandle(videoId) }
+        BlockedChannelDataEntryPoint.from(context).addChannel(NEWS_ID, NEWS)
         val home = createSection(MediaGroup.TYPE_HOME)
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("fake", NEWS))), home)
+            hiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("fake", NEWS))), home)
         ) { shown.add(it) }
 
         assertTrue(shown.isEmpty())
@@ -948,13 +982,13 @@ class HiddenVideoResolverTest {
      */
     @Test
     fun blockedNameIsHiddenWhenTheLookupFails() {
-        BlockedChannelDataEntryPoint.from(mContext).addChannel(NEWS_ID, NEWS)
+        BlockedChannelDataEntryPoint.from(context).addChannel(NEWS_ID, NEWS)
         mIsNetworkDown = true
         val home = createSection(MediaGroup.TYPE_HOME)
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(createRow(createVideo("fake", NEWS), createVideo("human", HUMAN_CHANNEL))),
                 home
             )
@@ -970,12 +1004,12 @@ class HiddenVideoResolverTest {
      */
     @Test
     fun aiSListOffNeitherMarksNorHides() {
-        BlockedChannelDataEntryPoint.from(mContext).addChannel(NEWS_ID, NEWS)
+        BlockedChannelDataEntryPoint.from(context).addChannel(NEWS_ID, NEWS)
         val home = createSection(MediaGroup.TYPE_HOME)
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(createRow(createVideo("ai", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL))),
                 home
             )
@@ -992,12 +1026,12 @@ class HiddenVideoResolverTest {
      */
     @Test
     fun nothingIsLookedUpForChannelsBlockedByName() {
-        BlockedChannelDataEntryPoint.from(mContext).addChannel(null, NEWS)
+        BlockedChannelDataEntryPoint.from(context).addChannel(null, NEWS)
         val home = createSection(MediaGroup.TYPE_HOME)
         val shown = ArrayList<MediaGroup>()
 
         TestFlows.subscribe(
-            mHiddenVideoResolver.resolveGroup(
+            hiddenVideoResolver.resolveGroup(
                 TestFlows.just(createRow(createVideo("fake", NEWS), createVideo("human", HUMAN_CHANNEL))),
                 home
             )
@@ -1057,7 +1091,7 @@ class HiddenVideoResolverTest {
      * AppPrefs outlives the test, so do the saved values
      */
     private fun clearSavedMembersData() {
-        val prefs: AppPrefs = AppPrefsEntryPoint.from(mContext)
+        val prefs: AppPrefs = AppPrefsEntryPoint.from(context)
         val key = MembersData::class.simpleName!!
         prefs.setData(key, "")
         prefs.setData("anonymous_$key", "")
@@ -1096,26 +1130,26 @@ class HiddenVideoResolverTest {
     }
 
     private class TestMediaGroup : MediaGroup {
-        private val mType: Int
+        private val groupType: Int
         private val mChannelId: String?
-        private val mItems = ArrayList<MediaItem>()
+        private val items = ArrayList<MediaItem>()
 
         constructor(type: Int, vararg videos: Video) : this(type, null, *videos)
 
         constructor(type: Int, channelId: String?, vararg videos: Video) {
-            mType = type
+            groupType = type
             mChannelId = channelId
 
             for (video in videos) {
-                mItems.add(SimpleMediaItem.from(video))
+                items.add(SimpleMediaItem.from(video))
             }
         }
 
         override val type: Int
-            get() = mType
+            get() = groupType
 
         override val mediaItems: List<MediaItem?>?
-            get() = mItems
+            get() = items
 
         override val title: String
             get() = "Row"
@@ -1135,7 +1169,7 @@ class HiddenVideoResolverTest {
         override val channelUrl: String?
             get() = null
 
-        override fun isEmpty(): Boolean = mItems.isEmpty()
+        override fun isEmpty(): Boolean = items.isEmpty()
 
         override val topic: Int
             get() = MediaGroup.TOPIC_NONE

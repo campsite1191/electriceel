@@ -60,9 +60,9 @@ class DashInfoContentTest {
      */
     private fun content(lastSegmentNum: String?, lastSegmentTimeUs: String?, streamDurationUs: String?): DashInfoContent {
         val info = DashInfoContent()
-        set(info, "mLastSegmentNumStr", lastSegmentNum)
-        set(info, "mLastSegmentTimeUs", lastSegmentTimeUs)
-        set(info, "mStreamDurationUs", streamDurationUs)
+        set(info, "lastSegmentNumStr", lastSegmentNum)
+        set(info, "lastSegmentTimeUs", lastSegmentTimeUs)
+        set(info, "streamDurationUs", streamDurationUs)
 
         return info
     }
