@@ -5,17 +5,17 @@ import com.campsite1191.cove.util.helpers.Helpers
 
 class BrowseSection(
     val id: Int,
-    title: String?,
-    type: Int,
-    private val mResId: Int,
-    private val mIconUrl: String?,
-    private val mIsAuthOnly: Boolean,
-    private val mData: Any?
+    initialTitle: String?,
+    initialType: Int,
+    private val resId: Int,
+    private val iconUrl: String?,
+    private val isAuthOnly: Boolean,
+    private val data: Any?
 ) {
-    private var mTitle: String? = Helpers.abbreviate(title, MAX_TITLE_LENGTH_CHARS)
-    private var mType: Int = type
-    private var mEnabled = true
-    private var mMessage: String? = null
+    private var title: String? = Helpers.abbreviate(initialTitle, MAX_TITLE_LENGTH_CHARS)
+    private var type: Int = initialType
+    private var enabled = true
+    private var message: String? = null
 
     constructor(id: Int, title: String?, type: Int, resId: Int) : this(id, title, type, resId, false)
 
@@ -33,51 +33,51 @@ class BrowseSection(
     constructor(id: Int, title: String?, type: Int, resId: Int, isAuthOnly: Boolean, data: Any?) :
         this(id, title, type, resId, null, isAuthOnly, data)
 
-    fun getTitle(): String? = mTitle
+    fun getTitle(): String? = title
 
     fun setTitle(title: String?) {
-        mTitle = title
+        this.title = title
     }
 
-    fun getType(): Int = mType
+    fun getType(): Int = type
 
     fun setType(type: Int) {
-        mType = type
+        this.type = type
     }
 
-    fun getResId(): Int = mResId
+    fun getResId(): Int = resId
 
-    fun getIconUrl(): String? = mIconUrl
+    fun getIconUrl(): String? = iconUrl
 
-    fun isAuthOnly(): Boolean = mIsAuthOnly
+    fun isAuthOnly(): Boolean = isAuthOnly
 
     fun setEnabled(enabled: Boolean) {
-        mEnabled = enabled
+        this.enabled = enabled
     }
 
-    fun isEnabled(): Boolean = mEnabled
+    fun isEnabled(): Boolean = enabled
 
-    fun getData(): Any? = mData
+    fun getData(): Any? = data
 
     /**
      * Explains the section above its content
      */
     fun setMessage(message: String?) {
-        mMessage = message
+        this.message = message
     }
 
-    fun getMessage(): String? = mMessage
+    fun getMessage(): String? = message
 
     /**
      * The section of a subscription group pinned to the sidebar (see ChannelGroupMenuProvider). Its id is a hash, as the other pinned ones.
      */
-    fun isChannelGroup(): Boolean = (mData as? Video)?.channelGroupId != null
+    fun isChannelGroup(): Boolean = (data as? Video)?.channelGroupId != null
 
     /**
      * The section of a playlist pinned to the sidebar (e.g. Liked videos, one kept on the device): its card has the playlist's id, or
      * is the playlist opened as a channel "VL" + its id (see Video.findPlaylistId). Its id is a hash, as the other pinned ones.
      */
-    fun isPlaylist(): Boolean = (mData as? Video)?.findPlaylistId() != null
+    fun isPlaylist(): Boolean = (data as? Video)?.findPlaylistId() != null
 
     /**
      * Check reserved ids range for default (built-in) sections

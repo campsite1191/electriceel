@@ -49,8 +49,8 @@ class Video {
 
     var secondTitle: CharSequence? = null
 
-    private var mMetadataTitle: String? = null
-    private var mMetadataSecondTitle: CharSequence? = null
+    private var metadataTitle: String? = null
+    private var metadataSecondTitle: CharSequence? = null
 
     var description: String? = null
 
@@ -221,10 +221,10 @@ class Video {
 
     var searchQuery: String? = null
 
-    private var mStartSegmentNum = 0
-    private var mLiveDurationMs = -1L
-    private var mDurationMs = -1L
-    private var mGroup: WeakReference<VideoGroup>? = null // Memory leak fix. Used to get next page when scrolling.
+    private var startSegmentNum = 0
+    private var liveDurationMs = -1L
+    private var durationMs = -1L
+    private var groupReference: WeakReference<VideoGroup>? = null // Memory leak fix. Used to get next page when scrolling.
 
     var notificationStates: List<NotificationState>? = null
 
@@ -322,10 +322,10 @@ class Video {
 
     fun displayTitle(): String? = deArrowTitle ?: unlocalizedTitle ?: title
 
-    fun getTitleFull(): String? = deArrowTitle ?: unlocalizedTitle ?: mMetadataTitle ?: title
+    fun getTitleFull(): String? = deArrowTitle ?: unlocalizedTitle ?: metadataTitle ?: title
 
     fun getSecondTitleFull(): CharSequence? = // Don't sync future translation because of not precise info
-        if (mMetadataSecondTitle != null && !isUpcoming) mMetadataSecondTitle else secondTitle
+        if (metadataSecondTitle != null && !isUpcoming) metadataSecondTitle else secondTitle
 
     fun resolvedPlaylistId(): String? = if (isRemote && remotePlaylistId != null) remotePlaylistId else playlistId
 
@@ -337,16 +337,16 @@ class Video {
             return extractAuthor(authorName)
         }
 
-        val mainTitle = mMetadataTitle ?: title
-        val subtitle = mMetadataSecondTitle ?: secondTitle
+        val mainTitle = metadataTitle ?: title
+        val subtitle = metadataSecondTitle ?: secondTitle
         // return hasVideo() ? extractAuthor(subtitle) : Helpers.toString(YouTubeHelper.createInfo(mainTitle, subtitle)); // BAD idea
         return if (hasVideo()) extractAuthor(subtitle) else extractAuthor(YouTubeHelper.createInfo(mainTitle, subtitle))
     }
 
-    fun getGroup(): VideoGroup? = mGroup?.get()
+    fun getGroup(): VideoGroup? = groupReference?.get()
 
     fun setGroup(group: VideoGroup?) {
-        mGroup = if (group != null) WeakReference(group) else null
+        groupReference = if (group != null) WeakReference(group) else null
     }
 
     fun getPositionInsideGroup(): Int {
@@ -388,7 +388,7 @@ class Video {
     override fun toString(): String = Helpers.mergeObj(
         id, category, title, videoId, null, playlistId, channelId, bgImageUrl, cardImageUrl,
         null, playlistParams, sectionId, resolvedReloadPageKey(), itemType, secondTitle, previewUrl, percentWatched,
-        mMetadataTitle, mMetadataSecondTitle, badge, isLive, channelGroupId, searchQuery, isVerified
+        metadataTitle, metadataSecondTitle, badge, isLive, channelGroupId, searchQuery, isVerified
     )
 
     fun hasVideo(): Boolean = videoId != null
@@ -458,9 +458,9 @@ class Video {
 
     fun isMix(): Boolean = // NOTE: don't check for 'mediaItem != null'. some objects are lightweight
         !isLive && !isLiveEnd && Helpers.hasWords(badge) &&
-            (mDurationMs <= 0 || isSynced) && (hasPlaylist() || hasChannel() || hasNestedItems())
+            (durationMs <= 0 || isSynced) && (hasPlaylist() || hasChannel() || hasNestedItems())
 
-    fun isFullLive(): Boolean = isLive && mStartSegmentNum == 0
+    fun isFullLive(): Boolean = isLive && startSegmentNum == 0
 
     fun isEmpty(): Boolean {
         if (isChapter) {
@@ -474,7 +474,7 @@ class Video {
     /**
      * Members only videos appears as videos with a length badge but has only a channel id
      */
-    private fun isMembersOnly(): Boolean = videoId == null && mDurationMs > 0
+    private fun isMembersOnly(): Boolean = videoId == null && durationMs > 0
 
     fun getGroupTitle(): String? = getGroup()?.title
 
@@ -635,11 +635,11 @@ class Video {
         // NOTE: Skip unplayable to preserve the error message (the playability reason, see sync(MediaItemFormatInfo))
         // NOTE: Skip upcoming (no media) because default title more informative (e.g. has scheduled time).
         // NOTE: Upcoming videos metadata wrongly reported as live
-        val keepExistingTitle = mMetadataTitle != null && (isUnplayable || isUpcoming)
+        val keepExistingTitle = metadataTitle != null && (isUnplayable || isUpcoming)
         if (!keepExistingTitle) {
-            mMetadataTitle = metadata.title
+            metadataTitle = metadata.title
         }
-        mMetadataSecondTitle = metadata.secondTitle
+        metadataSecondTitle = metadata.secondTitle
         // A video opened by its id alone (e.g. a link, a cast, the launcher's channels) has no card: else it's kept in the history
         // played here without a title (see VideoStateService). The image comes from the id (see CardImageUrls).
         if (title == null) {
@@ -668,7 +668,7 @@ class Video {
         author = metadata.author
         isVerified = metadata.isAuthorVerified
         collaborators = fromCollaborators(metadata.collaborators)
-        mDurationMs = metadata.durationMs
+        durationMs = metadata.durationMs
         // A card may not say it (e.g. the next video of autoplay, a link): the video's own badge does
         if (metadata.membersLabel != null) {
             membersLabel = metadata.membersLabel
@@ -683,7 +683,7 @@ class Video {
      */
     fun syncUnplayable(reason: String?) {
         if (reason != null) {
-            mMetadataTitle = reason
+            metadataTitle = reason
         }
 
         isUnplayable = true
@@ -694,7 +694,7 @@ class Video {
             return
         }
 
-        mMetadataTitle = formatInfo.playabilityReason // null if has media formats
+        metadataTitle = formatInfo.playabilityReason // null if has media formats
 
         isLive = formatInfo.isLive
         if (isLive) {
@@ -708,7 +708,7 @@ class Video {
         // Published time used on live videos only
         if (formatInfo.isLive) {
             startTimeMs = if (formatInfo.startTimeMs > 0) formatInfo.startTimeMs else DateHelper.toUnixTimeMs(formatInfo.startTimestamp)
-            mStartSegmentNum = formatInfo.startSegmentNum
+            startSegmentNum = formatInfo.startSegmentNum
         }
 
         volume = formatInfo.volumeLevel
@@ -740,9 +740,9 @@ class Video {
         video.playlistIndex = playlistIndex
         video.channelId = channelId
         video.title = title
-        video.mMetadataTitle = mMetadataTitle
+        video.metadataTitle = metadataTitle
         video.secondTitle = secondTitle
-        video.mMetadataSecondTitle = mMetadataSecondTitle
+        video.metadataSecondTitle = metadataSecondTitle
         video.percentWatched = percentWatched
         video.cardImageUrl = cardImageUrl
         video.fromQueue = fromQueue
@@ -753,7 +753,7 @@ class Video {
         video.membersLabel = membersLabel
         video.nextMediaItem = nextMediaItem
         video.shuffleMediaItem = shuffleMediaItem
-        video.mDurationMs = mDurationMs
+        video.durationMs = durationMs
 
         val group = getGroup() // read once: a weak reference
 
@@ -822,15 +822,15 @@ class Video {
         // Disable updates if stream ended while watching
         if (!isLive) {
             // Stream ended. We can use real duration now.
-            return if (mDurationMs > 0) mDurationMs else mLiveDurationMs
+            return if (durationMs > 0) durationMs else liveDurationMs
         }
 
         // Is stream real length may exceeds calculated length???
-        mLiveDurationMs = System.currentTimeMillis() - startTimeMs
-        return if (mLiveDurationMs > 0) mLiveDurationMs else 0
+        liveDurationMs = System.currentTimeMillis() - startTimeMs
+        return if (liveDurationMs > 0) liveDurationMs else 0
     }
 
-    fun getDurationMs(): Long = mDurationMs
+    fun getDurationMs(): Long = durationMs
 
     fun getPositionMs(): Long {
         if (startTimeSeconds > 0) {
@@ -846,8 +846,8 @@ class Video {
             return 0
         }
 
-        val posMs = (mDurationMs / 100f * percentWatched).toLong()
-        return if (posMs > 0 && posMs < mDurationMs) posMs else 0
+        val posMs = (durationMs / 100f * percentWatched).toLong()
+        return if (posMs > 0 && posMs < durationMs) posMs else 0
     }
 
     fun toMediaItem(): MediaItem = SimpleMediaItem.from(this)
@@ -970,7 +970,7 @@ class Video {
             video.membersLabel = item.membersLabel
             video.channelTab = item.channelTab
             video.clickTrackingParams = item.clickTrackingParams
-            video.mDurationMs = item.durationMs
+            video.durationMs = item.durationMs
             video.searchQuery = item.searchQuery
             video.mediaItem = item
 
@@ -1018,7 +1018,7 @@ class Video {
             video.channelTab = item.channelTab
             video.clickTrackingParams = item.clickTrackingParams
             video.mediaItem = item.mediaItem
-            video.mGroup = item.mGroup
+            video.groupReference = item.groupReference
 
             return video
         }
@@ -1202,8 +1202,8 @@ class Video {
             result.secondTitle = Helpers.parseStr(split[14])
             result.previewUrl = Helpers.parseStr(split[15])
             result.percentWatched = Helpers.parseFloat(split[16])
-            result.mMetadataTitle = Helpers.parseStr(split[17])
-            result.mMetadataSecondTitle = Helpers.parseStr(split[18])
+            result.metadataTitle = Helpers.parseStr(split[17])
+            result.metadataSecondTitle = Helpers.parseStr(split[18])
             result.badge = Helpers.parseStr(split[19])
             result.isLive = Helpers.parseBoolean(split[20])
             result.channelGroupId = Helpers.parseStr(split[21])

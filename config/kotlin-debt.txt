@@ -1,6 +1,6 @@
 # Kotlin idiom debt ceilings checked by scripts/kotlin-debt.py (see app/build.gradle).
 # Lower an entry as its patterns are removed; never raise one without a why-comment.
-prefixed_fields 2143
+prefixed_fields 2109
 accessor_functions 1832 # +1 open fun setTitle in the new DialogPanelPreferenceFragment
 not_null_assertions 1594
 lateinit 176

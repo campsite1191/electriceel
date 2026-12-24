@@ -73,64 +73,64 @@ class VideoGroup {
 
     var isQueue = false
 
-    private var mVideos: MutableList<Video>? = null
+    private var mutableVideos: MutableList<Video>? = null
 
     /**
      * Every video given to the group, in its order, the hidden ones too (see refilter): a change of the filters shows or hides them
      * without a reload. Null for a group made of a list of cards, which no filter looks at.
      */
-    private var mAllVideos: MutableList<Video>? = null
+    private var unfilteredVideos: MutableList<Video>? = null
 
     // Only the videos of one kind (see setKind): its shorts (true), its other videos (false), or both (null)
     @Nullable
-    private var mKind: Boolean? = null
+    private var shownKind: Boolean? = null
 
     // Left out as a video of a row above (see DuplicateFilter): decided once, when it's added
-    private val mDuplicates: MutableSet<Video> = Collections.newSetFromMap(IdentityHashMap())
+    private val duplicates: MutableSet<Video> = Collections.newSetFromMap(IdentityHashMap())
 
     // The videos the service left out of the pages that didn't give them (see MediaGroup.getAllMediaItems)
-    private var mServiceHiddenCount = 0
+    private var serviceHiddenCount = 0
 
     // The lookups the filters had when the group was made (see HiddenVideoResolver.getLookups), -1 when unknown
-    private var mLookups = -1
+    private var lookupsCount = -1
 
     // The first row of the section's load: VideoCategoryManager keeps its single video (see isCategoryRowHidden)
-    private var mIsTopRow = false
+    private var topRow = false
 
     // What the whole row is about (see MediaGroup.getTopic), from its first page
-    private var mTopic = MediaGroup.TOPIC_NONE
+    private var rowTopic = MediaGroup.TOPIC_NONE
 
     // VideoCategoryManager hides the whole row (see hideCategoryRowIfNeeded)
-    private var mIsCategoryRowHidden = false
+    private var categoryRowHidden = false
 
     // The last refilter showed hidden cards again (see isShownAgain)
-    private var mIsShownAgain = false
-    private var mMediaGroup: MediaGroup? = null
-    private var mSection: BrowseSection? = null
-    private var mType = -1
-    private var mHiddenVideoCount = 0
-    private var mDuplicateCount = 0
-    private var mDuplicateFilter: DuplicateFilter? = null // the videos of the rows above, also for the pages added later
-    private var mIsChannelRow = false // every item is a channel (see MediaGroup.isChannelRow), kept by the pages added later
-    private var mIsSearchTopicRow = false // every item is a topic that opens a search (see MediaGroup.isSearchTopicRow), kept by the pages added later
-    private var mAddedHomeRowType = -1 // a row added to Home (see HomeRowsData.Row.type), kept by the pages added later
-    private var mRowKind = MediaGroup.ROW_KIND_NONE // which of the rows YouTube shows on every load (see MediaGroup.getRowKind), kept by the pages added later
+    private var shownAgain = false
+    private var sourceMediaGroup: MediaGroup? = null
+    private var browseSection: BrowseSection? = null
+    private var explicitType = -1
+    private var hiddenVideoCount = 0
+    private var duplicateCount = 0
+    private var rowDuplicates: DuplicateFilter? = null // the videos of the rows above, also for the pages added later
+    private var isChannelRowValue = false // every item is a channel (see MediaGroup.isChannelRow), kept by the pages added later
+    private var isSearchTopicRowValue = false // every item is a topic that opens a search (see MediaGroup.isSearchTopicRow), kept by the pages added later
+    private var addedHomeRowType = -1 // a row added to Home (see HomeRowsData.Row.type), kept by the pages added later
+    private var homeRowKind = MediaGroup.ROW_KIND_NONE // which of the rows YouTube shows on every load (see MediaGroup.getRowKind), kept by the pages added later
 
     val videos: List<Video>
         // NOTE: Don't make the collection read only
         // The collection will be filtered inside VideoGroupObjectAdapter
-        get() = mVideos?.toList() ?: emptyList()
+        get() = mutableVideos?.toList() ?: emptyList()
 
-    fun getMediaGroup(): MediaGroup? = mMediaGroup
+    fun getMediaGroup(): MediaGroup? = sourceMediaGroup
 
-    fun getSection(): BrowseSection? = mSection
+    fun getSection(): BrowseSection? = browseSection
 
     /**
      * By its videos shown, or the hidden ones when it shows none: a row of shorts hidden as it's made (e.g. the shorts of Home with Hide
      * Shorts) shows as one when the filters change (see refilter)
      */
     fun isShorts(): Boolean {
-        val videos = if (!isEmpty()) mVideos else mAllVideos
+        val videos = if (!isEmpty()) mutableVideos else unfilteredVideos
 
         if (videos == null || videos.isEmpty()) {
             return false
@@ -145,28 +145,28 @@ class VideoGroup {
         return true
     }
 
-    fun isChapters(): Boolean = !isEmpty() && mVideos!![0].isChapter
+    fun isChapters(): Boolean = !isEmpty() && mutableVideos!![0].isChapter
 
-    fun getType(): Int = if (mType != -1) {
-        mType
-    } else if (mMediaGroup != null) {
-        mMediaGroup!!.type
-    } else if (mSection != null) {
-        mSection!!.id
+    fun getType(): Int = if (explicitType != -1) {
+        explicitType
+    } else if (sourceMediaGroup != null) {
+        sourceMediaGroup!!.type
+    } else if (browseSection != null) {
+        browseSection!!.id
     } else {
         -1
     }
 
     fun setType(type: Int) {
-        mType = type
+        explicitType = type
     }
 
     fun getReloadPageKey(): String? {
-        val mediaGroup = mMediaGroup // read once: the history is written off the main thread
+        val mediaGroup = sourceMediaGroup // read once: the history is written off the main thread
         return mediaGroup?.reloadPageKey
     }
 
-    fun getNextPageKey(): String? = mMediaGroup?.nextPageKey
+    fun getNextPageKey(): String? = sourceMediaGroup?.nextPageKey
 
     /**
      * Lightweight copy (without nested videos)
@@ -181,30 +181,30 @@ class VideoGroup {
     }
 
     fun removeAllBefore(video: Video?) {
-        val videos = mVideos ?: return
+        val videos = mutableVideos ?: return
 
         removeAllBefore(videos.indexOf(video))
     }
 
     @Synchronized
     fun removeAllBefore(index: Int) {
-        val videos = mVideos ?: return
+        val videos = mutableVideos ?: return
 
         if (index <= 0 || index >= videos.size) {
             return
         }
 
         // The hidden ones before it too: they don't show again when the filters change (see refilter)
-        val allVideos = mAllVideos
+        val allVideos = unfilteredVideos
         if (allVideos != null) {
             val allIndex = indexOfReference(allVideos, videos[index])
 
             if (allIndex > 0) {
-                mAllVideos = ArrayList(allVideos.subList(allIndex, allVideos.size))
+                unfilteredVideos = ArrayList(allVideos.subList(allIndex, allVideos.size))
             }
         }
 
-        mVideos = videos.subList(index, videos.size)
+        mutableVideos = videos.subList(index, videos.size)
     }
 
     /**
@@ -212,17 +212,17 @@ class VideoGroup {
      */
     @Synchronized
     fun stripPlaylistInfo() {
-        val videos = mVideos ?: return
+        val videos = mutableVideos ?: return
 
         // The hidden ones too: they can show again (see refilter)
-        for (video in mAllVideos ?: videos) {
+        for (video in unfilteredVideos ?: videos) {
             video.playlistId = null
             video.remotePlaylistId = null
         }
     }
 
     fun findVideoById(videoId: String?): Video? {
-        val videos = mVideos ?: return null
+        val videos = mutableVideos ?: return null
 
         var result: Video? = null
 
@@ -238,37 +238,37 @@ class VideoGroup {
 
     @Synchronized
     fun clear() {
-        val allVideos = mAllVideos
+        val allVideos = unfilteredVideos
         if (allVideos != null) {
             allVideos.clear()
-            mDuplicates.clear()
+            duplicates.clear()
         }
 
-        val videos = mVideos ?: return
+        val videos = mutableVideos ?: return
 
         videos.clear()
     }
 
     fun contains(video: Video?): Boolean {
-        val videos = mVideos ?: return false
+        val videos = mutableVideos ?: return false
 
         return videos.contains(video)
     }
 
     fun getSize(): Int {
-        val videos = mVideos ?: return -1
+        val videos = mutableVideos ?: return -1
 
         return videos.size
     }
 
     fun indexOf(video: Video?): Int {
-        val videos = mVideos ?: return -1
+        val videos = mutableVideos ?: return -1
 
         return videos.indexOf(video)
     }
 
     fun get(idx: Int): Video? {
-        val videos = mVideos ?: return null
+        val videos = mutableVideos ?: return null
 
         return videos[idx]
     }
@@ -282,14 +282,14 @@ class VideoGroup {
             return
         }
 
-        val videos = mVideos ?: return
+        val videos = mutableVideos ?: return
 
         try {
             // ConcurrentModificationException fix?
             val index = videos.indexOf(video)
             val removed: Video? = if (index != -1) videos.removeAt(index) else null
 
-            val allVideos = mAllVideos
+            val allVideos = unfilteredVideos
             if (allVideos != null) {
                 // The card itself, not another one of the same video
                 val allIndex = if (removed != null) indexOfReference(allVideos, removed) else allVideos.indexOf(video)
@@ -308,12 +308,12 @@ class VideoGroup {
     /**
      * The videos left out because the rows above, or this one, have them (see DuplicateFilter). Also counted as hidden.
      */
-    fun getDuplicateCount(): Int = mDuplicateCount
+    fun getDuplicateCount(): Int = duplicateCount
 
     /**
      * Some of its videos were hidden, here or by the service (see MediaGroup.getFilteredVideoCount)
      */
-    fun hasHiddenVideos(): Boolean = mHiddenVideoCount > 0
+    fun hasHiddenVideos(): Boolean = hiddenVideoCount > 0
 
     /**
      * Every video was hidden, here or by the service (see MediaGroup.getFilteredVideoCount), and only cards without a video are left
@@ -321,8 +321,8 @@ class VideoGroup {
      */
     fun hasOnlyHiddenVideos(): Boolean {
         // Not isEmpty(): a row left with the continuation button only is one of these, dropped rather than continued (see BrowsePresenter)
-        val videos = mVideos
-        if (mHiddenVideoCount == 0 || videos == null || videos.isEmpty()) {
+        val videos = mutableVideos
+        if (hiddenVideoCount == 0 || videos == null || videos.isEmpty()) {
             return false
         }
 
@@ -345,19 +345,19 @@ class VideoGroup {
      */
     @Synchronized
     fun refilter(@Nullable kept: Video?): Set<Video>? {
-        val allVideos = mAllVideos ?: return null
-        val videos = mVideos ?: return null
+        val allVideos = unfilteredVideos ?: return null
+        val videos = mutableVideos ?: return null
 
         val shown: MutableSet<Video> = Collections.newSetFromMap(IdentityHashMap())
         shown.addAll(videos)
         val marksChanged: MutableSet<Video> = Collections.newSetFromMap(IdentityHashMap())
         val result = ArrayList<Video>()
-        var hiddenCount = mServiceHiddenCount
+        var hiddenCount = serviceHiddenCount
 
         for (video in allVideos) {
             val isShown: Boolean
 
-            if (mDuplicates.contains(video)) {
+            if (duplicates.contains(video)) {
                 isShown = false
             } else if (kept != null && kept == video) {
                 isShown = shown.contains(video)
@@ -381,16 +381,16 @@ class VideoGroup {
             }
         }
 
-        mVideos = result
-        mHiddenVideoCount = hiddenCount
+        mutableVideos = result
+        hiddenVideoCount = hiddenCount
         hideCategoryRowIfNeeded()
 
         // After the row: a row the categories hide shows none of them
-        mIsShownAgain = false
+        shownAgain = false
 
         for (video in result) {
             if (!shown.contains(video)) {
-                mIsShownAgain = true
+                shownAgain = true
                 break
             }
         }
@@ -431,20 +431,20 @@ class VideoGroup {
      */
     @Synchronized
     fun hideCategoryRowIfNeeded() {
-        mIsCategoryRowHidden = isCategoryRowHidden()
+        categoryRowHidden = isCategoryRowHidden()
 
-        val videos = mVideos
-        if (videos == null || videos.isEmpty() || !mIsCategoryRowHidden) {
+        val videos = mutableVideos
+        if (videos == null || videos.isEmpty() || !categoryRowHidden) {
             return
         }
 
         for (video in videos) {
             if (video.videoId != null) {
-                mHiddenVideoCount++
+                hiddenVideoCount++
             }
         }
 
-        mVideos = ArrayList()
+        mutableVideos = ArrayList()
     }
 
     /**
@@ -452,7 +452,7 @@ class VideoGroup {
      * Its videos are the ones the service didn't leave out, as when the row is made.
      */
     private fun isCategoryRowHidden(): Boolean {
-        val allVideos = mAllVideos ?: return false
+        val allVideos = unfilteredVideos ?: return false
         // No context before the app is initialized (GlobalPreferences)
         val context = GlobalPreferencesEntryPoint.context() ?: return false
 
@@ -471,7 +471,7 @@ class VideoGroup {
             }
         }
 
-        return manager.isRowHidden(getType(), mTopic, videoIds, mIsTopRow)
+        return manager.isRowHidden(getType(), rowTopic, videoIds, topRow)
     }
 
     /**
@@ -479,14 +479,14 @@ class VideoGroup {
      * (see refilter). Not when no filter looks at the group (made of a list of cards).
      */
     @Synchronized
-    fun isHiddenNow(video: Video?): Boolean = mAllVideos != null && video != null && !mDuplicates.contains(video) && isFiltered(video)
+    fun isHiddenNow(video: Video?): Boolean = unfilteredVideos != null && video != null && !duplicates.contains(video) && isFiltered(video)
 
     /**
      * Some of its cards are hidden, of videos or not (e.g. the channels of Top channels you watch hidden with their row): they may
      * show when the filters change (see refilter)
      */
     @Synchronized
-    fun hasHiddenCards(): Boolean = mAllVideos != null && mAllVideos!!.size > (mVideos?.size ?: 0)
+    fun hasHiddenCards(): Boolean = unfilteredVideos != null && unfilteredVideos!!.size > (mutableVideos?.size ?: 0)
 
     /**
      * The row shows no video: its videos are hidden, by the filters or with the whole row (see isHiddenRow). It's kept, so it shows
@@ -498,23 +498,23 @@ class VideoGroup {
      * The last refilter showed hidden cards again: the ones the service hid weren't looked up when the group was made (see
      * HiddenVideoResolver.resolveShown)
      */
-    fun isShownAgain(): Boolean = mIsShownAgain
+    fun isShownAgain(): Boolean = shownAgain
 
     private fun initLookups() {
         // No context before the app is initialized (GlobalPreferences)
         val context = GlobalPreferencesEntryPoint.context()
         if (context != null) {
-            mLookups = HiddenVideoResolverEntryPoint.from(context).getLookups(this)
+            lookupsCount = HiddenVideoResolverEntryPoint.from(context).getLookups(this)
         }
     }
 
     /**
      * The lookups the filters had when the group was made (see HiddenVideoResolver.getLookups), -1 when unknown
      */
-    fun getLookups(): Int = mLookups
+    fun getLookups(): Int = lookupsCount
 
     fun setLookups(lookups: Int) {
-        mLookups = lookups
+        lookupsCount = lookups
     }
 
     /**
@@ -522,7 +522,7 @@ class VideoGroup {
      * Set before its videos.
      */
     fun setTopRow(isTopRow: Boolean) {
-        mIsTopRow = isTopRow
+        topRow = isTopRow
     }
 
     /**
@@ -530,7 +530,7 @@ class VideoGroup {
      */
     fun isEmpty(): Boolean {
         try {
-            val videos = mVideos
+            val videos = mutableVideos
             return videos == null || videos.isEmpty() || (videos.size == 1 && videos[0].isContinuation())
         } catch (e: ConcurrentModificationException) {
             e.printStackTrace()
@@ -553,8 +553,8 @@ class VideoGroup {
         // Dirty hack for avoiding group duplication.
         // Duplicated items suddenly appeared in Home, Subscriptions and History.
         // See: VideoGroupObjectAdapter.mVideoItems
-        // A hidden one too: it's kept (see mAllVideos)
-        val allVideos = mAllVideos
+        // A hidden one too: it's kept (see unfilteredVideos)
+        val allVideos = unfilteredVideos
         if (contains(video) || (allVideos != null && allVideos.contains(video))) {
             return
         }
@@ -580,9 +580,9 @@ class VideoGroup {
         // watched one, the same when the filters are applied again (see isWatchedSuggestion)
         syncWithApp(video)
 
-        val videos = mVideos ?: ArrayList<Video>().also { mVideos = it }
+        val videos = mutableVideos ?: ArrayList<Video>().also { mutableVideos = it }
 
-        val allVideos = mAllVideos
+        val allVideos = unfilteredVideos
         if (allVideos != null) {
             // In its place among the hidden ones: before the card it's added before
             val allIdx = if (idx < videos.size) indexOfReference(allVideos, videos[idx]) else -1
@@ -595,11 +595,11 @@ class VideoGroup {
 
         if (filtered || duplicate) {
             if (video.videoId != null) {
-                mHiddenVideoCount++
+                hiddenVideoCount++
             }
 
             if (duplicate) {
-                mDuplicates.add(video)
+                duplicates.add(video)
             }
 
             return
@@ -641,11 +641,11 @@ class VideoGroup {
      */
     @Synchronized
     fun setKind(isShorts: Boolean?): Boolean {
-        if (Helpers.equals(mKind, isShorts)) {
+        if (Helpers.equals(shownKind, isShorts)) {
             return false
         }
 
-        mKind = isShorts
+        shownKind = isShorts
 
         return true
     }
@@ -653,7 +653,7 @@ class VideoGroup {
     /**
      * Not of the kind the group shows (see setKind). A card without a video is of none: it stays.
      */
-    private fun isOtherKind(video: Video): Boolean = mKind != null && video.videoId != null && video.isShorts != mKind
+    private fun isOtherKind(video: Video): Boolean = shownKind != null && video.videoId != null && video.isShorts != shownKind
 
     /**
      * Left out by the service's Hide content filters of now (e.g. Hide Shorts from Home), by what its row found it to be when it was
@@ -667,7 +667,7 @@ class VideoGroup {
             return false
         }
 
-        return ContentFilter.isHidden(mediaItem, mMediaGroup?.type ?: getType())
+        return ContentFilter.isHidden(mediaItem, sourceMediaGroup?.type ?: getType())
     }
 
     /**
@@ -746,7 +746,7 @@ class VideoGroup {
             return SectionFilterData.SECTION_CHANNEL_GROUPS
         }
 
-        if (mAddedHomeRowType == Row.TYPE_SUBSCRIPTIONS) {
+        if (addedHomeRowType == Row.TYPE_SUBSCRIPTIONS) {
             return MediaGroup.TYPE_SUBSCRIPTIONS
         }
 
@@ -884,7 +884,7 @@ class VideoGroup {
      * Home, or out of the sections.
      */
     private fun getSubscribedFilterArea(): Int {
-        if (mAddedHomeRowType != -1) {
+        if (addedHomeRowType != -1) {
             return -1
         }
 
@@ -893,8 +893,8 @@ class VideoGroup {
         val sectionId = section.id
 
         if (sectionId == MediaGroup.TYPE_HOME && (
-                mRowKind == MediaGroup.ROW_KIND_RECENTLY_UPLOADED ||
-                    mRowKind == MediaGroup.ROW_KIND_CONTINUE_WATCHING || mRowKind == MediaGroup.ROW_KIND_WATCH_LATER
+                homeRowKind == MediaGroup.ROW_KIND_RECENTLY_UPLOADED ||
+                    homeRowKind == MediaGroup.ROW_KIND_CONTINUE_WATCHING || homeRowKind == MediaGroup.ROW_KIND_WATCH_LATER
                 )
         ) {
             return -1
@@ -908,11 +908,11 @@ class VideoGroup {
      * None for the other rows added to Home (e.g. the row of a group would hide its own channels) or out of the sections.
      */
     private fun getChannelGroupFilterArea(): Int {
-        if (mAddedHomeRowType == Row.TYPE_SUBSCRIPTIONS) {
+        if (addedHomeRowType == Row.TYPE_SUBSCRIPTIONS) {
             return ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW
         }
 
-        if (mAddedHomeRowType != -1) {
+        if (addedHomeRowType != -1) {
             return -1
         }
 
@@ -986,7 +986,7 @@ class VideoGroup {
     /**
      * The section of a subscription group (see BrowseSection.isChannelGroup) or its row added to Home
      */
-    fun isChannelGroup(): Boolean = mAddedHomeRowType == Row.TYPE_CHANNEL_GROUP || (getSection()?.isChannelGroup() == true)
+    fun isChannelGroup(): Boolean = addedHomeRowType == Row.TYPE_CHANNEL_GROUP || (getSection()?.isChannelGroup() == true)
 
     /**
      * As the card gets it below (see Video.sync), or -1 when the app hasn't played it
@@ -1241,7 +1241,7 @@ class VideoGroup {
      * A row of channels (e.g. Top channels you watch) or of topics (e.g. Explore more topics) that its setting hides, or a row the
      * categories hide (see hideCategoryRowIfNeeded). It isn't shown or continued.
      */
-    fun isHiddenRow(): Boolean = getTopChannelsMode() == SectionFilterData.MODE_HIDE || getExploreTopicsMode() == SectionFilterData.MODE_HIDE || mIsCategoryRowHidden
+    fun isHiddenRow(): Boolean = getTopChannelsMode() == SectionFilterData.MODE_HIDE || getExploreTopicsMode() == SectionFilterData.MODE_HIDE || categoryRowHidden
 
     /**
      * A channel of a row of channels, hidden with its row. Also marks the channel when the setting marks instead of hiding.
@@ -1262,7 +1262,7 @@ class VideoGroup {
     private fun getTopChannelsMode(): Int {
         // No context before the app is initialized (GlobalPreferences)
         val section = getSection()
-        if (!mIsChannelRow || section == null || GlobalPreferencesEntryPoint.context() == null) {
+        if (!isChannelRowValue || section == null || GlobalPreferencesEntryPoint.context() == null) {
             return SectionFilterData.MODE_SHOW
         }
 
@@ -1288,7 +1288,7 @@ class VideoGroup {
     private fun getExploreTopicsMode(): Int {
         // No context before the app is initialized (GlobalPreferences)
         val section = getSection()
-        if (!mIsSearchTopicRow || section == null || GlobalPreferencesEntryPoint.context() == null) {
+        if (!isSearchTopicRowValue || section == null || GlobalPreferencesEntryPoint.context() == null) {
             return SectionFilterData.MODE_SHOW
         }
 
@@ -1314,7 +1314,7 @@ class VideoGroup {
         return data.isHidden(video.title) || data.isHidden(video.deArrowTitle) || data.isHidden(video.unlocalizedTitle)
     }
 
-    fun getAiSListSection(): Int = getAiSListSection(getType(), getSection(), mMediaGroup?.channelId)
+    fun getAiSListSection(): Int = getAiSListSection(getType(), getSection(), sourceMediaGroup?.channelId)
 
     /**
      * The section id the Collaborations, Watch later, Shows, Members and Streamed settings know the group by
@@ -1337,12 +1337,12 @@ class VideoGroup {
      * Last of the filters: a video another one hides isn't counted as shown, so a row below may show it
      */
     private fun isDuplicate(video: Video): Boolean {
-        val duplicateFilter = mDuplicateFilter ?: return false
+        val duplicateFilter = rowDuplicates ?: return false
         if (!duplicateFilter.isDuplicate(video)) {
             return false
         }
 
-        mDuplicateCount++
+        duplicateCount++
 
         return true
     }
@@ -1366,13 +1366,13 @@ class VideoGroup {
     }
 
     private fun addPage(mediaGroup: MediaGroup): Boolean {
-        val allItems = if (mAllVideos != null) mediaGroup.allMediaItems else null
+        val allItems = if (unfilteredVideos != null) mediaGroup.allMediaItems else null
         val items = allItems ?: mediaGroup.mediaItems
 
         if (allItems == null) {
             val filteredCount = mediaGroup.filteredVideoCount
-            mHiddenVideoCount += filteredCount
-            mServiceHiddenCount += filteredCount
+            hiddenVideoCount += filteredCount
+            serviceHiddenCount += filteredCount
         }
 
         if (items == null) {
@@ -1389,7 +1389,7 @@ class VideoGroup {
         return true
     }
 
-    private fun isEmptyList(): Boolean = mVideos == null || mVideos!!.isEmpty()
+    private fun isEmptyList(): Boolean = mutableVideos == null || mutableVideos!!.isEmpty()
 
     companion object {
         /**
@@ -1437,9 +1437,9 @@ class VideoGroup {
                 videoGroup.id = topGroup.id
                 videoGroup.title = topGroup.title
             }
-            videoGroup.mVideos = items as MutableList<Video>
+            videoGroup.mutableVideos = items as MutableList<Video>
             videoGroup.position = groupPosition
-            videoGroup.mSection = section
+            videoGroup.browseSection = section
 
             for (item in items) {
                 // Section as playlist fix. Don't change the root.
@@ -1475,16 +1475,16 @@ class VideoGroup {
             addedHomeRow: Row?
         ): VideoGroup {
             val videoGroup = VideoGroup()
-            videoGroup.mSection = section
+            videoGroup.browseSection = section
             videoGroup.position = groupPosition
-            videoGroup.mVideos = ArrayList()
-            videoGroup.mAllVideos = ArrayList()
-            videoGroup.mMediaGroup = mediaGroup
+            videoGroup.mutableVideos = ArrayList()
+            videoGroup.unfilteredVideos = ArrayList()
+            videoGroup.sourceMediaGroup = mediaGroup
             videoGroup.title = mediaGroup?.title ?: section?.getTitle()
             // Fix duplicated rows e.g. Shorts
             // videoGroup.mId = !TextUtils.isEmpty(videoGroup.mTitle) ? videoGroup.mTitle.hashCode() : videoGroup.hashCode();
             videoGroup.id = videoGroup.hashCode()
-            videoGroup.mDuplicateFilter = duplicateFilter
+            videoGroup.rowDuplicates = duplicateFilter
 
             if (mediaGroup == null) {
                 return videoGroup
@@ -1494,11 +1494,11 @@ class VideoGroup {
             videoGroup.initLookups()
 
             // Before the items: they're marked or hidden by it
-            videoGroup.mIsChannelRow = mediaGroup.isChannelRow
-            videoGroup.mIsSearchTopicRow = mediaGroup.isSearchTopicRow
-            videoGroup.mAddedHomeRowType = addedHomeRow?.type ?: -1
-            videoGroup.mRowKind = mediaGroup.rowKind
-            videoGroup.mTopic = mediaGroup.topic
+            videoGroup.isChannelRowValue = mediaGroup.isChannelRow
+            videoGroup.isSearchTopicRowValue = mediaGroup.isSearchTopicRow
+            videoGroup.addedHomeRowType = addedHomeRow?.type ?: -1
+            videoGroup.homeRowKind = mediaGroup.rowKind
+            videoGroup.rowTopic = mediaGroup.topic
 
             videoGroup.addPage(mediaGroup)
 
@@ -1506,20 +1506,20 @@ class VideoGroup {
         }
 
         fun from(baseGroup: VideoGroup, mediaGroup: MediaGroup?): VideoGroup {
-            baseGroup.mMediaGroup = mediaGroup
+            baseGroup.sourceMediaGroup = mediaGroup
 
             if (mediaGroup == null) {
                 return baseGroup
             }
 
             // A base group made of a section alone (e.g. of a grid): its first page was looked up as it's added now
-            if (baseGroup.mLookups == -1) {
+            if (baseGroup.lookupsCount == -1) {
                 baseGroup.initLookups()
             }
 
             // A base group made of a section alone (e.g. of a grid) keeps its hidden videos from its first page on
-            if (baseGroup.mAllVideos == null && baseGroup.isEmptyList()) {
-                baseGroup.mAllVideos = ArrayList()
+            if (baseGroup.unfilteredVideos == null && baseGroup.isEmptyList()) {
+                baseGroup.unfilteredVideos = ArrayList()
             }
 
             if (!baseGroup.addPage(mediaGroup)) {
@@ -1532,13 +1532,13 @@ class VideoGroup {
         }
 
         fun from(baseGroup: VideoGroup, newGroup: VideoGroup): VideoGroup {
-            baseGroup.mMediaGroup = newGroup.mMediaGroup
+            baseGroup.sourceMediaGroup = newGroup.sourceMediaGroup
 
-            if (newGroup.mMediaGroup == null) {
+            if (newGroup.sourceMediaGroup == null) {
                 return baseGroup
             }
 
-            if (newGroup.mVideos == null) {
+            if (newGroup.mutableVideos == null) {
                 Log.e(TAG, "MediaGroup doesn't contain media items. Title: " + newGroup.title)
                 return baseGroup
             }
@@ -1555,7 +1555,7 @@ class VideoGroup {
         fun fromChapters(chapters: List<ChapterItem>, title: String?): VideoGroup {
             val videoGroup = VideoGroup()
             videoGroup.title = title
-            videoGroup.mVideos = ArrayList()
+            videoGroup.mutableVideos = ArrayList()
 
             for (chapter in chapters) {
                 val video = Video.from(chapter)
