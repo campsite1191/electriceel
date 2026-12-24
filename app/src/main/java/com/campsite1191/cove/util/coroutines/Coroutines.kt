@@ -223,7 +223,7 @@ object Coroutines {
     fun disposeActions(vararg actions: Job?) {
         for (action in actions) {
             if (isActionRunning(action)) {
-                action!!.cancel()
+                action?.cancel()
             }
         }
     }
@@ -232,7 +232,7 @@ object Coroutines {
         if (actions != null) {
             for (action in actions) {
                 if (isActionRunning(action)) {
-                    action!!.cancel()
+                    action?.cancel()
                 }
             }
             actions.clear()
@@ -272,7 +272,7 @@ object Coroutines {
     fun <T> execute(flow: Flow<T>, onResult: OnResult<T>?, onError: OnError?, onFinish: Runnable?): Job {
         val resultCallback: OnResult<T> = onResult ?: OnResult { }
         val errorCallback: OnError = onError ?: OnError { error ->
-            Log.e(TAG, String.format("Execute error: %s", error?.message))
+            Log.e(TAG, String.format("Execute error: %s", error.message))
         }
         val finishCallback: Runnable = onFinish ?: Runnable { }
 
@@ -320,19 +320,19 @@ object Coroutines {
     fun <T> Flow<T>.subscribe(): Job = execute(this)
 
     fun <T> Flow<T>.subscribe(onNext: (T) -> Unit): Job {
-        val onResultCallback = OnResult<T> { result -> onNext(result!!) }
+        val onResultCallback = OnResult<T> { result -> onNext(result) }
         return execute(this, onResultCallback, null)
     }
 
     fun <T> Flow<T>.subscribe(onNext: (T) -> Unit, onError: (Throwable) -> Unit): Job {
-        val onResultCallback = OnResult<T> { result -> onNext(result!!) }
-        val onErrorCallback = OnError { error -> onError(error!!) }
+        val onResultCallback = OnResult<T> { result -> onNext(result) }
+        val onErrorCallback = OnError { error -> onError(error) }
         return execute(this, onResultCallback, onErrorCallback)
     }
 
     fun <T> Flow<T>.subscribe(onNext: (T) -> Unit, onError: (Throwable) -> Unit, onComplete: () -> Unit): Job {
-        val onResultCallback = OnResult<T> { result -> onNext(result!!) }
-        val onErrorCallback = OnError { error -> onError(error!!) }
+        val onResultCallback = OnResult<T> { result -> onNext(result) }
+        val onErrorCallback = OnError { error -> onError(error) }
         return execute(this, onResultCallback, onErrorCallback, Runnable(onComplete))
     }
 

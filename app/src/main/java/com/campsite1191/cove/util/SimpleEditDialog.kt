@@ -205,7 +205,7 @@ class SimpleEditDialog private constructor() {
             pasteLineSeparator: String
         ) {
             val dialogLook = look ?: context?.let { lookProvider?.create(it) }
-            val builder = AlertDialog.Builder(context!!, dialogLook?.theme ?: com.campsite1191.cove.R.style.AppDialog)
+            val builder = AlertDialog.Builder(requireNotNull(context), dialogLook?.theme ?: com.campsite1191.cove.R.style.AppDialog)
             val inflater = LayoutInflater.from(context)
             val contentView: View = inflater.inflate(R.layout.simple_edit_dialog, null)
 

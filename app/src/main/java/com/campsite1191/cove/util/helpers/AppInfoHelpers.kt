@@ -51,7 +51,7 @@ open class AppInfoHelpers {
             val packageInfo = getPackageInfo(context)
 
             if (packageInfo != null) {
-                return packageInfo.applicationInfo!!.loadLabel(context.packageManager).toString()
+                return packageInfo.applicationInfo?.loadLabel(context.packageManager)?.toString()
             }
 
             return null
@@ -83,14 +83,14 @@ open class AppInfoHelpers {
             return null
         }
 
-        private fun getActivityLabel(context: Context, name: ComponentName?): String? {
+        private fun getActivityLabel(context: Context, name: ComponentName): String? {
             val pm = context.packageManager
 
             var info: ActivityInfo? = null
             var label: String? = "No Label"
 
             try {
-                val activityInfo = pm.getActivityInfo(name!!, PackageManager.GET_META_DATA)
+                val activityInfo = pm.getActivityInfo(name, PackageManager.GET_META_DATA)
                 info = activityInfo
                 label = context.resources.getString(activityInfo.labelRes)
             } catch (e: NameNotFoundException) {
@@ -117,9 +117,13 @@ open class AppInfoHelpers {
         }
 
         fun getActivityInfo(ctx: Context, componentName: ComponentName?): ActivityInfo? {
+            if (componentName == null) {
+                return null
+            }
+
             var ai: ActivityInfo? = null
             try {
-                ai = ctx.packageManager.getActivityInfo(componentName!!, PackageManager.GET_META_DATA)
+                ai = ctx.packageManager.getActivityInfo(componentName, PackageManager.GET_META_DATA)
             } catch (e: PackageManager.NameNotFoundException) {
                 e.printStackTrace()
             }
@@ -127,9 +131,13 @@ open class AppInfoHelpers {
         }
 
         fun getProviderInfo(ctx: Context, componentName: ComponentName?): ProviderInfo? {
+            if (componentName == null) {
+                return null
+            }
+
             var ai: ProviderInfo? = null
             try {
-                ai = ctx.packageManager.getProviderInfo(componentName!!, PackageManager.GET_META_DATA)
+                ai = ctx.packageManager.getProviderInfo(componentName, PackageManager.GET_META_DATA)
             } catch (e: PackageManager.NameNotFoundException) {
                 e.printStackTrace()
             }

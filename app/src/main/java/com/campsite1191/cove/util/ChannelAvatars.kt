@@ -75,7 +75,10 @@ object ChannelAvatars {
      * Without one of the two: the other as one channel's avatar
      */
     private fun compose(context: Context, avatars: Array<Bitmap?>, sizePx: Int, avatarSize: Int): Drawable? {
-        if (avatars[0] == null && avatars[1] == null) {
+        val first = avatars[0]
+        val second = avatars[1]
+
+        if (first == null && second == null) {
             return null
         }
 
@@ -83,12 +86,12 @@ object ChannelAvatars {
         val canvas = Canvas(group)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
-        if (avatars[0] == null || avatars[1] == null) {
-            canvas.drawBitmap((avatars[0] ?: avatars[1])!!, null, Rect(0, 0, sizePx, sizePx), paint)
+        if (first == null || second == null) {
+            canvas.drawBitmap(first ?: second ?: return null, null, Rect(0, 0, sizePx, sizePx), paint)
             return group.toDrawable(context.resources)
         }
 
-        canvas.drawBitmap(avatars[0]!!, null, Rect(0, 0, avatarSize, avatarSize), paint)
+        canvas.drawBitmap(first, null, Rect(0, 0, avatarSize, avatarSize), paint)
 
         // The gap: cut out of the first avatar around the second
         val clear = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -96,7 +99,7 @@ object ChannelAvatars {
         val center = sizePx - avatarSize / 2f
         canvas.drawCircle(center, center, avatarSize / 2f + Math.max(1f, sizePx * GAP_FRACTION), clear)
 
-        canvas.drawBitmap(avatars[1]!!, null, Rect(sizePx - avatarSize, sizePx - avatarSize, sizePx, sizePx), paint)
+        canvas.drawBitmap(second, null, Rect(sizePx - avatarSize, sizePx - avatarSize, sizePx, sizePx), paint)
 
         return group.toDrawable(context.resources)
     }

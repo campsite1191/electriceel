@@ -391,7 +391,7 @@ class AppDialogUtil private constructor() {
         }
 
         private fun addPitches(context: Context, options: MutableList<OptionItem>, pitchList: FloatArray) {
-            val playerManager = PlaybackEntryPoint.from(context).getPlayer()!!
+            val playerManager = PlaybackEntryPoint.from(context).getPlayer()
             val playerData = PlayerDataEntryPoint.from(context)
 
             for (pitch in pitchList) {
@@ -399,10 +399,10 @@ class AppDialogUtil private constructor() {
                     UiOptionItem.from(
                         Helpers.toString(pitch),
                         { _ ->
-                            playerManager.setPitch(pitch)
+                            playerManager?.setPitch(pitch)
                             playerData.setPitch(pitch)
                         },
-                        Helpers.floatEquals(pitch, playerManager.getPitch())
+                        playerManager?.let { Helpers.floatEquals(pitch, it.getPitch()) } ?: false
                     )
                 )
             }

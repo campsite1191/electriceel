@@ -22,18 +22,18 @@ open class SharedPreferencesBase(
     private val dataHashes: MutableMap<String?, Int> = HashMap()
 
     init {
+        val ctx = context ?: error("$TAG: no context")
+
+        appContext = ctx.applicationContext
+
         if (limitMaxSize) {
-            this.limitMaxSize(context, prefName)
+            this.limitMaxSize(ctx, prefName)
         }
 
-        appContext = context?.applicationContext
-
-        if (prefName != null) {
-            prefs = context!!.getSharedPreferences(prefName, Context.MODE_PRIVATE)
+        prefs = if (prefName != null) {
+            ctx.getSharedPreferences(prefName, Context.MODE_PRIVATE)
         } else {
-            val ctx = context!!
-            ctx.getPackageName() + "_preferences"
-            prefs = PreferenceManager.getDefaultSharedPreferences(ctx)
+            PreferenceManager.getDefaultSharedPreferences(ctx)
         }
 
         // XML preference defaults are not supported for custom-named SharedPreferences. Use explicit code-based initialization instead.
@@ -60,8 +60,8 @@ open class SharedPreferencesBase(
     /**
      * Delete prefs which size exceeds a limit to prevent unconditional behavior
      */
-    private fun limitMaxSize(context: Context?, prefName: String?) {
-        val sharedPrefs = File(context!!.getApplicationInfo().dataDir, "shared_prefs/$prefName.xml")
+    private fun limitMaxSize(context: Context, prefName: String?) {
+        val sharedPrefs = File(context.getApplicationInfo().dataDir, "shared_prefs/$prefName.xml")
 
         if (sharedPrefs.exists() && sharedPrefs.isFile) {
             val sizeMB = sharedPrefs.length() / 1024 / 1024
@@ -236,12 +236,12 @@ open class SharedPreferencesBase(
          * for one till the app was called not responding (electriceel W1PJ6SBR #23, the player's settings saved: an ANR). Till it's written,
          * the data is read as set (see getData). Before the files are read or written other than through these, see awaitWrites.
          */
-        fun writeInBackground(saves: Runnable?) {
+        fun writeInBackground(saves: Runnable) {
             val wasWritingInBackground = isWritingInBackground.get()
             isWritingInBackground.set(true)
 
             try {
-                saves!!.run()
+                saves.run()
             } finally {
                 isWritingInBackground.set(wasWritingInBackground)
             }

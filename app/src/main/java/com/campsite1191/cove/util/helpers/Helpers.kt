@@ -39,7 +39,6 @@ import android.view.WindowManager
 import android.view.WindowManager.LayoutParams
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.InputMethodManager
-import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.core.net.toUri
 import androidx.core.view.isNotEmpty
@@ -101,8 +100,12 @@ class Helpers {
          * Simple wildcard matching routine. Implemented without regex. So you may expect huge performance boost.
          */
         fun matchSubstr(host: String?, mask: String?): Boolean {
-            val sections = mask!!.split("\\*".toRegex()).toTypedArray()
-            var text = host!!
+            if (host == null || mask == null) {
+                return false
+            }
+
+            val sections = mask.split("\\*".toRegex()).toTypedArray()
+            var text: String = host
             for (section in sections) {
                 val index = text.indexOf(section)
                 if (index == -1) {
@@ -113,15 +116,22 @@ class Helpers {
             return true
         }
 
-        fun matchSubstrNoCase(host: String?, mask: String?): Boolean = matchSubstr(
-            host!!.lowercase(Locale.getDefault()),
-            mask!!.lowercase(Locale.getDefault())
-        )
+        fun matchSubstrNoCase(host: String?, mask: String?): Boolean {
+            if (host == null || mask == null) {
+                return false
+            }
+
+            return matchSubstr(host.lowercase(Locale.getDefault()), mask.lowercase(Locale.getDefault()))
+        }
 
         fun encodeURI(data: ByteArray?): String? {
+            if (data == null) {
+                return null
+            }
+
             try {
                 // make behaviour of java uri-encode the same as javascript's one
-                return URLEncoder.encode(String(data!!, Charsets.UTF_8), "UTF-8").replace("+", "%20")
+                return URLEncoder.encode(String(data, Charsets.UTF_8), "UTF-8").replace("+", "%20")
             } catch (e: UnsupportedEncodingException) {
                 throw IllegalStateException(e)
             }
@@ -161,10 +171,14 @@ class Helpers {
         }
 
         private fun getSystemString(context: Context?, keyName: String): String? {
+            if (context == null) {
+                return null
+            }
+
             var result: String? = null
 
             try {
-                result = Settings.System.getString(context!!.contentResolver, keyName)
+                result = Settings.System.getString(context.contentResolver, keyName)
             } catch (ignored: SecurityException) {
             }
 
@@ -172,10 +186,14 @@ class Helpers {
         }
 
         private fun getSecureString(context: Context?, keyName: String): String? {
+            if (context == null) {
+                return null
+            }
+
             var result: String? = null
 
             try {
-                result = Settings.Secure.getString(context!!.contentResolver, keyName)
+                result = Settings.Secure.getString(context.contentResolver, keyName)
             } catch (ignored: SecurityException) {
             }
 
@@ -207,15 +225,16 @@ class Helpers {
             return dpi
         }
 
-        fun isGenymotion(): Boolean {
-            val deviceName = deviceName
-            return deviceName.contains("(vbox86p)")
-        }
+        fun isGenymotion(): Boolean = deviceName.contains("(vbox86p)")
 
         fun deviceMatch(devicesToProcess: Array<String>?): Boolean {
+            if (devicesToProcess == null) {
+                return false
+            }
+
             val thisDeviceName = deviceName
-            for (deviceName in devicesToProcess!!) {
-                val match = matchSubstrNoCase(thisDeviceName, deviceName)
+            for (pattern in devicesToProcess) {
+                val match = matchSubstrNoCase(thisDeviceName, pattern)
                 if (match) {
                     return true
                 }
@@ -229,7 +248,11 @@ class Helpers {
                 throwable = throwable.cause
             }
 
-            var message = throwable!!.message
+            if (throwable == null) {
+                return "null"
+            }
+
+            var message = throwable.message
 
             if (message == null || message.isEmpty()) {
                 val errors = StringWriter()
@@ -284,7 +307,7 @@ class Helpers {
         }
 
         fun unixToLocalDate(ctx: Context?, timestamp: String?): String {
-            val current = ctx!!.resources.configuration.locale
+            val current = ctx?.resources?.configuration?.locale ?: Locale.getDefault()
             val date = if (timestamp == null) {
                 Instant.now()
             } else {
@@ -303,7 +326,11 @@ class Helpers {
 
             var result: String? = null
             for (pattern in patterns) {
-                val match = Regex(pattern!!).find(input)
+                if (pattern == null) {
+                    continue
+                }
+
+                val match = Regex(pattern).find(input)
 
                 if (match != null) {
                     result = match.groups[match.groupValues.size - 1]?.value // get last group
@@ -333,11 +360,15 @@ class Helpers {
         }
 
         fun isCallable(ctx: Context?, intent: Intent?): Boolean {
-            val list = ctx!!.packageManager.queryIntentActivities(
-                intent!!,
+            if (ctx == null || intent == null) {
+                return false
+            }
+
+            val list = ctx.packageManager.queryIntentActivities(
+                intent,
                 PackageManager.MATCH_DEFAULT_ONLY
             )
-            return list.size > 0
+            return list.isNotEmpty()
         }
 
         /**
@@ -367,8 +398,9 @@ class Helpers {
          * Get scale for use in [android.webkit.WebView] instantiation
          */
         fun getScale(ctx: Context?, picWidth: Int): Int {
+            val windowManager = ctx?.getSystemService(Context.WINDOW_SERVICE) as? WindowManager ?: return 100
             val p = Point()
-            val display = (ctx!!.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay
+            val display = windowManager.defaultDisplay
             display.getSize(p)
             val width = p.x
             var `val` = width.toDouble() / picWidth.toDouble()
@@ -460,16 +492,15 @@ class Helpers {
          * Force normal font size regardless of the system settings
          */
         fun adjustFontScale(configuration: Configuration?, ctx: Activity?) {
-            val wm = ctx!!.getSystemService(Context.WINDOW_SERVICE) as WindowManager?
-            if (wm == null) {
-                return
-            }
+            val activity = ctx ?: return
+            val wm = activity.getSystemService(Context.WINDOW_SERVICE) as? WindowManager ?: return
+            val config = configuration ?: return
 
-            configuration!!.fontScale = 1.0f // normal size
-            val metrics = ctx.resources.displayMetrics
+            config.fontScale = 1.0f // normal size
+            val metrics = activity.resources.displayMetrics
             wm.defaultDisplay.getMetrics(metrics)
-            metrics.scaledDensity = configuration.fontScale * metrics.density
-            ctx.baseContext.resources.updateConfiguration(configuration, metrics)
+            metrics.scaledDensity = config.fontScale * metrics.density
+            activity.baseContext.resources.updateConfiguration(config, metrics)
         }
 
         /**
@@ -513,7 +544,7 @@ class Helpers {
         }
 
         fun isAndroidTV(context: Context?): Boolean {
-            val pm = context!!.packageManager
+            val pm = context?.packageManager ?: return false
 
             return pm.hasSystemFeature(PackageManager.FEATURE_TELEVISION) ||
                 pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
@@ -528,7 +559,11 @@ class Helpers {
         }
 
         fun findFirst(input: String?, pattern: Regex?): String? {
-            val match = pattern!!.find(input!!) ?: return null
+            if (input == null || pattern == null) {
+                return null
+            }
+
+            val match = pattern.find(input) ?: return null
 
             return if (match.groupValues.size > 1) {
                 match.groups[1]?.value
@@ -539,7 +574,7 @@ class Helpers {
 
         fun matchAll(input: String?, vararg patterns: Regex): Boolean {
             for (pattern in patterns) {
-                if (!pattern.containsMatchIn(input!!)) {
+                if (input == null || !pattern.containsMatchIn(input)) {
                     return false
                 }
             }
@@ -549,7 +584,7 @@ class Helpers {
 
         fun matchAll(input: String?, vararg regex: String?): Boolean {
             for (reg in regex) {
-                if (!Regex(reg!!).containsMatchIn(input!!)) {
+                if (input == null || reg == null || !Regex(reg).containsMatchIn(input)) {
                     return false
                 }
             }
@@ -558,7 +593,7 @@ class Helpers {
         }
 
         fun makeActivityFullscreen(activity: Activity?) {
-            val a = activity!!
+            val a = activity ?: return
             a.window.setFlags(LayoutParams.FLAG_FULLSCREEN, LayoutParams.FLAG_FULLSCREEN)
 
             val decorView = a.window.decorView
@@ -573,7 +608,7 @@ class Helpers {
          * More advance approach. Including automobile systems support.
          */
         fun makeActivityFullscreen2(activity: Activity?) {
-            val a = activity!!
+            val a = activity ?: return
             a.window.setDecorFitsSystemWindows(false)
             val controller = a.window.insetsController
             if (controller != null) {
@@ -593,7 +628,7 @@ class Helpers {
 
         private fun hasNotch(context: Context?): Boolean = try {
             // A context with no display of its own (a background one) has no notch to fit
-            context!!.display != null && context.display!!.cutout != null
+            context?.display?.cutout != null
         } catch (e: UnsupportedOperationException) {
             false
         }
@@ -607,7 +642,7 @@ class Helpers {
             context.window.attributes.layoutInDisplayCutoutMode == LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
 
         fun addFullscreenListener(activity: Activity?) {
-            val a = activity!!
+            val a = activity ?: return
             a.window.decorView.setOnSystemUiVisibilityChangeListener { visibility ->
                 if ((visibility and View.SYSTEM_UI_FLAG_FULLSCREEN) == 0) {
                     makeActivityFullscreen2(a)
@@ -632,7 +667,7 @@ class Helpers {
 
         @SuppressLint("SourceLockedOrientationActivity")
         fun makeActivityHorizontal(activity: Activity?) {
-            activity!!.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         }
 
         fun equalsAny(orig: Int?, vararg arr: Int?): Boolean {
@@ -701,8 +736,8 @@ class Helpers {
                 return false
             }
 
-            val normalizedFirst = normalize(first)!!
-            val normalizedSecond = normalize(second)!!
+            val normalizedFirst = normalize(first)
+            val normalizedSecond = normalize(second)
             return normalizedFirst.contains(normalizedSecond)
         }
 
@@ -715,8 +750,8 @@ class Helpers {
                 return false
             }
 
-            val normalizedWord = normalize(word)!!
-            val normalizedPrefix = normalize(prefix)!!
+            val normalizedWord = normalize(word)
+            val normalizedPrefix = normalize(prefix)
             return normalizedWord.startsWith(normalizedPrefix)
         }
 
@@ -734,12 +769,12 @@ class Helpers {
         }
 
         fun isDash(id: String?): Boolean {
-            if (!isNumeric(id)) {
+            if (id == null || !isNumeric(id)) {
                 return false
             }
 
             val maxRegularITag = 50
-            val itag = Integer.parseInt(id!!)
+            val itag = Integer.parseInt(id)
             return itag > maxRegularITag
         }
 
@@ -750,7 +785,7 @@ class Helpers {
         }
 
         fun enableButtonSounds(context: Context?, enable: Boolean) {
-            val audioManager = context!!.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val audioManager = context?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
             audioManager.setStreamMute(AudioManager.STREAM_SYSTEM, !enable)
         }
 
@@ -759,10 +794,14 @@ class Helpers {
          */
         fun findPackagesByPrefix(context: Context?, pkgPrefix: String?): MutableList<String> {
             val pkgNames = ArrayList<String>()
+            if (pkgPrefix == null) {
+                return pkgNames
+            }
 
             for (info in getInstalledPackages(context)) {
-                if (info.packageName != null && info.packageName.startsWith(pkgPrefix!!)) {
-                    pkgNames.add(info.packageName)
+                val packageName = info.packageName
+                if (packageName != null && packageName.startsWith(pkgPrefix)) {
+                    pkgNames.add(packageName)
                 }
             }
 
@@ -770,12 +809,20 @@ class Helpers {
         }
 
         private fun isPackageExists(context: Context?, pkgName: String): Boolean {
-            val packageInfo = getPackageInfo(context!!, pkgName)
+            if (context == null) {
+                return false
+            }
+
+            val packageInfo = getPackageInfo(context, pkgName)
             return packageInfo != null
         }
 
         private fun getPackageVersionCode(context: Context?, pkgName: String): Int {
-            val packageInfo = getPackageInfo(context!!, pkgName)
+            if (context == null) {
+                return -1
+            }
+
+            val packageInfo = getPackageInfo(context, pkgName)
             return packageInfo?.versionCode ?: -1
         }
 
@@ -794,15 +841,23 @@ class Helpers {
         }
 
         fun removePackage(context: Context?, pkgName: String?) {
+            if (context == null) {
+                return
+            }
+
             val intent = Intent(Intent.ACTION_UNINSTALL_PACKAGE)
             intent.data = "package:$pkgName".toUri()
-            context!!.startActivity(intent)
+            context.startActivity(intent)
         }
 
         fun removePackageAndGetResult(context: Activity?, pkgName: String?) {
+            if (context == null) {
+                return
+            }
+
             val intent = Intent(Intent.ACTION_UNINSTALL_PACKAGE)
             intent.data = "package:$pkgName".toUri()
-            context!!.startActivityForResult(intent, REMOVE_PACKAGE_CODE)
+            context.startActivityForResult(intent, REMOVE_PACKAGE_CODE)
         }
 
         // NOTE: as of Oreo you must also add the REQUEST_INSTALL_PACKAGES permission to your manifest. Otherwise it just silently fails
@@ -831,16 +886,17 @@ class Helpers {
         }
 
         fun getInstalledPackages(context: Context?): List<ApplicationInfo> {
-            val pm = context!!.packageManager
+            val pm = context?.packageManager ?: return emptyList()
             // get a list of installed apps.
             return pm.getInstalledApplications(PackageManager.GET_META_DATA)
         }
 
         fun getInstalledPackagesWithMainActivity(context: Context?): MutableList<String> {
+            val result = ArrayList<String>()
+            val pm = context?.packageManager ?: return result
             val mainIntent = Intent(Intent.ACTION_MAIN, null)
             mainIntent.addCategory(Intent.CATEGORY_LAUNCHER)
-            val pkgAppsList = context!!.packageManager.queryIntentActivities(mainIntent, 0)
-            val result = ArrayList<String>()
+            val pkgAppsList = pm.queryIntentActivities(mainIntent, 0)
             for (info in pkgAppsList) {
                 result.add(info.activityInfo.packageName)
             }
@@ -849,31 +905,23 @@ class Helpers {
         }
 
         fun isEmpty(intent: Intent?): Boolean {
-            if (intent == null) {
-                return true
-            }
-
-            if (intent.extras == null) {
-                return true
-            }
-
-            return intent.extras!!.isEmpty
+            val extras = intent?.extras ?: return true
+            return extras.isEmpty()
         }
 
         fun mergeIntents(mainIntent: Intent?, newIntent: Intent?) {
-            val extras: Bundle? = mainIntent!!.extras
-
-            if (extras != null) {
-                extras.putAll(newIntent!!.extras)
-                mainIntent.putExtras(extras)
-            }
+            val extras = mainIntent?.extras ?: return
+            val newExtras = newIntent?.extras ?: return
+            extras.putAll(newExtras)
+            mainIntent.putExtras(extras)
         }
 
         fun bringToBackOld(child: View?) {
-            val parent = child!!.parent as? ViewGroup
-            if (parent != null && parent.indexOfChild(child) != 0) {
-                parent.removeView(child)
-                parent.addView(child, 0)
+            val view = child ?: return
+            val parent = view.parent as? ViewGroup ?: return
+            if (parent.indexOfChild(view) != 0) {
+                parent.removeView(view)
+                parent.addView(view, 0)
             }
         }
 
@@ -881,8 +929,9 @@ class Helpers {
          * Not working!!!
          */
         fun bringToBack(myCurrentView: View?) {
-            val myViewGroup = myCurrentView!!.parent as ViewGroup
-            val index = myViewGroup.indexOfChild(myCurrentView)
+            val view = myCurrentView ?: return
+            val myViewGroup = view.parent as? ViewGroup ?: return
+            val index = myViewGroup.indexOfChild(view)
             for (i in 0 until index) {
                 myViewGroup.bringChildToFront(myViewGroup.getChildAt(i))
             }
@@ -952,8 +1001,8 @@ class Helpers {
          * Get a MemoryInfo object for the device's current memory status.
          */
         fun getAvailableMemory(ctx: Context?): ActivityManager.MemoryInfo {
-            val activityManager = ctx!!.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
             val memoryInfo = ActivityManager.MemoryInfo()
+            val activityManager = ctx?.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return memoryInfo
             activityManager.getMemoryInfo(memoryInfo)
             return memoryInfo
         }
@@ -1051,12 +1100,12 @@ class Helpers {
         }
 
         fun hideKeyboard(context: Context?, view: View?) {
-            if (context == null) {
+            if (context == null || view == null) {
                 return
             }
 
             val inputMethodManager = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            inputMethodManager.hideSoftInputFromWindow(view!!.windowToken, 0)
+            inputMethodManager.hideSoftInputFromWindow(view.windowToken, 0)
         }
 
         /**
@@ -1080,16 +1129,20 @@ class Helpers {
         }
 
         fun replace(content: String?, oldVal: Regex?, newVal: String?): String? {
-            if (content == null) {
-                return null
+            if (content == null || oldVal == null || newVal == null) {
+                return content
             }
 
-            return oldVal!!.replaceFirst(content, newVal!!)
+            return oldVal.replaceFirst(content, newVal)
         }
 
         fun setField(these: Any?, fieldName: String?, value: Int) {
+            if (these == null) {
+                return
+            }
+
             try {
-                val f1 = getDeclaredField(these!!.javaClass, fieldName)
+                val f1 = getDeclaredField(these.javaClass, fieldName)
                 if (f1 != null) {
                     // Change private modifier to public
                     f1.isAccessible = true
@@ -1103,8 +1156,12 @@ class Helpers {
         }
 
         fun setField(these: Any?, fieldName: String?, value: Long) {
+            if (these == null) {
+                return
+            }
+
             try {
-                val f1 = getDeclaredField(these!!.javaClass, fieldName)
+                val f1 = getDeclaredField(these.javaClass, fieldName)
                 if (f1 != null) {
                     // Change private modifier to public
                     f1.isAccessible = true
@@ -1118,8 +1175,12 @@ class Helpers {
         }
 
         fun setField(these: Any?, fieldName: String?, value: Any?) {
+            if (these == null) {
+                return
+            }
+
             try {
-                val f1 = getDeclaredField(these!!.javaClass, fieldName)
+                val f1 = getDeclaredField(these.javaClass, fieldName)
                 if (f1 != null) {
                     // Change private modifier to public
                     f1.isAccessible = true
@@ -1133,8 +1194,12 @@ class Helpers {
         }
 
         fun getField(these: Any?, fieldName: String?): Any? {
+            if (these == null) {
+                return null
+            }
+
             try {
-                val f1 = getDeclaredField(these!!.javaClass, fieldName)
+                val f1 = getDeclaredField(these.javaClass, fieldName)
                 if (f1 != null) {
                     f1.isAccessible = true
                     return f1.get(these)
@@ -1147,30 +1212,26 @@ class Helpers {
         }
 
         private fun getDeclaredField(aClass: Class<*>?, fieldName: String?): Field? {
-            if (aClass == null) { // null if superclass is object
+            if (aClass == null || fieldName == null) { // null if superclass is object
                 return null
             }
 
-            var f1: Field? = null
-
-            try {
-                f1 = aClass.getDeclaredField(fieldName!!)
+            return try {
+                aClass.getDeclaredField(fieldName)
             } catch (e: NoSuchFieldException) {
-                f1 = getDeclaredField(aClass.superclass, fieldName)
+                getDeclaredField(aClass.superclass, fieldName)
             }
-
-            return f1
         }
 
         fun parseInt(numString: String?): Int = parseInt(numString, -1)
 
         fun parseInt(numString: String?, defaultValue: Int): Int {
-            if (!isInteger(numString)) {
+            if (numString == null || !isInteger(numString)) {
                 return defaultValue
             }
 
             return try {
-                Integer.parseInt(numString!!)
+                Integer.parseInt(numString)
             } catch (e: NumberFormatException) {
                 defaultValue
             }
@@ -1179,13 +1240,13 @@ class Helpers {
         fun parseLong(numString: String?): Long = parseLong(numString, -1L)
 
         fun parseLong(numString: String?, defaultValue: Long): Long {
-            if (!isInteger(numString)) {
+            if (numString == null || !isInteger(numString)) {
                 return defaultValue
             }
 
             // As parseInt: digits alone may still be out of range (20 or more)
             return try {
-                java.lang.Long.parseLong(numString!!)
+                java.lang.Long.parseLong(numString)
             } catch (e: NumberFormatException) {
                 defaultValue
             }
@@ -1194,11 +1255,11 @@ class Helpers {
         fun parseFloat(numString: String?): Float = parseFloat(numString, -1f)
 
         fun parseFloat(numString: String?, defaultValue: Float): Float {
-            if (!isNumeric(numString)) {
+            if (numString == null || !isNumeric(numString)) {
                 return defaultValue
             }
 
-            return java.lang.Float.parseFloat(numString!!)
+            return java.lang.Float.parseFloat(numString)
         }
 
         fun parseBoolean(boolString: String?): Boolean = boolString?.toBoolean() ?: false
@@ -1272,14 +1333,15 @@ class Helpers {
 
         fun <T> parseList(delim: String?, data: String?, itemParser: (String?) -> T?): MutableList<T> {
             val result = ArrayList<T>()
+            if (data == null) {
+                return result
+            }
 
-            if (data != null) {
-                val listArr = split(data, delim)
-                for (item in listArr!!) {
-                    val parsed = itemParser(item)
-                    if (parsed != null) {
-                        result.add(parsed)
-                    }
+            val listArr = split(data, delim) ?: return result
+            for (item in listArr) {
+                val parsed = itemParser(item)
+                if (parsed != null) {
+                    result.add(parsed)
                 }
             }
 
@@ -1293,12 +1355,12 @@ class Helpers {
         fun <T, K> parseMap(spec: String?, keyParser: (String?) -> T?, valueParser: (String?) -> K?): MutableMap<T, K> {
             val result = HashMap<Any?, Any?>()
 
-            if (spec != null) {
-                val listArr = splitArray(spec)
-                for (item in listArr!!) {
-                    val keyValPair = split(item, PAIR_DELIM)
+            val listArr = spec?.let { splitArray(it) }
+            if (listArr != null) {
+                for (item in listArr) {
+                    val keyValPair = split(item, PAIR_DELIM) ?: continue
 
-                    if (keyValPair!!.size != 2) {
+                    if (keyValPair.size != 2) {
                         continue
                     }
 
@@ -1327,15 +1389,17 @@ class Helpers {
 
         fun mergeArray(vararg items: Any?): String = merge(ARRAY_DELIM, *items)
 
-        fun <T> mergeList(list: Collection<T>?): String = merge(ARRAY_DELIM, *list!!.toTypedArray<Any?>())
+        fun <T> mergeList(list: Collection<T>?): String = merge(ARRAY_DELIM, *list.orEmpty().toTypedArray<Any?>())
 
-        fun <T> mergeList(delim: String?, list: Collection<T>?): String = merge(delim, *list!!.toTypedArray<Any?>())
+        fun <T> mergeList(delim: String?, list: Collection<T>?): String = merge(delim, *list.orEmpty().toTypedArray<Any?>())
 
         fun <T, K> mergeMap(map: Map<T, K>?): String {
             val pairs = ArrayList<String>()
-            for (pair in map!!.entries) {
-                // pairs.add(String.format("%s|%s", pair.getKey(), pair.getValue()));
-                pairs.add(merge(PAIR_DELIM, pair.key, pair.value))
+            if (map != null) {
+                for (pair in map.entries) {
+                    // pairs.add(String.format("%s|%s", pair.getKey(), pair.getValue()));
+                    pairs.add(merge(PAIR_DELIM, pair.key, pair.value))
+                }
             }
 
             return mergeList(pairs)
@@ -1359,8 +1423,8 @@ class Helpers {
                 return emptyArray()
             }
 
-            if (delim == null || delim.isEmpty()) {
-                val pattern = Regex(Regex.escape(delim!!))
+            if (delim.isNullOrEmpty()) {
+                val pattern = Regex(Regex.escape(delim.orEmpty()))
                 if (!pattern.containsMatchIn(data)) {
                     return arrayOf(data)
                 }
@@ -1426,26 +1490,27 @@ class Helpers {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
             try {
-                context!!.startActivity(intent)
+                context?.startActivity(intent)
             } catch (e: Exception) {
                 // NOP
             }
         }
 
         fun getResourceId(resourceName: String?, resourceType: String?, context: Context?): Int {
-            if (resourceName == null) {
+            if (resourceName == null || context == null) {
                 return -1
             }
 
-            return context!!.resources.getIdentifier(resourceName, resourceType, context.packageName)
+            return context.resources.getIdentifier(resourceName, resourceType, context.packageName)
         }
 
         /**
          * Info: https://stackoverflow.com/questions/7896615/android-how-to-get-value-of-an-attribute-in-code
          */
         fun getThemeAttr(context: Context?, attrName: Int): Int {
+            val ctx = context ?: return 0
             val outValue = TypedValue()
-            context!!.theme.resolveAttribute(attrName, outValue, true)
+            ctx.theme.resolveAttribute(attrName, outValue, true)
             return outValue.resourceId
         }
 
@@ -1483,14 +1548,18 @@ class Helpers {
         /**
          * Creates map from string array resource. Uses '|' as delimiter.
          */
-        fun getMap(context: Context?, arrayResId: Int): MutableMap<String, String> = getMap(context!!.resources.getStringArray(arrayResId), "|", LinkedHashMap())
+        fun getMap(context: Context?, arrayResId: Int): MutableMap<String, String> = getMap(context?.resources?.getStringArray(arrayResId), "|", LinkedHashMap())
 
         /**
          * Creates map from string array. Uses any string as delimiter.
          */
         fun getMap(array: Array<String>?, delim: String?, defaultMap: MutableMap<String, String>): MutableMap<String, String> {
-            for (item in array!!) {
-                val tokenizer = StringTokenizer(item, delim!!)
+            if (array == null || delim == null) {
+                return defaultMap
+            }
+
+            for (item in array) {
+                val tokenizer = StringTokenizer(item, delim)
                 val key = tokenizer.nextToken()
                 val value = tokenizer.nextToken()
                 defaultMap[key] = value
@@ -1559,10 +1628,14 @@ class Helpers {
         }
 
         fun getHost(url: String?): String? {
+            if (url == null) {
+                return null
+            }
+
             var result: String? = null
 
             try {
-                val uri = URI(url!!)
+                val uri = URI(url)
                 result = uri.host
             } catch (e: URISyntaxException) {
                 e.printStackTrace()
@@ -1624,8 +1697,12 @@ class Helpers {
         val random: Random get() = Random.Default
 
         fun enableActivity(context: Context?, activityClassName: String?, enable: Boolean) {
-            context!!.packageManager.setComponentEnabledSetting(
-                ComponentName(context, activityClassName!!),
+            if (context == null || activityClassName == null) {
+                return
+            }
+
+            context.packageManager.setComponentEnabledSetting(
+                ComponentName(context, activityClassName),
                 if (enable) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                 PackageManager.DONT_KILL_APP
             )
@@ -1635,9 +1712,10 @@ class Helpers {
          * https://developer.amazon.com/docs/fire-tv/implement-voiceview-accessibility-features-fire-os.html
          */
         fun describedBy(view: View?, vararg ids: Int?) {
+            val target = view ?: return
             // You can set extras on a button which is described by some
             // static text elsewhere on the screen as follows.
-            view!!.setAccessibilityDelegate(object : View.AccessibilityDelegate() {
+            target.setAccessibilityDelegate(object : View.AccessibilityDelegate() {
                 override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
                     super.onInitializeAccessibilityNodeInfo(host, info)
                     val args = arrayOfNulls<Any?>(ids.size)
@@ -1655,8 +1733,9 @@ class Helpers {
          */
         fun splitStringBySize(str: String?, size: Int): MutableList<String> {
             val split = ArrayList<String>()
+            val text = str ?: return split
 
-            val scanner = Scanner(str!!).useDelimiter(" ")
+            val scanner = Scanner(text).useDelimiter(" ")
 
             var builder = StringBuilder()
 
@@ -1694,7 +1773,11 @@ class Helpers {
         }
 
         fun <T> getNextValue(valueList: Array<T>?, currentValue: T?): T? {
-            var nextState: T? = valueList!![0]
+            if (valueList == null || valueList.isEmpty()) {
+                return null
+            }
+
+            var nextState: T? = valueList[0]
             var found = false
 
             for (state in valueList) {
@@ -1703,7 +1786,7 @@ class Helpers {
                     break
                 }
 
-                if (state!!.equals(currentValue)) {
+                if (state == currentValue) {
                     found = true
                 }
             }
@@ -1756,16 +1839,10 @@ class Helpers {
             }
         }
 
-        private fun normalize(word: String?): String? {
-            if (word == null || word.isEmpty()) {
-                return word
-            }
-
-            return word.lowercase(Locale.getDefault()).replace("ё", "е")
-        }
+        private fun normalize(word: String): String = word.lowercase(Locale.getDefault()).replace("ё", "е")
 
         fun ellipsize(str: String?, maxLen: Int): String? {
-            val text = str!!
+            val text = str ?: return null
             return if (text.length <= maxLen) text else text.substring(0, maxLen - 3) + "..."
         }
 
@@ -1810,13 +1887,13 @@ class Helpers {
         }
 
         fun findAll(data: String?, pattern: Regex?): MutableList<String>? {
-            if (data == null) {
+            if (data == null || pattern == null) {
                 return null
             }
 
             val result = ArrayList<String>()
 
-            for (match in pattern!!.findAll(data)) {
+            for (match in pattern.findAll(data)) {
                 result.add(match.value)
             }
 
@@ -1832,7 +1909,11 @@ class Helpers {
         }
 
         fun <K, V> getKey(map: Map<K, V>?, value: V?): K? {
-            for (entry in map!!.entries) {
+            if (map == null) {
+                return null
+            }
+
+            for (entry in map.entries) {
                 if (equals(entry.value, value)) {
                     return entry.key
                 }
@@ -1842,6 +1923,7 @@ class Helpers {
         }
 
         fun <T> move(array: Array<T>?, from: Int, to: Int) {
+            val items = array ?: return
             if (from < 0 || to < 0) {
                 return
             }
@@ -1850,15 +1932,15 @@ class Helpers {
                 return
             }
 
-            val item = array!![from]
+            val item = items[from]
 
             if (from < to) {
-                System.arraycopy(array, from + 1, array, from, to - from)
+                System.arraycopy(items, from + 1, items, from, to - from)
             } else {
-                System.arraycopy(array, to, array, to + 1, from - to)
+                System.arraycopy(items, to, items, to + 1, from - to)
             }
 
-            array[to] = item
+            items[to] = item
         }
 
         fun compareToIgnoreCase(name1: String?, name2: String?): Int {
@@ -1874,12 +1956,12 @@ class Helpers {
             return name1.compareTo(name2, ignoreCase = true)
         }
 
-        fun containsIgnoreCase(@NonNull collection: Collection<String>?, value: String?): Boolean {
-            if (value == null) {
+        fun containsIgnoreCase(collection: Collection<String>?, value: String?): Boolean {
+            if (value == null || collection == null) {
                 return false
             }
 
-            for (item in collection!!) {
+            for (item in collection) {
                 if (value.equals(item, ignoreCase = true)) {
                     return true
                 }

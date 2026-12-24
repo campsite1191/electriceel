@@ -26,7 +26,7 @@ class TvQuickActions private constructor() {
                 intent.setAction(PACKAGE + ".START_AFR")
                 intent.putExtra("fps", videoFormat.frameRate)
                 intent.putExtra("height", videoFormat.height)
-                context!!.sendBroadcast(intent)
+                context?.sendBroadcast(intent)
             }
         }
     }

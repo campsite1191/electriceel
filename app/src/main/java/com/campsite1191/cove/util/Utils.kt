@@ -536,7 +536,7 @@ class Utils {
         private fun openLinkInTabs(context: Context?, url: String?) {
             val builder = CustomTabsIntent.Builder()
             val customTabsIntent = builder.build()
-            customTabsIntent.launchUrl(context!!, Uri.parse(url))
+            context?.let { customTabsIntent.launchUrl(it, Uri.parse(url)) }
         }
 
         fun postDelayed(callback: Runnable?, delayMs: Long) {
@@ -605,7 +605,7 @@ class Utils {
 
         fun icon(context: Context, resId: Int, lineHeight: Int): CharSequence {
             val spannable = SpannableString(" ")
-            val drawable = ContextCompat.getDrawable(context, resId)!!
+            val drawable = ContextCompat.getDrawable(context, resId) ?: return spannable
             drawable.setBounds(0, 0, lineHeight, lineHeight)
             val imageSpan = ImageSpan(drawable)
             spannable.setSpan(imageSpan, 0, spannable.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -859,20 +859,21 @@ class Utils {
          * As [isHdrUndecodable], with the context Media3's display check needs.
          */
         fun isHdrUndecodable(@Nullable context: Context?, mediaTrack: MediaTrack): Boolean {
-            if (mediaTrack.format != null && mediaTrack.format!!.sampleMimeType != null) {
+            val format = mediaTrack.format
+            if (format?.sampleMimeType != null) {
                 // Dolby Vision plays through an HEVC decoder (its base layer): without one it has no path at all, and a display that
                 // doesn't support it shows the base layer's colors instead of Dolby Vision's (see MediaCodecVideoRenderer#supportsFormat)
-                if (TrackSelectorUtil.isDolbyVision(mediaTrack.format)) {
+                if (TrackSelectorUtil.isDolbyVision(format)) {
                     return !TrackSelectorUtil.isHevcDecodable() || !TrackSelectorUtil.isDolbyVisionDisplaySupported(context)
                 }
 
-                if (!TrackSelectorUtil.isHdrFormat(mediaTrack.format) &&
-                    TrackSelectorUtil.getHdrTier(mediaTrack.format) == 0
+                if (!TrackSelectorUtil.isHdrFormat(format) &&
+                    TrackSelectorUtil.getHdrTier(format) == 0
                 ) {
                     return false
                 }
 
-                return !TrackSelectorUtil.isHdrFormatDecodable(context, mediaTrack.format)
+                return !TrackSelectorUtil.isHdrFormatDecodable(context, format)
             }
 
             if (!TrackSelectorUtil.isHdrFormat(mediaTrack.format) &&

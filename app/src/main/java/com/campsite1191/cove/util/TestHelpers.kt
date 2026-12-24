@@ -41,8 +41,8 @@ object TestHelpers {
     fun openResource(path: String): InputStream? = TestHelpers::class.java.classLoader?.getResourceAsStream(path)
 
     fun readResource(path: String): String {
-        // A missing resource fails the same way it did in Java: Scanner throws on the null stream.
-        return readStream(openResource(path)!!)
+        // A missing resource fails the same way it did in Java: there is no stream to read
+        return readStream(openResource(path) ?: throw NullPointerException("Missing resource: $path"))
     }
 
     fun readStream(stream: InputStream): String {

@@ -259,7 +259,8 @@ class DeviceHelpers private constructor() {
                     for (type in types) {
                         if (type.equals(mimeType, ignoreCase = true)) {
                             val capabilities: CodecCapabilities = codecInfo.getCapabilitiesForType(type)
-                            val heights = capabilities.videoCapabilities!!.supportedHeights
+                            val videoCapabilities = capabilities.videoCapabilities ?: continue
+                            val heights = videoCapabilities.supportedHeights
                             return heights.upper
                         }
                     }

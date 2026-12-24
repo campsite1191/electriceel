@@ -17,7 +17,11 @@ import com.campsite1191.cove.view.SearchView
 class LoadingManager private constructor() {
     companion object {
         fun showLoading(context: Context?, show: Boolean, view: Class<*>?) {
-            val topView: Class<*>? = ViewManagerEntryPoint.from(context!!).topView
+            if (context == null) {
+                return
+            }
+
+            val topView: Class<*>? = ViewManagerEntryPoint.from(context).topView
 
             if (topView == view) {
                 showLoading(context, show)
