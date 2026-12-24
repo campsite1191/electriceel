@@ -1,74 +1,79 @@
 package com.campsite1191.cove.ui.modern.search
 
-import android.content.Context
 import android.os.Bundle
-import android.text.Editable
 import android.text.TextUtils
-import android.text.TextWatcher
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewTreeObserver
-import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputMethodManager
-import android.widget.EditText
-import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.TextView
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
 import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.SearchData
 import com.campsite1191.cove.manager.CrashRestorer
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.model.search.MediaServiceSearchTagProvider
 import com.campsite1191.cove.model.search.vineyard.Tag
+import com.campsite1191.cove.presenter.BrowsePresenter
 import com.campsite1191.cove.presenter.SearchPresenter
 import com.campsite1191.cove.ui.common.LeanbackActivity
 import com.campsite1191.cove.ui.modern.browse.ComposeRowsSection
 import com.campsite1191.cove.ui.modern.common.ColorScheme
-import com.campsite1191.cove.ui.modern.common.Spinner
-import com.campsite1191.cove.ui.modern.common.Theme
-import com.campsite1191.cove.util.TypingCorrection
-import com.campsite1191.cove.util.helpers.KeyHelpers
+import com.campsite1191.cove.ui.modern.common.Rtl
+import com.campsite1191.cove.ui.modern.compose.CoveTheme
+import com.campsite1191.cove.ui.modern.compose.ShellController
+import com.campsite1191.cove.ui.modern.compose.ShellHost
+import com.campsite1191.cove.ui.modern.compose.ShellSection
+import com.campsite1191.cove.ui.modern.compose.ShellState
+import com.campsite1191.cove.ui.widgets.time.CornerClocksUpdater
+import com.campsite1191.cove.ui.widgets.time.TitleClocks
 import com.campsite1191.cove.view.SearchView
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
-import kotlin.math.max
-import kotlin.math.min
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 /**
- * Search page: voice button and query field on top (typed with the system keyboard), suggestions, results below.
+ * Search page: the search field, voice and filter controls in the shared TV shell, suggestions/history
+ * and the search results shelves below. The View layer is Compose; the presenter stays the same.
  */
 @AndroidEntryPoint
 class SearchFragment :
     Fragment(),
-    SearchView {
+    SearchView,
+    SearchScreenCallbacks,
+    ShellHost {
     @Inject lateinit var presenter: SearchPresenter
 
     @Inject lateinit var searchData: SearchData
+
+    @Inject lateinit var browsePresenter: BrowsePresenter
+
+    @Inject lateinit var generalData: GeneralData
+
     private var tagsProvider: MediaServiceSearchTagProvider? = null
     private lateinit var crashRestorer: CrashRestorer
-    private lateinit var page: View
-    private lateinit var field: EditText
-    private lateinit var suggestionsView: LinearLayout
-
-    /**
-     * The previous searches or suggestions loaded for the query, shown as far as they fit (see showSuggestions)
-     */
-    private var tags: MutableList<Tag>? = null
     private lateinit var results: ComposeRowsSection
-    private var progress: View? = null
+    private lateinit var voice: VoiceSearch
+    private lateinit var shellState: ShellState
+    private lateinit var shellController: ShellController
+    private lateinit var clockUpdater: CornerClocksUpdater
+
+    private val mutableState = MutableStateFlow(SearchUiState())
+    val state: StateFlow<SearchUiState> get() = mutableState.asStateFlow()
+    private val controller = SearchScreenController()
+
     private var query = ""
     private var searchedQuery: String? = null
-    private lateinit var voice: VoiceSearch
-    private lateinit var mic: View
-    private lateinit var voiceMic: VoiceMic
-    private lateinit var filters: View
     private var focusResultsPending = false
     private var isFragmentCreated = false
 
@@ -76,21 +81,12 @@ class SearchFragment :
      * Voice asked for before the screen is in front (the mic of the top bar, instant voice search): it starts on resume
      */
     private var voicePending = false
-    private val focusListener = ViewTreeObserver.OnGlobalFocusChangeListener { _, newFocus -> onFocusMoved(newFocus) }
-
-    /**
-     * Search setting "Show keyboard automatically": the keyboard is shown once the window has the focus
-     */
-    private var showKeyboardPending = false
-    private val windowFocusListener = ViewTreeObserver.OnWindowFocusChangeListener { hasFocus ->
-        if (hasFocus && showKeyboardPending) {
-            showKeyboardPending = false
-            requestKeyboard()
-        }
-    }
 
     /** Where to go when the screen can't stay: the activity finishes, a destination pops. */
     var finishAction: (() -> Unit)? = null
+
+    /** Where to go when a rail section is selected from Search; null falls back to Browse + finish. */
+    var selectSectionAction: ((Int) -> Unit)? = null
 
     override fun onCreate(@Nullable savedInstanceState: Bundle?) {
         super.onCreate(null)
@@ -105,35 +101,29 @@ class SearchFragment :
         @Nullable container: ViewGroup?,
         @Nullable savedInstanceState: Bundle?
     ): View {
-        val root = inflater.inflate(R.layout.search, container, false)
-        page = root.findViewById(R.id.modern_search_page)
-        field = root.findViewById(R.id.modern_search_field)
-        suggestionsView = root.findViewById(R.id.modern_search_suggestions)
-        progress = root.findViewById(R.id.modern_search_progress)
-        Spinner.apply(progress as ProgressBar)
+        mutableState.value = SearchUiState(
+            typingCorrectionsDisabled = searchData.isTypingCorrectionDisabled,
+            keyboardFixEnabled = searchData.isKeyboardFixEnabled
+        )
+        query = ""
+        searchedQuery = null
+        focusResultsPending = false
+        voicePending = false
 
         results = ComposeRowsSection(requireContext(), presenter)
-        (root.findViewById<FrameLayout>(R.id.modern_search_results)).addView(results)
-        updateResultsFocusability()
 
-        mic = root.findViewById(R.id.modern_search_mic)
-        voiceMic = VoiceMic(root.findViewById(R.id.modern_search_mic))
-        mic.setOnClickListener { startVoiceRecognition() }
-        // As the classic search bar's settings orb: the filters and the sort order. Same look as the mic, activated (the
-        // accent) while any is set.
-        filters = root.findViewById(R.id.modern_search_filters)
-        filters.background = ColorScheme.toggleBackground(requireContext())
-        filters.setOnClickListener { presenter.onSearchSettingsClicked() }
         voice = VoiceSearch(
             requireContext(),
             object : VoiceSearch.Callback {
                 override fun onListening(listening: Boolean) {
-                    voiceMic.setListening(listening)
-                    field.setHint(if (listening) com.campsite1191.cove.R.string.search_speak_now else com.campsite1191.cove.R.string.settings_search)
+                    mutableState.update { it.copy(isListening = listening) }
+                    if (listening) {
+                        controller.focusMic()
+                    }
                 }
 
                 override fun onPartialResult(text: String) {
-                    field.setText(text)
+                    setQuery(text)
                 }
 
                 override fun onResult(text: String) {
@@ -141,34 +131,75 @@ class SearchFragment :
                 }
 
                 override fun onUnavailable() {
-                    // Also when the screen opens for voice: the keyboard waits for the window's focus, dropped before (see focusField)
-                    field.requestFocus()
-
-                    if (field.hasWindowFocus()) {
-                        requestKeyboard()
-                    } else {
-                        showKeyboardPending = true
-                    }
+                    focusFieldWithKeyboard()
                 }
             }
         )
-        setupSystemInput()
 
-        return root
+        val clockEnabled = generalData.isGlobalClockEnabled
+        clockUpdater = CornerClocksUpdater(requireContext()).apply {
+            showClock = clockEnabled
+            showDate = clockEnabled
+            setEnabled(clockEnabled)
+        }
+        shellState = ShellState().apply {
+            searchActive = true
+            searchGroupVisible = true
+            searchEnabled = true
+            accountVisible = false
+            showClock = clockEnabled
+            logoResId = 0
+            kindToggleVisible = false
+            quickToggleVisible = false
+            backgroundVideoTitle = null
+        }
+        shellController = ShellController()
+        updateShellSections()
+
+        return ComposeView(requireContext()).apply {
+            setContent {
+                val uiState by state.collectAsState()
+
+                CoveTheme {
+                    SearchScreen(
+                        state = uiState,
+                        controller = controller,
+                        callbacks = this@SearchFragment,
+                        results = results,
+                        shellState = shellState,
+                        shellController = shellController,
+                        shellHost = this@SearchFragment,
+                        clock = { TitleClocks(clockUpdater, Color(ColorScheme.textPrimary(requireContext()))) }
+                    )
+                }
+            }
+        }
     }
 
     override fun onViewCreated(@NonNull view: View, @Nullable savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        view.viewTreeObserver.addOnGlobalFocusChangeListener(focusListener)
-        view.viewTreeObserver.addOnWindowFocusChangeListener(windowFocusListener)
         presenter.onViewInitialized()
         crashRestorer.restorePlayback()
 
-        // Voice asked for meanwhile: the mic keeps the focus, the keyboard doesn't open over it (see startVoiceRecognition)
+        // Voice asked for meanwhile: the mic keeps the focus, the keyboard doesn't open over it (see startVoice)
         if (voicePending) {
-            mic.requestFocus()
+            controller.focusMic()
         } else {
-            focusField()
+            focusFieldWithKeyboard()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!isFragmentCreated) {
+            presenter.onViewResumed()
+        }
+        isFragmentCreated = false
+        updateShellChrome()
+
+        if (voicePending) {
+            voicePending = false
+            startVoice()
         }
     }
 
@@ -182,23 +213,11 @@ class SearchFragment :
         crashRestorer.persistVideo(outState, presenter.currentVideo)
     }
 
-    override fun onResume() {
-        super.onResume()
-        if (!isFragmentCreated) {
-            presenter.onViewResumed()
-        }
-        isFragmentCreated = false
-
-        if (voicePending) {
-            voicePending = false
-            startVoice()
-        }
-    }
-
     override fun onDestroyView() {
-        view?.viewTreeObserver?.removeOnGlobalFocusChangeListener(focusListener)
-        view?.viewTreeObserver?.removeOnWindowFocusChangeListener(windowFocusListener)
         super.onDestroyView()
+        if (this::clockUpdater.isInitialized) {
+            clockUpdater.setEnabled(false)
+        }
     }
 
     override fun onDestroy() {
@@ -217,50 +236,30 @@ class SearchFragment :
 
     override fun updateSearch(group: VideoGroup) {
         results.update(group)
-        updateResultsFocusability()
-        fitSuggestions()
+        val hasResults = !results.isEmpty()
+        mutableState.update { it.copy(hasResults = hasResults) }
 
         // Search setting: the results take the focus once they arrive
-        if (focusResultsPending && !results.isEmpty()) {
+        if (focusResultsPending && hasResults) {
             focusResultsPending = false
             if (searchData.isFocusOnResultsEnabled) {
-                results.post { results.focusContent() }
+                mutableState.update { it.copy(focusResultsRequest = it.focusResultsRequest + 1L) }
             }
         }
     }
 
     override fun clearSearch() {
-        searchedQuery = null
         results.clear()
-        updateResultsFocusability()
-        fitSuggestions()
-    }
-
-    /**
-     * Down from the suggestions doesn't land on an empty results area (the page would scroll to nothing).
-     */
-    private fun updateResultsFocusability() {
-        results.descendantFocusability = if (results.isEmpty()) ViewGroup.FOCUS_BLOCK_DESCENDANTS else ViewGroup.FOCUS_AFTER_DESCENDANTS
+        mutableState.update { it.copy(hasResults = false) }
     }
 
     override fun clearSearchTags() {
-        tags = null
-        suggestionsView.removeAllViews()
+        mutableState.update { it.copy(suggestions = emptyList()) }
     }
 
     override fun removeSearchTag(tag: Tag) {
-        for (i in 0 until suggestionsView.childCount) {
-            val child = suggestionsView.getChildAt(i)
-            if (child.tag === tag) {
-                suggestionsView.removeViewAt(i)
-                break
-            }
-        }
-
-        // The next one, hidden so far, takes the freed row
-        if (tags != null && tags!!.remove(tag) && suggestionsView.childCount < min(tags!!.size, maxSuggestions)) {
-            addSuggestion(tags!![suggestionsView.childCount])
-        }
+        val text = tag.tag ?: return
+        mutableState.update { state -> state.copy(suggestions = state.suggestions.filterNot { it == text }) }
     }
 
     override fun setTagsProvider(provider: MediaServiceSearchTagProvider) {
@@ -269,21 +268,11 @@ class SearchFragment :
     }
 
     override fun showProgressBar(show: Boolean) {
-        progress?.visibility = if (show) View.VISIBLE else View.GONE
+        mutableState.update { it.copy(isLoading = show) }
     }
 
     override fun startSearch(searchText: String) {
         startSearchOrFocus(searchText)
-    }
-
-    private fun startSearchOrFocus(searchText: String?) {
-        if (searchText != null) {
-            setQuery(searchText)
-            submit()
-        } else {
-            setQuery("")
-            focusField()
-        }
     }
 
     override val searchText: String
@@ -298,15 +287,6 @@ class SearchFragment :
         }
     }
 
-    /**
-     * Listening on the mic: the keyboard of the search setting "Show keyboard automatically" doesn't open over it
-     */
-    private fun startVoice() {
-        showKeyboardPending = false
-        mic.requestFocus()
-        voice.start()
-    }
-
     override fun finishReally() {
         val finishAction = finishAction
         if (finishAction != null) {
@@ -317,31 +297,145 @@ class SearchFragment :
     }
 
     override fun setSearchOptionsActive(active: Boolean) {
-        if (this::filters.isInitialized) {
-            filters.isActivated = active
+        val summary = if (active) presenter.getSearchOptionsSummary() else null
+        mutableState.update { it.copy(filterActive = active, filterSummary = summary) }
+    }
+
+    override fun showSearchError() {
+        mutableState.update { it.copy(searchFailed = true) }
+    }
+
+    // SearchScreenCallbacks
+
+    override fun onQueryChanged(query: String) {
+        if (this.query != query) {
+            setQuery(query)
         }
+    }
+
+    override fun onSearchSubmitted() {
+        submit()
+    }
+
+    override fun onVoiceClicked() {
+        startVoiceRecognition()
+    }
+
+    override fun onFiltersClicked() {
+        presenter.onSearchSettingsClicked()
+    }
+
+    override fun onSuggestionClicked(query: String) {
+        startSearchOrFocus(query)
+    }
+
+    override fun onSuggestionLongClicked(query: String) {
+        presenter.onTagLongClicked(Tag(query))
+    }
+
+    override fun onFocusFieldRequested() {
+        controller.focusField()
+    }
+
+    override fun onFocusRailRequested() {
+        shellController.focusSearch()
+    }
+
+    override fun onFocusResultsRequested() {
+        results.focusContent()
+    }
+
+    override fun onKeyboardRequested() {
+        controller.focusField()
+        controller.showKeyboard()
+    }
+
+    // ShellHost
+
+    override fun onSectionFocused(sectionId: Int) = Unit
+
+    override fun onSectionClicked(sectionId: Int) {
+        val action = selectSectionAction
+        if (action != null) {
+            action(sectionId)
+        } else {
+            browsePresenter.selectSection(sectionId)
+            finishReally()
+        }
+    }
+
+    override fun onSectionLongPressed(sectionId: Int) = Unit
+    override fun onAccountClicked() = Unit
+    override fun onAccountLongClicked() = Unit
+
+    override fun onSearchClicked() {
+        controller.focusField()
+    }
+
+    override fun onQuickToggleClicked() = Unit
+    override fun onBackgroundVideoClicked() = Unit
+    override fun onKindToggleClicked() = Unit
+    override fun onExpandChanged(fraction: Float) = Unit
+
+    override fun onFocusContent() {
+        controller.focusField()
+    }
+
+    override fun onSearchFieldFocusRequested() {
+        controller.focusField()
+    }
+
+    /**
+     * D-pad edges of the results shelves (a separate ComposeView inside AndroidView), handled before the
+     * nested view tree can consume them: left at the first card reaches the rail, up at the first shelf
+     * returns to the search field.
+     */
+    fun onKeyDown(keyCode: Int): Boolean {
+        if (!this::results.isInitialized || !results.hasFocus()) {
+            return false
+        }
+
+        if (keyCode == Rtl.startKey(results) && results.isAtStartEdge()) {
+            shellController.focusSearch()
+            return true
+        }
+
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP && results.isAtTopEdge()) {
+            controller.focusField()
+            return true
+        }
+
+        return false
     }
 
     // Internal
 
-    private fun setQuery(query: String?) {
-        this.query = query ?: ""
-
-        if (!TextUtils.equals(field.text, this.query)) {
-            field.setText(this.query)
-            field.setSelection(this.query.length)
+    private fun startSearchOrFocus(searchText: String?) {
+        if (searchText != null) {
+            setQuery(searchText)
+            submit()
+        } else {
+            setQuery("")
+            controller.focusField()
         }
+    }
 
-        loadSuggestions(this.query)
+    private fun setQuery(query: String) {
+        this.query = query
+        mutableState.update { it.copy(query = query, showSuggestions = true, searchFailed = false) }
+        loadSuggestions(query)
     }
 
     private fun submit() {
-        hideSystemKeyboard()
+        controller.hideKeyboard()
 
         if (!TextUtils.isEmpty(query) && query != searchedQuery) {
             searchedQuery = query
             focusResultsPending = true
+            mutableState.update { it.copy(showSuggestions = false, hasSearched = true, searchFailed = false) }
             presenter.onSearch(query)
+        } else if (!TextUtils.isEmpty(query) && query == searchedQuery) {
+            mutableState.update { it.copy(showSuggestions = false) }
         }
     }
 
@@ -349,175 +443,51 @@ class SearchFragment :
         val tagsProvider = tagsProvider ?: return
 
         tagsProvider.search(query) { results ->
-            if (context == null || !TextUtils.equals(query, this.query)) {
+            if (context == null || query != this.query) {
                 return@search
             }
 
-            tags = results?.let { ArrayList(it) }
-            showSuggestions()
+            val suggestions = results?.mapNotNull { it.tag }?.filter { it.isNotEmpty() }?.distinct().orEmpty()
+            mutableState.update { it.copy(suggestions = suggestions) }
         }
     }
 
-    /**
-     * As many as fit: down to the bottom of the screen, or to the results when there are some below
-     */
-    private fun showSuggestions() {
-        suggestionsView.removeAllViews()
-        val tags = tags ?: return
-        val max = maxSuggestions
-
-        for (tag in tags) {
-            if (suggestionsView.childCount == max) {
-                break
-            }
-            addSuggestion(tag)
-        }
-    }
-
-    /**
-     * Whole rows only, the last one ends before the bottom edge of the screen (or the top of the results)
-     */
-    private val maxSuggestions: Int
-        get() {
-            val rowHeight = resources.getDimensionPixelSize(R.dimen.search_suggestion_height)
-            val top = resources.getDimensionPixelSize(R.dimen.search_panel_top)
-            val bottom: Int
-
-            if (!results.isEmpty()) {
-                bottom = resources.getDimensionPixelSize(R.dimen.search_results_top)
-            } else {
-                bottom = if (this::page.isInitialized && page.height > 0) page.height else resources.displayMetrics.heightPixels
-            }
-
-            return max(1, (bottom - top) / rowHeight)
-        }
-
-    /**
-     * The results came or went: the suggestions take the room left
-     */
-    private fun fitSuggestions() {
-        if (tags != null && suggestionsView.childCount != min(tags!!.size, maxSuggestions)) {
-            showSuggestions()
-        }
-    }
-
-    private fun addSuggestion(tag: Tag) {
-        val item = LayoutInflater.from(context).inflate(R.layout.search_suggestion, suggestionsView, false)
-        (item.findViewById<TextView>(R.id.modern_suggestion_text)).text = tag.tag
-        item.tag = tag
-        item.setOnClickListener { startSearchOrFocus(tag.tag) }
-        item.setOnLongClickListener {
-            presenter.onTagLongClicked(tag)
-            true
-        }
-        suggestionsView.addView(item)
-    }
-
-    private fun setupSystemInput() {
-        // Search setting, as the classic search: no suggestions or corrections from the keyboard
-        TypingCorrection.applySearchSetting(field)
-
-        if (searchData.isKeyboardFixEnabled) {
-            // Search setting, as the classic search: OK doesn't open the keyboard (G20s and other remotes)
-            KeyHelpers.fixEnterKey(field)
-        }
-
-        field.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {
-            }
-
-            override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {
-            }
-
-            override fun afterTextChanged(s: Editable) {
-                if (!TextUtils.equals(s, query)) {
-                    setQuery(s.toString())
-                }
-            }
-        })
-        field.setOnEditorActionListener { _, actionId, event ->
-            if (actionId == EditorInfo.IME_ACTION_SEARCH || (event != null && event.keyCode == KeyEvent.KEYCODE_ENTER)) {
-                submit()
-                true
-            } else {
-                false
-            }
-        }
-    }
-
-    /**
-     * The field takes the focus. With the search setting "Show keyboard automatically", the keyboard opens too: once the
-     * window has the focus (shown before, the request is dropped, and the activity's soft input mode hides the keyboard
-     * when its window gets the focus), posted after the field gets its input connection.
-     */
-    private fun focusField() {
-        field.requestFocus()
-
+    private fun focusFieldWithKeyboard() {
+        controller.focusField()
         if (searchData.isKeyboardAutoShowEnabled) {
-            if (field.hasWindowFocus()) {
-                requestKeyboard()
-            } else {
-                showKeyboardPending = true
-            }
-        }
-    }
-
-    private fun requestKeyboard() {
-        field.post {
-            if (isAdded && field.hasFocus()) {
-                showSystemKeyboard()
-            }
-        }
-    }
-
-    private fun showSystemKeyboard() {
-        field.requestFocus()
-        val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager?
-        imm?.showSoftInput(field, 0)
-    }
-
-    private fun hideSystemKeyboard() {
-        val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager?
-        if (imm != null && field.hasFocus()) {
-            imm.hideSoftInputFromWindow(field.windowToken, 0)
+            controller.showKeyboard()
         }
     }
 
     /**
-     * Results scroll up to the top of the page when focused, like the other sections.
+     * Listening on the mic: the keyboard of the search setting "Show keyboard automatically" doesn't open over it
      */
-    private fun onFocusMoved(focused: View?) {
-        if (!this::page.isInitialized || focused == null) {
+    private fun startVoice() {
+        controller.hideKeyboard()
+        controller.focusMic()
+        voice.start()
+    }
+
+    private fun updateShellSections() {
+        if (!this::shellState.isInitialized) {
             return
         }
 
-        val target = if (isInside(focused, results)) {
-            resources.getDimension(R.dimen.first_shelf_y) - resources.getDimension(R.dimen.search_results_top)
-        } else {
-            0f
-        }
-
-        if (page.translationY != target) {
-            page.animate().translationY(target).setDuration(Theme.ANIM_SCROLL_MS.toLong()).interpolator = Theme.scrollInterpolator()
-
-            // Query panel makes room for the results
-            val alpha = if (target == 0f) 1f else 0f
-            for (view in arrayOf<View>(suggestionsView, field.parent as View)) {
-                view.animate().alpha(alpha).setDuration(Theme.ANIM_FAST_MS.toLong())
-            }
-        }
+        shellState.sections = browsePresenter.getRailSections().map { ShellSection(it.id, it.title ?: "") }
     }
 
-    private companion object {
-        private fun isInside(view: View, parent: View): Boolean {
-            var current: View? = view
-            while (current != null) {
-                if (current == parent) {
-                    return true
-                }
-                current = current.parent as? View
-            }
-            return false
+    private fun updateShellChrome() {
+        if (!this::shellState.isInitialized) {
+            return
         }
+
+        val enabled = generalData.isGlobalClockEnabled
+        shellState.showClock = enabled
+        if (this::clockUpdater.isInitialized) {
+            clockUpdater.showClock = enabled
+            clockUpdater.showDate = enabled
+            clockUpdater.setEnabled(enabled)
+        }
+        updateShellSections()
     }
 }

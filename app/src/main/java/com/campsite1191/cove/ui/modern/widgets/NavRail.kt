@@ -376,7 +376,7 @@ class NavRail(context: Context) : FrameLayout(context) {
 
             else -> {
                 val section = model!!.get(model!!.indexOf(entry.id))
-                label.text = section.getTitle().sentenceCase()
+                label.text = section.title.sentenceCase()
                 item.setOnClickListener { listener!!.onSectionClicked(entry.id) }
                 item.setOnLongClickListener {
                     listener!!.onSectionLongPressed(entry.id)

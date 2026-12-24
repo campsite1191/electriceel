@@ -67,7 +67,7 @@ class SectionMenuPresenter @Inject constructor(
         disposeActions()
 
         this.section = section
-        val data = section.getData()
+        val data = section.data
         video = if (data is Video) data else null
         addContextMenuProviders()
 
@@ -95,7 +95,7 @@ class SectionMenuPresenter @Inject constructor(
         }
 
         if (!dialogPresenter.isEmpty()) {
-            val title = section?.getTitle()
+            val title = section?.title
             dialogPresenter.showDialog(title) { disposeActions() }
         }
     }
@@ -114,7 +114,7 @@ class SectionMenuPresenter @Inject constructor(
         }
 
         if (!dialogPresenter.isEmpty()) {
-            val title = section?.getTitle()
+            val title = section?.title
             dialogPresenter.showDialog(title) { disposeActions() }
         }
     }
@@ -195,9 +195,9 @@ class SectionMenuPresenter @Inject constructor(
                 SimpleEditDialog.show(
                     context,
                     requireContext().getString(R.string.rename_section),
-                    section.getTitle()
+                    section.title
                 ) { newValue ->
-                    section.setTitle(newValue)
+                    section.title = newValue
                     BrowseEntryPoint.from(context).renameSection(section)
                     true
                 }

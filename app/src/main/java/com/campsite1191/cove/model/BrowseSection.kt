@@ -1,21 +1,24 @@
 package com.campsite1191.cove.model
 
-import androidx.annotation.Nullable
 import com.campsite1191.cove.util.helpers.Helpers
 
 class BrowseSection(
     val id: Int,
     initialTitle: String?,
     initialType: Int,
-    private val resId: Int,
-    private val iconUrl: String?,
-    private val isAuthOnly: Boolean,
-    private val data: Any?
+    val resId: Int,
+    val iconUrl: String?,
+    val isAuthOnly: Boolean,
+    val data: Any?
 ) {
-    private var title: String? = Helpers.abbreviate(initialTitle, MAX_TITLE_LENGTH_CHARS)
-    private var type: Int = initialType
-    private var enabled = true
-    private var message: String? = null
+    var title: String? = Helpers.abbreviate(initialTitle, MAX_TITLE_LENGTH_CHARS)
+    var type: Int = initialType
+    var isEnabled = true
+
+    /**
+     * Explains the section above its content
+     */
+    var message: String? = null
 
     constructor(id: Int, title: String?, type: Int, resId: Int) : this(id, title, type, resId, false)
 
@@ -32,41 +35,6 @@ class BrowseSection(
 
     constructor(id: Int, title: String?, type: Int, resId: Int, isAuthOnly: Boolean, data: Any?) :
         this(id, title, type, resId, null, isAuthOnly, data)
-
-    fun getTitle(): String? = title
-
-    fun setTitle(title: String?) {
-        this.title = title
-    }
-
-    fun getType(): Int = type
-
-    fun setType(type: Int) {
-        this.type = type
-    }
-
-    fun getResId(): Int = resId
-
-    fun getIconUrl(): String? = iconUrl
-
-    fun isAuthOnly(): Boolean = isAuthOnly
-
-    fun setEnabled(enabled: Boolean) {
-        this.enabled = enabled
-    }
-
-    fun isEnabled(): Boolean = enabled
-
-    fun getData(): Any? = data
-
-    /**
-     * Explains the section above its content
-     */
-    fun setMessage(message: String?) {
-        this.message = message
-    }
-
-    fun getMessage(): String? = message
 
     /**
      * The section of a subscription group pinned to the sidebar (see ChannelGroupMenuProvider). Its id is a hash, as the other pinned ones.

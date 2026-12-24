@@ -202,7 +202,7 @@ class KeywordFilterSettingsPresenter @Inject constructor(
         val options = mutableListOf<OptionItem>()
 
         for (feed in feeds) {
-            val item: OptionItem = UiOptionItem.from(feed.getTitle()) { loadFeedWords(feed) }
+            val item: OptionItem = UiOptionItem.from(feed.title) { loadFeedWords(feed) }
             item.setMenu(true)
             options.add(item)
         }
@@ -220,7 +220,7 @@ class KeywordFilterSettingsPresenter @Inject constructor(
         }
 
         Coroutines.disposeActions(sFeedAction)
-        MessageHelpers.showMessage(context, context!!.getString(R.string.keyword_filter_feed_loading, feed.getTitle()))
+        MessageHelpers.showMessage(context, context!!.getString(R.string.keyword_filter_feed_loading, feed.title))
         loadFeedPage(feed, content, FeedTitles())
     }
 
@@ -233,7 +233,7 @@ class KeywordFilterSettingsPresenter @Inject constructor(
             page,
             { groups -> addFeedTitles(groups, feedTitles) },
             { error ->
-                Log.e(TAG, String.format("Can't load the feed %s: %s", feed.getTitle(), error!!.message))
+                Log.e(TAG, String.format("Can't load the feed %s: %s", feed.title, error!!.message))
 
                 if (feedTitles.titles.isEmpty()) {
                     MessageHelpers.showLongMessage(context, ErrorMessages.describe(error))
@@ -265,13 +265,13 @@ class KeywordFilterSettingsPresenter @Inject constructor(
         val words: List<String> = KeywordFilter.getUniqueWords(titles)
 
         if (words.isEmpty()) {
-            MessageHelpers.showMessage(context, context!!.getString(R.string.keyword_filter_feed_empty, feed.getTitle()))
+            MessageHelpers.showMessage(context, context!!.getString(R.string.keyword_filter_feed_empty, feed.title))
             return
         }
 
         // The whole screen: a feed has too many words for the settings panel
         mKeywordWordsPresenter.also { it.context = context }.show(
-            context!!.getString(R.string.keyword_filter_feed_words_title, feed.getTitle()),
+            context!!.getString(R.string.keyword_filter_feed_words_title, feed.title),
             words,
             Runnable { showOverMenu(Runnable { showFeeds() }) } // Back to the feeds
         )

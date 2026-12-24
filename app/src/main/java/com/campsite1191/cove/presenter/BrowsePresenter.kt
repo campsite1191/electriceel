@@ -332,7 +332,7 @@ class BrowsePresenter @Inject constructor(
         val blockedAiChannels =
             BrowseSection(MediaGroup.TYPE_BLOCKED_AI_CHANNELS, context!!.getString(R.string.header_blocked_ai_channels), BrowseSection.TYPE_GRID, R.drawable.icon_blocked_channels, false)
         // Easily taken for the whole AiSList
-        blockedAiChannels.setMessage(context!!.getString(R.string.blocked_ai_channels_message))
+        blockedAiChannels.message = context!!.getString(R.string.blocked_ai_channels_message)
         mSectionsMapping[MediaGroup.TYPE_BLOCKED_AI_CHANNELS] = blockedAiChannels
         mSectionsMapping[MediaGroup.TYPE_HIDDEN_VIDEOS] =
             BrowseSection(MediaGroup.TYPE_HIDDEN_VIDEOS, context!!.getString(R.string.unhide), BrowseSection.TYPE_ROW, R.drawable.icon_unhide, false)
@@ -596,10 +596,10 @@ class BrowsePresenter @Inject constructor(
 
         for (section in mSections) { // contains sections and pinned items!
             if (section.id == MediaGroup.TYPE_SETTINGS) {
-                section.setEnabled(true)
+                section.isEnabled = true
             }
 
-            if (section.isEnabled()) {
+            if (section.isEnabled) {
                 if (section.id == bootSectionId) {
                     mBootSectionIndex = index
                 }
@@ -678,12 +678,12 @@ class BrowsePresenter @Inject constructor(
         for (sectionId in KIND_SECTIONS) {
             val section = mSectionsMapping[sectionId]
             val kindType = getKindType(sectionId)
-            val isChanged = section != null && section.getType() != kindType
+            val isChanged = section != null && section.type != kindType
             updateCategoryType(sectionId, kindType)
 
             if (isChanged && view != null && isSection(sectionId)) {
                 // The one shown too, whichever list it's from (see findSectionById)
-                mCurrentSection!!.setType(kindType)
+                mCurrentSection!!.type = kindType
                 view!!.recreateSection(mCurrentSection!!)
             }
         }
@@ -732,7 +732,7 @@ class BrowsePresenter @Inject constructor(
 
         updateCategoryType(sectionId, getKindType(sectionId))
         // The one the view shows too, whichever list it's from (see findSectionById)
-        section.setType(getKindType(sectionId))
+        section.type = getKindType(sectionId)
         // Made again with the grid of the kind, which loads it (see onSectionFocused)
         view!!.recreateSection(section)
         view!!.updateKindToggle()
@@ -780,12 +780,12 @@ class BrowsePresenter @Inject constructor(
         val section = mSectionsMapping[categoryId]
 
         if (section != null) {
-            section.setType(categoryType)
+            section.type = categoryType
         }
 
         for (category in mSections) {
             if (category.id == categoryId) {
-                category.setType(categoryType)
+                category.type = categoryType
                 break
             }
         }
@@ -941,7 +941,7 @@ class BrowsePresenter @Inject constructor(
 
     fun renameSection(section: BrowseSection) {
         mCurrentSection = section // move current focus
-        mSidebarService.renameSection(section.id, section.getTitle()!!)
+        mSidebarService.renameSection(section.id, section.title!!)
         updateSections()
     }
 
@@ -1172,7 +1172,7 @@ class BrowsePresenter @Inject constructor(
             flowOf(read)
         } else {
             getContentService().getPlaylistVideosObserve(WatchLaterManager.WATCH_LATER_PLAYLIST_ID)
-                .map { group -> PlaylistSearch.Videos(group, results.section.getTitle()) }
+                .map { group -> PlaylistSearch.Videos(group, results.section.title) }
                 .flowOn(Dispatchers.Default)
                 // Not after the section is loaded again: that disposes the search first (see resetSectionSearch)
                 .onEach { videos -> mPlaylistVideos = videos }
@@ -1415,18 +1415,18 @@ class BrowsePresenter @Inject constructor(
             return
         }
 
-        Log.d(TAG, String.format("Update section %s", section.getTitle()))
+        Log.d(TAG, String.format("Update section %s", section.title))
         updateSection(section)
     }
 
     private fun updateSection(section: BrowseSection) {
         mIsChannelContent = false
 
-        when (section.getType()) {
+        when (section.type) {
             BrowseSection.TYPE_GRID, BrowseSection.TYPE_SHORTS_GRID -> {
                 if (mGridMapping.containsKey(section.id)) {
                     val group = getGridObservable(section.id)
-                    updateVideoGrid(section, group, section.isAuthOnly())
+                    updateVideoGrid(section, group, section.isAuthOnly)
                 } else if (mLocalGridMappings.containsKey(section.id)) {
                     val localVideos = mLocalGridMappings[section.id]
                     updateLocalGrid(section, localVideos)
@@ -1440,7 +1440,7 @@ class BrowsePresenter @Inject constructor(
                 }
 
                 val groups = mRowMapping[section.id]
-                updateVideoRows(section, groups, section.isAuthOnly())
+                updateVideoRows(section, groups, section.isAuthOnly)
             }
 
             BrowseSection.TYPE_SETTINGS_GRID -> {
@@ -1450,7 +1450,7 @@ class BrowsePresenter @Inject constructor(
 
             BrowseSection.TYPE_MULTI_GRID -> {
                 val group2 = mGridMapping[section.id]
-                updateVideoGrid(section, group2, 0, section.isAuthOnly())
+                updateVideoGrid(section, group2, 0, section.isAuthOnly)
             }
 
             BrowseSection.TYPE_ERROR -> {
@@ -1470,7 +1470,7 @@ class BrowsePresenter @Inject constructor(
         val videoGroup = VideoGroup.from(runCatching { items?.call() }.getOrNull()!!, section)
         videoGroup.action = VideoGroup.ACTION_REPLACE
         videoGroup.id = videoGroup.hashCode()
-        videoGroup.title = section.getTitle()
+        videoGroup.title = section.title
         view!!.updateSection(videoGroup)
         view!!.showProgressBar(false)
     }
@@ -1519,11 +1519,11 @@ class BrowsePresenter @Inject constructor(
 
         val pinned = findSectionById(hidden.sectionId)
 
-        return if (pinned != null) pinned.getTitle() else hidden.title
+        return if (pinned != null) pinned.title else hidden.title
     }
 
     private fun updateVideoRows(section: BrowseSection, groups: Flow<List<MediaGroup>>?, isAuthCheck: Boolean) {
-        Log.d(TAG, "loadRowsHeader: Start loading section: " + section.getTitle())
+        Log.d(TAG, "loadRowsHeader: Start loading section: " + section.title)
 
         authCheck(isAuthCheck) { updateVideoRows(section, groups) }
     }
@@ -1533,13 +1533,13 @@ class BrowsePresenter @Inject constructor(
     }
 
     private fun updateVideoGrid(section: BrowseSection, group: Flow<MediaGroup>?, column: Int, isAuthCheck: Boolean) {
-        Log.d(TAG, "loadMultiGridHeader: Start loading section: " + section.getTitle())
+        Log.d(TAG, "loadMultiGridHeader: Start loading section: " + section.title)
 
         authCheck(isAuthCheck) { updateVideoGrid(section, group, column) }
     }
 
     private fun updateVideoRows(section: BrowseSection, groups: Flow<List<MediaGroup>>?) {
-        Log.d(TAG, "updateRowsHeader: Start loading section: " + section.getTitle())
+        Log.d(TAG, "updateRowsHeader: Start loading section: " + section.title)
 
         disposeActions()
 
@@ -1765,7 +1765,7 @@ class BrowsePresenter @Inject constructor(
             return
         }
 
-        Log.d(TAG, "updateGridHeader: Start loading section: " + section.getTitle())
+        Log.d(TAG, "updateGridHeader: Start loading section: " + section.title)
 
         view!!.showProgressBar(true)
 
@@ -1806,7 +1806,7 @@ class BrowsePresenter @Inject constructor(
                     // one of the kind isn't an empty History when it has a next page (e.g. its shorts are further down).
                     appendLocalHistory(
                         videoGroup,
-                        section.getType() == BrowseSection.TYPE_SHORTS_GRID,
+                        section.type == BrowseSection.TYPE_SHORTS_GRID,
                         videoGroup.isEmpty() && mediaGroup.nextPageKey == null
                     )
                     view!!.updateSection(videoGroup)
@@ -2003,6 +2003,11 @@ class BrowsePresenter @Inject constructor(
         get() = mCurrentSection
 
     /**
+     * The enabled sidebar sections, in rail order (the shell's Search destination shows the same rail).
+     */
+    fun getRailSections(): List<BrowseSection> = mSections.filter { it.isEnabled }
+
+    /**
      * The sidebar sections with videos from YouTube (e.g. not Channels, Settings or the playback queue)
      */
     fun getVideoSections(): List<BrowseSection> {
@@ -2011,7 +2016,7 @@ class BrowsePresenter @Inject constructor(
         for (section in mSections) { // contains sections and pinned items!
             val sectionId = section.id
 
-            if (section.isEnabled() && sectionId != MediaGroup.TYPE_CHANNEL_UPLOADS &&
+            if (section.isEnabled && sectionId != MediaGroup.TYPE_CHANNEL_UPLOADS &&
                 (mRowMapping.containsKey(sectionId) || mGridMapping.containsKey(sectionId))
             ) {
                 result.add(section)
@@ -2058,13 +2063,13 @@ class BrowsePresenter @Inject constructor(
     @Nullable
     private fun findTopSection(): BrowseSection? {
         for (section in mErrorSections) {
-            if (section.isEnabled()) {
+            if (section.isEnabled) {
                 return section
             }
         }
 
         for (section in mSections) {
-            if (section.isEnabled()) {
+            if (section.isEnabled) {
                 return section
             }
         }
@@ -2080,7 +2085,7 @@ class BrowsePresenter @Inject constructor(
         var sectionIndex = -1
 
         for (section in mErrorSections) {
-            if (section.isEnabled()) {
+            if (section.isEnabled) {
                 sectionIndex++
                 if (section.id == sectionId) {
                     return sectionIndex
@@ -2089,7 +2094,7 @@ class BrowsePresenter @Inject constructor(
         }
 
         for (section in mSections) {
-            if (section.isEnabled()) {
+            if (section.isEnabled) {
                 sectionIndex++
                 if (section.id == sectionId) {
                     return sectionIndex
@@ -2119,7 +2124,7 @@ class BrowsePresenter @Inject constructor(
                 found = true
                 continue
             }
-            if (section.isEnabled()) {
+            if (section.isEnabled) {
                 if (found) {
                     result = section
                     break
@@ -2171,7 +2176,7 @@ class BrowsePresenter @Inject constructor(
     /**
      * Is Channels new look enabled?
      */
-    fun isMultiGridChannelUploadsSection(): Boolean = mCurrentSection != null && mCurrentSection!!.getType() == BrowseSection.TYPE_MULTI_GRID &&
+    fun isMultiGridChannelUploadsSection(): Boolean = mCurrentSection != null && mCurrentSection!!.type == BrowseSection.TYPE_MULTI_GRID &&
         mCurrentSection!!.id == MediaGroup.TYPE_CHANNEL_UPLOADS
 
     fun isSettingsSection(): Boolean = isSection(MediaGroup.TYPE_SETTINGS)
@@ -2238,7 +2243,7 @@ class BrowsePresenter @Inject constructor(
 
     fun inForeground(): Boolean = getViewManager().topView == BrowseView::class.java
 
-    private fun isGridSection(): Boolean = mCurrentSection != null && mCurrentSection!!.getType() != BrowseSection.TYPE_ROW
+    private fun isGridSection(): Boolean = mCurrentSection != null && mCurrentSection!!.type != BrowseSection.TYPE_ROW
 
     override fun onAccountChanged(account: Account?) {
         Log.d(TAG, "On account changed")

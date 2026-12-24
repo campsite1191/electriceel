@@ -882,18 +882,18 @@ class BrowseFragment :
     private fun createSection(section: BrowseSection): Section? {
         val context = requireContext()
 
-        when (section.getType()) {
+        when (section.type) {
             BrowseSection.TYPE_ROW -> return ComposeRowsSection(context, presenter)
 
             BrowseSection.TYPE_GRID -> {
                 val grid = GridView(context, presenter)
-                grid.setMessage(section.getMessage())
+                grid.setMessage(section.message)
                 return grid
             }
 
             BrowseSection.TYPE_MULTI_GRID -> {
                 return if (section.id == MediaGroup.TYPE_CHANNEL_UPLOADS) {
-                    ChannelsView(context, section.getTitle() ?: "", presenter)
+                    ChannelsView(context, section.title ?: "", presenter)
                 } else {
                     GridView(context, presenter)
                 }
@@ -905,10 +905,10 @@ class BrowseFragment :
                 return shorts
             }
 
-            BrowseSection.TYPE_SETTINGS_GRID -> return SettingsView(context, section.getTitle() ?: "")
+            BrowseSection.TYPE_SETTINGS_GRID -> return SettingsView(context, section.title ?: "")
 
             BrowseSection.TYPE_ERROR -> {
-                handler.post { showErrorView(section.getData() as ErrorFragmentData?) }
+                handler.post { showErrorView(section.data as ErrorFragmentData?) }
                 return null
             }
         }
@@ -1071,7 +1071,7 @@ class BrowseFragment :
 
         for (i in 0 until railModel.size()) {
             val section = railModel.get(i)
-            sections.add(ShellSection(section.id, section.getTitle() ?: ""))
+            sections.add(ShellSection(section.id, section.title ?: ""))
         }
 
         shellState.sections = sections

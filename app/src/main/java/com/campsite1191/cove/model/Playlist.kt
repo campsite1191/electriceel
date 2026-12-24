@@ -182,18 +182,18 @@ class Playlist internal constructor(private val maxSize: Int) {
      */
     val allAfterCurrent: List<Video>
         get() {
-        if (currentIndex == -1) {
-            return videos.toList()
-        }
+            if (currentIndex == -1) {
+                return videos.toList()
+            }
 
-        val fromIndex = currentIndex + 1
+            val fromIndex = currentIndex + 1
 
-        return if (fromIndex in 0 until videos.size) {
-            videos.subList(fromIndex, videos.size).toList()
-        } else {
-            emptyList()
+            return if (fromIndex in 0 until videos.size) {
+                videos.subList(fromIndex, videos.size).toList()
+            } else {
+                emptyList()
+            }
         }
-    }
 
     fun removeAllAfterCurrent() {
         if (currentIndex == -1) {

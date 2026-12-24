@@ -220,7 +220,7 @@ class ChannelGroupMenuProvider(
                         group.add(createChannel(video, channelId))
                     } else {
                         group.remove(channelId)
-                        val data = presenter.currentSection?.getData()
+                        val data = presenter.currentSection?.data
                         if (callback != null && data is Video && Helpers.equals(data.channelGroupId, group.id)) {
                             callback.onItemAction(video, VideoMenuCallback.ACTION_REMOVE_AUTHOR)
                         }

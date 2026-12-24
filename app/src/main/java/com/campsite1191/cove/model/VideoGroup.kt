@@ -1480,7 +1480,7 @@ class VideoGroup {
             videoGroup.mutableVideos = ArrayList()
             videoGroup.unfilteredVideos = ArrayList()
             videoGroup.sourceMediaGroup = mediaGroup
-            videoGroup.title = mediaGroup?.title ?: section?.getTitle()
+            videoGroup.title = mediaGroup?.title ?: section?.title
             // Fix duplicated rows e.g. Shorts
             // videoGroup.mId = !TextUtils.isEmpty(videoGroup.mTitle) ? videoGroup.mTitle.hashCode() : videoGroup.hashCode();
             videoGroup.id = videoGroup.hashCode()

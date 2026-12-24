@@ -1014,7 +1014,7 @@ class VideoMenuPresenter @Inject constructor(
     private fun getHiddenVideosSectionTitle(group: VideoGroup): String? {
         val section: BrowseSection = group.getSection() ?: return null
 
-        return if (!section.isChannelGroup()) section.getTitle() else null
+        return if (!section.isChannelGroup()) section.title else null
     }
 
     private fun appendMarkAsWatchedButton() {
