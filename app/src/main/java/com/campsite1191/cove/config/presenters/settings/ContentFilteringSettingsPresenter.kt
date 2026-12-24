@@ -41,7 +41,7 @@ class ContentFilteringSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.content_filtering_filtering),
-                Runnable { filteringSettingsPresenter.show() },
+                { filteringSettingsPresenter.show() },
                 R.drawable.settings_content_filtering
             ).withPanel(settingsPanel { rows -> filteringSettingsPresenter.appendRows(rows) })
                 .withDescription(context.getString(R.string.card_desc_filtering))
@@ -49,7 +49,7 @@ class ContentFilteringSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.hide_unwanted_content),
-                Runnable { hideContentSettingsPresenter.show() },
+                { hideContentSettingsPresenter.show() },
                 R.drawable.settings_hide_content
             ).withPanel(settingsPanel { rows -> hideContentSettingsPresenter.appendRows(rows) })
                 .withDescription(context.getString(R.string.card_desc_hide_content))
@@ -59,7 +59,7 @@ class ContentFilteringSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.content_block_provider),
-                Runnable { sponsorBlockSettingsPresenter.show() },
+                { sponsorBlockSettingsPresenter.show() },
                 R.drawable.settings_block
             ).withPanel(
                 settingsPanel { rows -> sponsorBlockSettingsPresenter.appendRows(rows) }
@@ -71,7 +71,7 @@ class ContentFilteringSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.aislist_provider),
-                Runnable { aiSListSettingsPresenter.show() },
+                { aiSListSettingsPresenter.show() },
                 R.drawable.settings_aislist
             ).withPanel(settingsPanel { rows -> aiSListSettingsPresenter.appendRows(rows) })
                 .withDescription(context.getString(R.string.card_desc_aislist))

@@ -35,7 +35,7 @@ class SearchSectionSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_general),
-                Runnable { searchSettingsPresenter.showGeneral() },
+                { searchSettingsPresenter.showGeneral() },
                 R.drawable.settings_general
             ).withPanel(object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -46,7 +46,7 @@ class SearchSectionSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_voice_engine),
-                Runnable { searchSettingsPresenter.showVoiceEngine() },
+                { searchSettingsPresenter.showVoiceEngine() },
                 R.drawable.settings_search
             ).withPanel(object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {

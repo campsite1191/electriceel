@@ -49,7 +49,7 @@ class FilteringSettingsPresenter @Inject constructor(
             createMenuItem(
                 R.string.collaborations,
                 R.string.collaborations_desc,
-                Runnable { sectionFilterSettingsPresenter.collaborations(context!!).show() },
+                { sectionFilterSettingsPresenter.collaborations(context!!).show() },
                 settingsPanel { rows -> sectionFilterSettingsPresenter.collaborations(context!!).appendRows(rows) }
             )
         )
@@ -57,7 +57,7 @@ class FilteringSettingsPresenter @Inject constructor(
             createMenuItem(
                 R.string.watch_later,
                 R.string.watch_later_desc,
-                Runnable { sectionFilterSettingsPresenter.watchLater(context!!).show() },
+                { sectionFilterSettingsPresenter.watchLater(context!!).show() },
                 settingsPanel { rows -> sectionFilterSettingsPresenter.watchLater(context!!).appendRows(rows) }
             )
         )
@@ -65,7 +65,7 @@ class FilteringSettingsPresenter @Inject constructor(
             createMenuItem(
                 R.string.shows,
                 R.string.shows_desc,
-                Runnable { sectionFilterSettingsPresenter.shows(context!!).show() },
+                { sectionFilterSettingsPresenter.shows(context!!).show() },
                 settingsPanel { rows -> sectionFilterSettingsPresenter.shows(context!!).appendRows(rows) }
             )
         )
@@ -73,7 +73,7 @@ class FilteringSettingsPresenter @Inject constructor(
             createMenuItem(
                 R.string.members,
                 R.string.members_desc,
-                Runnable { sectionFilterSettingsPresenter.members(context!!).show() },
+                { sectionFilterSettingsPresenter.members(context!!).show() },
                 settingsPanel { rows -> sectionFilterSettingsPresenter.members(context!!).appendRows(rows) }
             )
         )
@@ -81,7 +81,7 @@ class FilteringSettingsPresenter @Inject constructor(
             createMenuItem(
                 R.string.streamed,
                 R.string.streamed_desc,
-                Runnable { sectionFilterSettingsPresenter.streamed(context!!).show() },
+                { sectionFilterSettingsPresenter.streamed(context!!).show() },
                 settingsPanel { rows -> sectionFilterSettingsPresenter.streamed(context!!).appendRows(rows) }
             )
         )
@@ -89,7 +89,7 @@ class FilteringSettingsPresenter @Inject constructor(
             createMenuItem(
                 R.string.top_channels,
                 R.string.top_channels_desc,
-                Runnable { sectionFilterSettingsPresenter.topChannels(context!!).show() },
+                { sectionFilterSettingsPresenter.topChannels(context!!).show() },
                 settingsPanel { rows -> sectionFilterSettingsPresenter.topChannels(context!!).appendRows(rows) }
             )
         )
@@ -97,7 +97,7 @@ class FilteringSettingsPresenter @Inject constructor(
             createMenuItem(
                 R.string.explore_topics,
                 R.string.explore_topics_desc,
-                Runnable { sectionFilterSettingsPresenter.exploreTopics(context!!).show() },
+                { sectionFilterSettingsPresenter.exploreTopics(context!!).show() },
                 settingsPanel { rows -> sectionFilterSettingsPresenter.exploreTopics(context!!).appendRows(rows) }
             )
         )
@@ -105,7 +105,7 @@ class FilteringSettingsPresenter @Inject constructor(
         val categories = createMenuItem(
             R.string.hide_content_categories,
             R.string.categories_desc,
-            Runnable { showCategoriesMenu() },
+            { showCategoriesMenu() },
             settingsPanel { rows -> appendCategoriesMenuRows(rows) }
         )
         options.add(categories)
@@ -143,7 +143,7 @@ class FilteringSettingsPresenter @Inject constructor(
                 createMenuItem(
                     data.getTitleResId(),
                     data.getDescResId(),
-                    Runnable { sectionFilterSettingsPresenter.category(context!!, data).show() },
+                    { sectionFilterSettingsPresenter.category(context!!, data).show() },
                     settingsPanel { rows -> sectionFilterSettingsPresenter.category(context!!, data).appendRows(rows) }
                 )
             )

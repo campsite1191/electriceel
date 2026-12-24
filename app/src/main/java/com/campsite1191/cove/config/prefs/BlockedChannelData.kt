@@ -1,7 +1,6 @@
 package com.campsite1191.cove.config.prefs
 
 import android.content.Context
-import android.util.Pair
 import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.common.PendingSave

@@ -81,11 +81,11 @@ class KeywordFilterSettingsPresenter @Inject constructor(
      */
     fun appendRows(presenter: SettingsRows) {
         val options = mutableListOf<OptionItem>()
-        options.add(createMenuItem(R.string.keyword_filter_keywords, Runnable { showKeywords() }))
-        options.add(createMenuItem(R.string.keyword_filter_common, Runnable { showCommonKeywords() }))
-        options.add(createMenuItem(R.string.keyword_filter_feed_words, Runnable { showFeeds() }))
-        options.add(createMenuItem(R.string.keyword_filter_voice, Runnable { startVoiceInput() }))
-        options.add(createMenuItem(R.string.keyword_filter_type, Runnable { showKeywordEditor() }))
+        options.add(createMenuItem(R.string.keyword_filter_keywords, { showKeywords() }))
+        options.add(createMenuItem(R.string.keyword_filter_common, { showCommonKeywords() }))
+        options.add(createMenuItem(R.string.keyword_filter_feed_words, { showFeeds() }))
+        options.add(createMenuItem(R.string.keyword_filter_voice, { startVoiceInput() }))
+        options.add(createMenuItem(R.string.keyword_filter_type, { showKeywordEditor() }))
 
         val title = context!!.getString(R.string.keyword_filtering)
         presenter.appendCheckedCategory(title, options)
@@ -135,7 +135,7 @@ class KeywordFilterSettingsPresenter @Inject constructor(
 
         // Before the menu is shown: a dialog that's still there shows it right away.
         // Posted: the menu is added to the stack first.
-        mAppDialogPresenter.setOnStart(Runnable { Utils.post(showList) })
+        mAppDialogPresenter.setOnStart({ Utils.post(showList) })
         show()
     }
 
@@ -241,7 +241,7 @@ class KeywordFilterSettingsPresenter @Inject constructor(
                     showFeedWords(feed, feedTitles.titles)
                 }
             },
-            Runnable { onFeedPageLoaded(feed, feedTitles) }
+            { onFeedPageLoaded(feed, feedTitles) }
         )
     }
 
@@ -273,7 +273,7 @@ class KeywordFilterSettingsPresenter @Inject constructor(
         mKeywordWordsPresenter.also { it.context = context }.show(
             context!!.getString(R.string.keyword_filter_feed_words_title, feed.title),
             words,
-            Runnable { showOverMenu(Runnable { showFeeds() }) } // Back to the feeds
+            { showOverMenu({ showFeeds() }) } // Back to the feeds
         )
     }
 
@@ -400,7 +400,7 @@ class KeywordFilterSettingsPresenter @Inject constructor(
         val heard = keywords.toMutableList()
         mData.addKeyword(heard[0])
         showOverMenu(
-            Runnable {
+            {
                 showWords(context!!.getString(R.string.keyword_filter_voice_title), heard, null)
             }
         )

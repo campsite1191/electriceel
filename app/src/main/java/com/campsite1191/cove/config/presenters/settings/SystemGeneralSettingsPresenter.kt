@@ -34,7 +34,7 @@ class SystemGeneralSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.api_keys),
-                Runnable { generalSettingsPresenter.showApiKeys() },
+                { generalSettingsPresenter.showApiKeys() },
                 R.drawable.settings_api_keys
             ).withPanel(settingsPanel { rows -> generalSettingsPresenter.appendApiKeysRows(rows) })
                 .withDescription(context.getString(R.string.card_desc_api_keys))
@@ -42,56 +42,56 @@ class SystemGeneralSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.category_background_playback),
-                Runnable { generalSettingsPresenter.showBackgroundPlayback() },
+                { generalSettingsPresenter.showBackgroundPlayback() },
                 R.drawable.settings_background_playback
             ).withPanel(settingsPanel { rows -> generalSettingsPresenter.appendBackgroundPlaybackRows(rows) }).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.child_mode),
-                Runnable { generalSettingsPresenter.showChildMode() },
+                { generalSettingsPresenter.showChildMode() },
                 R.drawable.settings_child_mode
             ).withPanel(settingsPanel { rows -> generalSettingsPresenter.appendChildModeRows(rows) }).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_disable_options),
-                Runnable { generalSettingsPresenter.showDisable() },
+                { generalSettingsPresenter.showDisable() },
                 R.drawable.settings_disable
             ).withPanel(settingsPanel { rows -> generalSettingsPresenter.appendDisableRows(rows) }).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_exit_options),
-                Runnable { generalSettingsPresenter.showExit() },
+                { generalSettingsPresenter.showExit() },
                 R.drawable.settings_exit
             ).withPanel(settingsPanel { rows -> generalSettingsPresenter.appendExitRows(rows) }).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.header_history),
-                Runnable { generalSettingsPresenter.showHistory() },
+                { generalSettingsPresenter.showHistory() },
                 R.drawable.settings_history
             ).withPanel(settingsPanel { rows -> generalSettingsPresenter.appendHistoryRows(rows) }).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_misc_options),
-                Runnable { generalSettingsPresenter.showMisc() },
+                { generalSettingsPresenter.showMisc() },
                 R.drawable.settings_misc
             ).withPanel(settingsPanel { rows -> generalSettingsPresenter.appendMiscRows(rows) }).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.network_settings),
-                Runnable { generalSettingsPresenter.showNetwork() },
+                { generalSettingsPresenter.showNetwork() },
                 R.drawable.settings_network
             ).withPanel(settingsPanel { rows -> generalSettingsPresenter.appendNetworkRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_remember_options),
-                Runnable { generalSettingsPresenter.showRemember() },
+                { generalSettingsPresenter.showRemember() },
                 R.drawable.settings_remember
             ).withPanel(settingsPanel { rows -> generalSettingsPresenter.appendRememberRows(rows) }).markRebuildable()
         )

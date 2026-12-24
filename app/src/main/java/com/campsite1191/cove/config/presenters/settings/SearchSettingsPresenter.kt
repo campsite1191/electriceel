@@ -38,7 +38,7 @@ class SearchSettingsPresenter @Inject constructor(
                     this@SearchSettingsPresenter.appendGeneralRows(rows)
                 }
             },
-            Runnable {
+            {
                 if (searchData.isSearchHistoryDisabled) {
                     mediaServiceManager.clearSearchHistory()
                 }

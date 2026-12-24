@@ -1,6 +1,5 @@
 package com.campsite1191.cove.config.prefs
 
-import android.util.Pair
 import com.campsite1191.cove.di.AppPrefsEntryPoint
 import com.campsite1191.cove.di.BlockedChannelDataEntryPoint
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint

@@ -50,7 +50,7 @@ class MainUISettingsPresenter @Inject constructor(
     private val channelGroupService: ChannelGroupServiceWrapper
 ) : BasePresenter<Void>(context) {
     private var restartApp = false
-    private val onFinish = Runnable {
+    private val onFinish = {
         if (restartApp) {
             restartApp = false
             MessageHelpers.showLongMessage(context, R.string.msg_restart_app)
@@ -370,7 +370,7 @@ class MainUISettingsPresenter @Inject constructor(
         AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.header_home),
             panel { appendHomeRows(it) },
-            Runnable { BrowseEntryPoint.from(context).updateHomeRows() }
+            { BrowseEntryPoint.from(context).updateHomeRows() }
         )
     }
 

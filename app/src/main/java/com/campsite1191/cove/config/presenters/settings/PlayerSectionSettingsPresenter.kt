@@ -41,21 +41,21 @@ class PlayerSectionSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_general),
-                Runnable { playerGeneralSettingsPresenter.show() },
+                { playerGeneralSettingsPresenter.show() },
                 R.drawable.settings_general
             ).withCards(playerGeneralSettingsPresenter)
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_video),
-                Runnable { playerSettingsPresenter.showVideo() },
+                { playerSettingsPresenter.showVideo() },
                 R.drawable.settings_video
             ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendVideoRows(rows) }).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_audio),
-                Runnable { playerSettingsPresenter.showAudio() },
+                { playerSettingsPresenter.showAudio() },
                 R.drawable.settings_audio
             ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendAudioRows(rows) }).markRebuildable()
         )
@@ -64,7 +64,7 @@ class PlayerSectionSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.auto_frame_rate),
-                Runnable { autoFrameRateSettingsPresenter.show() },
+                { autoFrameRateSettingsPresenter.show() },
                 R.drawable.settings_afr
             ).withPanel(settingsPanel { rows -> autoFrameRateSettingsPresenter.appendRows(rows) })
                 .withDescription(context.getString(R.string.card_desc_auto_frame_rate)).markRebuildable()
@@ -72,7 +72,7 @@ class PlayerSectionSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.subtitle_category_title),
-                Runnable { subtitleSettingsPresenter.show() },
+                { subtitleSettingsPresenter.show() },
                 R.drawable.settings_subtitles
             ).withPanel(settingsPanel { rows -> subtitleSettingsPresenter.appendRows(rows) }).markRebuildable()
         )

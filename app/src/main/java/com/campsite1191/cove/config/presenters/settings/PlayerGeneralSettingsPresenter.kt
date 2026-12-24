@@ -36,28 +36,28 @@ class PlayerGeneralSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.player_ui_hide_behavior),
-                Runnable { playerSettingsPresenter.showUIAutoHide() },
+                { playerSettingsPresenter.showUIAutoHide() },
                 R.drawable.settings_auto_hide_ui
             ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendUIAutoHideRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_button_options),
-                Runnable { playerSettingsPresenter.showButtons() },
+                { playerSettingsPresenter.showButtons() },
                 R.drawable.settings_player_buttons
             ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendButtonsRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_show_options),
-                Runnable { playerSettingsPresenter.showShows() },
+                { playerSettingsPresenter.showShows() },
                 R.drawable.settings_show
             ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendShowsRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_places),
-                Runnable { playerSettingsPresenter.showPlaces() },
+                { playerSettingsPresenter.showPlaces() },
                 R.drawable.settings_place_left
             ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendPlacesRows(rows) })
                 .withDescription(context.getString(R.string.card_desc_places))
@@ -65,21 +65,21 @@ class PlayerGeneralSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_seek_options),
-                Runnable { playerSettingsPresenter.showSeeks() },
+                { playerSettingsPresenter.showSeeks() },
                 R.drawable.settings_seek
             ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendSeeksRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_misc_options),
-                Runnable { playerSettingsPresenter.showMisc() },
+                { playerSettingsPresenter.showMisc() },
                 R.drawable.settings_misc
             ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendMiscRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.player_network_stack),
-                Runnable { playerSettingsPresenter.showNetworkEngine() },
+                { playerSettingsPresenter.showNetworkEngine() },
                 R.drawable.settings_network_engine
             ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendNetworkEngineRows(rows) })
                 .withDescription(context.getString(R.string.card_desc_network_engine))
@@ -87,7 +87,7 @@ class PlayerGeneralSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.client_order),
-                Runnable { playerSettingsPresenter.showClientOrder() },
+                { playerSettingsPresenter.showClientOrder() },
                 R.drawable.settings_client_order
             ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendClientOrderRows(rows) })
                 .withDescription(context.getString(R.string.card_desc_client_order))
@@ -95,7 +95,7 @@ class PlayerGeneralSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.player_pixel_ratio),
-                Runnable { playerSettingsPresenter.showPixelRatio() },
+                { playerSettingsPresenter.showPixelRatio() },
                 R.drawable.settings_pixel_ratio
             ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendPixelRatioRows(rows) })
                 .withDescription(context.getString(R.string.card_desc_pixel_ratio))
@@ -103,42 +103,42 @@ class PlayerGeneralSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.action_repeat_mode),
-                Runnable { playerSettingsPresenter.showPlaybackMode() },
+                { playerSettingsPresenter.showPlaybackMode() },
                 R.drawable.settings_playback_mode
             ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendPlaybackModeRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.music_autoplay),
-                Runnable { playerSettingsPresenter.showMusicAutoplay() },
+                { playerSettingsPresenter.showMusicAutoplay() },
                 R.drawable.settings_music_autoplay
             ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendMusicAutoplayRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_time_options),
-                Runnable { playerSettingsPresenter.showTime() },
+                { playerSettingsPresenter.showTime() },
                 R.drawable.settings_time
             ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendTimeRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.player_tweaks),
-                Runnable { playerSettingsPresenter.showDeveloper() },
+                { playerSettingsPresenter.showDeveloper() },
                 R.drawable.settings_developer
             ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendDeveloperRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_disable_options),
-                Runnable { playerSettingsPresenter.showDisables() },
+                { playerSettingsPresenter.showDisables() },
                 R.drawable.settings_disable
             ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendDisablesRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_unlock_options),
-                Runnable { playerSettingsPresenter.showUnlocks() },
+                { playerSettingsPresenter.showUnlocks() },
                 R.drawable.settings_unlock
             ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendUnlocksRows(rows) })
                 .withDescription(context.getString(R.string.card_desc_unlock))
@@ -146,7 +146,7 @@ class PlayerGeneralSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_frame_options),
-                Runnable { playerSettingsPresenter.showFrameDrops() },
+                { playerSettingsPresenter.showFrameDrops() },
                 R.drawable.settings_frame
             ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendFrameDropsRows(rows) })
                 .withDescription(context.getString(R.string.card_desc_frame))
@@ -154,7 +154,7 @@ class PlayerGeneralSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_fix_options),
-                Runnable { playerSettingsPresenter.showFixes() },
+                { playerSettingsPresenter.showFixes() },
                 R.drawable.settings_fix
             ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendFixesRows(rows) })
                 .withDescription(context.getString(R.string.card_desc_fix))

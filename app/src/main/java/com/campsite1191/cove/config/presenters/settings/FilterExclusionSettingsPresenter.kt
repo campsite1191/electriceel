@@ -55,7 +55,7 @@ class FilterExclusionSettingsPresenter @Inject constructor(
         appDialogPresenter.appendCheckedCategory(title, options)
         appDialogPresenter.showDialog(
             title,
-            Runnable {
+            {
                 if (onChanged != null && getExcludedFilters(channelId, channelName) != excludedBefore) {
                     onChanged.run()
                 }

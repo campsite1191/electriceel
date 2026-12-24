@@ -2,7 +2,6 @@ package com.campsite1191.cove.config.presenters.settings
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.util.Pair
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.EndScreenData
 import com.campsite1191.cove.config.prefs.GeneralData
@@ -50,7 +49,7 @@ class PlayerSettingsPresenter @Inject constructor(
 ) : BasePresenter<Void>(context) {
     private val mediaServiceData: MediaServiceData = MediaServiceData.instance()
     private var restartApp = false
-    private val onFinish = Runnable {
+    private val onFinish = {
         if (restartApp) {
             restartApp = false
             MessageHelpers.showLongMessage(context, R.string.msg_restart_app)

@@ -61,18 +61,18 @@ class HideContentSettingsPresenter @Inject constructor(
      */
     fun appendRows(presenter: SettingsRows) {
         val options = mutableListOf<OptionItem>()
-        options.add(createMenuItem(R.string.header_shorts, Runnable { showShortsMenu() }, settingsPanel { rows -> appendShortsMenuRows(rows) }))
-        options.add(createMenuItem(R.string.hide_content_mixes, Runnable { showMixesMenu() }, settingsPanel { rows -> appendMixesMenuRows(rows) }))
-        options.add(createMenuItem(R.string.hide_content_stations, Runnable { showStationsMenu() }, settingsPanel { rows -> appendStationsMenuRows(rows) }))
-        options.add(createMenuItem(R.string.hide_content_watched, Runnable { showWatchedMenu() }, settingsPanel { rows -> appendWatchedMenuRows(rows) }))
-        options.add(createMenuItem(R.string.hide_content_upcoming, Runnable { showUpcomingMenu() }, settingsPanel { rows -> appendUpcomingMenuRows(rows) }))
-        options.add(createMenuItem(R.string.hide_content_duplicates, Runnable { showDuplicatesMenu() }, settingsPanel { rows -> appendDuplicatesMenuRows(rows) }))
-        options.add(createMenuItem(R.string.subscribed_channels, Runnable { showSubscribedChannelsMenu() }, settingsPanel { rows -> appendSubscribedChannelsMenuRows(rows) }))
-        options.add(createMenuItem(R.string.subscription_groups, Runnable { showChannelGroupsMenu() }, settingsPanel { rows -> appendChannelGroupsMenuRows(rows) }))
+        options.add(createMenuItem(R.string.header_shorts, { showShortsMenu() }, settingsPanel { rows -> appendShortsMenuRows(rows) }))
+        options.add(createMenuItem(R.string.hide_content_mixes, { showMixesMenu() }, settingsPanel { rows -> appendMixesMenuRows(rows) }))
+        options.add(createMenuItem(R.string.hide_content_stations, { showStationsMenu() }, settingsPanel { rows -> appendStationsMenuRows(rows) }))
+        options.add(createMenuItem(R.string.hide_content_watched, { showWatchedMenu() }, settingsPanel { rows -> appendWatchedMenuRows(rows) }))
+        options.add(createMenuItem(R.string.hide_content_upcoming, { showUpcomingMenu() }, settingsPanel { rows -> appendUpcomingMenuRows(rows) }))
+        options.add(createMenuItem(R.string.hide_content_duplicates, { showDuplicatesMenu() }, settingsPanel { rows -> appendDuplicatesMenuRows(rows) }))
+        options.add(createMenuItem(R.string.subscribed_channels, { showSubscribedChannelsMenu() }, settingsPanel { rows -> appendSubscribedChannelsMenuRows(rows) }))
+        options.add(createMenuItem(R.string.subscription_groups, { showChannelGroupsMenu() }, settingsPanel { rows -> appendChannelGroupsMenuRows(rows) }))
         options.add(
             createMenuItem(
                 R.string.hide_old_videos,
-                Runnable {
+                {
                     // The card's context localizes the panel it opens (see BasePresenter.context)
                     oldVideosSettingsPresenter.context = context
                     oldVideosSettingsPresenter.show()
@@ -86,7 +86,7 @@ class HideContentSettingsPresenter @Inject constructor(
         options.add(
             createMenuItem(
                 R.string.keyword_filtering,
-                Runnable {
+                {
                     // The card's context localizes the panel it opens (see BasePresenter.context)
                     keywordFilterSettingsPresenter.context = context
                     keywordFilterSettingsPresenter.show()
@@ -98,7 +98,7 @@ class HideContentSettingsPresenter @Inject constructor(
             )
         )
 
-        val categories = createMenuItem(R.string.hide_content_categories, Runnable { showCategoriesMenu() }, settingsPanel { rows -> appendCategoriesMenuRows(rows) })
+        val categories = createMenuItem(R.string.hide_content_categories, { showCategoriesMenu() }, settingsPanel { rows -> appendCategoriesMenuRows(rows) })
         options.add(categories)
         filteringSettingsPresenter.appendCategoriesKeyNote(categories, options)
 

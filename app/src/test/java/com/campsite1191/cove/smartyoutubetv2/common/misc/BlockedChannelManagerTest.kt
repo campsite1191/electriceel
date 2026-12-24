@@ -51,7 +51,7 @@ class BlockedChannelManagerTest {
     fun homeCardIsBlockedWithItsChannelId() {
         getManager().block(createVideo("news", "News"))
 
-        assertEquals(listOf(android.util.Pair(NEWS_ID, "News")), getData().getChannelIdsWithNames())
+        assertEquals(listOf(Pair(NEWS_ID, "News")), getData().getChannelIdsWithNames())
         assertFalse(getManager().isBlocked(createVideo("fake", "News", FAKE_NEWS_ID)))
     }
 
@@ -228,7 +228,7 @@ class BlockedChannelManagerTest {
 
         getManager().block(channel)
 
-        assertEquals(listOf(android.util.Pair(FREQUENSI_ID, "Frequensi")), getData().getChannelIdsWithNames())
+        assertEquals(listOf(Pair(FREQUENSI_ID, "Frequensi")), getData().getChannelIdsWithNames())
         assertTrue(getManager().isBlocked(channel))
     }
 

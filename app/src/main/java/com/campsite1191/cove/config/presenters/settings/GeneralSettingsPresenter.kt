@@ -44,7 +44,7 @@ class GeneralSettingsPresenter @Inject constructor(
 ) : BasePresenter<Void>(context) {
     private val mediaServiceData: MediaServiceData = MediaServiceData.instance()
     private var restartApp = false
-    private val onFinish = Runnable {
+    private val onFinish = {
         if (restartApp) {
             restartApp = false
             MessageHelpers.showLongMessage(context, R.string.msg_restart_app)
@@ -371,8 +371,8 @@ class GeneralSettingsPresenter @Inject constructor(
                         AppDialogUtil.showConfirmationDialog(
                             context!!,
                             context!!.getString(R.string.lost_setting_warning),
-                            Runnable { enableChildMode(true) },
-                            Runnable { AppDialogEntryPoint.from(context).closeDialog() }
+                            { enableChildMode(true) },
+                            { AppDialogEntryPoint.from(context).closeDialog() }
                         )
                     } else {
                         enableChildMode(false)

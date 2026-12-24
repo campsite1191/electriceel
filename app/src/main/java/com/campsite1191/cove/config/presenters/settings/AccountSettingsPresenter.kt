@@ -143,7 +143,7 @@ class AccountSettingsPresenter @Inject constructor(
                     AppDialogUtil.showConfirmationDialog(
                         context!!,
                         context!!.getString(R.string.dialog_remove_account),
-                        Runnable {
+                        {
                             removeAccount(account)
                             settingsPresenter.closeDialog()
                             MessageHelpers.showMessage(context, R.string.msg_done)
@@ -228,7 +228,7 @@ class AccountSettingsPresenter @Inject constructor(
                     AppDialogUtil.showConfirmationDialog(
                         context!!,
                         context!!.getString(R.string.copy_settings_from_account_confirm, getSimpleName(account)),
-                        Runnable {
+                        {
                             appPrefs.copyProfileData(account)
                             BrowseEntryPoint.from(context).updateSections()
                             settingsPresenter.closeDialog()

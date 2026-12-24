@@ -36,56 +36,56 @@ class MainUIGeneralSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.context_menu),
-                Runnable { mainUISettingsPresenter.showContextMenuItems() },
+                { mainUISettingsPresenter.showContextMenuItems() },
                 R.drawable.settings_context_menu
             ).withPanel(settingsPanel { rows -> mainUISettingsPresenter.appendContextMenuItemsRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_buttons_options),
-                Runnable { mainUISettingsPresenter.showButtons() },
+                { mainUISettingsPresenter.showButtons() },
                 R.drawable.settings_top_buttons
             ).withPanel(settingsPanel { rows -> mainUISettingsPresenter.appendButtonsRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_cards_options),
-                Runnable { mainUISettingsPresenter.showCards() },
+                { mainUISettingsPresenter.showCards() },
                 R.drawable.settings_cards
             ).withPanel(settingsPanel { rows -> mainUISettingsPresenter.appendCardsRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_time_options),
-                Runnable { mainUISettingsPresenter.showTime() },
+                { mainUISettingsPresenter.showTime() },
                 R.drawable.settings_time
             ).withPanel(settingsPanel { rows -> mainUISettingsPresenter.appendTimeRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_channels_options),
-                Runnable { mainUISettingsPresenter.showChannels() },
+                { mainUISettingsPresenter.showChannels() },
                 R.drawable.settings_channels
             ).withPanel(settingsPanel { rows -> mainUISettingsPresenter.appendChannelsRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_sort_options),
-                Runnable { mainUISettingsPresenter.showSorting() },
+                { mainUISettingsPresenter.showSorting() },
                 R.drawable.settings_sort
             ).withPanel(settingsPanel { rows -> mainUISettingsPresenter.appendSortingRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_misc_options),
-                Runnable { mainUISettingsPresenter.showMisc() },
+                { mainUISettingsPresenter.showMisc() },
                 R.drawable.settings_misc
             ).withPanel(settingsPanel { rows -> mainUISettingsPresenter.appendMiscRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_scale_options),
-                Runnable { mainUISettingsPresenter.showScale() },
+                { mainUISettingsPresenter.showScale() },
                 R.drawable.settings_ui_scale
             ).withPanel(settingsPanel { rows -> mainUISettingsPresenter.appendScaleRows(rows) })
         )

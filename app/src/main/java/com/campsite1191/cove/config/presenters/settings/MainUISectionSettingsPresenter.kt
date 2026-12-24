@@ -40,7 +40,7 @@ class MainUISectionSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_general),
-                Runnable { generalSettingsPresenter.show() },
+                { generalSettingsPresenter.show() },
                 R.drawable.settings_general
             ).withCards(generalSettingsPresenter)
         )
@@ -48,14 +48,14 @@ class MainUISectionSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.color_scheme),
-                Runnable { mainUISettingsPresenter.showColors() },
+                { mainUISettingsPresenter.showColors() },
                 R.drawable.settings_color_scheme
             ).withPanel(settingsPanel { rows -> mainUISettingsPresenter.appendColorsRows(rows) }).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.dearrow_provider),
-                Runnable { deArrowSettingsPresenter.show() },
+                { deArrowSettingsPresenter.show() },
                 R.drawable.settings_dearrow
             ).withPanel(settingsPanel { rows -> deArrowSettingsPresenter.appendRows(rows) })
                 .withDescription(context.getString(R.string.card_desc_dearrow)).markRebuildable()
@@ -63,14 +63,14 @@ class MainUISectionSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.header_home),
-                Runnable { mainUISettingsPresenter.showHome() },
+                { mainUISettingsPresenter.showHome() },
                 R.drawable.settings_home_rows
             ).withPanel(settingsPanel { rows -> mainUISettingsPresenter.appendHomeRows(rows) }).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.sidebar),
-                Runnable { mainUISettingsPresenter.showSidebar() },
+                { mainUISettingsPresenter.showSidebar() },
                 R.drawable.settings_sections
             ).withPanel(settingsPanel { rows -> mainUISettingsPresenter.appendSidebarRows(rows) }).markRebuildable()
         )
