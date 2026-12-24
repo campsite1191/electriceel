@@ -768,10 +768,10 @@ open class PlaybackFragment :
     }
 
     /** A skin can keep the corner clock on whatever the setting says (see ModernPlaybackFragment). */
-    protected open fun isCornerClockEnabled(): Boolean = getPlayerData().isGlobalClockEnabled()
+    protected open fun isCornerClockEnabled(): Boolean = getPlayerData().isGlobalClockEnabled
 
     /** A skin can keep the ending time on whatever the setting says (see ModernPlaybackFragment). */
-    protected open fun isCornerEndingTimeEnabled(): Boolean = getPlayerData().isGlobalEndingTimeEnabled()
+    protected open fun isCornerEndingTimeEnabled(): Boolean = getPlayerData().isGlobalEndingTimeEnabled
 
     private fun initializeGlobalEndingTime() {
         val cornerClocksUpdater = cornerClocksUpdater ?: return
@@ -899,7 +899,7 @@ open class PlaybackFragment :
                     // Fix exoplayer pause when switching AFR. The code seems buggy.
                     // It's tied to activity state transitioning because window has different mode.
                     // NOTE: may be a problems with background playback or bluetooth button events
-                    if (System.currentTimeMillis() - getPlayerData().getAfrSwitchTimeMs() < 5_000) {
+                    if (System.currentTimeMillis() - getPlayerData().afrSwitchTimeMs < 5_000) {
                         return 0
                     }
                 }

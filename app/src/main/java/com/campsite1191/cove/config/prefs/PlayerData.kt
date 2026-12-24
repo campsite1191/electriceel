@@ -32,72 +32,252 @@ class PlayerData @Inject constructor(
 ) : DataChangeBase(),
     PlayerConstants,
     ProfileChangeListener {
-    private var mOKButtonBehavior = 0
-    private var mUiHideTimeoutSec = 0
-    private var mSeekUiHideTimeoutMs = 0
-    private var mMinVideoHeight = 0
-    private var mIsSeekConfirmPauseEnabled = false
-    private var mIsClockEnabled = false
-    private var mIsGlobalClockEnabled = false
-    private var mIsRemainingTimeEnabled = false
-    private var mBackgroundMode = 0
-    private var mVideoFormat: FormatItem? = null
-    private var mTempVideoFormat: FormatItem? = null
-    private var mIsVideoOff = false
+    var okButtonBehavior: Int = 0
+        set(option) {
+            field = option
+            persistUnlessRestoring()
+        }
+    var uiHideTimeoutSec: Int = 0
+        set(timeoutSec) {
+            field = timeoutSec
+            persistUnlessRestoring()
+        }
+    var seekUiHideTimeoutMs: Int = 0
+        set(timeoutMs) {
+            field = timeoutMs
+            persistUnlessRestoring()
+        }
+    var minVideoHeight: Int = 0
+        set(height) {
+            field = height
+            persistUnlessRestoring()
+        }
+    var isSeekConfirmPauseEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isClockEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isGlobalClockEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isRemainingTimeEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var backgroundMode: Int = 0
+        set(type) {
+            field = type
+            persistUnlessRestoring()
+        }
+    var savedVideoFormat: FormatItem? = null
+        private set
+    var tempVideoFormat: FormatItem? = null
+        set(format) {
+            field = format
+        }
+    var isVideoOff: Boolean = false
+        set(videoOff) {
+            field = videoOff
+            persistUnlessRestoring()
+        }
 
     private var mSubtitlesOffUntil: MutableMap<String, Long>? = null
-    private var mAudioFormat: FormatItem? = null
-    private var mTempAudioFormat: FormatItem? = null
-    private var mIsSoundOff = false
+    var savedAudioFormat: FormatItem? = null
+        private set
+    var tempAudioFormat: FormatItem? = null
+        set(format) {
+            field = format
+        }
+    var isSoundOff: Boolean = false
+        set(soundOff) {
+            field = soundOff
+            persistUnlessRestoring()
+        }
     private var mSubtitleFormat: FormatItem? = null
-    private var mVideoBufferType = 0
-    private val mSubtitleStyles: MutableList<SubtitleStyle> = ArrayList()
+    var videoBufferType: Int = 0
+        private set
+    var subtitleStyles: MutableList<SubtitleStyle> = ArrayList()
+        private set
     private var mSubtitleStyleIndex = 0
-    private var mResizeMode = 0
-    private var mAspectRatio = 0f
-    private var mSeekPreviewMode = 0
+    var resizeMode: Int = 0
+        set(mode) {
+            field = mode
+            persistUnlessRestoring()
+        }
+    var aspectRatio: Float = 0f
+        set(ratio) {
+            field = ratio
+            persistUnlessRestoring()
+        }
+    var seekPreviewMode: Int = 0
+        set(mode) {
+            field = mode
+            persistUnlessRestoring()
+        }
     private var mSpeed = 0f
-    private var mLastSpeed = 0f
-    private var mIsAfrEnabled = false
-    private var mIsAfrFpsCorrectionEnabled = false
-    private var mIsAfrResSwitchEnabled = false
-    private var mAfrPauseMs = 0
-    private var mAudioDelayMs = 0
-    private var mAudioLanguage: String? = null
-    private var mSubtitleLanguage: String? = null
-    private var mIsAllSpeedEnabled = false
-    private var mPlaybackMode = 0
-    private var mIsQualityInfoEnabled = false
-    private var mIsSpeedPerVideoEnabled = false
-    private var mIsTimeCorrectionEnabled = false
-    private var mIsGlobalEndingTimeEnabled = false
-    private var mIsEndingTimeEnabled = false
-    private var mIsDoubleRefreshRateEnabled = false
-    private var mIsSeekConfirmPlayEnabled = false
-    private var mSeekIncrementMs = 0
-    private var mSubtitleScale = 0f
-    private var mPlayerVolume = 0f
-    private var mIsTooltipsEnabled = false
-    private var mSubtitlePosition = 0f
-    private var mIsNumberKeySeekEnabled = false
-    private var mIsSkip24RateEnabled = false
-    private var mIsSkipShortsEnabled = false
-    private var mIsAfrKeepModeEnabled = false
-    private var mAfrKeepModeMinRate = 0
+    var lastSpeed: Float = 0f
+        set(speed) {
+            if (speed > 0 && !Helpers.floatEquals(speed, 1.0f)) {
+                field = speed
+            } else if (mSpeed > 0 && !Helpers.floatEquals(mSpeed, 1.0f)) {
+                field = mSpeed
+            }
+        }
+    var isAfrEnabled: Boolean = false
+        set(enabled) {
+            field = enabled
+            persistUnlessRestoring()
+        }
+    var isAfrFpsCorrectionEnabled: Boolean = false
+        set(enabled) {
+            field = enabled
+            persistUnlessRestoring()
+        }
+    var isAfrResSwitchEnabled: Boolean = false
+        set(enabled) {
+            field = enabled
+            persistUnlessRestoring()
+        }
+    var afrPauseMs: Int = 0
+        set(pauseSec) {
+            field = pauseSec
+            persistUnlessRestoring()
+        }
+    var audioDelayMs: Int = 0
+        private set
+    var audioLanguage: String? = null
+        private set
+    var subtitleLanguage: String? = null
+        set(language) {
+            field = language
+            persistUnlessRestoring()
+        }
+    var isAllSpeedEnabled: Boolean = false
+        private set
+    var playbackMode: Int = 0
+        set(mode) {
+            field = mode
+            persistUnlessRestoring()
+        }
+    var isQualityInfoEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isSpeedPerVideoEnabled: Boolean = false
+        private set
+    var isTimeCorrectionEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isGlobalEndingTimeEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isEndingTimeEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isDoubleRefreshRateEnabled: Boolean = false
+        set(enabled) {
+            field = enabled
+            persistUnlessRestoring()
+        }
+    var isSeekConfirmPlayEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var seekIncrementMs: Int = 0
+        private set
+    var subtitleScale: Float = 0f
+        set(scale) {
+            field = scale
+            persistUnlessRestoring()
+        }
+    var playerVolume: Float = 0f
+        set(scale) {
+            field = scale
+            persistUnlessRestoring()
+        }
+    var isTooltipsEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var subtitlePosition: Float = 0f
+        set(position) {
+            field = position
+            persistUnlessRestoring()
+        }
+    var isNumberKeySeekEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isSkip24RateEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isSkipShortsEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var isAfrKeepModeEnabled: Boolean = false
+        private set
+    var afrKeepModeMinRate: Int = 0
+        private set
     private val mAfrSkipFrameRates: MutableList<Int> = ArrayList()
     private val mAfrSkipRefreshRates: MutableList<Int> = ArrayList()
-    private var mIsLiveChatEnabled = false
-    private var mLastSubtitleFormats: MutableList<FormatItem> = ArrayList()
+    var isLiveChatEnabled: Boolean = false
+        set(enable) {
+            field = enable
+            persistUnlessRestoring()
+        }
+    var lastSubtitleFormats: MutableList<FormatItem> = ArrayList()
+        private set
     private var mEnabledSubtitlesPerChannel: MutableList<String?> = ArrayList()
-    private var mIsSubtitlesPerChannelEnabled = false
-    private var mIsSpeedPerChannelEnabled = false
+    var isSubtitlesPerChannelEnabled: Boolean = false
+        private set
+    var isSpeedPerChannelEnabled: Boolean = false
+        private set
     private val mSpeeds: MutableMap<String?, SpeedItem> = HashMap()
-    private var mPitch = 0f
-    private var mAfrSwitchTimeMs: Long = 0
-    private var mLastAudioLanguages: MutableList<String?> = ArrayList()
+    var pitch: Float = 0f
+        set(pitch) {
+            field = pitch
+            persistUnlessRestoring()
+        }
+    var afrSwitchTimeMs: Long = 0
+        set(timeMillis) {
+            field = timeMillis
+        }
+    private var lastAudioLanguageList: MutableList<String?> = ArrayList()
+    val lastAudioLanguages: List<String> get() = lastAudioLanguageList as List<String>
     private val mPersistStateInt = PendingSave { persistStateInt() }
-    private var mIsLegacyCodecsForced = false
-    private var mIsAudioDelayEnabled = false
+    private var isRestoring = false
+    var isLegacyCodecsForced: Boolean = false
+        set(forced) {
+            field = forced
+            persistUnlessRestoring()
+        }
+    var isAudioDelayEnabled: Boolean = false
+        set(enabled) {
+            field = enabled
+            persistUnlessRestoring()
+        }
 
     private class SpeedItem(var channelId: String?, var speed: Float) {
         override fun toString(): String = Helpers.mergeObj(channelId, speed)
@@ -121,189 +301,24 @@ class PlayerData @Inject constructor(
         restoreState()
     }
 
-    fun getOKButtonBehavior(): Int = mOKButtonBehavior
-
-    fun setOKButtonBehavior(option: Int) {
-        mOKButtonBehavior = option
+    fun applyAllSpeedEnabled(enable: Boolean) {
+        isAllSpeedEnabled = enable
+        isSpeedPerVideoEnabled = false
+        isSpeedPerChannelEnabled = false
         persistState()
     }
 
-    val uiHideTimeoutSec: Int get() = mUiHideTimeoutSec
-
-    fun setUiHideTimeoutSec(timeoutSec: Int) {
-        mUiHideTimeoutSec = timeoutSec
-        persistState()
-    }
-
-    val seekUiHideTimeoutMs: Int get() = mSeekUiHideTimeoutMs
-
-    fun setSeekUiHideTimeoutMs(timeoutMs: Int) {
-        mSeekUiHideTimeoutMs = timeoutMs
-        persistState()
-    }
-
-    val minVideoHeight: Int get() = mMinVideoHeight
-
-    fun setMinVideoHeight(height: Int) {
-        mMinVideoHeight = height
-        persistState()
-    }
-
-    val seekPreviewMode: Int get() = mSeekPreviewMode
-
-    fun setSeekPreviewMode(mode: Int) {
-        mSeekPreviewMode = mode
-        persistState()
-    }
-
-    val isSeekConfirmPauseEnabled: Boolean get() = mIsSeekConfirmPauseEnabled
-
-    fun setSeekConfirmPauseEnabled(enable: Boolean) {
-        mIsSeekConfirmPauseEnabled = enable
-        persistState()
-    }
-
-    val isSeekConfirmPlayEnabled: Boolean get() = mIsSeekConfirmPlayEnabled
-
-    fun setSeekConfirmPlayEnabled(enable: Boolean) {
-        mIsSeekConfirmPlayEnabled = enable
-        persistState()
-    }
-
-    fun isClockEnabled(): Boolean = mIsClockEnabled
-
-    fun setClockEnabled(enable: Boolean) {
-        mIsClockEnabled = enable
-        persistState()
-    }
-
-    fun isGlobalClockEnabled(): Boolean = mIsGlobalClockEnabled
-
-    fun setGlobalClockEnabled(enable: Boolean) {
-        mIsGlobalClockEnabled = enable
-        persistState()
-    }
-
-    fun isGlobalEndingTimeEnabled(): Boolean = mIsGlobalEndingTimeEnabled
-
-    fun setGlobalEndingTimeEnabled(enable: Boolean) {
-        mIsGlobalEndingTimeEnabled = enable
-        persistState()
-    }
-
-    val isRemainingTimeEnabled: Boolean get() = mIsRemainingTimeEnabled
-
-    fun setRemainingTimeEnabled(enable: Boolean) {
-        mIsRemainingTimeEnabled = enable
-        persistState()
-    }
-
-    val isEndingTimeEnabled: Boolean get() = mIsEndingTimeEnabled
-
-    fun setEndingTimeEnabled(enable: Boolean) {
-        mIsEndingTimeEnabled = enable
-        persistState()
-    }
-
-    fun isQualityInfoEnabled(): Boolean = mIsQualityInfoEnabled
-
-    fun setQualityInfoEnabled(enable: Boolean) {
-        mIsQualityInfoEnabled = enable
-        persistState()
-    }
-
-    fun setBackgroundMode(type: Int) {
-        mBackgroundMode = type
-        persistState()
-    }
-
-    fun getBackgroundMode(): Int = mBackgroundMode
-
-    fun setPlaybackMode(mode: Int) {
-        mPlaybackMode = mode
-        persistState()
-    }
-
-    val playbackMode: Int get() = mPlaybackMode
-
-    val isAllSpeedEnabled: Boolean get() = mIsAllSpeedEnabled
-
-    fun setAllSpeedEnabled(enable: Boolean) {
-        mIsAllSpeedEnabled = enable
-        mIsSpeedPerVideoEnabled = false
-        mIsSpeedPerChannelEnabled = false
-        persistState()
-    }
-
-    val isSpeedPerVideoEnabled: Boolean get() = mIsSpeedPerVideoEnabled
-
-    fun setSpeedPerVideoEnabled(enable: Boolean) {
-        mIsSpeedPerVideoEnabled = enable
-        mIsAllSpeedEnabled = false
-        mIsSpeedPerChannelEnabled = false
-        persistState()
-    }
-
-    val isLegacyCodecsForced: Boolean get() = mIsLegacyCodecsForced
-
-    fun setLegacyCodecsForced(forced: Boolean) {
-        mIsLegacyCodecsForced = forced
-        persistState()
-    }
-
-    val isAfrEnabled: Boolean get() = mIsAfrEnabled
-
-    fun setAfrEnabled(enabled: Boolean) {
-        mIsAfrEnabled = enabled
-        persistState()
-    }
-
-    val isAfrFpsCorrectionEnabled: Boolean get() = mIsAfrFpsCorrectionEnabled
-
-    fun setAfrFpsCorrectionEnabled(enabled: Boolean) {
-        mIsAfrFpsCorrectionEnabled = enabled
-        persistState()
-    }
-
-    val isAfrResSwitchEnabled: Boolean get() = mIsAfrResSwitchEnabled
-
-    fun setAfrResSwitchEnabled(enabled: Boolean) {
-        mIsAfrResSwitchEnabled = enabled
-        persistState()
-    }
-
-    val afrPauseMs: Int get() = mAfrPauseMs
-
-    fun setAfrPauseMs(pauseSec: Int) {
-        mAfrPauseMs = pauseSec
-        persistState()
-    }
-
-    val isDoubleRefreshRateEnabled: Boolean get() = mIsDoubleRefreshRateEnabled
-
-    fun setDoubleRefreshRateEnabled(enabled: Boolean) {
-        mIsDoubleRefreshRateEnabled = enabled
-        persistState()
-    }
-
-    val isTooltipsEnabled: Boolean get() = mIsTooltipsEnabled
-
-    fun setTooltipsEnabled(enable: Boolean) {
-        mIsTooltipsEnabled = enable
-        persistState()
-    }
-
-    val isNumberKeySeekEnabled: Boolean get() = mIsNumberKeySeekEnabled
-
-    fun setNumberKeySeekEnabled(enable: Boolean) {
-        mIsNumberKeySeekEnabled = enable
+    fun applySpeedPerVideoEnabled(enable: Boolean) {
+        isSpeedPerVideoEnabled = enable
+        isAllSpeedEnabled = false
+        isSpeedPerChannelEnabled = false
         persistState()
     }
 
     fun getFormat(type: Int): FormatItem? {
         val format = when (type) {
-            FormatItem.TYPE_VIDEO -> if (mIsVideoOff) FormatItem.NO_VIDEO else mVideoFormat
-            FormatItem.TYPE_AUDIO -> if (mIsSoundOff) FormatItem.NO_AUDIO else mAudioFormat
+            FormatItem.TYPE_VIDEO -> if (isVideoOff) FormatItem.NO_VIDEO else savedVideoFormat
+            FormatItem.TYPE_AUDIO -> if (isSoundOff) FormatItem.NO_AUDIO else savedAudioFormat
             FormatItem.TYPE_SUBTITLE -> mSubtitleFormat
             else -> null
         }
@@ -316,38 +331,38 @@ class PlayerData @Inject constructor(
         return FormatItem.checkFormat(format, type)
     }
 
-    fun setFormat(format: FormatItem?) {
+    fun updateFormat(format: FormatItem?) {
         if (format == null) {
             return
         }
 
         if (format.type == FormatItem.TYPE_VIDEO) {
             if (format.isDefault) {
-                mIsVideoOff = true
+                isVideoOff = true
             } else {
-                mVideoFormat = format
-                mIsVideoOff = false
+                savedVideoFormat = format
+                isVideoOff = false
             }
-            mTempVideoFormat = null
+            tempVideoFormat = null
         } else if (format.type == FormatItem.TYPE_AUDIO) {
-            mAudioFormat = format
-            mTempAudioFormat = null
+            savedAudioFormat = format
+            tempAudioFormat = null
         } else if (format.type == FormatItem.TYPE_SUBTITLE) {
-            setLastSubtitleFormat(format)
+            rememberLastSubtitleFormat(format)
             mSubtitleFormat = format
         }
 
         persistState()
     }
 
-    fun setSubtitlesOffFor(videoId: String?) {
+    fun markSubtitlesOffFor(videoId: String?) {
         if (videoId == null) {
             return
         }
 
-        val offUntil = getSubtitlesOffUntil()
+        val offUntil = subtitlesOffUntil()
         val nowMs = System.currentTimeMillis()
-        getSubtitlesOffPrefs().edit {
+        subtitlesOffPrefs().edit {
             removeExpiredSubtitlesOff(offUntil, nowMs, this)
             offUntil[videoId] = nowMs + SUBTITLES_OFF_KEEP_MS
             putLong(videoId, nowMs + SUBTITLES_OFF_KEEP_MS)
@@ -372,7 +387,7 @@ class PlayerData @Inject constructor(
             return false
         }
 
-        val offUntil = getSubtitlesOffUntil()
+        val offUntil = subtitlesOffUntil()
         val untilMs = offUntil[videoId]
 
         if (untilMs == null) {
@@ -389,19 +404,19 @@ class PlayerData @Inject constructor(
     }
 
     fun clearSubtitlesOffFor(videoId: String?) {
-        if (videoId == null || getSubtitlesOffUntil().remove(videoId) == null) {
+        if (videoId == null || subtitlesOffUntil().remove(videoId) == null) {
             return
         }
 
-        getSubtitlesOffPrefs().edit { remove(videoId) }
+        subtitlesOffPrefs().edit { remove(videoId) }
     }
 
-    private fun getSubtitlesOffUntil(): MutableMap<String, Long> {
+    private fun subtitlesOffUntil(): MutableMap<String, Long> {
         var offUntil = mSubtitlesOffUntil
 
         if (offUntil == null) {
             offUntil = HashMap()
-            val prefs = getSubtitlesOffPrefs()
+            val prefs = subtitlesOffPrefs()
             prefs.edit {
                 for ((key, value) in prefs.all) {
                     if (value is Long) {
@@ -419,49 +434,17 @@ class PlayerData @Inject constructor(
         return offUntil
     }
 
-    fun setTempVideoFormat(format: FormatItem?) {
-        mTempVideoFormat = format
-    }
+    val lastSubtitleFormat: FormatItem get() = if (lastSubtitleFormats.isNotEmpty()) lastSubtitleFormats[0] else FormatItem.SUBTITLE_NONE
 
-    val tempVideoFormat: FormatItem? get() = mTempVideoFormat
-
-    fun getSavedVideoFormat(): FormatItem? = mVideoFormat
-
-    val isVideoOff: Boolean get() = mIsVideoOff
-
-    fun setVideoOff(videoOff: Boolean) {
-        mIsVideoOff = videoOff
-        persistState()
-    }
-
-    fun setTempAudioFormat(format: FormatItem?) {
-        mTempAudioFormat = format
-    }
-
-    val tempAudioFormat: FormatItem? get() = mTempAudioFormat
-
-    fun getSavedAudioFormat(): FormatItem? = mAudioFormat
-
-    val isSoundOff: Boolean get() = mIsSoundOff
-
-    fun setSoundOff(soundOff: Boolean) {
-        mIsSoundOff = soundOff
-        persistState()
-    }
-
-    val lastSubtitleFormat: FormatItem get() = if (mLastSubtitleFormats.isNotEmpty()) mLastSubtitleFormats[0] else FormatItem.SUBTITLE_NONE
-
-    val lastSubtitleFormats: List<FormatItem> get() = mLastSubtitleFormats
-
-    private fun setLastSubtitleFormat(format: FormatItem?) {
+    private fun rememberLastSubtitleFormat(format: FormatItem?) {
         val current = mSubtitleFormat
 
         if (format != null && !format.isDefault) {
-            mLastSubtitleFormats.remove(format)
-            mLastSubtitleFormats.add(0, format)
+            lastSubtitleFormats.remove(format)
+            lastSubtitleFormats.add(0, format)
         } else if (current != null && !current.isDefault) {
-            mLastSubtitleFormats.remove(current)
-            mLastSubtitleFormats.add(0, current)
+            lastSubtitleFormats.remove(current)
+            lastSubtitleFormats.add(0, current)
         }
     }
 
@@ -483,61 +466,20 @@ class PlayerData @Inject constructor(
         return mEnabledSubtitlesPerChannel.contains(channelId)
     }
 
-    val isSubtitlesPerChannelEnabled: Boolean get() = mIsSubtitlesPerChannelEnabled
-
-    fun setSubtitlesPerChannelEnabled(enable: Boolean) {
-        mIsSubtitlesPerChannelEnabled = enable
+    fun updateSubtitlesPerChannelEnabled(enable: Boolean) {
+        isSubtitlesPerChannelEnabled = enable
         persistState()
     }
 
-    fun setVideoBufferType(type: Int) {
-        mVideoBufferType = type
+    fun updateVideoBufferType(type: Int) {
+        videoBufferType = type
         persistState()
     }
 
-    val videoBufferType: Int get() = mVideoBufferType
+    val subtitleStyle: SubtitleStyle get() = subtitleStyles[mSubtitleStyleIndex]
 
-    fun getSubtitleStyles(): List<SubtitleStyle> = mSubtitleStyles
-
-    val subtitleStyle: SubtitleStyle get() = mSubtitleStyles[mSubtitleStyleIndex]
-
-    fun setSubtitleStyle(subtitleStyle: SubtitleStyle) {
-        mSubtitleStyleIndex = mSubtitleStyles.indexOf(subtitleStyle)
-        persistState()
-    }
-
-    val subtitleScale: Float get() = mSubtitleScale
-
-    fun setSubtitleScale(scale: Float) {
-        mSubtitleScale = scale
-        persistState()
-    }
-
-    val subtitlePosition: Float get() = mSubtitlePosition
-
-    fun setSubtitlePosition(position: Float) {
-        mSubtitlePosition = position
-        persistState()
-    }
-
-    val playerVolume: Float get() = mPlayerVolume
-
-    fun setPlayerVolume(scale: Float) {
-        mPlayerVolume = scale
-        persistState()
-    }
-
-    val resizeMode: Int get() = mResizeMode
-
-    fun setResizeMode(mode: Int) {
-        mResizeMode = mode
-        persistState()
-    }
-
-    val aspectRatio: Float get() = mAspectRatio
-
-    fun setAspectRatio(ratio: Float) {
-        mAspectRatio = ratio
+    fun selectSubtitleStyle(subtitleStyle: SubtitleStyle) {
+        mSubtitleStyleIndex = subtitleStyles.indexOf(subtitleStyle)
         persistState()
     }
 
@@ -550,7 +492,7 @@ class PlayerData @Inject constructor(
     fun getSpeed(channelId: String?): Float {
         var speedItem: SpeedItem? = null
 
-        if (isSpeedPerChannelEnabled() && channelId != null) {
+        if (isSpeedPerChannelEnabled && channelId != null) {
             speedItem = mSpeeds[channelId]
             mSpeed = 1.0f
         }
@@ -567,111 +509,54 @@ class PlayerData @Inject constructor(
             return
         }
 
-        if (isSpeedPerChannelEnabled() && channelId != null) {
+        if (isSpeedPerChannelEnabled && channelId != null) {
             if (Helpers.floatEquals(speed, 1.0f)) {
                 mSpeeds.remove(channelId)
             } else {
                 mSpeeds[channelId] = SpeedItem(channelId, speed)
             }
         }
-        setLastSpeed(speed)
+        lastSpeed = speed
         mSpeed = speed
         persistState()
     }
 
-    fun getLastSpeed(): Float = mLastSpeed
-
-    fun setLastSpeed(speed: Float) {
-        if (speed > 0 && !Helpers.floatEquals(speed, 1.0f)) {
-            mLastSpeed = speed
-        } else if (mSpeed > 0 && !Helpers.floatEquals(mSpeed, 1.0f)) {
-            mLastSpeed = mSpeed
-        }
-    }
-
-    fun isSpeedPerChannelEnabled(): Boolean = mIsSpeedPerChannelEnabled
-
-    fun setSpeedPerChannelEnabled(enable: Boolean) {
-        mIsSpeedPerChannelEnabled = enable
-        mIsSpeedPerVideoEnabled = false
-        mIsAllSpeedEnabled = false
+    fun applySpeedPerChannelEnabled(enable: Boolean) {
+        isSpeedPerChannelEnabled = enable
+        isSpeedPerVideoEnabled = false
+        isAllSpeedEnabled = false
         persistState()
     }
 
-    val isAudioDelayEnabled: Boolean get() = mIsAudioDelayEnabled
-
-    fun setAudioDelayEnabled(enabled: Boolean) {
-        mIsAudioDelayEnabled = enabled
+    fun applyAudioDelayMs(delayMs: Int) {
+        audioDelayMs = delayMs
         persistState()
     }
 
-    val audioDelayMs: Int get() = mAudioDelayMs
-
-    fun setAudioDelayMs(delayMs: Int) {
-        mAudioDelayMs = delayMs
-        persistState()
-    }
-
-    fun getPitch(): Float = mPitch
-
-    fun setPitch(pitch: Float) {
-        mPitch = pitch
-        persistState()
-    }
-
-    val audioLanguage: String? get() = mAudioLanguage
-
-    fun setAudioLanguage(language: String?) {
-        mAudioLanguage = language
-        setLastAudioLanguage(language)
+    fun applyAudioLanguage(language: String?) {
+        audioLanguage = language
+        rememberLastAudioLanguage(language)
         persistState()
     }
 
     @Suppress("UNCHECKED_CAST")
-    fun getLastAudioLanguages(): List<String> = mLastAudioLanguages as List<String>
-
-    private fun setLastAudioLanguage(language: String?) {
-        mLastAudioLanguages.remove(language)
-        mLastAudioLanguages.add(0, language)
+    private fun rememberLastAudioLanguage(language: String?) {
+        lastAudioLanguageList.remove(language)
+        lastAudioLanguageList.add(0, language)
     }
 
-    fun getSubtitleLanguage(): String? = mSubtitleLanguage
-
-    fun setSubtitleLanguage(language: String?) {
-        mSubtitleLanguage = language
-        persistState()
-    }
-
-    fun isTimeCorrectionEnabled(): Boolean = mIsTimeCorrectionEnabled
-
-    fun setTimeCorrectionEnabled(enable: Boolean) {
-        mIsTimeCorrectionEnabled = enable
-        persistState()
-    }
-
-    val isSkip24RateEnabled: Boolean get() = mIsSkip24RateEnabled
-
-    fun setSkip24RateEnabled(enable: Boolean) {
-        mIsSkip24RateEnabled = enable
-        persistState()
-    }
-
-    val isAfrKeepModeEnabled: Boolean get() = mIsAfrKeepModeEnabled
-
-    fun setAfrKeepModeEnabled(enable: Boolean) {
-        mIsAfrKeepModeEnabled = enable
+    fun applyAfrKeepModeEnabled(enable: Boolean) {
+        isAfrKeepModeEnabled = enable
         persistKeepMode()
     }
 
-    val afrKeepModeMinRate: Int get() = mAfrKeepModeMinRate
-
-    fun setAfrKeepModeMinRate(minRateHz: Int) {
-        mAfrKeepModeMinRate = minRateHz.coerceAtLeast(0)
+    fun applyAfrKeepModeMinRate(minRateHz: Int) {
+        afrKeepModeMinRate = minRateHz.coerceAtLeast(0)
         persistKeepMode()
     }
 
     private fun persistKeepMode() {
-        prefs.setProfileData(AFR_KEEP_MODE_DATA, Helpers.mergeData(mIsAfrKeepModeEnabled, mAfrKeepModeMinRate))
+        prefs.setProfileData(AFR_KEEP_MODE_DATA, Helpers.mergeData(isAfrKeepModeEnabled, afrKeepModeMinRate))
     }
 
     val afrSkipFrameRates: List<Int> get() = mAfrSkipFrameRates.toList()
@@ -698,163 +583,152 @@ class PlayerData @Inject constructor(
         )
     }
 
-    val isSkipShortsEnabled: Boolean get() = mIsSkipShortsEnabled
+    val defaultSubtitleFormat: FormatItem get() = FormatItem.SUBTITLE_NONE
 
-    fun setSkipShortsEnabled(enable: Boolean) {
-        mIsSkipShortsEnabled = enable
+    fun applySeekIncrementMs(incrementMs: Int) {
+        seekIncrementMs = incrementMs
         persistState()
     }
-
-    val isLiveChatEnabled: Boolean get() = mIsLiveChatEnabled
-
-    fun setLiveChatEnabled(enable: Boolean) {
-        mIsLiveChatEnabled = enable
-        persistState()
-    }
-
-    fun getDefaultSubtitleFormat(): FormatItem = FormatItem.SUBTITLE_NONE
-
-    val seekIncrementMs: Int get() = mSeekIncrementMs
-
-    fun setSeekIncrementMs(seekIncrementMs: Int) {
-        mSeekIncrementMs = seekIncrementMs
-        persistState()
-    }
-
-    fun setAfrSwitchTimeMs(timeMillis: Long) {
-        mAfrSwitchTimeMs = timeMillis
-    }
-
-    fun getAfrSwitchTimeMs(): Long = mAfrSwitchTimeMs
 
     private fun initSubtitleStyles() {
-        mSubtitleStyles.add(
+        subtitleStyles.add(
             SubtitleStyle(R.string.subtitle_white_transparent, R.color.light_grey, R.color.transparent, CaptionStyleCompat.EDGE_TYPE_DROP_SHADOW)
         )
-        mSubtitleStyles.add(
+        subtitleStyles.add(
             SubtitleStyle(R.string.subtitle_white_semi_transparent, R.color.light_grey, R.color.semi_transparent, CaptionStyleCompat.EDGE_TYPE_OUTLINE)
         )
-        mSubtitleStyles.add(
+        subtitleStyles.add(
             SubtitleStyle(R.string.subtitle_white_black, R.color.light_grey, R.color.black, CaptionStyleCompat.EDGE_TYPE_OUTLINE)
         )
-        mSubtitleStyles.add(
+        subtitleStyles.add(
             SubtitleStyle(R.string.subtitle_yellow_transparent, R.color.yellow, R.color.transparent, CaptionStyleCompat.EDGE_TYPE_DROP_SHADOW)
         )
-        mSubtitleStyles.add(
+        subtitleStyles.add(
             SubtitleStyle(R.string.subtitle_yellow_semi_transparent, R.color.yellow, R.color.semi_transparent, CaptionStyleCompat.EDGE_TYPE_OUTLINE)
         )
-        mSubtitleStyles.add(
+        subtitleStyles.add(
             SubtitleStyle(R.string.subtitle_yellow_black, R.color.yellow, R.color.black, CaptionStyleCompat.EDGE_TYPE_OUTLINE)
         )
 
-        mSubtitleStyles.add(SubtitleStyle(R.string.subtitle_system))
+        subtitleStyles.add(SubtitleStyle(R.string.subtitle_system))
     }
 
     private fun restoreState() {
-        val data = prefs.getProfileData(VIDEO_PLAYER_DATA)
+        isRestoring = true
+        try {
+            val data = prefs.getProfileData(VIDEO_PLAYER_DATA)
 
-        val split = Helpers.splitData(data)
+            val split = Helpers.splitData(data)
 
-        val yellowOnSemiBgSubIdx = 4
-        mOKButtonBehavior = Helpers.parseInt(split, 0, OK_UI_AND_PAUSE)
-        mUiHideTimeoutSec = Helpers.parseInt(split, 1, 5)
-        mSeekPreviewMode = Helpers.parseInt(split, 3, SEEK_PREVIEW_CAROUSEL_FAST)
-        mIsSeekConfirmPauseEnabled = Helpers.parseBoolean(split, 4, false)
-        mIsClockEnabled = Helpers.parseBoolean(split, 5, true)
-        mIsRemainingTimeEnabled = Helpers.parseBoolean(split, 6, true)
-        mBackgroundMode = Helpers.parseInt(split, 7, PlayerConstants.BACKGROUND_MODE_DEFAULT)
-        val savedVideoFormat = ExoFormatItem.from(Helpers.parseStr(split, 9))
-        val isLegacyVideoOff = savedVideoFormat != null && savedVideoFormat.isDefault
-        mVideoFormat = FormatItem.NO_VIDEO
-        val savedAudioFormat = ExoFormatItem.from(Helpers.parseStr(split, 10))
-        val isLegacySoundOff = savedAudioFormat != null && savedAudioFormat.isDefault
-        mAudioFormat = FormatItem.NO_AUDIO
-        mSubtitleFormat = ExoFormatItem.from(Helpers.parseStr(split, 11)) ?: getDefaultSubtitleFormat()
-        mVideoBufferType = Helpers.parseInt(split, 12, PlayerConstants.BUFFER_MEDIUM)
-        mSubtitleStyleIndex = Helpers.parseInt(split, 13, 0)
-        mResizeMode = Helpers.parseInt(split, 14, PlayerConstants.RESIZE_MODE_DEFAULT)
-        mSpeed = Helpers.parseFloat(split, 15, 1.0f)
-        mIsAfrEnabled = Helpers.parseBoolean(split, 16, false)
-        mIsAfrFpsCorrectionEnabled = Helpers.parseBoolean(split, 17, true)
-        mIsAfrResSwitchEnabled = Helpers.parseBoolean(split, 18, false)
-        mAudioDelayMs = Helpers.parseInt(split, 20, 0)
-        mIsAllSpeedEnabled = Helpers.parseBoolean(split, 21, false)
-        mIsLegacyCodecsForced = Helpers.parseBoolean(split, 24, false)
-        mIsQualityInfoEnabled = Helpers.parseBoolean(split, 28, true)
-        mIsSpeedPerVideoEnabled = Helpers.parseBoolean(split, 29, false)
-        mAspectRatio = Helpers.parseFloat(split, 30, PlayerConstants.ASPECT_RATIO_DEFAULT)
-        mIsGlobalClockEnabled = Helpers.parseBoolean(split, 31, true)
-        mIsTimeCorrectionEnabled = Helpers.parseBoolean(split, 32, true)
-        mIsGlobalEndingTimeEnabled = Helpers.parseBoolean(split, 33, true)
-        mIsEndingTimeEnabled = Helpers.parseBoolean(split, 34, false)
-        mIsDoubleRefreshRateEnabled = Helpers.parseBoolean(split, 35, true)
-        mIsSeekConfirmPlayEnabled = Helpers.parseBoolean(split, 36, false)
-        mSeekIncrementMs = Helpers.parseInt(split, 37, 10_000)
-        mSubtitleScale = Helpers.parseFloat(split, 39, 1.0f)
-        mPlayerVolume = Helpers.parseFloat(split, 40, 1.0f)
-        mIsTooltipsEnabled = Helpers.parseBoolean(split, 41, false)
-        mSubtitlePosition = Helpers.parseFloat(split, 42, 0.1f)
-        mIsNumberKeySeekEnabled = Helpers.parseBoolean(split, 43, false)
-        mIsSkip24RateEnabled = Helpers.parseBoolean(split, 44, false)
-        mAfrPauseMs = Helpers.parseInt(split, 45, 0)
-        mIsLiveChatEnabled = Helpers.parseBoolean(split, 46, false)
-        mLastSubtitleFormats = ArrayList()
-        for (format in Helpers.parseList(split, 47) { value -> ExoFormatItem.from(value) }) {
-            mLastSubtitleFormats.add(format)
-        }
-        mLastSpeed = Helpers.parseFloat(split, 48, 1.0f)
-        mPlaybackMode = Helpers.parseInt(split, 51, PlayerConstants.PLAYBACK_MODE_ALL)
-        mAudioLanguage = Helpers.parseStr(split, 52, "")
-        mSubtitleLanguage = Helpers.parseStr(split, 53, Locale.getDefault().language.lowercase(Locale.getDefault()))
-        mEnabledSubtitlesPerChannel = ArrayList()
-        for (channelId in Helpers.parseStrList(split, 54)) {
-            mEnabledSubtitlesPerChannel.add(channelId)
-        }
-        mIsSubtitlesPerChannelEnabled = Helpers.parseBoolean(split, 55, true)
-        mIsSpeedPerChannelEnabled = Helpers.parseBoolean(split, 56, true)
-        val speeds = Helpers.parseArray(split, 57)
-        mPitch = Helpers.parseFloat(split, 58, 1.0f)
-        mIsSkipShortsEnabled = Helpers.parseBoolean(split, 59, false)
-        mLastAudioLanguages = ArrayList()
-        for (language in Helpers.parseStrList(split, 60)) {
-            mLastAudioLanguages.add(language)
-        }
-        mIsAudioDelayEnabled = Helpers.parseBoolean(split, 62, false)
-        mIsSoundOff = Helpers.parseBoolean(split, 63, isLegacySoundOff)
-        mIsVideoOff = Helpers.parseBoolean(split, 64, isLegacyVideoOff)
-        mSeekUiHideTimeoutMs = Helpers.parseInt(split, 65, SEEK_UI_HIDE_SAME_AS_CONTROLS)
-        mMinVideoHeight = Helpers.parseInt(
-            split,
-            66,
-            if (split == null || split.isEmpty()) MIN_VIDEO_HEIGHT_DEFAULT else MIN_VIDEO_HEIGHT_SAVED_BEFORE
-        )
-        val keepMode = Helpers.splitData(prefs.getProfileData(AFR_KEEP_MODE_DATA))
-        mIsAfrKeepModeEnabled = Helpers.parseBoolean(keepMode, 0, false)
-        mAfrKeepModeMinRate = Helpers.parseInt(keepMode, 1, 0)
-        val skipRates = Helpers.splitData(prefs.getProfileData(AFR_SKIP_RATES_DATA))
-        mAfrSkipFrameRates.clear()
-        mAfrSkipFrameRates.addAll(Helpers.parseIntList(skipRates, 0))
-        mAfrSkipRefreshRates.clear()
-        mAfrSkipRefreshRates.addAll(Helpers.parseIntList(skipRates, 1))
-
-        if (speeds != null) {
-            for (speedSpec in speeds) {
-                val item = SpeedItem.fromString(speedSpec)
-                mSpeeds[item.channelId] = item
+            val yellowOnSemiBgSubIdx = 4
+            okButtonBehavior = Helpers.parseInt(split, 0, OK_UI_AND_PAUSE)
+            uiHideTimeoutSec = Helpers.parseInt(split, 1, 5)
+            seekPreviewMode = Helpers.parseInt(split, 3, SEEK_PREVIEW_CAROUSEL_FAST)
+            isSeekConfirmPauseEnabled = Helpers.parseBoolean(split, 4, false)
+            isClockEnabled = Helpers.parseBoolean(split, 5, true)
+            isRemainingTimeEnabled = Helpers.parseBoolean(split, 6, true)
+            backgroundMode = Helpers.parseInt(split, 7, PlayerConstants.BACKGROUND_MODE_DEFAULT)
+            val parsedVideoFormat = ExoFormatItem.from(Helpers.parseStr(split, 9))
+            val isLegacyVideoOff = parsedVideoFormat != null && parsedVideoFormat.isDefault
+            savedVideoFormat = FormatItem.NO_VIDEO
+            val parsedAudioFormat = ExoFormatItem.from(Helpers.parseStr(split, 10))
+            val isLegacySoundOff = parsedAudioFormat != null && parsedAudioFormat.isDefault
+            savedAudioFormat = FormatItem.NO_AUDIO
+            mSubtitleFormat = ExoFormatItem.from(Helpers.parseStr(split, 11)) ?: defaultSubtitleFormat
+            videoBufferType = Helpers.parseInt(split, 12, PlayerConstants.BUFFER_MEDIUM)
+            mSubtitleStyleIndex = Helpers.parseInt(split, 13, 0)
+            resizeMode = Helpers.parseInt(split, 14, PlayerConstants.RESIZE_MODE_DEFAULT)
+            mSpeed = Helpers.parseFloat(split, 15, 1.0f)
+            isAfrEnabled = Helpers.parseBoolean(split, 16, false)
+            isAfrFpsCorrectionEnabled = Helpers.parseBoolean(split, 17, true)
+            isAfrResSwitchEnabled = Helpers.parseBoolean(split, 18, false)
+            audioDelayMs = Helpers.parseInt(split, 20, 0)
+            isAllSpeedEnabled = Helpers.parseBoolean(split, 21, false)
+            isLegacyCodecsForced = Helpers.parseBoolean(split, 24, false)
+            isQualityInfoEnabled = Helpers.parseBoolean(split, 28, true)
+            isSpeedPerVideoEnabled = Helpers.parseBoolean(split, 29, false)
+            aspectRatio = Helpers.parseFloat(split, 30, PlayerConstants.ASPECT_RATIO_DEFAULT)
+            isGlobalClockEnabled = Helpers.parseBoolean(split, 31, true)
+            isTimeCorrectionEnabled = Helpers.parseBoolean(split, 32, true)
+            isGlobalEndingTimeEnabled = Helpers.parseBoolean(split, 33, true)
+            isEndingTimeEnabled = Helpers.parseBoolean(split, 34, false)
+            isDoubleRefreshRateEnabled = Helpers.parseBoolean(split, 35, true)
+            isSeekConfirmPlayEnabled = Helpers.parseBoolean(split, 36, false)
+            seekIncrementMs = Helpers.parseInt(split, 37, 10_000)
+            subtitleScale = Helpers.parseFloat(split, 39, 1.0f)
+            playerVolume = Helpers.parseFloat(split, 40, 1.0f)
+            isTooltipsEnabled = Helpers.parseBoolean(split, 41, false)
+            subtitlePosition = Helpers.parseFloat(split, 42, 0.1f)
+            isNumberKeySeekEnabled = Helpers.parseBoolean(split, 43, false)
+            isSkip24RateEnabled = Helpers.parseBoolean(split, 44, false)
+            afrPauseMs = Helpers.parseInt(split, 45, 0)
+            isLiveChatEnabled = Helpers.parseBoolean(split, 46, false)
+            lastSubtitleFormats = ArrayList()
+            for (format in Helpers.parseList(split, 47) { value -> ExoFormatItem.from(value) }) {
+                lastSubtitleFormats.add(format)
             }
-        }
+            lastSpeed = Helpers.parseFloat(split, 48, 1.0f)
+            playbackMode = Helpers.parseInt(split, 51, PlayerConstants.PLAYBACK_MODE_ALL)
+            audioLanguage = Helpers.parseStr(split, 52, "")
+            subtitleLanguage = Helpers.parseStr(split, 53, Locale.getDefault().language.lowercase(Locale.getDefault()))
+            mEnabledSubtitlesPerChannel = ArrayList()
+            for (channelId in Helpers.parseStrList(split, 54)) {
+                mEnabledSubtitlesPerChannel.add(channelId)
+            }
+            isSubtitlesPerChannelEnabled = Helpers.parseBoolean(split, 55, true)
+            isSpeedPerChannelEnabled = Helpers.parseBoolean(split, 56, true)
+            val speeds = Helpers.parseArray(split, 57)
+            pitch = Helpers.parseFloat(split, 58, 1.0f)
+            isSkipShortsEnabled = Helpers.parseBoolean(split, 59, false)
+            lastAudioLanguageList = ArrayList()
+            for (language in Helpers.parseStrList(split, 60)) {
+                lastAudioLanguageList.add(language)
+            }
+            isAudioDelayEnabled = Helpers.parseBoolean(split, 62, false)
+            isSoundOff = Helpers.parseBoolean(split, 63, isLegacySoundOff)
+            isVideoOff = Helpers.parseBoolean(split, 64, isLegacyVideoOff)
+            seekUiHideTimeoutMs = Helpers.parseInt(split, 65, SEEK_UI_HIDE_SAME_AS_CONTROLS)
+            minVideoHeight = Helpers.parseInt(
+                split,
+                66,
+                if (split == null || split.isEmpty()) MIN_VIDEO_HEIGHT_DEFAULT else MIN_VIDEO_HEIGHT_SAVED_BEFORE
+            )
+            val keepMode = Helpers.splitData(prefs.getProfileData(AFR_KEEP_MODE_DATA))
+            isAfrKeepModeEnabled = Helpers.parseBoolean(keepMode, 0, false)
+            afrKeepModeMinRate = Helpers.parseInt(keepMode, 1, 0)
+            val skipRates = Helpers.splitData(prefs.getProfileData(AFR_SKIP_RATES_DATA))
+            mAfrSkipFrameRates.clear()
+            mAfrSkipFrameRates.addAll(Helpers.parseIntList(skipRates, 0))
+            mAfrSkipRefreshRates.clear()
+            mAfrSkipRefreshRates.addAll(Helpers.parseIntList(skipRates, 1))
 
-        if (!mIsAllSpeedEnabled) {
-            mSpeed = 1.0f
-        }
+            if (speeds != null) {
+                for (speedSpec in speeds) {
+                    val item = SpeedItem.fromString(speedSpec)
+                    mSpeeds[item.channelId] = item
+                }
+            }
 
-        if (mSubtitleStyleIndex >= mSubtitleStyles.size) {
-            mSubtitleStyleIndex = yellowOnSemiBgSubIdx
+            if (!isAllSpeedEnabled) {
+                mSpeed = 1.0f
+            }
+
+            if (mSubtitleStyleIndex >= subtitleStyles.size) {
+                mSubtitleStyleIndex = yellowOnSemiBgSubIdx
+            }
+        } finally {
+            isRestoring = false
         }
     }
 
     fun persistNow() {
         mPersistStateInt.post()
+    }
+
+    private fun persistUnlessRestoring() {
+        if (!isRestoring) {
+            persistState()
+        }
     }
 
     private fun persistState() {
@@ -866,17 +740,17 @@ class PlayerData @Inject constructor(
         prefs.setProfileData(
             VIDEO_PLAYER_DATA,
             Helpers.mergeData(
-                mOKButtonBehavior, mUiHideTimeoutSec, null,
-                mSeekPreviewMode, mIsSeekConfirmPauseEnabled, mIsClockEnabled, mIsRemainingTimeEnabled, mBackgroundMode, null,
-                mVideoFormat, mAudioFormat, mSubtitleFormat, mVideoBufferType, mSubtitleStyleIndex, mResizeMode, mSpeed,
-                mIsAfrEnabled, mIsAfrFpsCorrectionEnabled, mIsAfrResSwitchEnabled, null, mAudioDelayMs, mIsAllSpeedEnabled, null, null,
-                mIsLegacyCodecsForced, null, null, null, mIsQualityInfoEnabled, mIsSpeedPerVideoEnabled, mAspectRatio,
-                mIsGlobalClockEnabled, mIsTimeCorrectionEnabled, mIsGlobalEndingTimeEnabled, mIsEndingTimeEnabled, mIsDoubleRefreshRateEnabled,
-                mIsSeekConfirmPlayEnabled, mSeekIncrementMs, null, mSubtitleScale, mPlayerVolume, mIsTooltipsEnabled, mSubtitlePosition,
-                mIsNumberKeySeekEnabled, mIsSkip24RateEnabled, mAfrPauseMs, mIsLiveChatEnabled, mLastSubtitleFormats, mLastSpeed, null,
-                null, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
-                mIsSpeedPerChannelEnabled, Helpers.mergeArray(*mSpeeds.values.toTypedArray()), mPitch, mIsSkipShortsEnabled, mLastAudioLanguages,
-                null, mIsAudioDelayEnabled, mIsSoundOff, mIsVideoOff, mSeekUiHideTimeoutMs, mMinVideoHeight
+                okButtonBehavior, uiHideTimeoutSec, null,
+                seekPreviewMode, isSeekConfirmPauseEnabled, isClockEnabled, isRemainingTimeEnabled, backgroundMode, null,
+                savedVideoFormat, savedAudioFormat, mSubtitleFormat, videoBufferType, mSubtitleStyleIndex, resizeMode, mSpeed,
+                isAfrEnabled, isAfrFpsCorrectionEnabled, isAfrResSwitchEnabled, null, audioDelayMs, isAllSpeedEnabled, null, null,
+                isLegacyCodecsForced, null, null, null, isQualityInfoEnabled, isSpeedPerVideoEnabled, aspectRatio,
+                isGlobalClockEnabled, isTimeCorrectionEnabled, isGlobalEndingTimeEnabled, isEndingTimeEnabled, isDoubleRefreshRateEnabled,
+                isSeekConfirmPlayEnabled, seekIncrementMs, null, subtitleScale, playerVolume, isTooltipsEnabled, subtitlePosition,
+                isNumberKeySeekEnabled, isSkip24RateEnabled, afrPauseMs, isLiveChatEnabled, lastSubtitleFormats, lastSpeed, null,
+                null, playbackMode, audioLanguage, subtitleLanguage, mEnabledSubtitlesPerChannel, isSubtitlesPerChannelEnabled,
+                isSpeedPerChannelEnabled, Helpers.mergeArray(*mSpeeds.values.toTypedArray()), pitch, isSkipShortsEnabled, lastAudioLanguageList,
+                null, isAudioDelayEnabled, isSoundOff, isVideoOff, seekUiHideTimeoutMs, minVideoHeight
             )
         )
     }
@@ -892,10 +766,10 @@ class PlayerData @Inject constructor(
         Utils.post {
             val modeSyncManager = ModeSyncManager.instance()
 
-            if (!mIsAfrEnabled || !mIsAfrKeepModeEnabled) {
+            if (!isAfrEnabled || !isAfrKeepModeEnabled) {
                 modeSyncManager.clearKeptMode()
             } else {
-                modeSyncManager.clearKeptModeIfNotKept(mAfrKeepModeMinRate, mAfrSkipRefreshRates)
+                modeSyncManager.clearKeptModeIfNotKept(afrKeepModeMinRate, mAfrSkipRefreshRates)
             }
         }
     }
@@ -912,7 +786,7 @@ class PlayerData @Inject constructor(
         }
     }
 
-    private fun getSubtitlesOffPrefs(): SharedPreferences = prefs.context!!.getSharedPreferences(SUBTITLES_OFF_PREFS, Context.MODE_PRIVATE)
+    private fun subtitlesOffPrefs(): SharedPreferences = prefs.context!!.getSharedPreferences(SUBTITLES_OFF_PREFS, Context.MODE_PRIVATE)
 
     companion object {
         const val VIDEO_PLAYER_DATA = "video_player_data"

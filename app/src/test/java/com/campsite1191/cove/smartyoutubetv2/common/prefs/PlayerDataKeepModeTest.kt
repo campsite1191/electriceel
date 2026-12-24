@@ -37,9 +37,9 @@ class PlayerDataKeepModeTest {
 
     @After
     fun tearDown() {
-        getData().setAfrEnabled(savedAfrEnabled)
-        getData().setAfrKeepModeEnabled(savedKeepMode)
-        getData().setAfrKeepModeMinRate(0)
+        getData().isAfrEnabled = savedAfrEnabled
+        getData().applyAfrKeepModeEnabled(savedKeepMode)
+        getData().applyAfrKeepModeMinRate(0)
         getData().setAfrSkipFrameRate(48_000, false)
         getData().setAfrSkipRefreshRate(47_952, false)
         getData().setAfrSkipRefreshRate(24_000, false)
@@ -52,7 +52,7 @@ class PlayerDataKeepModeTest {
     @Test
     fun anAccountWithTheKeepOptionOffLetsGoOfTheKeptMode() {
         keep(true)
-        getData().setAfrKeepModeEnabled(false)
+        getData().applyAfrKeepModeEnabled(false)
 
         getData().onProfileChanged()
         ShadowLooper.shadowMainLooper().idle()
@@ -63,7 +63,7 @@ class PlayerDataKeepModeTest {
     @Test
     fun anAccountWithTheAfrOffLetsGoOfTheKeptMode() {
         keep(true)
-        getData().setAfrEnabled(false)
+        getData().isAfrEnabled = false
         ShadowLooper.shadowMainLooper().idle() // saved
 
         getData().onProfileChanged()
@@ -78,7 +78,7 @@ class PlayerDataKeepModeTest {
     @Test
     fun anAccountWithAHigherLowestRateLetsGoOfTheKeptMode() {
         keep(true)
-        getData().setAfrKeepModeMinRate(50)
+        getData().applyAfrKeepModeMinRate(50)
 
         getData().onProfileChanged()
         ShadowLooper.shadowMainLooper().idle()
@@ -102,7 +102,7 @@ class PlayerDataKeepModeTest {
 
     @Test
     fun theLowestRateAndTheSkippedRatesAreSaved() {
-        getData().setAfrKeepModeMinRate(48)
+        getData().applyAfrKeepModeMinRate(48)
         getData().setAfrSkipFrameRate(48_000, true)
         getData().setAfrSkipRefreshRate(47_952, true)
         getData().setAfrSkipRefreshRate(23_976, true)
@@ -129,8 +129,8 @@ class PlayerDataKeepModeTest {
         private val MODE_24HZ = Mode(3, 3840, 2160, 24f)
 
         private fun keep(keepMode: Boolean) {
-            getData().setAfrEnabled(true)
-            getData().setAfrKeepModeEnabled(keepMode)
+            getData().isAfrEnabled = true
+            getData().applyAfrKeepModeEnabled(keepMode)
             ShadowLooper.shadowMainLooper().idle() // saved
             ModeSyncManager.instance().keepMode(MODE_24HZ)
         }

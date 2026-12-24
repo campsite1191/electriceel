@@ -226,7 +226,7 @@ open class PlayerUIController : BasePlayerController() {
             val format = if (enabled) FormatItem.SUBTITLE_NONE else matchedFormat
             onSubtitlesPicked(format)
             player.setFormat(format)
-            getPlayerData().setFormat(format)
+            getPlayerData().updateFormat(format)
             player.setButtonState(
                 com.campsite1191.cove.R.id.action_closed_captioning,
                 if (FormatItem.SUBTITLE_NONE != matchedFormat && !enabled) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF
@@ -395,7 +395,7 @@ open class PlayerUIController : BasePlayerController() {
             // still saved, for the next video
             getPlayer()?.setFormat(format)
 
-            getPlayerData().setFormat(format)
+            getPlayerData().updateFormat(format)
             // Checked in the list shown already: the player taking it isn't a change to show again (see refreshSubtitleList)
             mShownSubtitleChecked = option.getTitle().toString()
         }
@@ -1207,7 +1207,7 @@ open class PlayerUIController : BasePlayerController() {
         val controlsShown = player.isOverlayShown()
 
         if (KeyHelpers.isConfirmKey(keyCode) && !controlsShown) {
-            when (getPlayerData().getOKButtonBehavior()) {
+            when (getPlayerData().okButtonBehavior) {
                 PlayerData.OK_ONLY_UI -> {
                     player.showOverlay(true)
                     return true // don't show ui
@@ -1476,16 +1476,16 @@ open class PlayerUIController : BasePlayerController() {
 
         if (buttonState == PlayerUI.BUTTON_OFF) {
             player.setFormat(FormatItem.NO_AUDIO)
-            getPlayerData().setSoundOff(true)
+            getPlayerData().isSoundOff = true
         } else if (getPlayerData().isSoundOff || isNoAudio(player.getAudioFormat())) {
             // The audio format isn't saved here: it's the policy ranking's, or the one picked for this video
-            getPlayerData().setSoundOff(false)
+            getPlayerData().isSoundOff = false
 
             var tempFormat = getPlayerData().tempAudioFormat
 
             // No audio picked for this video
             if (tempFormat != null && tempFormat.isDefault) {
-                getPlayerData().setTempAudioFormat(null)
+                getPlayerData().tempAudioFormat = null
                 tempFormat = null
             }
 
@@ -1522,7 +1522,7 @@ open class PlayerUIController : BasePlayerController() {
         }
 
         if (buttonState == PlayerUI.BUTTON_OFF) {
-            getPlayerData().setVideoOff(true)
+            getPlayerData().isVideoOff = true
             getPlayer()!!.setFormat(FormatItem.NO_VIDEO)
             // FIX: no frames to match: the original mode restored, the surface's frame rate cleared (see AutoFrameRateController#skipAfr).
             // They stayed the video's.
@@ -1532,7 +1532,7 @@ open class PlayerUIController : BasePlayerController() {
                 afrController.applyAfr()
             }
         } else {
-            getPlayerData().setVideoOff(false)
+            getPlayerData().isVideoOff = false
 
             val tempFormat = getPlayerData().tempVideoFormat
 
@@ -1564,7 +1564,7 @@ open class PlayerUIController : BasePlayerController() {
             return
         }
 
-        getPlayerData().setAfrEnabled(buttonState == PlayerUI.BUTTON_OFF)
+        getPlayerData().isAfrEnabled = buttonState == PlayerUI.BUTTON_OFF
         getController(AutoFrameRateController::class.java)?.applyAfr()
         getPlayer()!!.setButtonState(R.id.action_afr, if (buttonState == PlayerUI.BUTTON_OFF) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
     }

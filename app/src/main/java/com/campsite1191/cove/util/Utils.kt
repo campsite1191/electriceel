@@ -470,7 +470,7 @@ class Utils {
 
                 player.setVolume(newVolume / 100f)
 
-                PlayerDataEntryPoint.from(context).setPlayerVolume(newVolume / 100f)
+                PlayerDataEntryPoint.from(context).playerVolume = newVolume / 100f
 
                 // Check that volume is set.
                 // Because global value may not be supported (see FireTV Stick).

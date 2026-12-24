@@ -549,7 +549,7 @@ open class AutoFrameRateController :
             restorePlayback("player hidden")
             releasePlayback("player hidden")
         }
-        getPlayerData().setAfrSwitchTimeMs(System.currentTimeMillis())
+        getPlayerData().afrSwitchTimeMs = System.currentTimeMillis()
     }
 
     override fun onModeError(newMode: Mode?) {
@@ -1539,30 +1539,30 @@ open class AutoFrameRateController :
             val options = ArrayList<OptionItem>()
 
             val afrEnableOption = UiOptionItem.from(afrEnable, afrEnableDesc, { optionItem ->
-                playerData.setAfrEnabled(optionItem.isSelected())
+                playerData.isAfrEnabled = optionItem.isSelected()
                 if (!optionItem.isSelected()) {
                     ModeSyncManager.instance().clearKeptMode()
                 }
                 onAfrCallback.run()
             }, playerData.isAfrEnabled)
             val afrResSwitchOption = UiOptionItem.from(resolutionSwitch, { optionItem ->
-                playerData.setAfrResSwitchEnabled(optionItem.isSelected())
+                playerData.isAfrResSwitchEnabled = optionItem.isSelected()
                 onResolutionCallback.run()
             }, playerData.isAfrResSwitchEnabled)
             val afrFpsCorrectionOption = UiOptionItem.from(fpsCorrection, { optionItem ->
-                playerData.setAfrFpsCorrectionEnabled(optionItem.isSelected())
+                playerData.isAfrFpsCorrectionEnabled = optionItem.isSelected()
                 onFpsCorrectionCallback.run()
             }, playerData.isAfrFpsCorrectionEnabled)
             val doubleRefreshRateOption = UiOptionItem.from(doubleRefreshRate, { optionItem ->
-                playerData.setDoubleRefreshRateEnabled(optionItem.isSelected())
+                playerData.isDoubleRefreshRateEnabled = optionItem.isSelected()
                 onDoubleRefreshRateCallback.run()
             }, playerData.isDoubleRefreshRateEnabled)
             val skip24RateOption = UiOptionItem.from(skip24Rate, { optionItem ->
-                playerData.setSkip24RateEnabled(optionItem.isSelected())
+                playerData.isSkip24RateEnabled = optionItem.isSelected()
                 onSkip24RateCallback.run()
             }, playerData.isSkip24RateEnabled)
             val skipShortsOption = UiOptionItem.from(skipShorts, { optionItem ->
-                playerData.setSkipShortsEnabled(optionItem.isSelected())
+                playerData.isSkipShortsEnabled = optionItem.isSelected()
             }, playerData.isSkipShortsEnabled)
 
             afrResSwitchOption.setRequired(afrEnableOption)
@@ -1592,8 +1592,8 @@ open class AutoFrameRateController :
                     if (pauseMs == 0) context.getString(R.string.option_never) else context.getString(R.string.auto_frame_rate_sec, pauseMs / 1_000f)
                 options.add(
                     UiOptionItem.from(optionTitle, { _ ->
-                        playerData.setAfrPauseMs(pauseMs)
-                        playerData.setAfrEnabled(true)
+                        playerData.afrPauseMs = pauseMs
+                        playerData.isAfrEnabled = true
                     }, pauseMs == playerData.afrPauseMs)
                 )
 
@@ -1601,8 +1601,8 @@ open class AutoFrameRateController :
                     // Under "Never": waits for the display to report the switch, then a moment for the TV (see AUTO_PAUSE_MARGIN_MS)
                     options.add(
                         UiOptionItem.from(context.getString(R.string.auto_frame_rate_pause_auto), { _ ->
-                            playerData.setAfrPauseMs(PlayerData.AFR_PAUSE_AUTO)
-                            playerData.setAfrEnabled(true)
+                            playerData.afrPauseMs = PlayerData.AFR_PAUSE_AUTO
+                            playerData.isAfrEnabled = true
                         }, playerData.afrPauseMs == PlayerData.AFR_PAUSE_AUTO)
                     )
                 }
@@ -1623,7 +1623,7 @@ open class AutoFrameRateController :
 
             options.add(
                 UiOptionItem.from(context.getString(R.string.option_disabled), { _ ->
-                    playerData.setAfrKeepModeEnabled(false)
+                    playerData.applyAfrKeepModeEnabled(false)
                     ModeSyncManager.instance().clearKeptMode()
                 }, !isKeeping)
             )
@@ -1654,9 +1654,9 @@ open class AutoFrameRateController :
          * The keep mode on with the lowest rate kept, the AFR on as with a pause chosen. A mode kept below it is let go now.
          */
         private fun setKeepMode(playerData: PlayerData, minRate: Int) {
-            playerData.setAfrKeepModeMinRate(minRate)
-            playerData.setAfrKeepModeEnabled(true)
-            playerData.setAfrEnabled(true)
+            playerData.applyAfrKeepModeMinRate(minRate)
+            playerData.applyAfrKeepModeEnabled(true)
+            playerData.isAfrEnabled = true
 
             ModeSyncManager.instance().clearKeptModeIfNotKept(minRate, playerData.afrSkipRefreshRates)
         }

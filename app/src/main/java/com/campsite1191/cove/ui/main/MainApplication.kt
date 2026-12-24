@@ -195,7 +195,7 @@ class MainApplication :
                     tweaksData.playerDataSource = PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT
                     tweaksData.persistNow()
                 } else if (videoBufferType == PlayerConstants.BUFFER_HIGH || videoBufferType == PlayerConstants.BUFFER_HIGHEST) {
-                    playerData.setVideoBufferType(PlayerConstants.BUFFER_MEDIUM)
+                    playerData.updateVideoBufferType(PlayerConstants.BUFFER_MEDIUM)
                     playerData.persistNow()
                 }
             }

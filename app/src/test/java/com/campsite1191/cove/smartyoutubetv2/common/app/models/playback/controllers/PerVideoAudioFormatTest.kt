@@ -46,7 +46,7 @@ class PerVideoAudioFormatTest {
 
     @Test
     fun formatPicked_isNotSaved() {
-        getPlayerData().setFormat(AAC)
+        getPlayerData().updateFormat(AAC)
         val controller = TestHQController()
 
         controller.select(OPUS_DRC)
@@ -58,7 +58,7 @@ class PerVideoAudioFormatTest {
 
     @Test
     fun formatPicked_turnsTheSoundOn() {
-        getPlayerData().setSoundOff(true)
+        getPlayerData().isSoundOff = true
         val controller = TestHQController()
 
         controller.select(OPUS_DRC)
@@ -69,7 +69,7 @@ class PerVideoAudioFormatTest {
     @Test
     fun reload_keepsTheFormatPicked() {
         val controller = TestStateController(video("dQw4w9WgXcQ"))
-        getPlayerData().setTempAudioFormat(OPUS_DRC)
+        getPlayerData().tempAudioFormat = OPUS_DRC
 
         controller.onNewVideo(video("dQw4w9WgXcQ"))
 
@@ -79,7 +79,7 @@ class PerVideoAudioFormatTest {
     @Test
     fun anotherVideo_dropsTheFormatPicked() {
         val controller = TestStateController(video("dQw4w9WgXcQ"))
-        getPlayerData().setTempAudioFormat(OPUS_DRC)
+        getPlayerData().tempAudioFormat = OPUS_DRC
 
         controller.onNewVideo(video("jNQXAC9IVRw"))
 
@@ -88,9 +88,9 @@ class PerVideoAudioFormatTest {
 
     @Test
     fun engineRestart_restoresTheFormatPicked() {
-        getPlayerData().setFormat(AAC)
+        getPlayerData().updateFormat(AAC)
         val controller = TestStateController(video("dQw4w9WgXcQ"))
-        getPlayerData().setTempAudioFormat(OPUS_DRC)
+        getPlayerData().tempAudioFormat = OPUS_DRC
 
         controller.onSourceChanged(controller.getVideo())
 
@@ -100,8 +100,8 @@ class PerVideoAudioFormatTest {
     @Test
     fun soundOff_winsOverTheFormatPicked() {
         val controller = TestStateController(video("dQw4w9WgXcQ"))
-        getPlayerData().setTempAudioFormat(OPUS_DRC)
-        getPlayerData().setSoundOff(true)
+        getPlayerData().tempAudioFormat = OPUS_DRC
+        getPlayerData().isSoundOff = true
 
         controller.onSourceChanged(controller.getVideo())
 
@@ -125,9 +125,9 @@ class PerVideoAudioFormatTest {
 
     private fun reset() {
         val data = getPlayerData()
-        data.setSoundOff(false)
-        data.setFormat(FormatItem.AUDIO_51_EC3)
-        data.setTempAudioFormat(null)
+        data.isSoundOff = false
+        data.updateFormat(FormatItem.AUDIO_51_EC3)
+        data.tempAudioFormat = null
     }
 
     private fun getPlayerData(): PlayerData = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())

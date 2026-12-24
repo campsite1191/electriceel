@@ -65,7 +65,7 @@ class NextVideoPrefetchTest {
         isMusicAutoplay = MusicAutoplayDataEntryPoint.from(context).isEnabled
         musicPlaybackMode = MusicAutoplayDataEntryPoint.from(context).musicPlaybackMode
 
-        PlayerDataEntryPoint.from(context).setPlaybackMode(PlayerConstants.PLAYBACK_MODE_ALL)
+        PlayerDataEntryPoint.from(context).playbackMode = PlayerConstants.PLAYBACK_MODE_ALL
         MusicAutoplayDataEntryPoint.from(context).isEnabled = false
         // No queue (it outlives a test): Close and Pause would go on to its next video
         Playlist.instance().clear()
@@ -78,7 +78,7 @@ class NextVideoPrefetchTest {
     @After
     fun tearDown() {
         val context = getContext()
-        PlayerDataEntryPoint.from(context).setPlaybackMode(playbackMode)
+        PlayerDataEntryPoint.from(context).playbackMode = playbackMode
         MusicAutoplayDataEntryPoint.from(context).isEnabled = isMusicAutoplay
         MusicAutoplayDataEntryPoint.from(context).musicPlaybackMode = musicPlaybackMode
         MediaServiceData.instance().dataApiKey = null
@@ -167,7 +167,7 @@ class NextVideoPrefetchTest {
             PlayerConstants.PLAYBACK_MODE_CLOSE,
             PlayerConstants.PLAYBACK_MODE_LIST
         )) {
-            PlayerDataEntryPoint.from(getContext()).setPlaybackMode(mode)
+            PlayerDataEntryPoint.from(getContext()).playbackMode = mode
             val controller = PrefetchController(video("current"), video("next"), 590_000, 1.0f)
 
             controller.onPlay()
@@ -191,7 +191,7 @@ class NextVideoPrefetchTest {
         playlist.current = current
 
         for (mode in intArrayOf(PlayerConstants.PLAYBACK_MODE_PAUSE, PlayerConstants.PLAYBACK_MODE_CLOSE)) {
-            PlayerDataEntryPoint.from(getContext()).setPlaybackMode(mode)
+            PlayerDataEntryPoint.from(getContext()).playbackMode = mode
             val controller = PrefetchController(current, queued, 590_000, 1.0f)
 
             controller.onPlay()
@@ -215,7 +215,7 @@ class NextVideoPrefetchTest {
         playlist.current = current
 
         for (mode in intArrayOf(PlayerConstants.PLAYBACK_MODE_PAUSE, PlayerConstants.PLAYBACK_MODE_CLOSE)) {
-            PlayerDataEntryPoint.from(getContext()).setPlaybackMode(mode)
+            PlayerDataEntryPoint.from(getContext()).playbackMode = mode
             val controller = PrefetchController(current, played, 590_000, 1.0f)
 
             controller.onPlay()
@@ -360,7 +360,7 @@ class NextVideoPrefetchTest {
 
     private fun enableMusicAutoplay(otherMode: Int, musicMode: Int) {
         MediaServiceData.instance().dataApiKey = "key"
-        PlayerDataEntryPoint.from(getContext()).setPlaybackMode(otherMode)
+        PlayerDataEntryPoint.from(getContext()).playbackMode = otherMode
         MusicAutoplayDataEntryPoint.from(getContext()).isEnabled = true
         MusicAutoplayDataEntryPoint.from(getContext()).musicPlaybackMode = musicMode
     }

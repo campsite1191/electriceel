@@ -22,7 +22,7 @@ import org.robolectric.shadows.ShadowLooper
 class PlayerDataMinVideoHeightTest {
     @After
     fun tearDown() {
-        getData().setMinVideoHeight(PlayerData.MIN_VIDEO_HEIGHT_DEFAULT)
+        getData().minVideoHeight = PlayerData.MIN_VIDEO_HEIGHT_DEFAULT
         Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
@@ -44,7 +44,7 @@ class PlayerDataMinVideoHeightTest {
     @Test
     fun minVideoHeight_isSaved() {
         val data = getData()
-        data.setMinVideoHeight(1080)
+        data.minVideoHeight = 1080
 
         ShadowLooper.shadowMainLooper().idle() // saved
         data.onProfileChanged() // restored

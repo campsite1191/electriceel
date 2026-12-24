@@ -265,7 +265,7 @@ class PlayerSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_show_tooltips),
-                { option -> playerData.setTooltipsEnabled(option.isSelected()) },
+                { option -> playerData.isTooltipsEnabled = option.isSelected() },
                 playerData.isTooltipsEnabled
             )
         )
@@ -623,7 +623,7 @@ class PlayerSettingsPresenter @Inject constructor(
         settingsPresenter.appendSingleSwitch(
             UiOptionItem.from(
                 context!!.getString(R.string.player_number_key_seek),
-                { option -> playerData.setNumberKeySeekEnabled(option.isSelected()) },
+                { option -> playerData.isNumberKeySeekEnabled = option.isSelected() },
                 playerData.isNumberKeySeekEnabled
             )
         )
@@ -683,32 +683,32 @@ class PlayerSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_only_ui),
-                { playerData.setOKButtonBehavior(PlayerData.OK_ONLY_UI) },
-                playerData.getOKButtonBehavior() == PlayerData.OK_ONLY_UI
+                { playerData.okButtonBehavior = PlayerData.OK_ONLY_UI },
+                playerData.okButtonBehavior == PlayerData.OK_ONLY_UI
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_ui_and_pause),
-                { playerData.setOKButtonBehavior(PlayerData.OK_UI_AND_PAUSE) },
-                playerData.getOKButtonBehavior() == PlayerData.OK_UI_AND_PAUSE
+                { playerData.okButtonBehavior = PlayerData.OK_UI_AND_PAUSE },
+                playerData.okButtonBehavior == PlayerData.OK_UI_AND_PAUSE
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_only_pause),
-                { playerData.setOKButtonBehavior(PlayerData.OK_ONLY_PAUSE) },
-                playerData.getOKButtonBehavior() == PlayerData.OK_ONLY_PAUSE
+                { playerData.okButtonBehavior = PlayerData.OK_ONLY_PAUSE },
+                playerData.okButtonBehavior == PlayerData.OK_ONLY_PAUSE
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_toggle_speed),
-                { playerData.setOKButtonBehavior(PlayerData.OK_TOGGLE_SPEED) },
-                playerData.getOKButtonBehavior() == PlayerData.OK_TOGGLE_SPEED
+                { playerData.okButtonBehavior = PlayerData.OK_TOGGLE_SPEED },
+                playerData.okButtonBehavior == PlayerData.OK_TOGGLE_SPEED
             )
         )
 
@@ -722,7 +722,7 @@ class PlayerSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.option_never),
-                { playerData.setUiHideTimeoutSec(PlayerData.AUTO_HIDE_NEVER) },
+                { playerData.uiHideTimeoutSec = PlayerData.AUTO_HIDE_NEVER },
                 playerData.uiHideTimeoutSec == PlayerData.AUTO_HIDE_NEVER
             )
         )
@@ -732,7 +732,7 @@ class PlayerSettingsPresenter @Inject constructor(
             options.add(
                 UiOptionItem.from(
                     context!!.getString(R.string.ui_hide_timeout_sec, i),
-                    { playerData.setUiHideTimeoutSec(timeoutSec) },
+                    { playerData.uiHideTimeoutSec = timeoutSec },
                     playerData.uiHideTimeoutSec == i
                 )
             )
@@ -752,7 +752,7 @@ class PlayerSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.seek_ui_hide_same_as_controls),
-                { playerData.setSeekUiHideTimeoutMs(PlayerData.SEEK_UI_HIDE_SAME_AS_CONTROLS) },
+                { playerData.seekUiHideTimeoutMs = PlayerData.SEEK_UI_HIDE_SAME_AS_CONTROLS },
                 timeoutMs == PlayerData.SEEK_UI_HIDE_SAME_AS_CONTROLS
             )
         )
@@ -760,7 +760,7 @@ class PlayerSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.option_never),
-                { playerData.setSeekUiHideTimeoutMs(PlayerData.AUTO_HIDE_NEVER) },
+                { playerData.seekUiHideTimeoutMs = PlayerData.AUTO_HIDE_NEVER },
                 timeoutMs == PlayerData.AUTO_HIDE_NEVER
             )
         )
@@ -775,7 +775,7 @@ class PlayerSettingsPresenter @Inject constructor(
             options.add(
                 UiOptionItem.from(
                     context!!.getString(R.string.ui_hide_timeout_sec, seconds.format(optionMs / 1_000.0)),
-                    { playerData.setSeekUiHideTimeoutMs(optionMs) },
+                    { playerData.seekUiHideTimeoutMs = optionMs },
                     timeoutMs == optionMs
                 )
             )
@@ -820,7 +820,7 @@ class PlayerSettingsPresenter @Inject constructor(
             options.add(
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
-                    { playerData.setSeekPreviewMode(pair[1]) },
+                    { playerData.seekPreviewMode = pair[1] },
                     playerData.seekPreviewMode == pair[1]
                 )
             )
@@ -952,8 +952,8 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.player_seek_regular),
                 {
-                    playerData.setSeekConfirmPauseEnabled(false)
-                    playerData.setSeekConfirmPlayEnabled(false)
+                    playerData.isSeekConfirmPauseEnabled = false
+                    playerData.isSeekConfirmPlayEnabled = false
                 },
                 !playerData.isSeekConfirmPauseEnabled && !playerData.isSeekConfirmPlayEnabled
             )
@@ -963,8 +963,8 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.player_seek_confirmation_pause),
                 {
-                    playerData.setSeekConfirmPauseEnabled(true)
-                    playerData.setSeekConfirmPlayEnabled(false)
+                    playerData.isSeekConfirmPauseEnabled = true
+                    playerData.isSeekConfirmPlayEnabled = false
                 },
                 playerData.isSeekConfirmPauseEnabled
             )
@@ -974,8 +974,8 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.player_seek_confirmation_play),
                 {
-                    playerData.setSeekConfirmPauseEnabled(false)
-                    playerData.setSeekConfirmPlayEnabled(true)
+                    playerData.isSeekConfirmPauseEnabled = false
+                    playerData.isSeekConfirmPlayEnabled = true
                 },
                 playerData.isSeekConfirmPlayEnabled
             )
@@ -991,8 +991,8 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.option_disabled),
                 {
-                    playerData.setRemainingTimeEnabled(false)
-                    playerData.setEndingTimeEnabled(false)
+                    playerData.isRemainingTimeEnabled = false
+                    playerData.isEndingTimeEnabled = false
                 },
                 !playerData.isRemainingTimeEnabled && !playerData.isEndingTimeEnabled
             )
@@ -1002,8 +1002,8 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.player_show_remaining_time),
                 {
-                    playerData.setRemainingTimeEnabled(true)
-                    playerData.setEndingTimeEnabled(false)
+                    playerData.isRemainingTimeEnabled = true
+                    playerData.isEndingTimeEnabled = false
                 },
                 playerData.isRemainingTimeEnabled
             )
@@ -1013,8 +1013,8 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.player_show_ending_time),
                 {
-                    playerData.setEndingTimeEnabled(true)
-                    playerData.setRemainingTimeEnabled(false)
+                    playerData.isEndingTimeEnabled = true
+                    playerData.isRemainingTimeEnabled = false
                 },
                 playerData.isEndingTimeEnabled
             )
@@ -1031,16 +1031,16 @@ class PlayerSettingsPresenter @Inject constructor(
         settingsPresenter.appendSingleSwitch(
             UiOptionItem.from(
                 context!!.getString(R.string.player_corner_clock),
-                { option -> playerData.setGlobalClockEnabled(option.isSelected()) },
-                playerData.isGlobalClockEnabled()
+                { option -> playerData.isGlobalClockEnabled = option.isSelected() },
+                playerData.isGlobalClockEnabled
             )
         )
 
         settingsPresenter.appendSingleSwitch(
             UiOptionItem.from(
                 context!!.getString(R.string.player_corner_ending_time),
-                { option -> playerData.setGlobalEndingTimeEnabled(option.isSelected()) },
-                playerData.isGlobalEndingTimeEnabled()
+                { option -> playerData.isGlobalEndingTimeEnabled = option.isSelected() },
+                playerData.isGlobalEndingTimeEnabled
             )
         )
 
@@ -1309,7 +1309,7 @@ class PlayerSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.force_legacy_codecs),
                 context!!.getString(R.string.force_legacy_codecs_desc),
-                { option -> playerData.setLegacyCodecsForced(option.isSelected()) },
+                { option -> playerData.isLegacyCodecsForced = option.isSelected() },
                 playerData.isLegacyCodecsForced
             )
         )

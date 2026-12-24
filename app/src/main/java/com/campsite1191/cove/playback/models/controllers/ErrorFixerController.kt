@@ -1119,7 +1119,7 @@ open class ErrorFixerController :
         ) ?: return false
 
         addFrameDropKind(dropKinds, getFrameDropKind(lower, getCodecName(lower), speed), "chosen")
-        getPlayerData().setTempVideoFormat(limit)
+        getPlayerData().tempVideoFormat = limit
         mVideoFallback = limit
 
         return true
@@ -1202,7 +1202,7 @@ open class ErrorFixerController :
             false
         ) ?: return false
 
-        getPlayerData().setTempVideoFormat(limit)
+        getPlayerData().tempVideoFormat = limit
         mVideoFallback = limit
 
         return true
@@ -2982,7 +2982,7 @@ open class ErrorFixerController :
         if (upSize >= toSize) {
             // Back where it was: the lowering's limit goes
             mVideoFallback = null
-            getPlayerData().setTempVideoFormat(null)
+            getPlayerData().tempVideoFormat = null
             mRaiseTo = null
             mLineLimit = null
         } else {
@@ -2993,7 +2993,7 @@ open class ErrorFixerController :
             )
 
             if (limit != null) {
-                getPlayerData().setTempVideoFormat(limit)
+                getPlayerData().tempVideoFormat = limit
                 mVideoFallback = limit
                 mLineLimit = limit
             }
@@ -3077,7 +3077,7 @@ open class ErrorFixerController :
                 if (enableFasterDataSource()) {
                 }
             } else if (getPlayerData().videoBufferType == PlayerConstants.BUFFER_HIGH || getPlayerData().videoBufferType == PlayerConstants.BUFFER_HIGHEST) {
-                getPlayerData().setVideoBufferType(PlayerConstants.BUFFER_MEDIUM)
+                getPlayerData().updateVideoBufferType(PlayerConstants.BUFFER_MEDIUM)
             } else {
                 lowerVideoQuality() // NOTE: restart engine required
             }
@@ -3173,7 +3173,7 @@ open class ErrorFixerController :
             mDecoderAvcVideoId = getVideo()?.videoId
             showMessage = false
         } else if (type == PlayerEngineEventListener.ERROR_TYPE_RENDERER && rendererIndex == PlayerEngineEventListener.RENDERER_INDEX_VIDEO) {
-            getPlayerData().setTempVideoFormat(FormatItem.VIDEO_FHD_AVC_30)
+            getPlayerData().tempVideoFormat = FormatItem.VIDEO_FHD_AVC_30
             // Through the reload asked for below too, which clears the temp formats (see onNewVideo): without it the reload played the
             // same format again, and failed the same way. MZX5291X #84-#86: 24 reloads of a VP9 4K30 the decoder had no memory for, in
             // a minute; HYWXH932 #1-#3: 9 of an AV1 720p30 with no AV1 decoder.
@@ -3236,7 +3236,7 @@ open class ErrorFixerController :
             // dead track as above). Through the reload asked for below too, as the video's fallback is (see temp_video_avc).
             // W1PJ6SBR #24, #25: an AC-3 track's write failed, and again 7 s later on the reload of the same video.
             mAudioFallback = FormatItem.AUDIO_HQ_MP4A
-            getPlayerData().setTempAudioFormat(FormatItem.AUDIO_HQ_MP4A)
+            getPlayerData().tempAudioFormat = FormatItem.AUDIO_HQ_MP4A
             restartEngine = false
         } else if (error is MediaCodecDecoderException) {
             // The decoder failed even after the renderer re-initialized it. A restart may be enough, but once the video fails again it
@@ -3567,7 +3567,7 @@ open class ErrorFixerController :
      * VideoStateController#restoreSubtitleFormat), the next video with the user's.
      */
     private fun disableSubtitlesForVideo() {
-        getPlayerData().setSubtitlesOffFor(getVideo()?.videoId)
+        getPlayerData().markSubtitlesOffFor(getVideo()?.videoId)
 
         getPlayer()?.setFormat(FormatItem.SUBTITLE_NONE)
     }
@@ -3840,7 +3840,7 @@ open class ErrorFixerController :
 
             if (fallback != null) {
                 mVideoFallback = fallback
-                getPlayerData().setTempVideoFormat(fallback)
+                getPlayerData().tempVideoFormat = fallback
             }
         } else if (trackType == C.TRACK_TYPE_AUDIO) {
             fallback = applyAudioFallback(null)
@@ -3870,7 +3870,7 @@ open class ErrorFixerController :
 
         if (fallback != null) {
             mAudioFallback = fallback
-            getPlayerData().setTempAudioFormat(fallback)
+            getPlayerData().tempAudioFormat = fallback
         }
 
         return fallback
@@ -3994,8 +3994,8 @@ open class ErrorFixerController :
     }
 
     private fun reapplyDecoderErrorFallback() {
-        mVideoFallback?.let { getPlayerData().setTempVideoFormat(it) }
-        mAudioFallback?.let { getPlayerData().setTempAudioFormat(it) }
+        mVideoFallback?.let { getPlayerData().tempVideoFormat = it }
+        mAudioFallback?.let { getPlayerData().tempAudioFormat = it }
     }
 
     /**
@@ -4159,7 +4159,7 @@ open class ErrorFixerController :
         ) ?: return null
 
         // This helps to persist the format between engine restart
-        getPlayerData().setTempVideoFormat(limit)
+        getPlayerData().tempVideoFormat = limit
         // And a reload of the video (see onNewVideo). Till another video.
         mVideoFallback = limit
 
@@ -4234,7 +4234,7 @@ open class ErrorFixerController :
         ) ?: return
 
         Log.d(TAG, String.format("Another video soon after a lowering for the line: no higher than %s", limit))
-        getPlayerData().setTempVideoFormat(limit)
+        getPlayerData().tempVideoFormat = limit
         mVideoFallback = limit
         // Raised as the line keeps up, as the video lowered is (see checkRaise): a line that came back doesn't hold the next videos low
         // for the cap's time. Up to what's asked for, any size for the auto quality.

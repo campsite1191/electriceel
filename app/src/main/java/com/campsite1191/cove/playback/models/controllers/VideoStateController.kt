@@ -85,12 +85,12 @@ open class VideoStateController : BasePlayerController() {
         mIsPlayStatePending = false
         setPlayEnabled(true) // video just added
 
-        getPlayerData().setTempVideoFormat(null)
+        getPlayerData().tempVideoFormat = null
 
         // The audio format picked in the player is for that video only. Kept when it's reloaded.
         val video = getVideo()
         if (item == null || video == null || !Helpers.equals(item.videoId, video.videoId)) {
-            getPlayerData().setTempAudioFormat(null)
+            getPlayerData().tempAudioFormat = null
         }
 
         enableIncognitoIfNeeded(item)
@@ -319,7 +319,7 @@ open class VideoStateController : BasePlayerController() {
 
         var lastSpeed = getPlayerData().getSpeed(video.channelId)
         if (Helpers.floatEquals(lastSpeed, 1.0f)) {
-            lastSpeed = getPlayerData().getLastSpeed()
+            lastSpeed = getPlayerData().lastSpeed
         }
         val state = getStateService().getByVideoId(video.videoId)
         if (state != null && getPlayerData().isSpeedPerVideoEnabled) {
@@ -450,7 +450,7 @@ open class VideoStateController : BasePlayerController() {
         val videoId = video?.videoId
 
         if (!Helpers.equals(videoId, mTempVideoFormatVideoId)) {
-            getPlayerData().setTempVideoFormat(null)
+            getPlayerData().tempVideoFormat = null
             mTempVideoFormatVideoId = videoId
         }
 
@@ -808,7 +808,7 @@ open class VideoStateController : BasePlayerController() {
             return
         }
 
-        getPlayer()!!.setPitch(getPlayerData().getPitch())
+        getPlayer()!!.setPitch(getPlayerData().pitch)
     }
 
     private fun restoreFormats() {

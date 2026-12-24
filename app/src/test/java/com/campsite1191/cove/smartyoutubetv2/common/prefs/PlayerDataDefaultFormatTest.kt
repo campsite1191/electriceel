@@ -93,7 +93,7 @@ class PlayerDataDefaultFormatTest {
     @Test
     fun subtitlesOffForAVideoOutliveTheProcess() {
         val beforeMs = System.currentTimeMillis()
-        getData().setSubtitlesOffFor("eXUgFSMAd5U")
+        getData().markSubtitlesOffFor("eXUgFSMAd5U")
         val afterMs = System.currentTimeMillis()
 
         newProcess()
@@ -113,9 +113,9 @@ class PlayerDataDefaultFormatTest {
      */
     @Test
     fun subtitlesOffIsEachVideosOwn() {
-        getData().setSubtitlesOffFor("first")
-        getData().setSubtitlesOffFor(null)
-        getData().setSubtitlesOffFor("second")
+        getData().markSubtitlesOffFor("first")
+        getData().markSubtitlesOffFor(null)
+        getData().markSubtitlesOffFor("second")
 
         assertTrue(getData().isSubtitlesOffFor("first"))
         assertTrue(getData().isSubtitlesOffFor("second"))
@@ -129,8 +129,8 @@ class PlayerDataDefaultFormatTest {
      */
     @Test
     fun theUsersPickEndsTheVideosSubtitlesOff() {
-        getData().setSubtitlesOffFor("first")
-        getData().setSubtitlesOffFor("second")
+        getData().markSubtitlesOffFor("first")
+        getData().markSubtitlesOffFor("second")
 
         getData().clearSubtitlesOffFor("first")
 
@@ -164,7 +164,7 @@ class PlayerDataDefaultFormatTest {
      */
     @Test
     fun subtitlesOffEndsWithItsTime() {
-        getData().setSubtitlesOffFor("eXUgFSMAd5U")
+        getData().markSubtitlesOffFor("eXUgFSMAd5U")
         // Its time is up: no clock to move, the time it ends is set back
         subtitlesOffUntil()["eXUgFSMAd5U"] = System.currentTimeMillis() - 1
 
@@ -180,7 +180,7 @@ class PlayerDataDefaultFormatTest {
         getSubtitlesOffPrefs().edit().putLong("ends first", System.currentTimeMillis() + 3_600_000).commit()
 
         for (i in 0 until PlayerData.MAX_SUBTITLES_OFF_VIDEOS) {
-            getData().setSubtitlesOffFor("video$i")
+            getData().markSubtitlesOffFor("video$i")
         }
 
         assertFalse(getData().isSubtitlesOffFor("ends first"))

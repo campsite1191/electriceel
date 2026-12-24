@@ -122,23 +122,23 @@ open class HQDialogController : BasePlayerController() {
         if (formatItem.type == FormatItem.TYPE_VIDEO) {
             if (formatItem.isDefault) {
                 // Disabled: audio only for every video, as the audio only button
-                getPlayerData().setVideoOff(true)
-                getPlayerData().setTempVideoFormat(null)
+                getPlayerData().isVideoOff = true
+                getPlayerData().tempVideoFormat = null
             } else {
                 // For this video only: nothing persists across videos (the policy ranking applies otherwise)
-                getPlayerData().setVideoOff(false)
-                getPlayerData().setTempVideoFormat(formatItem)
+                getPlayerData().isVideoOff = false
+                getPlayerData().tempVideoFormat = formatItem
             }
         } else if (formatItem.type == FormatItem.TYPE_AUDIO) {
             // For this video only. The audio format of the other videos is in the settings.
-            getPlayerData().setTempAudioFormat(formatItem)
+            getPlayerData().tempAudioFormat = formatItem
 
             // A track picked: the sound is on
             if (!formatItem.isDefault && getPlayerData().isSoundOff) {
-                getPlayerData().setSoundOff(false)
+                getPlayerData().isSoundOff = false
             }
         } else {
-            getPlayerData().setFormat(formatItem)
+            getPlayerData().updateFormat(formatItem)
         }
     }
 

@@ -580,7 +580,7 @@ class GeneralSettingsPresenter @Inject constructor(
             // apply child tweaks. No top buttons: no search and no other account (see NavigateTitleView)
             playerTweaksData.enablePlayerButtons(playerButtons.toLong())
             mainUIData.enableMenuItems(menuItems)
-            playerData.setPlaybackMode(PlayerConstants.PLAYBACK_MODE_LIST)
+            playerData.playbackMode = PlayerConstants.PLAYBACK_MODE_LIST
             BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_HISTORY, true)
             BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_USER_PLAYLISTS, true)
             BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_SUBSCRIPTIONS, true)
@@ -594,7 +594,7 @@ class GeneralSettingsPresenter @Inject constructor(
             // Each one is enabled again at its default index in a shorter list (see SidebarService.enableSection), so they're out of order
             BrowseEntryPoint.from(context).sortSectionsByDefault()
             playerTweaksData.isSuggestionsDisabled = false
-            playerData.setPlaybackMode(PlayerConstants.PLAYBACK_MODE_ALL)
+            playerData.playbackMode = PlayerConstants.PLAYBACK_MODE_ALL
             searchData.isPopularSearchesDisabled = false
         }
     }

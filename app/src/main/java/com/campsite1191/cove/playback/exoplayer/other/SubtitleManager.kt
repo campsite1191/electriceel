@@ -94,7 +94,7 @@ class SubtitleManager(view: SubtitleView) :
     private fun getSubtitleStyle(): SubtitleStyle = playerData.subtitleStyle
 
     private fun setSubtitleStyle(subtitleStyle: SubtitleStyle) {
-        playerData.setSubtitleStyle(subtitleStyle)
+        playerData.selectSubtitleStyle(subtitleStyle)
         configureSubtitleView()
     }
 

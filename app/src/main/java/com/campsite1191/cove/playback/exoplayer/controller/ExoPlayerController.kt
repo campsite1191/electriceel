@@ -1182,7 +1182,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
      * The user's pitch effect, 1 for none
      */
     private fun getPitchEffect(): Float {
-        val pitch = PlayerDataEntryPoint.from(context).getPitch()
+        val pitch = PlayerDataEntryPoint.from(context).pitch
         return if (pitch > 0) pitch else 1.0f
     }
 

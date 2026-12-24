@@ -166,7 +166,7 @@ class ChatController : BasePlayerController() {
         } else {
             disposeActions()
         }
-        getPlayerData().setLiveChatEnabled(enabled)
+        getPlayerData().isLiveChatEnabled = enabled
 
         if (mLiveChatKey != null) {
             getPlayer()?.setButtonState(R.id.action_chat, if (enabled) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)

@@ -44,7 +44,7 @@ class MusicAutoplayManager @Inject constructor(
         if (isMusicVideo(video)) {
             musicAutoplayData.musicPlaybackMode = mode
         } else {
-            playerData.setPlaybackMode(mode)
+            playerData.playbackMode = mode
         }
     }
 }

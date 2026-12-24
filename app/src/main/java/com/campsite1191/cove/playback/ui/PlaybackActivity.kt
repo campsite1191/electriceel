@@ -190,7 +190,7 @@ open class PlaybackActivity : LeanbackActivity() {
     }
 
     override fun onPause() {
-        val isScreenOff = getPlayerData().getBackgroundMode() != PlayerConstants.BACKGROUND_MODE_DEFAULT && Utils.isHardScreenOff(this)
+        val isScreenOff = getPlayerData().backgroundMode != PlayerConstants.BACKGROUND_MODE_DEFAULT && Utils.isHardScreenOff(this)
 
         if (isScreenOff) {
             playbackFragment!!.blockEngine(true)
@@ -218,7 +218,7 @@ open class PlaybackActivity : LeanbackActivity() {
             return
         }
 
-        when (getPlayerData().getBackgroundMode()) {
+        when (getPlayerData().backgroundMode) {
             PlayerConstants.BACKGROUND_MODE_PLAY_BEHIND -> {
                 // Do we need to do something additional when running Play Behind?
             }
@@ -238,7 +238,7 @@ open class PlaybackActivity : LeanbackActivity() {
 
     private fun isEngineBlocked(): Boolean = playbackFragment != null && playbackFragment!!.isEngineBlocked()
 
-    private fun doNotDestroy(): Boolean = getPlayerData().getBackgroundMode() == PlayerConstants.BACKGROUND_MODE_SOUND || isEngineBlocked()
+    private fun doNotDestroy(): Boolean = getPlayerData().backgroundMode == PlayerConstants.BACKGROUND_MODE_SOUND || isEngineBlocked()
 
     // private boolean isBackgroundBackEnabled() {
     //    return getGeneralData().getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK ||

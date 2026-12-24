@@ -222,7 +222,7 @@ open class VideoPlayerGlue(
 
     private fun hasCornerClocks(): Boolean {
         val playerData = PlayerDataEntryPoint.from(context)
-        return playerData.isGlobalClockEnabled() || playerData.isGlobalEndingTimeEnabled()
+        return playerData.isGlobalClockEnabled || playerData.isGlobalEndingTimeEnabled
     }
 
     override fun onActionClicked(action: Action) {

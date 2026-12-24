@@ -39,14 +39,14 @@ class PlayerDataVideoOffTest {
     @Test
     fun videoOff_keepsTheSavedFormat() {
         val data = getData()
-        data.setFormat(AV1_FHD)
+        data.updateFormat(AV1_FHD)
 
-        data.setVideoOff(true)
+        data.isVideoOff = true
 
         assertTrue(data.getFormat(FormatItem.TYPE_VIDEO)!!.isDefault)
-        assertEquals(AV1_FHD, data.getSavedVideoFormat())
+        assertEquals(AV1_FHD, data.savedVideoFormat)
 
-        data.setVideoOff(false)
+        data.isVideoOff = false
 
         assertEquals(AV1_FHD, data.getFormat(FormatItem.TYPE_VIDEO))
     }
@@ -54,15 +54,15 @@ class PlayerDataVideoOffTest {
     @Test
     fun videoOff_isSaved() {
         val data = getData()
-        data.setFormat(AV1_FHD)
-        data.setVideoOff(true)
+        data.updateFormat(AV1_FHD)
+        data.isVideoOff = true
 
         ShadowLooper.shadowMainLooper().idle() // saved
         data.onProfileChanged() // restored
 
         assertTrue(data.isVideoOff)
         // The format itself isn't restored (nothing persists across videos): no format at all
-        assertTrue(data.getSavedVideoFormat()!!.isDefault)
+        assertTrue(data.savedVideoFormat!!.isDefault)
     }
 
     /**
@@ -71,22 +71,22 @@ class PlayerDataVideoOffTest {
     @Test
     fun noVideoFormat_turnsTheVideoOff() {
         val data = getData()
-        data.setFormat(AV1_FHD)
-        data.setTempVideoFormat(FormatItem.VIDEO_SD_AVC_30)
+        data.updateFormat(AV1_FHD)
+        data.tempVideoFormat = FormatItem.VIDEO_SD_AVC_30
 
-        data.setFormat(FormatItem.NO_VIDEO)
+        data.updateFormat(FormatItem.NO_VIDEO)
 
         assertTrue(data.isVideoOff)
-        assertEquals(AV1_FHD, data.getSavedVideoFormat())
+        assertEquals(AV1_FHD, data.savedVideoFormat)
         assertNull(data.tempVideoFormat)
     }
 
     @Test
     fun aFormatPicked_turnsTheVideoOn() {
         val data = getData()
-        data.setVideoOff(true)
+        data.isVideoOff = true
 
-        data.setFormat(AV1_FHD)
+        data.updateFormat(AV1_FHD)
 
         assertFalse(data.isVideoOff)
         assertEquals(AV1_FHD, data.getFormat(FormatItem.TYPE_VIDEO))
@@ -107,7 +107,7 @@ class PlayerDataVideoOffTest {
         assertTrue(data.isVideoOff)
         assertTrue(data.getFormat(FormatItem.TYPE_VIDEO)!!.isDefault)
         // The stored format is ignored (nothing persists across videos): the saved one is no format at all
-        assertTrue(data.getSavedVideoFormat()!!.isDefault)
+        assertTrue(data.savedVideoFormat!!.isDefault)
     }
 
     @Test
@@ -129,9 +129,9 @@ class PlayerDataVideoOffTest {
 
         private fun reset() {
             val data = getData()
-            data.setVideoOff(false)
-            data.setFormat(FormatItem.VIDEO_HD_AVC_30)
-            data.setTempVideoFormat(null)
+            data.isVideoOff = false
+            data.updateFormat(FormatItem.VIDEO_HD_AVC_30)
+            data.tempVideoFormat = null
         }
 
         private fun getData(): PlayerData = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())

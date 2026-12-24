@@ -39,14 +39,14 @@ class PlayerDataSoundOffTest {
     @Test
     fun soundOff_keepsTheSavedFormat() {
         val data = getData()
-        data.setFormat(OPUS_DRC)
+        data.updateFormat(OPUS_DRC)
 
-        data.setSoundOff(true)
+        data.isSoundOff = true
 
         assertTrue(data.getFormat(FormatItem.TYPE_AUDIO)!!.isDefault)
-        assertEquals(OPUS_DRC, data.getSavedAudioFormat())
+        assertEquals(OPUS_DRC, data.savedAudioFormat)
 
-        data.setSoundOff(false)
+        data.isSoundOff = false
 
         assertEquals(OPUS_DRC, data.getFormat(FormatItem.TYPE_AUDIO))
     }
@@ -54,15 +54,15 @@ class PlayerDataSoundOffTest {
     @Test
     fun soundOff_isSaved() {
         val data = getData()
-        data.setFormat(OPUS_DRC)
-        data.setSoundOff(true)
+        data.updateFormat(OPUS_DRC)
+        data.isSoundOff = true
 
         ShadowLooper.shadowMainLooper().idle() // saved
         data.onProfileChanged() // restored
 
         assertTrue(data.isSoundOff)
         // The format itself isn't restored (nothing persists across videos): no format at all
-        assertTrue(data.getSavedAudioFormat()!!.isDefault)
+        assertTrue(data.savedAudioFormat!!.isDefault)
     }
 
     /**
@@ -80,7 +80,7 @@ class PlayerDataSoundOffTest {
         assertTrue(data.isSoundOff)
         assertTrue(data.getFormat(FormatItem.TYPE_AUDIO)!!.isDefault)
         // The stored format is ignored (nothing persists across videos): the saved one is no format at all
-        assertTrue(data.getSavedAudioFormat()!!.isDefault)
+        assertTrue(data.savedAudioFormat!!.isDefault)
     }
 
     @Test
@@ -99,9 +99,9 @@ class PlayerDataSoundOffTest {
 
     private fun reset() {
         val data = getData()
-        data.setSoundOff(false)
-        data.setFormat(FormatItem.AUDIO_51_EC3)
-        data.setTempAudioFormat(null)
+        data.isSoundOff = false
+        data.updateFormat(FormatItem.AUDIO_51_EC3)
+        data.tempAudioFormat = null
     }
 
     private fun getData(): PlayerData = PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication())

@@ -40,7 +40,7 @@ class PlayerFactoryTest {
 
     @After
     fun tearDown() {
-        playerData().setVideoBufferType(savedBufferType)
+        playerData().updateVideoBufferType(savedBufferType)
     }
 
     /**
@@ -49,7 +49,7 @@ class PlayerFactoryTest {
      */
     @Test
     fun highIsHeldToTheHeapsBytes() {
-        playerData().setVideoBufferType(PlayerConstants.BUFFER_HIGH)
+        playerData().updateVideoBufferType(PlayerConstants.BUFFER_HIGH)
         val initializer = PlayerFactory(RuntimeEnvironment.getApplication())
 
         val control = createLoadControl(initializer)
@@ -64,7 +64,7 @@ class PlayerFactoryTest {
      */
     @Test
     fun highestIsHeldToTheHeapsBytesBelowItsMinimumToo() {
-        playerData().setVideoBufferType(PlayerConstants.BUFFER_HIGHEST)
+        playerData().updateVideoBufferType(PlayerConstants.BUFFER_HIGHEST)
         val initializer = PlayerFactory(RuntimeEnvironment.getApplication())
 
         val control = createLoadControl(initializer)
@@ -79,7 +79,7 @@ class PlayerFactoryTest {
      */
     @Test
     fun mediumIsHeldToTheHeapsBytesToo() {
-        playerData().setVideoBufferType(PlayerConstants.BUFFER_MEDIUM)
+        playerData().updateVideoBufferType(PlayerConstants.BUFFER_MEDIUM)
         val initializer = PlayerFactory(RuntimeEnvironment.getApplication())
 
         val control = createLoadControl(initializer)
@@ -98,7 +98,7 @@ class PlayerFactoryTest {
      */
     @Test
     fun aSourceStillPreparingLoadsWithTheHighBuffers() {
-        playerData().setVideoBufferType(PlayerConstants.BUFFER_HIGHEST)
+        playerData().updateVideoBufferType(PlayerConstants.BUFFER_HIGHEST)
         val initializer = PlayerFactory(RuntimeEnvironment.getApplication())
         val control = createLoadControl(initializer)
         val timed = TimedLoadControl(control)

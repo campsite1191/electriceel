@@ -87,11 +87,11 @@ class AppDialogUtil private constructor() {
                 UiOptionItem.from(
                     context.getString(R.string.option_background_playback_off),
                     { _ ->
-                        playerData.setBackgroundMode(PlayerConstants.BACKGROUND_MODE_DEFAULT)
+                        playerData.backgroundMode = PlayerConstants.BACKGROUND_MODE_DEFAULT
                         generalData.backgroundPlaybackShortcut = GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME
                         onSetCallback.run()
                     },
-                    playerData.getBackgroundMode() == PlayerConstants.BACKGROUND_MODE_DEFAULT
+                    playerData.backgroundMode == PlayerConstants.BACKGROUND_MODE_DEFAULT
                 )
             )
 
@@ -100,11 +100,11 @@ class AppDialogUtil private constructor() {
                 UiOptionItem.from(
                     String.format("%s (%s)", audio, context.getString(R.string.pressing_home)),
                     { _ ->
-                        playerData.setBackgroundMode(PlayerConstants.BACKGROUND_MODE_SOUND)
+                        playerData.backgroundMode = PlayerConstants.BACKGROUND_MODE_SOUND
                         generalData.backgroundPlaybackShortcut = GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME
                         onSetCallback.run()
                     },
-                    playerData.getBackgroundMode() == PlayerConstants.BACKGROUND_MODE_SOUND &&
+                    playerData.backgroundMode == PlayerConstants.BACKGROUND_MODE_SOUND &&
                         generalData.backgroundPlaybackShortcut == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME
                 )
             )
@@ -112,11 +112,11 @@ class AppDialogUtil private constructor() {
                 UiOptionItem.from(
                     String.format("%s (%s)", audio, context.getString(R.string.pressing_home_back)),
                     { _ ->
-                        playerData.setBackgroundMode(PlayerConstants.BACKGROUND_MODE_SOUND)
+                        playerData.backgroundMode = PlayerConstants.BACKGROUND_MODE_SOUND
                         generalData.backgroundPlaybackShortcut = GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK
                         onSetCallback.run()
                     },
-                    playerData.getBackgroundMode() == PlayerConstants.BACKGROUND_MODE_SOUND &&
+                    playerData.backgroundMode == PlayerConstants.BACKGROUND_MODE_SOUND &&
                         generalData.backgroundPlaybackShortcut == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK
                 )
             )
@@ -124,11 +124,11 @@ class AppDialogUtil private constructor() {
                 UiOptionItem.from(
                     String.format("%s (%s)", audio, context.getString(R.string.pressing_back)),
                     { _ ->
-                        playerData.setBackgroundMode(PlayerConstants.BACKGROUND_MODE_SOUND)
+                        playerData.backgroundMode = PlayerConstants.BACKGROUND_MODE_SOUND
                         generalData.backgroundPlaybackShortcut = GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK
                         onSetCallback.run()
                     },
-                    playerData.getBackgroundMode() == PlayerConstants.BACKGROUND_MODE_SOUND &&
+                    playerData.backgroundMode == PlayerConstants.BACKGROUND_MODE_SOUND &&
                         generalData.backgroundPlaybackShortcut == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK
                 )
             )
@@ -162,7 +162,7 @@ class AppDialogUtil private constructor() {
         private fun createVideoBufferOption(context: Context, playerData: PlayerData, titleResId: Int, type: Int, onBufferSelected: Runnable): OptionItem = UiOptionItem.from(
             context.getString(titleResId),
             { _ ->
-                playerData.setVideoBufferType(type)
+                playerData.updateVideoBufferType(type)
                 onBufferSelected.run()
             },
             playerData.videoBufferType == type
@@ -179,7 +179,7 @@ class AppDialogUtil private constructor() {
                 options.add(
                     UiOptionItem.from(
                         height.toString() + "p",
-                        { _ -> playerData.setMinVideoHeight(height) },
+                        { _ -> playerData.minVideoHeight = height },
                         playerData.minVideoHeight == height
                     )
                 )
@@ -197,7 +197,7 @@ class AppDialogUtil private constructor() {
             val options: MutableList<OptionItem> = ArrayList()
 
             val addedCodes: MutableList<String> = ArrayList()
-            val lastLanguages: List<String> = playerData.getLastAudioLanguages()
+            val lastLanguages: List<String> = playerData.lastAudioLanguages
 
             for (locale in Locale.getAvailableLocales()) {
                 val languageCode = locale.language.lowercase()
@@ -210,7 +210,7 @@ class AppDialogUtil private constructor() {
                     UiOptionItem.from(
                         locale.getDisplayLanguage(),
                         { _ ->
-                            playerData.setAudioLanguage(languageCode)
+                            playerData.applyAudioLanguage(languageCode)
                             onSetCallback.run()
                         },
                         languageCode == playerData.audioLanguage
@@ -237,7 +237,7 @@ class AppDialogUtil private constructor() {
                     UiOptionItem.from(
                         locale.getDisplayLanguage(),
                         { _ ->
-                            playerData.setAudioLanguage(languageCode)
+                            playerData.applyAudioLanguage(languageCode)
                             onSetCallback.run()
                         },
                         languageCode == playerData.audioLanguage
@@ -250,7 +250,7 @@ class AppDialogUtil private constructor() {
                 UiOptionItem.from(
                     context.getString(R.string.original_lang),
                     { _ ->
-                        playerData.setAudioLanguage("")
+                        playerData.applyAudioLanguage("")
                         onSetCallback.run()
                     },
                     "" == playerData.audioLanguage
@@ -286,8 +286,8 @@ class AppDialogUtil private constructor() {
                         // The same value turns a delay that's off on again. Else nothing changes: the player isn't restarted for it.
                         true
                     } else {
-                        playerData.setAudioDelayMs(newDelayMs)
-                        playerData.setAudioDelayEnabled(newDelayMs != 0)
+                        playerData.applyAudioDelayMs(newDelayMs)
+                        playerData.isAudioDelayEnabled = newDelayMs != 0
                         onSetCallback.run()
                         true
                     }
@@ -298,7 +298,7 @@ class AppDialogUtil private constructor() {
                 context.getString(R.string.enable),
                 { item ->
                     if (playerData.audioDelayMs != 0) {
-                        playerData.setAudioDelayEnabled(item.isSelected())
+                        playerData.isAudioDelayEnabled = item.isSelected()
                         onSetCallback.run()
                     } else if (item.isSelected()) {
                         // No delay to turn on yet: it's asked for
@@ -361,7 +361,7 @@ class AppDialogUtil private constructor() {
                     UiOptionItem.from(
                         String.format("%s%%", scalePercent),
                         { _ ->
-                            playerData.setPlayerVolume(scale)
+                            playerData.playerVolume = scale
                             // playerTweaksData.setPlayerAutoVolumeEnabled(scalePercent == 100);
 
                             if (scalePercent > 100) {
@@ -400,7 +400,7 @@ class AppDialogUtil private constructor() {
                         Helpers.toString(pitch),
                         { _ ->
                             playerManager?.setPitch(pitch)
-                            playerData.setPitch(pitch)
+                            playerData.pitch = pitch
                         },
                         playerManager?.let { Helpers.floatEquals(pitch, it.getPitch()) } ?: false
                     )
@@ -418,7 +418,7 @@ class AppDialogUtil private constructor() {
             val playerData = PlayerDataEntryPoint.from(context)
             return UiOptionItem.from(
                 context.getString(R.string.subtitle_remember),
-                { optionItem -> playerData.setSubtitlesPerChannelEnabled(optionItem.isSelected()) },
+                { optionItem -> playerData.updateSubtitlesPerChannelEnabled(optionItem.isSelected()) },
                 playerData.isSubtitlesPerChannelEnabled
             )
         }
@@ -459,7 +459,7 @@ class AppDialogUtil private constructor() {
         @TargetApi(19)
         private fun createSubtitleStyles(context: Context): MutableList<OptionItem> {
             val playerData = PlayerDataEntryPoint.from(context)
-            val subtitleStyles = playerData.getSubtitleStyles()
+            val subtitleStyles = playerData.subtitleStyles
             val styleOptions: MutableList<OptionItem> = ArrayList()
 
             for (subtitleStyle in subtitleStyles) {
@@ -467,7 +467,7 @@ class AppDialogUtil private constructor() {
                     UiOptionItem.from(
                         context.getString(subtitleStyle.nameResId),
                         { _ ->
-                            playerData.setSubtitleStyle(subtitleStyle)
+                            playerData.selectSubtitleStyle(subtitleStyle)
                             Utils.showPlayerControls(context, false)
                         },
                         subtitleStyle == playerData.subtitleStyle
@@ -488,7 +488,7 @@ class AppDialogUtil private constructor() {
                     UiOptionItem.from(
                         String.format("%sx", scale),
                         { _ ->
-                            playerData.setSubtitleScale(scale)
+                            playerData.subtitleScale = scale
                             Utils.showPlayerControls(context, false)
                         },
                         Helpers.floatEquals(scale, playerData.subtitleScale)
@@ -509,7 +509,7 @@ class AppDialogUtil private constructor() {
                     UiOptionItem.from(
                         String.format("%s%%", Helpers.formatFloat(positionPercent.toDouble())),
                         { _ ->
-                            playerData.setSubtitlePosition(position)
+                            playerData.subtitlePosition = position
                             Utils.showPlayerControls(context, false)
                         },
                         Helpers.floatEquals(position, playerData.subtitlePosition)
@@ -541,7 +541,7 @@ class AppDialogUtil private constructor() {
                     UiOptionItem.from(
                         entry.key,
                         { _ ->
-                            playerData.setAspectRatio(entry.value)
+                            playerData.aspectRatio = entry.value
                             onSelectAspectMode.run()
                         },
                         Helpers.floatEquals(playerData.aspectRatio, entry.value)
@@ -593,9 +593,9 @@ class AppDialogUtil private constructor() {
                 UiOptionItem.from(
                     context.getString(R.string.player_remember_speed_none),
                     { _ ->
-                        playerData.setAllSpeedEnabled(false)
-                        playerData.setSpeedPerVideoEnabled(false)
-                        playerData.setSpeedPerChannelEnabled(false)
+                        playerData.applyAllSpeedEnabled(false)
+                        playerData.applySpeedPerVideoEnabled(false)
+                        playerData.applySpeedPerChannelEnabled(false)
                     },
                     !playerData.isAllSpeedEnabled && !playerData.isSpeedPerVideoEnabled
                 )
@@ -604,7 +604,7 @@ class AppDialogUtil private constructor() {
             options.add(
                 UiOptionItem.from(
                     context.getString(R.string.player_remember_speed_all),
-                    { _ -> playerData.setAllSpeedEnabled(true) },
+                    { _ -> playerData.applyAllSpeedEnabled(true) },
                     playerData.isAllSpeedEnabled
                 )
             )
@@ -612,7 +612,7 @@ class AppDialogUtil private constructor() {
             options.add(
                 UiOptionItem.from(
                     context.getString(R.string.player_remember_speed_each),
-                    { _ -> playerData.setSpeedPerVideoEnabled(true) },
+                    { _ -> playerData.applySpeedPerVideoEnabled(true) },
                     playerData.isSpeedPerVideoEnabled
                 )
             )
@@ -620,8 +620,8 @@ class AppDialogUtil private constructor() {
             options.add(
                 UiOptionItem.from(
                     context.getString(R.string.player_speed_per_channel),
-                    { option -> playerData.setSpeedPerChannelEnabled(option.isSelected()) },
-                    playerData.isSpeedPerChannelEnabled()
+                    { option -> playerData.applySpeedPerChannelEnabled(option.isSelected()) },
+                    playerData.isSpeedPerChannelEnabled
                 )
             )
 
@@ -816,7 +816,7 @@ class AppDialogUtil private constructor() {
                     UiOptionItem.from(
                         context.getString(R.string.seek_interval_sec, Helpers.toString(intervalMs / 1_000f)),
                         { _ ->
-                            playerData.setSeekIncrementMs(intervalMs)
+                            playerData.applySeekIncrementMs(intervalMs)
                             if (playerData.seekPreviewMode == PlayerData.SEEK_PREVIEW_CAROUSEL_SLOW) {
                                 Utils.showNotCompatibleMessage(context, R.string.player_seek_preview_carousel_slow)
                             }

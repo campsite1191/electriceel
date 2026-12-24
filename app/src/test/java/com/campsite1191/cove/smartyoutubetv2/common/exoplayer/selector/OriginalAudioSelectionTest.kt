@@ -30,7 +30,7 @@ class OriginalAudioSelectionTest {
     @Before
     fun setUp() {
         manager = TrackSelectorManager(RuntimeEnvironment.getApplication())
-        PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication()).setAudioLanguage("")
+        PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication()).applyAudioLanguage("")
     }
 
     @Test

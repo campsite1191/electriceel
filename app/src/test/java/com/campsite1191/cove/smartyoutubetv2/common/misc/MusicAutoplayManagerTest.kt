@@ -40,7 +40,7 @@ class MusicAutoplayManagerTest {
         musicPlaybackMode = getData().musicPlaybackMode
 
         MediaServiceData.instance().dataApiKey = "key"
-        PlayerDataEntryPoint.from(context).setPlaybackMode(PlayerConstants.PLAYBACK_MODE_PAUSE)
+        PlayerDataEntryPoint.from(context).playbackMode = PlayerConstants.PLAYBACK_MODE_PAUSE
         getData().isEnabled = true
         getData().musicPlaybackMode = PlayerConstants.PLAYBACK_MODE_ALL
 
@@ -52,7 +52,7 @@ class MusicAutoplayManagerTest {
 
     @After
     fun tearDown() {
-        PlayerDataEntryPoint.from(getContext()).setPlaybackMode(playbackMode)
+        PlayerDataEntryPoint.from(getContext()).playbackMode = playbackMode
         getData().isEnabled = isEnabled
         getData().musicPlaybackMode = musicPlaybackMode
         MediaServiceData.instance().dataApiKey = null
