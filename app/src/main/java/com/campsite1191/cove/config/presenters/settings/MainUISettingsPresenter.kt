@@ -979,12 +979,6 @@ class MainUISettingsPresenter @Inject constructor(
     private fun appendCardStyle(settingsPresenter: SettingsRows) {
         val options = mutableListOf<OptionItem>()
 
-        val multilineTitle: OptionItem = UiOptionItem.from(
-            context!!.getString(R.string.card_multiline_title),
-            { option -> mainUIData.isCardMultilineTitleEnabled = option.isSelected() },
-            mainUIData.isCardMultilineTitleEnabled
-        )
-
         val autoScrolledTitle: OptionItem = UiOptionItem.from(
             context!!.getString(R.string.card_auto_scrolled_title),
             { option -> mainUIData.isCardTextAutoScrollEnabled = option.isSelected() },
@@ -1016,7 +1010,6 @@ class MainUISettingsPresenter @Inject constructor(
             mainUIData.isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)
         )
 
-        options.add(multilineTitle)
         options.add(autoScrolledTitle)
         options.add(unlocalizedTitle)
         options.add(shortsDate)

@@ -421,6 +421,24 @@ private fun ShelfRow(
     val gap = with(density) { resources.getDimensionPixelSize(R.dimen.tile_gap).toDp() }
     val topMargin = with(density) { dimenDp(R.dimen.tile_top_margin) }
     val textAreaHeight = with(density) { dimenDp(R.dimen.tile_text_area) }
+    val shorts = shelf.shorts
+
+    fun thumbnailHeightResource(video: Video): Int {
+        val itemKind = LegacyCard.kindOf(video)
+        return when {
+            itemKind == LegacyCard.KIND_CHANNEL -> R.dimen.channel_tile_size
+            itemKind == LegacyCard.KIND_TAB -> R.dimen.tab_tile_height
+            shorts -> R.dimen.shorts_tile_height
+            enlargeRow -> R.dimen.tile_thumb_height_focused_row
+            else -> R.dimen.tile_thumb_height_row
+        }
+    }
+
+    val thumbnailSlotHeight = remember(context, shelfVideos, shorts, enlargeRow, density) {
+        shelfVideos.maxOfOrNull { video ->
+            with(density) { Tiles.size(context, thumbnailHeightResource(video)).toDp() }
+        } ?: 0.dp
+    }
     val kind = shelf.videos.firstOrNull()?.let { LegacyCard.kindOf(it) } ?: LegacyCard.KIND_VIDEO
     val ringRoom = if (kind == LegacyCard.KIND_TAB) {
         with(density) { ceil(resources.getDimension(R.dimen.focus_ring_inset)).toDp() }
@@ -478,7 +496,6 @@ private fun ShelfRow(
                 key = { index, _ -> keys[index] }
             ) { itemIndex, video ->
                 val kindOfVideo = LegacyCard.kindOf(video)
-                val shorts = shelf.shorts
                 val isChannel = kindOfVideo == LegacyCard.KIND_CHANNEL
                 val isTab = kindOfVideo == LegacyCard.KIND_TAB
                 val widthRes = when {
@@ -488,13 +505,7 @@ private fun ShelfRow(
                     enlargeRow -> R.dimen.tile_width_focused_row
                     else -> R.dimen.tile_width_row
                 }
-                val heightRes = when {
-                    isChannel -> R.dimen.channel_tile_size
-                    isTab -> R.dimen.tab_tile_height
-                    shorts -> R.dimen.shorts_tile_height
-                    enlargeRow -> R.dimen.tile_thumb_height_focused_row
-                    else -> R.dimen.tile_thumb_height_row
-                }
+                val heightRes = thumbnailHeightResource(video)
                 val cardWidth = with(density) { Tiles.size(context, widthRes).toDp() }
                 val thumbHeight = with(density) { Tiles.size(context, heightRes).toDp() }
                 val requesterKey = "${shelf.key}:$itemIndex"
@@ -521,6 +532,7 @@ private fun ShelfRow(
                     video = video,
                     thumbWidth = cardWidth,
                     thumbHeight = thumbHeight,
+                    thumbnailSlotHeight = thumbnailSlotHeight,
                     textAreaHeight = if (isTab) 0.dp else textAreaHeight,
                     revision = revision,
                     onClick = { section.onCardClicked(video) },

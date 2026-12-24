@@ -65,6 +65,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.isNotEmpty
 import com.campsite1191.cove.R
@@ -103,7 +104,8 @@ fun VideoCard(
     onFocusChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester? = null,
-    onImageReady: (() -> Unit)? = null
+    onImageReady: (() -> Unit)? = null,
+    thumbnailSlotHeight: Dp = thumbHeight
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -117,13 +119,14 @@ fun VideoCard(
     val isPlaylist = kind == LegacyCard.KIND_PLAYLIST
 
     val mainUiData = remember(context) { MainUIDataEntryPoint.from(context) }
-    val multilineTitle = mainUiData.isCardMultilineTitleEnabled
     val titleAutoScroll = mainUiData.isCardTextAutoScrollEnabled
+    val titleScrollSpeed = mainUiData.cardTextScrollSpeed
     val roundedCorners = mainUiData.isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)
     val previewType = mainUiData.cardPreviewType
     val thumbQuality = mainUiData.thumbQuality
+    val thumbnailTop = (thumbnailSlotHeight - thumbHeight).coerceAtLeast(0.dp) / 2
 
-    val titleLines = if (isChannel || !multilineTitle) 1 else 2
+    val titleLines = 1
     var focused by remember { mutableStateOf(false) }
     var stackColor by remember(video) { mutableStateOf(colorScheme.surfaceContainerHighest) }
     var showPreview by remember(video) { mutableStateOf(false) }
@@ -208,7 +211,7 @@ fun VideoCard(
         }
     }
 
-    val marquee = focused && titleAutoScroll && titleLines == 1 && !isTab
+    val marquee = focused && titleAutoScroll && !isTab
     val cardModifier = Modifier
         .width(thumbWidth)
         .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
@@ -231,11 +234,12 @@ fun VideoCard(
         }
         .drawWithContent {
             val thumbHeightPx = thumbHeight.toPx()
+            val thumbnailTopPx = thumbnailTop.toPx()
             val widthPx = size.width
 
             if (isPlaylist) {
                 val inset = stackInsetPx
-                val stackBottom = -stackGapPx
+                val stackBottom = thumbnailTopPx - stackGapPx
                 val stackTop = stackBottom - stackHeightPx
                 drawRoundRect(
                     color = stackColor,
@@ -250,9 +254,9 @@ fun VideoCard(
             if (ringAlpha > 0f) {
                 val half = ringWidthPx / 2f
                 val left = -ringInsetPx + half
-                val top = -ringInsetPx + half
+                val top = thumbnailTopPx - ringInsetPx + half
                 val right = widthPx + ringInsetPx - half
-                val bottom = thumbHeightPx + ringInsetPx - half
+                val bottom = thumbnailTopPx + thumbHeightPx + ringInsetPx - half
                 val radius = if (isChannel) (right - left) / 2f else (ringRadiusPx - half).coerceAtLeast(0f)
                 drawRoundRect(
                     color = colorScheme.inverseSurface.copy(alpha = ringAlpha),
@@ -266,6 +270,7 @@ fun VideoCard(
         .then(modifier)
 
     Column(modifier = cardModifier) {
+        Spacer(Modifier.height(thumbnailTop))
         Box(
             modifier = Modifier
                 .width(thumbWidth)
@@ -367,6 +372,7 @@ fun VideoCard(
                 }
             }
         }
+        Spacer(Modifier.height(thumbnailTop))
 
         if (!isTab) {
             val horizontalAlignment = if (isChannel) Alignment.CenterHorizontally else Alignment.Start
@@ -390,7 +396,13 @@ fun VideoCard(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .then(if (marquee) Modifier.basicMarquee() else Modifier)
+                        .then(
+                            if (marquee) {
+                                Modifier.basicMarquee(velocity = 30.dp * titleScrollSpeed)
+                            } else {
+                                Modifier
+                            }
+                        )
                 )
 
                 val renderedLine1 = line1Text?.takeIf { it.isNotEmpty() }
