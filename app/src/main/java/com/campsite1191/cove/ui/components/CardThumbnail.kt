@@ -49,7 +49,7 @@ internal object CardThumbnails {
 }
 
 /**
- * Thumbnail of a Compose modern card, drawn in Compose through Coil: the same fallbacks, size
+ * Thumbnail of a Compose Cove card, drawn in Compose through Coil: the same fallbacks, size
  * buckets, image refresh and playlist stack coloring as VideoCardView's card presenter. The image
  * shown before a reload stays underneath until the new one arrives.
  */

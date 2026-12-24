@@ -10,7 +10,7 @@ import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
 
 /**
  * Vertical list of shelves, the rows of a page: Compose content (see [ComposeRowsSection], which draws
- * the shelves with the modern theme and cards) behind the [Section] API its callers use.
+ * the shelves with the Cove theme and cards) behind the [Section] API its callers use.
  *
  * Kept as a thin host so callers keep one type for the rows: titles, per-row adapters and updates,
  * focus/selection, clicks and long clicks to the presenter, scrolling and position all live in the

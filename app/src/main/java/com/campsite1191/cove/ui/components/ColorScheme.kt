@@ -23,17 +23,17 @@ import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 /**
- * Color scheme of the modern interface (User interface > Theme), see values/schemes.xml.
+ * Color scheme of the Cove interface (User interface > Theme), see values/schemes.xml.
  * Layouts read the scheme through theme attributes, code through these helpers.
  */
 object ColorScheme {
     private const val BORDER_SUBTLE_DARK = 0x1F97979F
 
     /**
-     * Call right after {@code setTheme()} with one of the modern themes.
+     * Call right after {@code setTheme()} with one of the Cove themes.
      */
     fun apply(activity: Activity) {
-        apply(activity, R.style.ThemeOverlay_Modern_Window)
+        apply(activity, R.style.ThemeOverlay_Cove_Window)
     }
 
     /**
@@ -44,7 +44,7 @@ object ColorScheme {
     }
 
     /**
-     * Side panels and settings pages (Theme.Modern.Preferences).
+     * Side panels and settings pages (Theme.Cove.Preferences).
      */
     fun applyPreferences(activity: Activity) {
         applyKeepingWindow(activity)
@@ -78,15 +78,15 @@ object ColorScheme {
      * The overlay of a color scheme (MainUIData.ColorScheme.id), 0 for none (the default look).
      */
     fun getOverlayResId(colorSchemeId: Int): Int = when (colorSchemeId) {
-        0 -> R.style.ThemeOverlay_Modern_Scheme_Teal
-        1 -> R.style.ThemeOverlay_Modern_Scheme_DarkGrey
-        2 -> R.style.ThemeOverlay_Modern_Scheme_Red
-        3 -> R.style.ThemeOverlay_Modern_Scheme_Oled_DarkGrey
-        4 -> R.style.ThemeOverlay_Modern_Scheme_Oled_Teal
-        5 -> R.style.ThemeOverlay_Modern_Scheme_Monochrome
-        6 -> R.style.ThemeOverlay_Modern_Scheme_Blue
-        7 -> R.style.ThemeOverlay_Modern_Scheme_Oled_Blue
-        8 -> R.style.ThemeOverlay_Modern_Scheme_ElectricBlue
+        0 -> R.style.ThemeOverlay_Cove_Scheme_Teal
+        1 -> R.style.ThemeOverlay_Cove_Scheme_DarkGrey
+        2 -> R.style.ThemeOverlay_Cove_Scheme_Red
+        3 -> R.style.ThemeOverlay_Cove_Scheme_Oled_DarkGrey
+        4 -> R.style.ThemeOverlay_Cove_Scheme_Oled_Teal
+        5 -> R.style.ThemeOverlay_Cove_Scheme_Monochrome
+        6 -> R.style.ThemeOverlay_Cove_Scheme_Blue
+        7 -> R.style.ThemeOverlay_Cove_Scheme_Oled_Blue
+        8 -> R.style.ThemeOverlay_Cove_Scheme_ElectricBlue
         else -> 0
     }
 
@@ -125,7 +125,7 @@ object ColorScheme {
 
     private fun resolveColor(res: Resources, overlayResId: Int, attr: Int): Int {
         val theme = res.newTheme()
-        theme.applyStyle(R.style.Theme_Modern, true)
+        theme.applyStyle(R.style.Theme_Cove, true)
 
         if (overlayResId != 0) {
             theme.applyStyle(overlayResId, true)
@@ -142,18 +142,18 @@ object ColorScheme {
     }
 
     /**
-     * The modern theme in the colors of the scheme applied, whatever the context's theme.
+     * The Cove theme in the colors of the scheme applied, whatever the context's theme.
      */
     fun schemeThemed(context: Context): Context = schemeThemed(context, MainUIDataEntryPoint.from(context).colorScheme.id)
 
     fun schemeThemed(context: Context, colorSchemeId: Int): Context {
-        val themed = ContextThemeWrapper(context, R.style.Theme_Modern)
+        val themed = ContextThemeWrapper(context, R.style.Theme_Cove)
         applySchemeOverlays(context, themed.getTheme(), colorSchemeId)
         return themed
     }
 
     /**
-     * The text area of a card: the info field of the classic cards in the scheme.
+     * The text area of a card: the info field of the legacy cards in the scheme.
      */
     fun cardBackground(context: Context, focused: Boolean): Int = if (focused) {
         color(context, R.attr.cardSelectedBackground, R.color.card_selected_background_white)
@@ -167,7 +167,7 @@ object ColorScheme {
     fun shelfBackground(context: Context): Int = background(context)
 
     /**
-     * Expanded rail, like the headers of the classic interface.
+     * Expanded rail, like the headers of the legacy interface.
      */
     fun brand(context: Context): Int = color(context, R.attr.Brand, R.color.bg)
 
@@ -200,7 +200,7 @@ object ColorScheme {
     }
 
     /**
-     * Live badge of the tiles (also upcoming and new content): dark red as the classic cards, in every color scheme.
+     * Live badge of the tiles (also upcoming and new content): dark red as the legacy cards, in every color scheme.
      */
     fun liveBackground(context: Context): Drawable {
         val background = DrawableCompat.wrap(

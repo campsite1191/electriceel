@@ -10,7 +10,7 @@ import com.campsite1191.cove.di.ChannelEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.SearchEntryPoint
-import com.campsite1191.cove.manager.MotherActivity
+import com.campsite1191.cove.manager.CoveBaseActivity
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
@@ -56,7 +56,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
      * where the views take them.
      */
     private val resetPresenters = Runnable {
-        MotherActivity.invalidate()
+        CoveBaseActivity.invalidate()
     }
 
     fun setNavigator(navigator: ViewNavigator?) {
@@ -153,7 +153,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
      * The app continue to run in the background.
      */
     fun properlyFinishTheApp(activity: Context) {
-        if (activity is MotherActivity) {
+        if (activity is CoveBaseActivity) {
             Log.d(TAG, "Trying finish the app...")
             isMoveToBackEnabled = true // close all activities below current one
             isFinished = true
@@ -280,12 +280,12 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
         callbacks.forEach { it.run() }
     }
 
-    fun attachActivity(activity: MotherActivity) {
+    fun attachActivity(activity: CoveBaseActivity) {
         currentActivity = WeakReference(activity)
         currentActivityLifecycle = WeakReference(activity)
     }
 
-    fun detachActivity(activity: MotherActivity) {
+    fun detachActivity(activity: CoveBaseActivity) {
         if (currentActivity?.get() === activity) {
             currentActivity = null
         }
@@ -293,10 +293,10 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
 
     companion object {
         private const val TAG = "ViewManager"
-        private var currentActivity: WeakReference<MotherActivity>? = null
-        private var currentActivityLifecycle: WeakReference<MotherActivity>? = null
+        private var currentActivity: WeakReference<CoveBaseActivity>? = null
+        private var currentActivityLifecycle: WeakReference<CoveBaseActivity>? = null
 
-        fun getMotherActivity(view: Any?): MotherActivity? {
+        fun getHostActivity(view: Any?): CoveBaseActivity? {
             return currentActivity?.get()
         }
     }

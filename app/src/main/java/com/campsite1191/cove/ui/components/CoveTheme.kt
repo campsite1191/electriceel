@@ -11,12 +11,12 @@ import androidx.tv.material3.MaterialTheme as TvMaterialTheme
 import androidx.tv.material3.Typography as TvTypography
 
 /**
- * The typography of the modern Compose UI: the Android TV type scale (androidx.tv.material3.Typography,
- * Roboto). Roles keep the library's values unless the modern skin's View styles or 10-ft legibility
+ * The typography of the Cove Compose UI: the Android TV type scale (androidx.tv.material3.Typography,
+ * Roboto). Roles keep the library's values unless the Cove skin's View styles or 10-ft legibility
  * need another size; each override says why.
  */
 val CoveTypography = TvTypography(
-    // The player's title and the sign-in code: 24sp as the scale, medium as Modern.Player.Title
+    // The player's title and the sign-in code: 24sp as the scale, medium as Cove.Player.Title
     headlineSmall = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.Medium),
     // The shelf headers, the search pill and the background video title: shelf_header_size /
     // search_field_text are 18sp, and the shelf header keeps the XML shelf's 24dp line
@@ -37,7 +37,7 @@ val CoveTypography = TvTypography(
 )
 
 /**
- * The Material theme of every modern Compose screen: Material 3 Expressive for Material 3
+ * The Material theme of every Cove Compose screen: Material 3 Expressive for Material 3
  * components, with the TV Material theme and content color kept for the remaining TV components.
  */
 @Composable

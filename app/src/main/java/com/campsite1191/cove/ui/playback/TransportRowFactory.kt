@@ -81,7 +81,7 @@ object TransportRowFactory {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(R.dimen.player_time_height))
         }
 
-        val currentTime = text(context, R.style.Modern_Player_Time).apply {
+        val currentTime = text(context, R.style.Cove_Player_Time).apply {
             id = R.id.current_time
             layoutParams = RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.WRAP_CONTENT, RelativeLayout.LayoutParams.WRAP_CONTENT).apply {
                 addRule(RelativeLayout.ALIGN_PARENT_LEFT)
@@ -90,7 +90,7 @@ object TransportRowFactory {
         }
         timeInfo.addView(currentTime)
 
-        val timeSeparator = text(context, R.style.Modern_Player_Separator).apply {
+        val timeSeparator = text(context, R.style.Cove_Player_Separator).apply {
             id = R.id.time_separator
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             text = context.getString(R.string.player_separator)
@@ -104,7 +104,7 @@ object TransportRowFactory {
         }
         timeInfo.addView(timeSeparator)
 
-        val endingTime = text(context, R.style.Modern_Player_Time).apply {
+        val endingTime = text(context, R.style.Cove_Player_Time).apply {
             id = R.id.ending_time
             isSingleLine = true
             layoutParams = RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.WRAP_CONTENT, RelativeLayout.LayoutParams.WRAP_CONTENT).apply {
@@ -124,14 +124,14 @@ object TransportRowFactory {
                 addRule(RelativeLayout.RIGHT_OF, R.id.current_time)
             }
         }
-        endInfo.addView(text(context, R.style.Modern_Player_Time).apply {
+        endInfo.addView(text(context, R.style.Cove_Player_Time).apply {
             id = R.id.quality_info
             ellipsize = TextUtils.TruncateAt.END
             isSingleLine = true
             visibility = View.GONE
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
         })
-        endInfo.addView(text(context, R.style.Modern_Player_Separator).apply {
+        endInfo.addView(text(context, R.style.Cove_Player_Separator).apply {
             id = R.id.quality_separator
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             text = context.getString(R.string.player_separator)
@@ -141,7 +141,7 @@ object TransportRowFactory {
                 marginEnd = px(R.dimen.player_separator_gap)
             }
         })
-        endInfo.addView(text(context, R.style.Modern_Player_Time).apply {
+        endInfo.addView(text(context, R.style.Cove_Player_Time).apply {
             id = R.id.total_time
             setBackgroundResource(R.drawable.player_live_focus)
             setTextColor(ContextCompat.getColorStateList(context, R.color.player_live_text))

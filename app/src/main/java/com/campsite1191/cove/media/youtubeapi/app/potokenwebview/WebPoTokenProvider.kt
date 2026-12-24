@@ -87,7 +87,7 @@ internal object WebPoTokenProvider {
                     webPoTokenVisitorData = VisitorService.getVisitorData()
 
                     // close the current webPoTokenGenerator on the main thread
-                    // Fixes NullPointerException: android.webkit.WebViewClassic.clearHistory (WebViewClassic.java:3670)
+                    // Fixes NullPointerException: android.webkit.WebViewLegacy.clearHistory (WebViewLegacy.java:3670)
                     release()
 
                     // create a new webPoTokenGenerator

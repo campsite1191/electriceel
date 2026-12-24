@@ -303,7 +303,7 @@ class PlayerTweaksData @Inject constructor(
      * All the buttons of the player in their order, the ones off too. Each row of the player shows its buttons in this order (see
      * [PlayerButtons.getRows]).
      *
-     * @param player [PlayerButtons.PLAYER_CLASSIC] or [PlayerButtons.PLAYER_MODERN]
+     * @param player PlayerButtons.PLAYER_LEGACY or PlayerButtons.PLAYER_COVE
      */
     fun getPlayerButtonsOrder(player: Int): List<Long> {
         val order = playerButtonsOrder[player]
@@ -311,7 +311,7 @@ class PlayerTweaksData @Inject constructor(
     }
 
     /**
-     * @param row e.g. [PlayerButtons.CLASSIC_TOP_ROW]
+     * @param row e.g. [PlayerButtons.TOP_ROW]
      * @return false while the buttons of the row are in their default order
      */
     fun isPlayerButtonsRowReordered(player: Int, row: Int): Boolean {
@@ -502,7 +502,7 @@ class PlayerTweaksData @Inject constructor(
             // TextureView could fix ExoPlayer crashes on older Android
             isTextureViewEnabled = Helpers.parseBoolean(split, 5, false)
             // Need to be enabled (?) on older version of ExoPlayer (e.g. 2.10.6).
-            // It's because there's no tweaks for modern devices.
+            // It's because there's no tweaks for Cove devices.
             isSetOutputSurfaceWorkaroundEnabled = Helpers.parseBoolean(split, 7, true)
             isAudioSyncFixEnabled = Helpers.parseBoolean(split, 8, false)
             isKeepFinishedActivityEnabled = Helpers.parseBoolean(split, 9, false)
@@ -778,7 +778,7 @@ class PlayerTweaksData @Inject constructor(
         const val PLAYER_BUTTONS2_ADDED_DATA = "player_buttons2_added_data"
 
         /**
-         * The order of the buttons of each player, at its index (see [PlayerButtons.PLAYER_CLASSIC]): empty while it was never
+         * The order of the buttons of each player, at its index (see PlayerButtons.PLAYER_LEGACY): empty while it was never
          * changed
          */
         const val PLAYER_BUTTONS_ORDER_DATA = "player_buttons_order_data"

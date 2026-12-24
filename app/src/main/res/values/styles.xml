@@ -269,7 +269,7 @@
         <item name="android:gravity">center_vertical|center_horizontal</item>
     </style>
 
-    <!-- The player description and the classic card's text styles (the layouts' defaults) -->
+    <!-- The player description and the legacy card's text styles (the layouts' defaults) -->
     <style name="Player.Details.Title" parent="">
         <item name="android:textSize">34sp</item>
         <item name="android:textColor">@color/player_controls_text</item>

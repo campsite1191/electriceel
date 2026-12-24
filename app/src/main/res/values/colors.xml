@@ -31,7 +31,7 @@
     <!-- Dot of the player's live indicator: at the live position and behind it (the official app's colors) -->
     <color name="player_live_dot">#FF0033</color>
     <color name="player_live_dot_behind">#AAAAAA</color>
-    <!-- The classic player's live indicator focused (#135): the white of the controls, the text dark on it -->
+    <!-- The legacy player's live indicator focused (#135): the white of the controls, the text dark on it -->
     <color name="player_live_focus">@color/player_controls_text</color>
     <color name="player_live_focus_text">#0F0F0F</color>
 
@@ -141,7 +141,7 @@
     <color name="player_icon_highlight_default">#FF40C4FF</color>
     <color name="player_controls_background_dark">#C0000000</color>
     <color name="player_controls_background_light">#80000000</color>
-    <!-- The classic card layout (ComplexImageCardView) -->
+    <!-- The legacy card layout (ComplexImageCardView) -->
     <color name="legacy_card_title_text">#FFEEEEEE</color>
     <color name="legacy_card_content_text">#B3EEEEEE</color>
     <color name="legacy_card_info_background">#FF37474F</color>

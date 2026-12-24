@@ -8,7 +8,7 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 
 /**
- * Reaches the view manager from the places Hilt can't inject into: the activities' base classes (MotherActivity,
+ * Reaches the view manager from the places Hilt can't inject into: the activities' base classes (CoveBaseActivity,
  * BasePlayerController), the presenters' base class and the static helpers (view utilities, loading, dialogs, crash
  * restorer) and views. They all have a context, and the view manager is a singleton of the app graph, so this narrow
  * entry point avoids threading it through every caller between.

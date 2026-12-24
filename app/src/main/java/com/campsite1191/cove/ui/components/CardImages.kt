@@ -5,7 +5,7 @@ import coil3.network.HttpException
 import com.campsite1191.cove.util.CardImageUrls
 
 /**
- * The images of the cards, shared by the Compose cards (and the modern view card).
+ * The images of the cards, shared by the Compose cards (and the Cove view card).
  */
 object CardImages {
     // The urls the card images are tried from, and the ones that aren't there, of all the cards

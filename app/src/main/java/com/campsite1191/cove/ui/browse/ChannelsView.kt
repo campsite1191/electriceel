@@ -92,7 +92,7 @@ internal data class ChannelScrollRequest(val index: Int, val generation: Long)
  *
  * Groups of the first column are the channels, groups of the second one the uploads.
  *
- * UI setting: the mic and the search box of the top bar filter the channels by name, like the field of the classic look (see
+ * UI setting: the mic and the search box of the top bar filter the channels by name, like the field of the legacy look (see
  * BrowseFragment.isChannelsSearch).
  */
 @SuppressLint("ViewConstructor") // created from code with its presenter, never inflated from a layout
@@ -198,7 +198,7 @@ class ChannelsView(
 
         if (first) {
             showColumn()
-            // The uploads of the first channel, like the classic look
+            // The uploads of the first channel, like the legacy look
             selectedChannel = channelAt(maxOf(selectedIndex, 0))
             handler.post(loadSelectedTask)
         }

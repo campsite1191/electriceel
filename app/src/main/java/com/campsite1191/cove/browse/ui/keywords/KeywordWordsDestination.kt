@@ -56,6 +56,8 @@ import com.campsite1191.cove.ui.components.CoveTheme
 import com.campsite1191.cove.ui.components.Palette
 import com.campsite1191.cove.ui.components.rememberPalette
 import com.campsite1191.cove.view.KeywordWordsView
+import com.campsite1191.cove.view.HostActivityView
+import com.campsite1191.cove.util.Utils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -75,7 +77,9 @@ fun KeywordWordsDestination(
     val mutableState = remember { MutableStateFlow(KeywordWordsUiState()) }
 
     val viewImpl = remember {
-        object : KeywordWordsView {
+        object : KeywordWordsView, HostActivityView {
+            override fun getHostActivity(): android.app.Activity? = Utils.findActivity(context)
+
             override fun update(title: String, description: String, wordsByLetter: Map<String, List<String>>) {
                 mutableState.update { it.update(title, description, wordsByLetter) { word -> presenter.isKeyword(word) } }
             }

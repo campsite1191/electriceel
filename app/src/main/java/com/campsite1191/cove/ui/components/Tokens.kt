@@ -3,7 +3,7 @@ package com.campsite1191.cove.ui.components
 import androidx.compose.ui.unit.dp
 
 /**
- * Design tokens of the modern Compose UI: the shared scale of the shell.
+ * Design tokens of the Cove Compose UI: the shared scale of the shell.
  *
  * Component geometry that only one view uses stays next to it. Typography and colors belong
  * to the Material theme (see CoveTheme); motion belongs to Theme.

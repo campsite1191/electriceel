@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modern interface dimensions: reference px @1080p / 2. See docs/modern-ui/tokens.md -->
+<!-- Cove interface dimensions: reference px @1080p / 2. See docs/Cove-ui/tokens.md -->
 <resources>
     <!-- Top bar -->
     <dimen name="topbar_top">33dp</dimen>
@@ -288,7 +288,7 @@
     <dimen name="state_text_width">560dp</dimen>
     <dimen name="state_title_size">21sp</dimen>
     <dimen name="state_text_size">15sp</dimen>
-    <!-- The app's own dialogs in the modern skins (Modern.EditDialog, DialogLook: SimpleEditDialog, WebProxyDialog) on a
+    <!-- The app's own dialogs in the Cove skins (CoveEditDialog, DialogLook: SimpleEditDialog, WebProxyDialog) on a
          floating panel. At the top of the screen, this far down: a TV's keyboard covers the bottom of the screen without saying so
          (no insets, Gboard's is from 300dp down on a Shield), the windows aren't moved out of its way. As wide as AppDialog's were
          about (65% of the screen). -->

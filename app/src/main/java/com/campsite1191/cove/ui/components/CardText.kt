@@ -25,7 +25,7 @@ import java.util.Locale
 
 /**
  * The text of a card: its second title, the marks of the video and its badge, shared by the Compose cards
- * (and the modern view card).
+ * (and the Cove view card).
  */
 object CardText {
 
@@ -117,7 +117,7 @@ object CardText {
     }
 
     /**
-     * The badge stands out (dark red in the classic look) for new content, a live or an upcoming video
+     * The badge stands out (dark red in the legacy look) for new content, a live or an upcoming video
      */
     fun isBadgeHighlighted(video: Video): Boolean = video.hasNewContent || video.isLive || video.isUpcoming
 

@@ -43,7 +43,7 @@ import com.campsite1191.cove.model.SimpleMediaItem
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.model.errors.CategoryEmptyError
-import com.campsite1191.cove.model.errors.ErrorFragmentData
+import com.campsite1191.cove.model.errors.ErrorData
 import com.campsite1191.cove.model.errors.PasswordError
 import com.campsite1191.cove.model.errors.SignInError
 import com.campsite1191.cove.playback.models.service.VideoStateService
@@ -686,7 +686,7 @@ class BrowsePresenter @Inject constructor(
 
     /**
      * Watch later, History and My videos are grids of one kind, their videos or their shorts (#196): the Videos/Shorts toggle next to
-     * the search box of the modern skins, and next to the account button of the classic one, switches the section shown (see
+     * the search box of the Cove skins, and next to the account button of the legacy one, switches the section shown (see
      * toggleKind). Not History with Hide Shorts History, nor My videos while Hide content hides its shorts: their videos only.
      */
     fun hasKindToggle(sectionId: Int): Boolean = when (sectionId) {
@@ -708,7 +708,7 @@ class BrowsePresenter @Inject constructor(
     /**
      * The Videos/Shorts toggle of the section shown (see hasKindToggle): the other kind, loaded in its own grid, the shorts as the Shorts
      * section shows them. The results of a search of the section go: the next search looks in the kind shown.
-     * @param sectionId the section the view shows, focused here a moment later (e.g. the page of the modern skins, see onSectionFocused)
+     * @param sectionId the section the view shows, focused here a moment later (e.g. the page of the Cove skins, see onSectionFocused)
      */
     fun toggleKind(sectionId: Int) {
         val section = findSectionById(sectionId)
@@ -1002,7 +1002,7 @@ class BrowsePresenter @Inject constructor(
     /**
      * @return false when it isn't pinned: there's no Browse screen
      */
-    fun pinItem(title: String, resId: Int, data: ErrorFragmentData): Boolean {
+    fun pinItem(title: String, resId: Int, data: ErrorData): Boolean {
         if (view == null) {
             return false
         }
@@ -1015,7 +1015,7 @@ class BrowsePresenter @Inject constructor(
         return true
     }
 
-    private fun appendToSections(title: String, resId: Int, data: ErrorFragmentData) {
+    private fun appendToSections(title: String, resId: Int, data: ErrorData) {
         val id = title.hashCode()
         mSections.removeAll { section -> section.id == id }
         mSections.add(BrowseSection(id, title, BrowseSection.TYPE_ERROR, resId, false, data))
@@ -1077,7 +1077,7 @@ class BrowsePresenter @Inject constructor(
 
     /**
      * The section can be searched when it's shown (see canSearchSection), whichever section is focused here: a view shows its section
-     * before it's focused here (e.g. the search box of the modern skins, named after it at once). History, Subscriptions, Watch later
+     * before it's focused here (e.g. the search box of the Cove skins, named after it at once). History, Subscriptions, Watch later
      * and My videos of the account signed in: signed out, History is the videos watched here that take its place, and the others have
      * none.
      */
@@ -2213,7 +2213,7 @@ class BrowsePresenter @Inject constructor(
     }
 
     /**
-     * Shows the section at the top of the sidebar after an account switch (the account button of the Modern skins): the one
+     * Shows the section at the top of the sidebar after an account switch (the account button of the Cove skins): the one
      * shown before was in the old account's sidebar.
      */
     fun selectTopSection() {
@@ -2287,7 +2287,7 @@ class BrowsePresenter @Inject constructor(
         view!!.showProgressBar(false)
 
         if (view!!.isEmpty() || error != null) {
-            val errorFragmentData: ErrorFragmentData
+            val errorFragmentData: ErrorData
             // A source that gave nothing (see Coroutines#NULL_RESULT): empty, or its request failed, which says why and the server's host
             // (e.g. "HTTP 429 (www.youtube.com)"), shown with the content's message
             val isNullResult = ErrorMessages.isNullResult(error)
@@ -2403,7 +2403,7 @@ class BrowsePresenter @Inject constructor(
 
         /**
          * The name of the search of the section (see isSearchable), one in every skin: Search history, Search subscriptions, Search Watch
-         * later or Search My videos. In the search box of the modern skins before a query, on the keyboard of the search in both skins,
+         * later or Search My videos. In the search box of the Cove skins before a query, on the keyboard of the search in both skins,
          * and on the item of its cards' menu (see VideoMenuPresenter).
          */
         fun getSectionSearchName(sectionId: Int): Int = when (sectionId) {

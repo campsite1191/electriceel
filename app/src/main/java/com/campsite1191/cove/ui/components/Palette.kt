@@ -11,7 +11,7 @@ import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.ui.components.ColorScheme
 
 /**
- * Modern skin colors resolved from the activity theme, as Compose [Color]s.
+ * Cove skin colors resolved from the activity theme, as Compose [Color]s.
  */
 data class Palette(
     val primary: Color,

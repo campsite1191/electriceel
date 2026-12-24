@@ -5,7 +5,7 @@ import android.view.animation.LinearInterpolator
 import androidx.core.view.animation.PathInterpolatorCompat
 
 /**
- * Motion tokens of the modern interface. See docs/modern-ui/tokens.md
+ * Motion tokens of the Cove interface. See docs/Cove-ui/tokens.md
  */
 object Theme {
     /** Rail open/close, opacity changes, focus indicator. */

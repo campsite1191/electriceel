@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modern interface palette. Values measured in docs/modern-ui/tokens.md -->
+<!-- Cove interface palette. Values measured in docs/Cove-ui/tokens.md -->
 <resources>
     <!-- A grayed out icon (see ActionHelpers.getIconGrayedOutColor) -->
     <color name="gray">#333333</color>

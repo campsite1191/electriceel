@@ -35,7 +35,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * The app's own dialogs in the modern skin, in the colors of the scheme.
+ * The app's own dialogs in the Cove skin, in the colors of the scheme.
  */
 open class DialogLook protected constructor(
     context: Context,
@@ -66,7 +66,7 @@ open class DialogLook protected constructor(
         ring = 2 * line
     }
 
-    override val theme: Int get() = R.style.Modern_EditDialog
+    override val theme: Int get() = R.style.CoveEditDialog
 
     override fun apply(dialog: AlertDialog, content: ViewGroup) {
         val context = dialog.context

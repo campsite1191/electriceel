@@ -82,7 +82,7 @@ data class RowsState(
 internal data class FocusRequest(val key: String, val generation: Long)
 
 /**
- * The modern rows section (the home page and the other lists of shelves) in Jetpack Compose, with
+ * The Cove rows section (the home page and the other lists of shelves) in Jetpack Compose, with
  * its state in a StateFlow: ShelfListModel applies the VideoGroup actions, every change publishes
  * an immutable snapshot the content collects.
  */

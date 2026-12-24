@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Color scheme attributes: default (Dark Grey) values, the other schemes are overlays in schemes.xml -->
-    <style name="Theme.Modern" parent="App.Theme.Leanback.Browse">
-        <!-- AppCompat's: its widgets in the modern layouts (AppCompatImageView, for app:tint) check the theme is one of its own by
+    <style name="Theme.Cove" parent="App.Theme.Leanback.Browse">
+        <!-- AppCompat's: its widgets in the Cove layouts (AppCompatImageView, for app:tint) check the theme is one of its own by
              this attribute and log an error for each view made under one that isn't. No action bar: true of these screens. -->
         <item name="windowActionBar">false</item>
         <!-- No starting window: Android 11 and older draw it from the manifest theme, before the color scheme and the skin are
              known (a grey screen between two blue ones). The screen before stays until this one draws, in its colors. -->
         <item name="android:windowDisablePreview">true</item>
         <!-- Phone builds (cheap Android boxes) draw a grey highlight on focused views without a focused state: the
-             modern focus is its own ring and colors -->
+             Cove focus is its own ring and colors -->
         <item name="android:defaultFocusHighlightEnabled" tools:targetApi="26">false</item>
         <item name="Background">@color/bg</item>
         <item name="Brand">@color/bg</item>
@@ -40,12 +40,12 @@
         <item name="android:textColor">@color/text_primary</item>
     </style>
 
-    <style name="Theme.Modern.Player" parent="App.Theme.Leanback.Player">
-        <!-- AppCompat's: its widgets in the modern layouts (AppCompatImageView, for app:tint) check the theme is one of its own by
+    <style name="Theme.Cove.Player" parent="App.Theme.Leanback.Player">
+        <!-- AppCompat's: its widgets in the Cove layouts (AppCompatImageView, for app:tint) check the theme is one of its own by
              this attribute and log an error for each view made under one that isn't. No action bar: true of these screens. -->
         <item name="windowActionBar">false</item>
         <!-- Phone builds (cheap Android boxes) draw a grey highlight on focused views without a focused state: the
-             modern focus is its own ring and colors -->
+             Cove focus is its own ring and colors -->
         <item name="android:defaultFocusHighlightEnabled" tools:targetApi="26">false</item>
         <item name="Background">@color/bg</item>
         <item name="Accent">@color/progress</item>
@@ -66,19 +66,19 @@
         <item name="Foreground">@android:color/white</item>
         <item name="android:windowBackground">@android:color/black</item>
         <item name="shelfBackground">?attr/Background</item>
-        <item name="playerDetailsTitleStyle">@style/Modern.Player.Title</item>
-        <item name="playerDetailsSubtitleStyle">@style/Modern.Player.Meta</item>
-        <item name="playerDetailsBodyStyle">@style/Modern.Player.Meta</item>
+        <item name="playerDetailsTitleStyle">@style/Cove.Player.Title</item>
+        <item name="playerDetailsSubtitleStyle">@style/Cove.Player.Meta</item>
+        <item name="playerDetailsBodyStyle">@style/Cove.Player.Meta</item>
     </style>
 
     <!-- The radio buttons and checkboxes of the lists in the panels (see leanback_list_preference_item_single/multi) -->
     <!-- No background: the button has the row's focus (duplicateParentState), its ripple would draw a circle behind the mark -->
-    <style name="Modern.Pref.RadioButton" parent="android:Widget.CompoundButton.RadioButton">
+    <style name="Cove.Pref.RadioButton" parent="android:Widget.CompoundButton.RadioButton">
         <item name="android:button">@drawable/pref_radio</item>
         <item name="android:background">@null</item>
     </style>
 
-    <style name="Modern.Pref.CheckBox" parent="android:Widget.CompoundButton.CheckBox">
+    <style name="Cove.Pref.CheckBox" parent="android:Widget.CompoundButton.CheckBox">
         <item name="android:button">@drawable/pref_checkbox</item>
         <item name="android:background">@null</item>
     </style>
@@ -86,12 +86,12 @@
     <!-- The switches of the panels (SwitchPreference rows and the toggles of the lists, see
          dialog_list_preference_item_switch): on in the accent of the scheme, as the framework draws them in the
          colorAccent, which is white in the panels and vanishes on the white pill of the focused row -->
-    <style name="Modern.Pref.Switch" parent="android:Widget.Material.CompoundButton.Switch">
+    <style name="Cove.Pref.Switch" parent="android:Widget.Material.CompoundButton.Switch">
         <item name="android:thumbTint">@color/switch_thumb</item>
         <item name="android:trackTint">@color/switch_track</item>
     </style>
 
-    <style name="Modern.Player.Title" parent="">
+    <style name="Cove.Player.Title" parent="">
         <item name="android:textSize">@dimen/player_title_size</item>
         <item name="android:textColor">@color/text_primary</item>
         <!-- As the titles of the home feed -->
@@ -101,7 +101,7 @@
         <item name="android:includeFontPadding">false</item>
     </style>
 
-    <style name="Modern.Player.Meta" parent="">
+    <style name="Cove.Player.Meta" parent="">
         <item name="android:textSize">@dimen/player_meta_size</item>
         <item name="android:textColor">@color/player_meta_text</item>
         <item name="android:maxLines">1</item>
@@ -109,7 +109,7 @@
         <item name="android:layout_marginTop">@dimen/player_meta_top</item>
     </style>
 
-    <style name="Modern.Player.Time" parent="">
+    <style name="Cove.Player.Time" parent="">
         <item name="android:textSize">@dimen/player_time_size</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:fontFamily">sans-serif-medium</item>
@@ -117,25 +117,25 @@
     </style>
 
     <!-- The dot between the quality line, the remaining or ending time and the duration -->
-    <style name="Modern.Player.Separator" parent="Modern.Player.Time">
+    <style name="Cove.Player.Separator" parent="Cove.Player.Time">
         <item name="android:textColor">@color/text_secondary</item>
     </style>
 
     <!-- Dialogs as side panels -->
-<!-- The app's own dialogs in the modern skin (SimpleEditDialog, WebProxyDialog, see DialogLook): AppCompat's alert, without
+<!-- The app's own dialogs in the Cove skin (SimpleEditDialog, WebProxyDialog, see DialogLook): AppCompat's alert, without
          AppDialog's panel color on every view. The panel, fields and colors are the scheme's, set once it's shown
          (DialogLook). -->
-    <style name="Modern.EditDialog" parent="Theme.AppCompat.Dialog.Alert">
+    <style name="CoveEditDialog" parent="Theme.AppCompat.Dialog.Alert">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="dialogPreferredPadding">@dimen/edit_dialog_padding</item>
-        <item name="android:windowTitleStyle">@style/Modern.EditDialogTitle</item>
-        <item name="buttonBarStyle">@style/Modern.EditDialogButtonBar</item>
-        <item name="buttonBarNeutralButtonStyle">@style/Modern.EditDialogButton</item>
-        <item name="buttonBarNegativeButtonStyle">@style/Modern.EditDialogButton.End</item>
-        <item name="buttonBarPositiveButtonStyle">@style/Modern.EditDialogButton.End</item>
+        <item name="android:windowTitleStyle">@style/CoveEditDialogTitle</item>
+        <item name="buttonBarStyle">@style/CoveEditDialogButtonBar</item>
+        <item name="buttonBarNeutralButtonStyle">@style/CoveEditDialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/CoveEditDialogButton.End</item>
+        <item name="buttonBarPositiveButtonStyle">@style/CoveEditDialogButton.End</item>
     </style>
 
-    <style name="Modern.EditDialogTitle" parent="">
+    <style name="CoveEditDialogTitle" parent="">
         <item name="android:textSize">18sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/text_primary</item>
@@ -143,7 +143,7 @@
 
     <!-- AppCompat's buttons are 12dp in from the sides of the bar, 4dp from its top and bottom: the sides as far in as the title
          (edit_dialog_padding), the bottom as far from the panel's edge -->
-    <style name="Modern.EditDialogButtonBar" parent="Widget.AppCompat.ButtonBar.AlertDialog">
+    <style name="CoveEditDialogButtonBar" parent="Widget.AppCompat.ButtonBar.AlertDialog">
         <item name="android:paddingStart">10dp</item>
         <item name="android:paddingEnd">10dp</item>
         <item name="android:paddingTop">14dp</item>
@@ -151,7 +151,7 @@
     </style>
 
     <!-- As the editor's buttons: their height, text and font, not in capitals -->
-    <style name="Modern.EditDialogButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+    <style name="CoveEditDialogButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
         <item name="android:minWidth">@dimen/edit_dialog_button_min_width</item>
         <item name="android:minHeight">@dimen/edit_dialog_button_height</item>
         <item name="android:paddingStart">16dp</item>
@@ -166,7 +166,7 @@
         <item name="android:stateListAnimator">@null</item>
     </style>
 
-    <style name="Modern.EditDialogButton.End" parent="Modern.EditDialogButton">
+    <style name="CoveEditDialogButton.End" parent="CoveEditDialogButton">
         <item name="android:layout_marginStart">@dimen/edit_dialog_button_gap</item>
     </style>
 </resources>

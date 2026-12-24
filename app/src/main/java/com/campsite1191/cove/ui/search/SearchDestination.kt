@@ -33,7 +33,7 @@ import com.campsite1191.cove.model.search.vineyard.Tag
 import com.campsite1191.cove.presenter.BrowsePresenter
 import com.campsite1191.cove.presenter.SearchPresenter
 import com.campsite1191.cove.ui.browse.ComposeRowsSection
-import com.campsite1191.cove.ui.common.LeanbackActivity
+import com.campsite1191.cove.ui.common.CoveHostActivity
 import com.campsite1191.cove.ui.components.CoveTheme
 import com.campsite1191.cove.ui.components.Rtl
 import com.campsite1191.cove.ui.components.ShellController
@@ -376,7 +376,7 @@ private class SearchViewHost(
         if (finishAction != null) {
             finishAction()
         } else {
-            (Utils.findActivity(context) as? LeanbackActivity)?.finishReally()
+            (Utils.findActivity(context) as? CoveHostActivity)?.finishReally()
         }
     }
 

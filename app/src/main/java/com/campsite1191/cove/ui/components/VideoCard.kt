@@ -88,7 +88,7 @@ private const val PREVIEW_STOP_DELAY_MS = 500L
 private const val FOCUSED_CARD_SCALE = 1.03f
 
 /**
- * One modern tile (video, playlist, channel or channel tab) drawn in Compose. Sizes, colors, typography,
+ * One Cove tile (video, playlist, channel or channel tab) drawn in Compose. Sizes, colors, typography,
  * badges, focus ring, playlist stack, inline preview and focus prefetch follow the XML/View card.
  */
 @OptIn(ExperimentalFoundationApi::class)

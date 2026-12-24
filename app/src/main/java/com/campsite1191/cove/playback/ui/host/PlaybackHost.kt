@@ -36,6 +36,7 @@ import com.campsite1191.cove.ui.widgets.chat.LiveChatView
 import com.campsite1191.cove.ui.widgets.endscreen.EndScreenView
 import com.campsite1191.cove.ui.widgets.infocard.InfoCardView
 import com.campsite1191.cove.util.Utils
+import com.campsite1191.cove.view.HostActivityView
 import androidx.compose.ui.platform.ComposeView
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.SubtitleView
@@ -44,7 +45,7 @@ import androidx.media3.ui.SubtitleView
  * Fragment hosting the player's controls: the video surface, the controls row and their
  * overlay. An app-owned replacement for the Leanback playback fragment.
  */
-open class PlaybackHost(protected val hostContext: Context) {
+open class PlaybackHost(protected val hostContext: Context) : HostActivityView {
     protected val context: Context get() = hostContext
     protected val view: View? get() = rootView
     protected val resources: android.content.res.Resources get() = hostContext.resources
@@ -56,6 +57,7 @@ open class PlaybackHost(protected val hostContext: Context) {
     protected fun requireContext(): Context = hostContext
     protected fun getActivity(): Activity? = Utils.findActivity(hostContext)
     protected fun getString(resId: Int): String = hostContext.getString(resId)
+    override fun getHostActivity(): Activity? = Utils.findActivity(hostContext)
 
     companion object {
         /** No background. */

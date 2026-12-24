@@ -18,7 +18,7 @@ import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
 import com.campsite1191.cove.presenter.SplashPresenter
-import com.campsite1191.cove.ui.common.LeanbackActivity
+import com.campsite1191.cove.ui.common.CoveHostActivity
 import com.campsite1191.cove.ui.components.ColorScheme
 import com.campsite1191.cove.ui.navigation.BrowseRoute
 import com.campsite1191.cove.ui.navigation.ChannelRoute
@@ -52,7 +52,7 @@ import javax.inject.Inject
  */
 @AndroidEntryPoint
 class CoveActivity :
-    LeanbackActivity(),
+    CoveHostActivity(),
     SplashView,
     ViewManager.ViewNavigator {
     override var newIntent: Intent? = null
@@ -158,7 +158,7 @@ class CoveActivity :
     }
 
     override fun initTheme() {
-        setTheme(R.style.Theme_Modern)
+        setTheme(R.style.Theme_Cove)
         ColorScheme.apply(this)
     }
 

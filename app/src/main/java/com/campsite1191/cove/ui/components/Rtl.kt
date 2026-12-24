@@ -4,7 +4,7 @@ import android.view.KeyEvent
 import android.view.View
 
 /**
- * The modern screens in a right-to-left language (Arabic, Persian, Hebrew) are mirrored, as the classic ones.
+ * The Cove screens in a right-to-left language (Arabic, Persian, Hebrew) are mirrored, as the legacy ones.
  */
 object Rtl {
     fun isRtl(view: View): Boolean = view.layoutDirection == View.LAYOUT_DIRECTION_RTL

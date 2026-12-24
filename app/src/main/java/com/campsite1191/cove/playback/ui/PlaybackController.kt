@@ -74,7 +74,7 @@ import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue.OnActionClickedLi
 import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.PlaybackPresenter
-import com.campsite1191.cove.ui.common.LeanbackActivity
+import com.campsite1191.cove.ui.common.CoveHostActivity
 import com.campsite1191.cove.ui.common.UriBackgroundManager
 import com.campsite1191.cove.ui.mod.leanback.misc.ProgressBarManager
 import com.campsite1191.cove.ui.widgets.chat.LiveChatView
@@ -512,7 +512,7 @@ open class PlaybackController(context: Context) :
     }
 
     /**
-     * A suggestion got the focus: the background follows it (the classic rows and the Compose ones, see
+     * A suggestion got the focus: the background follows it (the legacy rows and the Compose ones, see
      * ComposePlaybackController).
      */
     protected fun setSuggestionBackground(item: Video) {
@@ -798,7 +798,7 @@ open class PlaybackController(context: Context) :
     /**
      * The top right corner clocks (see initializeGlobalClock) show and hide with the controls when they auto-hide (see
      * PlayerClockData, and the clocks button for the video playing). By the alpha of the corner, not its visibility: what goes
-     * below them, the quality info of the modern controls (see ComposePlaybackController.placeAdditionalInfo) and the info card (see
+     * below them, the quality info of the Cove controls (see ComposePlaybackController.placeAdditionalInfo) and the info card (see
      * InfoCardView), stays where it is.
      */
     private fun updateCornerClocks() {
@@ -1077,7 +1077,7 @@ open class PlaybackController(context: Context) :
             result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", metaIcon(R.drawable.ic_thumb_down), " ", video.dislikeCount)
         }
 
-        // Always, unlike the likes and dislikes (Show likes/dislikes count). Before the subscribers: the modern player cuts
+        // Always, unlike the likes and dislikes (Show likes/dislikes count). Before the subscribers: the Cove player cuts
         // the end of a line too long to fit. Kept in one piece where the count has a space (e.g. "1,1 тыс.").
         val commentCount = video.commentCount
         if (context != null && commentCount != null) {
@@ -1254,7 +1254,7 @@ open class PlaybackController(context: Context) :
     }
 
     /**
-     * The video's metadata is in. The seek preview is the Compose transport's now: the modern
+     * The video's metadata is in. The seek preview is the Compose transport's now: the Cove
      * player inits it here (see ComposePlaybackController), and no Leanback seek provider is wired.
      */
     override fun loadStoryboard() {
@@ -1674,7 +1674,7 @@ open class PlaybackController(context: Context) :
     }
 
     override fun updateSuggestions(group: VideoGroup) {
-        // The modern skin draws the suggestions in Compose (see ComposePlaybackController)
+        // The Cove skin draws the suggestions in Compose (see ComposePlaybackController)
     }
 
     override fun removeSuggestions(group: VideoGroup) {
@@ -1705,7 +1705,7 @@ open class PlaybackController(context: Context) :
 
     /* End PlayerController */
 
-    private fun getLeanbackActivity(): LeanbackActivity? = getActivity() as LeanbackActivity?
+    private fun getLeanbackActivity(): CoveHostActivity? = getActivity() as CoveHostActivity?
 
     /** Set by the Compose destination: finishing the screen pops the playback route instead of the activity. */
     var finishAction: (() -> Unit)? = null

@@ -106,13 +106,13 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
 
         /**
          * The dots between the elapsed and the remaining time, and between the quality line and the duration
-         * (modern row only)
+         * (Cove row only)
          */
         val mQualitySeparator: TextView?
         val mTimeSeparator: TextView?
 
         /**
-         * The modern row shows the quality info in the time row, before the ending time. The classic row keeps it hidden.
+         * The Cove row shows the quality info in the time row, before the ending time. The legacy row keeps it hidden.
          */
         val mShowsQualityInfo: Boolean
         val mTopEdge: ViewGroup
@@ -528,7 +528,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
 
         /**
          * On a live stream the total time label is the live indicator: its text and size stay the same, only the color of its
-         * dot tells at the live position or behind it. In the classic layout the "/" before it goes too. It's a button to the live
+         * dot tells at the live position or behind it. In the legacy layout the "/" before it goes too. It's a button to the live
          * position then (see setLiveButton).
          * @param liveState [LIVE_NONE], [LIVE_AT_EDGE] or [LIVE_BEHIND]
          */
@@ -753,7 +753,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         }
 
         /**
-         * Speed, video quality and audio quality, before the ending time (modern row only)
+         * Speed, video quality and audio quality, before the ending time (Cove row only)
          */
         fun setQualityInfo(content: String?) {
             if (!mShowsQualityInfo) {

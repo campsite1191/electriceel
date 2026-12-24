@@ -7,7 +7,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 
 /**
- * Navigation icons of the modern interface (Material Symbols Rounded).
+ * Navigation icons of the Cove interface (Material Symbols Rounded).
  * Selected sections use the filled variant.
  */
 object CoveIcons {
@@ -71,7 +71,7 @@ object CoveIcons {
     }
 
     /**
-     * Modern counterpart of a settings category icon, 0 when there is none.
+     * Cove counterpart of a settings category icon, 0 when there is none.
      */
     @DrawableRes
     fun forSettings(@DrawableRes legacyIcon: Int): Int = settingsIcons[legacyIcon] ?: 0

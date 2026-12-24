@@ -49,7 +49,7 @@ data class SuggestionRowModel(
 data class SuggestionFocusRequest(val row: Int, val item: Int, val generation: Long)
 
 /**
- * The suggestions shown over the modern player, read by Compose and written by ComposePlaybackController
+ * The suggestions shown over the Cove player, read by Compose and written by ComposePlaybackController
  * as the player's VideoGroupObjectAdapters change.
  */
 class PlaybackSuggestionsState {

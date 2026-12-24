@@ -20,6 +20,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.campsite1191.cove.di.WebBrowserEntryPoint
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.view.WebBrowserView
+import com.campsite1191.cove.view.HostActivityView
+import com.campsite1191.cove.util.Utils
 
 /**
  * The in-app web browser: the URL stays in WebBrowserPresenter, which loads it once the WebView is ready.
@@ -32,7 +34,7 @@ fun WebBrowserDestination(
     val context = LocalContext.current
     val currentOnClose = rememberUpdatedState(onClose)
     val presenter = remember { WebBrowserEntryPoint.from(context) }
-    val viewImpl = remember { WebBrowserViewHolder() }
+    val viewImpl = remember { WebBrowserViewHolder(Utils.findActivity(context)) }
     var failure by remember { mutableStateOf<String?>(null) }
 
     DisposableEffect(presenter, viewImpl) {
@@ -81,7 +83,8 @@ fun WebBrowserDestination(
     }
 }
 
-private class WebBrowserViewHolder : WebBrowserView {
+private class WebBrowserViewHolder(private val hostActivity: android.app.Activity?) : WebBrowserView, HostActivityView {
+    override fun getHostActivity(): android.app.Activity? = hostActivity
     private var webView: WebView? = null
     private var pendingUrl: String? = null
 

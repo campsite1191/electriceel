@@ -14,11 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentActivity
-import androidx.fragment.app.FragmentContainerView
-import androidx.fragment.app.FragmentManager
-import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -38,10 +33,13 @@ import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.di.SettingsCardsEntryPoint
 import com.campsite1191.cove.di.SignInPresenterEntryPoint
 import com.campsite1191.cove.di.WebBrowserEntryPoint
-import com.campsite1191.cove.ui.browse.BrowseFragment
+import com.campsite1191.cove.ui.browse.BrowseDestination
+import com.campsite1191.cove.ui.browse.BrowseHandle
 import com.campsite1191.cove.ui.dialogs.AppDialogHost
-import com.campsite1191.cove.ui.channel.ChannelFragment
-import com.campsite1191.cove.ui.channel.ChannelUploadsFragment
+import com.campsite1191.cove.ui.channel.ChannelDestination
+import com.campsite1191.cove.ui.channel.ChannelHandle
+import com.campsite1191.cove.ui.channel.ChannelUploadsDestination
+import com.campsite1191.cove.ui.channel.ChannelUploadsHandle
 import com.campsite1191.cove.ui.playback.PlaybackDestination
 import com.campsite1191.cove.ui.playback.PlaybackHandle
 import com.campsite1191.cove.ui.search.SearchDestination
@@ -52,16 +50,6 @@ import com.campsite1191.cove.ui.signin.SignInDestination
 import com.campsite1191.cove.ui.signin.SignInDestinationHandle
 import com.campsite1191.cove.ui.webbrowser.WebBrowserDestination
 
-/** The tag of the browse fragment while its conversion is in progress. */
-const val BROWSE_FRAGMENT_TAG = "browse"
-const val CHANNEL_FRAGMENT_TAG = "channel"
-const val CHANNEL_UPLOADS_FRAGMENT_TAG = "channel_uploads"
-const val SETTINGS_FRAGMENT_TAG = "settings"
-const val KEYWORD_WORDS_FRAGMENT_TAG = "keyword_words"
-const val WEB_BROWSER_FRAGMENT_TAG = "web_browser"
-const val SIGN_IN_FRAGMENT_TAG = "sign_in"
-const val PLAYBACK_FRAGMENT_TAG = "playback"
-
 @Composable
 fun CoveNavHost(
     state: CoveNavigationState,
@@ -71,8 +59,6 @@ fun CoveNavHost(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val fragmentManager = (context as? FragmentActivity)?.supportFragmentManager
-
     LaunchedEffect(navController) { onNavControllerCreated(navController) }
 
     DisposableEffect(navController, lifecycleOwner) {
@@ -201,11 +187,18 @@ fun CoveNavHost(
         modifier = modifier
     ) {
         composable<BrowseRoute> {
-            FragmentDestination(
-                fragmentManager = fragmentManager,
-                containerId = R.id.browse_container,
-                tag = BROWSE_FRAGMENT_TAG
-            ) { BrowseFragment() }
+            var browseHandle by remember { mutableStateOf<BrowseHandle?>(null) }
+            val handle = remember {
+                object : DestinationHandle {
+                    override fun onKeyDown(keyCode: Int): Boolean = browseHandle?.onKeyDown(keyCode) == true
+                    override fun onBackPressed(): Boolean = browseHandle?.onBackPressed() == true
+                }
+            }
+            DisposableEffect(Unit) {
+                state.setHandle(handle)
+                onDispose { state.clearHandle(handle) }
+            }
+            BrowseDestination(onHandleAvailable = { browseHandle = it })
         }
 
         composable<SearchRoute> {
@@ -238,49 +231,42 @@ fun CoveNavHost(
 
         composable<ChannelRoute> { entry ->
             val route = entry.toRoute<ChannelRoute>()
-            FragmentDestination(
-                fragmentManager = fragmentManager,
-                containerId = R.id.channel_container,
-                tag = CHANNEL_FRAGMENT_TAG
-            ) {
-                ChannelEntryPoint.from(context).setChannelId(route.channelId)
-                ChannelFragment()
-            }
+            var channelHandle by remember { mutableStateOf<ChannelHandle?>(null) }
             val handle = remember {
                 object : DestinationHandle {
-                    override fun onKeyDown(keyCode: Int): Boolean =
-                        (fragmentManager?.findFragmentByTag(CHANNEL_FRAGMENT_TAG) as? ChannelFragment)?.onUpKey() == true
-                    override fun onBackPressed(): Boolean = false
+                    override fun onKeyDown(keyCode: Int): Boolean = channelHandle?.onKeyDown(keyCode) == true
                 }
             }
             DisposableEffect(Unit) {
                 state.setHandle(handle)
                 onDispose { state.clearHandle(handle) }
             }
+            ChannelDestination(
+                channelId = route.channelId,
+                onFinish = { navController.popBackStack() },
+                onHandleAvailable = { channelHandle = it }
+            )
         }
 
         composable<ChannelUploadsRoute> { entry ->
             val route = entry.toRoute<ChannelUploadsRoute>()
-            FragmentDestination(
-                fragmentManager = fragmentManager,
-                containerId = R.id.channel_uploads_container,
-                tag = CHANNEL_UPLOADS_FRAGMENT_TAG
-            ) {
-                ChannelUploadsEntryPoint.from(context).setChannelIds(route.channelId, route.playlistId)
-                ChannelUploadsFragment()
-            }
+            var uploadsHandle by remember { mutableStateOf<ChannelUploadsHandle?>(null) }
             val handle = remember {
                 object : DestinationHandle {
-                    override fun onKeyDown(keyCode: Int): Boolean =
-                        (fragmentManager?.findFragmentByTag(CHANNEL_UPLOADS_FRAGMENT_TAG) as? ChannelUploadsFragment)?.onUpKey() == true
-                    override fun onBackPressed(): Boolean =
-                        (fragmentManager?.findFragmentByTag(CHANNEL_UPLOADS_FRAGMENT_TAG) as? ChannelUploadsFragment)?.onBackPressed() == true
+                    override fun onKeyDown(keyCode: Int): Boolean = uploadsHandle?.onKeyDown(keyCode) == true
+                    override fun onBackPressed(): Boolean = uploadsHandle?.onBackPressed() == true
                 }
             }
             DisposableEffect(Unit) {
                 state.setHandle(handle)
                 onDispose { state.clearHandle(handle) }
             }
+            ChannelUploadsDestination(
+                channelId = route.channelId,
+                playlistId = route.playlistId,
+                onFinish = { navController.popBackStack() },
+                onHandleAvailable = { uploadsHandle = it }
+            )
         }
 
         composable<SettingsRoute> { entry ->
@@ -356,34 +342,4 @@ fun CoveNavHost(
     }
     AppDialogHost(state = state)
     }
-}
-
-@Composable
-private fun FragmentDestination(
-    fragmentManager: FragmentManager?,
-    containerId: Int,
-    tag: String,
-    createFragment: () -> Fragment
-) {
-    if (fragmentManager == null) return
-    var transactionQueued by remember { mutableStateOf(false) }
-
-    DisposableEffect(fragmentManager) {
-        onDispose {
-            val fragment = fragmentManager.findFragmentByTag(tag)
-            if (fragment != null) fragmentManager.commit { remove(fragment) }
-        }
-    }
-
-    AndroidView(
-        factory = { context ->
-            FragmentContainerView(context).apply { id = containerId }
-        },
-        update = { container ->
-            if (!transactionQueued && fragmentManager.findFragmentByTag(tag) == null) {
-                transactionQueued = true
-                fragmentManager.commit { replace(container.id, createFragment(), tag) }
-            }
-        }
-    )
 }

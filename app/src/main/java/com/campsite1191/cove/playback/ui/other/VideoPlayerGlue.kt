@@ -125,7 +125,7 @@ open class VideoPlayerGlue(
     }
 
     override fun onCreatePrimaryActions(adapter: ArrayObjectAdapter) {
-        val shownActions = getShownActions(PlayerButtons.PLAYER_CLASSIC, PlayerButtons.CLASSIC_TOP_ROW)
+        val shownActions = getShownActions(PlayerButtons.PLAYER_LEGACY, PlayerButtons.TOP_ROW)
 
         // Order matters, super.onCreatePrimaryActions() will create the play / pause action.
         // Will display as follows:
@@ -137,7 +137,7 @@ open class VideoPlayerGlue(
 
         // While the row is in its default order, next frame stays where it always was: between play/pause and previous
         val nextFrame = actions[com.campsite1191.cove.R.id.action_next_frame]?.let { leanbackActions[it.id] }
-        if (!playerTweaksData.isPlayerButtonsRowReordered(PlayerButtons.PLAYER_CLASSIC, PlayerButtons.CLASSIC_TOP_ROW) &&
+        if (!playerTweaksData.isPlayerButtonsRowReordered(PlayerButtons.PLAYER_LEGACY, PlayerButtons.TOP_ROW) &&
             nextFrame != null && shownActions.remove(nextFrame)
         ) {
             adapter.add(nextFrame)
@@ -160,20 +160,20 @@ open class VideoPlayerGlue(
         // Does nothing
         super.onCreateSecondaryActions(adapter)
 
-        adapter.addAll(adapter.size(), getShownActions(PlayerButtons.PLAYER_CLASSIC, PlayerButtons.CLASSIC_BOTTOM_ROW))
+        adapter.addAll(adapter.size(), getShownActions(PlayerButtons.PLAYER_LEGACY, PlayerButtons.BOTTOM_ROW))
     }
 
     /**
      * The buttons of the player that are on, in its order (Player buttons, see PlayerTweaksData#getPlayerButtonsOrder)
      *
-     * @param player [PlayerButtons.PLAYER_CLASSIC] or [PlayerButtons.PLAYER_MODERN]
+     * @param player PlayerButtons.PLAYER_LEGACY or PlayerButtons.PLAYER_COVE
      */
     protected open fun getShownActions(player: Int): List<Action> = getShownActions(player, PlayerButtons.getButtons(player))
 
     /**
      * The buttons of a row of the player that are on, in its order
      *
-     * @param row e.g. [PlayerButtons.CLASSIC_TOP_ROW]
+     * @param row e.g. [PlayerButtons.TOP_ROW]
      */
     protected open fun getShownActions(player: Int, row: Int): MutableList<Action> = getShownActions(player, PlayerButtons.getRows(player).get(row).buttons)
 
@@ -191,7 +191,7 @@ open class VideoPlayerGlue(
     }
 
     /**
-     * The app-owned actions of the player that are on, in its order: what the modern player shows.
+     * The app-owned actions of the player that are on, in its order: what the Cove player shows.
      */
     protected fun getShownPlaybackActions(player: Int): MutableList<PlaybackAction> = getShownPlaybackActions(player, PlayerButtons.getButtons(player))
 
@@ -235,7 +235,7 @@ open class VideoPlayerGlue(
     override fun onActionLongClicked(action: PlaybackAction): Boolean = dispatchLongClickAction(action)
 
     /**
-     * Clicks an app-owned action (the modern Compose pills): the classic row dispatches it through
+     * Clicks an app-owned action (the Cove Compose pills): the legacy row dispatches it through
      * its Leanback bridge, so both paths share the same handling.
      */
     fun onPlaybackActionClicked(action: PlaybackAction) {
@@ -247,7 +247,7 @@ open class VideoPlayerGlue(
         }
     }
 
-    /** Long clicks an app-owned action (the modern Compose pills). */
+    /** Long clicks an app-owned action (the Cove Compose pills). */
     fun onPlaybackActionLongClicked(action: PlaybackAction): Boolean {
         val leanbackAction = leanbackActions[action.id]
         return if (leanbackAction != null) {
@@ -431,7 +431,7 @@ open class VideoPlayerGlue(
             return false
         }
 
-        // The app-owned action behind the classic row's bridge
+        // The app-owned action behind the legacy row's bridge
         if (action is LeanbackPlaybackAction) {
             val playbackAction = action.delegate
 
@@ -480,7 +480,7 @@ open class VideoPlayerGlue(
     }
 
     private fun dispatchLongClickAction(action: PlaybackAction): Boolean {
-        // Only actions the classic row bridges are handled, as before: match the bridge's own
+        // Only actions the legacy row bridges are handled, as before: match the bridge's own
         // delegate, not just an action that shares its id.
         val leanbackAction = leanbackActions[action.id]
         if (leanbackAction?.delegate !== action) {
@@ -522,7 +522,7 @@ open class VideoPlayerGlue(
         }
     }
 
-    /** Mirrors the app-owned action into the classic row's bridge, then redraws it. */
+    /** Mirrors the app-owned action into the legacy row's bridge, then redraws it. */
     protected open fun invalidatePlaybackAction(action: PlaybackAction?) {
         if (action != null) {
             val leanbackAction = leanbackActions[action.id]

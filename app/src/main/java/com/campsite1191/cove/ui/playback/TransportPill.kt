@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import com.campsite1191.cove.playback.ui.actions.PlaybackAction
 
 /**
- * One action pill of the modern player controls: the app-owned [PlaybackAction] and what it shows
+ * One action pill of the Cove player controls: the app-owned [PlaybackAction] and what it shows
  * at this snapshot. [CoveVideoPlayerGlue] republishes the list when an action changes.
  */
 class TransportPill(

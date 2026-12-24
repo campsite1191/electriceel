@@ -14,7 +14,7 @@ import androidx.media3.ui.compose.PlayerSurface
 import androidx.media3.ui.compose.SURFACE_TYPE_SURFACE_VIEW
 
 /**
- * The video surface of the modern player, for [VideoSurface]: the player it shows (null
+ * The video surface of the Cove player, for [VideoSurface]: the player it shows (null
  * while none is made) and the surface type it renders it on.
  */
 class VideoSurfaceState {
@@ -27,7 +27,7 @@ class VideoSurfaceState {
     var surfaceType by mutableIntStateOf(SURFACE_TYPE_SURFACE_VIEW)
 }
 
-/** The Compose host of [PlayerSurface] for the modern player. */
+/** The Compose host of [PlayerSurface] for the Cove player. */
 fun createVideoSurface(context: Context, state: VideoSurfaceState): ComposeView = ComposeView(context).apply {
     setContent { VideoSurface(state) }
 }

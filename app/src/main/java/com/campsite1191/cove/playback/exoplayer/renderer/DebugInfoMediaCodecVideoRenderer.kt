@@ -169,14 +169,14 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
     override fun codecNeedsSetOutputSurfaceWorkaround(name: String): Boolean {
         // Null surface error on Android 9 (VERSION.SDK_INT >= 28) and above (appears on background audio playback)
         // Need to be enabled on older version of ExoPlayer (e.g. 2.10.6).
-        // It's because there's no tweaks for modern devices.
+        // It's because there's no tweaks for Cove devices.
         return mIsSetOutputSurfaceWorkaroundEnabled || super.codecNeedsSetOutputSurfaceWorkaround(name)
     }
 
     /**
      * Null surface error on Android 9 (VERSION.SDK_INT >= 28) and above (appears on background audio playback)<br></br>
      * Need to be enabled on older version of ExoPlayer (e.g. 2.10.6).<br></br>
-     * It's because there's no tweaks for modern devices.
+     * It's because there's no tweaks for Cove devices.
      */
     fun enableSetOutputSurfaceWorkaround(enable: Boolean) {
         mIsSetOutputSurfaceWorkaroundEnabled = enable

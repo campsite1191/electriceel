@@ -16,7 +16,7 @@ import com.campsite1191.cove.di.ExploreTopicsDataEntryPoint
 import com.campsite1191.cove.di.ShowsDataEntryPoint
 import com.campsite1191.cove.di.TopChannelsDataEntryPoint
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint
-import com.campsite1191.cove.manager.MotherActivity
+import com.campsite1191.cove.manager.CoveBaseActivity
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
@@ -942,15 +942,15 @@ class MainUISettingsPresenter @Inject constructor(
         for (colorScheme in colorSchemes) {
             val schemeOption: OptionItem = UiOptionItem.from(
                 context!!.getString(colorScheme.nameResId),
-                // The screen behind the panel takes the new colors at once, the others as they come back (see MotherActivity).
+                // The screen behind the panel takes the new colors at once, the others as they come back (see CoveBaseActivity).
                 // Custom as any other: its theme, the default one until one is made (Customize theme, below the list).
                 {
                     mainUIData.colorScheme = colorScheme
-                    MotherActivity.onThemePicked(context!!)
+                    CoveBaseActivity.onThemePicked(context!!)
                 },
                 colorScheme == mainUIData.colorScheme
             )
-            // The modern settings page shows the schemes as tiles of their colors (see DialogPageView)
+            // The Cove settings page shows the schemes as tiles of their colors (see DialogPageView)
             schemeOption.setSwatchId(colorScheme.id)
             styleOptions.add(schemeOption)
         }

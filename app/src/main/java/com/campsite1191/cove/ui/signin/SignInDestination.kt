@@ -57,6 +57,7 @@ import com.campsite1191.cove.ui.components.rememberPalette
 import com.campsite1191.cove.util.QrCodeEncoder
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.view.SignInView
+import com.campsite1191.cove.view.HostActivityView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -97,7 +98,9 @@ fun SignInDestination(
     val mutableState = remember { MutableStateFlow(placeholderState(context)) }
 
     val viewImpl = remember {
-        object : SignInView {
+        object : SignInView, HostActivityView {
+            override fun getHostActivity(): android.app.Activity? = Utils.findActivity(currentContext.value)
+
             override fun showCode(userCode: String, signInUrl: String) {
                 showCode(userCode, signInUrl, signInUrl)
             }

@@ -111,7 +111,7 @@ interface OptionItem {
     fun getIconUrl(): String?
 
     /**
-     * Of a radio list of color schemes: the scheme's id (MainUIData.ColorScheme), its colors shown as a tile on the modern
+     * Of a radio list of color schemes: the scheme's id (MainUIData.ColorScheme), its colors shown as a tile on the Cove
      * settings page. -1: none.
      */
     fun setSwatchId(swatchId: Int)

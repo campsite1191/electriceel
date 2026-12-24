@@ -10,38 +10,38 @@ import com.campsite1191.cove.R
  */
 object PlayerButtons {
     /**
-     * The player of the classic skin: two rows of buttons, under the progress bar
+     * The player of the old skin: two rows of buttons, under the progress bar
      */
-    const val PLAYER_CLASSIC = 0
+    const val PLAYER_LEGACY = 0
 
     /**
-     * The player of the modern skin: one row, previous, play/pause and next in the middle and the others in groups on both
+     * The player of the Cove UI: one row, previous, play/pause and next in the middle and the others in groups on both
      * sides
      */
-    const val PLAYER_MODERN = 1
+    const val PLAYER_COVE = 1
     const val PLAYER_COUNT = 2
 
     /**
-     * The classic player's top row, after play/pause, previous and next. The clocks are here: the default buttons fill the other
+     * The old player's top row, after play/pause, previous and next. The clocks are here: the default buttons fill the other
      * row.
      */
-    const val CLASSIC_TOP_ROW = 0
-    const val CLASSIC_BOTTOM_ROW = 1
+    const val TOP_ROW = 0
+    const val BOTTOM_ROW = 1
 
     /**
-     * The modern player's start pill: avatar, description, timestamps, video links, subscription, auto-play, next frame
+     * The Cove player's start pill: avatar, description, timestamps, video links, subscription, auto-play, next frame
      */
-    const val MODERN_LEFT = 0
+    const val GROUP_FIRST = 0
 
     /**
-     * The modern player's social buttons: in the pill of the side that keeps the two pills closest in width (see ControlBar)
+     * The Cove player's social buttons: in the pill of the side that keeps the two pills closest in width (see ControlBar)
      */
-    const val MODERN_SOCIAL = 1
+    const val GROUP_SECOND = 1
 
     /**
-     * The modern player's end pill: everything else
+     * The Cove player's end pill: everything else
      */
-    const val MODERN_RIGHT = 2
+    const val GROUP_THIRD = 2
 
     /**
      * Buttons of a row of a player, in their default order
@@ -146,7 +146,7 @@ object PlayerButtons {
     }
 
     /**
-     * @param player [PLAYER_CLASSIC] or [PLAYER_MODERN]
+     * @param player [PLAYER_LEGACY] or [PLAYER_COVE]
      */
     fun getRows(player: Int): List<Row> = ROWS[player]
 

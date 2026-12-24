@@ -43,7 +43,7 @@ import com.campsite1191.cove.ui.components.CoveTheme
 import com.campsite1191.cove.ui.components.rememberPalette
 
 /**
- * State of the Compose top bar over the modern player, updated by ComposePlaybackController with what
+ * State of the Compose top bar over the Cove player, updated by ComposePlaybackController with what
  * the player glue holds: the title and the metadata line (with its icon spans).
  */
 class PlayerTopBarState {
@@ -61,7 +61,7 @@ fun ComposeView.setPlayerTopBarContent(state: PlayerTopBarState) {
 }
 
 /**
- * The top bar of the modern player: title over the metadata line, at the player's margin. The
+ * The top bar of the Cove player: title over the metadata line, at the player's margin. The
  * corner clock isn't here: it keeps its own view over the scrim (see playback_host.xml).
  */
 @Composable

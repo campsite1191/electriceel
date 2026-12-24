@@ -271,7 +271,7 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
             val video = videoItems[i]
             val group = video.group
             // Only where its group is shown: not a card lent to another list (e.g. the first cards of a short row moved to the row
-            // before, see GridFragmentHelper.findRelatedAdapter), which its group no longer has
+            // before, see GridHelper.findRelatedAdapter), which its group no longer has
             val groupShown = if (group != null && videoGroups.contains(group)) shown[group] else null
 
             if (groupShown != null && !groupShown.contains(video)) {

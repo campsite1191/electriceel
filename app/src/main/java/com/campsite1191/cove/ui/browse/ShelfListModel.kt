@@ -1,7 +1,7 @@
 package com.campsite1191.cove.ui.browse
 
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
-import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
+import com.campsite1191.cove.browse.ui.video.GridHelper
 import com.campsite1191.cove.browse.ui.video.HiddenRows
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
@@ -11,7 +11,7 @@ import com.campsite1191.cove.util.prefs.GlobalPreferences
 
 /**
  * Shelves (rows) of a section.
- * Applies VideoGroup actions with the same semantics as the classic rows fragment.
+ * Applies VideoGroup actions with the same semantics as the legacy rows fragment.
  */
 class ShelfListModel(
     private val listener: Listener
@@ -87,7 +87,7 @@ class ShelfListModel(
             return
         }
 
-        val existing = GridFragmentHelper.findRelatedAdapter(adapters, group) { _: Boolean -> }
+        val existing = GridHelper.findRelatedAdapter(adapters, group) { _: Boolean -> }
 
         if (existing != null) {
             existing.add(group)

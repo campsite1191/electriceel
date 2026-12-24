@@ -188,7 +188,7 @@ class SettingsSearchBar private constructor(
                 return@setOnKeyListener true
             }
 
-            // Past the end of the text: the history button. Not left to the focus search: the Browse screen of the classic
+            // Past the end of the text: the history button. Not left to the focus search: the Browse screen of the legacy
             // skin takes that key to the cards.
             if (keyCode == getKeyToEnd() && searchField.selectionEnd == searchField.length()) {
                 historyButton.requestFocus()
@@ -248,7 +248,7 @@ class SettingsSearchBar private constructor(
                 return@setOnKeyListener true
             }
 
-            // Back to the field: the Browse screen of the classic skin takes that key to its sidebar
+            // Back to the field: the Browse screen of the old skin takes that key to its sidebar
             if (keyCode == getKeyToStart()) {
                 searchField.requestFocus()
                 return@setOnKeyListener true
@@ -521,7 +521,7 @@ class SettingsSearchBar private constructor(
         fun isClearRow(position: Int): Boolean = hasClearRow && position == count - 1
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-            val view = convertView ?: inflater.inflate(R.layout.settings_search_row, parent, false)
+            val view = convertView ?: createSettingsSearchRow(parent.context)
             view.findViewById<TextView>(R.id.settings_search_row_title).text = getItem(position)
             view.findViewById<View>(R.id.settings_search_row_where).visibility = View.GONE
 
@@ -543,7 +543,7 @@ class SettingsSearchBar private constructor(
         }
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-            val view = convertView ?: inflater.inflate(R.layout.settings_search_row, parent, false)
+            val view = convertView ?: createSettingsSearchRow(parent.context)
             val entry = getItem(position)
 
             if (entry != null) {
@@ -569,7 +569,7 @@ class SettingsSearchBar private constructor(
         /**
          * Shows the bar until [detach]
          *
-         * @param root a view with the bar in it (settings_search_bar): the classic cards (settings_cards), the modern settings page
+         * @param root a view with the bar in it (settings_search_bar): the legacy cards (settings_cards), the Cove settings page
          * @param titleView the title the bar sits under, where its text starts, in the same parent as the bar. The screen leaves
          * room for the bar under it (see SettingsCardsLayout, settings_list_top_under_search).
          * @param runWithPassword runs a setting opened from the search, as a card

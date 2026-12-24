@@ -26,7 +26,7 @@ import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import androidx.recyclerview.widget.RecyclerView
 import com.campsite1191.cove.R
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
-import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
+import com.campsite1191.cove.browse.ui.video.GridHelper
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.controllers.VideoLoaderController
@@ -47,7 +47,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Player with the modern controls overlay. Playback logic is inherited unchanged.
+ * Player with the Cove controls overlay. Playback logic is inherited unchanged.
  *
  * The suggestions are Compose rows over the video (see PlaybackSuggestions), not Leanback rows. The
  * controls are Compose too (times, seek bar with the storyboard preview, play/pause and the action
@@ -70,7 +70,7 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
     private var video: Video? = null
     private var isShortsMode = false
 
-    // Suggestions: the Compose host, its rows and the adapters behind them (the classic Leanback rows
+    // Suggestions: the Compose host, its rows and the adapters behind them (the legacy Leanback rows
     // stay only in the base fragment's path)
     private var suggestionsCompose: ComposeView? = null
     private val suggestionsState = PlaybackSuggestionsState()
@@ -459,7 +459,7 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
     private fun rowSizeResIds(group: VideoGroup): IntArray = if (group.isChapters()) {
         intArrayOf(R.dimen.player_chapter_width, R.dimen.player_chapter_thumb_height)
     } else {
-        // Shorts are drawn as the other cards in the modern skin
+        // Shorts are drawn as the other cards in the Cove skin
         intArrayOf(R.dimen.player_tile_width, R.dimen.player_tile_thumb_height)
     }
 
@@ -485,7 +485,7 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
             return
         }
 
-        val existingAdapter = GridFragmentHelper.findRelatedAdapter(suggestionAdapters, group) { }
+        val existingAdapter = GridHelper.findRelatedAdapter(suggestionAdapters, group) { }
 
         if (existingAdapter == null) {
             val adapter = VideoGroupObjectAdapter(group)
@@ -1093,7 +1093,7 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
         view.setActiveBarHeight(resources.getDimensionPixelSize(R.dimen.player_bar_active_height))
         view.setActiveRadius(resources.getDimensionPixelSize(R.dimen.player_knob_radius))
         view.setTrackColor(ContextCompat.getColor(requireContext(), R.color.white_30))
-        // The played part in the color of the scheme (as the classic player), focused or not: the focus shows as the taller
+        // The played part in the color of the scheme (as the legacy player), focused or not: the focus shows as the taller
         // bar and its knob
         val accent = ColorScheme.accent(requireContext())
         view.setProgressColor(accent)

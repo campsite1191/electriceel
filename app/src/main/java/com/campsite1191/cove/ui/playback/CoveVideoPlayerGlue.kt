@@ -18,7 +18,7 @@ import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowP
 import com.campsite1191.cove.ui.components.ColorScheme
 
 /**
- * Player glue of the modern interface: single controls row with modern layouts.
+ * Player glue of the Cove interface: single controls row with Cove layouts.
  */
 class CoveVideoPlayerGlue(
     context: Context,
@@ -39,7 +39,7 @@ class CoveVideoPlayerGlue(
 
     private var qualityInfo: String? = null
     private var seekSegments: List<SeekBarSegment> = emptyList()
-    private var modernActions: List<PlaybackAction> = emptyList()
+    private var shownActions: List<PlaybackAction> = emptyList()
 
     override fun onCreateRowPresenter(): PlaybackRowPresenter {
         val presenter = super.onCreateRowPresenter()
@@ -82,16 +82,16 @@ class CoveVideoPlayerGlue(
 
     override fun onCreateSecondaryActions(adapter: ArrayObjectAdapter) {
         // The app-owned actions are what the Compose pills show: the Leanback action bar is not bound
-        modernActions = getShownPlaybackActions(PlayerButtons.PLAYER_MODERN)
+        shownActions = getShownPlaybackActions(PlayerButtons.PLAYER_COVE)
         publishPills()
     }
 
     /** The shown actions, with the labels, icons and groups the pills draw. */
     private fun publishPills() {
         val state = transportState ?: return
-        val pills = ArrayList<TransportPill>(modernActions.size)
+        val pills = ArrayList<TransportPill>(shownActions.size)
 
-        for (action in modernActions) {
+        for (action in shownActions) {
             val actionId = action.id
             val label = if (!TextUtils.isEmpty(action.label1)) action.label1 else action.label2
             val description = if (TextUtils.isEmpty(action.label2)) action.label1 else action.label2

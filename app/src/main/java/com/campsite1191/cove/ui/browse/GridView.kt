@@ -69,7 +69,7 @@ internal data class GridScrollRequest(val index: Int, val generation: Long)
 
 /**
  * Grid section in Jetpack Compose: the groups' videos merged into one stream of tiles, wrapped in columns.
- * Supports the read-only grid and the host settings of the modern grid (tile sizes, message, shorts and soft replace).
+ * Supports the read-only grid and the host settings of the Cove grid (tile sizes, message, shorts and soft replace).
  */
 class GridView(
     context: Context,
@@ -135,7 +135,7 @@ class GridView(
     override fun getView(): View = this
 
     /**
-     * Explains the section above its tiles (e.g. Blocked AI Channels), as the classic grid does.
+     * Explains the section above its tiles (e.g. Blocked AI Channels), as the legacy grid does.
      */
     fun setMessage(message: String?) {
         this.messageText = message

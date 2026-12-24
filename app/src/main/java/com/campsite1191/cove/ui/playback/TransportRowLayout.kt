@@ -9,7 +9,7 @@ import com.campsite1191.cove.R
 import kotlin.math.max
 
 /**
- * Root of the modern controls row: the title and metadata card spans the row between the row's margins.
+ * Root of the Cove controls row: the title and metadata card spans the row between the row's margins.
  */
 class TransportRowLayout(
     context: Context,

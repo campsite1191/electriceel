@@ -56,8 +56,8 @@ object UpdateChangelog {
 
     /**
      * The changes take the focus only when there's more of them than they show: Down from the button stays on it otherwise.
-     * Up from their top goes back to the button, not past it (the classic skin sends Up from anywhere to its title), and the end key
-     * stays (the classic skin sends it to the button).
+     * Up from their top goes back to the button, not past it (the old skin sends Up from anywhere to its title), and the end key
+     * stays (the old skin sends it to the button).
      */
     fun setupScroll(scroll: ScrollView, button: View?) {
         scroll.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->

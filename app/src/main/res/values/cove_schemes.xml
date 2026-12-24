@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Color schemes of the modern skin, one for each scheme of User interface > Color scheme (MainUIData),
+    Color schemes of the Cove skin, one for each scheme of User interface > Color scheme (MainUIData),
     looked up by the scheme's id (ColorScheme.getOverlayResId).
-    Same colors as the classic schemes (styles.xml): background, brand (expanded rail, like the classic headers),
+    Same colors as the legacy schemes (styles.xml): background, brand (expanded rail, like the legacy headers),
     accent (watch progress, seek bar, live badge, voice search) and logo. Focus stays white in every scheme.
-    Dark Grey is the default look, defined in Theme.Modern, Theme.Modern.Player and Theme.Modern.Preferences.
+    Dark Grey is the default look, defined in Theme.Cove, Theme.Cove.Player and Theme.Cove.Preferences.
     Dark parts use one color: grey in the regular schemes, black in the OLED ones. Only a colored brand
     (Teal, Red, Electric Blue) gives the expanded rail its own color.
 -->
 <resources>
-    <style name="ThemeOverlay.Modern.Scheme" parent="">
+    <style name="ThemeOverlay.Cove.Scheme" parent="">
         <item name="Background">@color/bg</item>
         <item name="Brand">@color/bg</item>
         <item name="Accent">@color/progress</item>
@@ -19,7 +19,7 @@
         <item name="ChannelScrim">@drawable/channel_scrim</item>
     </style>
 
-    <style name="ThemeOverlay.Modern.Scheme.Oled">
+    <style name="ThemeOverlay.Cove.Scheme.Oled">
         <item name="Background">@color/bg_oled</item>
         <item name="Brand">@color/bg_oled</item>
         <item name="Logo">@null</item>
@@ -28,15 +28,15 @@
         <item name="ChannelScrim">@drawable/channel_scrim_oled</item>
     </style>
 
-    <!-- The modern skin: the background of the scheme behind the cards. Applied over the theme again when the screen
+    <!-- The Cove skin: the background of the scheme behind the cards. Applied over the theme again when the screen
          takes a picked color scheme before it's recreated -->
-    <style name="ThemeOverlay.Modern.Window" parent="">
+    <style name="ThemeOverlay.Cove.Window" parent="">
         <item name="android:windowBackground">?attr/Background</item>
         <item name="shelfBackground">?attr/Background</item>
     </style>
 
     <!-- Teal -->
-    <style name="ThemeOverlay.Modern.Scheme.Teal">
+    <style name="ThemeOverlay.Cove.Scheme.Teal">
         <item name="cardDefaultBackground">@color/card_default_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="Brand">@color/fastlane_background_dark</item>
@@ -45,13 +45,13 @@
     </style>
 
     <!-- Dark Grey -->
-    <style name="ThemeOverlay.Modern.Scheme.DarkGrey">
+    <style name="ThemeOverlay.Cove.Scheme.DarkGrey">
         <item name="cardDefaultBackground">@color/scheme_grey_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
     </style>
 
     <!-- Red -->
-    <style name="ThemeOverlay.Modern.Scheme.Red">
+    <style name="ThemeOverlay.Cove.Scheme.Red">
         <item name="cardDefaultBackground">@color/scheme_red_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="Brand">@color/dark_red</item>
@@ -59,13 +59,13 @@
     </style>
 
     <!-- Dark Grey (OLED) -->
-    <style name="ThemeOverlay.Modern.Scheme.Oled.DarkGrey">
+    <style name="ThemeOverlay.Cove.Scheme.Oled.DarkGrey">
         <item name="cardDefaultBackground">@color/scheme_grey_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
     </style>
 
     <!-- Teal (OLED) -->
-    <style name="ThemeOverlay.Modern.Scheme.Oled.Teal">
+    <style name="ThemeOverlay.Cove.Scheme.Oled.Teal">
         <item name="cardDefaultBackground">@color/card_default_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="Brand">@color/fastlane_background_dark</item>
@@ -73,7 +73,7 @@
     </style>
 
     <!-- Dark Grey (monochrome) -->
-    <style name="ThemeOverlay.Modern.Scheme.Monochrome">
+    <style name="ThemeOverlay.Cove.Scheme.Monochrome">
         <item name="cardDefaultBackground">@color/grey</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
         <item name="Accent">@color/light_grey</item>
@@ -81,7 +81,7 @@
     </style>
 
     <!-- Dark Blue -->
-    <style name="ThemeOverlay.Modern.Scheme.Blue">
+    <style name="ThemeOverlay.Cove.Scheme.Blue">
         <item name="cardDefaultBackground">@color/scheme_grey_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="Accent">@color/scheme_blue_background</item>
@@ -89,7 +89,7 @@
     </style>
 
     <!-- Electric Blue (the default scheme of Electric Eel) -->
-    <style name="ThemeOverlay.Modern.Scheme.ElectricBlue">
+    <style name="ThemeOverlay.Cove.Scheme.ElectricBlue">
         <item name="cardDefaultBackground">@color/scheme_electric_blue_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="Brand">@color/scheme_electric_blue_background_dark</item>
@@ -98,7 +98,7 @@
     </style>
 
     <!-- Dark Blue (OLED) -->
-    <style name="ThemeOverlay.Modern.Scheme.Oled.Blue">
+    <style name="ThemeOverlay.Cove.Scheme.Oled.Blue">
         <item name="cardDefaultBackground">@color/scheme_grey_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
         <item name="Accent">@color/scheme_blue_background</item>

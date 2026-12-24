@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Material 3 Expressive theme of the modern Compose UI: the app palette mapped to M3 color roles,
+ * Material 3 Expressive theme of the Cove Compose UI: the app palette mapped to M3 color roles,
  * with the expressive motion scheme, expressive shape scale, and the TV-size expressive type scale.
  */
 @Composable
@@ -63,7 +63,7 @@ private fun expressiveStyle(sizeSp: Int, lineHeightSp: Int, weight: FontWeight =
 )
 
 /**
- * Material 3 Expressive type roles at the modern TV scale: the same sizes and line heights as the
+ * Material 3 Expressive type roles at the Cove TV scale: the same sizes and line heights as the
  * TV theme so the 10-foot layouts stay aligned, plus the expressive emphasized roles.
  */
 private val CoveExpressiveTypography = Typography().copy(

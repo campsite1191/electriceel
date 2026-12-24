@@ -4,7 +4,7 @@ import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.SettingsGroup
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
-import com.campsite1191.cove.model.errors.ErrorFragmentData
+import com.campsite1191.cove.model.errors.ErrorData
 
 interface BrowseView {
     fun addSection(index: Int, section: BrowseSection)
@@ -16,7 +16,7 @@ interface BrowseView {
     fun clearSection(section: BrowseSection)
     fun selectSectionItem(index: Int)
     fun selectSectionItem(item: Video)
-    fun showError(data: ErrorFragmentData)
+    fun showError(data: ErrorData)
     fun showProgressBar(show: Boolean)
     fun isProgressBarShowing(): Boolean
     fun focusOnContent()

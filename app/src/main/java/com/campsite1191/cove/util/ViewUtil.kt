@@ -148,7 +148,7 @@ object ViewUtil {
     fun copyOfImage(view: ImageView): Drawable? {
         var shown: Drawable? = view.drawable
 
-        // A cross-faded one (e.g. a modern card's thumbnail): the image is its end layer. Its own copy would share the bitmap.
+        // A cross-faded one (e.g. a Cove card's thumbnail): the image is its end layer. Its own copy would share the bitmap.
         while (shown is CrossfadeDrawable) {
             shown = shown.end
         }

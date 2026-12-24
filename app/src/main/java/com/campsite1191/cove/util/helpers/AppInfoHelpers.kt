@@ -31,7 +31,7 @@ open class AppInfoHelpers {
             val packageInfo = getPackageInfo(context)
             if (packageInfo != null) {
                 return packageInfo.versionCode
-                // modern version
+                // Cove version
                 // return (int) PackageInfoCompat.getLongVersionCode(packageInfo);
             }
 

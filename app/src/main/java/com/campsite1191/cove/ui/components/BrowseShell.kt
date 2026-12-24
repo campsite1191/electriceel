@@ -74,7 +74,7 @@ private const val FOCUSED_CONTROL_SCALE = 1.06f
 data class ShellSection(val id: Int, val title: String)
 
 /**
- * State of the Compose modern shell, updated by the host (BrowseFragment) as its sections,
+ * State of the Compose Cove shell, updated by the host (BrowseFragment) as its sections,
  * search box and top-bar buttons change.
  */
 class ShellState {
@@ -198,8 +198,8 @@ fun ComposeView.setBrowseShellContent(
 }
 
 /**
- * The modern browse shell in Material 3 Expressive: the navigation rail at the start (the end in RTL),
- * the top bar, and the content under them. Sizes follow the modern skin's tokens; colors, shapes,
+ * The Cove browse shell in Material 3 Expressive: the navigation rail at the start (the end in RTL),
+ * the top bar, and the content under them. Sizes follow the Cove skin's tokens; colors, shapes,
  * typography and motion come from the Material 3 Expressive theme.
  */
 @Composable

@@ -960,7 +960,7 @@ class Video {
             video.isLive = item.isLive
             video.isUpcoming = item.isUpcoming
             // As everything tells a short (see YouTubeHelper.isShort): its card, the row of shorts it makes and the player's Shorts behaviours.
-            // Not with the legacy UI's guess: the service marks the shorts of its tiles (see BaseMediaGroup), the others are modern tiles.
+            // Not with the legacy UI's guess: the service marks the shorts of its tiles (see BaseMediaGroup), the others are Cove tiles.
             video.isShorts = YouTubeHelper.isShort(item, false)
             video.isMovie = item.isMovie
             video.isShow = item.isShow

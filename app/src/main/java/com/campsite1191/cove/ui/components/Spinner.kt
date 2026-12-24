@@ -6,7 +6,7 @@ import android.widget.ProgressBar
 import com.campsite1191.cove.R
 
 /**
- * The loading spinner of the modern interface: the same look and size on every screen.
+ * The loading spinner of the Cove interface: the same look and size on every screen.
  */
 object Spinner {
     fun create(context: Context): ProgressBar {

@@ -130,7 +130,7 @@ class PlaybackHostTest {
 
     private fun createHost(): Pair<PlaybackHost, TestPresenter> {
         val activity = Robolectric.buildActivity(HostActivity::class.java).setup().get()
-        activity.setTheme(R.style.Theme_Modern_Player)
+        activity.setTheme(R.style.Theme_Cove_Player)
         val host = PlaybackHost(activity)
         host.onCreate(Bundle())
         root = host.onCreateView(LayoutInflater.from(activity), null, Bundle())

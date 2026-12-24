@@ -40,6 +40,8 @@ import com.campsite1191.cove.ui.components.sentenceCase
 import com.campsite1191.cove.ui.navigation.CoveNavigationState
 import com.campsite1191.cove.ui.navigation.DestinationHandle
 import com.campsite1191.cove.view.AppDialogView
+import com.campsite1191.cove.view.HostActivityView
+import com.campsite1191.cove.util.Utils
 
 data class PageState(
     val title: CharSequence?,
@@ -53,7 +55,8 @@ data class PageState(
  * The Compose implementation of AppDialogView: renders the presenter's OptionCategory rows as a full
  * page over the NavHost, with nested list pages kept in its own back stack.
  */
-class ComposeDialogView(private val presenter: com.campsite1191.cove.presenter.AppDialogPresenter) : AppDialogView {
+class ComposeDialogView(private val presenter: com.campsite1191.cove.presenter.AppDialogPresenter, private val hostActivity: android.app.Activity?) : AppDialogView, HostActivityView {
+    override fun getHostActivity(): android.app.Activity? = hostActivity
     var pages by mutableStateOf<List<PageState>>(emptyList())
         private set
     var title by mutableStateOf<CharSequence?>(null)
@@ -206,7 +209,7 @@ fun AppDialogHost(state: CoveNavigationState) {
     val context = LocalContext.current
     val presenter = remember { AppDialogEntryPoint.from(context) }
     val view = remember {
-        ComposeDialogView(presenter).also { presenter.view = it }
+        ComposeDialogView(presenter, Utils.findActivity(context)).also { presenter.view = it }
     }
     DisposableEffect(view) {
         val handle = object : DestinationHandle {

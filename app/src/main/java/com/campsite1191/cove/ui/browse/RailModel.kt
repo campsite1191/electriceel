@@ -4,7 +4,7 @@ import com.campsite1191.cove.model.BrowseSection
 
 /**
  * Ordered sections of the navigation rail.
- * Index semantics match the classic headers: -1 or out of range appends.
+ * Index semantics match the legacy headers: -1 or out of range appends.
  */
 class RailModel {
     private val sections = mutableListOf<BrowseSection>()

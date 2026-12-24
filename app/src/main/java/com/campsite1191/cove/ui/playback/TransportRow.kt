@@ -167,7 +167,7 @@ fun ComposeView.setTransportContent(state: TransportState, callbacks: TransportC
 }
 
 /**
- * The transport of the modern player in Compose: the time line (elapsed • remaining, quality •
+ * The transport of the Cove player in Compose: the time line (elapsed • remaining, quality •
  * duration), the seek bar with the buffered part and the chapter segments, and the centered
  * play/pause button with its label.
  */
@@ -261,7 +261,7 @@ private fun TimeLabel(text: String, style: androidx.compose.ui.text.TextStyle) {
     Text(text = text, style = style, maxLines = 1)
 }
 
-/** The dot between two labels (as Modern.Player.Separator). */
+/** The dot between two labels (as Cove.Player.Separator). */
 @Composable
 private fun Separator(style: androidx.compose.ui.text.TextStyle, palette: Palette) {
     val gap = dimensionResource(R.dimen.player_separator_gap)

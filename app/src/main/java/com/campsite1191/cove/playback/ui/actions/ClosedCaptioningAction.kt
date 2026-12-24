@@ -5,7 +5,7 @@ import android.content.Context
 /**
  * An action for displaying a CC (Closed Captioning) icon.
  *
- * The player's settings and the modern action styles are keyed by its id.
+ * The player's settings and the Cove action styles are keyed by its id.
  */
 class ClosedCaptioningAction(context: Context) :
     TwoStateAction(

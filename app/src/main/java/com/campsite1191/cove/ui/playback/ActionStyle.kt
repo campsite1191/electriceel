@@ -6,7 +6,7 @@ import com.campsite1191.cove.config.prefs.PlayerButtons
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
 
 /**
- * Placement and icons of the player actions in the modern controls row.
+ * Placement and icons of the player actions in the Cove controls row.
  */
 object ActionStyle {
     const val GROUP_LEFT = 0
@@ -21,9 +21,9 @@ object ActionStyle {
     private val playbackModeIcons = hashMapOf<Int, Int>()
 
     init {
-        val rows = PlayerButtons.getRows(PlayerButtons.PLAYER_MODERN)
-        group(GROUP_LEFT, rows[PlayerButtons.MODERN_LEFT])
-        group(GROUP_SOCIAL, rows[PlayerButtons.MODERN_SOCIAL])
+        val rows = PlayerButtons.getRows(PlayerButtons.PLAYER_COVE)
+        group(GROUP_LEFT, rows[PlayerButtons.GROUP_FIRST])
+        group(GROUP_SOCIAL, rows[PlayerButtons.GROUP_SECOND])
 
         icon(CommonR.id.action_info, R.drawable.ic_info, R.drawable.ic_info_filled)
         icon(CommonR.id.action_subscribe, R.drawable.ic_notifications, R.drawable.ic_notifications_filled)

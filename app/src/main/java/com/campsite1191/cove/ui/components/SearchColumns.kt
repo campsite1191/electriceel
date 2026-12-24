@@ -14,7 +14,7 @@ import androidx.core.view.isVisible
 import com.campsite1191.cove.R
 
 /**
- * The search bar of the settings screens of the modern skin, the same on all of them.
+ * The search bar of the settings screens of the Cove skin, the same on all of them.
  */
 class SearchColumns(root: View, private val endColumn: List<View>) {
     private val field: TextView = root.findViewById(R.id.settings_search_field)
