@@ -42,7 +42,7 @@ class MainUISectionSettingsPresenter @Inject constructor(
                 context.getString(R.string.settings_general),
                 Runnable { mGeneralSettingsPresenter.show() },
                 R.drawable.settings_general
-            ).setCards(mGeneralSettingsPresenter)
+            ).withCards(mGeneralSettingsPresenter)
         )
         // Was Color scheme options, in General
         items.add(
@@ -50,29 +50,29 @@ class MainUISectionSettingsPresenter @Inject constructor(
                 context.getString(R.string.color_scheme),
                 Runnable { mMainUISettingsPresenter.showColors() },
                 R.drawable.settings_color_scheme
-            ).setPanel(settingsPanel { rows -> mMainUISettingsPresenter.appendColorsRows(rows) }).setRebuildable()
+            ).withPanel(settingsPanel { rows -> mMainUISettingsPresenter.appendColorsRows(rows) }).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.dearrow_provider),
                 Runnable { mDeArrowSettingsPresenter.show() },
                 R.drawable.settings_dearrow
-            ).setPanel(settingsPanel { rows -> mDeArrowSettingsPresenter.appendRows(rows) })
-                .setDescription(context.getString(R.string.card_desc_dearrow)).setRebuildable()
+            ).withPanel(settingsPanel { rows -> mDeArrowSettingsPresenter.appendRows(rows) })
+                .withDescription(context.getString(R.string.card_desc_dearrow)).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.header_home),
                 Runnable { mMainUISettingsPresenter.showHome() },
                 R.drawable.settings_home_rows
-            ).setPanel(settingsPanel { rows -> mMainUISettingsPresenter.appendHomeRows(rows) }).setRebuildable()
+            ).withPanel(settingsPanel { rows -> mMainUISettingsPresenter.appendHomeRows(rows) }).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.sidebar),
                 Runnable { mMainUISettingsPresenter.showSidebar() },
                 R.drawable.settings_sections
-            ).setPanel(settingsPanel { rows -> mMainUISettingsPresenter.appendSidebarRows(rows) }).setRebuildable()
+            ).withPanel(settingsPanel { rows -> mMainUISettingsPresenter.appendSidebarRows(rows) }).markRebuildable()
         )
 
         return items

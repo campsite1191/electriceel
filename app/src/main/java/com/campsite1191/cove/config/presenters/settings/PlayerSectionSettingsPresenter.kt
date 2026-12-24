@@ -43,21 +43,21 @@ class PlayerSectionSettingsPresenter @Inject constructor(
                 context.getString(R.string.settings_general),
                 Runnable { mPlayerGeneralSettingsPresenter.show() },
                 R.drawable.settings_general
-            ).setCards(mPlayerGeneralSettingsPresenter)
+            ).withCards(mPlayerGeneralSettingsPresenter)
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_video),
                 Runnable { mPlayerSettingsPresenter.showVideo() },
                 R.drawable.settings_video
-            ).setPanel(settingsPanel { rows -> mPlayerSettingsPresenter.appendVideoRows(rows) }).setRebuildable()
+            ).withPanel(settingsPanel { rows -> mPlayerSettingsPresenter.appendVideoRows(rows) }).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_audio),
                 Runnable { mPlayerSettingsPresenter.showAudio() },
                 R.drawable.settings_audio
-            ).setPanel(settingsPanel { rows -> mPlayerSettingsPresenter.appendAudioRows(rows) }).setRebuildable()
+            ).withPanel(settingsPanel { rows -> mPlayerSettingsPresenter.appendAudioRows(rows) }).markRebuildable()
         )
         // Don't add afr support check here.
         // Users want even fake afr settings.
@@ -66,15 +66,15 @@ class PlayerSectionSettingsPresenter @Inject constructor(
                 context.getString(R.string.auto_frame_rate),
                 Runnable { mAutoFrameRateSettingsPresenter.show() },
                 R.drawable.settings_afr
-            ).setPanel(settingsPanel { rows -> mAutoFrameRateSettingsPresenter.appendRows(rows) })
-                .setDescription(context.getString(R.string.card_desc_auto_frame_rate)).setRebuildable()
+            ).withPanel(settingsPanel { rows -> mAutoFrameRateSettingsPresenter.appendRows(rows) })
+                .withDescription(context.getString(R.string.card_desc_auto_frame_rate)).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.subtitle_category_title),
                 Runnable { mSubtitleSettingsPresenter.show() },
                 R.drawable.settings_subtitles
-            ).setPanel(settingsPanel { rows -> mSubtitleSettingsPresenter.appendRows(rows) }).setRebuildable()
+            ).withPanel(settingsPanel { rows -> mSubtitleSettingsPresenter.appendRows(rows) }).markRebuildable()
         )
 
         return items

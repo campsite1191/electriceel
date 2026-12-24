@@ -34,7 +34,7 @@ class SystemSectionSettingsPresenter @Inject constructor(
                 context.getString(R.string.settings_general),
                 Runnable { mGeneralSettingsPresenter.show() },
                 R.drawable.settings_general
-            ).setCards(mGeneralSettingsPresenter)
+            ).withCards(mGeneralSettingsPresenter)
         )
 
         return items

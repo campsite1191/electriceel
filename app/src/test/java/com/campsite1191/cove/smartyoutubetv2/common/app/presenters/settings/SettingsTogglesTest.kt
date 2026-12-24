@@ -95,10 +95,10 @@ class SettingsTogglesTest {
                 val cardPath = "$path/${card.title}"
                 val isHideCard = isHide || hideCards.contains(card.title)
 
-                if (card.getCards() != null) {
-                    cards(app, card.getCards()!!.getItems(app), cardPath, isHideCard)
-                } else if (card.getPanel() != null) {
-                    panel(card.getPanel()!!, cardPath, isHideCard, 0)
+                if (card.cards != null) {
+                    cards(app, card.cards!!.getItems(app), cardPath, isHideCard)
+                } else if (card.panel != null) {
+                    panel(card.panel!!, cardPath, isHideCard, 0)
                 }
             }
         }

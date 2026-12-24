@@ -36,64 +36,64 @@ class SystemGeneralSettingsPresenter @Inject constructor(
                 context.getString(R.string.api_keys),
                 Runnable { mGeneralSettingsPresenter.showApiKeys() },
                 R.drawable.settings_api_keys
-            ).setPanel(settingsPanel { rows -> mGeneralSettingsPresenter.appendApiKeysRows(rows) })
-                .setDescription(context.getString(R.string.card_desc_api_keys))
+            ).withPanel(settingsPanel { rows -> mGeneralSettingsPresenter.appendApiKeysRows(rows) })
+                .withDescription(context.getString(R.string.card_desc_api_keys))
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.category_background_playback),
                 Runnable { mGeneralSettingsPresenter.showBackgroundPlayback() },
                 R.drawable.settings_background_playback
-            ).setPanel(settingsPanel { rows -> mGeneralSettingsPresenter.appendBackgroundPlaybackRows(rows) }).setRebuildable()
+            ).withPanel(settingsPanel { rows -> mGeneralSettingsPresenter.appendBackgroundPlaybackRows(rows) }).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.child_mode),
                 Runnable { mGeneralSettingsPresenter.showChildMode() },
                 R.drawable.settings_child_mode
-            ).setPanel(settingsPanel { rows -> mGeneralSettingsPresenter.appendChildModeRows(rows) }).setRebuildable()
+            ).withPanel(settingsPanel { rows -> mGeneralSettingsPresenter.appendChildModeRows(rows) }).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_disable_options),
                 Runnable { mGeneralSettingsPresenter.showDisable() },
                 R.drawable.settings_disable
-            ).setPanel(settingsPanel { rows -> mGeneralSettingsPresenter.appendDisableRows(rows) }).setRebuildable()
+            ).withPanel(settingsPanel { rows -> mGeneralSettingsPresenter.appendDisableRows(rows) }).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_exit_options),
                 Runnable { mGeneralSettingsPresenter.showExit() },
                 R.drawable.settings_exit
-            ).setPanel(settingsPanel { rows -> mGeneralSettingsPresenter.appendExitRows(rows) }).setRebuildable()
+            ).withPanel(settingsPanel { rows -> mGeneralSettingsPresenter.appendExitRows(rows) }).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.header_history),
                 Runnable { mGeneralSettingsPresenter.showHistory() },
                 R.drawable.settings_history
-            ).setPanel(settingsPanel { rows -> mGeneralSettingsPresenter.appendHistoryRows(rows) }).setRebuildable()
+            ).withPanel(settingsPanel { rows -> mGeneralSettingsPresenter.appendHistoryRows(rows) }).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_misc_options),
                 Runnable { mGeneralSettingsPresenter.showMisc() },
                 R.drawable.settings_misc
-            ).setPanel(settingsPanel { rows -> mGeneralSettingsPresenter.appendMiscRows(rows) }).setRebuildable()
+            ).withPanel(settingsPanel { rows -> mGeneralSettingsPresenter.appendMiscRows(rows) }).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.network_settings),
                 Runnable { mGeneralSettingsPresenter.showNetwork() },
                 R.drawable.settings_network
-            ).setPanel(settingsPanel { rows -> mGeneralSettingsPresenter.appendNetworkRows(rows) })
+            ).withPanel(settingsPanel { rows -> mGeneralSettingsPresenter.appendNetworkRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_remember_options),
                 Runnable { mGeneralSettingsPresenter.showRemember() },
                 R.drawable.settings_remember
-            ).setPanel(settingsPanel { rows -> mGeneralSettingsPresenter.appendRememberRows(rows) }).setRebuildable()
+            ).withPanel(settingsPanel { rows -> mGeneralSettingsPresenter.appendRememberRows(rows) }).markRebuildable()
         )
 
         return items

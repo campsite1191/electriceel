@@ -1,23 +1,16 @@
 package com.campsite1191.cove.model
 
 class SettingsGroup {
-    private var mItems: List<SettingsItem>? = null
-    private var mCategory: BrowseSection? = null
-
-    val items: List<SettingsItem>?
-        get() = mItems
-
-    fun getCategory(): BrowseSection? = mCategory
-
-    fun isEmpty(): Boolean = mItems.isNullOrEmpty()
-
-    fun getTitle(): String? = mCategory!!.getTitle()
+    var items: List<SettingsItem>? = null
+        private set
+    var category: BrowseSection? = null
+        private set
 
     companion object {
         fun from(items: List<SettingsItem>?, category: BrowseSection?): SettingsGroup {
             val settingsGroup = SettingsGroup()
-            settingsGroup.mItems = items
-            settingsGroup.mCategory = category
+            settingsGroup.items = items
+            settingsGroup.category = category
 
             return settingsGroup
         }

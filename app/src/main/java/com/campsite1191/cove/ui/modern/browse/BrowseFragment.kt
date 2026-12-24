@@ -339,7 +339,7 @@ class BrowseFragment :
     }
 
     override fun updateSection(group: SettingsGroup) {
-        if (group != null && !isShown(group.getCategory())) {
+        if (group != null && !isShown(group.category)) {
             return
         }
 

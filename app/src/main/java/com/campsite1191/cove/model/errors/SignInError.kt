@@ -4,14 +4,14 @@ import android.content.Context
 import com.campsite1191.cove.R
 import com.campsite1191.cove.di.YTSignInEntryPoint
 
-class SignInError(private val mContext: Context) : ErrorFragmentData {
+class SignInError(private val context: Context) : ErrorFragmentData {
     override fun onAction() {
-        YTSignInEntryPoint.from(mContext).start()
+        YTSignInEntryPoint.from(context).start()
     }
 
     override val message: String?
-        get() = mContext.getString(R.string.library_signin_to_show_more)
+        get() = context.getString(R.string.library_signin_to_show_more)
 
     override val actionText: String?
-        get() = mContext.getString(R.string.action_signin)
+        get() = context.getString(R.string.action_signin)
 }

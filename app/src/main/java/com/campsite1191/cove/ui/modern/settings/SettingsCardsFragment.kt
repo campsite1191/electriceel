@@ -178,7 +178,7 @@ class SettingsCardsFragment :
     private fun open(item: SettingsItem) {
         val onClick = item.onClick ?: return
 
-        openWithTitles(onClick, item.isRebuildable(), item.title)
+        openWithTitles(onClick, item.isRebuildable, item.title)
     }
 
     /**

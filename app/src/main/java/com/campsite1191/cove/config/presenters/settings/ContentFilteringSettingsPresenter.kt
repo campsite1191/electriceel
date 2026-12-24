@@ -43,16 +43,16 @@ class ContentFilteringSettingsPresenter @Inject constructor(
                 context.getString(R.string.content_filtering_filtering),
                 Runnable { mFilteringSettingsPresenter.show() },
                 R.drawable.settings_content_filtering
-            ).setPanel(settingsPanel { rows -> mFilteringSettingsPresenter.appendRows(rows) })
-                .setDescription(context.getString(R.string.card_desc_filtering))
+            ).withPanel(settingsPanel { rows -> mFilteringSettingsPresenter.appendRows(rows) })
+                .withDescription(context.getString(R.string.card_desc_filtering))
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.hide_unwanted_content),
                 Runnable { mHideContentSettingsPresenter.show() },
                 R.drawable.settings_hide_content
-            ).setPanel(settingsPanel { rows -> mHideContentSettingsPresenter.appendRows(rows) })
-                .setDescription(context.getString(R.string.card_desc_hide_content))
+            ).withPanel(settingsPanel { rows -> mHideContentSettingsPresenter.appendRows(rows) })
+                .withDescription(context.getString(R.string.card_desc_hide_content))
         )
         // The card's context localizes the panel it opens (see BasePresenter.context)
         mSponsorBlockSettingsPresenter.context = context
@@ -61,10 +61,10 @@ class ContentFilteringSettingsPresenter @Inject constructor(
                 context.getString(R.string.content_block_provider),
                 Runnable { mSponsorBlockSettingsPresenter.show() },
                 R.drawable.settings_block
-            ).setPanel(
+            ).withPanel(
                 settingsPanel { rows -> mSponsorBlockSettingsPresenter.appendRows(rows) }
             )
-                .setDescription(context.getString(R.string.card_desc_sponsorblock))
+                .withDescription(context.getString(R.string.card_desc_sponsorblock))
         )
         // The card's context localizes the panels it opens (see BasePresenter.context)
         mAiSListSettingsPresenter.context = context
@@ -73,13 +73,13 @@ class ContentFilteringSettingsPresenter @Inject constructor(
                 context.getString(R.string.aislist_provider),
                 Runnable { mAiSListSettingsPresenter.show() },
                 R.drawable.settings_aislist
-            ).setPanel(settingsPanel { rows -> mAiSListSettingsPresenter.appendRows(rows) })
-                .setDescription(context.getString(R.string.card_desc_aislist))
+            ).withPanel(settingsPanel { rows -> mAiSListSettingsPresenter.appendRows(rows) })
+                .withDescription(context.getString(R.string.card_desc_aislist))
         )
 
         // Each card only builds its panel: shown again unseen when settings change under it (see SettingsItem.setRebuildable)
         for (item in items) {
-            item.setRebuildable()
+            item.markRebuildable()
         }
 
         return items

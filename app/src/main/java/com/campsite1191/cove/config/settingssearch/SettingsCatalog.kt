@@ -129,7 +129,7 @@ private fun openCard(context: Context, entry: SettingEntry): Boolean {
             break
         }
 
-        val section = card.getCards() ?: return false
+        val section = card.cards ?: return false
 
         if (sections.isNotEmpty()) {
             openers.add(index)
@@ -142,7 +142,7 @@ private fun openCard(context: Context, entry: SettingEntry): Boolean {
     val openedCard = card ?: return false
 
     if (entry.kind == SettingEntry.KIND_SECTION) {
-        val section = openedCard.getCards() ?: return false
+        val section = openedCard.cards ?: return false
 
         if (sections.isNotEmpty()) {
             openers.add(entry.cards[entry.cards.size - 1])
@@ -187,8 +187,8 @@ private fun openCard(context: Context, entry: SettingEntry): Boolean {
     dialog.enableNestedTitles(true)
     // Where it is, for a page (see DialogPageView): "Settings - <Sections> - <Card>"
     dialog.titlePath = SettingsCardsPresenter.getPath(context, sections, openedCard.title)
-    // As its card opens it: built again unseen when settings change under it (see SettingsItem.setRebuildable)
-    dialog.setRebuild(if (openedCard.isRebuildable()) openedCard.onClick else null)
+    // As its card opens it: built again unseen when settings change under it (see SettingsItem.markRebuildable)
+    dialog.setRebuild(if (openedCard.isRebuildable) openedCard.onClick else null)
 
     try {
         openedCard.onClick.run()
@@ -208,7 +208,7 @@ private fun openCard(context: Context, entry: SettingEntry): Boolean {
  * Its row is in the panel of the card, and in the menu of the row it's in, the menu not greyed out: as they are now
  */
 private fun hasRow(card: SettingsItem, entry: SettingEntry): Boolean {
-    val cardPanel = card.getPanel() ?: return false
+    val cardPanel = card.panel ?: return false
     val panel = SettingsPanel.collect(cardPanel)
 
     if (entry.menuItemTitle == null) {
@@ -292,7 +292,7 @@ private class Builder(private val mContext: Context, private val mEnglish: Setti
 
     fun addCard(card: SettingsItem, cards: IntArray, path: List<String>) {
         val title = toText(card.title) ?: return
-        val section = card.getCards()
+        val section = card.cards
         add(
             if (section != null) SettingEntry.KIND_SECTION else SettingEntry.KIND_CARD,
             title,
@@ -317,7 +317,7 @@ private class Builder(private val mContext: Context, private val mEnglish: Setti
                 addCard(items[i], plus(cards, i), inside)
             }
         } else {
-            val cardPanel = card.getPanel()
+            val cardPanel = card.panel
 
             if (cardPanel != null) {
                 val panel = collect(cardPanel, title)

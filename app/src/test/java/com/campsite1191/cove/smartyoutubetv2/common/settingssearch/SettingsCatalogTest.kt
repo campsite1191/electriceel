@@ -253,11 +253,11 @@ class SettingsCatalogTest {
     companion object {
         private fun checkCards(app: Application, cards: List<SettingsItem>, loaded: Set<String>, missing: MutableList<String>) {
             for (card in cards) {
-                val cardCards = card.getCards()
+                val cardCards = card.cards
 
                 if (cardCards != null) {
                     checkCards(app, cardCards.getItems(app), loaded, missing)
-                } else if (card.getPanel() == null && !loaded.contains(card.title)) {
+                } else if (card.panel == null && !loaded.contains(card.title)) {
                     missing.add(card.title)
                 }
             }

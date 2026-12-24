@@ -27,34 +27,34 @@ class AppDataSourceManager private constructor() {
         val systemSectionSettingsPresenter = SystemSectionSettingsPresenterEntryPoint.from(context)
         settingItems.add(
             SettingsItem(context.getString(R.string.settings_system), Runnable { systemSectionSettingsPresenter.show() }, R.drawable.settings_app)
-                .setCards(systemSectionSettingsPresenter)
+                .withCards(systemSectionSettingsPresenter)
         )
         val mainUISectionSettingsPresenter = MainUISectionSettingsPresenterEntryPoint.from(context)
         settingItems.add(
             SettingsItem(context.getString(R.string.settings_main_ui), Runnable { mainUISectionSettingsPresenter.show() }, R.drawable.settings_main_ui)
-                .setCards(mainUISectionSettingsPresenter)
+                .withCards(mainUISectionSettingsPresenter)
         )
         val contentFilteringSettingsPresenter = ContentFilteringSettingsPresenterEntryPoint.from(context)
         settingItems.add(
             SettingsItem(context.getString(R.string.settings_content_filtering), Runnable { contentFilteringSettingsPresenter.show() }, R.drawable.settings_content_filtering)
-                .setCards(contentFilteringSettingsPresenter)
+                .withCards(contentFilteringSettingsPresenter)
         )
         val playerSectionSettingsPresenter = PlayerSectionSettingsPresenterEntryPoint.from(context)
         settingItems.add(
             SettingsItem(context.getString(R.string.settings_player), Runnable { playerSectionSettingsPresenter.show() }, R.drawable.settings_player)
-                .setCards(playerSectionSettingsPresenter)
+                .withCards(playerSectionSettingsPresenter)
         )
         val searchSectionSettingsPresenter = SearchSectionSettingsPresenterEntryPoint.from(context)
         settingItems.add(
             SettingsItem(context.getString(R.string.settings_search), Runnable { searchSectionSettingsPresenter.show() }, R.drawable.settings_search)
-                .setCards(searchSectionSettingsPresenter)
+                .withCards(searchSectionSettingsPresenter)
         )
 
         if (Helpers.equalsAny(context.packageName, *Utils.KNOWN_PACKAGES)) {
             val aboutSettingsPresenter = AboutSettingsPresenterEntryPoint.from(context)
             settingItems.add(
                 SettingsItem(context.getString(R.string.settings_about), Runnable { aboutSettingsPresenter.show() }, R.drawable.settings_about)
-                    .setPanel(object : SettingsPanel {
+                    .withPanel(object : SettingsPanel {
                         override fun appendRows(rows: SettingsRows) {
                             aboutSettingsPresenter.appendRows(rows)
                         }
