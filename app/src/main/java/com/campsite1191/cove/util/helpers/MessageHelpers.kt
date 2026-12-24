@@ -13,10 +13,10 @@ open class MessageHelpers {
     companion object {
         private const val MAX_LEN = 300
         private const val CLEANUP_TIMEOUT_MS = 5_000
-        private var sLastToast: Toast? = null
-        private val sCleanupContext: Runnable = Runnable { cancelToasts() }
-        private val sHandler = Handler(Looper.getMainLooper())
-        private var sTextSize = 0f
+        private var lastToast: Toast? = null
+        private val cleanupAction: Runnable = Runnable { cancelToasts() }
+        private val mainHandler = Handler(Looper.getMainLooper())
+        private var textSize = 0f
 
         fun showMessage(ctx: Context?, TAG: String?, ex: Throwable?) {
             showMessage(ctx, "$TAG: %s", Helpers.toString(ex))
@@ -118,29 +118,29 @@ open class MessageHelpers {
         }
 
         fun cancelToasts() {
-            if (sLastToast != null) {
-                sLastToast?.cancel()
-                sLastToast = null
+            if (lastToast != null) {
+                lastToast?.cancel()
+                lastToast = null
             }
         }
 
         private fun fixTextSize(toast: Toast, context: Context) {
-            if (sTextSize == 0f) {
+            if (textSize == 0f) {
                 // Maintain text size between app rebooting
-                sTextSize = context.resources.getDimension(R.dimen.dialog_text_size)
+                textSize = context.resources.getDimension(R.dimen.dialog_text_size)
             }
 
             val messageTextView = extractMessageView(toast)
 
             if (messageTextView != null) {
-                messageTextView.setTextSize(TypedValue.COMPLEX_UNIT_PX, sTextSize)
+                messageTextView.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
             }
         }
 
         private fun addAndCancelPrev(newToast: Toast) {
             cancelToasts()
 
-            sLastToast = newToast
+            lastToast = newToast
         }
 
         @Suppress("DEPRECATION")
@@ -155,8 +155,8 @@ open class MessageHelpers {
         }
 
         private fun setupCleanup() {
-            sHandler.removeCallbacks(sCleanupContext)
-            sHandler.postDelayed(sCleanupContext, CLEANUP_TIMEOUT_MS.toLong())
+            mainHandler.removeCallbacks(cleanupAction)
+            mainHandler.postDelayed(cleanupAction, CLEANUP_TIMEOUT_MS.toLong())
         }
     }
 }

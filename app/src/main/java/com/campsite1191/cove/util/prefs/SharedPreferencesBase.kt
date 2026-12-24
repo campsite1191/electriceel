@@ -15,11 +15,11 @@ open class SharedPreferencesBase(
     defValResId: Int,
     limitMaxSize: Boolean
 ) {
-    private val mPrefs: SharedPreferences
-    private var mContext: Context? = null
+    private val prefs: SharedPreferences
+    private var appContext: Context? = null
 
     // Guarded by itself: some data is written off the main thread
-    private val mDataHashes: MutableMap<String?, Int> = HashMap()
+    private val dataHashes: MutableMap<String?, Int> = HashMap()
 
     init {
         if (limitMaxSize) {
@@ -29,11 +29,11 @@ open class SharedPreferencesBase(
         setContext(context)
 
         if (prefName != null) {
-            mPrefs = context!!.getSharedPreferences(prefName, Context.MODE_PRIVATE)
+            prefs = context!!.getSharedPreferences(prefName, Context.MODE_PRIVATE)
         } else {
             val ctx = context!!
             ctx.getPackageName() + "_preferences"
-            mPrefs = PreferenceManager.getDefaultSharedPreferences(ctx)
+            prefs = PreferenceManager.getDefaultSharedPreferences(ctx)
         }
 
         // XML preference defaults are not supported for custom-named SharedPreferences. Use explicit code-based initialization instead.
@@ -74,48 +74,48 @@ open class SharedPreferencesBase(
     }
 
     open val context: Context?
-        get() = mContext
+        get() = appContext
 
     private fun setContext(context: Context?) {
         if (context != null) {
-            mContext = context.getApplicationContext()
+            appContext = context.getApplicationContext()
         }
     }
 
     open fun putLong(key: String?, `val`: Long) {
-        mPrefs.edit {
+        prefs.edit {
             putLong(key, `val`)
         }
     }
 
-    open fun getLong(key: String?, defVal: Long): Long = mPrefs.getLong(key, defVal)
+    open fun getLong(key: String?, defVal: Long): Long = prefs.getLong(key, defVal)
 
     open fun putInt(key: String?, `val`: Int) {
-        mPrefs.edit {
+        prefs.edit {
             putInt(key, `val`)
         }
     }
 
-    open fun getInt(key: String?, defVal: Int): Int = mPrefs.getInt(key, defVal)
+    open fun getInt(key: String?, defVal: Int): Int = prefs.getInt(key, defVal)
 
     open fun putBoolean(key: String?, `val`: Boolean) {
-        mPrefs.edit {
+        prefs.edit {
             putBoolean(key, `val`)
         }
     }
 
-    open fun getBoolean(key: String?, defVal: Boolean): Boolean = mPrefs.getBoolean(key, defVal)
+    open fun getBoolean(key: String?, defVal: Boolean): Boolean = prefs.getBoolean(key, defVal)
 
     open fun putString(key: String?, `val`: String?) {
-        mPrefs.edit {
+        prefs.edit {
             putString(key, `val`)
         }
     }
 
-    open fun getString(key: String?, defVal: String?): String? = mPrefs.getString(key, defVal)
+    open fun getString(key: String?, defVal: String?): String? = prefs.getString(key, defVal)
 
     open fun clear() {
-        mPrefs.edit {
+        prefs.edit {
             clear()
         }
     }
@@ -175,7 +175,7 @@ open class SharedPreferencesBase(
         if (checkData(key, data)) {
             val destination = getStorageFile(key)
 
-            if (sIsWritingInBackground.get() == true) {
+            if (isWritingInBackground.get() == true) {
                 BackgroundDataWrites.writeLater(destination, data)
             } else {
                 // Some data is written off the main thread, and the app can finish before such a write does
@@ -214,14 +214,14 @@ open class SharedPreferencesBase(
         // Outside the lock: a big string takes a while to hash
         val newHashCode = data?.hashCode() ?: -1
 
-        synchronized(mDataHashes) {
-            val oldHashCode = mDataHashes[key]
+        synchronized(dataHashes) {
+            val oldHashCode = dataHashes[key]
 
             if (oldHashCode != null && oldHashCode == newHashCode) {
                 return false
             }
 
-            mDataHashes[key] = newHashCode
+            dataHashes[key] = newHashCode
         }
 
         return true
@@ -234,7 +234,7 @@ open class SharedPreferencesBase(
         /**
          * The data set on this thread is written on another (see writeInBackground)
          */
-        private val sIsWritingInBackground = ThreadLocal<Boolean?>()
+        private val isWritingInBackground = ThreadLocal<Boolean?>()
 
         /**
          * Runs the saves on the caller's thread, and writes the data they set (see setData) on another, each file's newest once: a write
@@ -243,13 +243,13 @@ open class SharedPreferencesBase(
          * the data is read as set (see getData). Before the files are read or written other than through these, see awaitWrites.
          */
         fun writeInBackground(saves: Runnable?) {
-            val wasWritingInBackground = sIsWritingInBackground.get()
-            sIsWritingInBackground.set(true)
+            val wasWritingInBackground = isWritingInBackground.get()
+            isWritingInBackground.set(true)
 
             try {
                 saves!!.run()
             } finally {
-                sIsWritingInBackground.set(wasWritingInBackground)
+                isWritingInBackground.set(wasWritingInBackground)
             }
         }
 

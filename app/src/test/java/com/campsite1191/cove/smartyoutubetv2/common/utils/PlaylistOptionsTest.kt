@@ -44,7 +44,7 @@ class PlaylistOptionsTest {
     @After
     fun tearDown() {
         data().setAddToPlaylistSorting(MainUIData.ADD_TO_PLAYLIST_SORTING_NAME)
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

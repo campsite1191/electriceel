@@ -30,48 +30,48 @@ class NetworkReturn private constructor() {
          * Before Android 8 not always followed by the capabilities
          */
         override fun onAvailable(network: Network) {
-            sHandler.post { NetworkReturn.onAvailable(this, network) }
+            handler.post { NetworkReturn.onAvailable(this, network) }
         }
 
         override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
             val isValidated = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-            sHandler.post { NetworkReturn.onChanged(this, network, isValidated) }
+            handler.post { NetworkReturn.onChanged(this, network, isValidated) }
         }
 
         override fun onLost(network: Network) {
-            sHandler.post { NetworkReturn.onLost(this, network) }
+            handler.post { NetworkReturn.onLost(this, network) }
         }
     }
 
     companion object {
-        private val sHandler = Handler(Looper.getMainLooper())
-        private val sListeners: MutableList<Listener> = ArrayList()
-        private var sManager: ConnectivityManager? = null
-        private var sCallback: Callback? = null
+        private val handler = Handler(Looper.getMainLooper())
+        private val listeners: MutableList<Listener> = ArrayList()
+        private var connectivityManager: ConnectivityManager? = null
+        private var networkCallback: Callback? = null
 
         // The default network as last known (null: none), and whether it reaches the internet
-        private var sNetwork: Network? = null
-        private var sIsValidated = false
+        private var currentNetwork: Network? = null
+        private var networkValidated = false
 
         /**
          * Told on every return till removed
          */
         fun addListener(context: Context, listener: Listener) {
-            if (sListeners.contains(listener)) {
+            if (listeners.contains(listener)) {
                 return
             }
 
-            sListeners.add(listener)
+            listeners.add(listener)
 
-            if (sCallback == null) {
+            if (networkCallback == null) {
                 register(context)
             }
         }
 
         fun removeListener(listener: Listener) {
-            sListeners.remove(listener)
+            listeners.remove(listener)
 
-            if (sListeners.isEmpty()) {
+            if (listeners.isEmpty()) {
                 unregister()
             }
         }
@@ -89,53 +89,53 @@ class NetworkReturn private constructor() {
                 // The network of now, which the callback reports first: no return
                 val network = manager.activeNetwork
                 val capabilities = if (network != null) manager.getNetworkCapabilities(network) else null
-                sNetwork = if (capabilities != null) network else null
-                sIsValidated = capabilities != null && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                currentNetwork = if (capabilities != null) network else null
+                networkValidated = capabilities != null && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
                 manager.registerDefaultNetworkCallback(callback)
             } catch (e: RuntimeException) { // e.g. a SecurityException of a vendor's build: no retries, as before
                 e.printStackTrace()
                 return
             }
 
-            sManager = manager
-            sCallback = callback
+            connectivityManager = manager
+            networkCallback = callback
         }
 
         private fun unregister() {
-            val callback = sCallback ?: return
+            val callback = networkCallback ?: return
 
             try {
-                sManager?.unregisterNetworkCallback(callback)
+                connectivityManager?.unregisterNetworkCallback(callback)
             } catch (e: RuntimeException) { // e.g. not registered any more
                 e.printStackTrace()
             }
 
-            sManager = null
-            sCallback = null
-            sNetwork = null
-            sIsValidated = false
+            connectivityManager = null
+            networkCallback = null
+            currentNetwork = null
+            networkValidated = false
         }
 
         private fun onAvailable(callback: Callback, network: Network) {
-            if (callback !== sCallback) { // posted before it was unregistered
+            if (callback !== networkCallback) { // posted before it was unregistered
                 return
             }
 
-            if (network != sNetwork) {
-                sNetwork = network
-                sIsValidated = false
+            if (network != currentNetwork) {
+                currentNetwork = network
+                networkValidated = false
                 notifyListeners()
             }
         }
 
         private fun onChanged(callback: Callback, network: Network, isValidated: Boolean) {
-            if (callback !== sCallback) {
+            if (callback !== networkCallback) {
                 return
             }
 
-            val isReturn = network != sNetwork || (isValidated && !sIsValidated)
-            sNetwork = network
-            sIsValidated = isValidated
+            val isReturn = network != currentNetwork || (isValidated && !networkValidated)
+            currentNetwork = network
+            networkValidated = isValidated
 
             if (isReturn) {
                 notifyListeners()
@@ -143,19 +143,19 @@ class NetworkReturn private constructor() {
         }
 
         private fun onLost(callback: Callback, network: Network) {
-            if (callback !== sCallback) {
+            if (callback !== networkCallback) {
                 return
             }
 
-            if (network == sNetwork) {
-                sNetwork = null
-                sIsValidated = false
+            if (network == currentNetwork) {
+                currentNetwork = null
+                networkValidated = false
             }
         }
 
         private fun notifyListeners() {
             // A copy: a listener may remove itself
-            for (listener in ArrayList(sListeners)) {
+            for (listener in ArrayList(listeners)) {
                 listener.onNetworkReturned()
             }
         }

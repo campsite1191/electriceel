@@ -11,28 +11,28 @@ import com.campsite1191.cove.util.helpers.Helpers
 class NetworkEngineFallback private constructor() {
     companion object {
         @Volatile
-        private var sVideoId: String? = null
+        private var okHttpVideoId: String? = null
 
         /**
          * From now on, till another video starts (see #onNewVideo)
          */
         fun useOkHttpFor(videoId: String?) {
-            sVideoId = videoId
+            okHttpVideoId = videoId
         }
 
         /**
          * Whether the video that is playing (or being loaded) reads with OkHttp
          */
-        fun isOkHttp(): Boolean = sVideoId != null
+        fun isOkHttp(): Boolean = okHttpVideoId != null
 
         /**
          * Another video than the one it was asked for is started: the chosen engine again. The same video loaded again keeps it.
          */
         fun onNewVideo(videoId: String?) {
-            val current = sVideoId
+            val current = okHttpVideoId
 
             if (current != null && !Helpers.equals(current, videoId)) {
-                sVideoId = null
+                okHttpVideoId = null
             }
         }
 
@@ -40,7 +40,7 @@ class NetworkEngineFallback private constructor() {
          * The state of a test, or of a run before it
          */
         fun resetForTesting() {
-            sVideoId = null
+            okHttpVideoId = null
         }
     }
 }

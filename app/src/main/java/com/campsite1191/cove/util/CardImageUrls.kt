@@ -8,7 +8,7 @@ import androidx.annotation.Nullable
 class CardImageUrls {
     // The thumbnail the video has now: there as long as the video is (480x360, 4:3 like the feed's), unlike the url of the feed,
     // which can be gone, e.g. "sddefault_custom_2.jpg?sqp=...", the variant of a thumbnail test that ended
-    private val mMissingUrls: MutableSet<String> = HashSet()
+    private val missingUrls: MutableSet<String> = HashSet()
 
     /**
      * @param imageUrl the url asked for (e.g. DeArrow's, a short's vertical thumbnail, a frame)
@@ -31,7 +31,7 @@ class CardImageUrls {
 
         // A card bound again doesn't wait for the ones that 404. The last is tried anyway: it's the one the card ends with.
         for (i in urls.size - 2 downTo 0) {
-            if (mMissingUrls.contains(urls[i])) {
+            if (missingUrls.contains(urls[i])) {
                 urls.removeAt(i)
             }
         }
@@ -47,7 +47,7 @@ class CardImageUrls {
      * The url isn't there (404): it's left out from now on
      */
     fun setMissing(url: String) {
-        mMissingUrls.add(url)
+        missingUrls.add(url)
     }
 
     companion object {

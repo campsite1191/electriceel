@@ -80,7 +80,7 @@ class StreamedManagerTest {
         WatchLaterDataEntryPoint.from(mContext).setMode(mWatchLaterMode)
         MainUIDataEntryPoint.from(mContext).setShortsDateEnabled(mShortsDateEnabled)
         deleteVideosFile()
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

@@ -41,7 +41,7 @@ class AudioOnlyButtonTest {
     fun tearDown() {
         reset()
         getData().setAfrEnabled(savedAfrEnabled)
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

@@ -70,28 +70,28 @@ object Coroutines {
      * RetrofitHelper), null for none
      */
     @Volatile
-    private var sNoResultReason: NoResultReason? = null
+    private var noResultReason: NoResultReason? = null
 
     /**
      * A source that gives nothing says why after NULL_RESULT, e.g. "fromNullable result is null: HTTP 429 (www.youtube.com)": the
      * messages shown said nothing of the server that refused (electriceel#157)
      */
     fun setNoResultReason(reason: NoResultReason?) {
-        sNoResultReason = reason
+        noResultReason = reason
     }
 
     /**
      * NULL_RESULT, with why after it when it's known: the code that tells an empty result by NULL_RESULT still does
      */
     private fun nullResultMessage(prefix: String): String {
-        val source = sNoResultReason
+        val source = noResultReason
         val reason = source?.take()
 
         return if (reason != null) "$prefix: $reason" else prefix
     }
 
     private fun clearNoResultReason() {
-        val source = sNoResultReason
+        val source = noResultReason
 
         if (source != null) {
             source.take()
@@ -99,13 +99,13 @@ object Coroutines {
     }
 
     @Volatile
-    private var sCachedExecutor: ThreadPoolExecutor? = null
+    private var cachedExecutor: ThreadPoolExecutor? = null
 
     /**
      * Of the tasks the user waits on (see #fromCallableNow): a thread each, idle ones kept a minute
      */
     @Volatile
-    private var sNowExecutor: ThreadPoolExecutor? = null
+    private var nowExecutor: ThreadPoolExecutor? = null
 
     /**
      * Of the tasks the app runs off the main thread, a thread each while they wait: the old pool's, bounded, is for the sources that
@@ -130,7 +130,7 @@ object Coroutines {
             OverflowPolicy()
         )
         executor.allowCoreThreadTimeOut(true)
-        sCachedExecutor = executor
+        cachedExecutor = executor
         executor.asCoroutineDispatcher()
     }
 
@@ -139,7 +139,7 @@ object Coroutines {
      */
     private val now: CoroutineDispatcher by lazy {
         val executor = ThreadPoolExecutor(0, Int.MAX_VALUE, 60L, TimeUnit.SECONDS, SynchronousQueue<Runnable>())
-        sNowExecutor = executor
+        nowExecutor = executor
         executor.asCoroutineDispatcher()
     }
 
@@ -205,8 +205,8 @@ object Coroutines {
      * for one of its threads (see #io), one the user waits on doesn't (see #fromCallableNow). Null before any task ran.
      */
     fun describeLoad(): String? {
-        val pool = sCachedExecutor
-        val now = sNowExecutor
+        val pool = cachedExecutor
+        val now = nowExecutor
 
         if (pool == null && now == null) {
             return null

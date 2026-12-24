@@ -84,10 +84,10 @@ class Helpers {
         // Compiled once: String.matches compiles its regex on every call
         private val HAS_WORDS = Regex("^.*[^\\d\\W]+.*$")
         private val HAS_DIGITS = Regex("^.*[-+]?\\d*\\.?\\d+.*$")
-        private var sRandom: Random? = null
-        private var sIsAndroidTVLauncher: Boolean? = null
-        private var sIsAmazonFireTVDevice: Boolean? = null
-        private var sIsAndroidAuto: Boolean? = null
+        private var random: Random? = null
+        private var androidTVLauncher: Boolean? = null
+        private var amazonFireTVDevice: Boolean? = null
+        private var androidAuto: Boolean? = null
 
         // https://unicode-table.com/en/
         // https://www.compart.com/en/unicode/
@@ -509,7 +509,7 @@ class Helpers {
         }
 
         fun isAndroidTVLauncher(context: Context?): Boolean {
-            sIsAndroidTVLauncher?.let { return it }
+            androidTVLauncher?.let { return it }
 
             val result =
                 isPackageExists(context, "com.amazon.tv.leanbacklauncher") || // port of the official Android TV launcher (https://github.com/tsynik/LeanbackLauncher)
@@ -518,7 +518,7 @@ class Helpers {
                     isPackageExists(context, "com.google.android.apps.tv.launcherx") || // Google TV Home
                     isPackageExists(context, "com.spocky.projengmenu") || // Projectivity launcher
                     isPackageExists(context, "com.tv.leanback.launcher") // custom vendor tv launcher
-            sIsAndroidTVLauncher = result
+            androidTVLauncher = result
             return result
         }
 
@@ -535,10 +535,10 @@ class Helpers {
         }
 
         fun isAndroidAuto(): Boolean {
-            sIsAndroidAuto?.let { return it }
+            androidAuto?.let { return it }
 
             val result = equalsAny(getDeviceName(), "rkpx3 (rkpx3)")
-            sIsAndroidAuto = result
+            androidAuto = result
             return result
         }
 
@@ -946,12 +946,12 @@ class Helpers {
          * Utility method to check if device is Amazon Fire TV device
          */
         fun isAmazonFireTVDevice(): Boolean {
-            sIsAmazonFireTVDevice?.let { return it }
+            amazonFireTVDevice?.let { return it }
 
             val deviceName = Build.MODEL
             val manufacturerName = Build.MANUFACTURER
             val result = (deviceName.startsWith("AFT") && "Amazon".equals(manufacturerName, ignoreCase = true))
-            sIsAmazonFireTVDevice = result
+            amazonFireTVDevice = result
             return result
         }
 
@@ -1637,11 +1637,11 @@ class Helpers {
         fun <T> getRandomItem(items: Array<T>): T = items[getRandomNumber(0, items.size - 1)]
 
         fun getRandom(): Random {
-            if (sRandom == null) {
-                sRandom = Random.Default
+            if (random == null) {
+                random = Random.Default
             }
 
-            return sRandom!!
+            return random!!
         }
 
         fun enableActivity(context: Context?, activityClassName: String?, enable: Boolean) {

@@ -50,7 +50,7 @@ class AiSListManagerTest {
     fun tearDown() {
         disableAll()
         MediaServiceData.instance().dataApiKey = null
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

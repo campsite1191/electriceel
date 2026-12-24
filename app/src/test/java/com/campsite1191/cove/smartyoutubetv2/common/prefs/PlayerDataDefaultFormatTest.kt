@@ -49,7 +49,7 @@ class PlayerDataDefaultFormatTest {
             AppPrefsEntryPoint.from(getContext()).removeListener(data)
         }
 
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     /**

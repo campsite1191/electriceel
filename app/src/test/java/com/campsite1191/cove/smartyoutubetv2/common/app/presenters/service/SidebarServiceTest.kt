@@ -27,7 +27,7 @@ class SidebarServiceTest {
 
     @After
     fun tearDown() {
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
         resetService()
         AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()).setSidebarData("")
     }

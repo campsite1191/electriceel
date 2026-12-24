@@ -62,7 +62,7 @@ class SectionFilterSettingsPresenterTest {
         }
 
         SidebarServiceTesting.reset()
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

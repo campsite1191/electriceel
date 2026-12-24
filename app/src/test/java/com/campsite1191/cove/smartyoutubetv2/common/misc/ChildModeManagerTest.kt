@@ -55,7 +55,7 @@ class ChildModeManagerTest {
     @After
     fun tearDown() {
         mGeneralData.setChildModeEnabled(false)
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

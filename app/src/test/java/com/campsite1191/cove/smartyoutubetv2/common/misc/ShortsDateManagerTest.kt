@@ -70,7 +70,7 @@ class ShortsDateManagerTest {
         mMainUIData.setShortsDateEnabled(false)
         mOldVideosData.setEnabled(false)
         deleteDatesFile()
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

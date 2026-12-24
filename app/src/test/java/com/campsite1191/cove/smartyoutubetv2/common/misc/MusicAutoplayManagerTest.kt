@@ -56,7 +56,7 @@ class MusicAutoplayManagerTest {
         getData().isEnabled = isEnabled
         getData().musicPlaybackMode = musicPlaybackMode
         MediaServiceData.instance().dataApiKey = null
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

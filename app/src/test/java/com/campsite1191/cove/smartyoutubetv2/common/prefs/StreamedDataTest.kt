@@ -34,7 +34,7 @@ class StreamedDataTest {
 
     @After
     fun tearDown() {
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
         prefs.onAccountChanged(null) // the anonymous account
         clearSaved()
     }

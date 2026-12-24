@@ -63,7 +63,7 @@ class VideoGroupSubscriptionGroupSectionsTest {
             stateService.removeByVideoId(videoId)
         }
 
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     /**

@@ -23,7 +23,7 @@ class PlayerDataMinVideoHeightTest {
     @After
     fun tearDown() {
         getData().setMinVideoHeight(PlayerData.MIN_VIDEO_HEIGHT_DEFAULT)
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     /**

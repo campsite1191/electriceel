@@ -31,7 +31,7 @@ class AppPrefsNoneSidebarTest {
 
     @After
     fun tearDown() {
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
         getPrefs().onAccountChanged(null)
         TestAccounts.clearSaved(getPrefs(), AppPrefs.SIDEBAR_DATA)
     }

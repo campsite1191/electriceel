@@ -58,7 +58,7 @@ class VideoGroupChannelGroupsTest {
 
         SubscriptionsManagerTesting.reset(RuntimeEnvironment.getApplication())
 
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

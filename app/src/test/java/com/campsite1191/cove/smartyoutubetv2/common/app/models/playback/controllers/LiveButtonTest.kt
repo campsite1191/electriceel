@@ -46,7 +46,7 @@ class LiveButtonTest {
         getStateService().clear()
         getTweaksData().setBufferOnStreamsDisabled(false)
         getTweaksData().setRememberPositionOfLiveVideosEnabled(isRememberLivePositionEnabled)
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

@@ -72,7 +72,7 @@ class VideoLoaderControllerTest {
     fun tearDown() {
         PlayerTweaksDataEntryPoint.from(RuntimeEnvironment.getApplication()).setPlayerDataSource(mSavedEngine)
         YouTubeServiceManager.instance().clearPickedClient()
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     /**

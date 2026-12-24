@@ -8,28 +8,28 @@ import okhttp3.Call
  * Cancelling the call closes its socket.
  */
 class RequestScope {
-    private val mCalls = ArrayList<Call>()
-    private var mIsCancelled = false
+    private val pendingCalls = ArrayList<Call>()
+    private var cancelled = false
 
     /**
      * Makes this the scope of the calls on this thread until [exit]
      * @return the scope it replaces, to give back to [exit]
      */
     fun enter(): RequestScope? {
-        val previous = sCurrent.get()
-        sCurrent.set(this)
+        val previous = currentScope.get()
+        currentScope.set(this)
         return previous
     }
 
     fun exit(previous: RequestScope?) {
         if (previous != null) {
-            sCurrent.set(previous)
+            currentScope.set(previous)
         } else {
-            sCurrent.remove()
+            currentScope.remove()
         }
 
         synchronized(this) {
-            mCalls.clear()
+            pendingCalls.clear()
         }
     }
 
@@ -38,8 +38,8 @@ class RequestScope {
      */
     fun add(call: Call) {
         synchronized(this) {
-            if (!mIsCancelled) {
-                mCalls.add(call)
+            if (!cancelled) {
+                pendingCalls.add(call)
                 return
             }
         }
@@ -51,13 +51,13 @@ class RequestScope {
      * The task was cancelled (e.g. its observer disposed, see Coroutines#create): nobody waits for what it gets any more
      */
     @Synchronized
-    fun isCancelled(): Boolean = mIsCancelled
+    fun isCancelled(): Boolean = cancelled
 
     fun cancel() {
         val calls: List<Call> = synchronized(this) {
-            mIsCancelled = true
-            val copy = ArrayList(mCalls)
-            mCalls.clear()
+            cancelled = true
+            val copy = ArrayList(pendingCalls)
+            pendingCalls.clear()
             copy
         }
 
@@ -67,11 +67,11 @@ class RequestScope {
     }
 
     companion object {
-        private val sCurrent = ThreadLocal<RequestScope?>()
+        private val currentScope = ThreadLocal<RequestScope?>()
 
         /**
          * The scope of the task running on this thread or null
          */
-        fun current(): RequestScope? = sCurrent.get()
+        fun current(): RequestScope? = currentScope.get()
     }
 }

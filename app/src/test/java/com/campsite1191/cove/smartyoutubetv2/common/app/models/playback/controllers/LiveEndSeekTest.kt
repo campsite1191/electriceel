@@ -44,7 +44,7 @@ class LiveEndSeekTest {
     fun tearDown() {
         getStateService().clear()
         getTweaksData().setBufferOnStreamsDisabled(false)
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     /**

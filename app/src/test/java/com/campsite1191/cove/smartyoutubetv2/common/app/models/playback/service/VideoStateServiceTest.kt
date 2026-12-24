@@ -33,7 +33,7 @@ class VideoStateServiceTest {
 
     @After
     fun tearDown() {
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
         clearSaved()
     }
 

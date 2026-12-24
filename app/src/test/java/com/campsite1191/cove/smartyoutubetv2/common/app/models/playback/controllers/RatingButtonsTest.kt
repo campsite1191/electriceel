@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
 class RatingButtonsTest {
     @After
     fun tearDown() {
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

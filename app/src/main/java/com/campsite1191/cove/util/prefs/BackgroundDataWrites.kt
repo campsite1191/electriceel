@@ -20,7 +20,7 @@ internal class BackgroundDataWrites private constructor() {
     /**
      * One give of data to write later: told apart from another by reference, whatever its data
      */
-    private class Pending(val mData: String)
+    private class Pending(val data: String)
 
     companion object {
         private val TAG = BackgroundDataWrites::class.java.simpleName
@@ -28,13 +28,13 @@ internal class BackgroundDataWrites private constructor() {
         /**
          * The data still to write of each file, by its path. Guarded by itself.
          */
-        private val sPending: MutableMap<String, Pending> = HashMap()
+        private val pendingWrites: MutableMap<String, Pending> = HashMap()
 
         /**
          * Held while a file is written, by its path. Guarded by itself.
          */
-        private val sFileLocks: MutableMap<String, Any> = HashMap()
-        private val sWriter: ExecutorService = Executors.newSingleThreadExecutor { runnable ->
+        private val fileLocks: MutableMap<String, Any> = HashMap()
+        private val writer: ExecutorService = Executors.newSingleThreadExecutor { runnable ->
             Thread(runnable, "data-writes").apply { isDaemon = true }
         }
 
@@ -54,11 +54,11 @@ internal class BackgroundDataWrites private constructor() {
                 return
             }
 
-            synchronized(sPending) {
-                sPending[file.getPath()] = Pending(data)
+            synchronized(pendingWrites) {
+                pendingWrites[file.getPath()] = Pending(data)
             }
 
-            sWriter.execute { writePending(file) }
+            writer.execute { writePending(file) }
         }
 
         /**
@@ -74,16 +74,16 @@ internal class BackgroundDataWrites private constructor() {
             val path = file.getPath()
 
             synchronized(getLock(file)) {
-                val before = synchronized(sPending) {
-                    sPending[path]
+                val before = synchronized(pendingWrites) {
+                    pendingWrites[path]
                 }
 
                 FileHelpers.stringToFileAtomic(data, file)
 
-                synchronized(sPending) {
+                synchronized(pendingWrites) {
                     // Not data given while it was written: that one is newer, and its own write follows
-                    if (sPending[path] === before) {
-                        sPending.remove(path)
+                    if (pendingWrites[path] === before) {
+                        pendingWrites.remove(path)
                     }
                 }
             }
@@ -97,10 +97,10 @@ internal class BackgroundDataWrites private constructor() {
                 return null
             }
 
-            synchronized(sPending) {
-                val pending = sPending[file.getPath()]
+            synchronized(pendingWrites) {
+                val pending = pendingWrites[file.getPath()]
 
-                return pending?.mData
+                return pending?.data
             }
         }
 
@@ -111,7 +111,7 @@ internal class BackgroundDataWrites private constructor() {
          */
         fun await(timeoutMs: Long): Boolean {
             // After every write given before: there's one thread
-            val done: Future<*> = sWriter.submit(Runnable { })
+            val done: Future<*> = writer.submit(Runnable { })
 
             try {
                 done.get(timeoutMs, TimeUnit.MILLISECONDS)
@@ -131,8 +131,8 @@ internal class BackgroundDataWrites private constructor() {
             val path = file.getPath()
 
             synchronized(getLock(file)) {
-                val pending = synchronized(sPending) {
-                    sPending[path]
+                val pending = synchronized(pendingWrites) {
+                    pendingWrites[path]
                 }
 
                 // Written already: by the write of newer data given before this one's turn, or by one on another thread (see writeNow)
@@ -140,26 +140,26 @@ internal class BackgroundDataWrites private constructor() {
                     return
                 }
 
-                FileHelpers.stringToFileAtomic(pending.mData, file)
+                FileHelpers.stringToFileAtomic(pending.data, file)
 
-                synchronized(sPending) {
+                synchronized(pendingWrites) {
                     // Not newer data given meanwhile: its own write follows
-                    if (sPending[path] === pending) {
-                        sPending.remove(path)
+                    if (pendingWrites[path] === pending) {
+                        pendingWrites.remove(path)
                     }
                 }
             }
         }
 
-        private fun getLock(file: File): Any = synchronized(sFileLocks) {
+        private fun getLock(file: File): Any = synchronized(fileLocks) {
             val path = file.getPath()
-            val lock = sFileLocks[path]
+            val lock = fileLocks[path]
 
             if (lock != null) {
                 lock
             } else {
                 val newLock = Any()
-                sFileLocks[path] = newLock
+                fileLocks[path] = newLock
                 newLock
             }
         }

@@ -46,7 +46,7 @@ class PlayerDataKeepModeTest {
         ShadowLooper.shadowMainLooper().idle()
         ModeSyncManager.instance().clearKeptMode()
         AutoFrameRateHelper.resetForTesting()
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

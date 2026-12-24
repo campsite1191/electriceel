@@ -57,7 +57,7 @@ class MembershipManagerTest {
     @After
     fun tearDown() {
         clearSaved()
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     /**

@@ -37,7 +37,7 @@ class RestrictedVideosTest {
     fun tearDown() {
         generalData.setChildModeEnabled(false)
         VideoInfoService.instance().setRestrictedVideosAllowed(true)
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

@@ -119,7 +119,7 @@ class HiddenVideoResolverTest {
             channelGroups.setSubscribedHidden(area, false)
         }
 
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     /**

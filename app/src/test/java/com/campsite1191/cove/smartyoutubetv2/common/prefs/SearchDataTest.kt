@@ -29,7 +29,7 @@ class SearchDataTest {
 
     @After
     fun tearDown() {
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
         selectAccount(null)
         clearSaved()
     }

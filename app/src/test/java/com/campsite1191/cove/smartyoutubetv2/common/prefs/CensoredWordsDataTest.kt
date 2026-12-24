@@ -31,7 +31,7 @@ class CensoredWordsDataTest {
 
     @After
     fun tearDown() {
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
         getPrefs().onAccountChanged(null)
         clearSaved()
     }

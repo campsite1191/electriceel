@@ -61,8 +61,8 @@ class ImageRefresh private constructor() {
         // A check that failed (no network, the server's error): not again right away
         private val RETRY_MS = TimeUnit.MINUTES.toMillis(10)
         private const val TIMEOUT_MS = 10_000L
-        private val sHandler = Handler(Looper.getMainLooper())
-        private val sExecutor: ExecutorService = Executors.newFixedThreadPool(2) { runnable ->
+        private val mainHandler = Handler(Looper.getMainLooper())
+        private val executor: ExecutorService = Executors.newFixedThreadPool(2) { runnable ->
             val thread = Thread({
                 Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
                 runnable.run()
@@ -72,24 +72,24 @@ class ImageRefresh private constructor() {
         }
 
         // Main thread only: when each url is to be checked again, and the ones being checked, with what to run when they changed
-        private val sFreshUntil: MutableMap<String, Long> = HashMap()
-        private val sPending: MutableMap<String, MutableList<Runnable>> = HashMap()
+        private val freshUntilByUrl: MutableMap<String, Long> = HashMap()
+        private val pendingByUrl: MutableMap<String, MutableList<Runnable>> = HashMap()
 
         @Volatile
-        private var sDiskCache: DiskCache? = null
+        private var diskCache: DiskCache? = null
 
         @Volatile
-        private var sVersions: SharedPreferences? = null
+        private var versions: SharedPreferences? = null
 
         @Volatile
-        private var sClient: OkHttpClient? = null
+        private var httpClient: OkHttpClient? = null
 
         /**
          * The versions start loading, on a thread of their own (SharedPreferences'): the first card doesn't wait for them on the main
          * one. The image disk cache is the one of the app: none, so no checks (see MainApplication#newImageLoader).
          */
         fun init(context: Context) {
-            sDiskCache = context.imageLoader.diskCache
+            diskCache = context.imageLoader.diskCache
             getVersions(context)
         }
 
@@ -126,17 +126,17 @@ class ImageRefresh private constructor() {
             // Changed while this one loaded (e.g. the same thumbnail on another card): its new one is in already. Posted: no load can
             // start in Coil's callback.
             if (version != getVersions(appContext).getLong(url, 0)) {
-                sHandler.post(onChanged)
+                mainHandler.post(onChanged)
                 return
             }
 
-            val freshUntil = sFreshUntil[url]
+            val freshUntil = freshUntilByUrl[url]
 
             if (freshUntil != null && freshUntil > System.currentTimeMillis()) {
                 return
             }
 
-            var pending = sPending[url]
+            var pending = pendingByUrl[url]
 
             // Its check runs (e.g. the same thumbnail on another card): told too
             if (pending != null) {
@@ -146,11 +146,11 @@ class ImageRefresh private constructor() {
 
             pending = ArrayList()
             pending.add(onChanged)
-            sPending[url] = pending
+            pendingByUrl[url] = pending
 
             val isDownloaded = dataSource == DataSource.NETWORK
 
-            sExecutor.execute {
+            executor.execute {
                 val result: Result = try {
                     if (isDownloaded) note(url, version) else check(appContext, url, version)
                 } catch (e: RuntimeException) { // e.g. a vendor's SecurityException: as a failed check
@@ -158,13 +158,13 @@ class ImageRefresh private constructor() {
                     Result(false, System.currentTimeMillis() + RETRY_MS)
                 }
 
-                sHandler.post { onResult(url, result) }
+                mainHandler.post { onResult(url, result) }
             }
         }
 
         private fun onResult(url: String, result: Result) {
-            sFreshUntil[url] = result.freshUntil
-            val pending = sPending.remove(url)
+            freshUntilByUrl[url] = result.freshUntil
+            val pending = pendingByUrl.remove(url)
 
             if (result.isChanged && pending != null) {
                 for (onChanged in pending) {
@@ -177,7 +177,7 @@ class ImageRefresh private constructor() {
          * Just downloaded: the ETag it has
          */
         private fun note(url: String, version: Long): Result {
-            if (sDiskCache == null) {
+            if (diskCache == null) {
                 return Result(false, Long.MAX_VALUE)
             }
 
@@ -193,7 +193,7 @@ class ImageRefresh private constructor() {
         private fun check(context: Context, url: String, version: Long): Result {
             val now = System.currentTimeMillis()
 
-            if (sDiskCache == null) {
+            if (diskCache == null) {
                 return Result(false, Long.MAX_VALUE)
             }
 
@@ -262,7 +262,7 @@ class ImageRefresh private constructor() {
          * Into Coil's disk cache, under the new version: the card's load of it reads it from there (see [getDiskCacheKey])
          */
         private fun download(url: String, version: Long): Boolean {
-            val diskCache = sDiskCache ?: return false
+            val cache = diskCache ?: return false
             val request = Request.Builder().url(url).build()
 
             try {
@@ -272,10 +272,10 @@ class ImageRefresh private constructor() {
                     }
 
                     val body = response.body ?: return false
-                    val editor = diskCache.openEditor(getDiskCacheKey(url, version)) ?: return false
+                    val editor = cache.openEditor(getDiskCacheKey(url, version)) ?: return false
 
                     try {
-                        diskCache.fileSystem.write(editor.data) {
+                        cache.fileSystem.write(editor.data) {
                             write(body.byteStream().readBytes())
                         }
                         editor.commit()
@@ -315,28 +315,28 @@ class ImageRefresh private constructor() {
 
         private fun toLong(value: Any?): Long = if (value is Long) value else 0
 
-        private fun getVersions(context: Context): SharedPreferences = sVersions
-            ?: context.applicationContext.getSharedPreferences(VERSIONS_NAME, Context.MODE_PRIVATE).also { sVersions = it }
+        private fun getVersions(context: Context): SharedPreferences = versions
+            ?: context.applicationContext.getSharedPreferences(VERSIONS_NAME, Context.MODE_PRIVATE).also { versions = it }
 
-        private fun getClient(): OkHttpClient = sClient ?: synchronized(ImageRefresh::class.java) {
-            sClient ?: OkHttpClient.Builder()
+        private fun getClient(): OkHttpClient = httpClient ?: synchronized(ImageRefresh::class.java) {
+            httpClient ?: OkHttpClient.Builder()
                 .connectTimeout(TIMEOUT_MS, TimeUnit.MILLISECONDS)
                 .readTimeout(TIMEOUT_MS, TimeUnit.MILLISECONDS)
                 // The app's proxy, when it's on: these downloads go through it too
                 .also { OkHttpCommons.setupProxy(it) }
                 .build()
-                .also { sClient = it }
+                .also { httpClient = it }
         }
 
         private fun entryKey(url: String): String = "image_refresh:$url"
 
         @Nullable
         private fun readEntry(url: String): Entry? {
-            val diskCache = sDiskCache ?: return null
-            val snapshot = diskCache.openSnapshot(entryKey(url)) ?: return null
+            val cache = diskCache ?: return null
+            val snapshot = cache.openSnapshot(entryKey(url)) ?: return null
 
             try {
-                val lines = diskCache.fileSystem.read(snapshot.data) { readUtf8() }.split("\n")
+                val lines = cache.fileSystem.read(snapshot.data) { readUtf8() }.split("\n")
                 val version = java.lang.Long.parseLong(lines[0])
                 val etag = lines[1]
                 val freshUntil = java.lang.Long.parseLong(lines[2])
@@ -357,13 +357,13 @@ class ImageRefresh private constructor() {
          * In place of the one it has: the disk cache doesn't write over an entry
          */
         private fun writeEntry(url: String, entry: Entry) {
-            val diskCache = sDiskCache ?: return
+            val cache = diskCache ?: return
             val key = entryKey(url)
-            diskCache.remove(key)
-            val editor = diskCache.openEditor(key) ?: return
+            cache.remove(key)
+            val editor = cache.openEditor(key) ?: return
 
             try {
-                diskCache.fileSystem.write(editor.data) {
+                cache.fileSystem.write(editor.data) {
                     writeUtf8("${entry.version}\n${entry.etag}\n${entry.freshUntil}\n")
                 }
                 editor.commit()

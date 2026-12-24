@@ -10,7 +10,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 
 open class OkHttpManager private constructor() {
-    private var mClient: OkHttpClient? = null
+    private var httpClient: OkHttpClient? = null
 
     open fun doRequest(url: String): Response = doRequest(url, client)
 
@@ -110,32 +110,32 @@ open class OkHttpManager private constructor() {
 
     open val client: OkHttpClient
         get() {
-            val current = mClient
+            val current = httpClient
             if (current != null) {
                 return current
             }
 
             val created = OkHttpCommons.setupBuilder(OkHttpClient.Builder()).build()
-            mClient = created
+            httpClient = created
             return created
         }
 
     companion object {
         private const val TAG = "OkHttpManager"
-        private var sInstance: OkHttpManager? = null
+        private var sharedInstance: OkHttpManager? = null
 
         fun instance(): OkHttpManager {
-            var result = sInstance
+            var result = sharedInstance
             if (result == null) {
                 result = OkHttpManager()
-                sInstance = result
+                sharedInstance = result
             }
 
             return result
         }
 
         fun unhold() {
-            sInstance = null
+            sharedInstance = null
         }
 
         fun getConnectTimeoutMs(): Long = OkHttpCommons.CONNECT_TIMEOUT_MS

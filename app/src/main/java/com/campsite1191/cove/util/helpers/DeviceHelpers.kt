@@ -23,21 +23,21 @@ class DeviceHelpers private constructor() {
         private const val MIME_AV1 = "video/av01"
         private var isTV: Boolean? = null
         private var isFireTV: Boolean? = null
-        private var sMaxHeapMemoryMB = -1
+        private var maxHeapMemoryMb = -1
 
         // volatile: filled on a background thread at the start too (see prefetchCodecCapabilities), each one once with its final value
         @Volatile
-        private var sIsVP9Supported: Boolean? = null
+        private var vp9Supported: Boolean? = null
 
         @Volatile
-        private var sIsAV1Supported: Boolean? = null
+        private var av1Supported: Boolean? = null
 
         @Volatile
-        private var sVP9MaxHeight = 0
+        private var vp9MaxHeight = 0
 
         @Volatile
-        private var sAV1MaxHeight = 0
-        private var sCachedRamSize = -1L
+        private var av1MaxHeight = 0
+        private var cachedRamSize = -1L
 
         /**
          * <p>The app version code that corresponds to the last update
@@ -188,12 +188,12 @@ class DeviceHelpers private constructor() {
         }
 
         fun getMaxHeapMemoryMB(): Int {
-            if (sMaxHeapMemoryMB == -1) {
+            if (maxHeapMemoryMb == -1) {
                 val maxMemory = Runtime.getRuntime().maxMemory()
-                sMaxHeapMemoryMB = (maxMemory / (1024 * 1024)).toInt() // Growth Limit
+                maxHeapMemoryMb = (maxMemory / (1024 * 1024)).toInt() // Growth Limit
             }
 
-            return sMaxHeapMemoryMB
+            return maxHeapMemoryMb
         }
 
         fun getAllocatedHeapMemoryMB(): Int {
@@ -204,18 +204,18 @@ class DeviceHelpers private constructor() {
         fun isMemoryCritical(): Boolean = getAllocatedHeapMemoryMB().toDouble() > getMaxHeapMemoryMB() * 0.5
 
         fun isVP9Supported(): Boolean {
-            if (sIsVP9Supported == null) {
-                sIsVP9Supported = getCodecMaxHeight(MIME_VP9) != -1
+            if (vp9Supported == null) {
+                vp9Supported = getCodecMaxHeight(MIME_VP9) != -1
             }
-            return sIsVP9Supported == true
+            return vp9Supported == true
         }
 
         fun isAV1Supported(): Boolean {
-            if (sIsAV1Supported == null) {
+            if (av1Supported == null) {
                 // Not tested yet!!!
-                sIsAV1Supported = getCodecMaxHeight(MIME_AV1) != -1
+                av1Supported = getCodecMaxHeight(MIME_AV1) != -1
             }
-            return sIsAV1Supported == true
+            return av1Supported == true
         }
 
         fun isVP9ResolutionSupported(height: Int): Boolean {
@@ -223,7 +223,7 @@ class DeviceHelpers private constructor() {
                 return false
             }
 
-            var maxHeight = sVP9MaxHeight
+            var maxHeight = vp9MaxHeight
 
             if (maxHeight == 0) { // not initialized
                 // TV capabilities sometimes are limited to the screen resolution not real decoder support
@@ -240,7 +240,7 @@ class DeviceHelpers private constructor() {
                     else -> getCodecMaxHeight(MIME_VP9)
                 }
 
-                sVP9MaxHeight = maxHeight
+                vp9MaxHeight = maxHeight
             }
 
             return height <= maxHeight
@@ -251,7 +251,7 @@ class DeviceHelpers private constructor() {
                 return false
             }
 
-            var maxHeight = sAV1MaxHeight
+            var maxHeight = av1MaxHeight
 
             if (maxHeight == 0) { // not initialized
                 maxHeight = getCodecMaxHeight(MIME_AV1)
@@ -264,7 +264,7 @@ class DeviceHelpers private constructor() {
 
                 // Set once, corrected: set twice, another thread (see prefetchCodecCapabilities) could read the 360p between the two, and
                 // take AV1 1080p for unsupported
-                sAV1MaxHeight = maxHeight
+                av1MaxHeight = maxHeight
             }
 
             return height <= maxHeight
@@ -331,8 +331,8 @@ class DeviceHelpers private constructor() {
         }
 
         fun getDeviceRam(context: Context?): Long {
-            if (sCachedRamSize != -1L) {
-                return sCachedRamSize
+            if (cachedRamSize != -1L) {
+                return cachedRamSize
             }
 
             if (context == null) {
@@ -350,7 +350,7 @@ class DeviceHelpers private constructor() {
                 result = 500_000_000L // safe value for devices with 1gb or more...
             }
 
-            sCachedRamSize = result
+            cachedRamSize = result
 
             return result
         }

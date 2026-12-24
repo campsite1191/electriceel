@@ -43,7 +43,7 @@ class VideoGroupMembersTest {
         // The defaults
         mData.setMode(SectionFilterData.MODE_HIDE)
         MembersVideos.resetForTesting()
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

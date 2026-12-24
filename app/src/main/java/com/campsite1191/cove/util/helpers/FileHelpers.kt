@@ -22,7 +22,7 @@ open class FileHelpers {
          * The app's files dir, as its context gave it (see getFilesDir). Null until it's asked for.
          */
         @Volatile
-        private var sFilesDir: FilesDir? = null
+        private var filesDirCache: FilesDir? = null
 
         fun getCacheDir(context: Context?): File? = context?.cacheDir
 
@@ -57,7 +57,7 @@ open class FileHelpers {
 
             // A field of the context: no lock taken
             val app = context.applicationContext
-            val filesDir = sFilesDir
+            val filesDir = filesDirCache
 
             // Of another app's context, e.g. a test's, or gone (deleted with the data): asked again, the context makes it again
             if (filesDir != null && filesDir.app === app && filesDir.dir.isDirectory) {
@@ -67,7 +67,7 @@ open class FileHelpers {
             val dir = context.filesDir
 
             if (app != null && dir != null) {
-                sFilesDir = FilesDir(app, dir)
+                filesDirCache = FilesDir(app, dir)
             }
 
             return dir

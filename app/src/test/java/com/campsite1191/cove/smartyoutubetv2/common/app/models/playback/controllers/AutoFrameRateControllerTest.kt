@@ -83,7 +83,7 @@ class AutoFrameRateControllerTest {
         ModeSyncManager.instance().clearKeptMode()
         setOriginalMode(null)
         AutoFrameRateHelper.resetForTesting() // a display read (see aSkippedRefreshRateIsToldAsTheRefreshRate) isn't left to the next tests
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
         FrameRateMeter.setOnMeasured(null) // set by onInit
     }
 

@@ -43,7 +43,7 @@ class VideoGroupExploreTopicsTest {
         // The defaults
         data.setMode(SectionFilterData.MODE_SHOW)
         TopChannelsDataEntryPoint.from(RuntimeEnvironment.getApplication()).setMode(SectionFilterData.MODE_SHOW)
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

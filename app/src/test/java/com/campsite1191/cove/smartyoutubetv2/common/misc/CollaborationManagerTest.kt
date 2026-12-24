@@ -58,7 +58,7 @@ class CollaborationManagerTest {
     fun tearDown() {
         mData.setMode(SectionFilterData.MODE_SHOW)
         getExclusions().setExcluded(FilterExclusionData.FILTER_COLLABORATIONS, "UCsidemen", "Sidemen", false)
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

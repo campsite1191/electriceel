@@ -60,7 +60,7 @@ class VideoGroupWatchedQuickToggleTest {
             mStateService.removeByVideoId(videoId)
         }
 
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     /**

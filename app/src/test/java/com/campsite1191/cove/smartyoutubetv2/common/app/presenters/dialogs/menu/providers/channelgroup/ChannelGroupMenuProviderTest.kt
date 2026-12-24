@@ -36,7 +36,7 @@ class ChannelGroupMenuProviderTest {
     @After
     fun tearDown() {
         SubscriptionsManagerTesting.reset(context)
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

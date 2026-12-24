@@ -100,7 +100,7 @@ class SuggestionsControllerTest {
         Playlist.instance().clear()
         WatchLaterDataEntryPoint.from(RuntimeEnvironment.getApplication()).setMode(MediaGroup.TYPE_SHORTS, shortsWatchLaterMode)
         // A load of the metadata asked again (see SuggestionsController#METADATA_RETRY_MS)
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

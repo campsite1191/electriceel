@@ -236,13 +236,13 @@ class PlayerMediaSourceFactory(appContext: Context) {
                     .setManifestParser(LiveDashManifestParser())
                     .setLoadErrorHandlingPolicy(DashDefaultLoadErrorHandlingPolicy())
                     .createMediaSource(createMediaItem(uri))
-                trackErrorFixer?.let { dashSource.addEventListener(Utils.sHandler, it) }
+                trackErrorFixer?.let { dashSource.addEventListener(Utils.mainHandler, it) }
                 dashSource
             }
 
             C.TYPE_HLS -> {
                 val hlsSource = HlsMediaSource.Factory(getMediaDataSourceFactory()).createMediaSource(createMediaItem(uri))
-                trackErrorFixer?.let { hlsSource.addEventListener(Utils.sHandler, it) }
+                trackErrorFixer?.let { hlsSource.addEventListener(Utils.mainHandler, it) }
                 hlsSource
             }
 
@@ -252,7 +252,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
                     getMediaDataSourceFactory(),
                     MediaParserExtractorAdapter.FACTORY
                 ).createMediaSource(createMediaItem(uri))
-                trackErrorFixer?.let { extractorSource.addEventListener(Utils.sHandler, it) }
+                trackErrorFixer?.let { extractorSource.addEventListener(Utils.mainHandler, it) }
                 extractorSource
             }
 
@@ -275,7 +275,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
             .setMediaItem(createMediaItem(null))
             .setLoadErrorHandlingPolicy(SabrDefaultLoadErrorHandlingPolicy())
             .createMediaSource(manifest)
-        trackErrorFixer?.let { sabrSource.addEventListener(Utils.sHandler, it) }
+        trackErrorFixer?.let { sabrSource.addEventListener(Utils.mainHandler, it) }
         return sabrSource
     }
 
@@ -292,7 +292,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
         val dashSource = DashMediaSource.Factory(chunkSourceFactory, null)
             .setLoadErrorHandlingPolicy(DashDefaultLoadErrorHandlingPolicy())
             .createMediaSource(getManifest(formatInfo), createMediaItem(Uri.EMPTY))
-        trackErrorFixer?.let { dashSource.addEventListener(Utils.sHandler, it) }
+        trackErrorFixer?.let { dashSource.addEventListener(Utils.mainHandler, it) }
         return dashSource
     }
 
@@ -301,7 +301,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
         val dashSource = DashMediaSource.Factory(getDashChunkSourceFactory(), null)
             .setLoadErrorHandlingPolicy(DashDefaultLoadErrorHandlingPolicy())
             .createMediaSource(getManifest(uri, mpdContent), createMediaItem(uri))
-        trackErrorFixer?.let { dashSource.addEventListener(Utils.sHandler, it) }
+        trackErrorFixer?.let { dashSource.addEventListener(Utils.mainHandler, it) }
         return dashSource
     }
 
@@ -314,7 +314,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
         // Are you using FrameworkSampleSource or ExtractorSampleSource when you build your player?
         val dashSource = DashMediaSource.Factory(DefaultDashChunkSource.Factory(getMediaDataSourceFactory()), null)
             .createMediaSource(getManifest(uri, mpdContent), createMediaItem(uri))
-        trackErrorFixer?.let { dashSource.addEventListener(Utils.sHandler, it) }
+        trackErrorFixer?.let { dashSource.addEventListener(Utils.mainHandler, it) }
         return dashSource
     }
 

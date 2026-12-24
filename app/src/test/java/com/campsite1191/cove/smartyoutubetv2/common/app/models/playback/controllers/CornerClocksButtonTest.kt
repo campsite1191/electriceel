@@ -38,7 +38,7 @@ class CornerClocksButtonTest {
 
     @After
     fun tearDown() {
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
         PlayerClockDataEntryPoint.from(RuntimeEnvironment.getApplication()).isAutoHideEnabled = false
     }
 

@@ -44,7 +44,7 @@ class NotInterestedManagerTest {
     @After
     fun tearDown() {
         manager.resetForTesting { null }
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     /**

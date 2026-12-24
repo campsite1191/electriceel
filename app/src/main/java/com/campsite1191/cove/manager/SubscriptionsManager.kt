@@ -305,7 +305,7 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
      */
     @VisibleForTesting
     fun restoreForTesting() {
-        Utils.sHandler.removeCallbacks(mSaveChannels)
+        Utils.mainHandler.removeCallbacks(mSaveChannels)
         saveChannels()
         mSnapshot = null
         restoreChannels()

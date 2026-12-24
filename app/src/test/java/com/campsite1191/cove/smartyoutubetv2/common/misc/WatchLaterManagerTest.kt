@@ -55,7 +55,7 @@ class WatchLaterManagerTest {
     fun tearDown() {
         mData.setMode(SectionFilterData.MODE_SHOW)
         getExclusions().setExcluded(FilterExclusionData.FILTER_WATCH_LATER, null, "Climbing", false)
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

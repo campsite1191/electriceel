@@ -57,10 +57,10 @@ class SimpleEditDialog private constructor() {
         @VisibleForTesting
         const val LIST_LINE_SEPARATOR = ", "
 
-        private var sLookProvider: LookProvider? = null
+        private var lookProvider: LookProvider? = null
 
         fun setLookProvider(provider: LookProvider?) {
-            sLookProvider = provider
+            lookProvider = provider
         }
 
         fun show(context: Context?, dialogTitle: String, defaultValue: String?, onChange: OnChange) {
@@ -208,7 +208,7 @@ class SimpleEditDialog private constructor() {
             look: DialogLook?,
             pasteLineSeparator: String
         ) {
-            val dialogLook = look ?: context?.let { sLookProvider?.create(it) }
+            val dialogLook = look ?: context?.let { lookProvider?.create(it) }
             val builder = AlertDialog.Builder(context!!, dialogLook?.getTheme() ?: com.campsite1191.cove.R.style.AppDialog)
             val inflater = LayoutInflater.from(context)
             val contentView: View = inflater.inflate(R.layout.simple_edit_dialog, null)

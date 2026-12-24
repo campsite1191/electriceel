@@ -41,12 +41,12 @@ object CronetHostWarmUp {
     /**
      * By name, when it was last warmed up (elapsed realtime). Guarded by itself.
      */
-    private val sWarmedUp: MutableMap<String?, Long> = HashMap()
+    private val warmedUp: MutableMap<String?, Long> = HashMap()
 
     /**
-     * The callbacks' thread, made at the first one. Guarded by sWarmedUp.
+     * The callbacks' thread, made at the first one. Guarded by warmedUp.
      */
-    private var sExecutor: ExecutorService? = null
+    private var executor: ExecutorService? = null
 
     /**
      * Never throws: what fails here is the request's own to meet.
@@ -60,18 +60,18 @@ object CronetHostWarmUp {
             return
         }
 
-        val executor = synchronized(sWarmedUp) {
+        val warmUpExecutor = synchronized(warmedUp) {
             if (!isDue(host, SystemClock.elapsedRealtime())) {
                 return
             }
 
-            sExecutor ?: Executors.newSingleThreadExecutor { runnable ->
+            executor ?: Executors.newSingleThreadExecutor { runnable ->
                 Thread(runnable, "CronetHostWarmUp").apply { isDaemon = true }
-            }.also { sExecutor = it }
+            }.also { executor = it }
         }
 
         try {
-            engine.newUrlRequestBuilder("https://$host$PATH", DropAnswer(), executor)
+            engine.newUrlRequestBuilder("https://$host$PATH", DropAnswer(), warmUpExecutor)
                 .setHttpMethod("HEAD")
                 .build()
                 .start()
@@ -81,30 +81,30 @@ object CronetHostWarmUp {
     }
 
     /**
-     * The name wasn't warmed up within AGAIN_MS: noted as warmed up now. Under sWarmedUp's lock.
+     * The name wasn't warmed up within AGAIN_MS: noted as warmed up now. Under warmedUp's lock.
      */
     @VisibleForTesting
     fun isDue(host: String?, nowMs: Long): Boolean {
-        val lastMs = sWarmedUp[host]
+        val lastMs = warmedUp[host]
 
         if (lastMs != null && nowMs - lastMs < AGAIN_MS) {
             return false
         }
 
         // A few names a video: the oldest ones were of videos long gone
-        if (sWarmedUp.size >= MAX_HOSTS) {
-            sWarmedUp.clear()
+        if (warmedUp.size >= MAX_HOSTS) {
+            warmedUp.clear()
         }
 
-        sWarmedUp[host] = nowMs
+        warmedUp[host] = nowMs
 
         return true
     }
 
     @VisibleForTesting
     fun resetForTesting() {
-        synchronized(sWarmedUp) {
-            sWarmedUp.clear()
+        synchronized(warmedUp) {
+            warmedUp.clear()
         }
     }
 

@@ -19,7 +19,7 @@ class FrameRateMeterTest {
     @After
     fun tearDown() {
         FrameRateMeter.setOnMeasured(null)
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     /**

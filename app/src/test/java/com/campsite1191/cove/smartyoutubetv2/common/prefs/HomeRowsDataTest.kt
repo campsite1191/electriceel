@@ -37,7 +37,7 @@ class HomeRowsDataTest {
 
     @After
     fun tearDown() {
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
         getPrefs().onAccountChanged(null)
         TestAccounts.clearSaved(getPrefs(), HomeRowsData.HOME_ROWS_DATA)
         getData().onProfileChanged()

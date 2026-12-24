@@ -70,7 +70,7 @@ class VideoCategoryManagerTest {
         setHidden(MediaServiceData.CONTENT_TECH_HOME, false)
         setHidden(MediaServiceData.CONTENT_NON_GAMING_GAMING, false)
         MediaServiceData.instance().dataApiKey = null
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

@@ -40,7 +40,7 @@ class ReloadPositionTest {
     @After
     fun tearDown() {
         stateService.clear()
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     /**

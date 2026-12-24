@@ -16,7 +16,7 @@ import android.util.Log
 open class AppInfoHelpers {
     companion object {
         private val TAG = AppInfoHelpers::class.java.simpleName
-        private var sRealSdkVersion = -1
+        private var realSdkVersion = -1
 
         fun getAppVersion(context: Context): String = formatAppVersion(getAppVersionName(context), getActivityLabel(context))
 
@@ -181,11 +181,11 @@ open class AppInfoHelpers {
         private fun getTargetSdkVersion(context: Context): Int = context.applicationInfo.targetSdkVersion
 
         fun getRealSdkVersion(context: Context): Int {
-            if (sRealSdkVersion == -1) {
-                sRealSdkVersion = Math.min(getTargetSdkVersion(context), VERSION.SDK_INT)
+            if (realSdkVersion == -1) {
+                realSdkVersion = Math.min(getTargetSdkVersion(context), VERSION.SDK_INT)
             }
 
-            return sRealSdkVersion
+            return realSdkVersion
         }
     }
 }

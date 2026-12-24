@@ -40,7 +40,7 @@ class VideoGroupShowsTest {
     fun tearDown() {
         // The defaults
         data.setMode(SectionFilterData.MODE_SHOW)
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

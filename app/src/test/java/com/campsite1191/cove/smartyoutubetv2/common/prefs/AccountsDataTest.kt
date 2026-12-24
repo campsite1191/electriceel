@@ -39,7 +39,7 @@ class AccountsDataTest {
         getPrefs().onAccountChanged(null) // reads the cleared values again
         // AppPrefs outlives the test: the listener of this application must not keep reading in the next one
         getPrefs().removeListenersOfType(AccountsData::class.java)
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

@@ -82,7 +82,7 @@ class NextVideoPrefetchTest {
         MusicAutoplayDataEntryPoint.from(context).isEnabled = isMusicAutoplay
         MusicAutoplayDataEntryPoint.from(context).musicPlaybackMode = musicPlaybackMode
         MediaServiceData.instance().dataApiKey = null
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
         // Static: held for the cards' fetches ahead past the test otherwise
         getHeldNextVideoIdField().set(null, null)
     }

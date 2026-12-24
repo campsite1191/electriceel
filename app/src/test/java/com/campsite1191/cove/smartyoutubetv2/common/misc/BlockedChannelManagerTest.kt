@@ -44,7 +44,7 @@ class BlockedChannelManagerTest {
     @After
     fun tearDown() {
         getData().clear()
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

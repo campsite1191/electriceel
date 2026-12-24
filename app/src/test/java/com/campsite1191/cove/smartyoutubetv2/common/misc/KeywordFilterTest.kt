@@ -38,7 +38,7 @@ class KeywordFilterTest {
     @After
     fun tearDown() {
         clearKeywords()
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

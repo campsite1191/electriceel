@@ -41,7 +41,7 @@ class OldVideoFilterTest {
     @After
     fun tearDown() {
         data.setEnabled(false)
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test

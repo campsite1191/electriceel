@@ -53,7 +53,7 @@ class VideoMenuPresenterTest {
             mHiddenVideosData.unhide(videoId)
         }
 
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     /**

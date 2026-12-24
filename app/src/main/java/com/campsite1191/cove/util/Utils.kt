@@ -134,7 +134,7 @@ class Utils {
         private const val GLOBAL_VOLUME_TYPE = AudioManager.STREAM_MUSIC
         private const val GLOBAL_VOLUME_SERVICE = Context.AUDIO_SERVICE
 
-        val sHandler = Handler(Looper.getMainLooper())
+        val mainHandler = Handler(Looper.getMainLooper())
 
         val SPEED_LIST_LONG = floatArrayOf(
             0.25f, 0.5f, 0.75f, 0.80f, 0.85f, 0.90f, 0.95f, 1.0f, 1.05f, 1.1f, 1.15f, 1.2f, 1.25f, 1.3f, 1.35f, 1.4f, 1.45f, 1.5f,
@@ -146,9 +146,9 @@ class Utils {
         val SPEED_LIST_SHORT = floatArrayOf(
             0.25f, 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.25f, 2.5f, 2.75f, 3.0f, 3.25f, 3.5f, 3.75f, 4.0f
         )
-        private var sGlobalVolumeFixed: Boolean? = null
-        private var sCurrentVolume = -1
-        private val sForceFinishTheApp = Runnable { Runtime.getRuntime().exit(0) }
+        private var globalVolumeFixed: Boolean? = null
+        private var currentVolume = -1
+        private val forceFinishAction = Runnable { Runtime.getRuntime().exit(0) }
 
         const val NETWORK_ENGINE_DEFAULT = "default"
         const val NETWORK_ENGINE_OKHTTP = "okhttp"
@@ -283,7 +283,7 @@ class Utils {
                         newVolume = toStreamVolume(streamMaxVolume, audioManager.getStreamVolume(GLOBAL_VOLUME_TYPE), direction > 0).toDouble()
                     } else {
                         val percentVolume = streamMaxVolume / 100.0 * volume
-                        newVolume = if (sCurrentVolume < volume) {
+                        newVolume = if (currentVolume < volume) {
                             Math.ceil(percentVolume)
                         } else {
                             Math.floor(percentVolume)
@@ -291,7 +291,7 @@ class Utils {
                     }
                     try {
                         audioManager.setStreamVolume(GLOBAL_VOLUME_TYPE, newVolume.toInt(), 0)
-                        sCurrentVolume = volume
+                        currentVolume = volume
                     } catch (e: SecurityException) {
                         // Not allowed to change Do Not Disturb state
                         e.printStackTrace()
@@ -332,7 +332,7 @@ class Utils {
                     val streamVolume = audioManager.getStreamVolume(GLOBAL_VOLUME_TYPE)
 
                     val volume = Math.ceil((streamVolume / (streamMaxVolume / 100f)).toDouble()).toInt()
-                    return if (Math.abs(sCurrentVolume - volume) == 1) sCurrentVolume else volume // fix small steps (1). volume should be precise.
+                    return if (Math.abs(currentVolume - volume) == 1) currentVolume else volume // fix small steps (1). volume should be precise.
                 }
             }
 
@@ -340,18 +340,18 @@ class Utils {
         }
 
         fun initVolume(context: Context?) {
-            if (sGlobalVolumeFixed != null) {
+            if (globalVolumeFixed != null) {
                 return
             }
 
             if ("D2150 (Nebula-Cosmos-Max)" == Helpers.getDeviceName()) { // A projector
-                sGlobalVolumeFixed = true
+                globalVolumeFixed = true
                 return
             }
 
             val volume = getGlobalVolume(context)
             setGlobalVolume(context, if (volume > 50) volume - 10 else volume + 10)
-            sGlobalVolumeFixed = volume == getGlobalVolume(context)
+            globalVolumeFixed = volume == getGlobalVolume(context)
             setGlobalVolume(context, volume)
         }
 
@@ -359,10 +359,10 @@ class Utils {
          * Global volume may not be supported (see FireTV Stick)
          */
         private fun isGlobalVolumeFixed(context: Context?): Boolean {
-            sGlobalVolumeFixed?.let { return it }
+            globalVolumeFixed?.let { return it }
 
             initVolume(context)
-            return sGlobalVolumeFixed == true
+            return globalVolumeFixed == true
         }
 
         /**
@@ -544,8 +544,8 @@ class Utils {
                 return
             }
 
-            sHandler.removeCallbacks(callback)
-            sHandler.postDelayed(callback, delayMs)
+            mainHandler.removeCallbacks(callback)
+            mainHandler.postDelayed(callback, delayMs)
         }
 
         fun post(callback: Runnable?) {
@@ -553,14 +553,14 @@ class Utils {
                 return
             }
 
-            sHandler.removeCallbacks(callback)
-            sHandler.post(callback)
+            mainHandler.removeCallbacks(callback)
+            mainHandler.post(callback)
         }
 
         fun removeCallbacks(vararg callbacks: Runnable?) {
             for (callback in callbacks) {
                 if (callback != null) {
-                    sHandler.removeCallbacks(callback)
+                    mainHandler.removeCallbacks(callback)
                 }
             }
         }
@@ -992,12 +992,12 @@ class Utils {
          */
         fun forceFinishTheApp(context: Context) {
             persistData(context)
-            postDelayed(sForceFinishTheApp, 1_000)
+            postDelayed(forceFinishAction, 1_000)
         }
 
         fun cancelFinishTheApp(context: Context) {
             ViewManagerEntryPoint.from(context).cancelOnFinish()
-            removeCallbacks(sForceFinishTheApp)
+            removeCallbacks(forceFinishAction)
         }
 
         private fun startReceiver(context: Context?, receiverClassName: String) {
@@ -1053,12 +1053,12 @@ class Utils {
          * More info: https://stackoverflow.com/questions/6609414/how-do-i-programmatically-restart-an-android-app
          */
         private fun triggerRebirth2(context: Context, rootActivity: Class<*>) {
-            val mStartActivity = Intent(context, rootActivity)
-            val mPendingIntentId = 123456
+            val startIntent = Intent(context, rootActivity)
+            val pendingIntentId = 123456
             val flags = PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            val mPendingIntent = PendingIntent.getActivity(context, mPendingIntentId, mStartActivity, flags)
+            val pendingIntent = PendingIntent.getActivity(context, pendingIntentId, startIntent, flags)
             val mgr = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            mgr.set(AlarmManager.RTC, System.currentTimeMillis() + 100, mPendingIntent)
+            mgr.set(AlarmManager.RTC, System.currentTimeMillis() + 100, pendingIntent)
             System.exit(0)
         }
 

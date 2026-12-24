@@ -34,7 +34,7 @@ class HideContentDataTest {
 
     @After
     fun tearDown() {
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
         getPrefs().onAccountChanged(null)
         clearSaved()
         // As in the other tests: MediaServiceData doesn't read its saved values in them

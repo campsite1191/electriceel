@@ -33,7 +33,7 @@ class PlayerDataVideoOffTest {
     @After
     fun tearDown() {
         reset()
-        Utils.sHandler.removeCallbacksAndMessages(null)
+        Utils.mainHandler.removeCallbacksAndMessages(null)
     }
 
     @Test
