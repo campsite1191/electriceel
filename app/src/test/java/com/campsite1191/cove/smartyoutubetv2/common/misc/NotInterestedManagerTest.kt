@@ -72,7 +72,7 @@ class NotInterestedManagerTest {
         home.add(createVideo("video1", "UC1", "Channel"))
         home.add(createVideo("video2", "UC1", "Channel"))
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertEquals("video2", home.get(0)!!.videoId)
     }
 
@@ -103,7 +103,7 @@ class NotInterestedManagerTest {
         for (type in showing) {
             val group = createGroup(type)
             group.add(createVideo("video1", "UC1", "Channel"))
-            assertEquals("type $type", 1, group.getSize())
+            assertEquals("type $type", 1, group.size)
         }
     }
 
@@ -119,7 +119,7 @@ class NotInterestedManagerTest {
         val suggestions = createGroup(MediaGroup.TYPE_SUGGESTIONS)
         suggestions.add(inPlaylist)
 
-        assertEquals(1, suggestions.getSize())
+        assertEquals(1, suggestions.size)
     }
 
     /**
@@ -132,7 +132,7 @@ class NotInterestedManagerTest {
         val home = createGroup(MediaGroup.TYPE_HOME)
         home.add(createPlaylist("video1"))
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
 
         // Nor the other way round
         manager.resetForTesting { account }
@@ -141,7 +141,7 @@ class NotInterestedManagerTest {
         val gaming = createGroup(MediaGroup.TYPE_GAMING)
         gaming.add(createVideo("video2", "UC1", "Channel"))
 
-        assertEquals(1, gaming.getSize())
+        assertEquals(1, gaming.size)
     }
 
     @Test
@@ -156,7 +156,7 @@ class NotInterestedManagerTest {
         home.add(createVideo("video6", "UC3", "Other"))
         home.add(createChannel("UC1", "Channel"))
 
-        assertEquals(3, home.getSize())
+        assertEquals(3, home.size)
         assertEquals("video5", home.get(0)!!.videoId)
         assertEquals("video6", home.get(1)!!.videoId)
         assertEquals("UC1", home.get(2)!!.channelId)
@@ -173,7 +173,7 @@ class NotInterestedManagerTest {
         home.add(createVideo("video1", "UC1", "Channel"))
         home.add(createVideo("video3", "UC2", "Channel 2"))
 
-        assertEquals(2, home.getSize())
+        assertEquals(2, home.size)
 
         // Marked with it: the ones before are forgotten
         manager.addVideo(createVideo("video4", "UC4", "Channel 4"))
@@ -182,7 +182,7 @@ class NotInterestedManagerTest {
         val gaming = createGroup(MediaGroup.TYPE_GAMING)
         gaming.add(createVideo("video1", "UC1", "Channel"))
 
-        assertEquals(1, gaming.getSize())
+        assertEquals(1, gaming.size)
     }
 
     @Test

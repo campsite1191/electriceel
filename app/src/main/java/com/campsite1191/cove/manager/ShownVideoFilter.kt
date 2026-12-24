@@ -79,7 +79,7 @@ class ShownVideoFilter @Inject constructor(
         val needed = ArrayList<VideoGroup>()
 
         for (group in groups) {
-            val lookups = group.getLookups()
+            val lookups = group.lookups
 
             // Unknown (e.g. a group made of a list of cards): no filter looks at it
             if (lookups == -1) {
@@ -90,7 +90,7 @@ class ShownVideoFilter @Inject constructor(
 
             if ((now and lookups.inv()) != 0 || group.isShownAgain()) {
                 // Not looked up again while it's looked up, nor after
-                group.setLookups(lookups or now)
+                group.lookups = lookups or now
                 needed.add(group)
             }
         }

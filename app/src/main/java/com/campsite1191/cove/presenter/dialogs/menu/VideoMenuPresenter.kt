@@ -905,7 +905,7 @@ class VideoMenuPresenter @Inject constructor(
         val context = requireContext()
         val group = video.group
         // A section is loaded again, for the videos to show or go. Search and the channel pages have them on their next load.
-        val onChanged = if (group != null && group.getSection() != null) {
+        val onChanged = if (group != null && group.section != null) {
             Runnable { BrowseEntryPoint.from(context).refresh(false) }
         } else {
             null
@@ -992,7 +992,7 @@ class VideoMenuPresenter @Inject constructor(
             return
         }
 
-        val sectionId = group.getHiddenVideosSection(video)
+        val sectionId = group.hiddenVideosSectionFor(video)
 
         if (!isHideButtonEnabled || !HiddenVideosData.isSupportedSection(sectionId)) {
             return
@@ -1012,7 +1012,7 @@ class VideoMenuPresenter @Inject constructor(
      * for the subscription groups, which are one row. Not BrowseSection.isDefault: the hash id of a pinned one can be negative.
      */
     private fun getHiddenVideosSectionTitle(group: VideoGroup): String? {
-        val section: BrowseSection = group.getSection() ?: return null
+        val section: BrowseSection = group.section ?: return null
 
         return if (!section.isChannelGroup()) section.title else null
     }
@@ -1630,7 +1630,7 @@ class VideoMenuPresenter @Inject constructor(
             }
 
             // No title: the groups are one row of Unhide (see getHiddenVideosSectionTitle)
-            HiddenVideosEntryPoint.from(context).hide(group.getHiddenVideosSection(), null, checkNotNull(video))
+            HiddenVideosEntryPoint.from(context).hide(group.hiddenVideosSection, null, checkNotNull(video))
 
             return true
         }

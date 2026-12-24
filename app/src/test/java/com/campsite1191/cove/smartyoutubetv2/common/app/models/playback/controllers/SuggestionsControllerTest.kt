@@ -237,7 +237,7 @@ class SuggestionsControllerTest {
         pumpUntil { runs[0] == 1 }
 
         assertEquals(1, runs[0])
-        assertEquals(4, group.getSize())
+        assertEquals(4, group.size)
         assertEquals("s3", controller.getNext()!!.videoId)
         assertEquals(1, ShadowToast.shownToastCount())
     }
@@ -260,7 +260,7 @@ class SuggestionsControllerTest {
 
         assertEquals(2, controller.loads)
         assertEquals(0, runs[0])
-        assertEquals(2, group.getSize())
+        assertEquals(2, group.size)
         assertEquals("Couldn't load more Shorts", ShadowToast.getTextOfLatestToast())
     }
 
@@ -313,10 +313,10 @@ class SuggestionsControllerTest {
         controller.playingVideo = video("another", null)
         pageSubject.onNext(page("page3", "s3"))
         pageSubject.onComplete()
-        pumpUntil { group.getSize() == 3 }
+        pumpUntil { group.size == 3 }
 
         assertEquals(0, runs[0])
-        assertEquals(3, group.getSize())
+        assertEquals(3, group.size)
     }
 
     /**

@@ -74,15 +74,15 @@ class VideoGroupSubscriptionGroupSectionsTest {
         val climbing = createGroupGrid("Climbing")
         val cooking = createGroupGrid("Cooking")
 
-        assertEquals(SectionFilterData.SECTION_CHANNEL_GROUPS, climbing.getFilterSectionId())
-        assertEquals(SectionFilterData.SECTION_CHANNEL_GROUPS, cooking.getFilterSectionId())
-        assertEquals(AiSListFilterData.SECTION_CHANNEL_GROUPS, climbing.getAiSListSection())
+        assertEquals(SectionFilterData.SECTION_CHANNEL_GROUPS, climbing.filterSectionId)
+        assertEquals(SectionFilterData.SECTION_CHANNEL_GROUPS, cooking.filterSectionId)
+        assertEquals(AiSListFilterData.SECTION_CHANNEL_GROUPS, climbing.aiSListSection)
 
         // Another pinned section isn't one
         val pinnedChannel = VideoGroup.from(BrowseSection("Channel".hashCode(), "Channel", BrowseSection.TYPE_GRID, 0, false, Video()))
 
-        assertEquals("Channel".hashCode(), pinnedChannel.getFilterSectionId())
-        assertEquals(-1, pinnedChannel.getAiSListSection())
+        assertEquals("Channel".hashCode(), pinnedChannel.filterSectionId)
+        assertEquals(-1, pinnedChannel.aiSListSection)
     }
 
     /**
@@ -95,12 +95,12 @@ class VideoGroupSubscriptionGroupSectionsTest {
         val subscriptionsRow = createSubscriptionsRow(createVideo(-1f))
         val youTubeRow = createYouTubeRow(createVideo(-1f))
 
-        assertEquals(AiSListFilterData.SECTION_CHANNEL_GROUPS, groupRow.getAiSListSection())
-        assertEquals(SectionFilterData.SECTION_CHANNEL_GROUPS, groupRow.getFilterSectionId())
-        assertEquals(AiSListFilterData.SECTION_SUBSCRIPTIONS, subscriptionsRow.getAiSListSection())
-        assertEquals(MediaGroup.TYPE_SUBSCRIPTIONS, subscriptionsRow.getFilterSectionId())
-        assertEquals(AiSListFilterData.SECTION_HOME, youTubeRow.getAiSListSection())
-        assertEquals(MediaGroup.TYPE_HOME, youTubeRow.getFilterSectionId())
+        assertEquals(AiSListFilterData.SECTION_CHANNEL_GROUPS, groupRow.aiSListSection)
+        assertEquals(SectionFilterData.SECTION_CHANNEL_GROUPS, groupRow.filterSectionId)
+        assertEquals(AiSListFilterData.SECTION_SUBSCRIPTIONS, subscriptionsRow.aiSListSection)
+        assertEquals(MediaGroup.TYPE_SUBSCRIPTIONS, subscriptionsRow.filterSectionId)
+        assertEquals(AiSListFilterData.SECTION_HOME, youTubeRow.aiSListSection)
+        assertEquals(MediaGroup.TYPE_HOME, youTubeRow.filterSectionId)
         // Out of Home, a feed without a type is still none of AiSList's
         assertEquals(-1, VideoGroup.getAiSListSection(MediaGroup.TYPE_UNDEFINED, SUBSCRIPTIONS, null))
         assertEquals(-1, VideoGroup.getAiSListSection(MediaGroup.TYPE_UNDEFINED, null, null))
@@ -120,11 +120,11 @@ class VideoGroupSubscriptionGroupSectionsTest {
         val groupRow = createRow(Row.channelGroup("group", "Climbing"), createShow())
         val youTubeRow = createYouTubeRow(createShow())
 
-        assertEquals(1, subscriptionsRow.getSize())
+        assertEquals(1, subscriptionsRow.size)
         assertFalse(subscriptionsRow.get(0)!!.isShow)
-        assertEquals(1, groupRow.getSize())
+        assertEquals(1, groupRow.size)
         assertTrue(groupRow.get(0)!!.isShowMarked)
-        assertEquals(1, youTubeRow.getSize())
+        assertEquals(1, youTubeRow.size)
         assertFalse(youTubeRow.get(0)!!.isShowMarked)
     }
 
@@ -143,15 +143,15 @@ class VideoGroupSubscriptionGroupSectionsTest {
             oldVideos.setSectionEnabled(MediaGroup.TYPE_SUBSCRIPTIONS, true)
             oldVideos.setSectionEnabled(SectionFilterData.SECTION_CHANNEL_GROUPS, false)
 
-            assertEquals(0, createSubscriptionsRow(createOldVideo()).getSize())
-            assertEquals(1, createYouTubeRow(createOldVideo()).getSize())
-            assertEquals(1, createRow(Row.channelGroup("group", "Climbing"), createOldVideo()).getSize())
-            assertEquals(1, createGroupGrid("Climbing", createOldVideo()).getSize())
+            assertEquals(0, createSubscriptionsRow(createOldVideo()).size)
+            assertEquals(1, createYouTubeRow(createOldVideo()).size)
+            assertEquals(1, createRow(Row.channelGroup("group", "Climbing"), createOldVideo()).size)
+            assertEquals(1, createGroupGrid("Climbing", createOldVideo()).size)
 
             oldVideos.setSectionEnabled(SectionFilterData.SECTION_CHANNEL_GROUPS, true)
 
-            assertEquals(0, createRow(Row.channelGroup("group", "Climbing"), createOldVideo()).getSize())
-            assertEquals(0, createGroupGrid("Climbing", createOldVideo()).getSize())
+            assertEquals(0, createRow(Row.channelGroup("group", "Climbing"), createOldVideo()).size)
+            assertEquals(0, createGroupGrid("Climbing", createOldVideo()).size)
         } finally {
             // The defaults
             oldVideos.setEnabled(false)
@@ -175,7 +175,7 @@ class VideoGroupSubscriptionGroupSectionsTest {
 
             val group = createGroupGrid("Climbing", rally, createVideo(-1f))
 
-            assertEquals(1, group.getSize())
+            assertEquals(1, group.size)
             assertFalse("Rally day" == group.get(0)!!.title)
         } finally {
             keywords.removeKeyword("Rally")
@@ -193,7 +193,7 @@ class VideoGroupSubscriptionGroupSectionsTest {
 
             val groupRow = createRow(Row.channelGroup("group", "Climbing"), rally, createVideo(-1f))
 
-            assertEquals(1, groupRow.getSize())
+            assertEquals(1, groupRow.size)
             assertFalse("Rally day" == groupRow.get(0)!!.title)
         } finally {
             keywords.removeKeyword("Rally")
@@ -221,7 +221,7 @@ class VideoGroupSubscriptionGroupSectionsTest {
     fun watchedVideosAreShownByDefault() {
         val group = createGroupGrid("Climbing", createVideo(100f))
 
-        assertEquals(1, group.getSize())
+        assertEquals(1, group.size)
     }
 
     @Test
@@ -230,7 +230,7 @@ class VideoGroupSubscriptionGroupSectionsTest {
 
         val group = createGroupGrid("Climbing", createVideo(81f), createVideo(80f), createVideo(-1f), createVideo(100f))
 
-        assertEquals(2, group.getSize())
+        assertEquals(2, group.size)
         assertEquals(80f, group.get(0)!!.percentWatched, 0f)
         assertEquals(-1f, group.get(1)!!.percentWatched, 0f)
     }
@@ -242,7 +242,7 @@ class VideoGroupSubscriptionGroupSectionsTest {
         val live = createVideo(100f)
         live.isLive = true
 
-        assertEquals(1, createGroupGrid("Climbing", live).getSize())
+        assertEquals(1, createGroupGrid("Climbing", live).size)
     }
 
     /**
@@ -259,7 +259,7 @@ class VideoGroupSubscriptionGroupSectionsTest {
 
         val group = createGroupGrid("Climbing", played, started)
 
-        assertEquals(1, group.getSize())
+        assertEquals(1, group.size)
         assertEquals(started.videoId, group.get(0)!!.videoId)
     }
 
@@ -271,9 +271,9 @@ class VideoGroupSubscriptionGroupSectionsTest {
         val subscriptionsRow = createRow(Row.subscriptions(), createVideo(100f))
         val youTubeRow = createRow(null, createVideo(100f))
 
-        assertEquals(1, groupRow.getSize())
-        assertEquals(1, subscriptionsRow.getSize())
-        assertEquals(1, youTubeRow.getSize())
+        assertEquals(1, groupRow.size)
+        assertEquals(1, subscriptionsRow.size)
+        assertEquals(1, youTubeRow.size)
     }
 
     @Test
@@ -283,7 +283,7 @@ class VideoGroupSubscriptionGroupSectionsTest {
         val subscriptions = VideoGroup.from(SUBSCRIPTIONS)
         subscriptions.add(createVideo(100f))
 
-        assertEquals(1, subscriptions.getSize())
+        assertEquals(1, subscriptions.size)
     }
 
     /**
@@ -300,7 +300,7 @@ class VideoGroupSubscriptionGroupSectionsTest {
 
         val row = createRow(Row.channelGroup("group", "Climbing"), createVideo(100f), createVideo(100f), channel)
 
-        assertEquals(1, row.getSize())
+        assertEquals(1, row.size)
         assertTrue(row.hasOnlyHiddenVideos())
     }
 

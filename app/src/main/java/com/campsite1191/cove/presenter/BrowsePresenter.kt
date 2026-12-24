@@ -1284,7 +1284,7 @@ class BrowsePresenter @Inject constructor(
             return
         }
 
-        val videoCount = results.videos.getSize()
+        val videoCount = results.videos.size
 
         for (video in found) {
             if (results.isOfKind(video)) {
@@ -1293,7 +1293,7 @@ class BrowsePresenter @Inject constructor(
         }
 
         // Left out when hidden (see VideoGroup.add), as on the section's cards
-        if (results.videos.getSize() == videoCount) {
+        if (results.videos.size == videoCount) {
             return
         }
 
@@ -1650,7 +1650,7 @@ class BrowsePresenter @Inject constructor(
             // Before its videos: a subscription group may hide its channels from the Subscriptions row (see ChannelGroupFilter)
             val addedRow = mAddedHomeRows[mediaGroup]
             val videoGroup = VideoGroup.from(mediaGroup, section, groupIndex.get() + 1, duplicateFilter, addedRow)
-            videoGroup.setTopRow(!mediaGroup.isEmpty() && isTopRowPending.getAndSet(false))
+            videoGroup.isTopRow = !mediaGroup.isEmpty() && isTopRowPending.getAndSet(false)
             // A row about a hidden topic, or that the categories left a single video
             videoGroup.hideCategoryRowIfNeeded()
 
@@ -1702,7 +1702,7 @@ class BrowsePresenter @Inject constructor(
      * (see ShownVideoFilter).
      */
     private fun isHiddenRow(videoGroup: VideoGroup): Boolean {
-        val mediaGroup = videoGroup.getMediaGroup()
+        val mediaGroup = videoGroup.mediaGroup
 
         return videoGroup.hasOnlyHiddenVideos() || videoGroup.isHiddenRow() || (mediaGroup != null && mediaGroup.isEmpty())
     }
@@ -1875,8 +1875,8 @@ class BrowsePresenter @Inject constructor(
             view!!.showProgressBar(true)
         }
 
-        val size = group.getSize()
-        val duplicateCount = group.getDuplicateCount()
+        val size = group.size
+        val duplicateCount = group.duplicateCount
 
         val continueAction = continueGroupObserve(group)
             .subscribe(
@@ -1893,8 +1893,8 @@ class BrowsePresenter @Inject constructor(
                     mBrowseProcessor.process(videoGroup)
 
                     // Nothing new to show: the row would stop at the card that asked for the page
-                    if (videoGroup.getSize() == size && videoGroup.getDuplicateCount() > duplicateCount &&
-                        videoGroup.getNextPageKey() != null && duplicatePages + 1 < MAX_DUPLICATE_PAGES
+                    if (videoGroup.size == size && videoGroup.duplicateCount > duplicateCount &&
+                        videoGroup.nextPageKey != null && duplicatePages + 1 < MAX_DUPLICATE_PAGES
                     ) {
                         continueGroup(videoGroup, showLoading, duplicatePages + 1)
                         return@subscribe
@@ -1927,7 +1927,7 @@ class BrowsePresenter @Inject constructor(
     }
 
     private fun continueGroupObserve(group: VideoGroup): Flow<MediaGroup> {
-        val mediaGroup = group.getMediaGroup()
+        val mediaGroup = group.mediaGroup
 
         // if (mediaGroup.getType() == MediaGroup.TYPE_SUGGESTIONS) { // Pinned playlist
         //    continuation = mItemService.continueGroupObserve(mediaGroup);
@@ -1937,7 +1937,7 @@ class BrowsePresenter @Inject constructor(
 
         return mHiddenVideoResolver.resolveGroup(
             mVideoCategoryManager.resolveGroup(getContentService().continueGroupObserve(mediaGroup))!!,
-            group.getSection()
+            group.section
         )
     }
 

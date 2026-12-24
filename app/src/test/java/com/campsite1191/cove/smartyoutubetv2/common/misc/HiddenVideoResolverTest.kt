@@ -147,7 +147,7 @@ class HiddenVideoResolverTest {
 
         assertEquals(1, shown.size)
         val group = VideoGroup.from(shown[0], home)
-        assertEquals(1, group.getSize())
+        assertEquals(1, group.size)
         assertEquals("human", group.get(0)!!.videoId)
     }
 
@@ -221,7 +221,7 @@ class HiddenVideoResolverTest {
 
         assertEquals(1, shown.size)
         val group = VideoGroup.from(shown[0], home)
-        assertEquals(2, group.getSize())
+        assertEquals(2, group.size)
         assertEquals("members1", group.get(0)!!.videoId)
     }
 
@@ -240,7 +240,7 @@ class HiddenVideoResolverTest {
 
         assertEquals(1, mMembershipReads)
         val group = VideoGroup.from(shown[0], home)
-        assertEquals(1, group.getSize())
+        assertEquals(1, group.size)
         assertEquals("human", group.get(0)!!.videoId)
     }
 
@@ -287,7 +287,7 @@ class HiddenVideoResolverTest {
         memberships.onComplete()
 
         val group = VideoGroup.from(shown[0], home)
-        assertEquals(1, group.getSize())
+        assertEquals(1, group.size)
         assertEquals("members1", group.get(0)!!.videoId)
     }
 
@@ -314,7 +314,7 @@ class HiddenVideoResolverTest {
 
         assertEquals(1, shown.size)
         val group = VideoGroup.from(shown[0], home)
-        assertEquals(1, group.getSize())
+        assertEquals(1, group.size)
         assertEquals("solo", group.get(0)!!.videoId)
     }
 
@@ -332,7 +332,7 @@ class HiddenVideoResolverTest {
         ) { shown.add(it) }
 
         val group = VideoGroup.from(shown[0], home)
-        assertEquals(2, group.getSize())
+        assertEquals(2, group.size)
         assertTrue(group.get(0)!!.isCollaboration)
         assertFalse(group.get(1)!!.isCollaboration)
     }
@@ -360,7 +360,7 @@ class HiddenVideoResolverTest {
 
         assertEquals(1, shown.size)
         val group = VideoGroup.from(shown[0], home)
-        assertEquals(1, group.getSize())
+        assertEquals(1, group.size)
         assertEquals("fresh", group.get(0)!!.videoId)
     }
 
@@ -378,7 +378,7 @@ class HiddenVideoResolverTest {
         ) { shown.add(it) }
 
         val group = VideoGroup.from(shown[0], home)
-        assertEquals(2, group.getSize())
+        assertEquals(2, group.size)
         assertTrue(group.get(0)!!.isInWatchLater)
         assertFalse(group.get(1)!!.isInWatchLater)
     }
@@ -406,7 +406,7 @@ class HiddenVideoResolverTest {
 
         assertEquals(1, shown.size)
         val group = VideoGroup.from(shown[0], home)
-        assertEquals(1, group.getSize())
+        assertEquals(1, group.size)
         assertEquals("human", group.get(0)!!.videoId)
     }
 
@@ -431,7 +431,7 @@ class HiddenVideoResolverTest {
         aiLookup.onComplete()
 
         val group = VideoGroup.from(shown[0][0])
-        assertEquals(1, group.getSize())
+        assertEquals(1, group.size)
         assertEquals("human", group.get(0)!!.videoId)
     }
 
@@ -474,7 +474,7 @@ class HiddenVideoResolverTest {
         ) { shown.add(it) }
 
         assertEquals(1, shown.size)
-        assertEquals(3, VideoGroup.from(shown[0], home).getSize())
+        assertEquals(3, VideoGroup.from(shown[0], home).size)
     }
 
     @Test
@@ -542,7 +542,7 @@ class HiddenVideoResolverTest {
 
         // In their order, without the listed channel
         assertEquals(3, shown.size)
-        assertEquals(0, VideoGroup.from(shown[0][0], createSection(MediaGroup.TYPE_HOME)).getSize())
+        assertEquals(0, VideoGroup.from(shown[0][0], createSection(MediaGroup.TYPE_HOME)).size)
         assertEquals(listOf(second, third), shown.subList(1, 3))
     }
 
@@ -559,7 +559,7 @@ class HiddenVideoResolverTest {
         TestFlows.subscribe(mHiddenVideoResolver.resolveGroups(TestFlows.just(listOf(search, channel)), null)) { shown.add(it) }
 
         val searchGroup = VideoGroup.from(shown[0][0])
-        assertEquals(2, searchGroup.getSize())
+        assertEquals(2, searchGroup.size)
         assertTrue(searchGroup.get(0)!!.isCollaboration)
         assertFalse(searchGroup.get(1)!!.isCollaboration)
         assertTrue(VideoGroup.from(shown[0][1]).get(0)!!.isCollaboration)
@@ -585,7 +585,7 @@ class HiddenVideoResolverTest {
         ) { shown.add(it) }
 
         val group = VideoGroup.from(shown[0])
-        assertEquals(1, group.getSize())
+        assertEquals(1, group.size)
         assertEquals("solo", group.get(0)!!.videoId)
     }
 
@@ -644,7 +644,7 @@ class HiddenVideoResolverTest {
 
         assertTrue(mSearches.isEmpty())
         assertEquals(0, mWatchLaterLoads)
-        assertEquals(2, VideoGroup.from(shown[0]).getSize())
+        assertEquals(2, VideoGroup.from(shown[0]).size)
     }
 
     /**
@@ -685,10 +685,10 @@ class HiddenVideoResolverTest {
         assertTrue(mSearches.contains(COLLABORATION))
         assertEquals(1, mWatchLaterLoads)
         val suggestions = VideoGroup.from(shown[0])
-        assertEquals(1, suggestions.getSize())
+        assertEquals(1, suggestions.size)
         assertEquals("fresh", suggestions.get(0)!!.videoId)
         val playlist = VideoGroup.from(shown[1])
-        assertEquals(2, playlist.getSize())
+        assertEquals(2, playlist.size)
         assertFalse(playlist.get(0)!!.isCollaboration)
         assertFalse(playlist.get(1)!!.isInWatchLater)
     }
@@ -756,7 +756,7 @@ class HiddenVideoResolverTest {
 
         try {
             val leftOut = VideoGroup.from(shown[0])
-            assertEquals(2, leftOut.getSize())
+            assertEquals(2, leftOut.size)
             assertFalse(leftOut.get(0)!!.isInWatchLater)
         } finally {
             mWatchLaterData.setMode(MediaGroup.TYPE_SUGGESTIONS, SectionFilterData.MODE_MARK)
@@ -806,7 +806,7 @@ class HiddenVideoResolverTest {
         ) { shown.add(it) }
 
         val group = VideoGroup.from(shown[0], home)
-        assertEquals(1, group.getSize())
+        assertEquals(1, group.size)
         assertEquals("human", group.get(0)!!.videoId)
 
         // Blocked AI Channels opens the guest, not the uploader of the card
@@ -839,7 +839,7 @@ class HiddenVideoResolverTest {
             ) { shown.add(it) }
 
             val group = VideoGroup.from(shown[0])
-            assertEquals(2, group.getSize())
+            assertEquals(2, group.size)
             assertEquals(AiSListFilterData.LIST_WARNLIST, group.get(0)!!.aiMarkList)
             assertEquals(AI_HANDLE, group.get(0)!!.channelHandle)
             assertEquals(-1, group.get(1)!!.aiMarkList)
@@ -869,7 +869,7 @@ class HiddenVideoResolverTest {
 
         try {
             val group = VideoGroup.from(shown[0], home)
-            assertEquals(1, group.getSize())
+            assertEquals(1, group.size)
             assertEquals("UCai", group.get(0)!!.channelId)
             assertEquals(AiSListFilterData.LIST_BLOCKLIST, group.get(0)!!.aiMarkList)
             assertEquals(listOf("ai"), mHandleLookups)
@@ -897,7 +897,7 @@ class HiddenVideoResolverTest {
         ) { shown.add(it) }
 
         val group = VideoGroup.from(shown[0], home)
-        assertEquals(1, group.getSize())
+        assertEquals(1, group.size)
         assertEquals("human", group.get(0)!!.videoId)
     }
 
@@ -918,7 +918,7 @@ class HiddenVideoResolverTest {
         ) { shown.add(it) }
 
         val group = VideoGroup.from(shown[0], home)
-        assertEquals(1, group.getSize())
+        assertEquals(1, group.size)
         assertEquals("fake", group.get(0)!!.videoId)
     }
 
@@ -940,7 +940,7 @@ class HiddenVideoResolverTest {
         fakeLookup.onComplete()
 
         assertEquals(1, shown.size)
-        assertEquals(1, VideoGroup.from(shown[0], home).getSize())
+        assertEquals(1, VideoGroup.from(shown[0], home).size)
     }
 
     /**
@@ -961,7 +961,7 @@ class HiddenVideoResolverTest {
         ) { shown.add(it) }
 
         val group = VideoGroup.from(shown[0], home)
-        assertEquals(1, group.getSize())
+        assertEquals(1, group.size)
         assertEquals("human", group.get(0)!!.videoId)
     }
 
@@ -983,7 +983,7 @@ class HiddenVideoResolverTest {
 
         assertEquals(listOf("ai", "human"), mHandleLookups)
         val group = VideoGroup.from(shown[0], home)
-        assertEquals(2, group.getSize())
+        assertEquals(2, group.size)
         assertEquals(-1, group.get(0)!!.aiMarkList)
     }
 
@@ -1005,7 +1005,7 @@ class HiddenVideoResolverTest {
 
         assertTrue(mHandleLookups.isEmpty())
         val group = VideoGroup.from(shown[0], home)
-        assertEquals(1, group.getSize())
+        assertEquals(1, group.size)
         assertEquals("human", group.get(0)!!.videoId)
     }
 

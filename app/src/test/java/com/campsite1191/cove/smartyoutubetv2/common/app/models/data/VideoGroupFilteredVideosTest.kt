@@ -38,7 +38,7 @@ class VideoGroupFilteredVideosTest {
     fun rowLeftWithCardsOnlyHasOnlyHiddenVideos() {
         val listenAgain = createGroup(TestMediaGroup(5, createCard()))
 
-        assertEquals(1, listenAgain.getSize())
+        assertEquals(1, listenAgain.size)
         assertTrue(listenAgain.hasOnlyHiddenVideos())
     }
 

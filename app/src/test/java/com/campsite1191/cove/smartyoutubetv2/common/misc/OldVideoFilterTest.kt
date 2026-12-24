@@ -85,14 +85,14 @@ class OldVideoFilterTest {
     fun oldVideosAreHiddenOnlyWhileOn() {
         val home = createGroup(MediaGroup.TYPE_HOME)
         home.add(createVideo("old", OLD_INFO))
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
 
         data.setEnabled(true)
 
         val home2 = createGroup(MediaGroup.TYPE_HOME)
         home2.add(createVideo("old", OLD_INFO))
         home2.add(createVideo("new", NEW_INFO))
-        assertEquals(1, home2.getSize())
+        assertEquals(1, home2.size)
         assertEquals("new", home2.get(0)!!.videoId)
     }
 
@@ -105,15 +105,15 @@ class OldVideoFilterTest {
         subscriptions.add(createVideo("old", OLD_INFO))
         gaming.add(createVideo("old", OLD_INFO))
 
-        assertEquals(0, subscriptions.getSize())
-        assertEquals(1, gaming.getSize())
+        assertEquals(0, subscriptions.size)
+        assertEquals(1, gaming.size)
 
         data.setSectionEnabled(MediaGroup.TYPE_GAMING, true)
 
         val gaming2 = createGroup(MediaGroup.TYPE_GAMING)
         gaming2.add(createVideo("old", OLD_INFO))
 
-        assertEquals(0, gaming2.getSize())
+        assertEquals(0, gaming2.size)
     }
 
     @Test
@@ -124,7 +124,7 @@ class OldVideoFilterTest {
         val channel = VideoGroup.from(ArrayList<Video>())
         channel.add(createVideo("old", OLD_INFO))
 
-        assertEquals(1, channel.getSize())
+        assertEquals(1, channel.size)
     }
 
     @Test
@@ -136,7 +136,7 @@ class OldVideoFilterTest {
         playlist.playlistId = "PL1"
         home.add(playlist)
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
     }
 
     @Test

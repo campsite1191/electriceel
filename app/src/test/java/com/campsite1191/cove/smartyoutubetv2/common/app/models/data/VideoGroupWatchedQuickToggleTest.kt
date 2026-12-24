@@ -88,10 +88,10 @@ class VideoGroupWatchedQuickToggleTest {
         mMediaServiceData.setWatchedQuickToggleEnabled(true)
         mMediaServiceData.setWatchedQuickToggleHiding(false)
 
-        assertEquals(1, createSection(MediaGroup.TYPE_HOME, createWatchedInApp()).getSize())
-        assertEquals(1, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()).getSize())
-        assertEquals(1, createGroupGrid("Climbing", createVideo(100f)).getSize())
-        assertEquals(1, createSection(MediaGroup.TYPE_NOTIFICATIONS, createVideo(50f)).getSize())
+        assertEquals(1, createSection(MediaGroup.TYPE_HOME, createWatchedInApp()).size)
+        assertEquals(1, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()).size)
+        assertEquals(1, createGroupGrid("Climbing", createVideo(100f)).size)
+        assertEquals(1, createSection(MediaGroup.TYPE_NOTIFICATIONS, createVideo(50f)).size)
     }
 
     /**
@@ -114,11 +114,11 @@ class VideoGroupWatchedQuickToggleTest {
     }
 
     private fun assertAllHidden() {
-        assertEquals(0, createSection(MediaGroup.TYPE_HOME, createWatchedInApp()).getSize())
-        assertEquals(0, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()).getSize())
-        assertEquals(0, createGroupGrid("Climbing", createVideo(100f)).getSize())
+        assertEquals(0, createSection(MediaGroup.TYPE_HOME, createWatchedInApp()).size)
+        assertEquals(0, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()).size)
+        assertEquals(0, createGroupGrid("Climbing", createVideo(100f)).size)
         // Only the opened videos hide videos from Notifications in VideoGroup
-        assertEquals(0, createSection(MediaGroup.TYPE_NOTIFICATIONS, createVideo(50f)).getSize())
+        assertEquals(0, createSection(MediaGroup.TYPE_NOTIFICATIONS, createVideo(50f)).size)
     }
 
     private fun createSection(sectionId: Int, vararg videos: Video): VideoGroup {

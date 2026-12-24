@@ -284,10 +284,10 @@ class ChannelPresenter @Inject constructor(
             view!!.showProgressBar(true)
         }
 
-        val mediaGroup = group.getMediaGroup()
+        val mediaGroup = group.mediaGroup
 
         val action = HiddenVideoResolverEntryPoint.from(context)
-            .resolveGroup(getContentService().continueGroupObserve(mediaGroup), group.getSection())
+            .resolveGroup(getContentService().continueGroupObserve(mediaGroup), group.section)
             .subscribe(
                 { continueMediaGroup ->
                     val newGroup = VideoGroup.from(group, continueMediaGroup)

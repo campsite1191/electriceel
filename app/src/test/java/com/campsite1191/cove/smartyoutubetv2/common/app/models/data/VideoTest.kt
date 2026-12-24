@@ -241,7 +241,7 @@ class VideoTest {
 
     private fun createGroup(type: Int): VideoGroup {
         val group = VideoGroup.from(ArrayList())
-        group.setType(type)
+        group.type = type
         return group
     }
 

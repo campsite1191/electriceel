@@ -246,9 +246,9 @@ open class SuggestionsController(
             player.showProgressBar(true)
         }
 
-        val mediaGroup = group.getMediaGroup()
+        val mediaGroup = group.mediaGroup
 
-        val continueAction = hiddenVideoResolver.resolveGroup(mContentService.continueGroupObserve(mediaGroup), group.getSection())
+        val continueAction = hiddenVideoResolver.resolveGroup(mContentService.continueGroupObserve(mediaGroup), group.section)
             .subscribe(
                 { continueMediaGroup ->
                     getPlayer()?.showProgressBar(false)
@@ -631,13 +631,13 @@ open class SuggestionsController(
      */
     private fun continueShortsGroupIfNeeded(video: Video?) {
         val group = getShortsGroup(video) ?: return
-        val mediaGroup = group.getMediaGroup()
+        val mediaGroup = group.mediaGroup
 
         if (mediaGroup == null || mediaGroup.nextPageKey == null) {
             return
         }
 
-        if (group.getSize() - 1 - group.indexOf(video) <= SHORTS_CONTINUE_AHEAD) {
+        if (group.size - 1 - group.indexOf(video) <= SHORTS_CONTINUE_AHEAD) {
             continueShortsGroup(group)
         }
     }
@@ -656,8 +656,8 @@ open class SuggestionsController(
         Log.d(TAG, String.format("continueShortsGroup: %s", group.title))
 
         mShortsContinueAction = hiddenVideoResolver.resolveGroup(
-            mContentService.continueGroupObserve(group.getMediaGroup()),
-            group.getSection()
+            mContentService.continueGroupObserve(group.mediaGroup),
+            group.section
         )
             .subscribe(
                 { page -> onShortsPage(group, page) },
@@ -705,7 +705,7 @@ open class SuggestionsController(
             return
         }
 
-        val mediaGroup = group.getMediaGroup()
+        val mediaGroup = group.mediaGroup
         val isEnd = mediaGroup == null || mediaGroup.nextPageKey == null
         MessageHelpers.showMessage(getContext(), if (isEnd) R.string.shorts_no_more else R.string.shorts_not_loaded)
     }
@@ -929,7 +929,7 @@ open class SuggestionsController(
             val videoGroup = VideoGroup.from(queue)
             videoGroup.title = getContext()?.getString(R.string.action_playback_queue)
             videoGroup.id = videoGroup.title!!.hashCode()
-            videoGroup.setType(MediaGroup.TYPE_PLAYBACK_QUEUE)
+            videoGroup.type = MediaGroup.TYPE_PLAYBACK_QUEUE
 
             player.updateSuggestions(videoGroup)
         }
@@ -951,13 +951,13 @@ open class SuggestionsController(
 
         remoteGroup.title = getContext()?.getString(R.string.action_playback_queue)
         remoteGroup.id = remoteGroup.title!!.hashCode()
-        remoteGroup.setType(MediaGroup.TYPE_PLAYBACK_QUEUE)
+        remoteGroup.type = MediaGroup.TYPE_PLAYBACK_QUEUE
         remoteGroup.isQueue = true
 
         remoteGroup.action = VideoGroup.ACTION_REPLACE
         player.updateSuggestions(remoteGroup)
 
-        if (!remoteGroup.contains(video) && remoteGroup.getSize() < 100) {
+        if (!remoteGroup.contains(video) && remoteGroup.size < 100) {
             continueGroup(remoteGroup, { group -> appendRemoteQueueIfNeeded(video, group) }, false)
         }
     }
@@ -1181,7 +1181,7 @@ open class SuggestionsController(
 
         val currentIdx = group.indexOf(video)
 
-        val nextIdx = Utils.getRandomIndex(currentIdx, group.getSize())
+        val nextIdx = Utils.getRandomIndex(currentIdx, group.size)
 
         mNextSectionVideo = group.get(nextIdx)
         player.setNextTitle(mNextSectionVideo)

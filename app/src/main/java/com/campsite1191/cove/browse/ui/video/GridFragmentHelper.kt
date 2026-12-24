@@ -161,9 +161,9 @@ object GridFragmentHelper {
                     // Remain other rows of the same type untitled (usually the such rows share the same titles)
                     group.title = null
 
-                    if (adapter.size() < minAdapterSize && group.getSize() < minAdapterSize) {
+                    if (adapter.size() < minAdapterSize && group.size < minAdapterSize) {
                         val missingCount = minAdapterSize - adapter.size()
-                        if (group.getSize() > missingCount) {
+                        if (group.size > missingCount) {
                             // Split the group to match 'minAdapterSize'
                             val missingGroup = VideoGroup.from(group.videos.subList(0, missingCount))
                             missingGroup.id = missingGroup.hashCode()
@@ -190,11 +190,11 @@ object GridFragmentHelper {
 
         val lastGroup = adapter.all.get(adapter.size() - 1).group
         return lastGroup != null &&
-            lastGroup.getMediaGroup() != null &&
-            lastGroup.getMediaGroup()?.nextPageKey == null &&
-            group.getMediaGroup() != null &&
-            group.getMediaGroup()?.nextPageKey == null &&
-            lastGroup.getType() == group.getType() &&
+            lastGroup.mediaGroup != null &&
+            lastGroup.mediaGroup?.nextPageKey == null &&
+            group.mediaGroup != null &&
+            group.mediaGroup?.nextPageKey == null &&
+            lastGroup.type == group.type &&
             lastGroup.isShorts() == group.isShorts() &&
             (Helpers.equals(lastGroup.title, group.title) || lastGroup.title == null) // we could set title to null in the previous iteration
     }

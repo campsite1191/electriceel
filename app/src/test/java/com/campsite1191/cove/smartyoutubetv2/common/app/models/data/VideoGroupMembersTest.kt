@@ -52,7 +52,7 @@ class VideoGroupMembersTest {
         home.add(createMembersVideo("members1", "Members only"))
         home.add(createVideo("video1"))
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertEquals("video1", home.get(0)!!.videoId)
     }
 
@@ -62,11 +62,11 @@ class VideoGroupMembersTest {
     @Test
     fun hiddenFromThePlayersSuggestions() {
         val suggestions = VideoGroup.from(ArrayList())
-        suggestions.setType(MediaGroup.TYPE_SUGGESTIONS)
+        suggestions.type = MediaGroup.TYPE_SUGGESTIONS
         suggestions.add(createMembersVideo("members1", "Members first"))
         suggestions.add(createVideo("video1"))
 
-        assertEquals(1, suggestions.getSize())
+        assertEquals(1, suggestions.size)
         assertEquals("video1", suggestions.get(0)!!.videoId)
     }
 
@@ -78,10 +78,10 @@ class VideoGroupMembersTest {
         home.add(createMembersVideo("members1", "Members first"))
         home.add(createVideo("video1"))
         val suggestions = VideoGroup.from(ArrayList())
-        suggestions.setType(MediaGroup.TYPE_SUGGESTIONS)
+        suggestions.type = MediaGroup.TYPE_SUGGESTIONS
         suggestions.add(createMembersVideo("members2", "Members only"))
 
-        assertEquals(2, home.getSize())
+        assertEquals(2, home.size)
         assertTrue(home.get(0)!!.isMembersMarked)
         assertEquals("Members first", home.get(0)!!.membersLabel)
         assertFalse(home.get(1)!!.isMembersMarked)
@@ -95,7 +95,7 @@ class VideoGroupMembersTest {
         val home = createGroup(MediaGroup.TYPE_HOME)
         home.add(createMembersVideo("members1", "Members only"))
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertFalse(home.get(0)!!.isMembersMarked)
     }
 
@@ -109,7 +109,7 @@ class VideoGroupMembersTest {
         val gaming = createGroup(MediaGroup.TYPE_GAMING)
         gaming.add(createMembersVideo("members1", "Members only"))
 
-        assertEquals(1, gaming.getSize())
+        assertEquals(1, gaming.size)
         assertFalse(gaming.get(0)!!.isMembersMarked)
     }
 

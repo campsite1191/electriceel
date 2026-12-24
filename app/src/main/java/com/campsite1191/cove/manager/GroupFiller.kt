@@ -33,11 +33,11 @@ class GroupFiller @Inject constructor(private val mDispatcher: CoroutineDispatch
      * Counts the page when the group needs it
      */
     fun shouldContinue(group: VideoGroup?, minSize: Int): Boolean {
-        if (group == null || group.getMediaGroup() == null) {
+        if (group == null || group.mediaGroup == null) {
             return false
         }
 
-        if (group.getSize() >= minSize) {
+        if (group.size >= minSize) {
             return false
         }
 

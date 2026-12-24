@@ -245,8 +245,8 @@ class ChannelFragment :
         }
 
         // The art comes on the rows of the channel's page, not on their next pages or the rows of its search and sorting
-        if (artUrl == null && videoGroup.getMediaGroup() != null) {
-            artUrl = videoGroup.getMediaGroup()!!.channelBannerUrl
+        if (artUrl == null && videoGroup.mediaGroup != null) {
+            artUrl = videoGroup.mediaGroup!!.channelBannerUrl
 
             if (artUrl != null) {
                 loadArt(artUrl!!)

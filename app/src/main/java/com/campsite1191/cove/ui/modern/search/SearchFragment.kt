@@ -299,6 +299,12 @@ class SearchFragment :
     override fun setSearchOptionsActive(active: Boolean) {
         val summary = if (active) presenter.getSearchOptionsSummary() else null
         mutableState.update { it.copy(filterActive = active, filterSummary = summary) }
+
+        // A filter change reruns the current query; show those results even if the field had unsent edits.
+        if (!TextUtils.isEmpty(query)) {
+            searchedQuery = query
+            mutableState.update { it.copy(showSuggestions = false, hasSearched = true, searchFailed = false) }
+        }
     }
 
     override fun showSearchError() {

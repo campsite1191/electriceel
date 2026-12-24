@@ -92,6 +92,9 @@ class ShellState {
     var backgroundVideoTitle by mutableStateOf<String?>(null)
     var kindToggleVisible by mutableStateOf(false)
     var kindToggleShorts by mutableStateOf(false)
+
+    /** The Search destination is the one shown: its rail entry is selected and content edges go to its field. */
+    var searchActive by mutableStateOf(false)
 }
 
 /**
@@ -109,6 +112,13 @@ interface ShellHost {
     fun onKindToggleClicked()
     fun onExpandChanged(fraction: Float)
     fun onFocusContent()
+
+    /**
+     * Focus returns to the Search field (the Search top bar slot); Browse hosts keep [onFocusContent].
+     */
+    fun onSearchFieldFocusRequested() {
+        onFocusContent()
+    }
 }
 
 /**
@@ -119,12 +129,24 @@ class ShellController {
     internal val sectionRequesters = mutableMapOf<Int, FocusRequester>()
     internal var topBarRequester: FocusRequester? = null
     internal var contentRequester: FocusRequester? = null
+    internal var searchRequester: FocusRequester? = null
     internal var railFocused = false
 
     fun focusSelected(sectionId: Int) {
         val requester = sectionRequesters[sectionId] ?: sectionRequesters.values.firstOrNull() ?: return
         try {
             requester.requestFocus()
+        } catch (e: IllegalStateException) {
+            // Not attached yet
+        }
+    }
+
+    /**
+     * The Search entry of the rail.
+     */
+    fun focusSearch() {
+        try {
+            searchRequester?.requestFocus()
         } catch (e: IllegalStateException) {
             // Not attached yet
         }
@@ -187,7 +209,9 @@ fun BrowseShell(
     state: ShellState,
     host: ShellHost,
     clock: @Composable () -> Unit = {},
-    content: (@Composable BoxScope.() -> Unit)? = null
+    content: (@Composable BoxScope.() -> Unit)? = null,
+    leadingTopBar: (@Composable () -> Unit)? = null,
+    requestContentFocus: Boolean = true
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current.density
@@ -241,7 +265,9 @@ fun BrowseShell(
 
             LaunchedEffect(Unit) {
                 controller.contentRequester = contentRequester
-                contentRequester.requestFocus()
+                if (requestContentFocus) {
+                    contentRequester.requestFocus()
+                }
             }
 
             Box(
@@ -257,12 +283,18 @@ fun BrowseShell(
 
                         when (event.key) {
                             Key.DirectionLeft -> {
-                                controller.focusSelected(state.selectedId)
+                                if (state.searchActive) {
+                                    controller.focusSearch()
+                                } else {
+                                    controller.focusSelected(state.selectedId)
+                                }
                                 true
                             }
 
                             Key.DirectionUp -> {
-                                if (state.searchGroupVisible &&
+                                if (state.searchActive) {
+                                    host.onSearchFieldFocusRequested()
+                                } else if (state.searchGroupVisible &&
                                     (state.kindToggleVisible || state.quickToggleVisible || state.backgroundVideoTitle != null)
                                 ) {
                                     controller.focusTopBar()
@@ -290,7 +322,8 @@ fun BrowseShell(
             inactive = inactive,
             focusedPill = focusedPill,
             onFocusedPill = onFocusedPill,
-            surface10 = surface10
+            surface10 = surface10,
+            leadingTopBar = leadingTopBar
         )
 
         Rail(
@@ -321,7 +354,8 @@ private fun TopBar(
     inactive: Color,
     focusedPill: Color,
     onFocusedPill: Color,
-    surface10: Color
+    surface10: Color,
+    leadingTopBar: (@Composable () -> Unit)?
 ) {
     val firstRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) {
@@ -346,51 +380,55 @@ private fun TopBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Tokens.Control.gap)
         ) {
-            if (kindVisible) {
-                TopBarCircle(
-                    context = context,
-                    iconRes = if (state.kindToggleShorts) R.drawable.ic_shorts else R.drawable.ic_smart_display,
-                    description = context.getString(if (state.kindToggleShorts) CommonR.string.header_shorts else CommonR.string.context_menu_videos),
-                    enabled = state.searchGroupVisible,
-                    inactive = inactive,
-                    focusedPill = focusedPill,
-                    onFocusedPill = onFocusedPill,
-                    surface10 = surface10,
-                    onClick = host::onKindToggleClicked,
-                    onDown = host::onFocusContent,
-                    requester = firstRequester.takeIf { kindFirst }
-                )
-            }
+            if (leadingTopBar != null) {
+                leadingTopBar()
+            } else {
+                if (kindVisible) {
+                    TopBarCircle(
+                        context = context,
+                        iconRes = if (state.kindToggleShorts) R.drawable.ic_shorts else R.drawable.ic_smart_display,
+                        description = context.getString(if (state.kindToggleShorts) CommonR.string.header_shorts else CommonR.string.context_menu_videos),
+                        enabled = state.searchGroupVisible,
+                        inactive = inactive,
+                        focusedPill = focusedPill,
+                        onFocusedPill = onFocusedPill,
+                        surface10 = surface10,
+                        onClick = host::onKindToggleClicked,
+                        onDown = host::onFocusContent,
+                        requester = firstRequester.takeIf { kindFirst }
+                    )
+                }
 
-            if (quickVisible) {
-                TopBarCircle(
-                    context = context,
-                    iconRes = R.drawable.browse_title_quick_toggles,
-                    description = state.quickToggleDescription,
-                    enabled = state.searchGroupVisible,
-                    inactive = inactive,
-                    focusedPill = focusedPill,
-                    onFocusedPill = onFocusedPill,
-                    surface10 = surface10,
-                    onClick = host::onQuickToggleClicked,
-                    onDown = host::onFocusContent,
-                    requester = firstRequester.takeIf { quickFirst }
-                )
-            }
+                if (quickVisible) {
+                    TopBarCircle(
+                        context = context,
+                        iconRes = R.drawable.browse_title_quick_toggles,
+                        description = state.quickToggleDescription,
+                        enabled = state.searchGroupVisible,
+                        inactive = inactive,
+                        focusedPill = focusedPill,
+                        onFocusedPill = onFocusedPill,
+                        surface10 = surface10,
+                        onClick = host::onQuickToggleClicked,
+                        onDown = host::onFocusContent,
+                        requester = firstRequester.takeIf { quickFirst }
+                    )
+                }
 
-            if (backgroundTitle != null) {
-                BackgroundVideoPill(
-                    context = context,
-                    title = backgroundTitle,
-                    enabled = state.searchGroupVisible,
-                    secondary = secondary,
-                    focusedPill = focusedPill,
-                    onFocusedPill = onFocusedPill,
-                    surface10 = surface10,
-                    onClick = host::onBackgroundVideoClicked,
-                    onDown = host::onFocusContent,
-                    requester = firstRequester.takeIf { backgroundFirst }
-                )
+                if (backgroundTitle != null) {
+                    BackgroundVideoPill(
+                        context = context,
+                        title = backgroundTitle,
+                        enabled = state.searchGroupVisible,
+                        secondary = secondary,
+                        focusedPill = focusedPill,
+                        onFocusedPill = onFocusedPill,
+                        surface10 = surface10,
+                        onClick = host::onBackgroundVideoClicked,
+                        onDown = host::onFocusContent,
+                        requester = firstRequester.takeIf { backgroundFirst }
+                    )
+                }
             }
         }
 
@@ -553,6 +591,22 @@ private fun Rail(
     val startKey = if (rtl) Key.DirectionRight else Key.DirectionLeft
     val endKey = if (rtl) Key.DirectionLeft else Key.DirectionRight
     val searchVisible = state.searchGroupVisible && state.searchEnabled
+    val searchRequester = remember { FocusRequester() }
+    val leaveRail: () -> Unit = {
+        if (state.searchActive) host.onSearchFieldFocusRequested() else host.onFocusContent()
+    }
+
+    LaunchedEffect(Unit) {
+        controller.searchRequester = searchRequester
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            if (controller.searchRequester === searchRequester) {
+                controller.searchRequester = null
+            }
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -594,7 +648,7 @@ private fun Rail(
                 last = state.sections.isEmpty() && !searchVisible,
                 startKey = startKey,
                 endKey = endKey,
-                onLeaveRail = host::onFocusContent,
+                onLeaveRail = leaveRail,
                 modifier = Modifier
                     .padding(start = Tokens.Rail.itemStart, top = Tokens.Rail.avatarTop)
                     .width(Tokens.Rail.avatarWidth)
@@ -618,14 +672,14 @@ private fun Rail(
                 val focused = focusedKey == key
 
                 RailItem(
-                    iconRes = R.drawable.ic_search,
+                    iconRes = if (state.searchActive) R.drawable.ic_search_filled else R.drawable.ic_search,
                     iconSize = Tokens.Icon.inline,
                     iconStart = Tokens.Rail.iconStart,
                     label = state.searchText.ifEmpty { context.getString(CommonR.string.title_search) }.sentenceCase() ?: "",
                     expanded = expandFraction > 0f,
                     focused = focused,
                     pill = focused && expandFraction > 0f,
-                    filled = false,
+                    filled = state.searchActive,
                     primary = primary,
                     inactive = inactive,
                     focusedPill = focusedPill,
@@ -642,7 +696,8 @@ private fun Rail(
                     last = state.sections.isEmpty(),
                     startKey = startKey,
                     endKey = endKey,
-                    onLeaveRail = host::onFocusContent,
+                    onLeaveRail = leaveRail,
+                    requester = searchRequester,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = Tokens.Rail.itemHeight)
@@ -689,7 +744,7 @@ private fun Rail(
                     last = index == state.sections.lastIndex,
                     startKey = startKey,
                     endKey = endKey,
-                    onLeaveRail = host::onFocusContent,
+                    onLeaveRail = leaveRail,
                     requester = requester,
                     modifier = Modifier
                         .fillMaxWidth()

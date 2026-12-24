@@ -1,6 +1,7 @@
 package com.campsite1191.cove.ui.modern.search
 
 import android.os.Bundle
+import android.view.KeyEvent
 import android.widget.FrameLayout
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.common.LeanbackActivity
@@ -30,6 +31,14 @@ class SearchActivity : LeanbackActivity() {
     override fun initTheme() {
         setTheme(R.style.Theme_Modern)
         ColorScheme.apply(this)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN && fragment?.onKeyDown(event.keyCode) == true) {
+            return true
+        }
+
+        return super.dispatchKeyEvent(event)
     }
 
     override fun isSearchScreen(): Boolean = true

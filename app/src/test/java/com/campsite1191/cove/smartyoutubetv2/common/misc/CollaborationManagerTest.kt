@@ -264,9 +264,9 @@ class CollaborationManagerTest {
         val gaming = createGroup(MediaGroup.TYPE_GAMING)
         gaming.add(createVideo("collab", COLLABORATION))
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertEquals("solo", home.get(0)!!.videoId)
-        assertEquals(1, gaming.getSize())
+        assertEquals(1, gaming.size)
         assertFalse(gaming.get(0)!!.isCollaboration)
     }
 
@@ -284,7 +284,7 @@ class CollaborationManagerTest {
         home.add(createVideo("collab", COLLABORATION))
         home.add(createVideo("other", "Phil and Jesser"))
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertEquals("collab", home.get(0)!!.videoId)
         assertTrue(home.get(0)!!.isCollaboration)
     }
@@ -299,7 +299,7 @@ class CollaborationManagerTest {
         home.add(createVideo("collab", COLLABORATION))
         home.add(createVideo("duo", DUO))
 
-        assertEquals(2, home.getSize())
+        assertEquals(2, home.size)
         assertTrue(home.get(0)!!.isCollaboration)
         assertFalse(home.get(1)!!.isCollaboration)
     }
@@ -311,7 +311,7 @@ class CollaborationManagerTest {
         val home = createGroup(MediaGroup.TYPE_HOME)
         home.add(createVideo("collab", COLLABORATION))
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertFalse(home.get(0)!!.isCollaboration)
     }
 
@@ -325,7 +325,7 @@ class CollaborationManagerTest {
         val home = createGroup(MediaGroup.TYPE_HOME)
         home.add(createVideo("collab", COLLABORATION))
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertTrue(mSearches.isEmpty()) // the group only reads the cache
     }
 

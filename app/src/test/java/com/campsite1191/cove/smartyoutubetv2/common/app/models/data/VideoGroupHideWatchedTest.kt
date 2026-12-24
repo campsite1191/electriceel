@@ -55,8 +55,8 @@ class VideoGroupHideWatchedTest {
 
     @Test
     fun videoWatchedInTheAppIsShownByDefault() {
-        assertEquals(1, createSection(MediaGroup.TYPE_HOME, createWatchedInApp()).getSize())
-        assertEquals(1, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()).getSize())
+        assertEquals(1, createSection(MediaGroup.TYPE_HOME, createWatchedInApp()).size)
+        assertEquals(1, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()).size)
     }
 
     /**
@@ -73,7 +73,7 @@ class VideoGroupHideWatchedTest {
 
         val home = createSection(MediaGroup.TYPE_HOME, barelyOnCard, createWatchedInApp(), started, createVideo(-1f))
 
-        assertEquals(2, home.getSize())
+        assertEquals(2, home.size)
         assertEquals(started.videoId, home.get(0)!!.videoId)
     }
 
@@ -81,14 +81,14 @@ class VideoGroupHideWatchedTest {
     fun eachSectionGoesByItsOwnOption() {
         mediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
 
-        assertEquals(0, createSection(MediaGroup.TYPE_HOME, createWatchedInApp()).getSize())
-        assertEquals(1, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()).getSize())
+        assertEquals(0, createSection(MediaGroup.TYPE_HOME, createWatchedInApp()).size)
+        assertEquals(1, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()).size)
 
         mediaServiceData.setHiddenContentInSettings(0)
         mediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true)
 
-        assertEquals(1, createSection(MediaGroup.TYPE_HOME, createWatchedInApp()).getSize())
-        assertEquals(0, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()).getSize())
+        assertEquals(1, createSection(MediaGroup.TYPE_HOME, createWatchedInApp()).size)
+        assertEquals(0, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()).size)
     }
 
     /**
@@ -106,7 +106,7 @@ class VideoGroupHideWatchedTest {
             Row.subscriptions()
         )
 
-        assertEquals(0, subscriptionsRow.getSize())
+        assertEquals(0, subscriptionsRow.size)
     }
 
     @Test
@@ -125,7 +125,7 @@ class VideoGroupHideWatchedTest {
         )
 
         for (sectionId in sections) {
-            assertEquals("section $sectionId", 1, createSection(sectionId, createWatchedInApp()).getSize())
+            assertEquals("section $sectionId", 1, createSection(sectionId, createWatchedInApp()).size)
         }
     }
 
@@ -145,7 +145,7 @@ class VideoGroupHideWatchedTest {
         playlist.playlistId = "PLclimbing"
         playlist.title = "Climbing"
 
-        assertEquals(3, createSection(MediaGroup.TYPE_HOME, live, chapter, playlist).getSize())
+        assertEquals(3, createSection(MediaGroup.TYPE_HOME, live, chapter, playlist).size)
     }
 
     /**
@@ -162,7 +162,7 @@ class VideoGroupHideWatchedTest {
 
         val home = createSection(MediaGroup.TYPE_HOME, createWatchedInApp(), channel)
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertTrue(home.hasOnlyHiddenVideos())
     }
 

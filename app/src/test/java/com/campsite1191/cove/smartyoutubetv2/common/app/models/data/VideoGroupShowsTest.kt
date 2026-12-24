@@ -54,9 +54,9 @@ class VideoGroupShowsTest {
         val gaming = createGroup(MediaGroup.TYPE_GAMING)
         gaming.add(createShow())
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertEquals("video1", home.get(0)!!.videoId)
-        assertEquals(1, gaming.getSize())
+        assertEquals(1, gaming.size)
         assertFalse(gaming.get(0)!!.isShowMarked)
     }
 
@@ -68,7 +68,7 @@ class VideoGroupShowsTest {
         home.add(createShow())
         home.add(createVideo())
 
-        assertEquals(2, home.getSize())
+        assertEquals(2, home.size)
         assertTrue(home.get(0)!!.isShowMarked)
         assertFalse(home.get(1)!!.isShowMarked)
     }
@@ -81,10 +81,10 @@ class VideoGroupShowsTest {
         setMode(SectionFilterData.MODE_MARK)
 
         val search = VideoGroup.from(ArrayList<Video>())
-        search.setType(MediaGroup.TYPE_SEARCH)
+        search.type = MediaGroup.TYPE_SEARCH
         search.add(createShow())
         val channel = VideoGroup.from(ArrayList<Video>())
-        channel.setType(MediaGroup.TYPE_CHANNEL)
+        channel.type = MediaGroup.TYPE_CHANNEL
         channel.add(createShow())
         val suggestions = createSuggestions()
         suggestions.add(createShow())
@@ -98,7 +98,7 @@ class VideoGroupShowsTest {
 
         try {
             val search2 = VideoGroup.from(ArrayList<Video>())
-            search2.setType(MediaGroup.TYPE_SEARCH)
+            search2.type = MediaGroup.TYPE_SEARCH
             search2.add(createShow())
             assertFalse(search2.get(0)!!.isShowMarked)
             val suggestions2 = createSuggestions()
@@ -124,7 +124,7 @@ class VideoGroupShowsTest {
         suggestions.add(show)
         suggestions.add(createVideo())
 
-        assertEquals(1, suggestions.getSize())
+        assertEquals(1, suggestions.size)
         assertEquals("video1", suggestions.get(0)!!.videoId)
     }
 
@@ -135,7 +135,7 @@ class VideoGroupShowsTest {
         val home = createGroup(MediaGroup.TYPE_HOME)
         home.add(createShow())
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertFalse(home.get(0)!!.isShowMarked)
     }
 
@@ -182,7 +182,7 @@ class VideoGroupShowsTest {
 
         private fun createSuggestions(): VideoGroup {
             val suggestions = VideoGroup.from(ArrayList<Video>())
-            suggestions.setType(MediaGroup.TYPE_SUGGESTIONS)
+            suggestions.type = MediaGroup.TYPE_SUGGESTIONS
             return suggestions
         }
 

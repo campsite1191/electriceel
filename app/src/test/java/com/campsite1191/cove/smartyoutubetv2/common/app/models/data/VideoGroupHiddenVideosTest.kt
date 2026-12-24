@@ -54,9 +54,9 @@ class VideoGroupHiddenVideosTest {
         val video = createVideo()
         hide(MediaGroup.TYPE_HOME, video)
 
-        assertEquals(0, createSection(MediaGroup.TYPE_HOME, copy(video)).getSize())
-        assertEquals(0, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, copy(video)).getSize())
-        assertEquals(0, createPage(MediaGroup.TYPE_SEARCH, copy(video)).getSize())
+        assertEquals(0, createSection(MediaGroup.TYPE_HOME, copy(video)).size)
+        assertEquals(0, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, copy(video)).size)
+        assertEquals(0, createPage(MediaGroup.TYPE_SEARCH, copy(video)).size)
     }
 
     @Test
@@ -76,9 +76,9 @@ class VideoGroupHiddenVideosTest {
             val video = createVideo()
             hide(sectionId, video)
 
-            assertEquals("section $sectionId", 0, createSection(sectionId, copy(video)).getSize())
-            assertEquals("section $sectionId", 0, createSection(MediaGroup.TYPE_MUSIC, copy(video)).getSize())
-            assertEquals("section $sectionId", 0, createPage(MediaGroup.TYPE_SUGGESTIONS, copy(video)).getSize())
+            assertEquals("section $sectionId", 0, createSection(sectionId, copy(video)).size)
+            assertEquals("section $sectionId", 0, createSection(MediaGroup.TYPE_MUSIC, copy(video)).size)
+            assertEquals("section $sectionId", 0, createPage(MediaGroup.TYPE_SUGGESTIONS, copy(video)).size)
         }
     }
 
@@ -92,14 +92,14 @@ class VideoGroupHiddenVideosTest {
         for (type in types) {
             val page = createPage(type)
 
-            assertEquals("type $type", type, page.getHiddenVideosSection())
+            assertEquals("type $type", type, page.hiddenVideosSection)
 
             val video = createVideo()
             hide(type, video)
             page.add(copy(video))
 
-            assertEquals("type $type", 0, page.getSize())
-            assertEquals("type $type", 0, createSection(MediaGroup.TYPE_HOME, copy(video)).getSize())
+            assertEquals("type $type", 0, page.size)
+            assertEquals("type $type", 0, createSection(MediaGroup.TYPE_HOME, copy(video)).size)
         }
     }
 
@@ -112,14 +112,14 @@ class VideoGroupHiddenVideosTest {
         val types = intArrayOf(MediaGroup.TYPE_CHANNEL, MediaGroup.TYPE_CHANNEL_UPLOADS)
 
         for (type in types) {
-            assertEquals("type $type", MediaGroup.TYPE_UNDEFINED, createPage(type).getHiddenVideosSection())
-            assertFalse("type $type", HiddenVideosData.isSupportedSection(createPage(type).getHiddenVideosSection()))
+            assertEquals("type $type", MediaGroup.TYPE_UNDEFINED, createPage(type).hiddenVideosSection)
+            assertFalse("type $type", HiddenVideosData.isSupportedSection(createPage(type).hiddenVideosSection))
 
             val video = createVideo()
             hide(MediaGroup.TYPE_SUBSCRIPTIONS, video)
 
-            assertEquals("type $type", 1, createPage(type, copy(video)).getSize())
-            assertEquals("type $type", 0, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, copy(video)).getSize())
+            assertEquals("type $type", 1, createPage(type, copy(video)).size)
+            assertEquals("type $type", 0, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, copy(video)).size)
         }
     }
 
@@ -131,9 +131,9 @@ class VideoGroupHiddenVideosTest {
         val video = createVideo()
         hide(MediaGroup.TYPE_CHANNEL, video)
 
-        assertEquals(1, createPage(MediaGroup.TYPE_CHANNEL, copy(video)).getSize())
-        assertEquals(0, createSection(MediaGroup.TYPE_HOME, copy(video)).getSize())
-        assertEquals(0, createPage(MediaGroup.TYPE_SEARCH, copy(video)).getSize())
+        assertEquals(1, createPage(MediaGroup.TYPE_CHANNEL, copy(video)).size)
+        assertEquals(0, createSection(MediaGroup.TYPE_HOME, copy(video)).size)
+        assertEquals(0, createPage(MediaGroup.TYPE_SEARCH, copy(video)).size)
     }
 
     /**
@@ -144,9 +144,9 @@ class VideoGroupHiddenVideosTest {
         val video = createVideo()
         hide(MediaGroup.TYPE_SUBSCRIPTIONS, video)
 
-        assertEquals(0, createSection(MediaGroup.TYPE_CHANNEL_UPLOADS, copy(video)).getSize())
-        assertEquals(0, createPinnedChannel("UCclimbing", MediaGroup.TYPE_CHANNEL, copy(video)).getSize())
-        assertEquals(0, createPinnedChannel("UCcooking", MediaGroup.TYPE_CHANNEL_UPLOADS, copy(video)).getSize())
+        assertEquals(0, createSection(MediaGroup.TYPE_CHANNEL_UPLOADS, copy(video)).size)
+        assertEquals(0, createPinnedChannel("UCclimbing", MediaGroup.TYPE_CHANNEL, copy(video)).size)
+        assertEquals(0, createPinnedChannel("UCcooking", MediaGroup.TYPE_CHANNEL_UPLOADS, copy(video)).size)
     }
 
     /**
@@ -154,13 +154,13 @@ class VideoGroupHiddenVideosTest {
      */
     @Test
     fun playlistPageIsNoSection() {
-        assertEquals(MediaGroup.TYPE_UNDEFINED, createPage(MediaGroup.TYPE_USER_PLAYLISTS).getHiddenVideosSection())
-        assertFalse(HiddenVideosData.isSupportedSection(createPage(MediaGroup.TYPE_USER_PLAYLISTS).getHiddenVideosSection()))
+        assertEquals(MediaGroup.TYPE_UNDEFINED, createPage(MediaGroup.TYPE_USER_PLAYLISTS).hiddenVideosSection)
+        assertFalse(HiddenVideosData.isSupportedSection(createPage(MediaGroup.TYPE_USER_PLAYLISTS).hiddenVideosSection))
 
         val video = createVideo()
         hide(MediaGroup.TYPE_HOME, video)
 
-        assertEquals(1, createPage(MediaGroup.TYPE_USER_PLAYLISTS, copy(video)).getSize())
+        assertEquals(1, createPage(MediaGroup.TYPE_USER_PLAYLISTS, copy(video)).size)
     }
 
     /**
@@ -179,13 +179,13 @@ class VideoGroupHiddenVideosTest {
         playlists.add(createPinnedPlaylist(null, "VLPLcooking", copy(video)))
 
         for (playlist in playlists) {
-            assertEquals(1, playlist.getSize())
+            assertEquals(1, playlist.size)
             assertFalse(playlist.isHiddenNow(playlist.get(0)))
-            assertFalse(HiddenVideosData.isSupportedSection(playlist.getHiddenVideosSection(playlist.get(0))))
+            assertFalse(HiddenVideosData.isSupportedSection(playlist.hiddenVideosSectionFor(playlist.get(0))))
         }
 
-        assertEquals(0, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, copy(video)).getSize())
-        assertEquals(0, createSection(MediaGroup.TYPE_HOME, copy(video)).getSize())
+        assertEquals(0, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, copy(video)).size)
+        assertEquals(0, createSection(MediaGroup.TYPE_HOME, copy(video)).size)
     }
 
     /**
@@ -197,13 +197,13 @@ class VideoGroupHiddenVideosTest {
         channel.channelId = "UCclimbing"
         val pinned = VideoGroup.from(BrowseSection("Climbing".hashCode(), "Climbing", BrowseSection.TYPE_GRID, 0, false, channel))
 
-        assertEquals("Climbing".hashCode(), pinned.getHiddenVideosSection())
+        assertEquals("Climbing".hashCode(), pinned.hiddenVideosSection)
 
         val video = createVideo()
         hide(MediaGroup.TYPE_HOME, video)
         pinned.add(copy(video))
 
-        assertEquals(0, pinned.getSize())
+        assertEquals(0, pinned.size)
     }
 
     /**
@@ -219,12 +219,12 @@ class VideoGroupHiddenVideosTest {
         inPlaylist.playlistId = "PLclimbing"
         val playlistRow = createPage(MediaGroup.TYPE_SUGGESTIONS, inPlaylist)
 
-        assertEquals(1, playlistRow.getSize())
+        assertEquals(1, playlistRow.size)
         assertFalse(playlistRow.isHiddenNow(playlistRow.get(0)))
-        assertEquals(MediaGroup.TYPE_UNDEFINED, playlistRow.getHiddenVideosSection(playlistRow.get(0)))
-        assertEquals(MediaGroup.TYPE_SUGGESTIONS, playlistRow.getHiddenVideosSection(createVideo()))
+        assertEquals(MediaGroup.TYPE_UNDEFINED, playlistRow.hiddenVideosSectionFor(playlistRow.get(0)))
+        assertEquals(MediaGroup.TYPE_SUGGESTIONS, playlistRow.hiddenVideosSectionFor(createVideo()))
 
-        assertEquals(0, createPage(MediaGroup.TYPE_SUGGESTIONS, copy(video)).getSize())
+        assertEquals(0, createPage(MediaGroup.TYPE_SUGGESTIONS, copy(video)).size)
     }
 
     /**
@@ -233,10 +233,10 @@ class VideoGroupHiddenVideosTest {
      */
     @Test
     fun rowsOfHomeAreTheirSections() {
-        assertEquals(SectionFilterData.SECTION_CHANNEL_GROUPS, createGroupGrid("Climbing").getHiddenVideosSection())
-        assertEquals(SectionFilterData.SECTION_CHANNEL_GROUPS, createRow(Row.channelGroup("group", "Cooking")).getHiddenVideosSection())
-        assertEquals(MediaGroup.TYPE_SUBSCRIPTIONS, createRow(Row.subscriptions()).getHiddenVideosSection())
-        assertEquals(MediaGroup.TYPE_HOME, createRow(null).getHiddenVideosSection())
+        assertEquals(SectionFilterData.SECTION_CHANNEL_GROUPS, createGroupGrid("Climbing").hiddenVideosSection)
+        assertEquals(SectionFilterData.SECTION_CHANNEL_GROUPS, createRow(Row.channelGroup("group", "Cooking")).hiddenVideosSection)
+        assertEquals(MediaGroup.TYPE_SUBSCRIPTIONS, createRow(Row.subscriptions()).hiddenVideosSection)
+        assertEquals(MediaGroup.TYPE_HOME, createRow(null).hiddenVideosSection)
 
         val video = createVideo()
         hide(SectionFilterData.SECTION_CHANNEL_GROUPS, video)
@@ -248,9 +248,9 @@ class VideoGroupHiddenVideosTest {
         val youTubeRow = createRow(null)
         youTubeRow.add(copy(video))
 
-        assertEquals(0, climbing.getSize())
-        assertEquals(0, cookingRow.getSize())
-        assertEquals(0, youTubeRow.getSize())
+        assertEquals(0, climbing.size)
+        assertEquals(0, cookingRow.size)
+        assertEquals(0, youTubeRow.size)
     }
 
     /**
@@ -269,9 +269,9 @@ class VideoGroupHiddenVideosTest {
         chapter.isChapter = true
 
         // A row apart for each: the same video id twice is taken for a duplicate (see VideoGroup.add)
-        assertEquals(1, createSection(MediaGroup.TYPE_HOME, playlist).getSize())
-        assertEquals(1, createSection(MediaGroup.TYPE_HOME, show).getSize())
-        assertEquals(1, createSection(MediaGroup.TYPE_HOME, chapter).getSize())
+        assertEquals(1, createSection(MediaGroup.TYPE_HOME, playlist).size)
+        assertEquals(1, createSection(MediaGroup.TYPE_HOME, show).size)
+        assertEquals(1, createSection(MediaGroup.TYPE_HOME, chapter).size)
         assertFalse(VideoGroup.isHideableCard(playlist))
         assertFalse(VideoGroup.isHideableCard(show))
         assertFalse(VideoGroup.isHideableCard(chapter))
@@ -324,7 +324,7 @@ class VideoGroupHiddenVideosTest {
         val unhide = BrowseSection(MediaGroup.TYPE_HIDDEN_VIDEOS, "Unhide", BrowseSection.TYPE_ROW, 0)
         val row = VideoGroup.from(data.getSections()[0].videos, unhide, -1)
 
-        assertEquals(1, row.getSize())
+        assertEquals(1, row.size)
         assertTrue(row.get(0)!!.belongsToHiddenVideos())
         assertFalse(row.isHiddenNow(row.get(0)))
     }
@@ -367,7 +367,7 @@ class VideoGroupHiddenVideosTest {
             pinned.channelId = channelId
             pinned.itemType = MediaItem.TYPE_CHANNEL
             val group = VideoGroup.from(BrowseSection(channelId.hashCode(), channelId, BrowseSection.TYPE_GRID, 0, false, pinned))
-            group.setType(type)
+            group.type = type
 
             for (video in videos) {
                 group.add(video)
@@ -381,7 +381,7 @@ class VideoGroupHiddenVideosTest {
          */
         private fun createPage(type: Int): VideoGroup {
             val group = VideoGroup.from(ArrayList<Video>())
-            group.setType(type)
+            group.type = type
             return group
         }
 

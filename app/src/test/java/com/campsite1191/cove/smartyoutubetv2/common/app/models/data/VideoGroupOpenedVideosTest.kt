@@ -53,7 +53,7 @@ class VideoGroupOpenedVideosTest {
 
     @Test
     fun openedVideosAreShownByDefault() {
-        assertEquals(2, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createVideo(50f), createVideo(1f)).getSize())
+        assertEquals(2, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createVideo(50f), createVideo(1f)).size)
     }
 
     /**
@@ -72,7 +72,7 @@ class VideoGroupOpenedVideosTest {
             createVideo(-1f)
         )
 
-        assertEquals(2, subscriptions.getSize())
+        assertEquals(2, subscriptions.size)
         assertEquals(0f, subscriptions.get(0)!!.percentWatched, 0f)
         assertEquals(-1f, subscriptions.get(1)!!.percentWatched, 0f)
     }
@@ -91,7 +91,7 @@ class VideoGroupOpenedVideosTest {
 
         val subscriptions = createSection(MediaGroup.TYPE_SUBSCRIPTIONS, played, atStart)
 
-        assertEquals(1, subscriptions.getSize())
+        assertEquals(1, subscriptions.size)
         assertEquals(atStart.videoId, subscriptions.get(0)!!.videoId)
     }
 
@@ -102,7 +102,7 @@ class VideoGroupOpenedVideosTest {
         val live = createVideo(50f)
         live.isLive = true
 
-        assertEquals(1, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, live).getSize())
+        assertEquals(1, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, live).size)
     }
 
     @Test
@@ -118,7 +118,7 @@ class VideoGroupOpenedVideosTest {
         )
 
         for (sectionId in feeds) {
-            assertEquals("section $sectionId", 0, createSection(sectionId, createVideo(50f)).getSize())
+            assertEquals("section $sectionId", 0, createSection(sectionId, createVideo(50f)).size)
         }
 
         val pinned = Video()
@@ -126,7 +126,7 @@ class VideoGroupOpenedVideosTest {
         val group = VideoGroup.from(BrowseSection("Climbing".hashCode(), "Climbing", BrowseSection.TYPE_GRID, 0, false, pinned))
         group.add(createVideo(50f))
 
-        assertEquals(0, group.getSize())
+        assertEquals(0, group.size)
     }
 
     /**
@@ -144,10 +144,10 @@ class VideoGroupOpenedVideosTest {
         )
 
         for (sectionId in lists) {
-            assertEquals("section $sectionId", 1, createSection(sectionId, createVideo(50f)).getSize())
+            assertEquals("section $sectionId", 1, createSection(sectionId, createVideo(50f)).size)
         }
 
-        assertEquals(1, createPage(MediaGroup.TYPE_SUGGESTIONS, createVideo(50f)).getSize())
+        assertEquals(1, createPage(MediaGroup.TYPE_SUGGESTIONS, createVideo(50f)).size)
     }
 
     /**
@@ -157,10 +157,10 @@ class VideoGroupOpenedVideosTest {
     fun searchAndChannelsAreLeftAlone() {
         data.isHidden = true
 
-        assertEquals(2, createPage(MediaGroup.TYPE_SEARCH, createVideo(50f), createPlayed()).getSize())
-        assertEquals(2, createSection(MediaGroup.TYPE_CHANNEL_UPLOADS, createVideo(50f), createPlayed()).getSize())
-        assertEquals(2, createPage(MediaGroup.TYPE_CHANNEL_UPLOADS, createVideo(50f), createPlayed()).getSize())
-        assertEquals(2, createPage(MediaGroup.TYPE_CHANNEL, createVideo(50f), createPlayed()).getSize())
+        assertEquals(2, createPage(MediaGroup.TYPE_SEARCH, createVideo(50f), createPlayed()).size)
+        assertEquals(2, createSection(MediaGroup.TYPE_CHANNEL_UPLOADS, createVideo(50f), createPlayed()).size)
+        assertEquals(2, createPage(MediaGroup.TYPE_CHANNEL_UPLOADS, createVideo(50f), createPlayed()).size)
+        assertEquals(2, createPage(MediaGroup.TYPE_CHANNEL, createVideo(50f), createPlayed()).size)
     }
 
     private fun savePlayed(video: Video, positionMs: Long) {
@@ -205,7 +205,7 @@ class VideoGroupOpenedVideosTest {
          */
         private fun createPage(type: Int, vararg videos: Video): VideoGroup {
             val group = VideoGroup.from(ArrayList<Video>())
-            group.setType(type)
+            group.type = type
 
             for (video in videos) {
                 group.add(video)

@@ -47,7 +47,7 @@ class PlaylistSearch private constructor() {
             mGroup = VideoGroup.from(ArrayList(mVideos))
             mGroup.title = title
             // As the playlist opened as a channel (see ChannelUploadsPresenter)
-            mGroup.setType(MediaGroup.TYPE_CHANNEL_UPLOADS)
+            mGroup.type = MediaGroup.TYPE_CHANNEL_UPLOADS
         }
 
         /**

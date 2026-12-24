@@ -59,7 +59,7 @@ class AiSListManagerTest {
 
         addVideos(home)
 
-        assertEquals(3, home.getSize())
+        assertEquals(3, home.size)
     }
 
     @Test
@@ -71,10 +71,10 @@ class AiSListManagerTest {
         addVideos(home)
         addVideos(search)
 
-        assertEquals(2, home.getSize())
+        assertEquals(2, home.size)
         assertFalse(containsHandle(home, AI_HANDLE))
         assertTrue(containsHandle(home, WARN_HANDLE))
-        assertEquals(3, search.getSize())
+        assertEquals(3, search.size)
     }
 
     @Test
@@ -84,7 +84,7 @@ class AiSListManagerTest {
         val subscriptions = createGroup(MediaGroup.TYPE_SUBSCRIPTIONS)
         addVideos(subscriptions)
 
-        assertEquals(2, subscriptions.getSize())
+        assertEquals(2, subscriptions.size)
         assertTrue(containsHandle(subscriptions, AI_HANDLE))
         assertFalse(containsHandle(subscriptions, WARN_HANDLE))
     }
@@ -96,13 +96,13 @@ class AiSListManagerTest {
         // Sidebar Channels section is mark only too
         val channelsSection = createGroup(MediaGroup.TYPE_CHANNEL_UPLOADS)
         addVideos(channelsSection)
-        assertEquals(3, channelsSection.getSize())
+        assertEquals(3, channelsSection.size)
 
         // The channel page has no browse section
         val channelPage = VideoGroup.from(ArrayList<Video>())
-        channelPage.setType(MediaGroup.TYPE_CHANNEL_UPLOADS)
+        channelPage.type = MediaGroup.TYPE_CHANNEL_UPLOADS
         addVideos(channelPage)
-        assertEquals(3, channelPage.getSize())
+        assertEquals(3, channelPage.size)
     }
 
     @Test
@@ -111,10 +111,10 @@ class AiSListManagerTest {
         setMarkEnabled(true)
 
         val channelPage = VideoGroup.from(ArrayList<Video>())
-        channelPage.setType(MediaGroup.TYPE_CHANNEL_UPLOADS)
+        channelPage.type = MediaGroup.TYPE_CHANNEL_UPLOADS
         addVideos(channelPage)
 
-        assertEquals(3, channelPage.getSize())
+        assertEquals(3, channelPage.size)
         for (video in channelPage.videos) {
             assertEquals(
                 if (AI_HANDLE == video.channelHandle) AiSListFilterData.LIST_BLOCKLIST else -1,
@@ -144,13 +144,13 @@ class AiSListManagerTest {
         // Never hidden, marked only in the mark mode
         val history = createGroup(MediaGroup.TYPE_HISTORY)
         addVideos(history)
-        assertEquals(3, history.getSize())
+        assertEquals(3, history.size)
         assertFalse(containsMarked(history))
 
         setMarkEnabled(true)
         val markedHistory = createGroup(MediaGroup.TYPE_HISTORY)
         addVideos(markedHistory)
-        assertEquals(3, markedHistory.getSize())
+        assertEquals(3, markedHistory.size)
         assertTrue(containsMarked(markedHistory))
     }
 
@@ -250,7 +250,7 @@ class AiSListManagerTest {
         addVideos(home)
 
         // The blocklisted channel is marked, the warnlisted one is hidden
-        assertEquals(2, home.getSize())
+        assertEquals(2, home.size)
         assertTrue(containsHandle(home, AI_HANDLE))
         assertFalse(containsHandle(home, WARN_HANDLE))
 
@@ -259,7 +259,7 @@ class AiSListManagerTest {
         mFilterData.setHideEnabled(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.SECTION_HISTORY, true)
         val history = createGroup(MediaGroup.TYPE_HISTORY)
         addVideos(history)
-        assertEquals(3, history.getSize())
+        assertEquals(3, history.size)
         for (video in history.videos) {
             assertEquals(
                 if (AI_HANDLE == video.channelHandle) AiSListFilterData.LIST_BLOCKLIST else -1,
@@ -277,7 +277,7 @@ class AiSListManagerTest {
         // Home hides and collects the channel
         val home = createGroup(MediaGroup.TYPE_HOME)
         addVideos(home)
-        assertEquals(2, home.getSize())
+        assertEquals(2, home.size)
         assertFalse(containsHandle(home, AI_HANDLE))
         assertFalse(containsMarked(home))
         assertEquals(1, AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).getBlockedChannels().size)
@@ -285,7 +285,7 @@ class AiSListManagerTest {
         // History marks
         val history = createGroup(MediaGroup.TYPE_HISTORY)
         addVideos(history)
-        assertEquals(3, history.getSize())
+        assertEquals(3, history.size)
         assertTrue(containsMarked(history))
     }
 
@@ -326,7 +326,7 @@ class AiSListManagerTest {
         val home = createGroup(MediaGroup.TYPE_HOME)
         addVideos(home)
 
-        assertEquals(3, home.getSize())
+        assertEquals(3, home.size)
         for (video in home.videos) {
             assertEquals(
                 if (AI_HANDLE == video.channelHandle) AiSListFilterData.LIST_BLOCKLIST else -1,
@@ -356,7 +356,7 @@ class AiSListManagerTest {
         // The list hides and marks nothing: the card is left alone
         val search = createGroup(MediaGroup.TYPE_SEARCH)
         search.add(createChannel(AI_HANDLE))
-        assertEquals(1, search.getSize())
+        assertEquals(1, search.size)
         assertEquals(-1, search.get(0)!!.aiMarkList)
 
         // The list hides here and marks in the mark only sections
@@ -365,7 +365,7 @@ class AiSListManagerTest {
         search2.add(createChannel(AI_HANDLE))
         search2.add(createChannel(HUMAN_HANDLE))
         addVideos(search2)
-        assertEquals(4, search2.getSize())
+        assertEquals(4, search2.size)
         assertEquals(AiSListFilterData.LIST_BLOCKLIST, search2.get(0)!!.aiMarkList)
         assertEquals(-1, search2.get(1)!!.aiMarkList)
         assertFalse(containsVideo(search2, "1"))
@@ -389,7 +389,7 @@ class AiSListManagerTest {
         val home = createGroup(MediaGroup.TYPE_HOME)
         addVideos(home)
 
-        assertEquals(3, home.getSize())
+        assertEquals(3, home.size)
         for (video in home.videos) {
             assertEquals(
                 if (AI_HANDLE == video.channelHandle) AiSListFilterData.LIST_BLOCKLIST else -1,
@@ -402,7 +402,7 @@ class AiSListManagerTest {
         // The lists mark nothing in History (mark mode Off), the quick toggle doesn't either
         val history = createGroup(MediaGroup.TYPE_HISTORY)
         addVideos(history)
-        assertEquals(3, history.getSize())
+        assertEquals(3, history.size)
         assertFalse(containsMarked(history))
     }
 
@@ -413,7 +413,7 @@ class AiSListManagerTest {
 
         val home = createGroup(MediaGroup.TYPE_HOME)
         addVideos(home)
-        assertEquals(2, home.getSize())
+        assertEquals(2, home.size)
         assertFalse(containsHandle(home, AI_HANDLE))
 
         // Disabled, the quick toggle's state doesn't count
@@ -422,7 +422,7 @@ class AiSListManagerTest {
 
         val home2 = createGroup(MediaGroup.TYPE_HOME)
         addVideos(home2)
-        assertEquals(2, home2.getSize())
+        assertEquals(2, home2.size)
         assertFalse(containsHandle(home2, AI_HANDLE))
     }
 
@@ -502,7 +502,7 @@ class AiSListManagerTest {
         search.add(playlist)
         search.add(show)
 
-        assertEquals(2, search.getSize())
+        assertEquals(2, search.size)
         assertEquals(-1, search.get(0)!!.aiMarkList)
         assertEquals(-1, search.get(1)!!.aiMarkList)
     }

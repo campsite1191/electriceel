@@ -15,6 +15,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.SearchOptions
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.model.search.MediaServiceSearchTagProvider
+import com.campsite1191.cove.model.search.SearchFilterSummary
 import com.campsite1191.cove.model.search.vineyard.Tag
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
@@ -239,6 +240,7 @@ class SearchPresenter @Inject constructor(
                 { error ->
                     Log.e(TAG, String.format("loadSearchData error: %s", error.message))
                     if (view != null) {
+                        view!!.showSearchError()
                         view!!.showProgressBar(false)
                     }
                 },
@@ -269,11 +271,11 @@ class SearchPresenter @Inject constructor(
             view!!.showProgressBar(true)
         }
 
-        val mediaGroup = group.getMediaGroup()
+        val mediaGroup = group.mediaGroup
 
         val contentService = getContentService()
 
-        val action = mHiddenVideoResolver.resolveGroup(contentService.continueGroupObserve(mediaGroup), group.getSection())
+        val action = mHiddenVideoResolver.resolveGroup(contentService.continueGroupObserve(mediaGroup), group.section)
             .subscribe(
                 { continueMediaGroup ->
                     val newGroup = VideoGroup.from(group, continueMediaGroup)
@@ -518,6 +520,21 @@ class SearchPresenter @Inject constructor(
     }
 
     private fun hasSearchOptions(): Boolean = (mUploadDateOptions or mDurationOptions or mTypeOptions or mFeatureOptions or mSortingOptions) != 0
+
+    /**
+     * The active filter and sort choices joined for the summary above the results, null when none is set.
+     */
+    fun getSearchOptionsSummary(): String? {
+        val labels = SearchFilterSummary.labels(
+            mUploadDateOptions or mDurationOptions or mTypeOptions or mFeatureOptions or mSortingOptions
+        )
+        val context = context ?: return null
+        if (labels.isEmpty()) {
+            return null
+        }
+
+        return labels.joinToString(" · ") { context.getString(it) }
+    }
 
     private fun onSearchOptionsChanged() {
         if (view != null) {

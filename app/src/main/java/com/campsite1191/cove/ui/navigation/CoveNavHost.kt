@@ -1,5 +1,7 @@
 package com.campsite1191.cove.ui.navigation
 
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -23,6 +25,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.campsite1191.cove.R
+import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.di.ChannelEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.di.SearchEntryPoint
@@ -188,6 +191,14 @@ fun CoveNavHost(
             ) {
                 SearchFragment().apply {
                     finishAction = { navController.popBackStack() }
+                    selectSectionAction = { sectionId ->
+                        navController.popBackStack()
+                        // Let Browse return to the foreground and its view attach before selecting there.
+                        Handler(Looper.getMainLooper()).postDelayed(
+                            { BrowseEntryPoint.from(context).selectSection(sectionId) },
+                            150
+                        )
+                    }
                 }
             }
         }

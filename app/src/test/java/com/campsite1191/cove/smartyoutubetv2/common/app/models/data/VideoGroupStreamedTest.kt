@@ -54,7 +54,7 @@ class VideoGroupStreamedTest {
         home.add(createStreamed("Craft Computing • 3.8K views • Streamed 5 hours ago"))
         home.add(createVideo())
 
-        assertEquals(2, home.getSize())
+        assertEquals(2, home.size)
         assertTrue(home.get(0)!!.isStreamedMarked)
         assertFalse(home.get(1)!!.isStreamedMarked)
     }
@@ -70,9 +70,9 @@ class VideoGroupStreamedTest {
         val gaming = createGroup(MediaGroup.TYPE_GAMING)
         gaming.add(createStreamed("Channel • 11K views • Streamed 7 days ago"))
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertEquals("video1", home.get(0)!!.videoId)
-        assertEquals(1, gaming.getSize())
+        assertEquals(1, gaming.size)
         assertFalse(gaming.get(0)!!.isStreamedMarked)
     }
 
@@ -86,7 +86,7 @@ class VideoGroupStreamedTest {
         val history = createGroup(MediaGroup.TYPE_HISTORY)
         history.add(createStreamed("Channel • 11K views • Streamed 7 days ago"))
 
-        assertEquals(1, history.getSize())
+        assertEquals(1, history.size)
         assertTrue(history.get(0)!!.isStreamedMarked)
     }
 
@@ -96,10 +96,10 @@ class VideoGroupStreamedTest {
     @Test
     fun streamedIsMarkedInSearchOnChannelPagesAndInSuggestions() {
         val search = VideoGroup.from(ArrayList<Video>())
-        search.setType(MediaGroup.TYPE_SEARCH)
+        search.type = MediaGroup.TYPE_SEARCH
         search.add(createStreamed("Channel • Streamed 2 weeks ago"))
         val channel = VideoGroup.from(ArrayList<Video>())
-        channel.setType(MediaGroup.TYPE_CHANNEL)
+        channel.type = MediaGroup.TYPE_CHANNEL
         channel.add(createStreamed("Channel • Streamed 2 weeks ago"))
         val suggestions = createSuggestions()
         suggestions.add(createStreamed("Channel • Streamed 2 weeks ago"))
@@ -124,7 +124,7 @@ class VideoGroupStreamedTest {
         suggestions.add(createStreamed("Channel • Streamed 3 weeks ago"))
         suggestions.add(createVideo())
 
-        assertEquals(2, suggestions.getSize())
+        assertEquals(2, suggestions.size)
         assertEquals(inPlaylist.videoId, suggestions.get(0)!!.videoId)
         assertFalse(suggestions.get(0)!!.isStreamedMarked)
         assertEquals("video1", suggestions.get(1)!!.videoId)
@@ -137,7 +137,7 @@ class VideoGroupStreamedTest {
         val home = createGroup(MediaGroup.TYPE_HOME)
         home.add(createStreamed("Channel • Streamed 2 weeks ago"))
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertFalse(home.get(0)!!.isStreamedMarked)
     }
 
@@ -150,7 +150,7 @@ class VideoGroupStreamedTest {
         home.add(createLive("Channel • 1.2K watching"))
         home.add(createLive("Channel • Streamed 2 hours ago"))
 
-        assertEquals(2, home.getSize())
+        assertEquals(2, home.size)
         assertTrue(home.get(0)!!.isLiveMarked)
         assertFalse(home.get(0)!!.isStreamedMarked)
         assertTrue(home.get(1)!!.isLiveMarked)
@@ -171,7 +171,7 @@ class VideoGroupStreamedTest {
         home.add(createLive("Channel • 1.2K watching"))
         home.add(upcoming)
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertEquals(upcoming.videoId, home.get(0)!!.videoId)
         assertFalse(home.get(0)!!.isStreamedMarked)
         assertFalse(home.get(0)!!.isLiveMarked)
@@ -187,7 +187,7 @@ class VideoGroupStreamedTest {
         val history = createGroup(MediaGroup.TYPE_HISTORY)
         history.add(createLive("Channel • 1.2K watching"))
 
-        assertEquals(1, history.getSize())
+        assertEquals(1, history.size)
         assertTrue(history.get(0)!!.isLiveMarked)
     }
 
@@ -203,7 +203,7 @@ class VideoGroupStreamedTest {
         live.add(createLive("Channel • 1.2K watching"))
         live.add(createStreamed("Channel • Streamed 2 hours ago"))
 
-        assertEquals(2, live.getSize())
+        assertEquals(2, live.size)
         assertFalse(live.get(0)!!.isLiveMarked)
         assertFalse(live.get(1)!!.isStreamedMarked)
     }
@@ -224,7 +224,7 @@ class VideoGroupStreamedTest {
         home.add(climbing)
         home.add(createStreamed("Channel • 11K views • Streamed 7 days ago"))
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertEquals(climbing.videoId, home.get(0)!!.videoId)
         assertTrue(home.get(0)!!.isStreamedMarked)
     }
@@ -240,7 +240,7 @@ class VideoGroupStreamedTest {
         val home = createGroup(MediaGroup.TYPE_HOME)
         home.add(climbing)
 
-        assertEquals(0, home.getSize())
+        assertEquals(0, home.size)
     }
 
     @Test
@@ -268,7 +268,7 @@ class VideoGroupStreamedTest {
 
         private fun createSuggestions(): VideoGroup {
             val suggestions = VideoGroup.from(ArrayList<Video>())
-            suggestions.setType(MediaGroup.TYPE_SUGGESTIONS)
+            suggestions.type = MediaGroup.TYPE_SUGGESTIONS
             return suggestions
         }
 

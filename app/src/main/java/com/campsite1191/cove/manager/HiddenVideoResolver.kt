@@ -225,8 +225,8 @@ class HiddenVideoResolver @Inject constructor(
      * on didn't have its videos looked up for it: they are when the filters are applied again (see resolveShown).
      */
     fun getLookups(group: VideoGroup): Int {
-        val aiSListSection = group.getAiSListSection()
-        val filterSectionId = group.getFilterSectionId()
+        val aiSListSection = group.aiSListSection
+        val filterSectionId = group.filterSectionId
         var lookups = 0
 
         if (AiSListEntryPoint.from(context).isSectionEnabled(aiSListSection)) {
@@ -249,7 +249,7 @@ class HiddenVideoResolver @Inject constructor(
             lookups = lookups or LOOKUP_BLOCKED_CHANNELS
         }
 
-        if (isSubscriptionsNeeded(group.getSection())) {
+        if (isSubscriptionsNeeded(group.section)) {
             lookups = lookups or LOOKUP_SUBSCRIPTIONS
         }
 
@@ -261,7 +261,7 @@ class HiddenVideoResolver @Inject constructor(
             lookups = lookups or LOOKUP_SHORTS_DATES
         }
 
-        if (VideoCategoryEntryPoint.from(context).isGroupEnabled(group.getType())) {
+        if (VideoCategoryEntryPoint.from(context).isGroupEnabled(group.type)) {
             lookups = lookups or LOOKUP_CATEGORIES
         }
 
@@ -279,8 +279,8 @@ class HiddenVideoResolver @Inject constructor(
         val bySection = IdentityHashMap<BrowseSection?, MutableList<MediaGroup>>()
 
         for (group in groups) {
-            val mediaGroups = bySection[group.getSection()]
-                ?: ArrayList<MediaGroup>().also { bySection[group.getSection()] = it }
+            val mediaGroups = bySection[group.section]
+                ?: ArrayList<MediaGroup>().also { bySection[group.section] = it }
 
             mediaGroups.add(ShownGroup(group))
         }
@@ -315,12 +315,12 @@ class HiddenVideoResolver @Inject constructor(
      * The cards shown of a group already made, as the page they came in (see resolveShown)
      */
     private class ShownGroup(group: VideoGroup) : MediaGroup {
-        private val mPage: MediaGroup? = group.getMediaGroup()
+        private val mPage: MediaGroup? = group.mediaGroup
         private val mItems = ArrayList<MediaItem>()
         private val mType: Int
 
         init {
-            mType = mPage?.type ?: group.getType()
+            mType = mPage?.type ?: group.type
 
             for (video in group.videos) {
                 val mediaItem = video.mediaItem

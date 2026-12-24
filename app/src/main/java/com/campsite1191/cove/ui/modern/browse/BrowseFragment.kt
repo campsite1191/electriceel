@@ -319,7 +319,7 @@ class BrowseFragment :
 
     override fun updateSection(group: VideoGroup) {
         // Fast scrolling in the rail: drop late results of a section that isn't shown anymore
-        if (group != null && !isShown(group.getSection())) {
+        if (group != null && !isShown(group.section)) {
             return
         }
 

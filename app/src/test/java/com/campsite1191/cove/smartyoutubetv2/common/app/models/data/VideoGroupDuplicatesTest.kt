@@ -51,8 +51,8 @@ class VideoGroupDuplicatesTest {
 
         assertEquals(listOf("a", "b"), getVideoIds(first))
         assertEquals(listOf("c"), getVideoIds(second))
-        assertEquals(0, first.getDuplicateCount())
-        assertEquals(1, second.getDuplicateCount())
+        assertEquals(0, first.duplicateCount)
+        assertEquals(1, second.duplicateCount)
     }
 
     /**
@@ -67,7 +67,7 @@ class VideoGroupDuplicatesTest {
 
         assertEquals(listOf("a", "c"), getVideoIds(first))
         assertEquals(listOf("b"), getVideoIds(second))
-        assertEquals(1, first.getDuplicateCount())
+        assertEquals(1, first.duplicateCount)
     }
 
     @Test
@@ -75,10 +75,10 @@ class VideoGroupDuplicatesTest {
         val first = createRow(0, createMix("a"))
         val second = createRow(1, createVideo("a"), createMix("a"))
 
-        assertEquals(1, first.getSize())
-        assertEquals(1, second.getSize())
+        assertEquals(1, first.size)
+        assertEquals(1, second.size)
         assertFalse(second.get(0)!!.isMix())
-        assertEquals(1, second.getDuplicateCount())
+        assertEquals(1, second.duplicateCount)
     }
 
     /**
@@ -93,7 +93,7 @@ class VideoGroupDuplicatesTest {
         val second = createRow(1, createVideo("a"))
 
         assertTrue(second.isEmpty())
-        assertEquals(1, second.getDuplicateCount())
+        assertEquals(1, second.duplicateCount)
     }
 
     /**
@@ -104,7 +104,7 @@ class VideoGroupDuplicatesTest {
         createRow(0, createVideo("a"), createCard())
         val second = createRow(1, createVideo("a"), createCard())
 
-        assertEquals(1, second.getSize())
+        assertEquals(1, second.size)
         assertNull(second.get(0)!!.videoId)
         assertTrue(second.hasOnlyHiddenVideos())
     }
@@ -123,7 +123,7 @@ class VideoGroupDuplicatesTest {
 
         assertTrue(first.isEmpty())
         assertEquals(listOf("a"), getVideoIds(second))
-        assertEquals(0, first.getDuplicateCount())
+        assertEquals(0, first.duplicateCount)
     }
 
     @Test
@@ -133,7 +133,7 @@ class VideoGroupDuplicatesTest {
 
         assertEquals(listOf("a"), getVideoIds(first))
         assertEquals(listOf("a"), getVideoIds(second))
-        assertEquals(0, second.getDuplicateCount())
+        assertEquals(0, second.duplicateCount)
     }
 
     @Test

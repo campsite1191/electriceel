@@ -92,10 +92,10 @@ class VideoGroup {
     private var serviceHiddenCount = 0
 
     // The lookups the filters had when the group was made (see HiddenVideoResolver.getLookups), -1 when unknown
-    private var lookupsCount = -1
+    var lookups = -1
 
     // The first row of the section's load: VideoCategoryManager keeps its single video (see isCategoryRowHidden)
-    private var topRow = false
+    var isTopRow = false
 
     // What the whole row is about (see MediaGroup.getTopic), from its first page
     private var rowTopic = MediaGroup.TOPIC_NONE
@@ -109,7 +109,8 @@ class VideoGroup {
     private var browseSection: BrowseSection? = null
     private var explicitType = -1
     private var hiddenVideoCount = 0
-    private var duplicateCount = 0
+    var duplicateCount = 0
+        private set
     private var rowDuplicates: DuplicateFilter? = null // the videos of the rows above, also for the pages added later
     private var isChannelRowValue = false // every item is a channel (see MediaGroup.isChannelRow), kept by the pages added later
     private var isSearchTopicRowValue = false // every item is a topic that opens a search (see MediaGroup.isSearchTopicRow), kept by the pages added later
@@ -121,9 +122,9 @@ class VideoGroup {
         // The collection will be filtered inside VideoGroupObjectAdapter
         get() = mutableVideos?.toList() ?: emptyList()
 
-    fun getMediaGroup(): MediaGroup? = sourceMediaGroup
+    val mediaGroup: MediaGroup? get() = sourceMediaGroup
 
-    fun getSection(): BrowseSection? = browseSection
+    val section: BrowseSection? get() = browseSection
 
     /**
      * By its videos shown, or the hidden ones when it shows none: a row of shorts hidden as it's made (e.g. the shorts of Home with Hide
@@ -145,28 +146,24 @@ class VideoGroup {
         return true
     }
 
-    fun isChapters(): Boolean = !isEmpty() && mutableVideos!![0].isChapter
+    fun isChapters(): Boolean = !isEmpty() && mutableVideos?.firstOrNull()?.isChapter == true
 
-    fun getType(): Int = if (explicitType != -1) {
-        explicitType
-    } else if (sourceMediaGroup != null) {
-        sourceMediaGroup!!.type
-    } else if (browseSection != null) {
-        browseSection!!.id
-    } else {
-        -1
-    }
+    var type: Int
+        get() = when {
+            explicitType != -1 -> explicitType
+            else -> sourceMediaGroup?.type ?: browseSection?.id ?: -1
+        }
+        set(value) {
+            explicitType = value
+        }
 
-    fun setType(type: Int) {
-        explicitType = type
-    }
+    val reloadPageKey: String?
+        get() {
+            val mediaGroup = sourceMediaGroup // read once: the history is written off the main thread
+            return mediaGroup?.reloadPageKey
+        }
 
-    fun getReloadPageKey(): String? {
-        val mediaGroup = sourceMediaGroup // read once: the history is written off the main thread
-        return mediaGroup?.reloadPageKey
-    }
-
-    fun getNextPageKey(): String? = sourceMediaGroup?.nextPageKey
+    val nextPageKey: String? get() = sourceMediaGroup?.nextPageKey
 
     /**
      * Lightweight copy (without nested videos)
@@ -255,11 +252,12 @@ class VideoGroup {
         return videos.contains(video)
     }
 
-    fun getSize(): Int {
-        val videos = mutableVideos ?: return -1
+    val size: Int
+        get() {
+            val videos = mutableVideos ?: return -1
 
-        return videos.size
-    }
+            return videos.size
+        }
 
     fun indexOf(video: Video?): Int {
         val videos = mutableVideos ?: return -1
@@ -304,11 +302,6 @@ class VideoGroup {
             e.printStackTrace()
         }
     }
-
-    /**
-     * The videos left out because the rows above, or this one, have them (see DuplicateFilter). Also counted as hidden.
-     */
-    fun getDuplicateCount(): Int = duplicateCount
 
     /**
      * Some of its videos were hidden, here or by the service (see MediaGroup.getFilteredVideoCount)
@@ -458,7 +451,7 @@ class VideoGroup {
 
         val manager = VideoCategoryEntryPoint.from(context)
 
-        if (!manager.isGroupEnabled(getType())) {
+        if (!manager.isGroupEnabled(type)) {
             return false
         }
 
@@ -471,7 +464,7 @@ class VideoGroup {
             }
         }
 
-        return manager.isRowHidden(getType(), rowTopic, videoIds, topRow)
+        return manager.isRowHidden(type, rowTopic, videoIds, isTopRow)
     }
 
     /**
@@ -486,7 +479,7 @@ class VideoGroup {
      * show when the filters change (see refilter)
      */
     @Synchronized
-    fun hasHiddenCards(): Boolean = unfilteredVideos != null && unfilteredVideos!!.size > (mutableVideos?.size ?: 0)
+    fun hasHiddenCards(): Boolean = (unfilteredVideos?.size ?: 0) > (mutableVideos?.size ?: 0)
 
     /**
      * The row shows no video: its videos are hidden, by the filters or with the whole row (see isHiddenRow). It's kept, so it shows
@@ -504,25 +497,8 @@ class VideoGroup {
         // No context before the app is initialized (GlobalPreferences)
         val context = GlobalPreferencesEntryPoint.context()
         if (context != null) {
-            lookupsCount = HiddenVideoResolverEntryPoint.from(context).getLookups(this)
+            lookups = HiddenVideoResolverEntryPoint.from(context).getLookups(this)
         }
-    }
-
-    /**
-     * The lookups the filters had when the group was made (see HiddenVideoResolver.getLookups), -1 when unknown
-     */
-    fun getLookups(): Int = lookupsCount
-
-    fun setLookups(lookups: Int) {
-        lookupsCount = lookups
-    }
-
-    /**
-     * The first row of the section's load, which VideoCategoryManager lets keep a single video (see isCategoryRowHidden).
-     * Set before its videos.
-     */
-    fun setTopRow(isTopRow: Boolean) {
-        topRow = isTopRow
     }
 
     /**
@@ -559,8 +535,8 @@ class VideoGroup {
             return
         }
 
-        val size = getSize()
-        add(if (size != -1) size else 0, video)
+        val currentSize = size
+        add(if (currentSize != -1) currentSize else 0, video)
     }
 
     @Synchronized
@@ -640,7 +616,7 @@ class VideoGroup {
      * @return it changed
      */
     @Synchronized
-    fun setKind(isShorts: Boolean?): Boolean {
+    fun changeKind(isShorts: Boolean?): Boolean {
         if (Helpers.equals(shownKind, isShorts)) {
             return false
         }
@@ -651,7 +627,7 @@ class VideoGroup {
     }
 
     /**
-     * Not of the kind the group shows (see setKind). A card without a video is of none: it stays.
+     * Not of the kind the group shows (see changeKind). A card without a video is of none: it stays.
      */
     private fun isOtherKind(video: Video): Boolean = shownKind != null && video.videoId != null && video.isShorts != shownKind
 
@@ -667,7 +643,7 @@ class VideoGroup {
             return false
         }
 
-        return ContentFilter.isHidden(mediaItem, sourceMediaGroup?.type ?: getType())
+        return ContentFilter.isHidden(mediaItem, sourceMediaGroup?.type ?: type)
     }
 
     /**
@@ -704,7 +680,7 @@ class VideoGroup {
      * In all of Kids: YouTube doesn't always take a video out of its Recommended, and keeps it in the other sections.
      */
     fun isNotInterested(video: Video): Boolean {
-        val type = getType()
+        val type = this.type
 
         if (!Video.isHomeLikeType(type) && type != MediaGroup.TYPE_SHORTS && type != MediaGroup.TYPE_SUGGESTIONS &&
             type != MediaGroup.TYPE_KIDS_HOME
@@ -731,7 +707,7 @@ class VideoGroup {
 
         val data = HiddenVideosEntryPoint.from(context)
 
-        return !data.isEmpty && data.isHidden(getHiddenVideosSection(video), video.videoId)
+        return !data.isEmpty && data.isHidden(hiddenVideosSectionFor(video), video.videoId)
     }
 
     /**
@@ -741,34 +717,35 @@ class VideoGroup {
      * channel page), where nothing is hidden: the playlists keep the hidden videos, as SmartTube's Hide of Subscriptions left them,
      * and so does a channel page (#178). A channel pinned to the sidebar and the Channels section are sections: they hide them.
      */
-    fun getHiddenVideosSection(): Int {
-        if (isChannelGroup()) {
-            return SectionFilterData.SECTION_CHANNEL_GROUPS
+    val hiddenVideosSection: Int
+        get() {
+            if (isChannelGroup()) {
+                return SectionFilterData.SECTION_CHANNEL_GROUPS
+            }
+
+            if (addedHomeRowType == Row.TYPE_SUBSCRIPTIONS) {
+                return MediaGroup.TYPE_SUBSCRIPTIONS
+            }
+
+            val currentSection = section
+            if (currentSection != null) {
+                return if (currentSection.isPlaylist()) MediaGroup.TYPE_UNDEFINED else currentSection.id
+            }
+
+            val sectionId = filterSectionId
+
+            // Search or the player's suggestions, otherwise none. A channel page shows all of the channel's videos, as SmartTube's Hide
+            // of Subscriptions left them there.
+            return if (sectionId == MediaGroup.TYPE_CHANNEL) MediaGroup.TYPE_UNDEFINED else sectionId
         }
-
-        if (addedHomeRowType == Row.TYPE_SUBSCRIPTIONS) {
-            return MediaGroup.TYPE_SUBSCRIPTIONS
-        }
-
-        val section = getSection()
-        if (section != null) {
-            return if (section.isPlaylist()) MediaGroup.TYPE_UNDEFINED else section.id
-        }
-
-        val sectionId = getFilterSectionId()
-
-        // Search or the player's suggestions, otherwise none. A channel page shows all of the channel's videos, as SmartTube's Hide
-        // of Subscriptions left them there.
-        return if (sectionId == MediaGroup.TYPE_CHANNEL) MediaGroup.TYPE_UNDEFINED else sectionId
-    }
 
     /**
-     * The group's (see getHiddenVideosSection()), but none (MediaGroup.TYPE_UNDEFINED) for a video of the playlist playing in the
+     * The group's (see hiddenVideosSection), but none (MediaGroup.TYPE_UNDEFINED) for a video of the playlist playing in the
      * player's suggestions (e.g. its playlist, its mix): left alone as on a playlist page, as the other filters leave it
      * (see getFilterSectionId(Video))
      */
-    fun getHiddenVideosSection(video: Video?): Int {
-        val sectionId = getHiddenVideosSection()
+    fun hiddenVideosSectionFor(video: Video?): Int {
+        val sectionId = hiddenVideosSection
 
         return if (sectionId == MediaGroup.TYPE_SUGGESTIONS && video != null && video.playlistId != null) MediaGroup.TYPE_UNDEFINED else sectionId
     }
@@ -784,7 +761,7 @@ class VideoGroup {
             return false
         }
 
-        val section = getAiSListSection()
+        val section = aiSListSection
         val manager = AiSListEntryPoint.from(GlobalPreferencesEntryPoint.context())
 
         if (!manager.isSectionEnabled(section)) {
@@ -833,15 +810,15 @@ class VideoGroup {
 
         val manager = VideoCategoryEntryPoint.from(GlobalPreferencesEntryPoint.context())
 
-        if (!manager.isGroupEnabled(getType())) {
+        if (!manager.isGroupEnabled(type)) {
             return false
         }
 
-        if (manager.isVideoHidden(videoId, getType())) {
+        if (manager.isVideoHidden(videoId, type)) {
             return true
         }
 
-        video.categoryMarks = manager.getMarks(videoId, getType())
+        video.categoryMarks = manager.getMarks(videoId, type)
 
         return false
     }
@@ -865,8 +842,8 @@ class VideoGroup {
      * subscribed channel (see ChannelGroupFilter). A channel card is left alone.
      */
     private fun isHiddenChannelGroupChannel(video: Video): Boolean {
-        val area = getChannelGroupFilterArea()
-        val subscribedArea = getSubscribedFilterArea()
+        val area = channelGroupFilterArea
+        val subscribedArea = subscribedFilterArea
         val context = GlobalPreferencesEntryPoint.context()
 
         // No context before the app is initialized (GlobalPreferences)
@@ -883,41 +860,43 @@ class VideoGroup {
      * None for Recently uploaded (the subscriptions' videos), Continue watching and Watch later (the user's own), for the rows added to
      * Home, or out of the sections.
      */
-    private fun getSubscribedFilterArea(): Int {
-        if (addedHomeRowType != -1) {
-            return -1
+    private val subscribedFilterArea: Int
+        get() {
+            if (addedHomeRowType != -1) {
+                return -1
+            }
+
+            val currentSection = section ?: return -1
+
+            val sectionId = currentSection.id
+
+            if (sectionId == MediaGroup.TYPE_HOME && (
+                    homeRowKind == MediaGroup.ROW_KIND_RECENTLY_UPLOADED ||
+                        homeRowKind == MediaGroup.ROW_KIND_CONTINUE_WATCHING || homeRowKind == MediaGroup.ROW_KIND_WATCH_LATER
+                    )
+            ) {
+                return -1
+            }
+
+            return sectionId
         }
-
-        val section = getSection() ?: return -1
-
-        val sectionId = section.id
-
-        if (sectionId == MediaGroup.TYPE_HOME && (
-                homeRowKind == MediaGroup.ROW_KIND_RECENTLY_UPLOADED ||
-                    homeRowKind == MediaGroup.ROW_KIND_CONTINUE_WATCHING || homeRowKind == MediaGroup.ROW_KIND_WATCH_LATER
-                )
-        ) {
-            return -1
-        }
-
-        return sectionId
-    }
 
     /**
      * Where the group is for ChannelGroupFilterData: the Subscriptions row added to Home, otherwise the section.
      * None for the other rows added to Home (e.g. the row of a group would hide its own channels) or out of the sections.
      */
-    private fun getChannelGroupFilterArea(): Int {
-        if (addedHomeRowType == Row.TYPE_SUBSCRIPTIONS) {
-            return ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW
-        }
+    private val channelGroupFilterArea: Int
+        get() {
+            if (addedHomeRowType == Row.TYPE_SUBSCRIPTIONS) {
+                return ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW
+            }
 
-        if (addedHomeRowType != -1) {
-            return -1
-        }
+            if (addedHomeRowType != -1) {
+                return -1
+            }
 
-        return getSection()?.id ?: -1
-    }
+            return section?.id ?: -1
+        }
 
     /**
      * Watched, in the section of a subscription group or its row of Home, while the watched videos are hidden from the groups
@@ -955,7 +934,7 @@ class VideoGroup {
      * group's type, so the Subscriptions row added to Home goes by Subscriptions'. Not while the watched quick toggle is off
      * (see MediaServiceData.isContentHidden).
      */
-    private fun isWatchedHidden(): Boolean = when (getType()) {
+    private fun isWatchedHidden(): Boolean = when (type) {
         MediaGroup.TYPE_HOME -> MediaServiceData.instance().isContentHidden(MediaServiceData.CONTENT_WATCHED_HOME)
         MediaGroup.TYPE_SUBSCRIPTIONS -> MediaServiceData.instance().isContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS)
         else -> false
@@ -981,12 +960,12 @@ class VideoGroup {
         return video.percentWatched > 0 || (state != null && state.positionMs > 0)
     }
 
-    private fun isOpenedVideoSection(): Boolean = isOpenedVideoSection(getAiSListSection(), getType())
+    private fun isOpenedVideoSection(): Boolean = isOpenedVideoSection(aiSListSection, type)
 
     /**
      * The section of a subscription group (see BrowseSection.isChannelGroup) or its row added to Home
      */
-    fun isChannelGroup(): Boolean = addedHomeRowType == Row.TYPE_CHANNEL_GROUP || (getSection()?.isChannelGroup() == true)
+    fun isChannelGroup(): Boolean = addedHomeRowType == Row.TYPE_CHANNEL_GROUP || (section?.isChannelGroup() == true)
 
     /**
      * As the card gets it below (see Video.sync), or -1 when the app hasn't played it
@@ -1016,11 +995,11 @@ class VideoGroup {
     private fun isOld(video: Video): Boolean {
         // No context before the app is initialized (GlobalPreferences)
         val context = GlobalPreferencesEntryPoint.context()
-        if (video.isChapter || video.videoId == null || getSection() == null || context == null) {
+        if (video.isChapter || video.videoId == null || section == null || context == null) {
             return false
         }
 
-        return OldVideoFilter.isHidden(context, getFilterSectionId(), video.secondTitle)
+        return OldVideoFilter.isHidden(context, filterSectionId, video.secondTitle)
     }
 
     /**
@@ -1032,7 +1011,7 @@ class VideoGroup {
 
         // No context before the app is initialized (GlobalPreferences)
         val context = GlobalPreferencesEntryPoint.context()
-        if (getType() != MediaGroup.TYPE_CHANNEL || !isChannelCard || context == null) {
+        if (type != MediaGroup.TYPE_CHANNEL || !isChannelCard || context == null) {
             return false
         }
 
@@ -1162,7 +1141,7 @@ class VideoGroup {
         }
 
         MembersVideos.add(video.videoId)
-        val sectionId = getFilterSectionId()
+        val sectionId = filterSectionId
         val data = MembersDataEntryPoint.from(GlobalPreferencesEntryPoint.context())
 
         if (data.isHidingEnabledIn(sectionId)) {
@@ -1241,13 +1220,13 @@ class VideoGroup {
      * A row of channels (e.g. Top channels you watch) or of topics (e.g. Explore more topics) that its setting hides, or a row the
      * categories hide (see hideCategoryRowIfNeeded). It isn't shown or continued.
      */
-    fun isHiddenRow(): Boolean = getTopChannelsMode() == SectionFilterData.MODE_HIDE || getExploreTopicsMode() == SectionFilterData.MODE_HIDE || categoryRowHidden
+    fun isHiddenRow(): Boolean = topChannelsMode == SectionFilterData.MODE_HIDE || exploreTopicsMode == SectionFilterData.MODE_HIDE || categoryRowHidden
 
     /**
      * A channel of a row of channels, hidden with its row. Also marks the channel when the setting marks instead of hiding.
      */
     private fun isHiddenTopChannel(video: Video): Boolean {
-        val mode = getTopChannelsMode()
+        val mode = topChannelsMode
 
         if (mode == SectionFilterData.MODE_MARK) {
             video.isTopChannelMarked = true
@@ -1259,21 +1238,22 @@ class VideoGroup {
     /**
      * The mode of the Top channels you watch setting for the row: the one picked for its section. Shown unless it's a row of channels.
      */
-    private fun getTopChannelsMode(): Int {
-        // No context before the app is initialized (GlobalPreferences)
-        val section = getSection()
-        if (!isChannelRowValue || section == null || GlobalPreferencesEntryPoint.context() == null) {
-            return SectionFilterData.MODE_SHOW
-        }
+    private val topChannelsMode: Int
+        get() {
+            // No context before the app is initialized (GlobalPreferences)
+            val currentSection = section
+            if (!isChannelRowValue || currentSection == null || GlobalPreferencesEntryPoint.context() == null) {
+                return SectionFilterData.MODE_SHOW
+            }
 
-        return TopChannelsDataEntryPoint.from(GlobalPreferencesEntryPoint.context()).getMode(section.id)
-    }
+            return TopChannelsDataEntryPoint.from(GlobalPreferencesEntryPoint.context()).getMode(currentSection.id)
+        }
 
     /**
      * A topic of a row of topics, hidden with its row. Also marks the topic when the setting marks instead of hiding.
      */
     private fun isHiddenExploreTopic(video: Video): Boolean {
-        val mode = getExploreTopicsMode()
+        val mode = exploreTopicsMode
 
         if (mode == SectionFilterData.MODE_MARK) {
             video.isExploreTopicMarked = true
@@ -1285,15 +1265,16 @@ class VideoGroup {
     /**
      * The mode of the Explore more topics setting for the row: the one picked for its section. Shown unless it's a row of topics.
      */
-    private fun getExploreTopicsMode(): Int {
-        // No context before the app is initialized (GlobalPreferences)
-        val section = getSection()
-        if (!isSearchTopicRowValue || section == null || GlobalPreferencesEntryPoint.context() == null) {
-            return SectionFilterData.MODE_SHOW
-        }
+    private val exploreTopicsMode: Int
+        get() {
+            // No context before the app is initialized (GlobalPreferences)
+            val currentSection = section
+            if (!isSearchTopicRowValue || currentSection == null || GlobalPreferencesEntryPoint.context() == null) {
+                return SectionFilterData.MODE_SHOW
+            }
 
-        return ExploreTopicsDataEntryPoint.from(GlobalPreferencesEntryPoint.context()).getMode(section.id)
-    }
+            return ExploreTopicsDataEntryPoint.from(GlobalPreferencesEntryPoint.context()).getMode(currentSection.id)
+        }
 
     /**
      * The title has a keyword of the Hide content setting. Not in the lists the user made (e.g. history).
@@ -1306,7 +1287,7 @@ class VideoGroup {
 
         val data = KeywordFilterDataEntryPoint.from(GlobalPreferencesEntryPoint.context())
 
-        if (data.isEmpty || !KeywordFilter.isSupportedSection(getAiSListSection())) {
+        if (data.isEmpty || !KeywordFilter.isSupportedSection(aiSListSection)) {
             return false
         }
 
@@ -1314,21 +1295,21 @@ class VideoGroup {
         return data.isHidden(video.title) || data.isHidden(video.deArrowTitle) || data.isHidden(video.unlocalizedTitle)
     }
 
-    fun getAiSListSection(): Int = getAiSListSection(getType(), getSection(), sourceMediaGroup?.channelId)
+    val aiSListSection: Int get() = getAiSListSection(type, section, sourceMediaGroup?.channelId)
 
     /**
      * The section id the Collaborations, Watch later, Shows, Members and Streamed settings know the group by
      * (see getFilterSectionId(BrowseSection, int))
      */
-    fun getFilterSectionId(): Int = getFilterSectionId(getSection(), getAiSListSection())
+    val filterSectionId: Int get() = getFilterSectionId(section, aiSListSection)
 
     /**
      * The section id of the card for the Collaborations, Watch later, Shows and Streamed settings: the group's
-     * (see getFilterSectionId()), but none (-1) for a video of the playlist playing in the player's suggestions (e.g. its playlist,
+     * (see filterSectionId), but none (-1) for a video of the playlist playing in the player's suggestions (e.g. its playlist,
      * its mix), left alone as on a playlist page and as Not interested leaves it (see isNotInterested)
      */
     private fun getFilterSectionId(video: Video): Int {
-        val sectionId = getFilterSectionId()
+        val sectionId = filterSectionId
 
         return if (sectionId == MediaGroup.TYPE_SUGGESTIONS && video.playlistId != null && isHideableCard(video)) -1 else sectionId
     }
@@ -1352,7 +1333,7 @@ class VideoGroup {
             return false
         }
 
-        val type = getType()
+        val type = this.type
 
         if (type != MediaGroup.TYPE_HOME && type != MediaGroup.TYPE_SUGGESTIONS) {
             return false
@@ -1389,7 +1370,7 @@ class VideoGroup {
         return true
     }
 
-    private fun isEmptyList(): Boolean = mutableVideos == null || mutableVideos!!.isEmpty()
+    private fun isEmptyList(): Boolean = mutableVideos.isNullOrEmpty()
 
     companion object {
         /**
@@ -1513,7 +1494,7 @@ class VideoGroup {
             }
 
             // A base group made of a section alone (e.g. of a grid): its first page was looked up as it's added now
-            if (baseGroup.lookupsCount == -1) {
+            if (baseGroup.lookups == -1) {
                 baseGroup.initLookups()
             }
 

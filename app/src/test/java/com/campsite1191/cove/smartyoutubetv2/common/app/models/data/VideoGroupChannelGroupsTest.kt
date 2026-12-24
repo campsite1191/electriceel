@@ -65,7 +65,7 @@ class VideoGroupChannelGroupsTest {
     fun nothingIsHiddenByDefault() {
         val home = createRow(HOME, null, createVideo("UCclimbing", "World Climbing"))
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
     }
 
     @Test
@@ -83,8 +83,8 @@ class VideoGroupChannelGroupsTest {
         val subscriptions = createRow(SUBSCRIPTIONS, null, createVideo("UCclimbing", "World Climbing"))
 
         assertEquals(listOf("Cooking"), getAuthors(home))
-        assertEquals(1, gaming.getSize())
-        assertEquals(1, subscriptions.getSize())
+        assertEquals(1, gaming.size)
+        assertEquals(1, subscriptions.size)
     }
 
     @Test
@@ -95,7 +95,7 @@ class VideoGroupChannelGroupsTest {
         val home = createRow(HOME, null, createVideo("UCclimbing", "World Climbing"))
 
         assertEquals(listOf("Cooking"), getAuthors(subscriptions))
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
     }
 
     /**
@@ -145,12 +145,12 @@ class VideoGroupChannelGroupsTest {
         val youTubeRow = createRow(HOME, null, createVideo("UCclimbing", "World Climbing"))
 
         assertEquals(listOf("Cooking"), getAuthors(subscriptionsRow))
-        assertEquals(1, youTubeRow.getSize())
+        assertEquals(1, youTubeRow.size)
 
         data.setHidden(ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW, false)
         data.setHidden(MediaGroup.TYPE_HOME, true)
 
-        assertEquals(1, createRow(HOME, Row.subscriptions(), createVideo("UCclimbing", "World Climbing")).getSize())
+        assertEquals(1, createRow(HOME, Row.subscriptions(), createVideo("UCclimbing", "World Climbing")).size)
     }
 
     /**
@@ -164,8 +164,8 @@ class VideoGroupChannelGroupsTest {
         val groupRow = createRow(HOME, Row.channelGroup(climbing.id, "Climbing"), createVideo("UCclimbing", "World Climbing"))
         val channelRow = createRow(HOME, Row.channel("UCifsc", "IFSC"), createVideo("UCifsc", "IFSC"))
 
-        assertEquals(1, groupRow.getSize())
-        assertEquals(1, channelRow.getSize())
+        assertEquals(1, groupRow.size)
+        assertEquals(1, channelRow.size)
     }
 
     @Test
@@ -185,18 +185,18 @@ class VideoGroupChannelGroupsTest {
     fun channelAddedToTheGroupLaterIsHidden() {
         data.setHidden(MediaGroup.TYPE_HOME, true)
 
-        assertEquals(1, createRow(HOME, null, createVideo("UCbouldering", "Bouldering")).getSize())
+        assertEquals(1, createRow(HOME, null, createVideo("UCbouldering", "Bouldering")).size)
 
         climbing.add(service.createChannel("Bouldering", null, "UCbouldering"))
         service.addChannelGroup(climbing)
 
-        assertEquals(0, createRow(HOME, null, createVideo("UCbouldering", "Bouldering")).getSize())
-        assertEquals(0, createRow(HOME, null, createVideo(null, "Bouldering")).getSize())
+        assertEquals(0, createRow(HOME, null, createVideo("UCbouldering", "Bouldering")).size)
+        assertEquals(0, createRow(HOME, null, createVideo(null, "Bouldering")).size)
 
         climbing.remove("UCbouldering")
         service.addChannelGroup(climbing)
 
-        assertEquals(1, createRow(HOME, null, createVideo("UCbouldering", "Bouldering")).getSize())
+        assertEquals(1, createRow(HOME, null, createVideo("UCbouldering", "Bouldering")).size)
     }
 
     @Test
@@ -223,14 +223,14 @@ class VideoGroupChannelGroupsTest {
         createGroup("Cooking", "UCcooking", "Cooking")
         data.setHidden(MediaGroup.TYPE_HOME, true)
 
-        assertEquals(0, createRow(HOME, null, createVideo("UCclimbing", "World Climbing")).getSize())
+        assertEquals(0, createRow(HOME, null, createVideo("UCclimbing", "World Climbing")).size)
 
         service.removeChannelGroup(climbing)
 
         assertTrue(data.isHidden(MediaGroup.TYPE_HOME))
         assertNull(service.findChannelGroupById(climbing.id))
-        assertEquals(1, createRow(HOME, null, createVideo("UCclimbing", "World Climbing")).getSize())
-        assertEquals(0, createRow(HOME, null, createVideo("UCcooking", "Cooking")).getSize())
+        assertEquals(1, createRow(HOME, null, createVideo("UCclimbing", "World Climbing")).size)
+        assertEquals(0, createRow(HOME, null, createVideo("UCcooking", "Cooking")).size)
     }
 
     /**
@@ -246,7 +246,7 @@ class VideoGroupChannelGroupsTest {
 
         val home = createRow(HOME, null, channel)
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertEquals("UCclimbing", home.get(0)!!.channelId)
     }
 
@@ -261,15 +261,15 @@ class VideoGroupChannelGroupsTest {
 
         val pinned = createGrid(createSection("Climbing".hashCode()), createVideo("UCclimbing", "World Climbing"))
         val suggestions = VideoGroup.from(ArrayList<Video>())
-        suggestions.setType(MediaGroup.TYPE_SUGGESTIONS)
+        suggestions.type = MediaGroup.TYPE_SUGGESTIONS
         suggestions.add(createVideo("UCclimbing", "World Climbing"))
         val search = VideoGroup.from(ArrayList<Video>())
-        search.setType(MediaGroup.TYPE_SEARCH)
+        search.type = MediaGroup.TYPE_SEARCH
         search.add(createVideo("UCclimbing", "World Climbing"))
 
-        assertEquals(1, pinned.getSize())
-        assertEquals(1, suggestions.getSize())
-        assertEquals(1, search.getSize())
+        assertEquals(1, pinned.size)
+        assertEquals(1, suggestions.size)
+        assertEquals(1, search.size)
     }
 
     /**
@@ -282,7 +282,7 @@ class VideoGroupChannelGroupsTest {
         data.setHidden(MediaGroup.TYPE_HOME, true)
 
         // Not known before the subscriptions are
-        assertEquals(1, createRow(HOME, null, createVideo(null, "Forgotten Weapons")).getSize())
+        assertEquals(1, createRow(HOME, null, createVideo(null, "Forgotten Weapons")).size)
 
         setSubscriptions("UCfw", "Forgotten Weapons", "UCjc", "Jackson Crawford")
 
@@ -321,7 +321,7 @@ class VideoGroupChannelGroupsTest {
         assertEquals(listOf("Cooking", "Cooking and Baking"), getAuthors(recommended))
         assertEquals(listOf("Cooking"), getAuthors(topic))
         // Not the channels of the groups: their areas are apart
-        assertEquals(1, createRow(HOME, null, createVideo("UCclimbing", "World Climbing")).getSize())
+        assertEquals(1, createRow(HOME, null, createVideo("UCclimbing", "World Climbing")).size)
     }
 
     /**
@@ -356,11 +356,11 @@ class VideoGroupChannelGroupsTest {
             data.setSubscribedHidden(area, area != MediaGroup.TYPE_GAMING)
         }
 
-        assertEquals(1, createRow(GAMING, null, createVideo("UCfexl", "Fexl")).getSize())
-        assertEquals(1, createGrid(SUBSCRIPTIONS, createVideo("UCfexl", "Fexl")).getSize())
-        assertEquals(1, createRow(HOME, Row.subscriptions(), createVideo("UCfexl", "Fexl")).getSize())
-        assertEquals(1, createRow(HOME, Row.channel("UCfexl", "Fexl"), createVideo("UCfexl", "Fexl")).getSize())
-        assertEquals(0, createRow(HOME, null, createVideo("UCfexl", "Fexl")).getSize())
+        assertEquals(1, createRow(GAMING, null, createVideo("UCfexl", "Fexl")).size)
+        assertEquals(1, createGrid(SUBSCRIPTIONS, createVideo("UCfexl", "Fexl")).size)
+        assertEquals(1, createRow(HOME, Row.subscriptions(), createVideo("UCfexl", "Fexl")).size)
+        assertEquals(1, createRow(HOME, Row.channel("UCfexl", "Fexl"), createVideo("UCfexl", "Fexl")).size)
+        assertEquals(0, createRow(HOME, null, createVideo("UCfexl", "Fexl")).size)
     }
 
     private fun createGroup(title: String, vararg channels: String): ItemGroup {

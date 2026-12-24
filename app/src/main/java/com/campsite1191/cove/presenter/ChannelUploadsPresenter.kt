@@ -301,11 +301,11 @@ class ChannelUploadsPresenter @Inject constructor(
 
         view!!.showProgressBar(true)
 
-        val mediaGroup = group.getMediaGroup()
+        val mediaGroup = group.mediaGroup
 
         val continuation = mHiddenVideoResolver.resolveGroup(
             markShorts(getContentService().continueGroupObserve(mediaGroup))!!,
-            group.getSection()
+            group.section
         )
 
         mScrollAction = continuation
@@ -372,7 +372,7 @@ class ChannelUploadsPresenter @Inject constructor(
         mBaseGroup = if (shownGroup != null) VideoGroup.from(shownGroup, mediaGroup) else VideoGroup.from(mediaGroup)
         val baseGroup = mBaseGroup!!
         // Of the kind the playlist shows (see toggleKind): its first page filtered once it's made, the next ones as they're added
-        if (baseGroup.setKind(getKind())) {
+        if (baseGroup.changeKind(getKind())) {
             baseGroup.refilter(null)
         }
         if (mChannel != null && TextUtils.isEmpty(baseGroup.title)) {
@@ -541,7 +541,7 @@ class ChannelUploadsPresenter @Inject constructor(
         // Not shown yet: its first page comes of the kind (see update(MediaGroup))
         val baseGroup = mBaseGroup ?: return
 
-        if (baseGroup.setKind(getKind())) {
+        if (baseGroup.changeKind(getKind())) {
             baseGroup.refilter(null)
         }
 
@@ -581,7 +581,7 @@ class ChannelUploadsPresenter @Inject constructor(
      * MediaServiceManager.shouldContinueTheGroup). Scrolling to its end reads on. Not past its last page.
      */
     private fun continueGroupIfShort(group: VideoGroup?) {
-        val lastPage = group?.getMediaGroup()
+        val lastPage = group?.mediaGroup
 
         if (getKind() != null && view != null && mSearchQuery == null && lastPage != null && lastPage.nextPageKey != null &&
             mMediaServiceManager.shouldContinueTheGroup(context, group, true)
@@ -717,7 +717,7 @@ class ChannelUploadsPresenter @Inject constructor(
         view!!.showProgressBar(false)
 
         val results = VideoGroup.from(null as MediaGroup?)
-        results.setType(MediaGroup.TYPE_CHANNEL_UPLOADS)
+        results.type = MediaGroup.TYPE_CHANNEL_UPLOADS
         results.title = found.playlist.getGroup().title
 
         for (video in found.videos) {

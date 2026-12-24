@@ -111,7 +111,7 @@ class StreamedManagerTest {
 
         assertEquals(1, shown.size)
         val group = VideoGroup.from(shown[0], history)
-        assertEquals(2, group.getSize())
+        assertEquals(2, group.size)
         assertTrue(group.get(0)!!.isStreamedMarked)
         assertFalse(group.get(1)!!.isStreamedMarked)
     }
@@ -127,7 +127,7 @@ class StreamedManagerTest {
         resolve(grid, MediaGroup.TYPE_HISTORY)
         val group = VideoGroup.from(grid, createSection(MediaGroup.TYPE_HISTORY))
 
-        assertEquals(1, group.getSize())
+        assertEquals(1, group.size)
         assertTrue(group.get(0)!!.isStreamedMarked)
     }
 

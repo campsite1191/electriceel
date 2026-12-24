@@ -52,7 +52,7 @@ class VideoGroupTopChannelsTest {
 
         assertTrue(home.isEmpty())
         assertTrue(home.isHiddenRow())
-        assertEquals(3, gaming.getSize())
+        assertEquals(3, gaming.size)
         assertFalse(gaming.isHiddenRow())
         assertFalse(gaming.get(0)!!.isTopChannelMarked)
     }
@@ -76,7 +76,7 @@ class VideoGroupTopChannelsTest {
 
         val home = createGroup(MediaGroup.TYPE_HOME, createChannelRow())
 
-        assertEquals(3, home.getSize())
+        assertEquals(3, home.size)
         assertFalse(home.isHiddenRow())
 
         for (video in home.videos) {
@@ -90,7 +90,7 @@ class VideoGroupTopChannelsTest {
 
         val home = createGroup(MediaGroup.TYPE_HOME, createChannelRow())
 
-        assertEquals(3, home.getSize())
+        assertEquals(3, home.size)
         assertFalse(home.isHiddenRow())
         assertFalse(home.get(0)!!.isTopChannelMarked)
     }
@@ -104,7 +104,7 @@ class VideoGroupTopChannelsTest {
 
         val home = createGroup(MediaGroup.TYPE_HOME, TestMediaGroup(false, createChannel(), createVideo()))
 
-        assertEquals(2, home.getSize())
+        assertEquals(2, home.size)
         assertFalse(home.isHiddenRow())
         assertFalse(home.get(0)!!.isTopChannelMarked)
     }
@@ -119,7 +119,7 @@ class VideoGroupTopChannelsTest {
         val home = createGroup(MediaGroup.TYPE_HOME, createChannelRow())
         VideoGroup.from(home, TestMediaGroup(false, createChannel()))
 
-        assertEquals(4, home.getSize())
+        assertEquals(4, home.size)
         assertTrue(home.get(3)!!.isTopChannelMarked)
     }
 

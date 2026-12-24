@@ -77,7 +77,7 @@ class VideoCategoryManagerTest {
     fun videoWithHiddenTopicIsHiddenWhateverItsCategory() {
         var home = createGroup(MediaGroup.TYPE_HOME)
         home.add(createVideo(MUSIC_MIX_ID))
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
 
         setHidden(MediaServiceData.CONTENT_MUSIC_HOME, true)
         home = createGroup(MediaGroup.TYPE_HOME)
@@ -86,7 +86,7 @@ class VideoCategoryManagerTest {
         home.add(createVideo(GAME_VLOG_ID))
         home.add(createVideo(VLOG_ID))
 
-        assertEquals(2, home.getSize())
+        assertEquals(2, home.size)
         assertFalse(contains(home, MUSIC_MIX_ID))
     }
 
@@ -197,7 +197,7 @@ class VideoCategoryManagerTest {
 
         assertFalse(VideoCategoryManager.isAvailable())
         assertFalse(manager.isGroupEnabled(MediaGroup.TYPE_HOME))
-        assertEquals(4, home.getSize())
+        assertEquals(4, home.size)
         assertFalse(manager.isRowHidden(TestMediaGroup(MediaGroup.TYPE_HOME, MediaGroup.TOPIC_MUSIC, MUSIC_ID)))
         // The options keep their state: entering a key brings the filter back
         MediaServiceData.instance().dataApiKey = "key"
@@ -241,7 +241,7 @@ class VideoCategoryManagerTest {
 
         addVideos(home)
 
-        assertEquals(4, home.getSize())
+        assertEquals(4, home.size)
     }
 
     @Test
@@ -251,7 +251,7 @@ class VideoCategoryManagerTest {
 
         addVideos(home)
 
-        assertEquals(3, home.getSize())
+        assertEquals(3, home.size)
         assertFalse(contains(home, MUSIC_ID))
         assertTrue(contains(home, GAMING_ID))
     }
@@ -263,7 +263,7 @@ class VideoCategoryManagerTest {
 
         addVideos(home)
 
-        assertEquals(3, home.getSize())
+        assertEquals(3, home.size)
         assertFalse(contains(home, GAMING_ID))
         assertTrue(contains(home, MUSIC_ID))
     }
@@ -276,7 +276,7 @@ class VideoCategoryManagerTest {
 
         addVideos(home)
 
-        assertEquals(2, home.getSize())
+        assertEquals(2, home.size)
     }
 
     @Test
@@ -317,7 +317,7 @@ class VideoCategoryManagerTest {
         home.add(createVideo(NEWS_ID))
         home.add(createVideo(TECH_ID))
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertTrue(contains(home, TECH_ID))
     }
 
@@ -329,7 +329,7 @@ class VideoCategoryManagerTest {
         home.add(createVideo(TECH_ID))
         home.add(createVideo(MUSIC_ID))
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertFalse(contains(home, TECH_ID))
         // Tech has no row topic: an ordinary row must not match it
         assertFalse(getManager().isRowHidden(TestMediaGroup(MediaGroup.TYPE_HOME, MediaGroup.TOPIC_NONE, TECH_ID, MUSIC_ID, GAMING_ID)))
@@ -417,7 +417,7 @@ class VideoCategoryManagerTest {
         addVideos(home)
         home.add(createVideo(GAME_VLOG_ID))
 
-        assertEquals(5, home.getSize())
+        assertEquals(5, home.size)
         // By the category or the topic
         assertEquals(1 shl GAMING, getVideo(home, GAMING_ID).categoryMarks)
         assertEquals(1 shl GAMING, getVideo(home, GAME_VLOG_ID).categoryMarks)
@@ -438,7 +438,7 @@ class VideoCategoryManagerTest {
         home.add(createVideo(gameMusicId))
         home.add(createVideo(AI_ID))
 
-        assertEquals(2, home.getSize())
+        assertEquals(2, home.size)
         assertEquals((1 shl MUSIC) or (1 shl GAMING), getVideo(home, gameMusicId).categoryMarks)
         assertEquals((1 shl GAMING) or (1 shl TECH), getVideo(home, AI_ID).categoryMarks)
         // Copied with the video
@@ -457,7 +457,7 @@ class VideoCategoryManagerTest {
         home.add(createVideo(MUSIC_MIX_ID))
         home.add(createVideo(GAMING_ID))
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertEquals(1 shl GAMING, getVideo(home, GAMING_ID).categoryMarks)
     }
 
@@ -535,7 +535,7 @@ class VideoCategoryManagerTest {
         gaming.add(createVideo(UNKNOWN_ID))
 
         // The ones whose topics say something else. Without topics (or unknown) the video stays.
-        assertEquals(5, gaming.getSize())
+        assertEquals(5, gaming.size)
         assertFalse(contains(gaming, AI_ID))
         assertFalse(contains(gaming, NO_TOPICS_ID))
         assertFalse(contains(gaming, VLOG_ID))
@@ -573,7 +573,7 @@ class VideoCategoryManagerTest {
         gaming.add(createVideo(GAMING_ID))
 
         assertFalse(manager.isGroupEnabled(MediaGroup.TYPE_GAMING))
-        assertEquals(2, gaming.getSize())
+        assertEquals(2, gaming.size)
         assertFalse(manager.isRowHidden(TestMediaGroup(MediaGroup.TYPE_GAMING, MediaGroup.TOPIC_NONE, AI_ID)))
     }
 
@@ -587,7 +587,7 @@ class VideoCategoryManagerTest {
         home.add(createVideo(VLOG_ID))
 
         assertFalse(manager.isGroupEnabled(MediaGroup.TYPE_HOME))
-        assertEquals(2, home.getSize())
+        assertEquals(2, home.size)
         assertFalse(manager.isVideoHidden(AI_ID, MediaGroup.TYPE_HOME))
         assertTrue(manager.isVideoHidden(AI_ID, MediaGroup.TYPE_GAMING))
     }

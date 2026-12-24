@@ -764,7 +764,7 @@ open class PlayerUIController : BasePlayerController() {
                 val group = VideoGroup.from(newItem, 0)
                 group.title = title
                 group.id = id
-                group.setType(MediaGroup.TYPE_PLAYBACK_QUEUE)
+                group.type = MediaGroup.TYPE_PLAYBACK_QUEUE
                 newItem.group = group
                 if (action == VideoMenuCallback.ACTION_PLAY_NEXT) {
                     group.action = VideoGroup.ACTION_PREPEND

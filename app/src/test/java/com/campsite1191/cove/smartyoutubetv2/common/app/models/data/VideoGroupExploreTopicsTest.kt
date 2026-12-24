@@ -55,7 +55,7 @@ class VideoGroupExploreTopicsTest {
 
         assertTrue(home.isEmpty())
         assertTrue(home.isHiddenRow())
-        assertEquals(3, gaming.getSize())
+        assertEquals(3, gaming.size)
         assertFalse(gaming.isHiddenRow())
         assertFalse(gaming.get(0)!!.isExploreTopicMarked)
     }
@@ -79,7 +79,7 @@ class VideoGroupExploreTopicsTest {
 
         val home = createGroup(MediaGroup.TYPE_HOME, createTopicRow())
 
-        assertEquals(3, home.getSize())
+        assertEquals(3, home.size)
         assertFalse(home.isHiddenRow())
 
         for (video in home.videos) {
@@ -94,7 +94,7 @@ class VideoGroupExploreTopicsTest {
 
         val home = createGroup(MediaGroup.TYPE_HOME, createTopicRow())
 
-        assertEquals(3, home.getSize())
+        assertEquals(3, home.size)
         assertFalse(home.isHiddenRow())
         assertFalse(home.get(0)!!.isExploreTopicMarked)
     }
@@ -108,7 +108,7 @@ class VideoGroupExploreTopicsTest {
 
         val home = createGroup(MediaGroup.TYPE_HOME, TestMediaGroup(false, false, createTopic(), createVideo()))
 
-        assertEquals(2, home.getSize())
+        assertEquals(2, home.size)
         assertFalse(home.isHiddenRow())
         assertFalse(home.get(0)!!.isExploreTopicMarked)
     }
@@ -123,7 +123,7 @@ class VideoGroupExploreTopicsTest {
         val home = createGroup(MediaGroup.TYPE_HOME, createTopicRow())
         VideoGroup.from(home, TestMediaGroup(false, false, createTopic()))
 
-        assertEquals(4, home.getSize())
+        assertEquals(4, home.size)
         assertTrue(home.get(3)!!.isExploreTopicMarked)
     }
 

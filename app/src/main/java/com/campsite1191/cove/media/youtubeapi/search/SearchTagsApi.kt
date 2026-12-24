@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.search
 
-import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.WithSkippedLine
 import com.campsite1191.cove.media.youtubeapi.search.gen.SearchTags
 import retrofit2.Call
 import retrofit2.http.GET
@@ -8,7 +8,7 @@ import retrofit2.http.Header
 import retrofit2.http.Query
 import retrofit2.http.Url
 
-@WithJson
+@WithSkippedLine
 internal interface SearchTagsApi {
     companion object {
         const val TAGS_URL = "https://clients1.google.com/complete/search?client=youtube-lr&ds=yt&xhr=t&oe=utf-8&xssi=t"

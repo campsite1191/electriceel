@@ -177,7 +177,7 @@ class ChildModeManagerTest {
         channelPage.add(createChannel(NOT_SUBSCRIBED))
         channelPage.add(createVideo())
 
-        assertEquals(2, channelPage.getSize())
+        assertEquals(2, channelPage.size)
         assertEquals(SUBSCRIBED, channelPage.get(0)!!.channelId)
         assertEquals("video1", channelPage.get(1)!!.videoId)
     }
@@ -199,7 +199,7 @@ class ChildModeManagerTest {
         val channels = createGroup(MediaGroup.TYPE_CHANNEL_UPLOADS)
         channels.add(createChannel(NOT_SUBSCRIBED))
 
-        assertEquals(1, channels.getSize())
+        assertEquals(1, channels.size)
     }
 
     @Test
@@ -209,7 +209,7 @@ class ChildModeManagerTest {
         val channelPage = createGroup(MediaGroup.TYPE_CHANNEL)
         channelPage.add(createChannel(NOT_SUBSCRIBED))
 
-        assertEquals(1, channelPage.getSize())
+        assertEquals(1, channelPage.size)
     }
 
     @Test
@@ -223,7 +223,7 @@ class ChildModeManagerTest {
         val channelPage = createGroup(MediaGroup.TYPE_CHANNEL)
         channelPage.add(playlist)
 
-        assertEquals(1, channelPage.getSize())
+        assertEquals(1, channelPage.size)
     }
 
     private fun load(): Flow<List<String>> {

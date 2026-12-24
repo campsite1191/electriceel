@@ -447,7 +447,7 @@ class WatchLaterManager @Inject constructor(
          * The cards show the Watch later playlist itself, where every video is in it (e.g. its row in Playlists or in Home)
          */
         fun isWatchLaterPlaylist(group: VideoGroup?, video: Video): Boolean {
-            val mediaGroup = group?.getMediaGroup()
+            val mediaGroup = group?.mediaGroup
 
             // A playlist is opened as the channel "VL" + its id. Its cards play in it.
             return (mediaGroup != null && WATCH_LATER_CHANNEL_ID == mediaGroup.channelId) ||

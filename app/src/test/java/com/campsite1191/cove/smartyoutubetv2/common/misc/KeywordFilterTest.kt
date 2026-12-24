@@ -198,14 +198,14 @@ class KeywordFilterTest {
         home.add(createVideo("hidden", "My Reaction to the trailer"))
         home.add(createVideo("shown", "The trailer"))
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertEquals("shown", home.get(0)!!.videoId)
 
         val search = VideoGroup.from(ArrayList<Video>())
-        search.setType(MediaGroup.TYPE_SEARCH)
+        search.type = MediaGroup.TYPE_SEARCH
         search.add(createVideo("hidden", "Reaction"))
 
-        assertEquals(0, search.getSize())
+        assertEquals(0, search.size)
     }
 
     @Test
@@ -218,7 +218,7 @@ class KeywordFilterTest {
         val home = createGroup(MediaGroup.TYPE_HOME)
         home.add(video)
 
-        assertEquals(0, home.getSize())
+        assertEquals(0, home.size)
     }
 
     /**
@@ -234,7 +234,7 @@ class KeywordFilterTest {
         val home = createGroup(MediaGroup.TYPE_HOME)
         home.add(video)
 
-        assertEquals(0, home.getSize())
+        assertEquals(0, home.size)
     }
 
     @Test
@@ -247,8 +247,8 @@ class KeywordFilterTest {
         val queue = createGroup(MediaGroup.TYPE_PLAYBACK_QUEUE)
         queue.add(createVideo("kept", "My reaction"))
 
-        assertEquals(1, history.getSize())
-        assertEquals(1, queue.getSize())
+        assertEquals(1, history.size)
+        assertEquals(1, queue.size)
     }
 
     @Test
@@ -261,7 +261,7 @@ class KeywordFilterTest {
         val home = createGroup(MediaGroup.TYPE_HOME)
         home.add(playlist)
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
     }
 
     @Test

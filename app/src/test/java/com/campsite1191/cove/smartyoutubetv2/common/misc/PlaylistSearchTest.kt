@@ -133,7 +133,7 @@ class PlaylistSearchTest {
         assertEquals(listOf("v1", "v2", "v3"), ids(playlist.getGroup().videos))
         assertSame(playlist.getGroup(), found[0].group)
         assertSame(playlist.getGroup(), found[1].group)
-        assertEquals(MediaGroup.TYPE_CHANNEL_UPLOADS, playlist.getGroup().getType())
+        assertEquals(MediaGroup.TYPE_CHANNEL_UPLOADS, playlist.getGroup().type)
     }
 
     @Test

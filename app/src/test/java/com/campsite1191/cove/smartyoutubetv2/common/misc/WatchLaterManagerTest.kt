@@ -316,9 +316,9 @@ class WatchLaterManagerTest {
         val gaming = createGroup(MediaGroup.TYPE_GAMING)
         gaming.add(createVideo("later1"))
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertEquals("fresh", home.get(0)!!.videoId)
-        assertEquals(1, gaming.getSize())
+        assertEquals(1, gaming.size)
         assertFalse(gaming.get(0)!!.isInWatchLater)
     }
 
@@ -335,7 +335,7 @@ class WatchLaterManagerTest {
         home.add(createVideo("later1", "Climbing"))
         home.add(createVideo("later2"))
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertEquals("later1", home.get(0)!!.videoId)
         assertTrue(home.get(0)!!.isInWatchLater)
     }
@@ -349,7 +349,7 @@ class WatchLaterManagerTest {
         home.add(createVideo("later1"))
         home.add(createVideo("fresh"))
 
-        assertEquals(2, home.getSize())
+        assertEquals(2, home.size)
         assertTrue(home.get(0)!!.isInWatchLater)
         assertFalse(home.get(1)!!.isInWatchLater)
     }
@@ -361,7 +361,7 @@ class WatchLaterManagerTest {
         val home = createGroup(MediaGroup.TYPE_HOME)
         home.add(createVideo("later1"))
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertFalse(home.get(0)!!.isInWatchLater)
     }
 
@@ -376,7 +376,7 @@ class WatchLaterManagerTest {
         inPlaylist.playlistId = WatchLaterManager.WATCH_LATER_PLAYLIST_ID
         home.add(inPlaylist)
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertFalse(home.get(0)!!.isInWatchLater)
         val inOtherPlaylist = createVideo("later1")
         inOtherPlaylist.playlistId = "PLother"
@@ -395,7 +395,7 @@ class WatchLaterManagerTest {
         val watchLater = createGroup(MediaGroup.TYPE_WATCH_LATER)
         watchLater.add(createVideo("later1"))
 
-        assertEquals(1, watchLater.getSize())
+        assertEquals(1, watchLater.size)
         assertFalse(watchLater.get(0)!!.isInWatchLater)
         assertFalse(mData.isFilteredSection(MediaGroup.TYPE_WATCH_LATER))
         assertTrue(mData.isFilteredSection(MediaGroup.TYPE_USER_PLAYLISTS))
@@ -411,7 +411,7 @@ class WatchLaterManagerTest {
         val home = createGroup(MediaGroup.TYPE_HOME)
         home.add(createVideo("later1"))
 
-        assertEquals(1, home.getSize())
+        assertEquals(1, home.size)
         assertTrue(mLoads.isEmpty())
     }
 

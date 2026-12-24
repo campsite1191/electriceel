@@ -77,7 +77,7 @@ class GroupFillerTest {
         advanceUntilIdle()
 
         assertEquals(1, shown.size)
-        assertEquals(5, shown[0][0].getSize())
+        assertEquals(5, shown[0][0].size)
     }
 
     @Test
@@ -93,7 +93,7 @@ class GroupFillerTest {
         advanceUntilIdle()
 
         assertEquals(1, shown.size)
-        assertEquals(5, row.getSize())
+        assertEquals(5, row.size)
         assertEquals(3, mContinued.size)
     }
 
@@ -115,7 +115,7 @@ class GroupFillerTest {
         )
         val shown = ArrayList<List<VideoGroup>>()
 
-        assertEquals(2, row.getSize())
+        assertEquals(2, row.size)
 
         launch {
             mFiller.fill(listOf(row), MIN_SIZE) {
@@ -138,7 +138,7 @@ class GroupFillerTest {
         advanceUntilIdle()
 
         assertEquals(1, shown.size)
-        assertEquals(5, row.getSize())
+        assertEquals(5, row.size)
 
         for (video in row.videos) {
             assertFalse(video.title!!.contains("Reaction"))
@@ -157,7 +157,7 @@ class GroupFillerTest {
         val second = VideoGroup.from(page, HOME, 1, filter) // the same videos
         val shown = ArrayList<List<VideoGroup>>()
 
-        assertEquals(0, second.getSize())
+        assertEquals(0, second.size)
 
         launch {
             mFiller.fill(listOf(first, second), MIN_SIZE) {
@@ -167,8 +167,8 @@ class GroupFillerTest {
         advanceUntilIdle()
 
         assertEquals(1, shown.size)
-        assertEquals(MIN_SIZE, first.getSize())
-        assertEquals(MIN_SIZE, second.getSize())
+        assertEquals(MIN_SIZE, first.size)
+        assertEquals(MIN_SIZE, second.size)
         assertEquals(listOf(second), mContinued)
     }
 
@@ -186,7 +186,7 @@ class GroupFillerTest {
         advanceUntilIdle()
 
         assertEquals(1, shown.size)
-        assertEquals(MIN_SIZE, row.getSize())
+        assertEquals(MIN_SIZE, row.size)
         assertTrue(mContinued.isEmpty())
     }
 
@@ -205,7 +205,7 @@ class GroupFillerTest {
         advanceUntilIdle()
 
         assertEquals(1, shown.size)
-        assertEquals(2, row.getSize())
+        assertEquals(2, row.size)
     }
 
     @Test
@@ -223,7 +223,7 @@ class GroupFillerTest {
         advanceUntilIdle()
 
         assertEquals(1, shown.size)
-        assertEquals(2, row.getSize())
+        assertEquals(2, row.size)
         assertTrue(errors.isEmpty())
     }
 
@@ -247,7 +247,7 @@ class GroupFillerTest {
         runCurrent()
 
         assertEquals(1, shown.size)
-        assertEquals(2, row.getSize())
+        assertEquals(2, row.size)
         assertFalse(page.hasObservers())
     }
 
@@ -271,7 +271,7 @@ class GroupFillerTest {
         advanceUntilIdle()
 
         assertEquals(1, shown.size)
-        assertEquals(2, row.getSize())
+        assertEquals(2, row.size)
         assertEquals(GroupFiller.MAX_PAGES, mContinued.size)
 
         // Nor once it's shown

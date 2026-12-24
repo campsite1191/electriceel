@@ -223,7 +223,7 @@ class VideoMenuPresenterTest {
 
     private fun createVideo(type: Int): Video {
         val group = VideoGroup.from(arrayListOf<Video>())
-        group.setType(type)
+        group.type = type
         return createVideo(group)
     }
 

@@ -488,21 +488,21 @@ class Video {
      */
     fun resolvedReloadPageKey(): String? {
         val currentGroup = group // read once: a weak reference, and the history is written off the main thread
-        return reloadPageKey ?: currentGroup?.getReloadPageKey()
+        return reloadPageKey ?: currentGroup?.reloadPageKey
     }
 
-    val nextPageKey: String? get() = group?.getNextPageKey()
+    val nextPageKey: String? get() = group?.nextPageKey
 
     val backgroundUrl: String get() = bgImageUrl ?: BLACK_PLACEHOLDER_URL
 
     fun belongsToSameAuthorGroup(): Boolean {
         val group = this.group ?: return false
-        if (group.getSize() < 2) {
+        if (group.size < 2) {
             return false
         }
 
         val first = group.get(0) ?: return false
-        val last = group.get(group.getSize() - 1) ?: return false
+        val last = group.get(group.size - 1) ?: return false
 
         val author1 = extractAuthor(first.secondTitle)
         val author2 = extractAuthor(last.secondTitle)
@@ -512,7 +512,7 @@ class Video {
 
     fun belongsToSamePlaylistGroup(): Boolean {
         val group = this.group ?: return false
-        if (group.getSize() < 2) {
+        if (group.size < 2) {
             return false
         }
 
@@ -534,14 +534,14 @@ class Video {
 
     private fun checkAllVideosHasPlaylist(): Boolean {
         val group = this.group ?: return false
-        if (group.getSize() < 2) {
+        if (group.size < 2) {
             return false
         }
 
         return playlistId != null &&
             group.get(0)?.playlistId != null &&
             group.get(1)?.playlistId != null &&
-            group.get(group.getSize() - 1)?.playlistId != null
+            group.get(group.size - 1)?.playlistId != null
     }
 
     fun belongsToHome(): Boolean = belongsToGroup(MediaGroup.TYPE_HOME)
@@ -551,7 +551,7 @@ class Video {
      */
     fun belongsToHomeLikeSection(): Boolean {
         val group = this.group ?: return false
-        return isHomeLikeType(group.getType())
+        return isHomeLikeType(group.type)
     }
 
     fun belongsToChannel(): Boolean = belongsToGroup(MediaGroup.TYPE_CHANNEL)
@@ -619,10 +619,10 @@ class Video {
 
     private fun belongsToGroup(groupId: Int): Boolean {
         val group = this.group ?: return false
-        return group.getType() == groupId
+        return group.type == groupId
     }
 
-    fun belongsToSection(): Boolean = group?.getSection() != null
+    fun belongsToSection(): Boolean = group?.section != null
 
     fun sync(video: Video?) {
         if (video == null) {

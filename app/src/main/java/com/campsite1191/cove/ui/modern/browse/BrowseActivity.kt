@@ -12,6 +12,7 @@ import com.campsite1191.cove.ui.common.keyhandler.DoubleBackManager
 import com.campsite1191.cove.ui.modern.channel.ChannelFragment
 import com.campsite1191.cove.ui.modern.channel.ChannelUploadsFragment
 import com.campsite1191.cove.ui.modern.common.ColorScheme
+import com.campsite1191.cove.ui.modern.search.SearchFragment
 import com.campsite1191.cove.ui.modern.settings.SettingsCardsFragment
 import com.campsite1191.cove.ui.navigation.BROWSE_FRAGMENT_TAG
 import com.campsite1191.cove.ui.navigation.BrowseRoute
@@ -20,6 +21,7 @@ import com.campsite1191.cove.ui.navigation.CHANNEL_UPLOADS_FRAGMENT_TAG
 import com.campsite1191.cove.ui.navigation.ChannelRoute
 import com.campsite1191.cove.ui.navigation.ChannelUploadsRoute
 import com.campsite1191.cove.ui.navigation.CoveNavHost
+import com.campsite1191.cove.ui.navigation.SEARCH_FRAGMENT_TAG
 import com.campsite1191.cove.ui.navigation.SETTINGS_FRAGMENT_TAG
 import com.campsite1191.cove.ui.navigation.SearchRoute
 import com.campsite1191.cove.ui.navigation.SettingsRoute
@@ -51,6 +53,17 @@ class BrowseActivity : LeanbackActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // Results shelves live in an AndroidView with its own Compose focus tree: their screen edges are handled here.
+        if (event.action == KeyEvent.ACTION_DOWN &&
+            navController?.currentDestination?.hasRoute(SearchRoute::class) == true
+        ) {
+            val fragment = supportFragmentManager.findFragmentByTag(SEARCH_FRAGMENT_TAG)
+
+            if (fragment is SearchFragment && fragment.onKeyDown(event.keyCode)) {
+                return true
+            }
+        }
+
         // As the channel activity: up from the first shelf goes to the header actions.
         if (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_DPAD_UP &&
             navController?.currentDestination?.hasRoute(ChannelRoute::class) == true

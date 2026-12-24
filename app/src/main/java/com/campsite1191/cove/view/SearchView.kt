@@ -20,4 +20,11 @@ interface SearchView {
      * Any search filter or sort order other than the default is set
      */
     fun setSearchOptionsActive(active: Boolean)
+
+    /**
+     * The search request failed
+     */
+    fun showSearchError() {
+        // Optional for existing views
+    }
 }

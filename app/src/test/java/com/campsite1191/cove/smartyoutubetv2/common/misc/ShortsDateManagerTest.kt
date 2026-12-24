@@ -254,13 +254,13 @@ class ShortsDateManagerTest {
 
         val group = VideoGroup.from(row, createSection(MediaGroup.TYPE_HOME))
 
-        assertEquals(1, group.getSize())
+        assertEquals(1, group.size)
         assertEquals("new", group.get(0)!!.videoId)
 
         // Without the date nothing tells its age
         mMainUIData.setShortsDateEnabled(false)
 
-        assertEquals(2, VideoGroup.from(row, createSection(MediaGroup.TYPE_HOME)).getSize())
+        assertEquals(2, VideoGroup.from(row, createSection(MediaGroup.TYPE_HOME)).size)
     }
 
     @Test
