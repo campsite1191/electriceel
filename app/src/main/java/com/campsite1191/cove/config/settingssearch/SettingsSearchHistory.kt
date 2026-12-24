@@ -15,14 +15,14 @@ import javax.inject.Singleton
 @Singleton
 class SettingsSearchHistory @Inject constructor(
     @ApplicationContext context: Context,
-    private val mAppPrefs: AppPrefs
+    private val appPrefs: AppPrefs
 ) {
 
     /**
      * @return the latest first
      */
     fun get(): List<String> {
-        val texts = Helpers.splitArray(mAppPrefs.getProfileData(SETTINGS_SEARCH_HISTORY))
+        val texts = Helpers.splitArray(appPrefs.getProfileData(SETTINGS_SEARCH_HISTORY))
 
         return if (texts != null) ArrayList(texts.toList()) else ArrayList()
     }
@@ -49,11 +49,11 @@ class SettingsSearchHistory @Inject constructor(
             history.removeAt(history.size - 1)
         }
 
-        mAppPrefs.setProfileData(SETTINGS_SEARCH_HISTORY, Helpers.mergeList(history))
+        appPrefs.setProfileData(SETTINGS_SEARCH_HISTORY, Helpers.mergeList(history))
     }
 
     fun clear() {
-        mAppPrefs.setProfileData(SETTINGS_SEARCH_HISTORY, "")
+        appPrefs.setProfileData(SETTINGS_SEARCH_HISTORY, "")
     }
 
     companion object {

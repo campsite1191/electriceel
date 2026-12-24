@@ -19,15 +19,15 @@ import javax.inject.Singleton
 @Singleton
 class DeArrowSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mMainUIData: MainUIData,
-    private val mDeArrowData: DeArrowData,
-    private val mAppDialogPresenter: AppDialogPresenter
+    private val mainUIData: MainUIData,
+    private val deArrowData: DeArrowData,
+    private val appDialogPresenter: AppDialogPresenter
 ) : BasePresenter<Void>(context) {
 
     fun show(onFinish: Runnable?) {
         // The caller's context localizes the panel it opens (see BasePresenter.context)
-        mAppDialogPresenter.context = context
-        mAppDialogPresenter.showPanel(
+        appDialogPresenter.context = context
+        appDialogPresenter.showPanel(
             context!!.getString(R.string.dearrow_provider),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -63,8 +63,8 @@ class DeArrowSettingsPresenter @Inject constructor(
             options.add(
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
-                    { mMainUIData.setThumbQuality(pair[1]) },
-                    mMainUIData.thumbQuality == pair[1]
+                    { mainUIData.setThumbQuality(pair[1]) },
+                    mainUIData.thumbQuality == pair[1]
                 )
             )
         }
@@ -79,10 +79,10 @@ class DeArrowSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.card_unlocalized_titles),
                 { option ->
-                    mMainUIData.setUnlocalizedTitlesEnabled(option.isSelected())
-                    mDeArrowData.isReplaceTitlesEnabled = false
+                    mainUIData.setUnlocalizedTitlesEnabled(option.isSelected())
+                    deArrowData.isReplaceTitlesEnabled = false
                 },
-                mMainUIData.isUnlocalizedTitlesEnabled()
+                mainUIData.isUnlocalizedTitlesEnabled()
             )
         )
 
@@ -90,18 +90,18 @@ class DeArrowSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.crowdsoursed_titles),
                 { optionItem ->
-                    mDeArrowData.isReplaceTitlesEnabled = optionItem.isSelected()
-                    mMainUIData.setUnlocalizedTitlesEnabled(false)
+                    deArrowData.isReplaceTitlesEnabled = optionItem.isSelected()
+                    mainUIData.setUnlocalizedTitlesEnabled(false)
                 },
-                mDeArrowData.isReplaceTitlesEnabled
+                deArrowData.isReplaceTitlesEnabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.crowdsourced_thumbnails),
-                { optionItem -> mDeArrowData.isReplaceThumbnailsEnabled = optionItem.isSelected() },
-                mDeArrowData.isReplaceThumbnailsEnabled
+                { optionItem -> deArrowData.isReplaceThumbnailsEnabled = optionItem.isSelected() },
+                deArrowData.isReplaceThumbnailsEnabled
             )
         )
 
@@ -131,8 +131,8 @@ class DeArrowSettingsPresenter @Inject constructor(
         )
         val sponsorBlockOption: OptionItem = UiOptionItem.from(
             title,
-            { option -> mDeArrowData.isDeArrowEnabled = option.isSelected() },
-            mDeArrowData.isDeArrowEnabled
+            { option -> deArrowData.isDeArrowEnabled = option.isSelected() },
+            deArrowData.isDeArrowEnabled
         )
 
         settingsPresenter.appendSingleSwitch(sponsorBlockOption)

@@ -16,7 +16,7 @@ import javax.inject.Singleton
 @Singleton
 class AutoFrameRateSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mPlayerData: PlayerData
+    private val playerData: PlayerData
 ) : BasePresenter<Void>(context) {
 
     fun show() {
@@ -41,19 +41,19 @@ class AutoFrameRateSettingsPresenter @Inject constructor(
     fun appendRows(settingsPresenter: SettingsRows) {
         appendAutoFrameRateCategory(settingsPresenter)
         appendAutoFrameRatePauseCategory(settingsPresenter)
-        settingsPresenter.appendCategory(AutoFrameRateController.createAutoFrameRateKeepModeCategory(context!!, mPlayerData))
-        settingsPresenter.appendCategory(AutoFrameRateController.createAutoFrameRateSkipFrameRatesCategory(context!!, mPlayerData))
-        settingsPresenter.appendCategory(AutoFrameRateController.createAutoFrameRateSkipRefreshRatesCategory(context!!, mPlayerData))
+        settingsPresenter.appendCategory(AutoFrameRateController.createAutoFrameRateKeepModeCategory(context!!, playerData))
+        settingsPresenter.appendCategory(AutoFrameRateController.createAutoFrameRateSkipFrameRatesCategory(context!!, playerData))
+        settingsPresenter.appendCategory(AutoFrameRateController.createAutoFrameRateSkipRefreshRatesCategory(context!!, playerData))
         appendAutoFrameRateModesCategory(settingsPresenter)
     }
 
     private fun appendAutoFrameRateCategory(settingsPresenter: SettingsRows) {
-        val category: OptionCategory = AutoFrameRateController.createAutoFrameRateCategory(context!!, mPlayerData)
+        val category: OptionCategory = AutoFrameRateController.createAutoFrameRateCategory(context!!, playerData)
         settingsPresenter.appendCategory(category)
     }
 
     private fun appendAutoFrameRatePauseCategory(settingsPresenter: SettingsRows) {
-        val category: OptionCategory = AutoFrameRateController.createAutoFrameRatePauseCategory(context!!, mPlayerData)
+        val category: OptionCategory = AutoFrameRateController.createAutoFrameRatePauseCategory(context!!, playerData)
         settingsPresenter.appendCategory(category)
     }
 

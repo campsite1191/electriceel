@@ -23,9 +23,9 @@ import javax.inject.Singleton
 @Singleton
 class OldVideosSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mSidebarService: SidebarService,
-    private val mAppDialogPresenter: AppDialogPresenter,
-    private val mOldVideosData: OldVideosData
+    private val sidebarService: SidebarService,
+    private val appDialogPresenter: AppDialogPresenter,
+    private val oldVideosData: OldVideosData
 ) : BasePresenter<Void>(context) {
 
     /**
@@ -33,8 +33,8 @@ class OldVideosSettingsPresenter @Inject constructor(
      */
     fun show() {
         // The caller's context localizes the panel it opens (see BasePresenter.context)
-        mAppDialogPresenter.context = context
-        mAppDialogPresenter.showPanel(
+        appDialogPresenter.context = context
+        appDialogPresenter.showPanel(
             context!!.getString(R.string.hide_old_videos),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -49,7 +49,7 @@ class OldVideosSettingsPresenter @Inject constructor(
      * The rows of the panel show shows (see SettingsPanel)
      */
     fun appendRows(presenter: SettingsRows) {
-        val data: OldVideosData = mOldVideosData
+        val data: OldVideosData = oldVideosData
 
         val periods = mutableListOf<OptionItem>()
 
@@ -105,13 +105,13 @@ class OldVideosSettingsPresenter @Inject constructor(
      */
     private fun showOldVideosSectionsMenu() {
         // The caller's context localizes the dialog it opens (see BasePresenter.context)
-        mAppDialogPresenter.context = context
-        val presenter: AppDialogPresenter = mAppDialogPresenter
-        val data: OldVideosData = mOldVideosData
+        appDialogPresenter.context = context
+        val presenter: AppDialogPresenter = appDialogPresenter
+        val data: OldVideosData = oldVideosData
 
         val options = mutableListOf<OptionItem>()
 
-        for (section in mSidebarService.getDefaultSections().entries) {
+        for (section in sidebarService.getDefaultSections().entries) {
             val sectionId = section.value
 
             if (OldVideoFilter.isSupportedSection(sectionId)) {

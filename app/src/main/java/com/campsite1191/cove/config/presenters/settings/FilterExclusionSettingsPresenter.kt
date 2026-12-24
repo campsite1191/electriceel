@@ -22,11 +22,11 @@ import javax.inject.Singleton
 @Singleton
 class FilterExclusionSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mData: FilterExclusionData,
-    private val mAppDialogPresenter: AppDialogPresenter,
-    private val mCollaborationsData: CollaborationsData,
-    private val mWatchLaterData: WatchLaterData,
-    private val mStreamedData: StreamedData
+    private val data: FilterExclusionData,
+    private val appDialogPresenter: AppDialogPresenter,
+    private val collaborationsData: CollaborationsData,
+    private val watchLaterData: WatchLaterData,
+    private val streamedData: StreamedData
 ) : BasePresenter<Void>(context) {
 
     /**
@@ -36,7 +36,7 @@ class FilterExclusionSettingsPresenter @Inject constructor(
      */
     fun show(channelId: String, channelName: String, onChanged: Runnable?) {
         // The caller's context localizes the dialog (see BasePresenter.context)
-        mAppDialogPresenter.context = context
+        appDialogPresenter.context = context
         val excludedBefore = getExcludedFilters(channelId, channelName)
 
         val options = mutableListOf<OptionItem>()
@@ -45,15 +45,15 @@ class FilterExclusionSettingsPresenter @Inject constructor(
             options.add(
                 UiOptionItem.from(
                     context!!.getString(getTitleResId(filter)),
-                    { option -> mData.setExcluded(filter, channelId, channelName, option.isSelected()) },
-                    mData.isExcluded(filter, channelId, channelName)
+                    { option -> data.setExcluded(filter, channelId, channelName, option.isSelected()) },
+                    data.isExcluded(filter, channelId, channelName)
                 )
             )
         }
 
         val title = context!!.getString(R.string.exclude_channel_from_hiding_title, channelName)
-        mAppDialogPresenter.appendCheckedCategory(title, options)
-        mAppDialogPresenter.showDialog(
+        appDialogPresenter.appendCheckedCategory(title, options)
+        appDialogPresenter.showDialog(
             title,
             Runnable {
                 if (onChanged != null && getExcludedFilters(channelId, channelName) != excludedBefore) {
@@ -67,7 +67,7 @@ class FilterExclusionSettingsPresenter @Inject constructor(
         var filters = 0
 
         for (filter in FilterExclusionData.FILTERS) {
-            if (mData.isExcluded(filter, channelId, channelName)) {
+            if (data.isExcluded(filter, channelId, channelName)) {
                 filters = filters or filter
             }
         }
@@ -91,9 +91,9 @@ class FilterExclusionSettingsPresenter @Inject constructor(
     }
 
     private fun getFilterData(filter: Int): SectionFilterData = when (filter) {
-        FilterExclusionData.FILTER_COLLABORATIONS -> mCollaborationsData
-        FilterExclusionData.FILTER_WATCH_LATER -> mWatchLaterData
-        else -> mStreamedData
+        FilterExclusionData.FILTER_COLLABORATIONS -> collaborationsData
+        FilterExclusionData.FILTER_WATCH_LATER -> watchLaterData
+        else -> streamedData
     }
 
     private fun getTitleResId(filter: Int): Int = when (filter) {

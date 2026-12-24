@@ -19,15 +19,15 @@ import javax.inject.Singleton
 @Singleton
 class AboutSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mAppDialogPresenter: AppDialogPresenter,
-    private val mATVBridgePresenter: ATVBridgePresenter,
-    private val mAmazonBridgePresenter: AmazonBridgePresenter
+    private val appDialogPresenter: AppDialogPresenter,
+    private val atvBridgePresenter: ATVBridgePresenter,
+    private val amazonBridgePresenter: AmazonBridgePresenter
 ) : BasePresenter<Void>(context) {
 
     fun show() {
         // The caller's context localizes the panel it opens (see BasePresenter.context)
-        mAppDialogPresenter.context = context
-        mAppDialogPresenter.showPanel(
+        appDialogPresenter.context = context
+        appDialogPresenter.showPanel(
             String.format(
                 "%s %s",
                 context!!.getString(com.campsite1191.cove.R.string.app_name),
@@ -61,10 +61,10 @@ class AboutSettingsPresenter @Inject constructor(
         MessageHelpers.showLongMessage(context, R.string.enable_voice_search_desc)
 
         // The caller's context localizes and installs from the bridges (see BasePresenter.context)
-        mATVBridgePresenter.context = context
-        mATVBridgePresenter.runBridgeInstaller(true)
+        atvBridgePresenter.context = context
+        atvBridgePresenter.runBridgeInstaller(true)
 
-        mAmazonBridgePresenter.context = context
-        mAmazonBridgePresenter.runBridgeInstaller(true)
+        amazonBridgePresenter.context = context
+        amazonBridgePresenter.runBridgeInstaller(true)
     }
 }

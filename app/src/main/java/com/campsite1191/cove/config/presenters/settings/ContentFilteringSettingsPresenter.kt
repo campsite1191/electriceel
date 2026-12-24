@@ -18,11 +18,11 @@ import javax.inject.Singleton
 @Singleton
 class ContentFilteringSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mSponsorBlockSettingsPresenter: SponsorBlockSettingsPresenter,
-    private val mAiSListSettingsPresenter: AiSListSettingsPresenter,
-    private val mSectionFilterSettingsPresenter: SectionFilterSettingsPresenter,
-    private val mFilteringSettingsPresenter: FilteringSettingsPresenter,
-    private val mHideContentSettingsPresenter: HideContentSettingsPresenter
+    private val sponsorBlockSettingsPresenter: SponsorBlockSettingsPresenter,
+    private val aiSListSettingsPresenter: AiSListSettingsPresenter,
+    private val sectionFilterSettingsPresenter: SectionFilterSettingsPresenter,
+    private val filteringSettingsPresenter: FilteringSettingsPresenter,
+    private val hideContentSettingsPresenter: HideContentSettingsPresenter
 ) : BasePresenter<Void>(context),
     SettingsCardsPresenter.Cards {
 
@@ -34,46 +34,46 @@ class ContentFilteringSettingsPresenter @Inject constructor(
 
     override fun getItems(context: Context): List<SettingsItem> {
         // The cards' context localizes the panels they open (see BasePresenter.context)
-        mFilteringSettingsPresenter.context = context
+        filteringSettingsPresenter.context = context
         // The card's context localizes the panel it opens (see BasePresenter.context)
-        mHideContentSettingsPresenter.context = context
+        hideContentSettingsPresenter.context = context
         val items = mutableListOf<SettingsItem>()
         items.add(
             SettingsItem(
                 context.getString(R.string.content_filtering_filtering),
-                Runnable { mFilteringSettingsPresenter.show() },
+                Runnable { filteringSettingsPresenter.show() },
                 R.drawable.settings_content_filtering
-            ).withPanel(settingsPanel { rows -> mFilteringSettingsPresenter.appendRows(rows) })
+            ).withPanel(settingsPanel { rows -> filteringSettingsPresenter.appendRows(rows) })
                 .withDescription(context.getString(R.string.card_desc_filtering))
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.hide_unwanted_content),
-                Runnable { mHideContentSettingsPresenter.show() },
+                Runnable { hideContentSettingsPresenter.show() },
                 R.drawable.settings_hide_content
-            ).withPanel(settingsPanel { rows -> mHideContentSettingsPresenter.appendRows(rows) })
+            ).withPanel(settingsPanel { rows -> hideContentSettingsPresenter.appendRows(rows) })
                 .withDescription(context.getString(R.string.card_desc_hide_content))
         )
         // The card's context localizes the panel it opens (see BasePresenter.context)
-        mSponsorBlockSettingsPresenter.context = context
+        sponsorBlockSettingsPresenter.context = context
         items.add(
             SettingsItem(
                 context.getString(R.string.content_block_provider),
-                Runnable { mSponsorBlockSettingsPresenter.show() },
+                Runnable { sponsorBlockSettingsPresenter.show() },
                 R.drawable.settings_block
             ).withPanel(
-                settingsPanel { rows -> mSponsorBlockSettingsPresenter.appendRows(rows) }
+                settingsPanel { rows -> sponsorBlockSettingsPresenter.appendRows(rows) }
             )
                 .withDescription(context.getString(R.string.card_desc_sponsorblock))
         )
         // The card's context localizes the panels it opens (see BasePresenter.context)
-        mAiSListSettingsPresenter.context = context
+        aiSListSettingsPresenter.context = context
         items.add(
             SettingsItem(
                 context.getString(R.string.aislist_provider),
-                Runnable { mAiSListSettingsPresenter.show() },
+                Runnable { aiSListSettingsPresenter.show() },
                 R.drawable.settings_aislist
-            ).withPanel(settingsPanel { rows -> mAiSListSettingsPresenter.appendRows(rows) })
+            ).withPanel(settingsPanel { rows -> aiSListSettingsPresenter.appendRows(rows) })
                 .withDescription(context.getString(R.string.card_desc_aislist))
         )
 

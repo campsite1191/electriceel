@@ -26,26 +26,26 @@ import javax.inject.Singleton
 @Singleton
 class HideContentSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mFilteringSettingsPresenter: FilteringSettingsPresenter,
-    private val mAppDialogPresenter: AppDialogPresenter,
-    private val mGeneralData: GeneralData,
-    private val mHideContentData: HideContentData,
-    private val mChannelGroupFilterData: ChannelGroupFilterData,
-    private val mDuplicatesData: DuplicatesData,
-    private val mOpenedVideosData: OpenedVideosData,
-    private val mKeywordFilterSettingsPresenter: KeywordFilterSettingsPresenter,
-    private val mOldVideosSettingsPresenter: OldVideosSettingsPresenter
+    private val filteringSettingsPresenter: FilteringSettingsPresenter,
+    private val appDialogPresenter: AppDialogPresenter,
+    private val generalData: GeneralData,
+    private val hideContentData: HideContentData,
+    private val channelGroupFilterData: ChannelGroupFilterData,
+    private val duplicatesData: DuplicatesData,
+    private val openedVideosData: OpenedVideosData,
+    private val keywordFilterSettingsPresenter: KeywordFilterSettingsPresenter,
+    private val oldVideosSettingsPresenter: OldVideosSettingsPresenter
 ) : BasePresenter<Void>(context) {
     // Still a legacy singleton: MediaServiceData isn't in the Hilt graph yet
-    private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
+    private val mediaServiceData: MediaServiceData = MediaServiceData.instance()
 
     /**
      * A submenu per kind of content
      */
     fun show() {
         // The caller's context localizes the panel it opens (see BasePresenter.context)
-        mAppDialogPresenter.context = context
-        mAppDialogPresenter.showPanel(
+        appDialogPresenter.context = context
+        appDialogPresenter.showPanel(
             context!!.getString(R.string.hide_unwanted_content),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -74,12 +74,12 @@ class HideContentSettingsPresenter @Inject constructor(
                 R.string.hide_old_videos,
                 Runnable {
                     // The card's context localizes the panel it opens (see BasePresenter.context)
-                    mOldVideosSettingsPresenter.context = context
-                    mOldVideosSettingsPresenter.show()
+                    oldVideosSettingsPresenter.context = context
+                    oldVideosSettingsPresenter.show()
                 },
                 settingsPanel { rows ->
-                    mOldVideosSettingsPresenter.context = context
-                    mOldVideosSettingsPresenter.appendRows(rows)
+                    oldVideosSettingsPresenter.context = context
+                    oldVideosSettingsPresenter.appendRows(rows)
                 }
             )
         )
@@ -88,19 +88,19 @@ class HideContentSettingsPresenter @Inject constructor(
                 R.string.keyword_filtering,
                 Runnable {
                     // The card's context localizes the panel it opens (see BasePresenter.context)
-                    mKeywordFilterSettingsPresenter.context = context
-                    mKeywordFilterSettingsPresenter.show()
+                    keywordFilterSettingsPresenter.context = context
+                    keywordFilterSettingsPresenter.show()
                 },
                 settingsPanel { rows ->
-                    mKeywordFilterSettingsPresenter.context = context
-                    mKeywordFilterSettingsPresenter.appendRows(rows)
+                    keywordFilterSettingsPresenter.context = context
+                    keywordFilterSettingsPresenter.appendRows(rows)
                 }
             )
         )
 
         val categories = createMenuItem(R.string.hide_content_categories, Runnable { showCategoriesMenu() }, settingsPanel { rows -> appendCategoriesMenuRows(rows) })
         options.add(categories)
-        mFilteringSettingsPresenter.appendCategoriesKeyNote(categories, options)
+        filteringSettingsPresenter.appendCategoriesKeyNote(categories, options)
 
         val title = context!!.getString(R.string.hide_unwanted_content)
         presenter.appendCheckedCategory(title, options)
@@ -111,8 +111,8 @@ class HideContentSettingsPresenter @Inject constructor(
      */
     private fun showShortsMenu() {
         // The caller's context localizes the panel it opens (see BasePresenter.context)
-        mAppDialogPresenter.context = context
-        mAppDialogPresenter.showPanel(
+        appDialogPresenter.context = context
+        appDialogPresenter.showPanel(
             context!!.getString(R.string.header_shorts),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -134,12 +134,12 @@ class HideContentSettingsPresenter @Inject constructor(
             { option ->
                 if (option.isSelected()) {
                     // Starts on: the options apply as before
-                    mHideContentData.setShortsQuickToggleHiding(true)
+                    hideContentData.setShortsQuickToggleHiding(true)
                 }
 
-                mHideContentData.setShortsQuickToggleEnabled(option.isSelected())
+                hideContentData.setShortsQuickToggleEnabled(option.isSelected())
             },
-            mMediaServiceData.isShortsQuickToggleEnabled()
+            mediaServiceData.isShortsQuickToggleEnabled()
         )
         quickToggle.setToggle(true)
         options.add(quickToggle)
@@ -148,10 +148,10 @@ class HideContentSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.hide_shorts_everywhere),
                 { option ->
-                    mHideContentData.setContentHidden(MediaServiceData.CONTENT_SHORTS_ALL, option.isSelected())
+                    hideContentData.setContentHidden(MediaServiceData.CONTENT_SHORTS_ALL, option.isSelected())
                     BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_SHORTS, !option.isSelected())
                 },
-                mMediaServiceData.isContentHiddenInSettings(MediaServiceData.CONTENT_SHORTS_ALL)
+                mediaServiceData.isContentHiddenInSettings(MediaServiceData.CONTENT_SHORTS_ALL)
             )
         )
         options.add(createContentItem(R.string.hide_shorts, MediaServiceData.CONTENT_SHORTS_SUBSCRIPTIONS))
@@ -163,11 +163,11 @@ class HideContentSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.hide_shorts_history),
                 { option ->
-                    mHideContentData.setContentHidden(MediaServiceData.CONTENT_SHORTS_HISTORY_ROW, option.isSelected())
+                    hideContentData.setContentHidden(MediaServiceData.CONTENT_SHORTS_HISTORY_ROW, option.isSelected())
                     // History without its Videos/Shorts toggle, or with it again
                     BrowseEntryPoint.from(context).updateKindSections()
                 },
-                mMediaServiceData.isContentHiddenInSettings(MediaServiceData.CONTENT_SHORTS_HISTORY_ROW)
+                mediaServiceData.isContentHiddenInSettings(MediaServiceData.CONTENT_SHORTS_HISTORY_ROW)
             )
         )
         options.add(createContentItem(R.string.hide_shorts_from_sports, MediaServiceData.CONTENT_SHORTS_SPORTS))
@@ -176,11 +176,11 @@ class HideContentSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.hide_shorts_from_my_videos),
                 { option ->
-                    mHideContentData.setContentHidden(MediaServiceData.CONTENT_SHORTS_MY_VIDEOS, option.isSelected())
+                    hideContentData.setContentHidden(MediaServiceData.CONTENT_SHORTS_MY_VIDEOS, option.isSelected())
                     // My videos without its Videos/Shorts toggle, or with it again
                     BrowseEntryPoint.from(context).updateKindSections()
                 },
-                mMediaServiceData.isContentHiddenInSettings(MediaServiceData.CONTENT_SHORTS_MY_VIDEOS)
+                mediaServiceData.isContentHiddenInSettings(MediaServiceData.CONTENT_SHORTS_MY_VIDEOS)
             )
         )
         options.add(createContentItem(R.string.hide_shorts_from_gaming, MediaServiceData.CONTENT_SHORTS_GAMING))
@@ -192,8 +192,8 @@ class HideContentSettingsPresenter @Inject constructor(
 
     private fun showMixesMenu() {
         // The caller's context localizes the panel it opens (see BasePresenter.context)
-        mAppDialogPresenter.context = context
-        mAppDialogPresenter.showPanel(
+        appDialogPresenter.context = context
+        appDialogPresenter.showPanel(
             context!!.getString(R.string.hide_content_mixes),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -220,8 +220,8 @@ class HideContentSettingsPresenter @Inject constructor(
      */
     private fun showStationsMenu() {
         // The caller's context localizes the panel it opens (see BasePresenter.context)
-        mAppDialogPresenter.context = context
-        mAppDialogPresenter.showPanel(
+        appDialogPresenter.context = context
+        appDialogPresenter.showPanel(
             context!!.getString(R.string.hide_content_stations),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -249,8 +249,8 @@ class HideContentSettingsPresenter @Inject constructor(
      */
     private fun showWatchedMenu() {
         // The caller's context localizes the panel it opens (see BasePresenter.context)
-        mAppDialogPresenter.context = context
-        mAppDialogPresenter.showPanel(
+        appDialogPresenter.context = context
+        appDialogPresenter.showPanel(
             context!!.getString(R.string.hide_content_watched),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -272,12 +272,12 @@ class HideContentSettingsPresenter @Inject constructor(
             { option ->
                 if (option.isSelected()) {
                     // Starts on: the options apply as before
-                    mHideContentData.setWatchedQuickToggleHiding(true)
+                    hideContentData.setWatchedQuickToggleHiding(true)
                 }
 
-                mHideContentData.setWatchedQuickToggleEnabled(option.isSelected())
+                hideContentData.setWatchedQuickToggleEnabled(option.isSelected())
             },
-            mMediaServiceData.isWatchedQuickToggleEnabled()
+            mediaServiceData.isWatchedQuickToggleEnabled()
         )
         quickToggle.setToggle(true)
         options.add(quickToggle)
@@ -287,11 +287,11 @@ class HideContentSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.hide_watched_from_notifications),
-                { option -> mGeneralData.setHideWatchedFromNotificationsEnabled(option.isSelected()) },
-                mGeneralData.isHideWatchedFromNotificationsEnabled()
+                { option -> generalData.setHideWatchedFromNotificationsEnabled(option.isSelected()) },
+                generalData.isHideWatchedFromNotificationsEnabled()
             )
         )
-        val channelGroups: ChannelGroupFilterData = mChannelGroupFilterData
+        val channelGroups: ChannelGroupFilterData = channelGroupFilterData
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.hide_watched_from_subscription_groups),
@@ -299,7 +299,7 @@ class HideContentSettingsPresenter @Inject constructor(
                 channelGroups.isWatchedHidden()
             )
         )
-        val openedVideos = mOpenedVideosData
+        val openedVideos = openedVideosData
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.hide_opened_videos),
@@ -314,8 +314,8 @@ class HideContentSettingsPresenter @Inject constructor(
 
     private fun showUpcomingMenu() {
         // The caller's context localizes the panel it opens (see BasePresenter.context)
-        mAppDialogPresenter.context = context
-        mAppDialogPresenter.showPanel(
+        appDialogPresenter.context = context
+        appDialogPresenter.showPanel(
             context!!.getString(R.string.hide_content_upcoming),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -344,8 +344,8 @@ class HideContentSettingsPresenter @Inject constructor(
      */
     private fun showDuplicatesMenu() {
         // The caller's context localizes the panel it opens (see BasePresenter.context)
-        mAppDialogPresenter.context = context
-        mAppDialogPresenter.showPanel(
+        appDialogPresenter.context = context
+        appDialogPresenter.showPanel(
             context!!.getString(R.string.hide_content_duplicates),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -360,7 +360,7 @@ class HideContentSettingsPresenter @Inject constructor(
      * The rows of the menu showDuplicatesMenu shows (see SettingsPanel)
      */
     private fun appendDuplicatesMenuRows(rows: SettingsRows) {
-        val data: DuplicatesData = mDuplicatesData
+        val data: DuplicatesData = duplicatesData
         val options = mutableListOf<OptionItem>()
 
         for (section in getSidebarService().getDefaultSections().entries) {
@@ -391,8 +391,8 @@ class HideContentSettingsPresenter @Inject constructor(
      */
     private fun showSubscribedChannelsMenu() {
         // The caller's context localizes the panel it opens (see BasePresenter.context)
-        mAppDialogPresenter.context = context
-        mAppDialogPresenter.showPanel(
+        appDialogPresenter.context = context
+        appDialogPresenter.showPanel(
             context!!.getString(R.string.subscribed_channels),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -407,7 +407,7 @@ class HideContentSettingsPresenter @Inject constructor(
      * The rows of the menu showSubscribedChannelsMenu shows (see SettingsPanel)
      */
     private fun appendSubscribedChannelsMenuRows(rows: SettingsRows) {
-        val data: ChannelGroupFilterData = mChannelGroupFilterData
+        val data: ChannelGroupFilterData = channelGroupFilterData
         val options = mutableListOf<OptionItem>()
 
         for (section in getSidebarService().getDefaultSections().entries) {
@@ -437,8 +437,8 @@ class HideContentSettingsPresenter @Inject constructor(
      */
     private fun showChannelGroupsMenu() {
         // The caller's context localizes the panel it opens (see BasePresenter.context)
-        mAppDialogPresenter.context = context
-        mAppDialogPresenter.showPanel(
+        appDialogPresenter.context = context
+        appDialogPresenter.showPanel(
             context!!.getString(R.string.subscription_groups),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -453,7 +453,7 @@ class HideContentSettingsPresenter @Inject constructor(
      * The rows of the menu showChannelGroupsMenu shows (see SettingsPanel)
      */
     private fun appendChannelGroupsMenuRows(rows: SettingsRows) {
-        val data: ChannelGroupFilterData = mChannelGroupFilterData
+        val data: ChannelGroupFilterData = channelGroupFilterData
         val options = mutableListOf<OptionItem>()
 
         for (section in getSidebarService().getDefaultSections().entries) {
@@ -495,8 +495,8 @@ class HideContentSettingsPresenter @Inject constructor(
      */
     private fun showCategoriesMenu() {
         // The caller's context localizes the panel it opens (see BasePresenter.context)
-        mAppDialogPresenter.context = context
-        mAppDialogPresenter.showPanel(
+        appDialogPresenter.context = context
+        appDialogPresenter.showPanel(
             context!!.getString(R.string.hide_content_categories),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -523,8 +523,8 @@ class HideContentSettingsPresenter @Inject constructor(
      */
     private fun createContentItem(titleResId: Int, content: Int): OptionItem = UiOptionItem.from(
         context!!.getString(titleResId),
-        { option -> mHideContentData.setContentHidden(content, option.isSelected()) },
-        mMediaServiceData.isContentHiddenInSettings(content)
+        { option -> hideContentData.setContentHidden(content, option.isSelected()) },
+        mediaServiceData.isContentHiddenInSettings(content)
     )
 
     /**

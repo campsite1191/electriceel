@@ -17,40 +17,40 @@ import javax.inject.Singleton
 @Singleton
 class SearchSectionSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mSettingsCardsPresenter: SettingsCardsPresenter,
-    private val mSearchSettingsPresenter: SearchSettingsPresenter
+    private val settingsCardsPresenter: SettingsCardsPresenter,
+    private val searchSettingsPresenter: SearchSettingsPresenter
 ) : BasePresenter<Void>(context),
     SettingsCardsPresenter.Cards {
 
     fun show() {
-        mSettingsCardsPresenter.show(this)
+        settingsCardsPresenter.show(this)
     }
 
     override fun getTitle(context: Context): String = context.getString(R.string.settings_search)
 
     override fun getItems(context: Context): List<SettingsItem> {
         // The caller's context localizes the rows and the panels they open (see BasePresenter.context)
-        mSearchSettingsPresenter.context = context
+        searchSettingsPresenter.context = context
         val items = mutableListOf<SettingsItem>()
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_general),
-                Runnable { mSearchSettingsPresenter.showGeneral() },
+                Runnable { searchSettingsPresenter.showGeneral() },
                 R.drawable.settings_general
             ).withPanel(object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
-                    mSearchSettingsPresenter.appendGeneralRows(rows)
+                    searchSettingsPresenter.appendGeneralRows(rows)
                 }
             }).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_voice_engine),
-                Runnable { mSearchSettingsPresenter.showVoiceEngine() },
+                Runnable { searchSettingsPresenter.showVoiceEngine() },
                 R.drawable.settings_search
             ).withPanel(object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
-                    mSearchSettingsPresenter.appendVoiceEngineRows(rows)
+                    searchSettingsPresenter.appendVoiceEngineRows(rows)
                 }
             })
         )

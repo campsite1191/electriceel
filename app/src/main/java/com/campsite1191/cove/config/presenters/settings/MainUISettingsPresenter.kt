@@ -42,17 +42,17 @@ import javax.inject.Singleton
 @Singleton
 class MainUISettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mMainUIData: MainUIData,
-    private val mHomeRowsData: HomeRowsData,
-    private val mGeneralData: GeneralData,
-    private val mDeArrowData: DeArrowData,
-    private val mSidebarService: SidebarService,
-    private val mChannelGroupService: ChannelGroupServiceWrapper
+    private val mainUIData: MainUIData,
+    private val homeRowsData: HomeRowsData,
+    private val generalData: GeneralData,
+    private val deArrowData: DeArrowData,
+    private val sidebarService: SidebarService,
+    private val channelGroupService: ChannelGroupServiceWrapper
 ) : BasePresenter<Void>(context) {
-    private var mRestartApp = false
-    private val mOnFinish = Runnable {
-        if (mRestartApp) {
-            mRestartApp = false
+    private var restartApp = false
+    private val onFinish = Runnable {
+        if (restartApp) {
+            restartApp = false
             MessageHelpers.showLongMessage(context, R.string.msg_restart_app)
         }
     }
@@ -64,7 +64,7 @@ class MainUISettingsPresenter @Inject constructor(
         AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_buttons_options),
             panel { appendButtonsRows(it) },
-            mOnFinish
+            onFinish
         )
     }
 
@@ -82,7 +82,7 @@ class MainUISettingsPresenter @Inject constructor(
         AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.color_scheme),
             panel { appendColorsRows(it) },
-            mOnFinish
+            onFinish
         )
     }
 
@@ -100,7 +100,7 @@ class MainUISettingsPresenter @Inject constructor(
         AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_scale_options),
             panel { appendScaleRows(it) },
-            mOnFinish
+            onFinish
         )
     }
 
@@ -119,7 +119,7 @@ class MainUISettingsPresenter @Inject constructor(
         AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_cards_options),
             panel { appendCardsRows(it) },
-            mOnFinish
+            onFinish
         )
     }
 
@@ -141,7 +141,7 @@ class MainUISettingsPresenter @Inject constructor(
         AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_time_options),
             panel { appendTimeRows(it) },
-            mOnFinish
+            onFinish
         )
     }
 
@@ -159,10 +159,10 @@ class MainUISettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.app_corner_clock),
                 { option ->
-                    mGeneralData.setGlobalClockEnabled(option.isSelected())
-                    mRestartApp = true
+                    generalData.setGlobalClockEnabled(option.isSelected())
+                    restartApp = true
                 },
-                mGeneralData.isGlobalClockEnabled
+                generalData.isGlobalClockEnabled
             )
         )
 
@@ -177,7 +177,7 @@ class MainUISettingsPresenter @Inject constructor(
         AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_channels_options),
             panel { appendChannelsRows(it) },
-            mOnFinish
+            onFinish
         )
     }
 
@@ -196,7 +196,7 @@ class MainUISettingsPresenter @Inject constructor(
         AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_sort_options),
             panel { appendSortingRows(it) },
-            mOnFinish
+            onFinish
         )
     }
 
@@ -216,34 +216,34 @@ class MainUISettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.channels_old_look),
                 { optionItem ->
-                    mMainUIData.setUploadsOldLookEnabled(optionItem.isSelected())
-                    mRestartApp = true
+                    mainUIData.setUploadsOldLookEnabled(optionItem.isSelected())
+                    restartApp = true
                 },
-                mMainUIData.isUploadsOldLookEnabled()
+                mainUIData.isUploadsOldLookEnabled()
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.channels_filter),
-                { optionItem -> mMainUIData.setChannelsFilterEnabled(optionItem.isSelected()) },
-                mMainUIData.isChannelsFilterEnabled
+                { optionItem -> mainUIData.setChannelsFilterEnabled(optionItem.isSelected()) },
+                mainUIData.isChannelsFilterEnabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.channel_search_bar),
-                { optionItem -> mMainUIData.setChannelSearchBarEnabled(optionItem.isSelected()) },
-                mMainUIData.isChannelSearchBarEnabled
+                { optionItem -> mainUIData.setChannelSearchBarEnabled(optionItem.isSelected()) },
+                mainUIData.isChannelSearchBarEnabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.channels_auto_load),
-                { optionItem -> mMainUIData.setUploadsAutoLoadEnabled(optionItem.isSelected()) },
-                mMainUIData.isUploadsAutoLoadEnabled
+                { optionItem -> mainUIData.setUploadsAutoLoadEnabled(optionItem.isSelected()) },
+                mainUIData.isUploadsAutoLoadEnabled
             )
         )
 
@@ -257,7 +257,7 @@ class MainUISettingsPresenter @Inject constructor(
         AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_misc_options),
             panel { appendMiscRows(it) },
-            mOnFinish
+            onFinish
         )
     }
 
@@ -322,7 +322,7 @@ class MainUISettingsPresenter @Inject constructor(
         val options = mutableListOf<OptionItem>()
 
         // The ones without a title come after them (see SidebarService.setPinnedItemsOrder)
-        for (item in mSidebarService.getPinnedItems()) {
+        for (item in sidebarService.getPinnedItems()) {
             val title = getSectionTitle(item)
 
             if (title != null && item!!.sectionId != MediaGroup.TYPE_SETTINGS) {
@@ -353,7 +353,7 @@ class MainUISettingsPresenter @Inject constructor(
             return item.displayTitle()
         }
 
-        for (section in mSidebarService.getDefaultSections().entries) {
+        for (section in sidebarService.getDefaultSections().entries) {
             if (section.value == item.sectionId) {
                 return context!!.getString(section.key)
             }
@@ -378,7 +378,7 @@ class MainUISettingsPresenter @Inject constructor(
      * The rows of the panel showHome shows (see SettingsPanel)
      */
     fun appendHomeRows(settingsPresenter: SettingsRows) {
-        val data: HomeRowsData = mHomeRowsData
+        val data: HomeRowsData = homeRowsData
 
         val homeRows: OptionItem = UiOptionItem.from(context!!.getString(R.string.home_rows)) { showHomeRows() }
         // Opens a list: its rows are found by the settings search (see setPanel)
@@ -434,7 +434,7 @@ class MainUISettingsPresenter @Inject constructor(
     }
 
     private fun appendHomeRowsMenuRows(dialog: SettingsRows, subscribedChannels: MediaGroup?) {
-        val data: HomeRowsData = mHomeRowsData
+        val data: HomeRowsData = homeRowsData
         val rowOptions = mutableListOf<OptionItem>()
         val groupOptions = mutableListOf<OptionItem>()
         val channelOptions = mutableListOf<OptionItem>()
@@ -464,7 +464,7 @@ class MainUISettingsPresenter @Inject constructor(
             )
         )
 
-        for (group in mChannelGroupService.getChannelGroups()) {
+        for (group in channelGroupService.getChannelGroups()) {
             if (group != null && group.id != null && listedGroupIds.add(group.id!!)) {
                 groupOptions.add(createHomeRowChannelGroupOption(data, group.id, group.title))
             }
@@ -602,7 +602,7 @@ class MainUISettingsPresenter @Inject constructor(
     }
 
     private fun appendHomeRowsOrderRows(dialog: SettingsRows) {
-        val data: HomeRowsData = mHomeRowsData
+        val data: HomeRowsData = homeRowsData
         val options = mutableListOf<OptionItem>()
 
         // The rest come after them (see HomeRowsData.setRows)
@@ -632,7 +632,7 @@ class MainUISettingsPresenter @Inject constructor(
 
         Row.TYPE_CHANNEL_GROUP -> {
             // It can be renamed
-            val group: ItemGroup? = mChannelGroupService.findChannelGroupById(row.channelGroupId)
+            val group: ItemGroup? = channelGroupService.findChannelGroupById(row.channelGroupId)
             if (group != null) {
                 group.title
             } else if (row.title != null) {
@@ -714,10 +714,10 @@ class MainUISettingsPresenter @Inject constructor(
         val menuNames = getMenuNames()
 
         // The disabled ones come after them (see MainUIData.setMenuItemsOrder)
-        for (menuItem in mMainUIData.getMenuItemsOrdered(menu)) {
+        for (menuItem in mainUIData.getMenuItemsOrdered(menu)) {
             val nameResId: Int? = menuNames[menuItem]
 
-            if (nameResId != null && mMainUIData.isMenuItemEnabled(menu, menuItem)) {
+            if (nameResId != null && mainUIData.isMenuItemEnabled(menu, menuItem)) {
                 options.add(UiOptionItem.from(context!!.getString(nameResId), null, false, menuItem))
             }
         }
@@ -730,13 +730,13 @@ class MainUISettingsPresenter @Inject constructor(
                 menuItems.add(item.getData() as Long)
             }
 
-            mMainUIData.setMenuItemsOrder(menu, menuItems)
+            mainUIData.setMenuItemsOrder(menu, menuItems)
         }
         dialog.showDialog()
     }
 
     private fun showCategory(titleResId: Int, panel: SettingsPanel) {
-        AppDialogEntryPoint.from(context).showPanel(context!!.getString(titleResId), panel, mOnFinish)
+        AppDialogEntryPoint.from(context).showPanel(context!!.getString(titleResId), panel, onFinish)
     }
 
     /**
@@ -745,7 +745,7 @@ class MainUISettingsPresenter @Inject constructor(
     private fun appendEnabledSections(settingsPresenter: SettingsRows) {
         val options = mutableListOf<OptionItem>()
 
-        val sections: Map<Int, Int> = mSidebarService.getDefaultSections()
+        val sections: Map<Int, Int> = sidebarService.getDefaultSections()
 
         for (section in sections.entries) {
             val sectionResId = section.key
@@ -758,13 +758,13 @@ class MainUISettingsPresenter @Inject constructor(
             options.add(
                 UiOptionItem.from(context!!.getString(sectionResId), { optionItem ->
                     BrowseEntryPoint.from(context).enableSection(sectionId, optionItem.isSelected())
-                }, mSidebarService.isSectionPinned(sectionId))
+                }, sidebarService.isSectionPinned(sectionId))
             )
         }
 
         val groupOptions = mutableListOf<OptionItem>()
 
-        for (group in mChannelGroupService.getChannelGroups()) {
+        for (group in channelGroupService.getChannelGroups()) {
             if (group == null || group.id == null) {
                 continue
             }
@@ -794,7 +794,7 @@ class MainUISettingsPresenter @Inject constructor(
 
         val menuNames = getMenuNames()
 
-        for (menuItem in mMainUIData.getMenuItemsOrdered(menu)) {
+        for (menuItem in mainUIData.getMenuItemsOrdered(menu)) {
             val nameResId: Int? = menuNames[menuItem]
 
             if (nameResId == null) {
@@ -804,9 +804,9 @@ class MainUISettingsPresenter @Inject constructor(
             options.add(
                 UiOptionItem.from(context!!.getString(nameResId)) { optionItem ->
                     if (optionItem.isSelected()) {
-                        mMainUIData.setMenuItemEnabled(menu, menuItem)
+                        mainUIData.setMenuItemEnabled(menu, menuItem)
                     } else {
-                        mMainUIData.setMenuItemDisabled(menu, menuItem)
+                        mainUIData.setMenuItemDisabled(menu, menuItem)
                     }
                 }
             )
@@ -822,13 +822,13 @@ class MainUISettingsPresenter @Inject constructor(
     private fun appendBootToSection(settingsPresenter: SettingsRows) {
         val options = mutableListOf<OptionItem>()
 
-        val bootSectionId = mSidebarService.getBootSectionId()
+        val bootSectionId = sidebarService.getBootSectionId()
         var isBootSectionShown = false
 
-        for (item in mSidebarService.getPinnedItems()) {
+        for (item in sidebarService.getPinnedItems()) {
             val title = getSectionTitle(item)
 
-            if (title == null || (item!!.sectionId == MediaGroup.TYPE_SETTINGS && !mSidebarService.isSettingsSectionEnabled())) {
+            if (title == null || (item!!.sectionId == MediaGroup.TYPE_SETTINGS && !sidebarService.isSettingsSectionEnabled())) {
                 continue
             }
 
@@ -837,14 +837,14 @@ class MainUISettingsPresenter @Inject constructor(
             isBootSectionShown = isBootSectionShown or (sectionId == bootSectionId)
 
             options.add(
-                UiOptionItem.from(title, { mSidebarService.setBootSectionId(sectionId) }, sectionId == bootSectionId)
+                UiOptionItem.from(title, { sidebarService.setBootSectionId(sectionId) }, sectionId == bootSectionId)
             )
         }
 
         options.add(
             0,
             UiOptionItem.from(context!!.getString(R.string.boot_to_first_section), {
-                mSidebarService.setBootSectionId(SidebarService.BOOT_SECTION_FIRST)
+                sidebarService.setBootSectionId(SidebarService.BOOT_SECTION_FIRST)
             }, !isBootSectionShown)
         )
 
@@ -918,11 +918,11 @@ class MainUISettingsPresenter @Inject constructor(
             options.add(
                 UiOptionItem.from(context!!.getString(pair[0]), { optionItem ->
                     if (optionItem.isSelected()) {
-                        mMainUIData.setTopButtonEnabled(pair[1])
+                        mainUIData.setTopButtonEnabled(pair[1])
                     } else {
-                        mMainUIData.setTopButtonDisabled(pair[1])
+                        mainUIData.setTopButtonDisabled(pair[1])
                     }
-                }, mMainUIData.isTopButtonEnabled(pair[1]))
+                }, mainUIData.isTopButtonEnabled(pair[1]))
             )
         }
 
@@ -930,7 +930,7 @@ class MainUISettingsPresenter @Inject constructor(
     }
 
     private fun appendColorScheme(settingsPresenter: SettingsRows) {
-        val colorSchemes: List<ColorScheme> = mMainUIData.getColorSchemes()
+        val colorSchemes: List<ColorScheme> = mainUIData.getColorSchemes()
 
         settingsPresenter.appendRadioCategory(context!!.getString(R.string.color_scheme), fromColorSchemes(colorSchemes))
     }
@@ -944,10 +944,10 @@ class MainUISettingsPresenter @Inject constructor(
                 // The screen behind the panel takes the new colors at once, the others as they come back (see MotherActivity).
                 // Custom as any other: its theme, the default one until one is made (Customize theme, below the list).
                 {
-                    mMainUIData.setColorScheme(colorScheme)
+                    mainUIData.setColorScheme(colorScheme)
                     MotherActivity.onThemePicked(context!!)
                 },
-                colorScheme == mMainUIData.colorScheme
+                colorScheme == mainUIData.colorScheme
             )
             // The modern settings page shows the schemes as tiles of their colors (see DialogPageView)
             schemeOption.setSwatchId(colorScheme.id)
@@ -967,8 +967,8 @@ class MainUISettingsPresenter @Inject constructor(
         )) {
             options.add(
                 UiOptionItem.from(context!!.getString(pair[0]), {
-                    mMainUIData.setCardPreviewType(pair[1])
-                }, mMainUIData.cardPreviewType == pair[1])
+                    mainUIData.setCardPreviewType(pair[1])
+                }, mainUIData.cardPreviewType == pair[1])
             )
         }
 
@@ -980,39 +980,39 @@ class MainUISettingsPresenter @Inject constructor(
 
         val multilineTitle: OptionItem = UiOptionItem.from(
             context!!.getString(R.string.card_multiline_title),
-            { option -> mMainUIData.setCardMultilineTitleEnabled(option.isSelected()) },
-            mMainUIData.isCardMultilineTitleEnabled
+            { option -> mainUIData.setCardMultilineTitleEnabled(option.isSelected()) },
+            mainUIData.isCardMultilineTitleEnabled
         )
 
         val autoScrolledTitle: OptionItem = UiOptionItem.from(
             context!!.getString(R.string.card_auto_scrolled_title),
-            { option -> mMainUIData.setCardTextAutoScrollEnabled(option.isSelected()) },
-            mMainUIData.isCardTextAutoScrollEnabled
+            { option -> mainUIData.setCardTextAutoScrollEnabled(option.isSelected()) },
+            mainUIData.isCardTextAutoScrollEnabled
         )
 
         val unlocalizedTitle: OptionItem = UiOptionItem.from(
             context!!.getString(R.string.card_unlocalized_titles),
-            { option -> mMainUIData.setUnlocalizedTitlesEnabled(option.isSelected()) },
-            mMainUIData.isUnlocalizedTitlesEnabled()
+            { option -> mainUIData.setUnlocalizedTitlesEnabled(option.isSelected()) },
+            mainUIData.isUnlocalizedTitlesEnabled()
         )
 
         val shortsDate: OptionItem = UiOptionItem.from(
             context!!.getString(R.string.card_shorts_date),
-            { option -> mMainUIData.setShortsDateEnabled(option.isSelected()) },
-            mMainUIData.isShortsDateEnabled()
+            { option -> mainUIData.setShortsDateEnabled(option.isSelected()) },
+            mainUIData.isShortsDateEnabled()
         )
 
         val roundedCardCorners: OptionItem = UiOptionItem.from(
             context!!.getString(R.string.rounded_card_corners),
             { option ->
                 if (option.isSelected()) {
-                    mMainUIData.setUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)
+                    mainUIData.setUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)
                 } else {
-                    mMainUIData.setUiTweakDisabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)
+                    mainUIData.setUiTweakDisabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)
                 }
-                mRestartApp = true
+                restartApp = true
             },
-            mMainUIData.isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)
+            mainUIData.isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)
         )
 
         options.add(multilineTitle)
@@ -1031,8 +1031,8 @@ class MainUISettingsPresenter @Inject constructor(
             options.add(
                 UiOptionItem.from(
                     String.format("%s", linesNum),
-                    { mMainUIData.setCartTitleLinesNum(linesNum) },
-                    linesNum == mMainUIData.getCardTitleLinesNum()
+                    { mainUIData.setCartTitleLinesNum(linesNum) },
+                    linesNum == mainUIData.getCardTitleLinesNum()
                 )
             )
         }
@@ -1052,8 +1052,8 @@ class MainUISettingsPresenter @Inject constructor(
             options.add(
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
-                    { mMainUIData.setThumbQuality(pair[1]) },
-                    mMainUIData.thumbQuality == pair[1]
+                    { mainUIData.setThumbQuality(pair[1]) },
+                    mainUIData.thumbQuality == pair[1]
                 )
             )
         }
@@ -1071,9 +1071,9 @@ class MainUISettingsPresenter @Inject constructor(
         )) {
             options.add(
                 UiOptionItem.from(context!!.getString(pair[0]), {
-                    mMainUIData.setChannelCategorySorting(pair[1])
+                    mainUIData.setChannelCategorySorting(pair[1])
                     BrowseEntryPoint.from(context).updateChannelSorting()
-                }, mMainUIData.getChannelCategorySorting() == pair[1])
+                }, mainUIData.getChannelCategorySorting() == pair[1])
             )
         }
 
@@ -1092,9 +1092,9 @@ class MainUISettingsPresenter @Inject constructor(
         )) {
             options.add(
                 UiOptionItem.from(context!!.getString(pair[0]), {
-                    mMainUIData.setPlaylistsSorting(pair[1])
+                    mainUIData.setPlaylistsSorting(pair[1])
                     BrowseEntryPoint.from(context).updatePlaylistsStyle()
-                }, mMainUIData.getPlaylistsSorting() == pair[1])
+                }, mainUIData.getPlaylistsSorting() == pair[1])
             )
         }
 
@@ -1113,8 +1113,8 @@ class MainUISettingsPresenter @Inject constructor(
         )) {
             options.add(
                 UiOptionItem.from(context!!.getString(pair[0]), {
-                    mMainUIData.setAddToPlaylistSorting(pair[1])
-                }, mMainUIData.getAddToPlaylistSorting() == pair[1])
+                    mainUIData.setAddToPlaylistSorting(pair[1])
+                }, mainUIData.getAddToPlaylistSorting() == pair[1])
             )
         }
 
@@ -1130,9 +1130,9 @@ class MainUISettingsPresenter @Inject constructor(
         )) {
             options.add(
                 UiOptionItem.from(context!!.getString(pair[0]), {
-                    mMainUIData.setPlaylistsStyle(pair[1])
+                    mainUIData.setPlaylistsStyle(pair[1])
                     BrowseEntryPoint.from(context).updatePlaylistsStyle()
-                }, mMainUIData.getPlaylistsStyle() == pair[1])
+                }, mainUIData.getPlaylistsStyle() == pair[1])
             )
         }
 
@@ -1147,10 +1147,10 @@ class MainUISettingsPresenter @Inject constructor(
                 UiOptionItem.from(
                     String.format("%sx", scale),
                     {
-                        mMainUIData.setUIScale(scale)
-                        mRestartApp = true
+                        mainUIData.setUIScale(scale)
+                        restartApp = true
                     },
-                    Helpers.floatEquals(scale, mMainUIData.getUIScale())
+                    Helpers.floatEquals(scale, mainUIData.getUIScale())
                 )
             )
         }
@@ -1165,8 +1165,8 @@ class MainUISettingsPresenter @Inject constructor(
             options.add(
                 UiOptionItem.from(
                     String.format("%sx", Helpers.formatFloat(factor.toDouble())),
-                    { mMainUIData.setCardTextScrollSpeed(factor) },
-                    Helpers.floatEquals(factor, mMainUIData.cardTextScrollSpeed)
+                    { mainUIData.setCardTextScrollSpeed(factor) },
+                    Helpers.floatEquals(factor, mainUIData.cardTextScrollSpeed)
                 )
             )
         }
@@ -1182,10 +1182,10 @@ class MainUISettingsPresenter @Inject constructor(
                 UiOptionItem.from(
                     String.format("%sx", scale),
                     {
-                        mMainUIData.setVideoGridScale(scale)
-                        mRestartApp = true
+                        mainUIData.setVideoGridScale(scale)
+                        restartApp = true
                     },
-                    Helpers.floatEquals(scale, mMainUIData.videoGridScale)
+                    Helpers.floatEquals(scale, mainUIData.videoGridScale)
                 )
             )
         }
@@ -1200,10 +1200,10 @@ class MainUISettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.card_unlocalized_titles),
                 { option ->
-                    mMainUIData.setUnlocalizedTitlesEnabled(option.isSelected())
-                    mDeArrowData.isReplaceTitlesEnabled = false
+                    mainUIData.setUnlocalizedTitlesEnabled(option.isSelected())
+                    deArrowData.isReplaceTitlesEnabled = false
                 },
-                mMainUIData.isUnlocalizedTitlesEnabled()
+                mainUIData.isUnlocalizedTitlesEnabled()
             )
         )
 
@@ -1211,10 +1211,10 @@ class MainUISettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.fullscreen_mode),
                 { option ->
-                    mGeneralData.setFullscreenModeEnabled(option.isSelected())
-                    mRestartApp = true
+                    generalData.setFullscreenModeEnabled(option.isSelected())
+                    restartApp = true
                 },
-                mGeneralData.isFullscreenModeEnabled()
+                generalData.isFullscreenModeEnabled()
             )
         )
 
@@ -1222,10 +1222,10 @@ class MainUISettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.pinned_channel_rows),
                 { optionItem ->
-                    mMainUIData.setPinnedChannelRowsEnabled(optionItem.isSelected())
-                    mRestartApp = true
+                    mainUIData.setPinnedChannelRowsEnabled(optionItem.isSelected())
+                    restartApp = true
                 },
-                mMainUIData.isPinnedChannelRowsEnabled()
+                mainUIData.isPinnedChannelRowsEnabled()
             )
         )
 
@@ -1233,10 +1233,10 @@ class MainUISettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.playlists_rows),
                 { optionItem ->
-                    mMainUIData.setPlaylistsStyle(if (optionItem.isSelected()) MainUIData.PLAYLISTS_STYLE_ROWS else MainUIData.PLAYLISTS_STYLE_GRID)
+                    mainUIData.setPlaylistsStyle(if (optionItem.isSelected()) MainUIData.PLAYLISTS_STYLE_ROWS else MainUIData.PLAYLISTS_STYLE_GRID)
                     BrowseEntryPoint.from(context).updatePlaylistsStyle()
                 },
-                mMainUIData.getPlaylistsStyle() == MainUIData.PLAYLISTS_STYLE_ROWS
+                mainUIData.getPlaylistsStyle() == MainUIData.PLAYLISTS_STYLE_ROWS
             )
         )
 

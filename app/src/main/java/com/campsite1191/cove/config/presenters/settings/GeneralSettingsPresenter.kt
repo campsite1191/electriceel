@@ -35,18 +35,18 @@ import javax.inject.Singleton
 @Singleton
 class GeneralSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mGeneralData: GeneralData,
-    private val mPlayerData: PlayerData,
-    private val mPlayerTweaksData: PlayerTweaksData,
-    private val mMainUIData: MainUIData,
-    private val mNetworkData: NetworkData,
-    private val mSearchData: SearchData
+    private val generalData: GeneralData,
+    private val playerData: PlayerData,
+    private val playerTweaksData: PlayerTweaksData,
+    private val mainUIData: MainUIData,
+    private val networkData: NetworkData,
+    private val searchData: SearchData
 ) : BasePresenter<Void>(context) {
-    private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
-    private var mRestartApp = false
-    private val mOnFinish = Runnable {
-        if (mRestartApp) {
-            mRestartApp = false
+    private val mediaServiceData: MediaServiceData = MediaServiceData.instance()
+    private var restartApp = false
+    private val onFinish = Runnable {
+        if (restartApp) {
+            restartApp = false
             MessageHelpers.showLongMessage(context, R.string.msg_restart_app)
         }
     }
@@ -62,7 +62,7 @@ class GeneralSettingsPresenter @Inject constructor(
                     this@GeneralSettingsPresenter.appendBackgroundPlaybackRows(rows)
                 }
             },
-            mOnFinish
+            onFinish
         )
     }
 
@@ -84,7 +84,7 @@ class GeneralSettingsPresenter @Inject constructor(
                     this@GeneralSettingsPresenter.appendNetworkRows(rows)
                 }
             },
-            mOnFinish
+            onFinish
         )
     }
 
@@ -106,7 +106,7 @@ class GeneralSettingsPresenter @Inject constructor(
                     this@GeneralSettingsPresenter.appendHistoryRows(rows)
                 }
             },
-            mOnFinish
+            onFinish
         )
     }
 
@@ -128,7 +128,7 @@ class GeneralSettingsPresenter @Inject constructor(
                     this@GeneralSettingsPresenter.appendApiKeysRows(rows)
                 }
             },
-            mOnFinish
+            onFinish
         )
     }
 
@@ -151,7 +151,7 @@ class GeneralSettingsPresenter @Inject constructor(
                     this@GeneralSettingsPresenter.appendMiscRows(rows)
                 }
             },
-            mOnFinish
+            onFinish
         )
     }
 
@@ -173,7 +173,7 @@ class GeneralSettingsPresenter @Inject constructor(
                     this@GeneralSettingsPresenter.appendChildModeRows(rows)
                 }
             },
-            mOnFinish
+            onFinish
         )
     }
 
@@ -195,7 +195,7 @@ class GeneralSettingsPresenter @Inject constructor(
                     this@GeneralSettingsPresenter.appendRememberRows(rows)
                 }
             },
-            mOnFinish
+            onFinish
         )
     }
 
@@ -208,16 +208,16 @@ class GeneralSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.remember_position_subscriptions),
-                { option -> mGeneralData.setRememberSubscriptionsPositionEnabled(option.isSelected()) },
-                mGeneralData.isRememberSubscriptionsPositionEnabled()
+                { option -> generalData.setRememberSubscriptionsPositionEnabled(option.isSelected()) },
+                generalData.isRememberSubscriptionsPositionEnabled()
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.remember_position_pinned),
-                { option -> mGeneralData.setRememberPinnedPositionEnabled(option.isSelected()) },
-                mGeneralData.isRememberPinnedPositionEnabled()
+                { option -> generalData.setRememberPinnedPositionEnabled(option.isSelected()) },
+                generalData.isRememberPinnedPositionEnabled()
             )
         )
 
@@ -235,7 +235,7 @@ class GeneralSettingsPresenter @Inject constructor(
                     this@GeneralSettingsPresenter.appendDisableRows(rows)
                 }
             },
-            mOnFinish
+            onFinish
         )
     }
 
@@ -250,8 +250,8 @@ class GeneralSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.disable_ok_long_press),
                 context!!.getString(R.string.disable_ok_long_press_desc),
-                { option -> mGeneralData.setOkButtonLongPressDisabled(option.isSelected()) },
-                mGeneralData.isOkButtonLongPressDisabled()
+                { option -> generalData.setOkButtonLongPressDisabled(option.isSelected()) },
+                generalData.isOkButtonLongPressDisabled()
             )
         )
 
@@ -269,7 +269,7 @@ class GeneralSettingsPresenter @Inject constructor(
                     this@GeneralSettingsPresenter.appendExitRows(rows)
                 }
             },
-            mOnFinish
+            onFinish
         )
     }
 
@@ -288,16 +288,16 @@ class GeneralSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_exit_shortcut) + ": " + context!!.getString(R.string.app_double_back_exit),
-                { option -> mGeneralData.setPlayerExitShortcut(if (option.isSelected()) GeneralData.EXIT_DOUBLE_BACK else GeneralData.EXIT_SINGLE_BACK) },
-                mGeneralData.playerExitShortcut == GeneralData.EXIT_DOUBLE_BACK
+                { option -> generalData.setPlayerExitShortcut(if (option.isSelected()) GeneralData.EXIT_DOUBLE_BACK else GeneralData.EXIT_SINGLE_BACK) },
+                generalData.playerExitShortcut == GeneralData.EXIT_DOUBLE_BACK
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.search_exit_shortcut) + ": " + context!!.getString(R.string.app_double_back_exit),
-                { option -> mGeneralData.setSearchExitShortcut(if (option.isSelected()) GeneralData.EXIT_DOUBLE_BACK else GeneralData.EXIT_SINGLE_BACK) },
-                mGeneralData.searchExitShortcut == GeneralData.EXIT_DOUBLE_BACK
+                { option -> generalData.setSearchExitShortcut(if (option.isSelected()) GeneralData.EXIT_DOUBLE_BACK else GeneralData.EXIT_SINGLE_BACK) },
+                generalData.searchExitShortcut == GeneralData.EXIT_DOUBLE_BACK
             )
         )
 
@@ -324,8 +324,8 @@ class GeneralSettingsPresenter @Inject constructor(
             options.add(
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
-                    { mGeneralData.setAppExitShortcut(pair[1]) },
-                    mGeneralData.appExitShortcut == pair[1]
+                    { generalData.setAppExitShortcut(pair[1]) },
+                    generalData.appExitShortcut == pair[1]
                 )
             )
         }
@@ -334,7 +334,7 @@ class GeneralSettingsPresenter @Inject constructor(
     }
 
     private fun appendBackgroundPlaybackCategory(settingsPresenter: SettingsRows) {
-        val category: OptionCategory = AppDialogUtil.createBackgroundPlaybackCategory(context!!, mPlayerData, mGeneralData)
+        val category: OptionCategory = AppDialogUtil.createBackgroundPlaybackCategory(context!!, playerData, generalData)
         settingsPresenter.appendRadioCategory(category.title, category.options)
     }
 
@@ -351,7 +351,7 @@ class GeneralSettingsPresenter @Inject constructor(
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
                     { getServiceManager().applyHistoryState(context, pair[1]) },
-                    mGeneralData.getHistoryState() == pair[1]
+                    generalData.getHistoryState() == pair[1]
                 )
             )
         }
@@ -379,7 +379,7 @@ class GeneralSettingsPresenter @Inject constructor(
                         AppDialogEntryPoint.from(context).closeDialog()
                     }
                 },
-                mGeneralData.isChildModeEnabled
+                generalData.isChildModeEnabled
             )
         )
 
@@ -392,16 +392,16 @@ class GeneralSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.return_to_launcher),
-                { option -> mGeneralData.setReturnToLauncherEnabled(option.isSelected()) },
-                mGeneralData.isReturnToLauncherEnabled()
+                { option -> generalData.setReturnToLauncherEnabled(option.isSelected()) },
+                generalData.isReturnToLauncherEnabled()
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.select_channel_section),
-                { option -> mGeneralData.setSelectChannelSectionEnabled(option.isSelected()) },
-                mGeneralData.isSelectChannelSectionEnabled()
+                { option -> generalData.setSelectChannelSectionEnabled(option.isSelected()) },
+                generalData.isSelectChannelSectionEnabled()
             )
         )
 
@@ -416,10 +416,10 @@ class GeneralSettingsPresenter @Inject constructor(
                     if (option.isSelected()) {
                         showDataApiKeyDialog(AppDialogEntryPoint.from(context))
                     } else {
-                        mMediaServiceData.dataApiKey = null
+                        mediaServiceData.dataApiKey = null
                     }
                 },
-                mMediaServiceData.dataApiKey != null
+                mediaServiceData.dataApiKey != null
             )
         )
     }
@@ -436,7 +436,7 @@ class GeneralSettingsPresenter @Inject constructor(
     }
 
     private fun appendProxy(settingsPresenter: SettingsRows) {
-        val proxyConfig = mNetworkData.getProxyConfig()
+        val proxyConfig = networkData.getProxyConfig()
 
         val typeOptions = mutableListOf<OptionItem>()
         for (pair in arrayOf(
@@ -449,7 +449,7 @@ class GeneralSettingsPresenter @Inject constructor(
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
                     {
-                        val config = mNetworkData.getProxyConfig()
+                        val config = networkData.getProxyConfig()
                         updateProxyConfig(
                             if (typeIndex < 0) {
                                 config.copy(isEnabled = false)
@@ -488,7 +488,7 @@ class GeneralSettingsPresenter @Inject constructor(
     }
 
     private fun showProxyHostDialog() {
-        val config = mNetworkData.getProxyConfig()
+        val config = networkData.getProxyConfig()
 
         SimpleEditDialog.showUrl(
             context,
@@ -502,7 +502,7 @@ class GeneralSettingsPresenter @Inject constructor(
     }
 
     private fun showProxyPortDialog() {
-        val config = mNetworkData.getProxyConfig()
+        val config = networkData.getProxyConfig()
 
         SimpleEditDialog.show(
             context,
@@ -523,7 +523,7 @@ class GeneralSettingsPresenter @Inject constructor(
     }
 
     private fun showProxyUsernameDialog() {
-        val config = mNetworkData.getProxyConfig()
+        val config = networkData.getProxyConfig()
 
         SimpleEditDialog.showOptional(
             context,
@@ -537,7 +537,7 @@ class GeneralSettingsPresenter @Inject constructor(
     }
 
     private fun showProxyPasswordDialog() {
-        val config = mNetworkData.getProxyConfig()
+        val config = networkData.getProxyConfig()
 
         SimpleEditDialog.showPasswordOptional(
             context,
@@ -554,12 +554,12 @@ class GeneralSettingsPresenter @Inject constructor(
      * Saved now: the WebViews take it at once, the OkHttp client and Cronet's engine at the next start
      */
     private fun updateProxyConfig(config: ProxyConfig) {
-        mNetworkData.setProxyConfig(config)
-        mRestartApp = true
+        networkData.setProxyConfig(config)
+        restartApp = true
     }
 
     private fun enableChildMode(enable: Boolean) {
-        mGeneralData.setChildModeEnabled(enable)
+        generalData.setChildModeEnabled(enable)
 
         val playerButtons = PlayerTweaksData.PLAYER_BUTTON_PLAY_PAUSE or PlayerTweaksData.PLAYER_BUTTON_NEXT or PlayerTweaksData.PLAYER_BUTTON_PREVIOUS or
             PlayerTweaksData.PLAYER_BUTTON_DISLIKE or PlayerTweaksData.PLAYER_BUTTON_LIKE or
@@ -570,32 +570,32 @@ class GeneralSettingsPresenter @Inject constructor(
             MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST
 
         // Remove all
-        mMainUIData.setTopButtonDisabled(Int.MAX_VALUE)
-        mPlayerTweaksData.setPlayerButtonDisabled(Long.MAX_VALUE)
-        mMainUIData.setAllMenuItemsDisabled()
+        mainUIData.setTopButtonDisabled(Int.MAX_VALUE)
+        playerTweaksData.setPlayerButtonDisabled(Long.MAX_VALUE)
+        mainUIData.setAllMenuItemsDisabled()
         BrowseEntryPoint.from(context).enableAllSections(false)
-        mSearchData.isPopularSearchesDisabled = true
+        searchData.isPopularSearchesDisabled = true
 
         if (enable) {
             // apply child tweaks. No top buttons: no search and no other account (see NavigateTitleView)
-            mPlayerTweaksData.setPlayerButtonEnabled(playerButtons.toLong())
-            mMainUIData.setMenuItemsEnabled(menuItems)
-            mPlayerData.setPlaybackMode(PlayerConstants.PLAYBACK_MODE_LIST)
+            playerTweaksData.setPlayerButtonEnabled(playerButtons.toLong())
+            mainUIData.setMenuItemsEnabled(menuItems)
+            playerData.setPlaybackMode(PlayerConstants.PLAYBACK_MODE_LIST)
             BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_HISTORY, true)
             BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_USER_PLAYLISTS, true)
             BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_SUBSCRIPTIONS, true)
             BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_CHANNEL_UPLOADS, true)
         } else {
             // apply default tweaks
-            mMainUIData.setTopButtonEnabled(MainUIData.TOP_BUTTON_DEFAULT)
-            mPlayerTweaksData.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_DEFAULT)
-            mMainUIData.setDefaultMenuItemsEnabled()
+            mainUIData.setTopButtonEnabled(MainUIData.TOP_BUTTON_DEFAULT)
+            playerTweaksData.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_DEFAULT)
+            mainUIData.setDefaultMenuItemsEnabled()
             BrowseEntryPoint.from(context).enableAllSections(true)
             // Each one is enabled again at its default index in a shorter list (see SidebarService.enableSection), so they're out of order
             BrowseEntryPoint.from(context).sortSectionsByDefault()
-            mPlayerTweaksData.setSuggestionsDisabled(false)
-            mPlayerData.setPlaybackMode(PlayerConstants.PLAYBACK_MODE_ALL)
-            mSearchData.isPopularSearchesDisabled = false
+            playerTweaksData.setSuggestionsDisabled(false)
+            playerData.setPlaybackMode(PlayerConstants.PLAYBACK_MODE_ALL)
+            searchData.isPopularSearchesDisabled = false
         }
     }
 
@@ -605,10 +605,10 @@ class GeneralSettingsPresenter @Inject constructor(
             context,
             context!!.getString(R.string.data_api_key),
             context!!.getString(R.string.data_api_key_hint),
-            mMediaServiceData.dataApiKey
+            mediaServiceData.dataApiKey
         ) { newValue ->
-            mMediaServiceData.dataApiKey = newValue
-            checkDataApiKey(mMediaServiceData.dataApiKey)
+            mediaServiceData.dataApiKey = newValue
+            checkDataApiKey(mediaServiceData.dataApiKey)
             true
         }
     }

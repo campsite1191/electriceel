@@ -24,7 +24,7 @@ import javax.inject.Singleton
 @Singleton
 class SponsorBlockSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mSponsorBlockData: SponsorBlockData
+    private val sponsorBlockData: SponsorBlockData
 ) : BasePresenter<Void>(context) {
 
     fun show(onFinish: Runnable?) {
@@ -57,7 +57,7 @@ class SponsorBlockSettingsPresenter @Inject constructor(
     private fun appendActionsCategory(settingsPresenter: SettingsRows) {
         val options = mutableListOf<OptionItem>()
 
-        val actions: Set<SegmentAction> = mSponsorBlockData.getActions()
+        val actions: Set<SegmentAction> = sponsorBlockData.getActions()
 
         for (action in actions) {
             // Opens its list of actions
@@ -65,8 +65,8 @@ class SponsorBlockSettingsPresenter @Inject constructor(
                 UiOptionItem.menu(
                     UiOptionItem.from(
                         getColoredString(
-                            mSponsorBlockData.getLocalizedRes(action.segmentCategory),
-                            mSponsorBlockData.getColorRes(action.segmentCategory)
+                            sponsorBlockData.getLocalizedRes(action.segmentCategory),
+                            sponsorBlockData.getColorRes(action.segmentCategory)
                         )
                     ) { _ ->
                         val dialogPresenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
@@ -75,33 +75,33 @@ class SponsorBlockSettingsPresenter @Inject constructor(
                         nestedOptions.add(
                             UiOptionItem.from(
                                 context!!.getString(R.string.content_block_action_none),
-                                { _ -> mSponsorBlockData.setAction(action.segmentCategory, SponsorBlockData.ACTION_DO_NOTHING) },
+                                { _ -> sponsorBlockData.setAction(action.segmentCategory, SponsorBlockData.ACTION_DO_NOTHING) },
                                 action.actionType == SponsorBlockData.ACTION_DO_NOTHING
                             )
                         )
                         nestedOptions.add(
                             UiOptionItem.from(
                                 context!!.getString(R.string.content_block_action_only_skip),
-                                { _ -> mSponsorBlockData.setAction(action.segmentCategory, SponsorBlockData.ACTION_SKIP_ONLY) },
+                                { _ -> sponsorBlockData.setAction(action.segmentCategory, SponsorBlockData.ACTION_SKIP_ONLY) },
                                 action.actionType == SponsorBlockData.ACTION_SKIP_ONLY
                             )
                         )
                         nestedOptions.add(
                             UiOptionItem.from(
                                 context!!.getString(R.string.content_block_action_toast),
-                                { _ -> mSponsorBlockData.setAction(action.segmentCategory, SponsorBlockData.ACTION_SKIP_WITH_TOAST) },
+                                { _ -> sponsorBlockData.setAction(action.segmentCategory, SponsorBlockData.ACTION_SKIP_WITH_TOAST) },
                                 action.actionType == SponsorBlockData.ACTION_SKIP_WITH_TOAST
                             )
                         )
                         nestedOptions.add(
                             UiOptionItem.from(
                                 context!!.getString(R.string.content_block_action_dialog),
-                                { _ -> mSponsorBlockData.setAction(action.segmentCategory, SponsorBlockData.ACTION_SHOW_DIALOG) },
+                                { _ -> sponsorBlockData.setAction(action.segmentCategory, SponsorBlockData.ACTION_SHOW_DIALOG) },
                                 action.actionType == SponsorBlockData.ACTION_SHOW_DIALOG
                             )
                         )
 
-                        val title = context!!.getString(mSponsorBlockData.getLocalizedRes(action.segmentCategory))
+                        val title = context!!.getString(sponsorBlockData.getLocalizedRes(action.segmentCategory))
 
                         dialogPresenter.appendRadioCategory(title, nestedOptions)
                         dialogPresenter.showDialog(title)
@@ -116,21 +116,21 @@ class SponsorBlockSettingsPresenter @Inject constructor(
     private fun appendColorMarkersCategory(settingsPresenter: SettingsRows) {
         val options = mutableListOf<OptionItem>()
 
-        for (segmentCategory in mSponsorBlockData.getAllCategories()) {
+        for (segmentCategory in sponsorBlockData.getAllCategories()) {
             options.add(
                 UiOptionItem.from(
                     getColoredString(
-                        mSponsorBlockData.getLocalizedRes(segmentCategory),
-                        mSponsorBlockData.getColorRes(segmentCategory)
+                        sponsorBlockData.getLocalizedRes(segmentCategory),
+                        sponsorBlockData.getColorRes(segmentCategory)
                     ),
                     { optionItem ->
                         if (optionItem.isSelected()) {
-                            mSponsorBlockData.enableColorMarker(segmentCategory)
+                            sponsorBlockData.enableColorMarker(segmentCategory)
                         } else {
-                            mSponsorBlockData.disableColorMarker(segmentCategory)
+                            sponsorBlockData.disableColorMarker(segmentCategory)
                         }
                     },
-                    mSponsorBlockData.isColorMarkerEnabled(segmentCategory)
+                    sponsorBlockData.isColorMarkerEnabled(segmentCategory)
                 )
             )
         }
@@ -162,16 +162,16 @@ class SponsorBlockSettingsPresenter @Inject constructor(
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.paid_content_notification),
-                { optionItem -> mSponsorBlockData.setPaidContentNotificationEnabled(optionItem.isSelected()) },
-                mSponsorBlockData.isPaidContentNotificationEnabled()
+                { optionItem -> sponsorBlockData.setPaidContentNotificationEnabled(optionItem.isSelected()) },
+                sponsorBlockData.isPaidContentNotificationEnabled()
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.skip_each_segment_once),
-                { optionItem -> mSponsorBlockData.setDontSkipSegmentAgainEnabled(optionItem.isSelected()) },
-                mSponsorBlockData.isDontSkipSegmentAgainEnabled()
+                { optionItem -> sponsorBlockData.setDontSkipSegmentAgainEnabled(optionItem.isSelected()) },
+                sponsorBlockData.isDontSkipSegmentAgainEnabled()
             )
         )
 
@@ -179,8 +179,8 @@ class SponsorBlockSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.content_block_alt_server),
                 context!!.getString(R.string.content_block_alt_server_desc),
-                { optionItem -> mSponsorBlockData.enableAltServer(optionItem.isSelected()) },
-                mSponsorBlockData.isAltServerEnabled()
+                { optionItem -> sponsorBlockData.enableAltServer(optionItem.isSelected()) },
+                sponsorBlockData.isAltServerEnabled()
             )
         )
 

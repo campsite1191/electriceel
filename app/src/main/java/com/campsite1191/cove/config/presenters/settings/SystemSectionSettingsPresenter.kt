@@ -16,13 +16,13 @@ import javax.inject.Singleton
 @Singleton
 class SystemSectionSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mSettingsCardsPresenter: SettingsCardsPresenter,
-    private val mGeneralSettingsPresenter: SystemGeneralSettingsPresenter
+    private val settingsCardsPresenter: SettingsCardsPresenter,
+    private val generalSettingsPresenter: SystemGeneralSettingsPresenter
 ) : BasePresenter<Void>(context),
     SettingsCardsPresenter.Cards {
 
     fun show() {
-        mSettingsCardsPresenter.show(this)
+        settingsCardsPresenter.show(this)
     }
 
     override fun getTitle(context: Context): String = context.getString(R.string.settings_system)
@@ -32,9 +32,9 @@ class SystemSectionSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_general),
-                Runnable { mGeneralSettingsPresenter.show() },
+                Runnable { generalSettingsPresenter.show() },
                 R.drawable.settings_general
-            ).withCards(mGeneralSettingsPresenter)
+            ).withCards(generalSettingsPresenter)
         )
 
         return items

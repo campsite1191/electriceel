@@ -18,15 +18,15 @@ import javax.inject.Singleton
 @Singleton
 class AiSListSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mFilterData: AiSListFilterData,
-    private val mAiSListManager: AiSListManager,
-    private val mAppDialogPresenter: AppDialogPresenter
+    private val filterData: AiSListFilterData,
+    private val aiSListManager: AiSListManager,
+    private val appDialogPresenter: AppDialogPresenter
 ) : BasePresenter<Void>(context) {
 
     fun show(onFinish: Runnable?) {
         // As it opens, not as its rows are made (the settings search makes them too): e.g. the download at start failed
-        mAiSListManager.loadIfNeeded()
-        mAppDialogPresenter.showPanel(
+        aiSListManager.loadIfNeeded()
+        appDialogPresenter.showPanel(
             context!!.getString(R.string.aislist_provider),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -76,19 +76,19 @@ class AiSListSettingsPresenter @Inject constructor(
                 { option ->
                     if (option.isSelected()) {
                         // Starts on: the videos are hidden as before
-                        mFilterData.setQuickToggleHiding(true)
+                        filterData.setQuickToggleHiding(true)
                     }
 
-                    mFilterData.setQuickToggleEnabled(option.isSelected())
+                    filterData.setQuickToggleEnabled(option.isSelected())
                 },
-                mFilterData.isQuickToggleEnabled()
+                filterData.isQuickToggleEnabled()
             )
         )
     }
 
     private fun showListMenu(list: Int, title: String) {
-        appendListMenuRows(mAppDialogPresenter, list)
-        mAppDialogPresenter.showDialog(title)
+        appendListMenuRows(appDialogPresenter, list)
+        appDialogPresenter.showDialog(title)
     }
 
     /**
@@ -106,16 +106,16 @@ class AiSListSettingsPresenter @Inject constructor(
         // Everything is first. The other choices are greyed out while it's checked.
         val everything: OptionItem = UiOptionItem.from(
             context!!.getString(R.string.aislist_everything),
-            { optionItem -> mFilterData.setEverythingEnabled(list, optionItem.isSelected()) },
-            mFilterData.isEverythingEnabled(list)
+            { optionItem -> filterData.setEverythingEnabled(list, optionItem.isSelected()) },
+            filterData.isEverythingEnabled(list)
         )
         options.add(everything)
 
         for (pair in SECTIONS) {
             val section: OptionItem = UiOptionItem.from(
                 getSectionTitle(pair[0], pair[1]),
-                { optionItem -> mFilterData.setHideEnabled(list, pair[0], optionItem.isSelected()) },
-                mFilterData.isSectionChecked(list, pair[0])
+                { optionItem -> filterData.setHideEnabled(list, pair[0], optionItem.isSelected()) },
+                filterData.isSectionChecked(list, pair[0])
             )
             section.setDisabledBy(everything)
             options.add(section)
@@ -142,8 +142,8 @@ class AiSListSettingsPresenter @Inject constructor(
             val option: OptionItem = UiOptionItem.from(
                 context!!.getString(pair[0]),
                 description,
-                { mFilterData.setMarkMode(list, pair[1]) },
-                mFilterData.getMarkMode(list) == pair[1]
+                { filterData.setMarkMode(list, pair[1]) },
+                filterData.getMarkMode(list) == pair[1]
             )
             options.add(option)
 
@@ -165,8 +165,8 @@ class AiSListSettingsPresenter @Inject constructor(
         for (pair in MARK_COLORS) {
             val option: OptionItem = UiOptionItem.from(
                 context!!.getString(pair[0]),
-                { mFilterData.setMarkColor(list, pair[1]) },
-                mFilterData.getMarkColor(list) == pair[1]
+                { filterData.setMarkColor(list, pair[1]) },
+                filterData.getMarkColor(list) == pair[1]
             )
             option.setRequired(*markModes)
             options.add(option)
@@ -188,8 +188,8 @@ class AiSListSettingsPresenter @Inject constructor(
     }
 
     private fun showReportsMenu(title: String) {
-        appendReportsMenuRows(mAppDialogPresenter)
-        mAppDialogPresenter.showDialog(title)
+        appendReportsMenuRows(appDialogPresenter)
+        appDialogPresenter.showDialog(title)
     }
 
     /**
@@ -208,8 +208,8 @@ class AiSListSettingsPresenter @Inject constructor(
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
                     description,
-                    { mFilterData.setReportAs(pair[1]) },
-                    mFilterData.getReportAs() == pair[1]
+                    { filterData.setReportAs(pair[1]) },
+                    filterData.getReportAs() == pair[1]
                 )
             )
         }
@@ -220,14 +220,14 @@ class AiSListSettingsPresenter @Inject constructor(
             UiOptionItem.from(
                 context!!.getString(R.string.aislist_block_on_report),
                 context!!.getString(R.string.aislist_block_on_report_desc),
-                { optionItem -> mFilterData.setBlockOnReportEnabled(optionItem.isSelected()) },
-                mFilterData.isBlockOnReportEnabled()
+                { optionItem -> filterData.setBlockOnReportEnabled(optionItem.isSelected()) },
+                filterData.isBlockOnReportEnabled()
             )
         )
     }
 
     private fun appendStatus(settingsPresenter: SettingsRows) {
-        val manager = mAiSListManager
+        val manager = aiSListManager
 
         val status = if (manager.getUpdatedTimeMs() > 0) {
             context!!.getString(R.string.aislist_status, manager.getBlocklistSize(), manager.getWarnlistSize())

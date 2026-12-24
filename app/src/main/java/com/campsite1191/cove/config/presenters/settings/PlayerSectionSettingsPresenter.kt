@@ -17,64 +17,64 @@ import javax.inject.Singleton
 @Singleton
 class PlayerSectionSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
-    private val mSettingsCardsPresenter: SettingsCardsPresenter,
-    private val mPlayerSettingsPresenter: PlayerSettingsPresenter,
-    private val mSubtitleSettingsPresenter: SubtitleSettingsPresenter,
-    private val mAutoFrameRateSettingsPresenter: AutoFrameRateSettingsPresenter,
-    private val mPlayerGeneralSettingsPresenter: PlayerGeneralSettingsPresenter
+    private val settingsCardsPresenter: SettingsCardsPresenter,
+    private val playerSettingsPresenter: PlayerSettingsPresenter,
+    private val subtitleSettingsPresenter: SubtitleSettingsPresenter,
+    private val autoFrameRateSettingsPresenter: AutoFrameRateSettingsPresenter,
+    private val playerGeneralSettingsPresenter: PlayerGeneralSettingsPresenter
 ) : BasePresenter<Void>(context),
     SettingsCardsPresenter.Cards {
 
     fun show() {
-        mSettingsCardsPresenter.show(this)
+        settingsCardsPresenter.show(this)
     }
 
     override fun getTitle(context: Context): String = context.getString(R.string.settings_player)
 
     override fun getItems(context: Context): List<SettingsItem> {
         // The caller's context localizes the rows and the panels they open (see BasePresenter.context)
-        mPlayerSettingsPresenter.context = context
-        mSubtitleSettingsPresenter.context = context
-        mAutoFrameRateSettingsPresenter.context = context
-        mPlayerGeneralSettingsPresenter.context = context
+        playerSettingsPresenter.context = context
+        subtitleSettingsPresenter.context = context
+        autoFrameRateSettingsPresenter.context = context
+        playerGeneralSettingsPresenter.context = context
         val items = mutableListOf<SettingsItem>()
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_general),
-                Runnable { mPlayerGeneralSettingsPresenter.show() },
+                Runnable { playerGeneralSettingsPresenter.show() },
                 R.drawable.settings_general
-            ).withCards(mPlayerGeneralSettingsPresenter)
+            ).withCards(playerGeneralSettingsPresenter)
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_video),
-                Runnable { mPlayerSettingsPresenter.showVideo() },
+                Runnable { playerSettingsPresenter.showVideo() },
                 R.drawable.settings_video
-            ).withPanel(settingsPanel { rows -> mPlayerSettingsPresenter.appendVideoRows(rows) }).markRebuildable()
+            ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendVideoRows(rows) }).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_audio),
-                Runnable { mPlayerSettingsPresenter.showAudio() },
+                Runnable { playerSettingsPresenter.showAudio() },
                 R.drawable.settings_audio
-            ).withPanel(settingsPanel { rows -> mPlayerSettingsPresenter.appendAudioRows(rows) }).markRebuildable()
+            ).withPanel(settingsPanel { rows -> playerSettingsPresenter.appendAudioRows(rows) }).markRebuildable()
         )
         // Don't add afr support check here.
         // Users want even fake afr settings.
         items.add(
             SettingsItem(
                 context.getString(R.string.auto_frame_rate),
-                Runnable { mAutoFrameRateSettingsPresenter.show() },
+                Runnable { autoFrameRateSettingsPresenter.show() },
                 R.drawable.settings_afr
-            ).withPanel(settingsPanel { rows -> mAutoFrameRateSettingsPresenter.appendRows(rows) })
+            ).withPanel(settingsPanel { rows -> autoFrameRateSettingsPresenter.appendRows(rows) })
                 .withDescription(context.getString(R.string.card_desc_auto_frame_rate)).markRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.subtitle_category_title),
-                Runnable { mSubtitleSettingsPresenter.show() },
+                Runnable { subtitleSettingsPresenter.show() },
                 R.drawable.settings_subtitles
-            ).withPanel(settingsPanel { rows -> mSubtitleSettingsPresenter.appendRows(rows) }).markRebuildable()
+            ).withPanel(settingsPanel { rows -> subtitleSettingsPresenter.appendRows(rows) }).markRebuildable()
         )
 
         return items
