@@ -67,7 +67,23 @@
     <!-- App Dialog title tweaks -->
     <dimen name="lb_preference_decor_title_margin_top">10dp</dimen>
     <dimen name="lb_preference_decor_title_margin_bottom">10dp</dimen>
+    <dimen name="lb_preference_decor_title_margin_start">24dp</dimen>
     <dimen name="lb_preference_decor_title_margin_end">24dp</dimen>
+    <dimen name="lb_preference_decor_title_text_height">64dp</dimen>
+    <dimen name="lb_preference_decor_title_text_size">20sp</dimen>
+    <dimen name="lb_preference_decor_title_container_elevation">2dp</dimen>
+    <dimen name="lb_preference_decor_elevation">6dp</dimen>
+    <dimen name="lb_settings_pane_width">360dp</dimen>
+    <!-- Values kept equal to the original preference rows; the modern interface overrides its own -->
+    <dimen name="lb_preference_category_height">40dp</dimen>
+    <dimen name="lb_preference_category_text_size">12sp</dimen>
+    <dimen name="lb_preference_item_padding_start">24dp</dimen>
+    <dimen name="lb_preference_item_padding_end">56dp</dimen>
+    <dimen name="lb_preference_item_icon_margin_end">16dp</dimen>
+    <dimen name="lb_preference_item_primary_text_margin_bottom">2dp</dimen>
+    <dimen name="lb_preference_item_primary_text_size">14sp</dimen>
+    <dimen name="lb_preference_item_text_space_top">14dp</dimen>
+    <dimen name="lb_preference_item_text_space_bottom">13dp</dimen>
     <!-- The line under the title of the comments panel: its number of comments -->
     <dimen name="decor_subtitle_text_size">16sp</dimen>
 

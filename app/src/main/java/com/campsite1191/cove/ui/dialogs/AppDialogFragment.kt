@@ -10,8 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
-import androidx.leanback.preference.LeanbackPreferenceFragment
-import androidx.leanback.preference.LeanbackSettingsFragment
 import androidx.preference.DialogPreference
 import androidx.preference.ListPreference
 import androidx.preference.MultiSelectListPreference
@@ -42,7 +40,7 @@ import java.lang.ref.WeakReference
 
 @Suppress("DEPRECATION")
 class AppDialogFragment :
-    LeanbackSettingsFragment(),
+    DialogPanelFragment(),
     AppDialogView {
     private lateinit var presenter: AppDialogPresenter
     private lateinit var manager: AppPreferenceManager
@@ -306,14 +304,14 @@ class AppDialogFragment :
      */
     override fun startPreferenceFragment(fragment: Fragment) {
         val transaction = childFragmentManager.beginTransaction()
-        val prevFragment = childFragmentManager.findFragmentByTag(PREFERENCE_FRAGMENT_TAG)
+        val prevFragment = childFragmentManager.findFragmentByTag(DialogPanelFragment.PREFERENCE_FRAGMENT_TAG)
         if (prevFragment != null) {
             transaction
                 .addToBackStack(null)
-                .replace(androidx.leanback.preference.R.id.settings_preference_fragment_container, fragment, PREFERENCE_FRAGMENT_TAG)
+                .replace(R.id.dialog_panel_fragment_container, fragment, DialogPanelFragment.PREFERENCE_FRAGMENT_TAG)
         } else {
             transaction
-                .add(androidx.leanback.preference.R.id.settings_preference_fragment_container, fragment, PREFERENCE_FRAGMENT_TAG)
+                .add(R.id.dialog_panel_fragment_container, fragment, DialogPanelFragment.PREFERENCE_FRAGMENT_TAG)
         }
         // Fix possible state loss!!!
         transaction.commitAllowingStateLoss()
@@ -324,7 +322,7 @@ class AppDialogFragment :
      */
     private fun replacePreferenceFragment(fragment: Fragment) {
         childFragmentManager.beginTransaction()
-            .replace(androidx.leanback.preference.R.id.settings_preference_fragment_container, fragment, PREFERENCE_FRAGMENT_TAG)
+            .replace(R.id.dialog_panel_fragment_container, fragment, DialogPanelFragment.PREFERENCE_FRAGMENT_TAG)
             // Fix possible state loss!!!
             .commitAllowingStateLoss()
     }
@@ -383,7 +381,7 @@ class AppDialogFragment :
             }
         }
 
-        val shown = childFragmentManager.findFragmentByTag(PREFERENCE_FRAGMENT_TAG)
+        val shown = childFragmentManager.findFragmentByTag(DialogPanelFragment.PREFERENCE_FRAGMENT_TAG)
 
         if (shown is LeanbackListPreferenceDialogFragment) {
             shown.refreshSelections()
@@ -394,7 +392,7 @@ class AppDialogFragment :
      * The list shown over the preference made of the category (its key, see AppPreferenceManager#initDialogPreference)
      */
     override fun isListShown(category: OptionCategory): Boolean {
-        val shown = childFragmentManager.findFragmentByTag(PREFERENCE_FRAGMENT_TAG)
+        val shown = childFragmentManager.findFragmentByTag(DialogPanelFragment.PREFERENCE_FRAGMENT_TAG)
 
         if (shown !is LeanbackListPreferenceDialogFragment) {
             return false
@@ -409,7 +407,7 @@ class AppDialogFragment :
         presenter.onFinish()
     }
 
-    class AppPreferenceFragment : LeanbackPreferenceFragment() {
+    class AppPreferenceFragment : DialogPanelPreferenceFragment() {
         private var categories: List<OptionCategory>? = null
         private lateinit var extractedContext: Context
         private var manager: AppPreferenceManager? = null
@@ -419,7 +417,7 @@ class AppDialogFragment :
 
         override fun onCreatePreferences(bundle: Bundle?, s: String?) {
             // Note, place in field with different name to avoid field overlapping
-            extractedContext = Helpers.getField(this, "mStyledContext") as Context
+            extractedContext = preferenceManager.context
             // Note, don't use external manager (probable focus lost and visual bugs)
             manager = AppPreferenceManager(extractedContext)
 
@@ -432,7 +430,7 @@ class AppDialogFragment :
             val view = super.onCreateView(inflater, container, savedInstanceState)
 
             if (isTransparent) {
-                // Enable transparent shadow outline on parent (R.id.settings_preference_fragment_container)
+                // Enable transparent shadow outline on parent (R.id.dialog_panel_fragment_container)
                 ViewUtil.enableTransparentDialog(activity, parentFragment?.view)
                 // Enable transparency on child fragment itself (isn't attached to parent yet)
                 ViewUtil.enableTransparentDialog(activity, view)
@@ -512,6 +510,5 @@ class AppDialogFragment :
 
     private companion object {
         private val TAG = AppDialogFragment::class.java.simpleName
-        private const val PREFERENCE_FRAGMENT_TAG = "androidx.leanback.preference.LeanbackSettingsFragment.PREFERENCE_FRAGMENT"
     }
 }

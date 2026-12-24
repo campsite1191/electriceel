@@ -158,7 +158,7 @@ class CommentsPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
         }
 
         if (isTransparent) {
-            // Enable transparent shadow outline on parent (R.id.settings_preference_fragment_container)
+            // Enable transparent shadow outline on parent (R.id.dialog_panel_fragment_container)
             ViewUtil.enableTransparentDialog(activity, parentFragment?.view)
             // Enable transparency on child fragment itself (isn't attached to parent yet)
             ViewUtil.enableTransparentDialog(activity, view)

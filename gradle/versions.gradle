@@ -33,8 +33,6 @@ project.ext {
     coreXVersion = '1.20.0' // keep in step with kotlinCoreXVersion
     appCompatXVersion = '1.8.0'
     leanbackXVersion = '1.2.0'
-    // 1.2.0 removed the preference decor resources the classic layouts and themes use (see leanback_list_preference_fragment)
-    leanbackPreferenceXVersion = '1.0.0'
     annotationXVersion = '1.11.0' // webkit and tvprovider require 1.8.1+, cronet-okhttp 1.9.1, okhttp 5.4+ 1.10.0
     recyclerviewXVersion = '1.4.0' // 1.4.0 requires compileSdk 35+
     preferenceXVersion = '1.2.1'

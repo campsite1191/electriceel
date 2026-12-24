@@ -80,8 +80,8 @@ class SchemesTest {
             val theme = newTheme(themeResId)
             val name = context.resources.getResourceEntryName(themeResId)
 
-            assertEquals(name, androidx.leanback.preference.R.color.lb_preference_decor_list_background, resolveResId(theme, R.attr.PrefPanelBackground))
-            assertEquals(name, androidx.leanback.preference.R.color.lb_preference_item_primary_text_color, resolveResId(theme, R.attr.PrefItemTextColor))
+            assertEquals(name, R.color.lb_preference_decor_list_background, resolveResId(theme, R.attr.PrefPanelBackground))
+            assertEquals(name, R.color.lb_preference_item_primary_text_color, resolveResId(theme, R.attr.PrefItemTextColor))
             assertSameValue(name, theme, androidx.leanback.R.attr.defaultBrandColor, R.attr.PrefTitleBackground)
             assertSameValue(name, theme, android.R.attr.listChoiceIndicatorMultiple, R.attr.PrefCheckBox)
             assertSameValue(name, theme, android.R.attr.listChoiceIndicatorSingle, R.attr.PrefRadioButton)

@@ -24,7 +24,7 @@ import androidx.leanback.widget.BaseGridView
 import androidx.leanback.widget.FocusHighlight
 import androidx.leanback.widget.HorizontalGridView
 import androidx.leanback.widget.ListRow
-import androidx.leanback.widget.VerticalGridView
+import androidx.recyclerview.widget.RecyclerView
 import coil3.transition.CrossfadeDrawable
 import com.campsite1191.cove.R
 import com.campsite1191.cove.browse.adapter.LeanbackVideoGroupAdapter
@@ -233,9 +233,9 @@ object ViewUtil {
         }
 
         // Usually null. Present only on parent fragment.
-        val mainContainer = rootView.findViewById<View>(androidx.leanback.preference.R.id.settings_preference_fragment_container)
+        val mainContainer = rootView.findViewById<View>(R.id.dialog_panel_fragment_container)
         val mainFrame = rootView.findViewById<View>(R.id.main_frame)
-        val itemsContainer = rootView.findViewById<View>(androidx.leanback.preference.R.id.list)
+        val itemsContainer = rootView.findViewById<View>(android.R.id.list)
         val title = rootView.findViewById<View>(R.id.decor_title_container)
         val transparent = ContextCompat.getColor(context, com.campsite1191.cove.R.color.transparent)
         val semiTransparent = ContextCompat.getColor(context, com.campsite1191.cove.R.color.semi_grey)
@@ -247,12 +247,16 @@ object ViewUtil {
         if (mainFrame is LinearLayout) {
             mainFrame.setBackgroundColor(transparent)
         }
-        if (itemsContainer is VerticalGridView) {
+        if (itemsContainer is RecyclerView) {
             // Set background for individual buttons in the list.
             // This is the only way to do this because items haven't been added yet to the container.
-            itemsContainer.setOnChildLaidOutListener { _, view, _, _ ->
-                view.setBackgroundResource(R.drawable.transparent_dialog_item_bg)
-            }
+            itemsContainer.addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
+                override fun onChildViewAttachedToWindow(view: View) {
+                    view.setBackgroundResource(R.drawable.transparent_dialog_item_bg)
+                }
+
+                override fun onChildViewDetachedFromWindow(view: View) = Unit
+            })
         }
         if (title is FrameLayout) {
             title.setBackgroundColor(transparent)
@@ -266,7 +270,7 @@ object ViewUtil {
         }
 
         // Usually null. Present only on parent fragment.
-        val mainContainer = rootView.findViewById<View>(androidx.leanback.preference.R.id.settings_preference_fragment_container)
+        val mainContainer = rootView.findViewById<View>(R.id.dialog_panel_fragment_container)
 
         if (mainContainer is FrameLayout) {
             (mainContainer.layoutParams as FrameLayout.LayoutParams).gravity = Gravity.START

@@ -231,7 +231,6 @@ dependencies {
     implementation 'androidx.core:core-ktx:' + kotlinCoreXVersion
 
     implementation 'androidx.leanback:leanback:' + leanbackXVersion
-    implementation 'androidx.leanback:leanback-preference:' + leanbackPreferenceXVersion
     implementation 'androidx.annotation:annotation:' + annotationXVersion
     implementation 'androidx.recyclerview:recyclerview:' + recyclerviewXVersion
 

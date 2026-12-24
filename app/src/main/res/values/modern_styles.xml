@@ -175,7 +175,7 @@
         <item name="defaultBrandColor">?attr/Background</item>
     </style>
 
-    <style name="Modern.PreferenceThemeOverlay" parent="PreferenceThemeOverlay.v14.Leanback">
+    <style name="Modern.PreferenceThemeOverlay" parent="PanelPreferenceThemeOverlay">
         <item name="preferenceStyle">@style/Modern.Preference</item>
         <item name="preferenceScreenStyle">@style/Modern.Preference</item>
         <item name="dialogPreferenceStyle">@style/Modern.Preference.Dialog</item>
@@ -185,28 +185,28 @@
         <item name="switchPreferenceCompatStyle">@style/Modern.Preference.SwitchCompat</item>
     </style>
 
-    <style name="Modern.Preference" parent="LeanbackPreference">
+    <style name="Modern.Preference" parent="PanelPreference">
         <item name="android:layout">@layout/preference</item>
     </style>
 
-    <style name="Modern.Preference.Dialog" parent="LeanbackPreference.DialogPreference">
+    <style name="Modern.Preference.Dialog" parent="PanelPreference.Dialog">
         <item name="android:layout">@layout/preference</item>
     </style>
 
-    <style name="Modern.Preference.Category" parent="LeanbackPreference.Category">
+    <style name="Modern.Preference.Category" parent="PanelPreference.Category">
         <item name="android:layout">@layout/preference_category</item>
     </style>
 
-    <style name="Modern.Preference.CheckBox" parent="LeanbackPreference.CheckBoxPreference">
+    <style name="Modern.Preference.CheckBox" parent="PanelPreference.CheckBox">
         <item name="android:layout">@layout/preference</item>
     </style>
 
-    <style name="Modern.Preference.Switch" parent="LeanbackPreference.SwitchPreference">
+    <style name="Modern.Preference.Switch" parent="PanelPreference.Switch">
         <item name="android:layout">@layout/preference</item>
         <item name="android:widgetLayout">@layout/preference_widget_switch</item>
     </style>
 
-    <style name="Modern.Preference.SwitchCompat" parent="LeanbackPreference.SwitchPreferenceCompat">
+    <style name="Modern.Preference.SwitchCompat" parent="PanelPreference.SwitchCompat">
         <item name="android:layout">@layout/preference</item>
     </style>
 

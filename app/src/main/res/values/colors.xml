@@ -81,6 +81,11 @@
     <color name="lb_speech_orb_not_recording_pulsed">@color/orb_bright_color</color>
     <color name="lb_speech_orb_not_recording_icon">@color/orb_icon_color</color>
 
+    <!-- Dialog preference panel colors: app copies of the values the Leanback preference library had -->
+    <color name="lb_preference_decor_list_background">#FF202124</color>
+    <color name="lb_preference_item_primary_text_color_default">#EEEEEE</color>
+    <color name="lb_preference_item_primary_text_color_disabled">#4DEEEEEE</color>
+    <color name="lb_preference_item_secondary_text_color_default">#B3EEEEEE</color>
     <!-- A channel's avatar in a side panel row while it loads, on light and dark panels (see ButtonPreference) -->
     <color name="preference_avatar_placeholder">#80808080</color>
     <!-- The key tester's lesser lines (see key_tester.xml) -->
