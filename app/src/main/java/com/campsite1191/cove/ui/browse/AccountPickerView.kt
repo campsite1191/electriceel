@@ -4,10 +4,6 @@
 
 package com.campsite1191.cove.ui.browse
 
-import android.annotation.SuppressLint
-import android.content.Context
-import android.view.ViewGroup
-import android.widget.FrameLayout
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -55,7 +51,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -77,54 +72,8 @@ import com.campsite1191.cove.ui.components.ambientBackdropGlow
 import com.campsite1191.cove.util.ImageRefresh
 
 /** Profile picker: expressive Compose profile cards, add account tile, and guest action. */
-@SuppressLint("ViewConstructor")
-class AccountPickerView(context: Context) : FrameLayout(context) {
-    interface Listener {
-        fun onAccountSelected(account: Account?)
-        fun onAccountSettings()
-        fun onAddAccount()
-    }
-
-    private var listener: Listener? = null
-    private var accounts by mutableStateOf<List<Account>>(emptyList())
-    private var focusGeneration by mutableIntStateOf(0)
-
-    init {
-        isClickable = true
-        val composeView = ComposeView(context).apply {
-            setContent {
-                CoveTheme {
-                    AccountPickerContent(
-                        accounts = accounts,
-                        focusGeneration = focusGeneration,
-                        onSelect = { account -> listener?.onAccountSelected(account) },
-                        onSettings = { listener?.onAccountSettings() },
-                        onAdd = { listener?.onAddAccount() }
-                    )
-                }
-            }
-        }
-        addView(composeView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-    }
-
-    fun updateListener(listener: Listener?) {
-        this.listener = listener
-    }
-
-    fun updateAccounts(accounts: List<Account>?) {
-        this.accounts = accounts.orEmpty()
-        focusGeneration++
-    }
-
-    companion object {
-        fun inflate(parent: ViewGroup): AccountPickerView = AccountPickerView(parent.context).also {
-            it.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        }
-    }
-}
-
 @Composable
-private fun AccountPickerContent(
+internal fun AccountPickerOverlay(
     accounts: List<Account>,
     focusGeneration: Int,
     onSelect: (Account?) -> Unit,

@@ -2,9 +2,6 @@
 
 package com.campsite1191.cove.ui.components
 
-import android.annotation.SuppressLint
-import android.content.Context
-import android.widget.FrameLayout
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
@@ -35,46 +32,19 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.campsite1191.cove.R
-import com.campsite1191.cove.ui.components.CoveTheme
 
-@SuppressLint("ViewConstructor") // Created with its message and callback in code; never inflated from a layout.
-internal class SignInPromptView(
-    context: Context,
-    message: String,
-    actionText: String,
-    onAction: () -> Unit
-) : FrameLayout(context) {
-    private val focusState = SignInPromptFocusState()
-
-    init {
-        val composeView = ComposeView(context).apply {
-            setContent {
-                CoveTheme {
-                    SignInPromptContent(message, actionText, onAction, focusState)
-                }
-            }
-        }
-        addView(composeView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-    }
-
-    fun requestActionFocus() {
-        focusState.shouldRequestActionFocus = true
-    }
-}
-
-private class SignInPromptFocusState {
+internal class SignInPromptFocusState {
     val actionRequester = FocusRequester()
     var shouldRequestActionFocus by mutableStateOf(false)
 }
 
 @Composable
-private fun SignInPromptContent(
+internal fun SignInPromptContent(
     message: String,
     actionText: String,
     onAction: () -> Unit,

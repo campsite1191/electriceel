@@ -2,10 +2,7 @@
 
 package com.campsite1191.cove.ui.browse
 
-import android.annotation.SuppressLint
 import android.content.Context
-import android.view.View
-import android.widget.FrameLayout
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,6 +17,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -31,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
@@ -88,13 +85,11 @@ internal data class FocusRequest(val key: String, val generation: Long)
  * its state in a StateFlow: ShelfListModel applies the VideoGroup actions, every change publishes
  * an immutable snapshot the content collects.
  */
-@SuppressLint("ViewConstructor") // Created with its presenter in code; never inflated from a layout.
 class ComposeRowsSection(
-    context: Context,
-    private val presenter: VideoGroupPresenter,
-    createView: Boolean = true
-) : FrameLayout(context),
-    Section {
+    private val context: Context,
+    private val presenter: VideoGroupPresenter
+) : Section {
+    private val resources = context.resources
     private var scope = createScope()
     private var applyingModel = false
     private val model = ShelfListModel(object : ShelfListModel.Listener {
@@ -127,17 +122,23 @@ class ComposeRowsSection(
     val hasCardFocus: Boolean
         get() = focusedCardKey != null
 
-    init {
-        if (createView) {
-            val composeView = ComposeView(context)
-            composeView.setContent { CoveTheme { RowsContent(this) } }
-            addView(composeView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        }
-    }
-
     private fun createScope() = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
-    override val view: View get() = this
+    @Composable
+    override fun Content() {
+        DisposableEffect(this) {
+            ensureActive()
+            onDispose { dispose() }
+        }
+        RowsContent(this)
+    }
+
+    internal fun ensureActive() {
+        if (!scope.isActive) {
+            scope = createScope()
+            publish()
+        }
+    }
 
     internal fun scaleTileSize(pixels: Int): Int = (pixels * tileSizeScale).roundToInt()
 
@@ -177,7 +178,7 @@ class ComposeRowsSection(
     /**
      * Releases the publishing scope of a section rendered directly in another Compose host.
      */
-    fun dispose() {
+    override fun dispose() {
         scope.cancel()
         focusedCardKey = null
     }
@@ -285,9 +286,9 @@ class ComposeRowsSection(
         presenter.onVideoItemLongClicked(video)
     }
 
-    fun isAtStartEdge(): Boolean = focusedItemIndex == 0
+    override fun isAtStartEdge(): Boolean = focusedItemIndex == 0
 
-    fun isAtTopEdge(): Boolean = focusedShelfIndex == 0
+    override fun isAtTopEdge(): Boolean = focusedShelfIndex == 0
 
     fun isAtBottomEdge(): Boolean = focusedShelfIndex >= _state.value.shelves.lastIndex
 
@@ -366,19 +367,6 @@ class ComposeRowsSection(
                 focusContent()
             }
         }
-    }
-
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        if (!scope.isActive) {
-            scope = createScope()
-            publish()
-        }
-    }
-
-    override fun onDetachedFromWindow() {
-        super.onDetachedFromWindow()
-        scope.cancel()
     }
 }
 

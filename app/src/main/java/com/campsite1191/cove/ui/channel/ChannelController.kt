@@ -2,12 +2,9 @@ package com.campsite1191.cove.ui.channel
 
 import android.content.Context
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.TextUtils
-import android.view.Gravity
-import android.view.View
-import android.view.ViewGroup
-import android.view.ViewTreeObserver
-import android.widget.FrameLayout
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.LinearEasing
@@ -58,7 +55,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
@@ -78,12 +74,9 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter
-import com.campsite1191.cove.ui.browse.RowsView
-import com.campsite1191.cove.ui.components.CoveTheme
+import com.campsite1191.cove.ui.browse.ComposeRowsSection
 import com.campsite1191.cove.ui.components.LocalIsOledScheme
-import com.campsite1191.cove.ui.components.Spinner
 import com.campsite1191.cove.ui.common.ScreenController
-import com.campsite1191.cove.ui.components.Theme
 import com.campsite1191.cove.ui.search.VoiceMic
 import com.campsite1191.cove.ui.search.VoiceSearch
 import com.campsite1191.cove.util.SimpleEditDialog
@@ -115,15 +108,13 @@ class ChannelController(context: Context) :
         get() = requireNotNull(videoMenuPresenterBacking)
         set(value) { videoMenuPresenterBacking = value }
     private var crashRestorer: CrashRestorer by Delegates.notNull()
-    private var pageBacking: View? = null
-    private var page: View
-        get() = requireNotNull(pageBacking)
-        set(value) { pageBacking = value }
-    private var rowsBacking: RowsView? = null
-    private var rows: RowsView
-        get() = requireNotNull(rowsBacking)
-        set(value) { rowsBacking = value }
-    private var progress: View? = null
+    private val handler = Handler.createAsync(Looper.getMainLooper())
+    val rows: ComposeRowsSection by lazy {
+        ComposeRowsSection(hostContext, presenter).apply {
+            updateContentLeft(resources.getDimensionPixelSize(R.dimen.channel_left))
+            updateEnlargeFocusedShelf(false)
+        }
+    }
     private var voiceBacking: VoiceSearch? = null
     private var voice: VoiceSearch
         get() = requireNotNull(voiceBacking)
@@ -132,17 +123,31 @@ class ChannelController(context: Context) :
     private var artUrl: String? = null
     private var avatarUrl: String? = null
 
-    private var uiArtUrl by mutableStateOf<String?>(null)
-    private var uiAvatarUrl by mutableStateOf<String?>(null)
-    private var uiName by mutableStateOf<String?>(null)
-    private var uiInfo by mutableStateOf<String?>(null)
-    private var uiSubscribed by mutableStateOf(false)
-    private var uiSearchVisible by mutableStateOf(false)
-    private var uiListening by mutableStateOf(false)
-    private var uiSearchText by mutableStateOf("")
-    private var uiInRows by mutableStateOf(false)
-    private var uiPageVisible by mutableStateOf(true)
-    private var uiActionFocusGen by mutableIntStateOf(0)
+    var uiArtUrl by mutableStateOf<String?>(null)
+        private set
+    var uiAvatarUrl by mutableStateOf<String?>(null)
+        private set
+    var uiName by mutableStateOf<String?>(null)
+        private set
+    var uiInfo by mutableStateOf<String?>(null)
+        private set
+    var uiSubscribed by mutableStateOf(false)
+        private set
+    var uiSearchVisible by mutableStateOf(false)
+        private set
+    var uiListening by mutableStateOf(false)
+        private set
+    var uiSearchText by mutableStateOf("")
+        private set
+    var uiInRows by mutableStateOf(false)
+        private set
+    var uiPageVisible by mutableStateOf(true)
+        private set
+    var uiActionFocusGen by mutableIntStateOf(0)
+        private set
+    var uiLoading by mutableStateOf(false)
+        private set
+    private var rowsFocused = false
 
     // What the page waits for, so it shows complete at once (see showPageIfLoaded): its rows, its art, its avatar, the images of its
     // first cards
@@ -157,104 +162,16 @@ class ChannelController(context: Context) :
 
     // The page the waits are for, not one of a channel opened before (see clear)
     private var pageId = 0
-    private var cardsWait: ViewTreeObserver.OnPreDrawListener? = null
     private var isFragmentCreated = false
-    private val focusListener = ViewTreeObserver.OnGlobalFocusChangeListener { _, newFocus -> onFocusMoved(newFocus) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         crashRestorer = CrashRestorer(context, savedInstanceState)
         isFragmentCreated = true
         presenter.view = this
-    }
-
-    override fun onCreateView(savedInstanceState: Bundle?): View {
-        val res = resources
-        val root = FrameLayout(context).apply { clipChildren = false }
         uiSearchVisible = mainUIData.isChannelSearchBarEnabled
         uiSearchText = context.getString(R.string.settings_search)
-
-        val backdropCompose = ComposeView(context).apply {
-            isFocusable = false
-            isFocusableInTouchMode = false
-            setContent {
-                CoveTheme {
-                    ChannelBackdrop(
-                        artUrl = uiArtUrl,
-                        inRows = uiInRows,
-                        pageVisible = uiPageVisible,
-                        onArtFinished = { hasArt ->
-                            if (isArtLoading) {
-                                isArtLoading = false
-                                this@ChannelController.hasArt = hasArt
-                                showPageIfLoaded()
-                            }
-                        }
-                    )
-                }
-            }
-        }
-        root.addView(backdropCompose, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-
-        val page = FrameLayout(context).apply {
-            id = R.id.channel_page
-            clipChildren = false
-            layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
-        }
-        this.page = page
-
-        val rowsContainer = FrameLayout(context).apply {
-            id = R.id.channel_rows
-            layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, res.getDimensionPixelSize(R.dimen.channel_rows_height)).apply {
-                topMargin = res.getDimensionPixelSize(R.dimen.channel_rows_top)
-            }
-        }
-        rows = RowsView(requireContext(), presenter)
-        rows.updateContentLeft(res.getDimensionPixelSize(R.dimen.channel_left))
-        rows.updateEnlargeFocusedShelf(false)
-        rowsContainer.addView(rows)
-        page.addView(rowsContainer)
-
-        val headerCompose = ComposeView(context).apply {
-            setContent {
-                CoveTheme {
-                    ChannelChromeOverlay(
-                        name = uiName,
-                        info = uiInfo,
-                        avatarUrl = uiAvatarUrl,
-                        subscribed = uiSubscribed,
-                        searchVisible = uiSearchVisible,
-                        listening = uiListening,
-                        searchText = uiSearchText,
-                        inRows = uiInRows,
-                        pageVisible = uiPageVisible,
-                        actionFocusGen = uiActionFocusGen,
-                        onAvatarFinished = {
-                            if (isAvatarLoading) {
-                                isAvatarLoading = false
-                                showPageIfLoaded()
-                            }
-                        },
-                        onPlay = { firstVideo?.let { presenter.onVideoItemClicked(it) } },
-                        onToggleSubscribe = {
-                            presenter.toggleSubscribe()
-                            updateSubscribeButton()
-                        },
-                        onLongSubscribe = {
-                            presenter.channelProp?.let { videoMenuPresenter.also { menu -> menu.context = context }.showMenu(it) }
-                        },
-                        onSort = { presenter.onSearchSettingsClicked() },
-                        onSearchClick = { showSearchKeyboard() },
-                        onVoiceClick = { voice.start() },
-                        onDownToRows = { rows.focusContent() }
-                    )
-                }
-            }
-        }
-        page.addView(headerCompose, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-        root.addView(page)
-
         voice = VoiceSearch(
-            requireContext(),
+            hostContext,
             object : VoiceSearch.Callback {
                 override fun onListening(listening: Boolean) {
                     uiListening = listening
@@ -276,20 +193,9 @@ class ChannelController(context: Context) :
                 }
             }
         )
-
-        val spinner = Spinner.createView(context, contained = false).apply {
-            id = R.id.channel_progress
-            visibility = View.GONE
-            layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER)
-        }
-        progress = spinner
-        root.addView(spinner)
-        rootView = root
-        return root
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        view.viewTreeObserver.addOnGlobalFocusChangeListener(focusListener)
+    fun onStartUi() {
         presenter.onViewInitialized()
         crashRestorer.restoreHeader { idx, _ -> updatePosition(idx) }
         crashRestorer.restorePlayback()
@@ -298,14 +204,16 @@ class ChannelController(context: Context) :
     }
 
     override fun onPause() {
+        super.onPause()
         if ((voiceBacking != null)) voice.stop()
     }
 
-    override fun onSaveInstanceState( outState: Bundle) {
+    override fun onSaveInstanceState(outState: Bundle) {
         crashRestorer.persistHeaderIndex(outState, rows.positionValue)
     }
 
     override fun onResume() {
+        super.onResume()
         if (!isFragmentCreated) {
             presenter.onViewResumed()
         }
@@ -314,11 +222,10 @@ class ChannelController(context: Context) :
         updateSubscribeButton()
     }
 
-    override fun onDestroyView() {
-        view?.viewTreeObserver?.removeOnGlobalFocusChangeListener(focusListener)
-    }
-
     override fun onDestroy() {
+        super.onDestroy()
+        handler.removeCallbacksAndMessages(null)
+        rows.dispose()
         // The activity of another skin may have taken its place already (see Skins)
         if (!presenter.isReplacedView(this)) {
             presenter.onViewDestroyed()
@@ -327,6 +234,55 @@ class ChannelController(context: Context) :
 
     fun onFinish() {
         presenter.onFinish()
+    }
+
+    fun onArtFinished(hasArt: Boolean) {
+        if (isArtLoading) {
+            isArtLoading = false
+            this.hasArt = hasArt
+            showPageIfLoaded()
+        }
+    }
+
+    fun onAvatarFinished() {
+        if (isAvatarLoading) {
+            isAvatarLoading = false
+            showPageIfLoaded()
+        }
+    }
+
+    fun onPlayClicked() {
+        firstVideo?.let { presenter.onVideoItemClicked(it) }
+    }
+
+    fun onToggleSubscribeClicked() {
+        presenter.toggleSubscribe()
+        updateSubscribeButton()
+    }
+
+    fun onLongSubscribeClicked() {
+        presenter.channelProp?.let { videoMenuPresenter.also { menu -> menu.context = context }.showMenu(it) }
+    }
+
+    fun onSortClicked() {
+        presenter.onSearchSettingsClicked()
+    }
+
+    fun onSearchClicked() {
+        showSearchKeyboard()
+    }
+
+    fun onVoiceClicked() {
+        voice.start()
+    }
+
+    fun onDownToRows() {
+        rows.focusContent()
+    }
+
+    fun onRowsFocusChanged(focused: Boolean) {
+        rowsFocused = focused
+        uiInRows = focused
     }
 
     // ChannelView
@@ -376,7 +332,6 @@ class ChannelController(context: Context) :
         isArtLoading = false
         isAvatarLoading = false
         isCardsLoading = true
-        cardsWait = null
         rows.clear()
         uiArtUrl = null
         uiAvatarUrl = null
@@ -403,53 +358,28 @@ class ChannelController(context: Context) :
      * Hidden while it loads: transparent, so it keeps its place and its focus. The spinner meanwhile.
      */
     private fun showPage(show: Boolean) {
-        if (!(pageBacking != null)) {
-            return
-        }
-
         isPageShown = show
         uiPageVisible = show
-        page.alpha = if (show) 1f else 0f
         updateProgressBar()
     }
 
     private fun updateProgressBar() {
-        progress?.visibility = if (isLoading || !isPageShown) View.VISIBLE else View.GONE
+        uiLoading = isLoading || !isPageShown
     }
 
     /**
      * The cards of the first rows, bound in the layout after the rows came: waits for them, then the shelves in place
      */
     private fun waitForCards() {
-        if (cardsWait != null) {
-            return
-        }
-
         val waitPageId = pageId
-        cardsWait = object : ViewTreeObserver.OnPreDrawListener {
-            override fun onPreDraw(): Boolean {
-                rows.viewTreeObserver.removeOnPreDrawListener(this)
-
-                if (cardsWait === this) {
-                    cardsWait = null
+        handler.post {
+            rows.runWhenSettled {
+                if (waitPageId == this@ChannelController.pageId && isCardsLoading) {
+                    isCardsLoading = false
+                    showPageIfLoaded()
                 }
-
-                // The shelves in place: the ones just inserted fade in
-                rows.runWhenSettled {
-                    // Not the cards of a channel opened before (see clear)
-                    if (waitPageId == this@ChannelController.pageId && isCardsLoading) {
-                        isCardsLoading = false
-                        showPageIfLoaded()
-                    }
-                }
-
-                return true
             }
         }
-        rows.viewTreeObserver.addOnPreDrawListener(cardsWait)
-        // A frame even when nothing else changes (e.g. no rows came): the spinner animates without one, and the hidden page isn't
-        // drawn, so a layout rather than an invalidate
-        rows.requestLayout()
     }
 
     private fun loadArt(url: String) {
@@ -504,48 +434,18 @@ class ChannelController(context: Context) :
      * @return true if consumed
      */
     fun onUpKey(): Boolean {
-        if (rowsBacking == null || !rows.view.hasFocus() || rows.positionValue > 0) {
+        if (!rowsFocused || rows.positionValue > 0) {
             return false
         }
 
         uiActionFocusGen++
         return true
     }
-
-    /**
-     * Shelves scroll the page up and the header fades out, like the reference.
-     */
-    private fun onFocusMoved(focused: View?) {
-        if (pageBacking == null || focused == null) {
-            return
-        }
-
-        val inRows = isInside(focused, rows)
-        uiInRows = inRows
-        val target = if (inRows) resources.getDimension(R.dimen.channel_rows_focused_top) - resources.getDimension(R.dimen.channel_rows_top) else 0f
-
-        if (page.translationY != target) {
-            page.animate().translationY(target).setDuration(Theme.ANIM_SCROLL_MS.toLong()).interpolator = Theme.scrollInterpolator()
-        }
-    }
-
-    private companion object {
-        private fun isInside(view: View, parent: View): Boolean {
-            var current: View? = view
-            while (current != null) {
-                if (current == parent) {
-                    return true
-                }
-                current = current.parent as? View
-            }
-            return false
-        }
-    }
 }
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ChannelBackdrop(
+internal fun ChannelBackdrop(
     artUrl: String?,
     inRows: Boolean,
     pageVisible: Boolean,
@@ -593,7 +493,7 @@ private fun ChannelBackdrop(
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ChannelChromeOverlay(
+internal fun ChannelChromeOverlay(
     name: String?,
     info: String?,
     avatarUrl: String?,

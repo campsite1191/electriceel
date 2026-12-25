@@ -4,10 +4,7 @@
 
 package com.campsite1191.cove.ui.browse
 
-import android.annotation.SuppressLint
 import android.content.Context
-import android.view.View
-import android.widget.FrameLayout
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
@@ -64,7 +61,6 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
@@ -97,37 +93,27 @@ import kotlinx.coroutines.flow.distinctUntilChanged
  * Settings page in Compose M3 Expressive: title, search pill with fuzzy catalog search & history,
  * segmented category list on the start side, and MaterialShapes.Cookie9Sided preview card on the end side.
  */
-@SuppressLint("ViewConstructor")
-class SettingsView(context: Context, title: CharSequence) :
-    FrameLayout(context),
-    Section {
+class SettingsView(
+    private val context: Context,
+    title: CharSequence
+) : Section {
     private val titleText = title.sentenceCase()?.toString() ?: ""
     private var items by mutableStateOf<List<SettingsItem>>(emptyList())
     private var lastIndex by mutableIntStateOf(0)
     private var focusRequestGen by mutableIntStateOf(0)
-    private val offsetTop = resources.getDimensionPixelSize(R.dimen.first_shelf_y)
+    private var historyButtonFocused by mutableStateOf(false)
 
-    init {
-        val composeView = ComposeView(context).apply {
-            setContent {
-                CoveTheme {
-                    SettingsSectionContent(
-                        title = titleText,
-                        items = items,
-                        selectedIndex = lastIndex,
-                        focusRequestGen = focusRequestGen,
-                        onSelectedIndexChanged = { lastIndex = it },
-                        onOpenItem = { openItem(it) }
-                    )
-                }
-            }
-        }
-        addView(composeView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-    }
-
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val height = MeasureSpec.getSize(heightMeasureSpec) + offsetTop
-        super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
+    @Composable
+    override fun Content() {
+        SettingsSectionContent(
+            title = titleText,
+            items = items,
+            selectedIndex = lastIndex,
+            focusRequestGen = focusRequestGen,
+            onSelectedIndexChanged = { lastIndex = it },
+            onHistoryFocusChanged = { historyButtonFocused = it },
+            onOpenItem = { openItem(it) }
+        )
     }
 
     fun update(group: SettingsGroup?) {
@@ -153,7 +139,9 @@ class SettingsView(context: Context, title: CharSequence) :
         }
     }
 
-    override val view: View get() = this
+    override fun isAtStartEdge(): Boolean = !historyButtonFocused
+
+    override fun isAtTopEdge(): Boolean = false
 
     override fun update(group: VideoGroup?) = Unit
 
@@ -186,6 +174,7 @@ private fun SettingsSectionContent(
     selectedIndex: Int,
     focusRequestGen: Int,
     onSelectedIndexChanged: (Int) -> Unit,
+    onHistoryFocusChanged: (Boolean) -> Unit,
     onOpenItem: (SettingsItem) -> Unit
 ) {
     val context = LocalContext.current
@@ -249,6 +238,7 @@ private fun SettingsSectionContent(
             onToggleHistory = {
                 if (searchQuery.isBlank()) showHistory = !showHistory
             },
+            onHistoryFocusChanged = onHistoryFocusChanged,
             requester = searchFieldRequester,
             onDown = {
                 val target = when {
@@ -457,6 +447,7 @@ private fun SettingsSearchRow(
     query: String,
     onQueryChanged: (String) -> Unit,
     onToggleHistory: () -> Unit,
+    onHistoryFocusChanged: (Boolean) -> Unit,
     requester: FocusRequester,
     onDown: () -> Unit
 ) {
@@ -563,7 +554,8 @@ private fun SettingsSearchRow(
             contentColor = colorScheme.onSurfaceVariant,
             focusedContainerColor = colorScheme.inverseSurface,
             focusedContentColor = colorScheme.inverseOnSurface,
-            focusedScale = 1.06f
+            focusedScale = 1.06f,
+            onFocusChanged = onHistoryFocusChanged
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_history),

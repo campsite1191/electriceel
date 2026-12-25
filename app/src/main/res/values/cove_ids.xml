@@ -45,15 +45,4 @@
     <item name="player_details_title" type="id" />
     <item name="player_details_subtitle" type="id" />
     <item name="player_details_body" type="id" />
-    <item name="channel_page" type="id" />
-    <item name="channel_rows" type="id" />
-    <item name="channel_progress" type="id" />
-    <item name="top_bar_mic" type="id" />
-    <item name="top_bar_search" type="id" />
-    <item name="top_bar_kind_toggle" type="id" />
-    <item name="browse_content" type="id" />
-    <item name="browse_progress" type="id" />
-    <item name="settings_search_field" type="id" />
-    <item name="settings_search_empty" type="id" />
-    <item name="settings_search_results" type="id" />
 </resources>

@@ -58,7 +58,7 @@ def gitBuildId = {
 def asJavaString = { String value -> value.isEmpty() ? 'null' : "\"${value}\"" }
 
 android {
-    namespace 'com.campsite1191.cove'
+    namespace = 'com.campsite1191.cove'
     // FIX: Default interface methods are only supported starting with Android N (--min-api 24)
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_26
@@ -72,7 +72,7 @@ android {
         localeFilters += ["en"]
     }
 
-    compileSdkVersion project.properties.compileSdkVersion
+    compileSdkVersion rootProject.ext.compileSdkVersion
     testOptions {
         unitTests {
             includeAndroidResources = true
@@ -87,14 +87,14 @@ android {
             }
         }
     }
-    ndkVersion "30.0.16248370" // reduce size of the *.so files (stripping debug symbols)
+    ndkVersion = "30.0.16248370" // reduce size of the *.so files (stripping debug symbols)
     
     defaultConfig {
         // values linked with applicationId: searchable.searchSuggestAuthority, searchable.searchSuggestIntentData, VideoContract.CONTENT_AUTHORITY
         // The id the app has always been installed under: an update must install over it.
         applicationId "com.campsite1191.cove"
-        minSdkVersion project.properties.minSdkVersion
-        targetSdkVersion project.properties.targetSdkVersion
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 2487
         versionName "32.97.1"
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
@@ -107,11 +107,11 @@ android {
     // armeabi-v7a backward compatible with arm64-v8a, x86 -> x86_64 etc
     splits {
         abi {
-            enable true
+            enable = true
             reset()
             // The TV boxes take armeabi-v7a; the TV emulator on Apple Silicon needs arm64-v8a (-Pabi=arm64-v8a)
-            include project.hasProperty('abi') ? project.abi : 'armeabi-v7a'
-            universalApk false
+            include(project.findProperty('abi') ?: 'armeabi-v7a')
+            universalApk = false
         }
     }
 
@@ -128,7 +128,7 @@ android {
     
     buildTypes {
         release {
-            shrinkResources true
+            shrinkResources = true
             minifyEnabled true
 
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -146,7 +146,7 @@ android {
     }
 
     lint {
-        abortOnError true
+        abortOnError = true
         // Dead resources and ids are errors (lint.xml): the ones there were are in the baseline, made on the first run
         baseline = file('lint-baseline.xml')
         // Dead resources and ids are errors (lint.xml): the ones there were are in the baseline, made on the first run

@@ -1,10 +1,6 @@
 package com.campsite1191.cove.ui.components
 
-import android.annotation.SuppressLint
 import android.content.Context
-import android.view.View
-import android.view.ViewGroup
-import android.widget.FrameLayout
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,18 +44,87 @@ import com.campsite1191.cove.model.errors.SignInError
 import com.campsite1191.cove.util.ErrorMessages
 
 /**
+ * Pure Compose state model for empty, error, and sign-in pages.
+ */
+internal sealed interface StatePageModel {
+    @Composable
+    fun Content()
+
+    fun requestActionFocus(): Boolean
+}
+
+private class SignInPromptModel(
+    private val message: String,
+    private val actionText: String,
+    private val onAction: () -> Unit
+) : StatePageModel {
+    private val focusState = SignInPromptFocusState()
+
+    @Composable
+    override fun Content() {
+        SignInPromptContent(message, actionText, onAction, focusState)
+    }
+
+    override fun requestActionFocus(): Boolean {
+        focusState.shouldRequestActionFocus = true
+        return true
+    }
+}
+
+private class MessageStateModel(
+    private val iconRes: Int,
+    private val isError: Boolean,
+    private val title: String,
+    private val body: String?,
+    private val details: String?,
+    private val primaryLabel: String?,
+    private val primaryAction: Runnable?,
+    private val secondaryLabel: String?,
+    private val secondaryAction: Runnable?
+) : StatePageModel {
+    private val focusRequester = FocusRequester()
+    private var shouldRequestFocus by mutableStateOf(false)
+
+    @Composable
+    override fun Content() {
+        StatePageContent(
+            iconRes = iconRes,
+            isError = isError,
+            title = title,
+            body = body,
+            details = details,
+            primaryLabel = primaryLabel,
+            primaryAction = primaryAction,
+            secondaryLabel = secondaryLabel,
+            secondaryAction = secondaryAction,
+            focusRequester = focusRequester,
+            shouldRequestFocus = shouldRequestFocus,
+            onFocusHandled = { shouldRequestFocus = false }
+        )
+    }
+
+    override fun requestActionFocus(): Boolean {
+        if ((primaryLabel.isNullOrEmpty() || primaryAction == null) &&
+            (secondaryLabel.isNullOrEmpty() || secondaryAction == null)
+        ) {
+            return false
+        }
+        shouldRequestFocus = true
+        return true
+    }
+}
+
+/**
  * Empty, error and sign in states of a page, built from the error data of the presenters.
  */
 internal object StatePage {
     /**
      * @param retry loads the page again, null to hide "Try again"
      */
-    fun create(context: Context, parent: ViewGroup, data: ErrorData, retry: Runnable?): View {
+    fun create(context: Context, data: ErrorData, retry: Runnable?): StatePageModel {
         val action: Runnable = { data.onAction() }
         if (data is SignInError) {
-            return SignInPromptView(context, data.message.orEmpty(), data.actionText.orEmpty(), data::onAction).apply {
-                layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-            }
+            return SignInPromptModel(data.message.orEmpty(), data.actionText.orEmpty(), data::onAction)
         }
 
         val isEmptyState = data is CategoryEmptyError && isEmpty(data.error)
@@ -107,8 +171,7 @@ internal object StatePage {
             secondaryAction = null
         }
 
-        return StatePageView(
-            context = context,
+        return MessageStateModel(
             iconRes = iconRes,
             isError = isErrorState,
             title = titleText,
@@ -118,74 +181,17 @@ internal object StatePage {
             primaryAction = primaryAction,
             secondaryLabel = secondaryLabel,
             secondaryAction = secondaryAction
-        ).apply {
-            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        }
+        )
     }
 
     /**
      * @return true if the page has an action and it took the focus
      */
-    fun focus(page: View): Boolean {
-        if (page is SignInPromptView) {
-            page.requestActionFocus()
-            return true
-        }
-        if (page is StatePageView) {
-            page.requestActionFocus()
-            return true
-        }
-        return false
-    }
+    fun focus(page: StatePageModel): Boolean = page.requestActionFocus()
 
     private fun isEmpty(error: Throwable?): Boolean = error == null || ErrorMessages.isEmptyResult(error)
 
     private fun trimEnd(title: String): String = if (title.endsWith(".")) title.substring(0, title.length - 1) else title
-}
-
-@SuppressLint("ViewConstructor")
-private class StatePageView(
-    context: Context,
-    iconRes: Int,
-    isError: Boolean,
-    title: String,
-    body: String?,
-    details: String?,
-    primaryLabel: String?,
-    primaryAction: Runnable?,
-    secondaryLabel: String?,
-    secondaryAction: Runnable?
-) : FrameLayout(context) {
-    private val focusRequester = FocusRequester()
-    private var shouldRequestFocus by mutableStateOf(false)
-
-    init {
-        val composeView = ComposeView(context).apply {
-            setContent {
-                CoveTheme {
-                    StatePageContent(
-                        iconRes = iconRes,
-                        isError = isError,
-                        title = title,
-                        body = body,
-                        details = details,
-                        primaryLabel = primaryLabel,
-                        primaryAction = primaryAction,
-                        secondaryLabel = secondaryLabel,
-                        secondaryAction = secondaryAction,
-                        focusRequester = focusRequester,
-                        shouldRequestFocus = shouldRequestFocus,
-                        onFocusHandled = { shouldRequestFocus = false }
-                    )
-                }
-            }
-        }
-        addView(composeView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-    }
-
-    fun requestActionFocus() {
-        shouldRequestFocus = true
-    }
 }
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)

@@ -1,9 +1,6 @@
 package com.campsite1191.cove.ui.browse
 
-import android.annotation.SuppressLint
 import android.content.Context
-import android.view.View
-import android.widget.FrameLayout
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -18,6 +15,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -29,7 +27,6 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.style.TextOverflow
@@ -72,12 +69,10 @@ internal data class GridScrollRequest(val index: Int, val generation: Long)
  * Grid section in Jetpack Compose: the groups' videos merged into one stream of tiles, wrapped in columns.
  * Supports the read-only grid and the host settings of the Cove grid (tile sizes, message, shorts and soft replace).
  */
-@SuppressLint("ViewConstructor") // Created with its presenter in code; never inflated from a layout.
 class GridView(
-    context: Context,
+    private val context: Context,
     private val presenter: VideoGroupPresenter
-) : FrameLayout(context),
-    Section {
+) : Section {
     private var scope = createScope()
     private val adapter = VideoGroupObjectAdapter()
     private val resources = context.resources
@@ -104,7 +99,9 @@ class GridView(
     internal var selectedIndex by mutableIntStateOf(0)
         private set
     internal var onAmbientColorChanged: (androidx.compose.ui.graphics.Color) -> Unit = {}
+    internal var onFocusStateChanged: ((Boolean) -> Unit)? = null
     private var gridFocused = false
+    val hasGridFocus: Boolean get() = gridFocused
     internal var contentStartPx by mutableIntStateOf(contentLeftPx)
         private set
     internal var messageText by mutableStateOf<String?>(null)
@@ -122,9 +119,27 @@ class GridView(
             Tiles.size(context, R.dimen.tile_thumb_height_row)
         )
         adapter.updateOnFiltered { publish() }
-        val composeView = ComposeView(context)
-        composeView.setContent { CoveTheme { GridContent(this) } }
-        addView(composeView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+    }
+
+    @Composable
+    override fun Content() {
+        DisposableEffect(this) {
+            ensureActive()
+            onDispose { dispose() }
+        }
+        GridContent(this)
+    }
+
+    internal fun ensureActive() {
+        if (!scope.isActive) {
+            scope = createScope()
+            publish()
+        }
+    }
+
+    override fun dispose() {
+        scope.cancel()
+        gridFocused = false
     }
 
     private fun createScope() = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -134,8 +149,6 @@ class GridView(
         tileWidthPx = width
         tileHeightPx = thumbHeight
     }
-
-    override val view: View get() = this
 
     /**
      * Explains the section above its tiles (e.g. Blocked AI Channels), as the legacy grid does.
@@ -290,9 +303,9 @@ class GridView(
 
     fun isFocusInFirstRow(): Boolean = gridFocused && selectedIndex in 0 until columns
 
-    fun isAtStartEdge(): Boolean = columns > 0 && selectedIndex % columns == 0
+    override fun isAtStartEdge(): Boolean = columns > 0 && selectedIndex % columns == 0
 
-    fun isAtTopEdge(): Boolean = selectedIndex < columns
+    override fun isAtTopEdge(): Boolean = selectedIndex < columns
 
     private fun restorePosition() {
         val item = pendingItem
@@ -328,8 +341,12 @@ class GridView(
     }
 
     internal fun onCardFocusChanged(index: Int, focused: Boolean) {
+        val wasFocused = gridFocused
         if (focused) {
             gridFocused = true
+            if (!wasFocused) {
+                onFocusStateChanged?.invoke(true)
+            }
             selectedIndex = index
             val video = adapter.get(index) as? Video ?: return
             presenter.onVideoItemSelected(video)
@@ -342,6 +359,9 @@ class GridView(
             }
         } else if (selectedIndex == index) {
             gridFocused = false
+            if (wasFocused) {
+                onFocusStateChanged?.invoke(false)
+            }
         }
     }
 
@@ -377,19 +397,6 @@ class GridView(
     internal fun tileWidth(): Int = tileWidthPx
     internal fun tileHeight(): Int = tileHeightPx
     internal fun textAreaHeight(): Int = textAreaPx
-
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        if (!scope.isActive) {
-            scope = createScope()
-            publish()
-        }
-    }
-
-    override fun onDetachedFromWindow() {
-        super.onDetachedFromWindow()
-        scope.cancel()
-    }
 }
 
 @Composable

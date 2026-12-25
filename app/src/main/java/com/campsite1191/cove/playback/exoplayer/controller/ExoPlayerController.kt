@@ -407,7 +407,8 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         eventListener.onSourceChanged(video)
         // The engine its factory was built with: the settings may give another by now (see PlayerMediaSourceFactory#getBuiltEngine)
         sabrManifest = (mediaSource as? SabrMediaSource)?.manifestValue
-        player.prepare(mediaSource)
+        player.setMediaSource(mediaSource)
+        player.prepare()
     }
 
     val positionMsValue: Long get() {
@@ -441,7 +442,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
             val isLive = video != null && video.isLive
             var liveEndMs = -1L
 
-            if (isLive && video != null) {
+            if (isLive) {
                 val durationMs = durationMsValue
                 val liveDurationMs = video.liveDurationMs
                 liveEndMs = if (durationMs > Video.MAX_LIVE_DURATION_MS && liveDurationMs != 0L) liveDurationMs else durationMs
@@ -476,7 +477,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         val player = player ?: return C.TIME_UNSET
 
         val timeline = player.currentTimeline
-        val windowIndex = player.currentWindowIndex
+        val windowIndex = player.currentMediaItemIndex
 
         if (timeline.isEmpty || windowIndex >= timeline.windowCount) {
             return C.TIME_UNSET
@@ -488,7 +489,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
             return C.TIME_UNSET
         }
 
-        return System.currentTimeMillis() - (window.windowStartTimeMs + C.usToMs(window.durationUs))
+        return System.currentTimeMillis() - (window.windowStartTimeMs + window.durationUs / 1000)
     }
 
     /**
@@ -1046,7 +1047,15 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         }
     }
 
-    override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
+    override fun onPlaybackStateChanged(playbackState: Int) {
+        handlePlayerStateChanged(player?.playWhenReady ?: false, playbackState)
+    }
+
+    override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+        handlePlayerStateChanged(playWhenReady, player?.playbackState ?: Player.STATE_IDLE)
+    }
+
+    private fun handlePlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
         if (BuildConfig.DEBUG) {
             Log.d(TAG, "onPlayerStateChanged: " + TrackSelectorUtil.stateToString(playbackState))
         }
@@ -1096,7 +1105,11 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         }
     }
 
-    override fun onPositionDiscontinuity(reason: Int) {
+    override fun onPositionDiscontinuity(
+        oldPosition: Player.PositionInfo,
+        newPosition: Player.PositionInfo,
+        reason: Int,
+    ) {
         Log.e(TAG, "onPositionDiscontinuity")
 
         val player = player
@@ -1126,7 +1139,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         }
     }
 
-    // Media3 has no seek-processed callback: a seek's end is told when the player is ready again after it (see #onPlayerStateChanged)
+    // Media3 has no seek-processed callback: a seek's end is told when the player is ready again after it (see #handlePlayerStateChanged)
     private fun onSeekProcessed() {
         isSeekPending = false
         eventListener.onSeekEnd()

@@ -161,7 +161,7 @@ private class SearchViewHost(
     val controller = SearchScreenController()
     private val suggestionsHandler = Handler.createAsync(Looper.getMainLooper())
     private var suggestionsRunnable: Runnable? = null
-    val results = ComposeRowsSection(context, presenter, createView = false)
+    val results = ComposeRowsSection(context, presenter)
     val clockUpdater = CornerClocksUpdater(context)
     val shellState = ShellState()
     val shellController = ShellController()
@@ -526,7 +526,9 @@ private class SearchViewHost(
             return false
         }
 
-        if (keyCode == Rtl.startKey(results) && results.isAtStartEdge()) {
+        val isRtl = context.resources.configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
+        val startKey = if (isRtl) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT
+        if (keyCode == startKey && results.isAtStartEdge()) {
             shellController.focusSearch()
             return true
         }

@@ -68,7 +68,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -193,28 +192,6 @@ class ShellController {
 fun rememberShellController(): ShellController = remember { ShellController() }
 
 /**
- * Hosts the Compose browse shell over the existing Leanback content views (BrowseFragment):
- * the navigation rail and the top bar become Compose, the content stays where it is.
- */
-fun ComposeView.setBrowseShellContent(
-    controller: ShellController,
-    state: ShellState,
-    host: ShellHost,
-    clockUpdater: CornerClocksUpdater
-) {
-    setContent {
-        CoveTheme {
-            BrowseShell(
-                controller = controller,
-                state = state,
-                host = host,
-                clock = { TitleClocks(clockUpdater, MaterialTheme.colorScheme.onSurface) }
-            )
-        }
-    }
-}
-
-/**
  * The Cove browse shell in Material 3 Expressive: the navigation rail at the start (the end in RTL),
  * the top bar, and the content under them. Sizes follow the Cove skin's tokens; colors, shapes,
  * typography and motion come from the Material 3 Expressive theme.
@@ -227,7 +204,8 @@ fun BrowseShell(
     clock: @Composable () -> Unit = {},
     content: (@Composable BoxScope.() -> Unit)? = null,
     leadingTopBar: (@Composable () -> Unit)? = null,
-    requestContentFocus: Boolean = true
+    requestContentFocus: Boolean = true,
+    handleContentEdgeKeys: Boolean = true
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current.density
@@ -273,6 +251,7 @@ fun BrowseShell(
             .then(if (content != null) Modifier.ambientBackdropGlow(state.ambientColor) else Modifier)
     ) {
         val shift = Tokens.Rail.expandShift.value * density * expandFraction
+        val signedShift = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -shift else shift
 
         if (content != null) {
             val contentRequester = remember { FocusRequester() }
@@ -288,38 +267,44 @@ fun BrowseShell(
                 Modifier
                     .fillMaxSize()
                     .padding(top = Tokens.TopBar.contentTop)
-                    .graphicsLayer { translationX = shift }
+                    .graphicsLayer { translationX = signedShift }
                     .focusRequester(contentRequester)
-                    .onKeyEvent { event ->
-                        if (event.type != KeyEventType.KeyDown) {
-                            return@onKeyEvent false
-                        }
-
-                        when (event.key) {
-                            Key.DirectionLeft -> {
-                                if (state.searchActive) {
-                                    controller.focusSearch()
-                                } else {
-                                    controller.focusSelected(state.selectedId)
+                    .then(
+                        if (handleContentEdgeKeys) {
+                            Modifier.onKeyEvent { event ->
+                                if (event.type != KeyEventType.KeyDown) {
+                                    return@onKeyEvent false
                                 }
-                                true
-                            }
 
-                            Key.DirectionUp -> {
-                                if (state.searchActive) {
-                                    host.onSearchFieldFocusRequested()
-                                } else if (state.searchGroupVisible &&
-                                    (state.kindToggleVisible || state.quickToggleVisible || state.backgroundVideoTitle != null)
-                                ) {
-                                    controller.focusTopBar()
+                                when (event.key) {
+                                    Key.DirectionLeft -> {
+                                        if (state.searchActive) {
+                                            controller.focusSearch()
+                                        } else {
+                                            controller.focusSelected(state.selectedId)
+                                        }
+                                        true
+                                    }
+
+                                    Key.DirectionUp -> {
+                                        if (state.searchActive) {
+                                            host.onSearchFieldFocusRequested()
+                                        } else if (state.searchGroupVisible &&
+                                            (state.kindToggleVisible || state.quickToggleVisible || state.backgroundVideoTitle != null)
+                                        ) {
+                                            controller.focusTopBar()
+                                        }
+                                        true
+                                    }
+
+                                    else -> false
                                 }
-                                true
                             }
-
-                            else -> false
+                        } else {
+                            Modifier
                         }
-                    }
-                    .focusable()
+                    )
+                    .then(if (requestContentFocus) Modifier.focusable() else Modifier)
             ) {
                 content()
             }
@@ -331,7 +316,7 @@ fun BrowseShell(
             controller = controller,
             host = host,
             clock = clock,
-            shift = shift,
+            shift = signedShift,
             leadingTopBar = leadingTopBar
         )
 

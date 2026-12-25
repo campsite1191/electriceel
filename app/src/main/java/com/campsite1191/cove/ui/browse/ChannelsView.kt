@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,7 +44,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
@@ -146,9 +146,22 @@ class ChannelsView(
 
     init {
         channels.updateOnFiltered { publish() }
-        val composeView = ComposeView(context)
-        composeView.setContent { CoveTheme { ChannelsContent(this) } }
-        updateColumn(composeView)
+    }
+
+    @Composable
+    override fun ColumnContent() {
+        DisposableEffect(this) {
+            ensureActive()
+            onDispose { }
+        }
+        ChannelsContent(this)
+    }
+
+    private fun ensureActive() {
+        if (!scope.isActive) {
+            scope = createScope()
+            publish()
+        }
     }
 
     override fun update(group: VideoGroup?) {
@@ -250,16 +263,8 @@ class ChannelsView(
         return true
     }
 
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        if (!scope.isActive) {
-            scope = createScope()
-            publish()
-        }
-    }
-
-    override fun onDetachedFromWindow() {
-        super.onDetachedFromWindow()
+    override fun dispose() {
+        super.dispose()
         handler.removeCallbacks(loadSelectedTask)
         scope.cancel()
     }

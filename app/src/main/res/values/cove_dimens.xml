@@ -3,17 +3,12 @@
 <resources>
     <!-- Top bar -->
     <dimen name="topbar_top">33dp</dimen>
-    <dimen name="search_mic_size">36dp</dimen>
-    <dimen name="search_box_gap">9dp</dimen>
-    <dimen name="search_box_width">315dp</dimen>
-    <dimen name="search_box_height">36dp</dimen>
     <dimen name="logo_width">121.5dp</dimen>
     <dimen name="logo_height">43dp</dimen>
     <!-- Top bar clock: time over date, a square block next to the logo -->
     <dimen name="clock_date_gap">2dp</dimen>
 
     <!-- Navigation rail -->
-    <dimen name="rail_content_shift_expanded">189dp</dimen>
     <dimen name="rail_item_radius">9dp</dimen>
     <dimen name="rail_icon_size">18dp</dimen>
     <dimen name="rail_label_size">15sp</dimen>
@@ -65,7 +60,6 @@
     <!-- Settings section -->
     <dimen name="settings_title_x">73.5dp</dimen>
     <!-- Titles line up with the text of the rows below, not with their pill -->
-    <dimen name="settings_title_text_x">82.5dp</dimen>
     <dimen name="settings_title_top">33dp</dimen>
     <!-- Between the title and the description of the focused card, as in a dialog page preview -->
 
@@ -135,7 +129,6 @@
     <dimen name="signin_text_width">291dp</dimen>
 
     <!-- Search -->
-    <dimen name="search_field_text">18sp</dimen>
     <dimen name="search_suggestion_height">33dp</dimen>
     <dimen name="search_suggestion_icon_start">10.5dp</dimen>
 
@@ -180,7 +173,6 @@
     <dimen name="shorts_time_padding_h">6dp</dimen>
     <dimen name="shorts_time_padding_v">3dp</dimen>
     <!-- Settings pages (dialogs opened from settings) -->
-    <dimen name="dialog_page_list_width">260dp</dimen>
     <!-- Loading spinner, the same everywhere -->
     <dimen name="spinner_size">48dp</dimen>
     <!-- The app's own dialogs in the Cove skins (CoveEditDialog, DialogLook: SimpleEditDialog, WebProxyDialog) on a

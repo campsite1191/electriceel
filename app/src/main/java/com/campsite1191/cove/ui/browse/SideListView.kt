@@ -1,9 +1,8 @@
 package com.campsite1191.cove.ui.browse
 
 import android.content.Context
-import android.view.View
-import android.view.ViewGroup
-import android.widget.FrameLayout
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -22,20 +22,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.viewinterop.AndroidView
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
-import com.campsite1191.cove.ui.components.CoveTheme
 import com.campsite1191.cove.ui.components.ExpressiveLoadingIndicator
 import com.campsite1191.cove.ui.components.StatePage
+import com.campsite1191.cove.ui.components.StatePageModel
 import com.campsite1191.cove.ui.components.sentenceCase
 
 
@@ -47,42 +45,33 @@ import com.campsite1191.cove.ui.components.sentenceCase
  * the side column stay Views it hosts, since their own Compose content and focus handling live there.
  */
 abstract class SideListView(
-    context: Context,
+    protected val context: Context,
     private val title: String,
     presenter: VideoGroupPresenter
-) : FrameLayout(context),
-    Section,
+) : Section,
     Section.LoadingHost {
-    // Kept a field: the Java subclasses of this class read it
     protected val grid: GridView
-    private val column: FrameLayout
+    private val handler = Handler.createAsync(Looper.getMainLooper())
     private val gridShift: Int
     private val columnShift: Int
     private val gridLeft: Int
     private val columnsWidth: Int
     private val gridWidth: Int
-    private var state: View? by mutableStateOf(null)
+    private var state: StatePageModel? by mutableStateOf(null)
     private var columnReady: Boolean by mutableStateOf(false)
     private var collapsed: Boolean by mutableStateOf(false)
     private var isLoading: Boolean by mutableStateOf(false)
     private val showSpinnerRunnable: Runnable = { isLoading = true }
 
     init {
-        clipChildren = false
-        val res = resources
-
-        // Content starts below the top bar: compensate the browse content offset. The title is below the search group of the
-        // top bar too, shown or not (see BrowseFragment.updateSearchGroup)
-        val offsetTop = -res.getDimensionPixelSize(R.dimen.first_shelf_y)
-
-        column = FrameLayout(context)
-        column.clipChildren = false
+        val res = context.resources
 
         val gridLeft = res.getDimensionPixelSize(R.dimen.subs_grid_left)
 
         grid = GridView(context, presenter)
         grid.updateContentLeft(gridLeft)
         grid.updateSoftReplace(true)
+        grid.onFocusStateChanged = { focused -> updateCollapsed(focused) }
         // While the grid has the focus the list slides out and the grid takes the content start: every column is fully visible
         gridShift = res.getDimensionPixelSize(R.dimen.content_left) - gridLeft
         columnShift = -res.getDimensionPixelSize(R.dimen.subs_divider_left)
@@ -91,23 +80,15 @@ abstract class SideListView(
         // Centered on the grid columns
         this.gridLeft = gridLeft
         columnsWidth = gridWidth - gridLeft - res.getDimensionPixelSize(R.dimen.tile_gap)
-
-        val composeView = ComposeView(context)
-        composeView.clipChildren = false
-        composeView.setContent { CoveTheme { SideListContent() } }
-        addView(composeView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
     /**
      * Empty or error state of the shown item (e.g. a channel without videos) in place of the videos: the list stays.
      */
-    fun showState(state: View) {
-        val hadFocus = grid.hasFocus() || this.state?.hasFocus() == true
+    internal fun showState(state: StatePageModel) {
+        val hadFocus = grid.hasGridFocus || this.state != null
         clearState()
         this.state = state
-        state.setPadding(0, 0, 0, 0)
-        state.layoutParams = ViewGroup.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
-        grid.visibility = View.INVISIBLE
 
         if (hadFocus && !StatePage.focus(state)) {
             focusColumn()
@@ -115,10 +96,8 @@ abstract class SideListView(
     }
 
     fun clearState() {
-        val state = this.state
-        if (state != null) {
+        if (this.state != null) {
             this.state = null
-            grid.visibility = View.VISIBLE
         }
     }
 
@@ -129,12 +108,6 @@ abstract class SideListView(
      */
     abstract fun reloadShown()
 
-    override fun requestChildFocus(child: View?, focused: View?) {
-        super.requestChildFocus(child, focused)
-        // The grid is nested in Compose: the focused view can be one of its tiles rather than the grid itself
-        updateCollapsed(isWithin(focused, grid))
-    }
-
     /**
      * Grid focused: the list slides out to the start and the grid moves to the content start.
      */
@@ -142,12 +115,8 @@ abstract class SideListView(
         this.collapsed = collapsed
     }
 
-    /**
-     * The view of the start side list.
-     */
-    protected fun updateColumn(column: View) {
-        this.column.addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-    }
+    @Composable
+    protected abstract fun ColumnContent()
 
     /**
      * The list is complete: show it.
@@ -164,29 +133,39 @@ abstract class SideListView(
      * The start key from the first grid column goes to the list, not to the rail.
      * @return true if the focus moved
      */
-    fun onStartEdge(): Boolean = grid.hasFocus() && isColumnShown() && focusColumn()
+    fun onStartEdge(): Boolean = grid.hasGridFocus && isColumnShown() && focusColumn()
 
     protected abstract fun focusColumn(): Boolean
 
     fun isColumnShown(): Boolean = columnReady
 
     override fun showLoading(show: Boolean) {
-        removeCallbacks(showSpinnerRunnable)
+        handler.removeCallbacks(showSpinnerRunnable)
 
         if (show) {
-            postDelayed(showSpinnerRunnable, SPINNER_DELAY_MS)
+            handler.postDelayed(showSpinnerRunnable, SPINNER_DELAY_MS)
         } else {
             isLoading = false
             grid.onLoadFinished()
         }
     }
 
-    override fun onDetachedFromWindow() {
-        super.onDetachedFromWindow()
-        removeCallbacks(showSpinnerRunnable)
+    @Composable
+    override fun Content() {
+        DisposableEffect(this) {
+            onDispose { dispose() }
+        }
+        SideListContent()
     }
 
-    override val view: View get() = this
+    override fun dispose() {
+        handler.removeCallbacks(showSpinnerRunnable)
+        grid.dispose()
+    }
+
+    override fun isAtStartEdge(): Boolean = if (grid.hasGridFocus) grid.isAtStartEdge() else true
+
+    override fun isAtTopEdge(): Boolean = if (grid.hasGridFocus) grid.isAtTopEdge() else positionValue == 0
 
     override fun clear() {
         clearState()
@@ -263,7 +242,7 @@ abstract class SideListView(
                         alpha = columnAlpha
                     }
             ) {
-                AndroidView(factory = { column }, modifier = Modifier.fillMaxSize())
+                ColumnContent()
             }
 
             Box(
@@ -279,6 +258,7 @@ abstract class SideListView(
                     .background(colorScheme.outlineVariant)
             )
 
+            val shownState = state
             Box(
                 modifier = Modifier
                     .offset(y = gridTop)
@@ -286,20 +266,22 @@ abstract class SideListView(
                     .fillMaxHeight()
                     .graphicsLayer { translationX = gridTranslation }
             ) {
-                AndroidView(factory = { grid }, modifier = Modifier.fillMaxSize())
+                if (shownState == null) {
+                    grid.Content()
+                }
             }
 
-            val shownState = state
             if (shownState != null) {
                 key(shownState) {
-                    AndroidView(
-                        factory = { shownState },
+                    Box(
                         modifier = Modifier
                             .offset(y = gridTop)
                             .padding(start = dimen(R.dimen.subs_grid_left))
                             .width(with(density) { columnsWidth.toDp() })
                             .fillMaxHeight()
-                    )
+                    ) {
+                        shownState.Content()
+                    }
                 }
             }
 
@@ -325,19 +307,5 @@ abstract class SideListView(
          * Short loads don't show the spinner at all.
          */
         private const val SPINNER_DELAY_MS = 500L
-
-        /**
-         * Whether the focused view is the ancestor or one of its descendants: the grid's tiles are.
-         */
-        private fun isWithin(view: View?, ancestor: View): Boolean {
-            var current = view
-            while (current != null) {
-                if (current === ancestor) {
-                    return true
-                }
-                current = current.parent as? View
-            }
-            return false
-        }
     }
 }
