@@ -1249,34 +1249,6 @@ open class SuggestionsController(
         }
     }
 
-    private fun toSeekBarSegments(chapters: List<ChapterItem>?): List<SeekBarSegment>? {
-        if (chapters == null) {
-            return null
-        }
-
-        val player = playerProp ?: return null
-        val context = contextValue ?: return null
-
-        val result = ArrayList<SeekBarSegment>()
-        val markLengthMs = player.durationMsValue / 10000
-
-        for (chapter in chapters) {
-            if (chapter.startTimeMs == 0L) {
-                continue
-            }
-
-            val seekBarSegment = SeekBarSegment()
-            val startRatio = chapter.startTimeMs.toFloat() / player.durationMsValue // Range: [0, 1]
-            val endRatio = (chapter.startTimeMs + markLengthMs).toFloat() / player.durationMsValue // Range: [0, 1]
-            seekBarSegment.startProgress = startRatio
-            seekBarSegment.endProgress = endRatio
-            seekBarSegment.color = ContextCompat.getColor(context, R.color.black)
-            result.add(seekBarSegment)
-        }
-
-        return result
-    }
-
     /**
      * Most tiny ui has 8 cards in a row or 24 in grid.
      */

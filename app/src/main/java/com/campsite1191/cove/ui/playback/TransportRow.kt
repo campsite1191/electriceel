@@ -44,6 +44,7 @@ import androidx.compose.runtime.getValue
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -94,12 +95,14 @@ import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.di.PlayerDataEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ChapterItem
+import com.campsite1191.cove.playback.models.controllers.LiveEdge
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.ui.components.CoveTheme
 import com.campsite1191.cove.ui.components.tabularNumerals
 import com.campsite1191.cove.util.helpers.DateHelper
 import kotlin.math.PI
 import kotlin.math.sin
+import kotlinx.coroutines.delay
 
 
 /**
@@ -113,6 +116,9 @@ class TransportState {
     var segments by mutableStateOf<ImmutableList<SeekBarSegment>>(persistentListOf())
     var chapters by mutableStateOf<ImmutableList<ChapterItem>>(persistentListOf())
     var isVisible by mutableStateOf(false)
+    var isLive by mutableStateOf(false)
+    var isBufferOnStreamsDisabled by mutableStateOf(false)
+    var liveDurationProvider: () -> Long = { 0L }
 
     /** The storyboard preview above the seek bar while scrubbing, null when there is none. */
     var seekPreview by mutableStateOf<SeekPreviewState?>(null)
@@ -126,6 +132,7 @@ class TransportState {
 
     internal val playPauseRequester = FocusRequester()
     internal val seekRequester = FocusRequester()
+    internal val goLiveRequester = FocusRequester()
     private val pillRequesters = HashMap<Int, FocusRequester>()
 
     /** Asks the row to move its focus to play/pause on the next frame. */
@@ -179,7 +186,17 @@ interface TransportCallbacks {
 
     /** An action pill was held: the same long click the Leanback controls row sent. */
     fun onPillLongClicked(pill: TransportPill): Boolean
+
+    /** Go Live pill was pressed on a live stream behind the live edge. */
+    fun onLiveClicked() {}
 }
+
+internal fun behindLiveMs(positionMs: Long, durationMs: Long, isLive: Boolean): Long {
+    if (!isLive || durationMs <= 0L) return 0L
+    return (durationMs - positionMs).coerceAtLeast(0L)
+}
+
+internal fun formatBehindLive(behindMs: Long): String = "-${formatTime(behindMs)}"
 
 /** Sets the transport row content. For the Java side (ComposePlaybackController), which owns the player. */
 fun ComposeView.setTransportContent(state: TransportState, callbacks: TransportCallbacks) {
@@ -220,7 +237,7 @@ fun TransportRow(state: TransportState, callbacks: TransportCallbacks) {
                 .fillMaxSize()
                 .padding(horizontal = margin)
         ) {
-            TimeLine(progress, state, playerData)
+            TimeLine(progress, state, playerData, callbacks)
             Spacer(Modifier.height(dimensionResource(R.dimen.player_seek_top)))
             TransportSeekBar(player, progress, state, callbacks)
             Spacer(Modifier.height(dimensionResource(R.dimen.player_seek_bottom)))
@@ -234,13 +251,30 @@ fun TransportRow(state: TransportState, callbacks: TransportCallbacks) {
 private fun TimeLine(
     progress: ProgressStateWithTickInterval,
     state: TransportState,
-    playerData: PlayerData
+    playerData: PlayerData,
+    callbacks: TransportCallbacks
 ) {
     val positionMs = progress.currentPositionMs.coerceAtLeast(0)
-    val durationMs = progress.durationMs
+    val effectiveLive = state.isLive || state.player?.isCurrentMediaItemLive == true
+    var liveTick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(effectiveLive, state.isVisible) {
+        if (!effectiveLive || !state.isVisible) return@LaunchedEffect
+        while (true) {
+            delay(1_000L)
+            liveTick++
+        }
+    }
+    val durationMs = if (effectiveLive) {
+        val _tick = liveTick
+        state.liveDurationProvider().takeIf { it > 0L } ?: progress.durationMs
+    } else {
+        progress.durationMs
+    }
     val speed = state.player?.playbackParameters?.speed ?: 1f
     val remainingMs = ((durationMs - positionMs) / speed).toLong().coerceAtLeast(0)
-    val isLive = state.player?.isCurrentMediaItemLive == true
+    val isLive = effectiveLive
+    val behindLive = behindLiveMs(positionMs, durationMs, isLive)
+    val showGoLivePill = isLive && durationMs > 0L && LiveEdge.isBehind(durationMs, positionMs, state.isBufferOnStreamsDisabled)
     val style = MaterialTheme.typography.labelSmall.tabularNumerals()
     val colorScheme = MaterialTheme.colorScheme
 
@@ -301,7 +335,37 @@ private fun TimeLine(
                 )
                 Separator(style)
             }
-            TimeLabel(if (isLive) stringResource(CommonR.string.badge_live) else formatTime(durationMs), style)
+            if (showGoLivePill) {
+                var goLiveFocused by remember { mutableStateOf(false) }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .focusRequester(state.goLiveRequester)
+                        .focusProperties { down = state.seekRequester }
+                        .onFocusChanged { goLiveFocused = it.isFocused }
+                        .onKeyEvent { event ->
+                            if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionUp) {
+                                callbacks.onTopEdgeFocused()
+                                true
+                            } else {
+                                false
+                            }
+                        }
+                        .clip(CircleShape)
+                        .background(if (goLiveFocused) colorScheme.inverseSurface else colorScheme.errorContainer)
+                        .clickable { callbacks.onLiveClicked() }
+                        .padding(horizontal = 10.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = "${stringResource(CommonR.string.badge_live)} • ${formatBehindLive(behindLive)}",
+                        style = style,
+                        color = if (goLiveFocused) colorScheme.inverseOnSurface else colorScheme.onErrorContainer,
+                        maxLines = 1
+                    )
+                }
+            } else {
+                TimeLabel(if (isLive) stringResource(CommonR.string.badge_live) else formatTime(durationMs), style)
+            }
         }
     }
 }
@@ -341,8 +405,16 @@ private fun TransportSeekBar(
     val colorScheme = MaterialTheme.colorScheme
     val motionScheme = MaterialTheme.motionScheme
     val seekIntervalMs = remember(context) { PlayerDataEntryPoint.from(context).seekIncrementMs.toLong() }
-    val durationMs = progress.durationMs
+    val effectiveLive = state.isLive || player.isCurrentMediaItemLive
+    val durationMs = if (effectiveLive) {
+        state.liveDurationProvider().takeIf { it > 0L } ?: progress.durationMs
+    } else {
+        progress.durationMs
+    }
     val positionMs = progress.currentPositionMs
+    val showGoLivePill = effectiveLive &&
+        durationMs > 0L &&
+        LiveEdge.isBehind(durationMs, positionMs, state.isBufferOnStreamsDisabled)
     val progressFraction = fraction(positionMs, durationMs)
     val bufferedFraction = fraction(progress.bufferedPositionMs, durationMs)
     val barHeight = dimensionResource(R.dimen.player_bar_height)
@@ -410,7 +482,13 @@ private fun TransportSeekBar(
                         Key.DirectionRight, Key.Plus, Key.MediaFastForward -> onSeekKey(event, accelerator, seekIntervalMs, true, callbacks)
 
                         Key.DirectionUp -> {
-                            if (event.type == KeyEventType.KeyDown) callbacks.onTopEdgeFocused()
+                            if (event.type == KeyEventType.KeyDown) {
+                                if (showGoLivePill) {
+                                    state.goLiveRequester.requestFocus()
+                                } else {
+                                    callbacks.onTopEdgeFocused()
+                                }
+                            }
                             true
                         }
 
@@ -538,10 +616,13 @@ private fun TransportSeekBar(
         }
 
         val frame = preview?.bitmap
-        if (focused && frame != null) {
+        val scrubChapter = findChapterAt(state.chapters, positionMs)
+        val chapterTitle = scrubChapter?.title?.takeIf { it.isNotBlank() }
+        if (focused && (frame != null || chapterTitle != null)) {
             SeekPreview(
                 bitmap = frame,
-                time = formatTime(preview.timeMs),
+                time = formatTime(preview?.timeMs?.takeIf { frame != null } ?: positionMs),
+                chapterTitle = chapterTitle,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .offset(y = -seekHeight)
@@ -555,28 +636,38 @@ private fun TransportSeekBar(
  * pill with the time.
  */
 @Composable
-private fun SeekPreview(bitmap: Bitmap, time: String, modifier: Modifier = Modifier) {
+private fun SeekPreview(
+    bitmap: Bitmap?,
+    time: String,
+    chapterTitle: String?,
+    modifier: Modifier = Modifier
+) {
     val colorScheme = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.large
     val gap = dimensionResource(R.dimen.player_seek_preview_gap)
 
     Column(modifier.wrapContentHeight(Alignment.Bottom, unbounded = true), horizontalAlignment = Alignment.CenterHorizontally) {
-        Image(
-            bitmap = bitmap.asImageBitmap(),
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .width(dimensionResource(R.dimen.player_seek_preview_width))
-                .aspectRatio(16f / 9f)
-                .clip(shape)
-                .border(1.dp, colorScheme.outlineVariant, shape)
-                .background(Color.Black)
-        )
-        Spacer(Modifier.height(gap))
+        if (bitmap != null) {
+            Image(
+                bitmap = bitmap.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .width(dimensionResource(R.dimen.player_seek_preview_width))
+                    .aspectRatio(16f / 9f)
+                    .clip(shape)
+                    .border(1.dp, colorScheme.outlineVariant, shape)
+                    .background(Color.Black)
+            )
+            Spacer(Modifier.height(gap))
+        }
+        val label = if (!chapterTitle.isNullOrBlank()) "$chapterTitle • $time" else time
         Text(
-            text = time,
+            text = label,
             style = MaterialTheme.typography.labelSmallEmphasized.tabularNumerals(),
             color = colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .clip(CircleShape)
                 .background(colorScheme.surfaceContainerLowest.copy(alpha = 0.85f))

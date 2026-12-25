@@ -523,6 +523,7 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
             }
 
             updateSuggestionsVisibility()
+            transportState?.isVisible = isControlsOverlayVisible() && !isShortsMode && !suggestionsFocused
             showControlsRow(playerRowIndex)
 
             // Back on the controls: their own background
@@ -748,6 +749,8 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
     override fun updateVideo(video: Video?) {
         super.updateVideo(video)
         this.video = video
+        transportState?.isLive = video != null && video.isLive && !video.isLiveEnd
+        transportState?.isBufferOnStreamsDisabled = playerTweaksDataValue.isBufferOnStreamsDisabled
         updateShortsMode()
         updateTopBarContent()
     }
@@ -912,6 +915,7 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
         isShortsMode = shorts
 
         if (shorts) {
+            transportState?.isVisible = false
             updateTopBar(0f, 0)
         }
 
@@ -1049,6 +1053,9 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
                 transportCompose = view
                 val state = TransportState()
                 transportState = state
+                state.isLive = video?.let { it.isLive && !it.isLiveEnd } == true
+                state.isBufferOnStreamsDisabled = playerTweaksDataValue.isBufferOnStreamsDisabled
+                state.liveDurationProvider = { durationMsValue }
                 // The storyboard preview the seek bar shows while scrubbing (the Leanback row's thumbs are gone)
                 val preview = SeekPreviewState(requireContext())
                 seekPreview = preview
@@ -1085,16 +1092,22 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
         }
 
         override fun onSeekBy(deltaMs: Long) {
-            val player: Player = transportState?.player ?: return
-
-            var target = max(0, player.currentPosition + deltaMs)
-            val duration = player.duration
-
-            if (duration > 0) {
+            if (transportState?.player == null) return
+            val duration = durationMsValue
+            var target = max(0L, positionMsValue + deltaMs)
+            if (duration > 0L) {
                 target = min(target, duration)
             }
+            if (deltaMs < 0L && isRewindRefused(target)) {
+                return
+            }
+            updatePositionMs(target)
+            playbackPresenter.onSeekPositionChanged(target)
+            playbackPresenter.onSeekUiChanged()
+        }
 
-            player.seekTo(target)
+        override fun onLiveClicked() {
+            glue?.onLiveClicked()
         }
 
         override fun onFocusExit(forward: Boolean) {
