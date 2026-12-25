@@ -83,8 +83,11 @@ class RetrofitHelperErrorsTest {
         try {
             RetrofitHelper.getWithErrors(answeringCall(Response.error<String>("".toResponseBody(), raw(401))))
             fail("an unauthorized request is thrown")
-        } catch (e: IllegalStateException) {
+        } catch (e: com.campsite1191.cove.model.errors.ApiHttpException) {
             assertEquals("HTTP 401 (www.youtube.com)", e.message)
+            assertEquals(401, e.statusCode)
+            assertEquals("www.youtube.com", e.host)
+            org.junit.Assert.assertTrue(e.isAuthError)
         }
     }
 

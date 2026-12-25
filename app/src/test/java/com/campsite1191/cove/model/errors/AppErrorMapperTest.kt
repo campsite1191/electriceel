@@ -37,4 +37,14 @@ class AppErrorMapperTest {
         assertTrue(parse is AppError.Parse)
         assertFalse(parse.isRetryable)
     }
+
+    @Test
+    fun categoryEmptyErrorMapsAuthExceptionAndExposesSignInAction() {
+        val context = org.mockito.Mockito.mock(android.content.Context::class.java)
+        org.mockito.Mockito.`when`(context.getString(com.campsite1191.cove.R.string.action_signin)).thenReturn("Sign in")
+        val authEx = ApiHttpException(401, "www.youtube.com", "AuthError", true, "AuthError: invalid (www.youtube.com)")
+        val err = CategoryEmptyError(context, authEx)
+        assertTrue(err.appError is AppError.Auth)
+        assertEquals("Sign in", err.actionText)
+    }
 }

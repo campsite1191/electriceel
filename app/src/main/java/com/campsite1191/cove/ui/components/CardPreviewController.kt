@@ -92,6 +92,7 @@ class CardPreviewController @Inject constructor(
 
         val player = ensurePlayer(presenter)
         stopCurrentMedia(player)
+        player.playWhenReady = true
 
         presenter.view = this
         val controller = exoPlayerController

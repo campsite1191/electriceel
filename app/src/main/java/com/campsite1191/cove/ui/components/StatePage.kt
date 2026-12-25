@@ -148,7 +148,7 @@ internal object StatePage {
             secondaryLabel = null
             secondaryAction = null
         } else if (isErrorState) {
-            val error = requireNotNull((data as CategoryEmptyError).error)
+            val error = requireNotNull(data.error)
             val message = context.getString(CommonR.string.msg_cant_load_content).split("\n", limit = 2)
             titleText = trimEnd(message[0])
             bodyText = message.getOrNull(1)

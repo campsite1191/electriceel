@@ -598,6 +598,7 @@ open class PlaybackController(context: Context) :
     }
 
     private fun createPlayerObjects() {
+        com.campsite1191.cove.ui.components.CardPreviewController.from(requireContext()).releaseNow()
         // NOTE: position matters!
 
         createPlayer()

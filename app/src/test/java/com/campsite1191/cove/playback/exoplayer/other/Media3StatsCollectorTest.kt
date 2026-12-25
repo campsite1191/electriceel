@@ -14,6 +14,7 @@ import org.mockito.Mockito.any
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.times
 import org.mockito.Mockito.verify
+import org.mockito.Mockito.`when`
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -74,5 +75,29 @@ class Media3StatsCollectorTest {
         assertTrue(video.contains("3840×2160@60"))
         assertTrue(video.contains("av01.0.12M.08"))
         assertTrue(video.contains("[399]"))
+    }
+
+    @Test
+    fun bufferedAheadSentinelsRenderDashAndEos() {
+        val renderer = mock(com.campsite1191.cove.playback.exoplayer.renderer.DebugInfoMediaCodecVideoRenderer::class.java)
+        val player = mock(ExoPlayer::class.java)
+        `when`(player.bufferedPosition).thenReturn(10_000L)
+        `when`(player.currentPosition).thenReturn(5_000L)
+        `when`(renderer.bufferedAheadUs).thenReturn(C.TIME_UNSET)
+
+        val collector = Media3StatsCollector(
+            context = RuntimeEnvironment.getApplication(),
+            protocolProvider = { "SABR" },
+            videoRendererProvider = { renderer },
+            afrHelperProvider = { null }
+        )
+        collector.onPlayerCreated(player)
+        collector.updateEnabled(true)
+        assertTrue(collector.snapshot.value.bufferSummary.contains("Video —"))
+
+        `when`(renderer.bufferedAheadUs).thenReturn(C.TIME_END_OF_SOURCE)
+        collector.updateEnabled(false)
+        collector.updateEnabled(true)
+        assertTrue(collector.snapshot.value.bufferSummary.contains("Video EOS"))
     }
 }
