@@ -227,7 +227,6 @@ private class SearchViewHost(
             searchEnabled = true
             accountVisible = false
             showClock = clockEnabled
-            logoResId = 0
             kindToggleVisible = false
             quickToggleVisible = false
             backgroundVideoTitle = null

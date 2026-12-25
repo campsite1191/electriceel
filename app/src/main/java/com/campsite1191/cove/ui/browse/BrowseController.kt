@@ -1,7 +1,6 @@
 package com.campsite1191.cove.ui.browse
 
 import android.content.Context
-import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -42,7 +41,6 @@ import com.campsite1191.cove.presenter.SearchPresenter
 import com.campsite1191.cove.presenter.SplashPresenter
 import com.campsite1191.cove.presenter.YTSignInPresenter
 import com.campsite1191.cove.presenter.dialogs.QuickTogglePresenter
-import com.campsite1191.cove.ui.components.ColorScheme
 import com.campsite1191.cove.ui.components.StatePage
 import com.campsite1191.cove.ui.components.StatePageModel
 import com.campsite1191.cove.ui.common.ScreenController
@@ -521,16 +519,7 @@ class BrowseController(context: Context) :
         }
     }
 
-    override fun updateBadge() {
-        val context = context ?: return
-
-        // Started through a bridge app: its icon replaces the logo, like the classic title
-        val bridgeIcon: Drawable? = Utils.getDrawable(context, splashPresenter.bridgePackageName, "app_icon")
-
-        // Logo of the color scheme, none on the OLED schemes (like the legacy interface)
-        val logoResId = ColorScheme.logo(context)
-        shellState.logoResId = if (bridgeIcon != null) 0 else logoResId
-    }
+    override fun updateBadge() = Unit
 
     // Rail
 

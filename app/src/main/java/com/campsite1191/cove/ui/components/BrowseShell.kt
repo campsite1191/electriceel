@@ -13,7 +13,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -27,9 +26,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,6 +35,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -67,7 +66,6 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -76,8 +74,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import com.campsite1191.cove.R
 import com.campsite1191.cove.R as CommonR
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.ui.components.CoveIcons
 import com.campsite1191.cove.ui.components.sentenceCase
 import com.campsite1191.cove.ui.widgets.time.CornerClocksUpdater
@@ -102,7 +102,6 @@ class ShellState {
     var searchEnabled by mutableStateOf(true)
     var searchText by mutableStateOf("")
     var showClock by mutableStateOf(false)
-    var logoResId by mutableIntStateOf(0)
     var quickToggleVisible by mutableStateOf(false)
     var quickToggleDescription by mutableStateOf("")
     var backgroundVideoTitle by mutableStateOf<String?>(null)
@@ -316,7 +315,7 @@ fun BrowseShell(
             controller = controller,
             host = host,
             clock = clock,
-            shift = signedShift,
+            expandFraction = expandFraction,
             leadingTopBar = leadingTopBar
         )
 
@@ -339,7 +338,7 @@ private fun TopBar(
     controller: ShellController,
     host: ShellHost,
     clock: @Composable () -> Unit,
-    shift: Float,
+    expandFraction: Float,
     leadingTopBar: (@Composable () -> Unit)?
 ) {
     val firstRequester = remember { FocusRequester() }
@@ -359,12 +358,21 @@ private fun TopBar(
         ?.sentenceCase()
         ?: state.sections.firstOrNull { it.id == state.selectedId }?.title?.sentenceCase()
 
-    Box(Modifier.fillMaxWidth().padding(top = Tokens.TopBar.top)) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                top = Tokens.TopBar.top,
+                start = Tokens.TopBar.start + Tokens.Rail.expandShift * expandFraction,
+                end = Tokens.TopBar.end
+            )
+            .heightIn(min = Tokens.Control.height),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Tokens.Control.gap)
+    ) {
         Row(
             modifier = Modifier
-                .offset { androidx.compose.ui.unit.IntOffset(shift.toInt(), 0) }
-                .padding(start = Tokens.TopBar.start)
-                .heightIn(min = Tokens.Control.height)
+                .weight(1f)
                 .alpha(if (state.searchGroupVisible) 1f else 0f),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Tokens.Control.gap)
@@ -375,6 +383,7 @@ private fun TopBar(
                 val motionScheme = MaterialTheme.motionScheme
                 AnimatedContent(
                     targetState = selectedTitle,
+                    modifier = Modifier.weight(1f, fill = false),
                     transitionSpec = {
                         (fadeIn(motionScheme.fastEffectsSpec()) + slideInVertically(motionScheme.fastSpatialSpec()) { it / 3 }) togetherWith
                             (fadeOut(motionScheme.fastEffectsSpec()) + slideOutVertically(motionScheme.fastSpatialSpec()) { -it / 3 })
@@ -387,8 +396,7 @@ private fun TopBar(
                             style = MaterialTheme.typography.headlineSmallEmphasized,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.widthIn(max = Tokens.Control.maxWidth)
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -427,25 +435,8 @@ private fun TopBar(
             }
         }
 
-        Row(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(end = Tokens.TopBar.end),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Tokens.TopBar.itemGap)
-        ) {
-            if (state.showClock) {
-                clock()
-            }
-
-            if (state.logoResId != 0) {
-                Image(
-                    painter = painterResource(state.logoResId),
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.height(Tokens.TopBar.logoHeight)
-                )
-            }
+        if (state.showClock) {
+            clock()
         }
     }
 }
@@ -637,91 +628,193 @@ private fun Rail(
 
         // Sections list: 78dp expanded, 97.5dp collapsed (see rail_first_item_y_*)
         val listTop = Tokens.Rail.listTop + Tokens.Rail.listCollapsedExtra * (1 - expandFraction)
+        val (utilitySections, primarySections) = remember(state.sections) {
+            state.sections.partition { it.id == MediaGroup.TYPE_SETTINGS }
+        }
+        val sectionIds = remember(state.sections) { state.sections.map { it.id } }
+        val sectionRequesters = remember(sectionIds) { sectionIds.associateWith { FocusRequester() } }
+        val accountRequester = remember { FocusRequester() }
+        val firstUtilityRequester = utilitySections.firstOrNull()?.let { sectionRequesters[it.id] }
+        val lastPrimaryRequester = primarySections.lastOrNull()?.let { sectionRequesters[it.id] }
+            ?: searchRequester.takeIf { searchVisible }
+            ?: accountRequester.takeIf { state.accountVisible }
+
         Column(
-            verticalArrangement = Arrangement.spacedBy(2.dp),
             modifier = Modifier
+                .fillMaxSize()
                 .padding(
                     start = Tokens.Rail.itemStart,
                     end = Tokens.Rail.itemStart,
-                    top = listTop
+                    top = listTop,
+                    bottom = Tokens.Rail.itemStart
                 )
-                .verticalScroll(rememberScrollState())
         ) {
-            if (searchVisible) {
-                val key = "search"
-                val focused = focusedKey == key
+            Column(
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                if (searchVisible) {
+                    val key = "search"
+                    val focused = focusedKey == key
 
-                RailItem(
-                    iconRes = if (state.searchActive) R.drawable.ic_search_filled else R.drawable.ic_search,
-                    iconSize = Tokens.Icon.inline,
-                    iconStart = Tokens.Rail.iconStart,
-                    label = state.searchText.ifEmpty { context.getString(CommonR.string.title_search) }.sentenceCase() ?: "",
-                    expanded = expandFraction > 0f,
-                    focused = focused,
-                    pill = focused && expandFraction > 0f,
-                    filled = state.searchActive,
-                    expandFraction = expandFraction,
-                    onFocusChanged = {
-                        val newKey = if (it) key else null
-                        if (newKey != focusedKey) {
-                            onFocusedKey(newKey)
-                        }
-                    },
-                    onClick = host::onSearchClicked,
-                    first = !state.accountVisible,
-                    last = state.sections.isEmpty(),
-                    startKey = startKey,
-                    endKey = endKey,
-                    onLeaveRail = leaveRail,
-                    requester = searchRequester,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = Tokens.Rail.itemHeight)
-                )
+                    RailItem(
+                        iconRes = if (state.searchActive) R.drawable.ic_search_filled else R.drawable.ic_search,
+                        iconSize = Tokens.Icon.inline,
+                        iconStart = Tokens.Rail.iconStart,
+                        label = state.searchText.ifEmpty { context.getString(CommonR.string.title_search) }.sentenceCase() ?: "",
+                        expanded = expandFraction > 0f,
+                        focused = focused,
+                        pill = focused && expandFraction > 0f,
+                        filled = state.searchActive,
+                        expandFraction = expandFraction,
+                        onFocusChanged = {
+                            val newKey = if (it) key else null
+                            if (newKey != focusedKey) {
+                                onFocusedKey(newKey)
+                            }
+                        },
+                        onClick = host::onSearchClicked,
+                        first = !state.accountVisible,
+                        last = primarySections.isEmpty() && utilitySections.isEmpty(),
+                        startKey = startKey,
+                        endKey = endKey,
+                        onLeaveRail = leaveRail,
+                        requester = searchRequester,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = Tokens.Rail.itemHeight)
+                            .then(
+                                if (primarySections.isEmpty() && firstUtilityRequester != null) {
+                                    Modifier.focusProperties { down = firstUtilityRequester }
+                                } else {
+                                    Modifier
+                                }
+                            )
+                    )
+                }
+
+                primarySections.forEachIndexed { index, section ->
+                    val key = "s:${section.id}"
+                    val focused = focusedKey == key
+                    val filled = (focused && expandFraction > 0f) || section.id == state.selectedId
+                    val pill = focused && expandFraction > 0f
+                    val isLastPrimary = index == primarySections.lastIndex
+                    val requester = sectionRequesters.getValue(section.id)
+
+                    LaunchedEffect(section.id) {
+                        controller.sectionRequesters[section.id] = requester
+                    }
+
+                    DisposableEffect(section.id) {
+                        onDispose { controller.sectionRequesters.remove(section.id) }
+                    }
+
+                    RailItem(
+                        iconRes = CoveIcons.forSection(section.id, filled),
+                        iconSize = Tokens.Icon.inline,
+                        iconStart = Tokens.Rail.iconStart,
+                        label = section.title.sentenceCase() ?: "",
+                        expanded = expandFraction > 0f,
+                        focused = focused,
+                        pill = pill,
+                        filled = filled,
+                        expandFraction = expandFraction,
+                        onFocusChanged = {
+                            val newKey = if (it) key else null
+                            if (newKey != focusedKey) {
+                                onFocusedKey(newKey)
+                            }
+                        },
+                        onClick = { host.onSectionClicked(section.id) },
+                        first = !state.accountVisible && !searchVisible && index == 0,
+                        last = isLastPrimary && utilitySections.isEmpty(),
+                        startKey = startKey,
+                        endKey = endKey,
+                        onLeaveRail = leaveRail,
+                        requester = requester,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = Tokens.Rail.itemHeight)
+                            .then(
+                                if (isLastPrimary && firstUtilityRequester != null) {
+                                    Modifier.focusProperties { down = firstUtilityRequester }
+                                } else {
+                                    Modifier
+                                }
+                            )
+                    )
+                }
             }
 
-            state.sections.forEachIndexed { index, section ->
-                val key = "s:${section.id}"
-                val focused = focusedKey == key
-                val filled = (focused && expandFraction > 0f) || section.id == state.selectedId
-                val pill = focused && expandFraction > 0f
-                val requester = remember(section.id) { FocusRequester() }
-
-                LaunchedEffect(section.id) {
-                    controller.sectionRequesters[section.id] = requester
-                }
-
-                DisposableEffect(section.id) {
-                    onDispose { controller.sectionRequesters.remove(section.id) }
-                }
-
-                RailItem(
-                    iconRes = CoveIcons.forSection(section.id, filled),
-                    iconSize = Tokens.Icon.inline,
-                    iconStart = Tokens.Rail.iconStart,
-                    label = section.title.sentenceCase() ?: "",
-                    expanded = expandFraction > 0f,
-                    focused = focused,
-                    pill = pill,
-                    filled = filled,
-                    expandFraction = expandFraction,
-                    onFocusChanged = {
-                        val newKey = if (it) key else null
-                        if (newKey != focusedKey) {
-                            onFocusedKey(newKey)
-                        }
-                    },
-                    onClick = { host.onSectionClicked(section.id) },
-                    first = !state.accountVisible && !searchVisible && index == 0,
-                    last = index == state.sections.lastIndex,
-                    startKey = startKey,
-                    endKey = endKey,
-                    onLeaveRail = leaveRail,
-                    requester = requester,
+            if (utilitySections.isNotEmpty()) {
+                val collapsedDividerWidth = Tokens.Icon.inline + 20.dp
+                val expandedDividerWidth = Tokens.Rail.width - Tokens.Rail.itemStart * 2
+                val collapsedDividerStart = (Tokens.Rail.iconStart - 10.dp).coerceAtLeast(0.dp)
+                HorizontalDivider(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = Tokens.Rail.itemHeight)
+                        .padding(
+                            top = 8.dp,
+                            bottom = 8.dp,
+                            start = lerp(collapsedDividerStart, 0.dp, expandFraction)
+                        )
+                        .width(lerp(collapsedDividerWidth, expandedDividerWidth, expandFraction)),
+                    color = colorScheme.outlineVariant.copy(alpha = 0.4f)
                 )
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    utilitySections.forEachIndexed { index, section ->
+                        val key = "s:${section.id}"
+                        val focused = focusedKey == key
+                        val filled = (focused && expandFraction > 0f) || section.id == state.selectedId
+                        val pill = focused && expandFraction > 0f
+                        val isFirstUtility = index == 0
+                        val requester = sectionRequesters.getValue(section.id)
+
+                        LaunchedEffect(section.id) {
+                            controller.sectionRequesters[section.id] = requester
+                        }
+
+                        DisposableEffect(section.id) {
+                            onDispose { controller.sectionRequesters.remove(section.id) }
+                        }
+
+                        RailItem(
+                            iconRes = CoveIcons.forSection(section.id, filled),
+                            iconSize = Tokens.Icon.inline,
+                            iconStart = Tokens.Rail.iconStart,
+                            label = section.title.sentenceCase() ?: "",
+                            expanded = expandFraction > 0f,
+                            focused = focused,
+                            pill = pill,
+                            filled = filled,
+                            expandFraction = expandFraction,
+                            onFocusChanged = {
+                                val newKey = if (it) key else null
+                                if (newKey != focusedKey) {
+                                    onFocusedKey(newKey)
+                                }
+                            },
+                            onClick = { host.onSectionClicked(section.id) },
+                            first = !state.accountVisible && !searchVisible && primarySections.isEmpty() && index == 0,
+                            last = index == utilitySections.lastIndex,
+                            startKey = startKey,
+                            endKey = endKey,
+                            onLeaveRail = leaveRail,
+                            requester = requester,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = Tokens.Rail.itemHeight)
+                                .then(
+                                    if (isFirstUtility && lastPrimaryRequester != null) {
+                                        Modifier.focusProperties { up = lastPrimaryRequester }
+                                    } else {
+                                        Modifier
+                                    }
+                                )
+                        )
+                    }
+                }
             }
         }
     }
@@ -822,7 +915,7 @@ private fun RailItem(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
                         .padding(start = (iconStart - 10.dp).coerceAtLeast(0.dp))
-                        .size(width = iconSize + 20.dp, height = 34.dp)
+                        .size(width = iconSize + 20.dp, height = 36.dp)
                         .clip(CircleShape)
                         .background(colorScheme.secondaryContainer.copy(alpha = collapsedPillAlpha))
                 )

@@ -33,7 +33,7 @@ internal object Tokens {
     /** The navigation rail. */
     object Rail {
         val width = 255.dp
-        val itemHeight = 39.dp
+        val itemHeight = 44.dp
         val itemRadius = 9.dp
         val itemStart = 16.5.dp
         val iconStart = 13.5.dp
@@ -56,7 +56,6 @@ internal object Tokens {
         val start = 78.dp
         val end = 48.dp
         val itemGap = 12.dp
-        val logoHeight = 43.dp
 
         /** Where the content starts, below the bar. */
         val contentTop = 81.dp
