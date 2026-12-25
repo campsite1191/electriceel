@@ -1,19 +1,17 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
-import com.campsite1191.cove.media.googlecommon.common.converters.regexp.RegExp
+import com.campsite1191.cove.media.googlecommon.common.converters.regexp.RegExpText
 import com.campsite1191.cove.util.helpers.Helpers
 
 class DashInfoContent : DashInfoBase() {
     /**
      * Sequence-Number: 309188 (inaccurate???)
      */
-    @RegExp("Sequence-Number: (\\d*)")
     private var lastSegmentNumStr: String? = null
 
     /**
      * Ingestion-Walltime-Us: 1664281048614296
      */
-    @RegExp("Ingestion-Walltime-Us: (\\d*)")
     private var lastSegmentTimeUs: String? = null
 
     // NOTE: may be absent on some streams<br></br>
@@ -24,7 +22,6 @@ class DashInfoContent : DashInfoBase() {
     /**
      * Stream-Duration-Us: 16642810
      */
-    @RegExp("Stream-Duration-Us: (\\d*)")
     private var streamDurationUs: String? = null
 
     /**
@@ -36,6 +33,15 @@ class DashInfoContent : DashInfoBase() {
     private var lastSegmentNumValue = -1
     private var lastSegmentTimeMsValue = -1L
     private var streamDurationMsValue = -1L
+
+    internal fun applyRegExp(content: String): Boolean {
+        val values = RegExpText(content)
+        lastSegmentNumStr = values.firstOf("Sequence-Number: (\\d*)")
+        lastSegmentTimeUs = values.firstOf("Ingestion-Walltime-Us: (\\d*)")
+        streamDurationUs = values.firstOf("Stream-Duration-Us: (\\d*)")
+
+        return listOf(lastSegmentNumStr, lastSegmentTimeUs, streamDurationUs).any { it != null }
+    }
 
     /**
      * Of a field the segment doesn't have (a pattern matches only some, or an empty number), -1, as the headers' parse fails (see

@@ -56,7 +56,7 @@ class DashInfoContentTest {
     }
 
     /**
-     * As the converter sets them (see RegExp)
+     * As the converter sets them
      */
     private fun content(lastSegmentNum: String?, lastSegmentTimeUs: String?, streamDurationUs: String?): DashInfoContent {
         val info = DashInfoContent()
