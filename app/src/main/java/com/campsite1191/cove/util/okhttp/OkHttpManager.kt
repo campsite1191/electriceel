@@ -101,11 +101,7 @@ open class OkHttpManager private constructor() {
     } catch (ex: IOException) {
         Log.e(TAG, ex.message ?: "null") // network error
         // Its URL names the host what the user is told names (see ConnectionErrors#describeWithHost), not its query (keys, ids)
-        throw IllegalStateException(
-            "Interrupted OkHttp request to " +
-                okHttpRequest.url.newBuilder().query(null).fragment(null).build(),
-            ex
-        )
+        throw com.campsite1191.cove.model.errors.OkHttpRequestException(okHttpRequest.url, ex)
     }
 
     open val client: OkHttpClient

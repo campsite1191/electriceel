@@ -97,81 +97,29 @@ class MainApplication :
 
     private fun setupGlobalExceptionHandler() {
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler() ?: return
-
-        Thread.setDefaultUncaughtExceptionHandler { t, e ->
-            if (shouldIgnore(e)) {
-                MessageHelpers.showLongMessage(this, e.message)
-                return@setDefaultUncaughtExceptionHandler
-            }
-
-            applyCrashFixes(e)
-
-            defaultHandler.uncaughtException(t, e)
-        }
-    }
-
-    private fun shouldIgnore(e: Throwable): Boolean {
-        // IllegalStateException: Not allowed to start service Intent { act=android.service.voice.VoiceInteractionService
-        // cmp=com.google.android.katniss/.search.serviceapi.KatnissVoiceInteractionService (has extras) }:
-        // app is in background uid UidRecord{40e7240 u0a19 CEM idle change:cached procs:1 seq(0,0,0)}
-
-        // java.lang.NoSuchMethodError: No interface method addListener(Ljava/lang/Runnable;Ljava/util/concurrent/Executor;)V
-        // in class Lcom/google/common/util/concurrent/ListenableFuture; or its super classes
-        // (declaration of 'com.google.common.util.concurrent.ListenableFuture' appears in /system/framework/libsetting.jar)
-
-        // org.chromium.base.JniAndroid$UncaughtExceptionException
-        // 1) Caused by java.lang.InterruptedException
-        // 2) Caused by java.lang.SecurityException: The calling process has already registered an InputDevicesChangedListener.
-
-        // IllegalArgumentException: Missing android.support.FILE_PROVIDER_PATHS meta-data (Shield Android TV 95%, MiTV-AFKR0 5%)
-
-        // RuntimeException: Error receiving broadcast Intent { act=android.hardware.usb.action.USB_DEVICE_ATTACHED flg=0x10 }
-        // Caused by NullPointerException: Attempt to invoke virtual method 'int android.hardware.usb.UsbDevice.getInterfaceCount()' on a null object reference
-
-        return Helpers.containsAny(
-            e.message,
-            "KatnissVoiceInteractionService",
-            "ListenableFuture",
-            "Missing android.support.FILE_PROVIDER_PATHS meta-data",
-            "Error receiving broadcast Intent { act=android.hardware.usb.action.USB_DEVICE_ATTACHED flg=0x10 }"
-        ) || e.javaClass.name.startsWith("org.chromium")
-    }
-
-    private fun wrapWithAdditionalInfo(original: Throwable): Throwable {
-        var e = original
-        if (Helpers.equalsAny(
-                e.message,
-                "parameter must be a descendant of this view",
-                "Attempt to invoke virtual method 'android.view.ViewGroup\$LayoutParams android.view.View.getLayoutParams()' on a null object reference"
+        Thread.setDefaultUncaughtExceptionHandler(
+            AppCrashHandler(
+                defaultHandler = defaultHandler,
+                mainThread = android.os.Looper.getMainLooper().thread,
+                applyOomFixes = ::applyCrashFixes,
+                logWarning = { msg, err -> android.util.Log.w("MainApplication", msg, err) }
             )
-        ) {
-            val view = viewManager.topView
-            var section: BrowseSection? = null
-
-            if (view == BrowseView::class.java) {
-                section = BrowseEntryPoint.from(applicationContext).currentSection
-            }
-
-            e = RuntimeException("A crash in the view " + (view?.simpleName ?: "null") + ", section id " + (section?.id ?: "-1"), e)
-        }
-        return e
+        )
     }
 
     private fun applyCrashFixes(e: Throwable) {
-        if (e is OutOfMemoryError || e.cause is OutOfMemoryError) {
-            val view = viewManager.topView
-            if (view == PlaybackView::class.java) {
-                val tweaksData = PlayerTweaksDataEntryPoint.from(applicationContext)
-                val playerData = PlayerDataEntryPoint.from(applicationContext)
-                val playerDataSource = tweaksData.playerDataSource
-                val videoBufferType = playerData.videoBufferType
-                if (playerDataSource == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP) {
-                    tweaksData.playerDataSource = PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT
-                    tweaksData.persistNow()
-                } else if (videoBufferType == PlayerConstants.BUFFER_HIGH || videoBufferType == PlayerConstants.BUFFER_HIGHEST) {
-                    playerData.updateVideoBufferType(PlayerConstants.BUFFER_MEDIUM)
-                    playerData.persistNow()
-                }
+        val view = viewManagerBacking?.topView
+        if (view == PlaybackView::class.java) {
+            val tweaksData = PlayerTweaksDataEntryPoint.from(applicationContext)
+            val playerData = PlayerDataEntryPoint.from(applicationContext)
+            val playerDataSource = tweaksData.playerDataSource
+            val videoBufferType = playerData.videoBufferType
+            if (playerDataSource == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP) {
+                tweaksData.playerDataSource = PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT
+                tweaksData.persistNow()
+            } else if (videoBufferType == PlayerConstants.BUFFER_HIGH || videoBufferType == PlayerConstants.BUFFER_HIGHEST) {
+                playerData.updateVideoBufferType(PlayerConstants.BUFFER_MEDIUM)
+                playerData.persistNow()
             }
         }
     }

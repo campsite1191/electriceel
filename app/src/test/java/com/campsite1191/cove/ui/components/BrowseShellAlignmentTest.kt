@@ -1,6 +1,5 @@
 package com.campsite1191.cove.ui.components
 
-import kotlinx.collections.immutable.toImmutableList
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -10,6 +9,7 @@ import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.platform.ComposeView
 import com.campsite1191.cove.R
+import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,7 +32,7 @@ class BrowseShellAlignmentTest {
 
         val controller = ShellController()
         val state = ShellState().apply {
-            sections = listOf(
+            sections = persistentListOf(
                 ShellSection(id = 1, title = "Home"),
                 ShellSection(id = 2, title = "History"),
             )
@@ -68,7 +68,7 @@ class BrowseShellAlignmentTest {
             composeView,
             ViewGroup.LayoutParams(960, 540),
         )
-        shadowOf(Looper.getMainLooper()).toImmutableList().idle()
+        shadowOf(Looper.getMainLooper()).idle()
 
         controller.focusSelected(1)
         shadowOf(Looper.getMainLooper()).idle()
@@ -137,7 +137,7 @@ class BrowseShellAlignmentTest {
 
         val controller = ShellController()
         val state = ShellState().apply {
-            sections = listOf(ShellSection(id = 1, title = "Home")).toImmutableList()
+            sections = persistentListOf(ShellSection(id = 1, title = "Home"))
             selectedId = 1
             activeShelfTitle = longTitle
             searchGroupVisible = true
@@ -201,7 +201,7 @@ class BrowseShellAlignmentTest {
 
         val controller = ShellController()
         val state = ShellState().apply {
-            sections = listOf(
+            sections = persistentListOf(
                 ShellSection(id = 1, title = "Home"),
                 ShellSection(id = com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup.TYPE_SETTINGS, title = "Settings"),
                 ShellSection(id = 2, title = "Subscriptions"),
@@ -232,7 +232,7 @@ class BrowseShellAlignmentTest {
                 }
             }
         }
-        activity.setContentView(composeView, ViewGroup.LayoutParams(960, 540)).toImmutableList()
+        activity.setContentView(composeView, ViewGroup.LayoutParams(960, 540))
         shadowOf(Looper.getMainLooper()).idle()
 
         val root = activity.window.decorView
@@ -267,7 +267,7 @@ class BrowseShellAlignmentTest {
 
             val controller = ShellController()
             val state = ShellState().apply {
-                sections = listOf(ShellSection(id = 1, title = "Home")).toImmutableList()
+                sections = persistentListOf(ShellSection(id = 1, title = "Home"))
                 selectedId = 1
                 searchGroupVisible = true
                 channelsFilterVisible = true
