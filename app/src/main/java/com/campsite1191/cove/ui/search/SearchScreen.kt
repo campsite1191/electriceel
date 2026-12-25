@@ -292,6 +292,12 @@ private fun SearchTopBar(
             requester = fieldRequester,
             onDown = moveDown
         )
+        if (state.query.isNotEmpty()) {
+            ClearQueryButton(
+                onClick = callbacks::onClearQueryClicked,
+                onDown = moveDown
+            )
+        }
         MicButton(
             state = state,
             controller = controller,
@@ -355,6 +361,8 @@ private fun SearchField(
         animationSpec = motionScheme.defaultEffectsSpec(),
         label = "searchFieldHint"
     )
+    val focusManager = LocalFocusManager.current
+    val view = LocalView.current
     val placeholder = if (state.isListening) {
         stringResource(R.string.search_speak_now)
     } else {
@@ -398,6 +406,13 @@ private fun SearchField(
                     }
 
                     Key.DirectionUp -> true
+
+                    // While the keyboard is hidden, the field's focus-exit handling swallows Back
+                    Key.Back -> {
+                        focusManager.clearFocus(force = true)
+                        view.postDelayed({ callbacks.onFocusRailRequested() }, 50)
+                        true
+                    }
 
                     Key.DirectionCenter -> {
                         callbacks.onKeyboardRequested()
@@ -628,7 +643,13 @@ private fun SearchContent(
             ) {
                 Box(Modifier.fillMaxSize()) {
                     when {
-                        showListening -> ListeningContent()
+                        showListening -> ListeningContent(state)
+
+                        state.voiceError != null -> VoiceErrorContent(
+                            error = state.voiceError,
+                            callbacks = callbacks,
+                            retryRequester = retryRequester
+                        )
 
                         showSuggestions -> SuggestionsList(
                             state = state,
@@ -991,31 +1012,126 @@ private fun FocusRequester?.tryRequestFocus(): Boolean {
 }
 
 @Composable
-private fun ListeningContent() {
+private fun ClearQueryButton(
+    onClick: () -> Unit,
+    onDown: () -> Unit
+) {
     val colorScheme = MaterialTheme.colorScheme
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+    CoveIconButton(
+        onClick = onClick,
+        modifier = Modifier
+            .size(Tokens.Control.height)
+            .onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown) {
+                    onDown()
+                    true
+                } else {
+                    false
+                }
+            },
+        shape = MaterialShapes.Circle.toShape(),
+        containerColor = colorScheme.surfaceContainerHigh,
+        contentColor = colorScheme.onSurfaceVariant,
+        focusedContainerColor = colorScheme.inverseSurface,
+        focusedContentColor = colorScheme.inverseOnSurface,
+        focusedScale = 1.06f
     ) {
-        ListeningWave(color = colorScheme.primary)
-        Spacer(Modifier.height(Tokens.Control.gap))
-        Text(
-            text = stringResource(R.string.search_listening),
-            style = MaterialTheme.typography.titleLargeEmphasized,
-            color = colorScheme.onSurface
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = stringResource(R.string.search_listening_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colorScheme.onSurfaceVariant
+        Icon(
+            painter = painterResource(R.drawable.ic_close),
+            contentDescription = stringResource(R.string.search_clear_query),
+            modifier = Modifier.size(Tokens.Icon.inline)
         )
     }
 }
 
 @Composable
-private fun ListeningWave(color: Color) {
+private fun ListeningContent(state: SearchUiState) {
+    val colorScheme = MaterialTheme.colorScheme
+    val heading = when (state.voiceState) {
+        VoiceState.Speaking -> stringResource(R.string.search_hearing_you)
+        VoiceState.Processing -> stringResource(R.string.search_processing_voice)
+        else -> stringResource(R.string.search_listening)
+    }
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        ListeningWave(
+            color = colorScheme.primary,
+            voiceState = state.voiceState,
+            rmsLevel = state.voiceRmsLevel
+        )
+        Spacer(Modifier.height(Tokens.Control.gap))
+        Text(
+            text = heading,
+            style = MaterialTheme.typography.titleLargeEmphasized,
+            color = colorScheme.onSurface
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = if (state.query.isNotBlank()) state.query else stringResource(R.string.search_listening_hint),
+            style = if (state.query.isNotBlank()) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.bodyMedium,
+            color = if (state.query.isNotBlank()) colorScheme.primary else colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = stringResource(R.string.search_voice_cancel_hint),
+            style = MaterialTheme.typography.labelMedium,
+            color = colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
+        )
+    }
+}
+
+@Composable
+private fun VoiceErrorContent(
+    error: VoiceError,
+    callbacks: SearchScreenCallbacks,
+    retryRequester: FocusRequester
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val message = when (error) {
+        VoiceError.NO_MATCH -> stringResource(R.string.search_voice_error_no_match)
+        VoiceError.TIMEOUT -> stringResource(R.string.search_voice_error_timeout)
+        VoiceError.NETWORK -> stringResource(R.string.search_voice_error_network)
+        VoiceError.AUDIO -> stringResource(R.string.search_voice_error_audio)
+        VoiceError.PERMISSION, VoiceError.UNAVAILABLE, VoiceError.BUSY -> stringResource(R.string.search_voice_error_unavailable)
+    }
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = message,
+            style = MaterialTheme.typography.titleLargeEmphasized,
+            color = colorScheme.onSurface
+        )
+        Spacer(Modifier.height(Tokens.Control.gap))
+        Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Control.gap)) {
+            CovePillButton(
+                onClick = callbacks::onVoiceClicked,
+                modifier = Modifier.focusRequester(retryRequester)
+            ) {
+                Text(stringResource(R.string.search_voice_try_again))
+            }
+            CovePillButton(
+                onClick = callbacks::onKeyboardRequested
+            ) {
+                Text(stringResource(R.string.search_voice_type_instead))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ListeningWave(
+    color: Color,
+    voiceState: VoiceState,
+    rmsLevel: Float
+) {
     val transition = rememberInfiniteTransition(label = "listeningWave")
     val phase by transition.animateFloat(
         initialValue = 0f,
@@ -1026,6 +1142,16 @@ private fun ListeningWave(color: Color) {
         ),
         label = "listeningWavePhase"
     )
+    val targetBoost = when (voiceState) {
+        VoiceState.Speaking -> 0.35f + 0.65f * rmsLevel.coerceIn(0f, 1f)
+        VoiceState.Processing -> 0.28f
+        else -> 0.42f
+    }
+    val amplitudeBoost by animateFloatAsState(
+        targetValue = targetBoost,
+        animationSpec = tween(durationMillis = 90),
+        label = "listeningWaveRms"
+    )
 
     Canvas(Modifier.width(ListeningWaveWidth).height(ListeningWaveHeight)) {
         val count = ListeningWaveCount
@@ -1033,7 +1159,7 @@ private fun ListeningWave(color: Color) {
         val gap = barWidth
         for (i in 0 until count) {
             val wave = (sin(2.0 * PI * (phase + i * 0.11)) + 1.0) / 2.0
-            val barHeight = size.height * (0.2 + 0.8 * wave).toFloat()
+            val barHeight = size.height * (0.2f + 0.8f * wave.toFloat() * amplitudeBoost)
             val left = i * (barWidth + gap)
             val top = (size.height - barHeight) / 2f
             drawRoundRect(

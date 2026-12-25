@@ -18,11 +18,6 @@ class SearchData @Inject constructor(
     private var isRestoring = false
 
     var isInstantVoiceSearchEnabled: Boolean = false
-        set(value) {
-            field = value
-            persistUnlessRestoring()
-        }
-
     var searchOptions: Int = 0
         set(value) {
             field = value
@@ -42,12 +37,6 @@ class SearchData @Inject constructor(
         }
 
     var isTempBackgroundModeEnabled: Boolean = false
-        set(value) {
-            field = value
-            persistUnlessRestoring()
-        }
-
-    var speechRecognizerType: Int = 0
         set(value) {
             field = value
             persistUnlessRestoring()
@@ -118,12 +107,6 @@ class SearchData @Inject constructor(
             isKeyboardAutoShowEnabled = Helpers.parseBoolean(split, 3, true)
             isTempBackgroundModeEnabled = Helpers.parseBoolean(split, 4, false)
             // mIsAltSpeechRecognizerEnabled
-            speechRecognizerType = Helpers.parseInt(split, 6, SPEECH_RECOGNIZER_SYSTEM)
-            // None of the engines (e.g. kept by another version): the default one, which the settings then show as chosen.
-            // Otherwise no engine is chosen there and the search falls back to the keyboard.
-            if (speechRecognizerType < SPEECH_RECOGNIZER_SYSTEM || speechRecognizerType > SPEECH_RECOGNIZER_GOTEV) {
-                speechRecognizerType = SPEECH_RECOGNIZER_SYSTEM
-            }
             isTrendingSearchesEnabled = Helpers.parseBoolean(split, 7, true)
             isSearchHistoryDisabled = Helpers.parseBoolean(split, 8, false)
             isPopularSearchesDisabled = Helpers.parseBoolean(split, 9, false)
@@ -145,7 +128,7 @@ class SearchData @Inject constructor(
             SEARCH_DATA,
             Helpers.mergeData(
                 isInstantVoiceSearchEnabled, searchOptions, isFocusOnResultsEnabled,
-                isKeyboardAutoShowEnabled, isTempBackgroundModeEnabled, null, speechRecognizerType,
+                isKeyboardAutoShowEnabled, isTempBackgroundModeEnabled, null, null,
                 isTrendingSearchesEnabled, isSearchHistoryDisabled, isPopularSearchesDisabled,
                 isKeyboardFixEnabled, isTypingCorrectionDisabled
             )
@@ -153,9 +136,6 @@ class SearchData @Inject constructor(
     }
 
     companion object {
-        const val SPEECH_RECOGNIZER_SYSTEM = 0
-        const val SPEECH_RECOGNIZER_INTENT = 1
-        const val SPEECH_RECOGNIZER_GOTEV = 2
 
         val SEARCH_DATA = "search_data"
     }

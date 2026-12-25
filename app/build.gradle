@@ -283,8 +283,6 @@ dependencies {
     implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:' + serializationVersion
 
     // debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
-
-    implementation 'net.gotev:speech:' + gotevSpeechVersion
 }
 
 wire {

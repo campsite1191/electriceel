@@ -43,17 +43,6 @@ class SearchSectionSettingsPresenter @Inject constructor(
                 }
             }).markRebuildable()
         )
-        items.add(
-            SettingsItem(
-                context.getString(R.string.settings_voice_engine),
-                { searchSettingsPresenter.showVoiceEngine() },
-                R.drawable.settings_search
-            ).withPanel(object : SettingsPanel {
-                override fun appendRows(rows: SettingsRows) {
-                    searchSettingsPresenter.appendVoiceEngineRows(rows)
-                }
-            })
-        )
 
         return items
     }

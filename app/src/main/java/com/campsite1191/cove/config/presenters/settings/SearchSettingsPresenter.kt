@@ -118,39 +118,4 @@ class SearchSettingsPresenter @Inject constructor(
     /**
      * The Voice engine card of the Search settings
      */
-    fun showVoiceEngine() {
-        dialogPresenter.also { it.context = context }.showPanel(
-            requireNotNull(context).getString(R.string.settings_voice_engine),
-            object : SettingsPanel {
-                override fun appendRows(rows: SettingsRows) {
-                    this@SearchSettingsPresenter.appendVoiceEngineRows(rows)
-                }
-            },
-            null
-        )
-    }
-
-    /**
-     * The rows of the panel showVoiceEngine shows (see SettingsPanel)
-     */
-    fun appendVoiceEngineRows(settingsPresenter: SettingsRows) {
-        val options = mutableListOf<OptionItem>()
-
-        for (pair in arrayOf(
-            intArrayOf(R.string.speech_recognizer_system, SearchData.SPEECH_RECOGNIZER_SYSTEM),
-            intArrayOf(R.string.speech_recognizer_external_1, SearchData.SPEECH_RECOGNIZER_INTENT),
-            intArrayOf(R.string.speech_recognizer_external_2, SearchData.SPEECH_RECOGNIZER_GOTEV)
-        )) {
-            options.add(
-                UiOptionItem.from(
-                    requireNotNull(context).getString(pair[0]),
-                    { searchData.speechRecognizerType = pair[1] },
-                    searchData.speechRecognizerType == pair[1]
-                )
-            )
-        }
-
-        val title = requireNotNull(context).getString(R.string.settings_voice_engine)
-        settingsPresenter.appendRadioCategory(title, options)
-    }
 }

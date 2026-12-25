@@ -25,7 +25,10 @@ data class SearchUiState(
     val historyDialogQuery: String? = null,
     val typingCorrectionsDisabled: Boolean = true,
     val keyboardFixEnabled: Boolean = false,
-    val focusResultsRequest: Long = 0L
+    val focusResultsRequest: Long = 0L,
+    val voiceState: VoiceState = VoiceState.Idle,
+    val voiceRmsLevel: Float = 0f,
+    val voiceError: VoiceError? = null
 )
 
 /**
@@ -34,6 +37,7 @@ data class SearchUiState(
 interface SearchScreenCallbacks {
     fun onQueryChanged(query: String)
     fun onSearchSubmitted()
+    fun onClearQueryClicked() {}
     fun onVoiceClicked()
     fun onFiltersClicked()
     fun onFilterDialogDismissed()

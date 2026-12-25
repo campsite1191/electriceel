@@ -186,6 +186,18 @@ private class SearchViewHost(
             override fun onUnavailable() {
                 focusFieldWithKeyboard()
             }
+
+            override fun onStateChanged(state: VoiceState) {
+                mutableState.update { it.copy(voiceState = state) }
+            }
+
+            override fun onRmsChanged(level: Float) {
+                mutableState.update { it.copy(voiceRmsLevel = level) }
+            }
+
+            override fun onError(error: VoiceError) {
+                mutableState.update { it.copy(voiceError = error) }
+            }
         }
     )
 
@@ -399,16 +411,29 @@ private class SearchViewHost(
 
     override fun onQueryChanged(query: String) {
         if (this.query != query) {
+            mutableState.update { it.copy(voiceError = null) }
             applyQuery(query)
         }
     }
 
+    override fun onClearQueryClicked() {
+        mutableState.update { it.copy(voiceError = null) }
+        applyQuery("")
+        controller.focusField()
+    }
+
     override fun onSearchSubmitted() {
+        mutableState.update { it.copy(voiceError = null) }
         submit()
     }
 
     override fun onVoiceClicked() {
-        startVoiceRecognition()
+        mutableState.update { it.copy(voiceError = null) }
+        if (voice.isListening) {
+            voice.stop()
+        } else {
+            startVoiceRecognition()
+        }
     }
 
     override fun onFiltersClicked() {

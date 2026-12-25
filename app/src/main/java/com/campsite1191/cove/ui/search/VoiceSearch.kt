@@ -2,23 +2,53 @@ package com.campsite1191.cove.ui.search
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.util.Log
-import com.campsite1191.cove.config.prefs.SearchData
-import com.campsite1191.cove.di.SearchDataEntryPoint
 import com.campsite1191.cove.util.MicPermission
 import com.campsite1191.cove.util.helpers.PermissionHelpers
-import net.gotev.speech.GoogleVoiceTypingDisabledException
-import net.gotev.speech.Speech
-import net.gotev.speech.SpeechDelegate
-import net.gotev.speech.SpeechRecognitionNotAvailable
+
+enum class VoiceError {
+    NO_MATCH,
+    TIMEOUT,
+    NETWORK,
+    AUDIO,
+    PERMISSION,
+    UNAVAILABLE,
+    BUSY
+}
+
+sealed interface VoiceState {
+    data object Idle : VoiceState
+    data object Starting : VoiceState
+    data object Ready : VoiceState
+    data object Speaking : VoiceState
+    data object Processing : VoiceState
+    data class Error(val error: VoiceError) : VoiceState
+}
+
+internal fun normalizeRmsDb(rmsdB: Float): Float = ((rmsdB - RMS_MIN_DB) / (RMS_MAX_DB - RMS_MIN_DB)).coerceIn(0f, 1f)
+
+internal fun mapSpeechError(error: Int): VoiceError = when (error) {
+    SpeechRecognizer.ERROR_NO_MATCH -> VoiceError.NO_MATCH
+    SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> VoiceError.TIMEOUT
+    SpeechRecognizer.ERROR_NETWORK,
+    SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> VoiceError.NETWORK
+    SpeechRecognizer.ERROR_AUDIO -> VoiceError.AUDIO
+    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> VoiceError.PERMISSION
+    SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> VoiceError.BUSY
+    else -> VoiceError.UNAVAILABLE
+}
+
+private const val RMS_MIN_DB = -2f
+private const val RMS_MAX_DB = 10f
 
 /**
- * Voice search with the recognizer chosen in the search settings: system (in-app) or the Gotev library.
- * Unclearly unavailable cases fall back to the keyboard.
+ * Voice search powered by Android's built-in [SpeechRecognizer] (with API 31+ on-device fallback).
+ * Emits lifecycle states, normalized RMS audio levels, partial transcripts, and typed errors.
  */
 class VoiceSearch(
     private val context: Context,
@@ -29,67 +59,61 @@ class VoiceSearch(
         fun onPartialResult(text: String)
         fun onResult(text: String)
         fun onUnavailable()
+        fun onStateChanged(state: VoiceState) {}
+        fun onRmsChanged(level: Float) {}
+        fun onError(error: VoiceError) {}
     }
 
     private var recognizer: SpeechRecognizer? = null
-    private var isGotevActive = false
+    var isListening: Boolean = false
+        private set
 
     fun start() {
         stop()
 
-        when (SearchDataEntryPoint.from(context).speechRecognizerType) {
-            SearchData.SPEECH_RECOGNIZER_SYSTEM -> startSystem()
-            SearchData.SPEECH_RECOGNIZER_GOTEV -> startGotev()
-            else -> callback.onUnavailable()
-        }
-    }
-
-    fun stop() {
-        recognizer?.destroy()
-        recognizer = null
-
-        if (isGotevActive) {
-            isGotevActive = false
-            try {
-                Speech.getInstance().stopListening()
-            } catch (e: IllegalArgumentException) {
-                Log.e(TAG, "Gotev stop error: ${e.message}")
-            } catch (e: NoSuchMethodError) {
-                Log.e(TAG, "Gotev stop error: ${e.message}")
-            }
+        if (!PermissionHelpers.hasMicPermissions(context)) {
+            MicPermission.run(context) { start() }
+            return
         }
 
-        callback.onListening(false)
-    }
-
-    private fun startSystem() {
-        if (!SpeechRecognizer.isRecognitionAvailable(context)) {
+        val speechRecognizer = createRecognizer(context)
+        if (speechRecognizer == null) {
+            emitError(VoiceError.UNAVAILABLE)
             callback.onUnavailable()
             return
         }
 
-        if (!PermissionHelpers.hasMicPermissions(context)) {
-            MicPermission.run(context) { startSystem() }
-            return
-        }
-
-        val speechRecognizer = SpeechRecognizer.createSpeechRecognizer(context)
         recognizer = speechRecognizer
+        isListening = true
+        callback.onListening(true)
+        callback.onStateChanged(VoiceState.Starting)
+
         speechRecognizer.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
-                callback.onListening(true)
+                callback.onStateChanged(VoiceState.Ready)
             }
 
-            override fun onBeginningOfSpeech() = Unit
-            override fun onRmsChanged(rmsdB: Float) = Unit
+            override fun onBeginningOfSpeech() {
+                callback.onStateChanged(VoiceState.Speaking)
+            }
+
+            override fun onRmsChanged(rmsdB: Float) {
+                callback.onRmsChanged(normalizeRmsDb(rmsdB))
+            }
+
             override fun onBufferReceived(buffer: ByteArray?) = Unit
-            override fun onEndOfSpeech() = Unit
+
+            override fun onEndOfSpeech() {
+                callback.onRmsChanged(0f)
+                callback.onStateChanged(VoiceState.Processing)
+            }
 
             override fun onError(error: Int) {
                 Log.e(TAG, "Recognizer error: $error")
-                stop()
-
-                if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
+                val mapped = mapSpeechError(error)
+                stopInternal(notifyIdle = false)
+                emitError(mapped)
+                if (mapped == VoiceError.PERMISSION || mapped == VoiceError.UNAVAILABLE) {
                     callback.onUnavailable()
                 }
             }
@@ -97,9 +121,10 @@ class VoiceSearch(
             override fun onResults(results: Bundle?) {
                 val text = first(results)
                 stop()
-
-                if (text != null) {
+                if (!text.isNullOrBlank()) {
                     callback.onResult(text)
+                } else {
+                    emitError(VoiceError.NO_MATCH)
                 }
             }
 
@@ -110,57 +135,73 @@ class VoiceSearch(
             override fun onEvent(eventType: Int, params: Bundle?) = Unit
         })
 
-        speechRecognizer.startListening(
-            createIntent().apply { putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true) }
-        )
+        try {
+            speechRecognizer.startListening(createIntent(context))
+        } catch (e: SecurityException) {
+            Log.e(TAG, "SpeechRecognizer start failed: ${e.message}")
+            stopInternal(notifyIdle = false)
+            emitError(VoiceError.PERMISSION)
+            callback.onUnavailable()
+        } catch (e: IllegalStateException) {
+            Log.e(TAG, "SpeechRecognizer start failed: ${e.message}")
+            stopInternal(notifyIdle = false)
+            emitError(VoiceError.UNAVAILABLE)
+            callback.onUnavailable()
+        }
     }
 
-    private fun startGotev() {
-        if (!PermissionHelpers.hasMicPermissions(context)) {
-            MicPermission.run(context) { startGotev() }
-            return
+    fun stop() {
+        stopInternal(notifyIdle = true)
+    }
+
+    private fun stopInternal(notifyIdle: Boolean) {
+        val current = recognizer
+        recognizer = null
+        if (current != null) {
+            try {
+                current.cancel()
+            } catch (_: IllegalStateException) {
+            }
+            try {
+                current.destroy()
+            } catch (_: IllegalStateException) {
+            }
         }
-
-        try {
-            Speech.init(context)
-            isGotevActive = true
-            Speech.getInstance().startListening(object : SpeechDelegate {
-                override fun onStartOfSpeech() {
-                    callback.onListening(true)
-                }
-
-                override fun onSpeechRmsChanged(value: Float) = Unit
-
-                override fun onSpeechPartialResults(results: List<String>) {
-                    callback.onPartialResult(results.joinToString(" ").trim())
-                }
-
-                override fun onSpeechResult(result: String) {
-                    isGotevActive = false
-                    callback.onListening(false)
-                    callback.onResult(result)
-                }
-            })
-        } catch (e: SpeechRecognitionNotAvailable) {
-            Log.e(TAG, "Gotev recognizer not available: ${e.message}")
-            isGotevActive = false
-            callback.onUnavailable()
-        } catch (e: GoogleVoiceTypingDisabledException) {
-            Log.e(TAG, "Gotev recognizer not available: ${e.message}")
-            isGotevActive = false
-            callback.onUnavailable()
-        } catch (e: IllegalArgumentException) {
-            Log.e(TAG, "Gotev recognizer not available: ${e.message}")
-            isGotevActive = false
-            callback.onUnavailable()
+        if (isListening) {
+            isListening = false
+            callback.onListening(false)
         }
+        callback.onRmsChanged(0f)
+        if (notifyIdle) {
+            callback.onStateChanged(VoiceState.Idle)
+        }
+    }
+
+    private fun emitError(error: VoiceError) {
+        callback.onStateChanged(VoiceState.Error(error))
+        callback.onError(error)
     }
 
     companion object {
         private const val TAG = "VoiceSearch"
+        private const val MAX_RESULTS = 5
 
-        private fun createIntent(): Intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+        private fun createRecognizer(context: Context): SpeechRecognizer? = when {
+            SpeechRecognizer.isRecognitionAvailable(context) ->
+                SpeechRecognizer.createSpeechRecognizer(context)
+
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                SpeechRecognizer.isOnDeviceRecognitionAvailable(context) ->
+                SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
+
+            else -> null
+        }
+
+        private fun createIntent(context: Context): Intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, MAX_RESULTS)
         }
 
         private fun first(results: Bundle?): String? {

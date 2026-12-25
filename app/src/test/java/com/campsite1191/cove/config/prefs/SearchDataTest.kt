@@ -90,20 +90,20 @@ class SearchDataTest {
 
         selectAccount(TestAccounts.FIRST)
         data.isKeyboardAutoShowEnabled = false
-        data.speechRecognizerType = SearchData.SPEECH_RECOGNIZER_GOTEV
+        data.isFocusOnResultsEnabled = false
 
         selectAccount(TestAccounts.SECOND)
 
         // Starts from the defaults, not the other account's
         assertTrue(data.isKeyboardAutoShowEnabled)
-        assertEquals(SearchData.SPEECH_RECOGNIZER_SYSTEM, data.speechRecognizerType)
+        assertTrue(data.isFocusOnResultsEnabled)
 
         data.isSearchHistoryDisabled = true
 
         selectAccount(TestAccounts.FIRST)
 
         assertFalse(data.isKeyboardAutoShowEnabled)
-        assertEquals(SearchData.SPEECH_RECOGNIZER_GOTEV, data.speechRecognizerType)
+        assertFalse(data.isFocusOnResultsEnabled)
         assertFalse(data.isSearchHistoryDisabled)
 
         selectAccount(TestAccounts.SECOND)
