@@ -38,6 +38,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -503,6 +504,9 @@ private fun ShortsOverlayContent(
                 onClick = { onTriggerItem(0) },
                 leading = {
                     val size = dimensionResource(R.dimen.rail_avatar_size)
+                    val groupBitmap = remember(channelGroupDrawable) {
+                        channelGroupDrawable?.toBitmap()?.asImageBitmap()
+                    }
                     when {
                         channelIconUrl != null -> AsyncImage(
                             model = channelIconUrl,
@@ -510,8 +514,8 @@ private fun ShortsOverlayContent(
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.size(size).clip(CircleShape)
                         )
-                        channelGroupDrawable != null -> Image(
-                            bitmap = channelGroupDrawable.toBitmap().asImageBitmap(),
+                        groupBitmap != null -> Image(
+                            bitmap = groupBitmap,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.size(size).clip(CircleShape)

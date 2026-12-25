@@ -16,14 +16,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.campsite1191.cove.R
 import com.campsite1191.cove.di.SearchDataEntryPoint
+import com.campsite1191.cove.ui.components.CovePillButton
 import com.campsite1191.cove.ui.components.CoveTheme
 import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.util.helpers.MessageHelpers
@@ -222,6 +221,13 @@ private fun EditDialogContent(
                 },
                 singleLine = true,
                 isError = emptyError,
+                shape = RoundedCornerShape(14.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = colorScheme.inverseSurface,
+                    unfocusedBorderColor = colorScheme.outlineVariant,
+                    focusedContainerColor = colorScheme.surfaceContainerHighest,
+                    unfocusedContainerColor = colorScheme.surfaceContainerLow
+                ),
                 placeholder = {
                     Text(
                         text = if (emptyError) stringResource(R.string.enter_value) else hint,
@@ -268,21 +274,24 @@ private fun EditDialogContent(
                 horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                FilledTonalButton(
+                CovePillButton(
                     onClick = { onPaste(fieldValue)?.let { fieldValue = it } },
-                    shape = CircleShape
+                    containerColor = colorScheme.surfaceContainerHighest,
+                    contentColor = colorScheme.onSurface
                 ) {
                     Text(stringResource(android.R.string.paste))
                 }
-                FilledTonalButton(
+                CovePillButton(
                     onClick = onCancel,
-                    shape = CircleShape
+                    containerColor = colorScheme.surfaceContainerHighest,
+                    contentColor = colorScheme.onSurface
                 ) {
                     Text(stringResource(android.R.string.cancel))
                 }
-                Button(
+                CovePillButton(
                     onClick = submitAction,
-                    shape = CircleShape
+                    containerColor = colorScheme.primary,
+                    contentColor = colorScheme.onPrimary
                 ) {
                     Text(stringResource(android.R.string.ok))
                 }
