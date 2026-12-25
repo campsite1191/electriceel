@@ -330,10 +330,11 @@ fun VideoCard(
                     onReady = onImageReady,
                     modifier = Modifier.fillMaxSize(),
                     onDominantColor = if (needsDominant) {
+                        val dominantCallback = onDominantColor
                         { color ->
                             dominantColor = color
                             if (focused) {
-                                onDominantColor?.invoke(color)
+                                dominantCallback(color)
                             }
                         }
                     } else {

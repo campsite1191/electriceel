@@ -29,6 +29,7 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.ui.components.Theme
 import com.campsite1191.cove.ui.components.VideoCardKinds
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 internal object CardThumbnails {
@@ -142,33 +143,6 @@ internal fun CardThumbnail(
                     readyReported = true
                     onReady?.invoke()
                 }
-                if (onStackColor != null || onDominantColor != null) {
-                    val imageBitmap = current.result.image.toBitmap()
-                    val sampled = withContext(Dispatchers.Default) {
-                        val bitmap = if (imageBitmap.config == android.graphics.Bitmap.Config.HARDWARE) {
-                            imageBitmap.copy(android.graphics.Bitmap.Config.ARGB_8888, false)
-                        } else {
-                            imageBitmap
-                        }
-                        if (bitmap != null && !bitmap.isRecycled) {
-                            val pixel = bitmap.scale(1, 1)
-                            pixel[0, 0]
-                        } else {
-                            null
-                        }
-                    }
-                    if (sampled != null) {
-                        val darken = 0.6f
-                        onStackColor?.invoke(
-                            android.graphics.Color.rgb(
-                                (android.graphics.Color.red(sampled) * darken).toInt(),
-                                (android.graphics.Color.green(sampled) * darken).toInt(),
-                                (android.graphics.Color.blue(sampled) * darken).toInt()
-                            )
-                        )
-                        onDominantColor?.invoke(Color(sampled))
-                    }
-                }
             }
 
             is AsyncImagePainter.State.Error -> {
@@ -183,8 +157,74 @@ internal fun CardThumbnail(
                     onReady?.invoke()
                 }
             }
+        }
+    }
 
-            else -> Unit
+    val wantsSample = onStackColor != null || onDominantColor != null
+    LaunchedEffect(state, url, wantsSample) {
+        if (!wantsSample) return@LaunchedEffect
+        val current = state as? AsyncImagePainter.State.Success ?: return@LaunchedEffect
+        if (current.result.request.data != url) return@LaunchedEffect
+
+        val cached = CardThumbnails.sampledColor(url)
+        if (cached != null) {
+            val darken = 0.6f
+            onStackColor?.invoke(
+                android.graphics.Color.rgb(
+                    (android.graphics.Color.red(cached) * darken).toInt(),
+                    (android.graphics.Color.green(cached) * darken).toInt(),
+                    (android.graphics.Color.blue(cached) * darken).toInt()
+                )
+            )
+            onDominantColor?.invoke(Color(cached))
+            return@LaunchedEffect
+        }
+
+        if (onStackColor == null && onDominantColor != null) {
+            delay(100L)
+        }
+
+        val image = current.result.image
+        val sampled = withContext(Dispatchers.Default) {
+            val coilOwnedBitmap = (image as? coil3.BitmapImage)?.bitmap
+            val source = coilOwnedBitmap ?: image.toBitmap()
+            var software: android.graphics.Bitmap? = null
+            var pixel: android.graphics.Bitmap? = null
+            try {
+                software = if (source.config == android.graphics.Bitmap.Config.HARDWARE) {
+                    source.copy(android.graphics.Bitmap.Config.ARGB_8888, false)
+                } else {
+                    source
+                }
+                if (software != null && !software.isRecycled) {
+                    pixel = software.scale(1, 1)
+                    pixel[0, 0]
+                } else {
+                    null
+                }
+            } finally {
+                if (pixel != null && pixel !== software && !pixel.isRecycled) {
+                    pixel.recycle()
+                }
+                if (software != null && software !== source && !software.isRecycled) {
+                    software.recycle()
+                }
+                if (coilOwnedBitmap == null && !source.isRecycled) {
+                    source.recycle()
+                }
+            }
+        }
+        if (sampled != null) {
+            CardThumbnails.cacheSampledColor(url, sampled)
+            val darken = 0.6f
+            onStackColor?.invoke(
+                android.graphics.Color.rgb(
+                    (android.graphics.Color.red(sampled) * darken).toInt(),
+                    (android.graphics.Color.green(sampled) * darken).toInt(),
+                    (android.graphics.Color.blue(sampled) * darken).toInt()
+                )
+            )
+            onDominantColor?.invoke(Color(sampled))
         }
     }
 
