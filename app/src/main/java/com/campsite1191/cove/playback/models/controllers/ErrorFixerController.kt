@@ -5784,13 +5784,14 @@ open class ErrorFixerController :
                 return false
             }
 
-            return try {
-                val appClientClass = Class.forName(APP_CLIENT_CLASS)
-                val appClient = appClientClass.getMethod("valueOf", String::class.java).invoke(null, client)
-                appClientClass.getMethod(flagMethod).invoke(appClient) as Boolean
-            } catch (e: ReflectiveOperationException) {
-                // Not a client, or not a flag: as the Java code's valueOf failing
-                false
+            val appClient = com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient.entries
+                .firstOrNull { it.name == client } ?: return false
+
+            return when (flagMethod) {
+                "isWebPotRequired" -> appClient.isWebPotRequired
+                "isTvPotRequired" -> appClient.isTvPotRequired
+                "isAuthSupported" -> appClient.isAuthSupported
+                else -> false
             }
         }
     }

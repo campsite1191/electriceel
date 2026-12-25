@@ -21,8 +21,6 @@
 #-ignorewarnings
 -dontobfuscate
 
--keep class com.campsite1191.cove.media.youtubeapi.app.nsigsolver.** { *; }
-
 # Cronet 500.1.0: native code looks up JniZero.init(Z) by its exact signature. Cronet's own
 # rule allows optimization, which lets R8 drop the unused boolean and aborts the release app.
 # https://issues.chromium.org/issues/571496921
@@ -35,10 +33,27 @@
     @android.webkit.JavascriptInterface <methods>;
 }
 
-# protobuf-lite resolves generated message fields by their declared names. R8 shrinks fields
-# it can't see being used, and the SABR manifest then fails on a missing field.
--keepclassmembers class * extends com.google.protobuf.GeneratedMessageLite {
-    <fields>;
+# LiveDashManifestParser accesses Media3 DASH fields via reflection
+-keepclassmembers class androidx.media3.exoplayer.dash.manifest.Period {
+    public long startMs;
+}
+-keepclassmembers class androidx.media3.exoplayer.dash.manifest.Representation$MultiSegmentRepresentation {
+    androidx.media3.exoplayer.dash.manifest.SegmentBase$MultiSegmentBase segmentBase;
+}
+-keepclassmembers class androidx.media3.exoplayer.dash.manifest.SegmentBase$SegmentList {
+    long presentationTimeOffset;
+    long startNumber;
+    java.util.List mediaSegments;
+    java.util.List segmentTimeline;
+}
+-keepclassmembers class androidx.media3.exoplayer.dash.manifest.SegmentBase$SegmentTimelineElement {
+    long duration;
+    long startTime;
+}
+
+# SecondSubtitles / SentenceSubtitles read SubtitleOutputBuffer.subtitle via reflection
+-keepclassmembers class androidx.media3.extractor.text.SubtitleOutputBuffer {
+    androidx.media3.extractor.text.Subtitle subtitle;
 }
 
 -keepattributes SourceFile,LineNumberTable
@@ -51,7 +66,6 @@
 #-keep interface okhttp3.** { *; }
 
 -dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement
--dontwarn retrofit2.**
 -dontwarn org.slf4j.**
 
 # End Enable minification

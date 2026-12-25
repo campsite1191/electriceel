@@ -73,7 +73,9 @@ allprojects {
         resolutionStrategy.force 'org.jetbrains.kotlinx:kotlinx-coroutines-android:' + kotlinxVersion
         // Lint's detectors load these at initialization; with the newer Kotlin plugin they resolve away
         // (InferredThreadDetector: NoClassDefFoundError kotlinx/collections/immutable/PersistentMap)
-        resolutionStrategy.force 'org.jetbrains.kotlinx:kotlinx-collections-immutable-jvm:0.3.8'
+        if (name == 'lintClasspath') {
+            resolutionStrategy.force 'org.jetbrains.kotlinx:kotlinx-collections-immutable-jvm:0.3.8'
+        }
         resolutionStrategy.force 'org.jetbrains.kotlin:kotlin-reflect:' + kotlinVersion
         resolutionStrategy.force 'androidx.core:core-ktx:' + kotlinCoreXVersion
         resolutionStrategy.force 'androidx.core:core:' + coreXVersion

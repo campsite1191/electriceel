@@ -98,7 +98,6 @@ android {
         targetSdk = rootProject.ext.targetSdkVersion
         versionCode 2487
         versionName "32.97.1"
-        buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
         buildConfigField 'String', 'GIT_COMMIT', asJavaString(gitCommit)
         buildConfigField 'boolean', 'GIT_DIRTY', "${gitDirty}"
         buildConfigField 'String', 'BUILD_ID', asJavaString(gitBuildId)
@@ -228,6 +227,8 @@ dependencies {
     // Hilt's processor reads Kotlin 2.4 metadata, newer than the one it brings
     ksp 'org.jetbrains.kotlin:kotlin-metadata-jvm:' + kotlinVersion
     implementation 'androidx.hilt:hilt-lifecycle-viewmodel-compose:' + hiltLifecycleViewModelComposeVersion
+    implementation 'androidx.profileinstaller:profileinstaller:' + profileinstallerVersion
+    implementation 'org.jetbrains.kotlinx:kotlinx-collections-immutable:' + collectionsImmutableVersion
     implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:' + lifecycleXVersion
     implementation 'androidx.navigation:navigation-compose:' + navigationComposeVersion
     implementation 'com.squareup.wire:wire-runtime:' + wireVersion
