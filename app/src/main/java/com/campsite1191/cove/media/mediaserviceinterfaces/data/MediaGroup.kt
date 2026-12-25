@@ -53,7 +53,7 @@ interface MediaGroup {
     val rowKind: Int
 
     /**
-     * The videos the service left out of the row before its items (e.g. the watched ones of <b>"Hide watched videos from Home"</b>).
+     * The videos the service left out of the row before its items (e.g. the watched ones of <b>"Hide watched videos from Subscriptions"</b>).
      * Not the cards without a video.<br/>
      * A row left with cards only (e.g. <b>"More music"</b> of <b>"Listen again"</b>) has lost its videos.
      */

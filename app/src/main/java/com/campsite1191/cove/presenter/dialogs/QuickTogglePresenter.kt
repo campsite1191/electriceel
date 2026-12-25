@@ -298,8 +298,7 @@ class QuickTogglePresenter @Inject constructor(
     private fun isWatchedHidden(): Boolean {
         val data = MediaServiceData.instance
 
-        return data.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_HOME) ||
-            data.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS) ||
+        return data.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS) ||
             channelGroupFilterData.isWatchedHidden() ||
             openedVideosData.isHidden
     }

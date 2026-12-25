@@ -282,7 +282,6 @@ class HideContentSettingsPresenter @Inject constructor(
         quickToggle.updateToggle(true)
         options.add(quickToggle)
 
-        options.add(createContentItem(R.string.hide_watched_from_home, MediaServiceData.CONTENT_WATCHED_HOME))
         options.add(createContentItem(R.string.hide_watched_from_subscriptions, MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS))
         options.add(
             UiOptionItem.from(

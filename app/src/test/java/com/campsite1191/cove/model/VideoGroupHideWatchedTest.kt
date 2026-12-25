@@ -21,9 +21,9 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * Hide watched from Home or Subscriptions (see MediaServiceData.CONTENT_WATCHED_*) also hides the videos watched in the app.
- * YouTube's progress is filtered in MediaServiceCore (see MediaGroupOptions), but YouTube may still have a video played to the
- * end in the app as barely watched.
+ * Hide watched from Subscriptions (see MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS) also hides the videos watched in the app.
+ * Home keeps watched videos. YouTube's progress is filtered in MediaServiceCore (see MediaGroupOptions), but YouTube may still
+ * have a video played to the end in the app as barely watched.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])
@@ -63,8 +63,8 @@ class VideoGroupHideWatchedTest {
      * YouTube's card says barely watched, or nothing (e.g. incognito, or history paused): the app played it to the end
      */
     @Test
-    fun videoWatchedInTheAppIsHiddenFromHome() {
-        mediaServiceData.updateContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
+    fun videoWatchedInTheAppIsShownInHome() {
+        mediaServiceData.updateContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true)
 
         val barelyOnCard = createWatchedInApp()
         barelyOnCard.percentWatched = 5f
@@ -73,22 +73,49 @@ class VideoGroupHideWatchedTest {
 
         val home = createSection(MediaGroup.TYPE_HOME, barelyOnCard, createWatchedInApp(), started, createVideo(-1f))
 
-        assertEquals(2, home.size)
-        assertEquals(started.videoId, home.get(0)!!.videoId)
+        assertEquals(4, home.size)
     }
 
     @Test
-    fun eachSectionGoesByItsOwnOption() {
-        mediaServiceData.updateContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
-
-        assertEquals(0, createSection(MediaGroup.TYPE_HOME, createWatchedInApp()).size)
-        assertEquals(1, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()).size)
-
-        mediaServiceData.updateHiddenContentInSettings(0)
+    fun onlySubscriptionsHidesWatchedVideos() {
         mediaServiceData.updateContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true)
 
         assertEquals(1, createSection(MediaGroup.TYPE_HOME, createWatchedInApp()).size)
         assertEquals(0, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()).size)
+    }
+
+    /**
+     * Watched past 95% on YouTube's card in the top row of Home stays: Home keeps watched videos
+     */
+    @Test
+    fun watchedTopRowOfHomeIsShown() {
+        mediaServiceData.updateContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true)
+
+        assertEquals(1, createHomeRow(0, createVideo(100f)).size)
+        assertEquals(1, createHomeRow(0, createWatchedInApp()).size)
+    }
+
+    /**
+     * Played to the end in the player and back on Home (see VideoStateController, ShownVideoFilter): the card stays
+     */
+    @Test
+    fun videoPlayedToTheEndStaysInTheTopRowOfHome() {
+        val home = createHomeRow(0, createVideo(-1f))
+        home.get(0)!!.markFullyViewed()
+        home.refilter(null)
+
+        assertEquals(1, home.size)
+    }
+
+    /**
+     * The removed Hide watched videos from Home bit, as saved on devices before, is ignored
+     */
+    @Test
+    fun savedHomeWatchedSettingIsIgnored() {
+        mediaServiceData.updateHiddenContentInSettings(1 shl 1)
+
+        assertEquals(1, createSection(MediaGroup.TYPE_HOME, createWatchedInApp()).size)
+        assertEquals(1, createHomeRow(0, createVideo(100f)).size)
     }
 
     /**
@@ -111,7 +138,6 @@ class VideoGroupHideWatchedTest {
 
     @Test
     fun otherSectionsAreLeftAlone() {
-        mediaServiceData.updateContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
         mediaServiceData.updateContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true)
 
         val sections = intArrayOf(
@@ -134,7 +160,7 @@ class VideoGroupHideWatchedTest {
      */
     @Test
     fun onlyVideosAreHidden() {
-        mediaServiceData.updateContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
+        mediaServiceData.updateContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true)
 
         val live = createWatchedInApp()
         live.isLive = true
@@ -145,7 +171,7 @@ class VideoGroupHideWatchedTest {
         playlist.playlistId = "PLclimbing"
         playlist.title = "Climbing"
 
-        assertEquals(3, createSection(MediaGroup.TYPE_HOME, live, chapter, playlist).size)
+        assertEquals(3, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, live, chapter, playlist).size)
     }
 
     /**
@@ -153,17 +179,17 @@ class VideoGroupHideWatchedTest {
      */
     @Test
     fun hiddenWatchedVideosAreCounted() {
-        mediaServiceData.updateContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
+        mediaServiceData.updateContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true)
 
         val channel = Video()
         channel.itemType = MediaItem.TYPE_CHANNEL
         channel.channelId = "UCclimbing"
         channel.title = "Climbing"
 
-        val home = createSection(MediaGroup.TYPE_HOME, createWatchedInApp(), channel)
+        val subscriptions = createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp(), channel)
 
-        assertEquals(1, home.size)
-        assertTrue(home.hasOnlyHiddenVideos())
+        assertEquals(1, subscriptions.size)
+        assertTrue(subscriptions.hasOnlyHiddenVideos())
     }
 
     /**
@@ -202,6 +228,13 @@ class VideoGroupHideWatchedTest {
             }
 
             return group
+        }
+
+        /**
+         * A row of YouTube's Home, at its place among the rows (0: the top one)
+         */
+        private fun createHomeRow(position: Int, vararg videos: Video): VideoGroup {
+            return VideoGroup.from(TestMediaGroup(MediaGroup.TYPE_HOME, *videos), HOME, position, null, null)
         }
     }
 

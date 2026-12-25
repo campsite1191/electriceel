@@ -43,8 +43,8 @@ internal class MediaGroupOptions private constructor(
                 (MediaGroup.TYPE_CHANNEL == groupType && data.isContentHidden(MediaServiceData.CONTENT_UPCOMING_CHANNEL)) ||
                 (MediaGroup.TYPE_CHANNEL_UPLOADS == groupType && data.isContentHidden(MediaServiceData.CONTENT_UPCOMING_CHANNEL)) ||
                 (MediaGroup.TYPE_HOME == groupType && data.isContentHidden(MediaServiceData.CONTENT_UPCOMING_HOME))
-            val removeWatched = (MediaGroup.TYPE_SUBSCRIPTIONS == groupType && data.isContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS)) ||
-                (MediaGroup.TYPE_HOME == groupType && data.isContentHidden(MediaServiceData.CONTENT_WATCHED_HOME))
+            val removeWatched = MediaGroup.TYPE_SUBSCRIPTIONS == groupType &&
+                data.isContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS)
             // Every section: the legacy groups hide them the same (see YouTubeHelper#filterIfNeeded)
             val removeMixes = data.isContentHidden(MediaServiceData.CONTENT_MIXES)
             // Every section, as the mixes. Not the legacy groups: their tiles don't tell a station from a live stream.

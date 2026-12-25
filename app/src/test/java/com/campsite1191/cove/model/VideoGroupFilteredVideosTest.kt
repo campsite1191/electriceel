@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config
 
 /**
  * The videos the service filtered out of a row (see MediaGroup.getFilteredVideoCount), e.g. the watched songs of "Listen again"
- * with Hide watched videos from Home. A row left with its "More music" card only isn't shown (see BrowsePresenter).
+ * with Hide watched videos from Subscriptions. A row left with its "More music" card only isn't shown (see BrowsePresenter).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])

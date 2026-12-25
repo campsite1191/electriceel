@@ -14,20 +14,20 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * The videos a row loses to the filters of the service are counted, so the app can tell a row left with cards only
- * (e.g. "More music" of "Listen again" with Hide watched videos from Home)
+ * (e.g. "More music" of "Listen again" with Hide watched videos from Subscriptions)
  */
 @RunWith(RobolectricTestRunner::class)
 class FilteredVideoCountTest {
     @After
     fun tearDown() {
-        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, false)
+        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, false)
     }
 
     @Test
     fun watchedVideoIsCounted() {
-        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
+        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true)
 
-        val row = homeRow()
+        val row = subscriptionsRow()
 
         assertEquals(listOf(UNWATCHED_ID), row.mediaItems!!.map { it?.videoId })
         assertEquals(1, row.filteredVideoCount)
@@ -35,7 +35,7 @@ class FilteredVideoCountTest {
 
     @Test
     fun nothingIsCountedWhenNothingIsFiltered() {
-        val row = homeRow()
+        val row = subscriptionsRow()
 
         assertEquals(listOf(WATCHED_ID, UNWATCHED_ID), row.mediaItems!!.map { it?.videoId })
         assertEquals(0, row.filteredVideoCount)
@@ -46,17 +46,17 @@ class FilteredVideoCountTest {
      */
     @Test
     fun countIsKnownBeforeTheItems() {
-        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
+        MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true)
 
-        assertEquals(1, homeRow().filteredVideoCount)
+        assertEquals(1, subscriptionsRow().filteredVideoCount)
     }
 
     /**
      * Two videos, the first 100% watched
      */
-    private fun homeRow() = ShelfSectionMediaGroup(
+    private fun subscriptionsRow() = ShelfSectionMediaGroup(
         APP_JSON.decodeFromString<WatchNextResultContinuation>(TestHelpers.readResource(HOME_CONTINUATION)).shelves!![0]!!,
-        MediaGroupOptions.create(MediaGroup.TYPE_HOME)
+        MediaGroupOptions.create(MediaGroup.TYPE_SUBSCRIPTIONS)
     )
 
     private companion object {

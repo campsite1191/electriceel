@@ -310,7 +310,7 @@ class VideoGroup {
 
     /**
      * Every video was hidden, here or by the service (see MediaGroup.getFilteredVideoCount), and only cards without a video are left
-     * (e.g. "More music" of a music row, or of "Listen again" with Hide watched videos from Home)
+     * (e.g. "More music" of a music row)
      */
     fun hasOnlyHiddenVideos(): Boolean {
         // Not isEmpty(): a row left with the continuation button only is one of these, dropped rather than continued (see BrowsePresenter)
@@ -907,7 +907,7 @@ class VideoGroup {
     }
 
     /**
-     * Watched as the app played it (see VideoStateService), in Home or Subscriptions while Hide watched is on for it. YouTube's
+     * Watched as the app played it (see VideoStateService), in Subscriptions while Hide watched is on for it. YouTube's
      * progress is filtered before (see MediaGroupOptions of MediaServiceCore), but YouTube may still have a video played to the
      * end in the app as barely watched, or not have it at all (e.g. incognito, or history paused). A live stream is left alone.
      */
@@ -920,15 +920,12 @@ class VideoGroup {
     }
 
     /**
-     * Hide watched from Home or Subscriptions is on for the group, as MediaServiceCore applies it (see MediaGroupOptions): by the
+     * Hide watched from Subscriptions is on for the group, as MediaServiceCore applies it (see MediaGroupOptions): by the
      * group's type, so the Subscriptions row added to Home goes by Subscriptions'. Not while the watched quick toggle is off
      * (see MediaServiceData.isContentHidden).
      */
-    private fun isWatchedHidden(): Boolean = when (type) {
-        MediaGroup.TYPE_HOME -> MediaServiceData.instance.isContentHidden(MediaServiceData.CONTENT_WATCHED_HOME)
-        MediaGroup.TYPE_SUBSCRIPTIONS -> MediaServiceData.instance.isContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS)
-        else -> false
-    }
+    private fun isWatchedHidden(): Boolean = type == MediaGroup.TYPE_SUBSCRIPTIONS &&
+        MediaServiceData.instance.isContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS)
 
     /**
      * Has progress on it, however little, as YouTube's card has it or as the app played it (see VideoStateService), while the
@@ -1319,17 +1316,7 @@ class VideoGroup {
     }
 
     private fun isWatchedSuggestion(video: Video?): Boolean {
-        if (video == null) {
-            return false
-        }
-
-        val type = this.type
-
-        if (type != MediaGroup.TYPE_HOME && type != MediaGroup.TYPE_SUGGESTIONS) {
-            return false
-        }
-
-        if (type == MediaGroup.TYPE_HOME && position > 0) {
+        if (video == null || type != MediaGroup.TYPE_SUGGESTIONS) {
             return false
         }
 

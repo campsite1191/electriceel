@@ -23,8 +23,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * The watched quick toggle (see QuickTogglePresenter.TOGGLE_WATCHED): off, the watched options don't apply. Home and Subscriptions
- * go by MediaServiceData.isContentHidden, the subscription groups and the opened videos are the app's own.
+ * The watched quick toggle (see QuickTogglePresenter.TOGGLE_WATCHED): off, the watched options don't apply. Subscriptions goes by
+ * MediaServiceData.isContentHidden, the subscription groups and the opened videos are the app's own.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])
@@ -70,7 +70,7 @@ class VideoGroupWatchedQuickToggleTest {
     fun watchedOptionsApplyWithoutTheQuickToggle() {
         hideWatchedEverywhere()
 
-        assertAllHidden()
+        assertWatchedHidden()
     }
 
     @Test
@@ -79,7 +79,7 @@ class VideoGroupWatchedQuickToggleTest {
         mMediaServiceData.updateWatchedQuickToggleEnabled(true)
         mMediaServiceData.updateWatchedQuickToggleHiding(true)
 
-        assertAllHidden()
+        assertWatchedHidden()
     }
 
     @Test
@@ -104,7 +104,7 @@ class VideoGroupWatchedQuickToggleTest {
         mMediaServiceData.updateWatchedQuickToggleHiding(false)
         mMediaServiceData.updateWatchedQuickToggleHiding(true)
 
-        assertAllHidden()
+        assertWatchedHidden()
     }
 
     private fun hideWatchedEverywhere() {
@@ -113,7 +113,8 @@ class VideoGroupWatchedQuickToggleTest {
         mOpenedVideosData.isHidden = true
     }
 
-    private fun assertAllHidden() {
+    private fun assertWatchedHidden() {
+        // Home's watched videos are opened ones: only the opened videos option hides them there
         assertEquals(0, createSection(MediaGroup.TYPE_HOME, createWatchedInApp()).size)
         assertEquals(0, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()).size)
         assertEquals(0, createGroupGrid("Climbing", createVideo(100f)).size)

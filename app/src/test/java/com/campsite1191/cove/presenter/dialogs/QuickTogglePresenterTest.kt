@@ -103,7 +103,6 @@ class QuickTogglePresenterTest {
     fun eachWatchedOptionEnablesTheToggle() {
         MediaServiceData.instance.updateWatchedQuickToggleEnabled(true)
         val options = arrayOf(
-            Runnable { MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true) },
             Runnable { MediaServiceData.instance.updateContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true) },
             Runnable { ChannelGroupFilterDataEntryPoint.from(contextValue).applyWatchedHidden(true) },
             Runnable { OpenedVideosDataEntryPoint.from(contextValue).isHidden = true }
@@ -131,7 +130,7 @@ class QuickTogglePresenterTest {
     @Test
     fun watchedStateFollowsItsQuickToggle() {
         val data = HideContentDataEntryPoint.from(contextValue)
-        data.updateContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true)
+        data.updateContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true)
         data.applyWatchedQuickToggleEnabled(true)
         data.applyWatchedQuickToggleHiding(true)
 
@@ -144,9 +143,9 @@ class QuickTogglePresenterTest {
 
         assertFalse(presenter.isHiding(QuickTogglePresenter.TOGGLE_WATCHED))
         assertTrue(MediaServiceData.instance.isWatchedQuickToggleShowing())
-        assertFalse(MediaServiceData.instance.isContentHidden(MediaServiceData.CONTENT_WATCHED_HOME))
+        assertFalse(MediaServiceData.instance.isContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS))
         // The option stays as it's set
-        assertTrue(MediaServiceData.instance.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_HOME))
+        assertTrue(MediaServiceData.instance.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS))
         assertEquals("Showing watched videos", presenter.getState(QuickTogglePresenter.TOGGLE_WATCHED))
     }
 

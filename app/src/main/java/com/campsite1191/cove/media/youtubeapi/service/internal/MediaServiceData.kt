@@ -29,7 +29,7 @@ class MediaServiceData private constructor() {
         const val FORMATS_EXTENDED_HLS = 1 shl 2
         const val CONTENT_NONE = 0
         const val CONTENT_MIXES = 1
-        const val CONTENT_WATCHED_HOME = 1 shl 1
+        // 1 << 1 was Watched in Home, removed: Home shows watched videos. Not reused: settings saved before keep it.
         const val CONTENT_WATCHED_SUBSCRIPTIONS = 1 shl 2
         const val CONTENT_SHORTS_HOME = 1 shl 3
         const val CONTENT_SHORTS_SEARCH = 1 shl 4
@@ -87,9 +87,9 @@ class MediaServiceData private constructor() {
                 CONTENT_SHORTS_MUSIC or CONTENT_SHORTS_SPORTS or CONTENT_SHORTS_LIVE or CONTENT_SHORTS_MY_VIDEOS
 
         /**
-         * The watched videos of Home and Subscriptions, which the watched quick toggle turns off and on
+         * The watched videos of Subscriptions, which the watched quick toggle turns off and on
          */
-        const val CONTENT_WATCHED_ALL = CONTENT_WATCHED_HOME or CONTENT_WATCHED_SUBSCRIPTIONS
+        const val CONTENT_WATCHED_ALL = CONTENT_WATCHED_SUBSCRIPTIONS
         const val CONTENT_HIDDEN_DEFAULT = CONTENT_MIXES or CONTENT_STATIONS
         private var singleton: MediaServiceData? = null
 

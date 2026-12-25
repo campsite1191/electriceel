@@ -52,7 +52,7 @@ class MediaServiceDataTest {
     }
 
     /**
-     * Off, the watched quick toggle shows the watched videos of Home and Subscriptions: the other options still apply
+     * Off, the watched quick toggle shows the watched videos of Subscriptions: the other options still apply
      */
     @Test
     fun testThatTheWatchedQuickToggleOffShowsOnlyTheWatchedVideos() {
@@ -106,7 +106,7 @@ class MediaServiceDataTest {
             MediaServiceData.CONTENT_SHORTS_SUBSCRIPTIONS or MediaServiceData.CONTENT_SHORTS_HISTORY or MediaServiceData.CONTENT_SHORTS_TRENDING_OLD or
             MediaServiceData.CONTENT_SHORTS_CHANNEL or MediaServiceData.CONTENT_SHORTS_NEWS
 
-        private val WATCHED_AND_SHORTS = MediaServiceData.CONTENT_WATCHED_HOME or MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS or
+        private val WATCHED_AND_SHORTS = MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS or
             MediaServiceData.CONTENT_SHORTS_HOME or MediaServiceData.CONTENT_MIXES
 
         private val DEFAULT_CLIENTS = listOf("TV", "VISIONOS", "WEB", "IOS")
