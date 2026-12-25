@@ -21,7 +21,7 @@
     <dimen name="grid_end_margin">48dp</dimen>
     <dimen name="first_shelf_y">81dp</dimen>
     <dimen name="shelf_header_line_height">24dp</dimen>
-    <dimen name="shelf_spacing">18dp</dimen>
+    <dimen name="shelf_spacing">20dp</dimen>
     <dimen name="shelf_header_top">6dp</dimen>
     <dimen name="shelf_header_bottom">4.5dp</dimen>
     <dimen name="tile_top_margin">9dp</dimen>
@@ -31,7 +31,7 @@
     <dimen name="tile_thumb_height_focused_row">202.5dp</dimen>
     <dimen name="tile_width_row">264dp</dimen>
     <dimen name="tile_thumb_height_row">148.5dp</dimen>
-    <dimen name="tile_gap">18dp</dimen>
+    <dimen name="tile_gap">20dp</dimen>
     <dimen name="tile_clip_room">9dp</dimen>
     <dimen name="tile_text_area">97.5dp</dimen>
     <dimen name="focus_ring_width">4.5dp</dimen>
@@ -66,7 +66,7 @@
     <!-- Player -->
     <dimen name="player_margin">48dp</dimen>
     <!-- The top overscan margin: the first line of the title block and of the corner clock both start here -->
-    <dimen name="player_top">24dp</dimen>
+    <dimen name="player_top">28dp</dimen>
     <dimen name="player_row_height">448.5dp</dimen>
     <dimen name="player_title_size">24sp</dimen>
     <dimen name="player_suggestions_top">220.5dp</dimen>

@@ -45,6 +45,7 @@ internal object Tokens {
         val listTop = 78.dp
         val listCollapsedExtra = 19.5.dp
         val border = 1.dp
+        val bottomPadding = 28.dp
 
         /** The content slides this far toward the end while the rail is expanded. */
         val expandShift = 189.dp
@@ -56,6 +57,7 @@ internal object Tokens {
         val start = 78.dp
         val end = 48.dp
         val itemGap = 12.dp
+        val barHeight = 48.dp
 
         /** Where the content starts, below the bar. */
         val contentTop = 81.dp

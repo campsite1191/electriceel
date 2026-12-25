@@ -434,6 +434,7 @@ internal fun RowsContent(section: ComposeRowsSection) {
     CompositionLocalProvider(LocalBringIntoViewSpec provides NoOpBringIntoViewSpec) {
         LazyColumn(
             state = listState,
+            contentPadding = PaddingValues(bottom = 32.dp),
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(shelfSpacing)
         ) {
@@ -552,7 +553,7 @@ private fun ShelfRow(
 
         LazyRow(
             state = listState,
-            contentPadding = PaddingValues(start = clipRoom, end = 0.dp, top = topMargin, bottom = maxOf(ringRoom, 12.dp)),
+            contentPadding = PaddingValues(start = clipRoom, end = dimenDp(R.dimen.grid_end_margin), top = topMargin, bottom = maxOf(ringRoom, 12.dp)),
             horizontalArrangement = Arrangement.spacedBy(gap),
             modifier = Modifier
                 .fillMaxWidth()

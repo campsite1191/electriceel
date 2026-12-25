@@ -480,9 +480,9 @@ private fun GridContent(section: GridView) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),
                 state = gridState,
-                contentPadding = PaddingValues(start = startDp, end = endDp, top = maxOf(topMarginDp, 12.dp), bottom = 12.dp),
+                contentPadding = PaddingValues(start = startDp, end = endDp, top = maxOf(topMarginDp, 12.dp), bottom = 32.dp),
                 horizontalArrangement = Arrangement.spacedBy(with(density) { gapPx.toDp() }),
-                verticalArrangement = Arrangement.spacedBy(shelfSpacingDp),
+                verticalArrangement = Arrangement.spacedBy(24.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
                 items(

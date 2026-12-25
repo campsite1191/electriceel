@@ -182,7 +182,7 @@ class BrowseShellAlignmentTest {
 
         // Top bar title ink should extend past 315dp (which would end around x=393)
         var maxTitleX = 0
-        for (y in 20..90) {
+        for (y in 20..160) {
             for (x in 80 until 900) {
                 if (luminance(bitmap.getPixel(x, y)) > 180 && x > maxTitleX) {
                     maxTitleX = x

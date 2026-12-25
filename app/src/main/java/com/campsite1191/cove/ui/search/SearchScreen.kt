@@ -39,7 +39,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -115,8 +114,6 @@ private val ListeningWaveWidth = 132.dp
 private val ListeningWaveHeight = 48.dp
 private val ListeningWaveCount = 9
 private val FocusedControlScale = 1.06f
-private val LoadingIndicatorSize = 40.dp
-private val InlineLoadingIndicatorSize = 22.dp
 
 /**
  * The Search destination rendered in the shared TV shell with the Material 3 Expressive system:
@@ -617,12 +614,11 @@ private fun SearchContent(
             RowsContent(results)
 
             if (state.isLoading) {
-                LoadingIndicator(
+                com.campsite1191.cove.ui.components.ExpressiveLoadingIndicator(
                     modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = Tokens.Control.gap)
-                        .size(InlineLoadingIndicatorSize),
-                    color = colorScheme.primary
+                        .align(Alignment.TopEnd)
+                        .padding(top = 12.dp, end = endMargin),
+                    contained = true
                 )
             }
         } else {
@@ -642,13 +638,14 @@ private fun SearchContent(
                             firstRequester = suggestionRequester
                         )
 
-                        showLoading -> LoadingIndicator(
+                        showLoading -> Box(
                             modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .padding(top = contentLeft)
-                                .size(LoadingIndicatorSize),
-                            color = colorScheme.primary
-                        )
+                                .fillMaxSize()
+                                .padding(start = contentLeft, end = endMargin),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            com.campsite1191.cove.ui.components.ExpressiveLoadingIndicator(contained = false)
+                        }
 
                         showEmpty -> EmptyContent(
                             failed = state.searchFailed,

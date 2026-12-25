@@ -212,11 +212,12 @@ fun BrowseShell(
 
     // Which rail entry has focus: null while the focus is in the content or the top bar
     var focusedRailKey by remember { mutableStateOf<String?>(null) }
-    val expandFraction by animateFloatAsState(
+    val animatedExpandFraction by animateFloatAsState(
         targetValue = if (focusedRailKey != null) 1f else 0f,
         animationSpec = motionScheme.fastSpatialSpec(),
         label = "railExpand"
     )
+    val expandFraction = animatedExpandFraction.coerceIn(0f, 1f)
 
     LaunchedEffect(focusedRailKey) {
         controller.railFocused = focusedRailKey != null
@@ -366,7 +367,7 @@ private fun TopBar(
                 start = Tokens.TopBar.start + Tokens.Rail.expandShift * expandFraction,
                 end = Tokens.TopBar.end
             )
-            .heightIn(min = Tokens.Control.height),
+            .heightIn(min = Tokens.TopBar.barHeight),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Tokens.Control.gap)
     ) {
@@ -646,7 +647,7 @@ private fun Rail(
                     start = Tokens.Rail.itemStart,
                     end = Tokens.Rail.itemStart,
                     top = listTop,
-                    bottom = Tokens.Rail.itemStart
+                    bottom = Tokens.Rail.bottomPadding
                 )
         ) {
             Column(
