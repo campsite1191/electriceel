@@ -121,7 +121,8 @@ private fun BrowseScreen(controller: BrowseController) {
             state = controller.shellState,
             host = controller,
             clock = { TitleClocks(controller.clockUpdater, colorScheme.onSurface) },
-            requestContentFocus = false,
+            // Hold the initial focus in the content until the section's first card takes it, not in the rail
+            requestContentFocus = true,
             handleContentEdgeKeys = false,
             content = {
                 Box(
