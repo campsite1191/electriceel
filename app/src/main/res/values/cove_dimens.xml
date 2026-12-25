@@ -20,7 +20,6 @@
     <!-- Space after the last column of a grid -->
     <dimen name="grid_end_margin">48dp</dimen>
     <dimen name="first_shelf_y">81dp</dimen>
-    <dimen name="shelf_header_line_height">24dp</dimen>
     <dimen name="shelf_spacing">20dp</dimen>
     <dimen name="shelf_header_top">6dp</dimen>
     <dimen name="shelf_header_bottom">4.5dp</dimen>

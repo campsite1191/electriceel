@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -544,10 +543,10 @@ private fun ShelfRow(
                 modifier = Modifier
                     .padding(
                         start = contentLeft,
+                        end = dimenDp(R.dimen.grid_end_margin),
                         top = dimenDp(R.dimen.shelf_header_top),
                         bottom = dimenDp(R.dimen.shelf_header_bottom)
                     )
-                    .height(dimenDp(R.dimen.shelf_header_line_height))
             )
         }
 
