@@ -30,8 +30,10 @@ class ChannelUploadsController(context: Context) :
         set(value) { presenterBacking = value }
 
     private val handler = Handler.createAsync(Looper.getMainLooper())
-    var grid by mutableStateOf(createGrid(false))
-        private set
+    private var gridState by mutableStateOf<GridView?>(null)
+    var grid: GridView
+        get() = requireNotNull(gridState)
+        private set(value) { gridState = value }
     var isLoading by mutableStateOf(false)
         private set
     var searchEnabled by mutableStateOf(false)
@@ -84,6 +86,7 @@ class ChannelUploadsController(context: Context) :
         restoredItemIndex = savedInstanceState?.getInt(SELECTED_ITEM_INDEX, -1) ?: -1
         isFragmentCreated = true
         presenter.view = this
+        grid = createGrid(false)
     }
 
     fun onStartUi() {
