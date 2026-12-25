@@ -37,6 +37,9 @@ class MainApplication :
     @JvmField @Inject var viewManagerBacking: ViewManager? = null
     private val viewManager: ViewManager get() = requireNotNull(viewManagerBacking)
 
+    @JvmField @Inject var shownVideoFilterBacking: com.campsite1191.cove.manager.ShownVideoFilter? = null
+    @JvmField @Inject var watchLaterManagerBacking: com.campsite1191.cove.manager.WatchLaterManager? = null
+
     override fun onCreate() {
         super.onCreate()
 
@@ -50,10 +53,10 @@ class MainApplication :
         setupViewManager()
 
         // A change of what the filters hide or mark shows at once on the cards of every screen (see ShownVideoFilter)
-        val shownVideoFilter = ShownVideoFilterEntryPoint.from(this)
+        val shownVideoFilter = requireNotNull(shownVideoFilterBacking)
         shownVideoFilter.updateApplier(VideoGroupObjectAdapter::refilterAll)
         // A change of Watch later too
-        WatchLaterEntryPoint.from(this).updateOnChanged { shownVideoFilter.apply() }
+        requireNotNull(watchLaterManagerBacking).updateOnChanged { shownVideoFilter.apply() }
         // A live stream with only a SABR URL is asked its head over it, before the player exists (e.g. a prefetch)
         PlayerMediaSourceFactory.installSabrLiveHead()
     }

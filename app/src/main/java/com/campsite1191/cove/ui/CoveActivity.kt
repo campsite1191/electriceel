@@ -60,6 +60,10 @@ class CoveActivity :
     @JvmField @Inject var splashPresenterBacking: SplashPresenter? = null
     private val splashPresenter: SplashPresenter get() = requireNotNull(splashPresenterBacking)
 
+    @JvmField @Inject var browsePresenterBacking: com.campsite1191.cove.presenter.BrowsePresenter? = null
+    @JvmField @Inject var searchPresenterBacking: com.campsite1191.cove.presenter.SearchPresenter? = null
+    @JvmField @Inject var channelPresenterBacking: com.campsite1191.cove.presenter.ChannelPresenter? = null
+
     private val navigation = CoveNavigationState()
     private var isNavigationReady = false
     private var isStartupIntentPending = true
@@ -146,15 +150,15 @@ class CoveActivity :
         val simpleName = component.substringAfterLast('.')
 
         when (simpleName) {
-            "HomeLauncherActivity" -> BrowseEntryPoint.from(this).selectSection(MediaGroup.TYPE_HOME)
-            "NewsLauncherActivity" -> BrowseEntryPoint.from(this).selectSection(MediaGroup.TYPE_NEWS)
-            "MusicLauncherActivity" -> BrowseEntryPoint.from(this).selectSection(MediaGroup.TYPE_MUSIC)
-            "GamesLauncherActivity" -> BrowseEntryPoint.from(this).selectSection(MediaGroup.TYPE_GAMING)
-            "ChannelsLauncherActivity" -> BrowseEntryPoint.from(this).selectSection(MediaGroup.TYPE_CHANNEL_UPLOADS)
-            "SubscriptionsLauncherActivity" -> BrowseEntryPoint.from(this).selectSection(MediaGroup.TYPE_SUBSCRIPTIONS)
-            "HistoryLauncherActivity" -> BrowseEntryPoint.from(this).selectSection(MediaGroup.TYPE_HISTORY)
-            "PlaylistsLauncherActivity" -> BrowseEntryPoint.from(this).selectSection(MediaGroup.TYPE_USER_PLAYLISTS)
-            "SearchLauncherActivity" -> SearchEntryPoint.from(this).startSearch(null)
+            "HomeLauncherActivity" -> requireNotNull(browsePresenterBacking).selectSection(MediaGroup.TYPE_HOME)
+            "NewsLauncherActivity" -> requireNotNull(browsePresenterBacking).selectSection(MediaGroup.TYPE_NEWS)
+            "MusicLauncherActivity" -> requireNotNull(browsePresenterBacking).selectSection(MediaGroup.TYPE_MUSIC)
+            "GamesLauncherActivity" -> requireNotNull(browsePresenterBacking).selectSection(MediaGroup.TYPE_GAMING)
+            "ChannelsLauncherActivity" -> requireNotNull(browsePresenterBacking).selectSection(MediaGroup.TYPE_CHANNEL_UPLOADS)
+            "SubscriptionsLauncherActivity" -> requireNotNull(browsePresenterBacking).selectSection(MediaGroup.TYPE_SUBSCRIPTIONS)
+            "HistoryLauncherActivity" -> requireNotNull(browsePresenterBacking).selectSection(MediaGroup.TYPE_HISTORY)
+            "PlaylistsLauncherActivity" -> requireNotNull(browsePresenterBacking).selectSection(MediaGroup.TYPE_USER_PLAYLISTS)
+            "SearchLauncherActivity" -> requireNotNull(searchPresenterBacking).startSearch(null)
         }
     }
 
@@ -215,7 +219,7 @@ class CoveActivity :
         val route: Any = when (viewClass) {
             BrowseView::class.java -> BrowseRoute
             SearchView::class.java -> SearchRoute
-            ChannelView::class.java -> ChannelRoute(ChannelEntryPoint.from(this).channelIdProp)
+            ChannelView::class.java -> ChannelRoute(requireNotNull(channelPresenterBacking).channelIdProp)
             ChannelUploadsView::class.java -> ChannelUploadsRoute()
             SettingsCardsView::class.java -> SettingsRoute()
             SignInView::class.java -> SignInRoute

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -60,14 +61,14 @@ fun CoveNavHost(
     state: CoveNavigationState,
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
-    onNavControllerCreated: (NavHostController) -> Unit = {}
+    onNavControllerCreated: (NavHostController) -> Unit = {},
+    navViewModel: CoveNavViewModel = hiltViewModel()
 ) {
-    val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(navController) { onNavControllerCreated(navController) }
 
     DisposableEffect(navController, lifecycleOwner) {
-        val presenter = SettingsCardsEntryPoint.from(context)
+        val presenter = navViewModel.settingsCardsPresenter
         val handler: (String?) -> Boolean = { path ->
             when {
                 !lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) -> false
@@ -84,7 +85,7 @@ fun CoveNavHost(
     }
 
     DisposableEffect(navController, lifecycleOwner) {
-        val presenter = SearchEntryPoint.from(context)
+        val presenter = navViewModel.searchPresenter
         val handler: (String?, Boolean) -> Boolean = { _, _ ->
             when {
                 !lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) -> false
@@ -100,7 +101,7 @@ fun CoveNavHost(
     }
 
     DisposableEffect(navController, lifecycleOwner) {
-        val presenter = ChannelEntryPoint.from(context)
+        val presenter = navViewModel.channelPresenter
         val handler: (String?) -> Boolean = { channelId ->
             when {
                 !lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) -> false
@@ -117,7 +118,7 @@ fun CoveNavHost(
     }
 
     DisposableEffect(navController, lifecycleOwner) {
-        val presenter = ChannelUploadsEntryPoint.from(context)
+        val presenter = navViewModel.channelUploadsPresenter
         val handler: (String?, String?) -> Boolean = { channelId, playlistId ->
             when {
                 !lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) -> false
@@ -135,7 +136,7 @@ fun CoveNavHost(
     }
 
     DisposableEffect(navController, lifecycleOwner) {
-        val presenter = SignInPresenterEntryPoint.from(context)
+        val presenter = navViewModel.signInPresenter
         val handler: () -> Boolean = {
             when {
                 !lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) -> false
@@ -154,7 +155,7 @@ fun CoveNavHost(
     }
 
     DisposableEffect(navController, lifecycleOwner) {
-        val presenter = KeywordWordsPresenterEntryPoint.from(context)
+        val presenter = navViewModel.keywordWordsPresenter
         val handler: () -> Boolean = {
             if (!lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                 false
@@ -170,7 +171,7 @@ fun CoveNavHost(
     }
 
     DisposableEffect(navController, lifecycleOwner) {
-        val presenter = WebBrowserEntryPoint.from(context)
+        val presenter = navViewModel.webBrowserPresenter
         val handler: () -> Boolean = {
             if (!lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                 false
@@ -235,7 +236,7 @@ fun CoveNavHost(
                 selectSection = { sectionId ->
                     navController.popBackStack()
                     Handler.createAsync(Looper.getMainLooper()).postDelayed(
-                        { BrowseEntryPoint.from(context).selectSection(sectionId) },
+                        { navViewModel.browsePresenter.selectSection(sectionId) },
                         150
                     )
                 },

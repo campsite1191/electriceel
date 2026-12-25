@@ -227,6 +227,8 @@ dependencies {
     ksp 'com.google.dagger:hilt-compiler:' + hiltVersion
     // Hilt's processor reads Kotlin 2.4 metadata, newer than the one it brings
     ksp 'org.jetbrains.kotlin:kotlin-metadata-jvm:' + kotlinVersion
+    implementation 'androidx.hilt:hilt-lifecycle-viewmodel-compose:' + hiltLifecycleViewModelComposeVersion
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:' + lifecycleXVersion
     implementation 'androidx.navigation:navigation-compose:' + navigationComposeVersion
     implementation 'com.squareup.wire:wire-runtime:' + wireVersion
     implementation 'com.squareup.okhttp3:okhttp-brotli:' + okhttpBrotliVersion
