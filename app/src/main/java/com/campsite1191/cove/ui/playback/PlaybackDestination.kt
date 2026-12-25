@@ -11,6 +11,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.GeneralDataEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
@@ -79,14 +82,26 @@ fun PlaybackDestination(
     val handle = remember(createdController) { PlaybackHandle(createdController) }
     val currentOnHandleAvailable = rememberUpdatedState(onHandleAvailable)
 
-    DisposableEffect(controller, rootView) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(controller, rootView, lifecycleOwner) {
         controller.onViewCreated(rootView, null)
         // Match Fragment's lifecycle: controller initialization reads the surface created with the view.
         controller.onActivityCreated(null)
         controller.onStart()
         controller.onResume()
         currentOnHandleAvailable.value(handle)
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> controller.onStart()
+                Lifecycle.Event.ON_RESUME -> controller.onResume()
+                Lifecycle.Event.ON_PAUSE -> controller.onPause()
+                Lifecycle.Event.ON_STOP -> controller.onStop()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
             currentOnHandleAvailable.value(null)
             controller.onPause()
             controller.onStop()
