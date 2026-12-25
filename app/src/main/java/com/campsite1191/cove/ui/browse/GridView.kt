@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -46,6 +47,9 @@ import com.campsite1191.cove.ui.components.VideoCard
 import com.campsite1191.cove.ui.components.videoKeys
 import com.campsite1191.cove.ui.components.VideoCardKinds
 import com.campsite1191.cove.util.ViewUtil
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -57,8 +61,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
+@Immutable
 data class GridState(
-    val videos: List<Video> = emptyList(),
+    val videos: ImmutableList<Video> = persistentListOf(),
     val revision: Long = 0
 )
 
@@ -379,7 +384,7 @@ class GridView(
         }
 
         scope.launch {
-            val videos = adapter.all.toList()
+            val videos = adapter.all.toImmutableList()
             _state.update { previous -> previous.copy(videos = videos, revision = previous.revision + 1) }
 
             if (selectedIndex >= videos.size && videos.isNotEmpty()) {

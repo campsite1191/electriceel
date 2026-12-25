@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -62,6 +63,9 @@ import com.campsite1191.cove.util.RowContinuation
 import java.util.IdentityHashMap
 import kotlin.math.ceil
 import kotlin.math.roundToInt
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -76,16 +80,17 @@ import kotlinx.coroutines.launch
 /**
  * One shelf of the rows section, as Compose renders it: an immutable snapshot of the adapter's videos.
  */
+@Immutable
 data class ComposeShelf(
     val key: Int,
     val title: String?,
     val shorts: Boolean,
-    val videos: List<Video>,
-    val adapter: VideoGroupObjectAdapter
+    val videos: ImmutableList<Video>
 )
 
+@Immutable
 data class RowsState(
-    val shelves: List<ComposeShelf> = emptyList(),
+    val shelves: ImmutableList<ComposeShelf> = persistentListOf(),
     val focusedShelf: Int = 0,
     val revision: Long = 0
 )
@@ -112,6 +117,7 @@ class ComposeRowsSection(
         override fun onShelfInserted(position: Int) = publishFromModel()
         override fun onShelfRemoved(position: Int) = publishFromModel()
         override fun onShelvesCleared() = publishFromModel()
+        override fun onShelfChanged() = publishFromModel()
     })
     private val continuation = RowContinuation()
     private val _state = MutableStateFlow(RowsState())
@@ -132,6 +138,7 @@ class ComposeRowsSection(
     private var focusedCardKey: String? = null
     private val lastFocusedItemByShelf = mutableMapOf<Int, Int>()
     private val shelfIds = IdentityHashMap<Any, Int>()
+    private val adaptersByShelfKey = HashMap<Int, VideoGroupObjectAdapter>()
     private var nextShelfId = 0
 
     /** A card of the rendered rows currently has the focus (including the direct-Compose Search host). */
@@ -188,6 +195,7 @@ class ComposeRowsSection(
         focusedItemIndex = 0
         focusedCardKey = null
         lastFocusedItemByShelf.clear()
+        adaptersByShelfKey.clear()
         _state.update { it.copy(focusedShelf = 0) }
     }
 
@@ -278,8 +286,9 @@ class ComposeRowsSection(
         presenter.onVideoItemSelected(video)
 
         val last = shelf.videos.lastOrNull()
-        if (last != null) {
-            when (continuation.onItemSelected(shelf.adapter, itemIndex)) {
+        val adapter = adaptersByShelfKey[shelf.key]
+        if (last != null && adapter != null) {
+            when (continuation.onItemSelected(adapter, itemIndex)) {
                 RowContinuation.END -> presenter.onScrollEnd(last)
                 RowContinuation.NEAR_END -> presenter.onScrollNearEnd(last)
             }
@@ -377,17 +386,21 @@ class ComposeRowsSection(
         }
 
         scope.launch {
+            val nextAdapters = HashMap<Int, VideoGroupObjectAdapter>(model.size())
             val shelves = (0 until model.size()).map { index ->
                 val shelf = model.get(index)
+                // By adapter identity, numbered once: an identity hash can collide, and a lazy key must be unique
+                val shelfKey = shelfIds.getOrPut(shelf.adapter) { nextShelfId++ }
+                nextAdapters[shelfKey] = shelf.adapter
                 ComposeShelf(
-                    // By adapter identity, numbered once: an identity hash can collide, and a lazy key must be unique
-                    key = shelfIds.getOrPut(shelf.adapter) { nextShelfId++ },
+                    key = shelfKey,
                     title = shelf.title,
                     shorts = shelf.isShorts,
-                    videos = shelf.adapter.all.toList(),
-                    adapter = shelf.adapter
+                    videos = shelf.adapter.all.toImmutableList()
                 )
-            }
+            }.toImmutableList()
+            adaptersByShelfKey.clear()
+            adaptersByShelfKey.putAll(nextAdapters)
 
             _state.update { previous ->
                 val focusedShelf = if (shelves.isEmpty()) 0 else previous.focusedShelf.coerceIn(0, shelves.lastIndex)

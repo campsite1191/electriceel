@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -69,6 +70,9 @@ import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
 import com.campsite1191.cove.ui.components.CoveTheme
 import com.campsite1191.cove.ui.components.videoKeys
 import com.campsite1191.cove.util.ViewUtil
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -80,8 +84,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
+@Immutable
 data class ChannelsState(
-    val channels: List<Video> = emptyList(),
+    val channels: ImmutableList<Video> = persistentListOf(),
     val revision: Long = 0
 )
 
@@ -384,7 +389,7 @@ class ChannelsView(
         }
 
         scope.launch {
-            val items = channels.all.toList()
+            val items = channels.all.toImmutableList()
             _state.update { previous -> previous.copy(channels = items, revision = previous.revision + 1) }
 
             if (selectedIndex >= items.size && items.isNotEmpty()) {
