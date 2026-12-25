@@ -76,65 +76,6 @@ class AppDialogUtil private constructor() {
         private const val SUBTITLE_SIZE_ID = 46
         private const val SUBTITLE_POSITION_ID = 47
 
-        fun createBackgroundPlaybackCategory(context: Context, playerData: PlayerData, generalData: GeneralData): OptionCategory = createBackgroundPlaybackCategory(context, playerData, generalData) { }
-
-        fun createBackgroundPlaybackCategory(context: Context, playerData: PlayerData, generalData: GeneralData, onSetCallback: Runnable): OptionCategory {
-            val categoryTitle = context.getString(R.string.category_background_playback)
-
-            val options: MutableList<OptionItem> = ArrayList()
-            options.add(
-                UiOptionItem.from(
-                    context.getString(R.string.option_background_playback_off),
-                    { _ ->
-                        playerData.backgroundMode = PlayerConstants.BACKGROUND_MODE_DEFAULT
-                        generalData.backgroundPlaybackShortcut = GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME
-                        onSetCallback.run()
-                    },
-                    playerData.backgroundMode == PlayerConstants.BACKGROUND_MODE_DEFAULT
-                )
-            )
-
-            val audio = context.getString(R.string.option_background_playback_only_audio)
-            options.add(
-                UiOptionItem.from(
-                    String.format("%s (%s)", audio, context.getString(R.string.pressing_home)),
-                    { _ ->
-                        playerData.backgroundMode = PlayerConstants.BACKGROUND_MODE_SOUND
-                        generalData.backgroundPlaybackShortcut = GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME
-                        onSetCallback.run()
-                    },
-                    playerData.backgroundMode == PlayerConstants.BACKGROUND_MODE_SOUND &&
-                        generalData.backgroundPlaybackShortcut == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME
-                )
-            )
-            options.add(
-                UiOptionItem.from(
-                    String.format("%s (%s)", audio, context.getString(R.string.pressing_home_back)),
-                    { _ ->
-                        playerData.backgroundMode = PlayerConstants.BACKGROUND_MODE_SOUND
-                        generalData.backgroundPlaybackShortcut = GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK
-                        onSetCallback.run()
-                    },
-                    playerData.backgroundMode == PlayerConstants.BACKGROUND_MODE_SOUND &&
-                        generalData.backgroundPlaybackShortcut == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK
-                )
-            )
-            options.add(
-                UiOptionItem.from(
-                    String.format("%s (%s)", audio, context.getString(R.string.pressing_back)),
-                    { _ ->
-                        playerData.backgroundMode = PlayerConstants.BACKGROUND_MODE_SOUND
-                        generalData.backgroundPlaybackShortcut = GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK
-                        onSetCallback.run()
-                    },
-                    playerData.backgroundMode == PlayerConstants.BACKGROUND_MODE_SOUND &&
-                        generalData.backgroundPlaybackShortcut == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK
-                )
-            )
-
-            return OptionCategory.from(BACKGROUND_PLAYBACK_ID, OptionCategory.TYPE_RADIO_LIST, categoryTitle, options)
-        }
-
         /**
          * The line above the formats when their HDR ones are hidden and none is left, so HDR not working on e.g. a
          * Shield isn't taken for a bug (see TrackSelectorUtil#isVP9HdrDecodable). It can't be focused or chosen.

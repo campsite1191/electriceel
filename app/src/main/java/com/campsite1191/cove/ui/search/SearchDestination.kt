@@ -229,7 +229,6 @@ private class SearchViewHost(
             showClock = clockEnabled
             kindToggleVisible = false
             quickToggleVisible = false
-            backgroundVideoTitle = null
         }
         updateShellSections()
     }
@@ -503,7 +502,6 @@ private class SearchViewHost(
     }
 
     override fun onQuickToggleClicked() = Unit
-    override fun onBackgroundVideoClicked() = Unit
     override fun onKindToggleClicked() = Unit
     override fun onExpandChanged(fraction: Float) = Unit
 

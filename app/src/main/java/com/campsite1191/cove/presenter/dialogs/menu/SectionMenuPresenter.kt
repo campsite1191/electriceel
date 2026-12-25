@@ -34,7 +34,6 @@ class SectionMenuPresenter @Inject constructor(
 ) : BaseMenuPresenter(context) {
     private var video: Video? = null
     private var section: BrowseSection? = null
-    private var isReturnToBackgroundVideoEnabled = false
     private var isMarkAllChannelsWatchedEnabled = false
     private var isRefreshEnabled = false
     private var isMoveSectionUpEnabled = false
@@ -85,7 +84,6 @@ class SectionMenuPresenter @Inject constructor(
         val context = context ?: return
 
         // Not in the settings: first, then the ones in their order
-        appendReturnToBackgroundVideoButton()
         appendRefreshButton()
         appendMarkAllChannelsWatchedButton()
         appendRemoveWatchedButton()
@@ -103,7 +101,6 @@ class SectionMenuPresenter @Inject constructor(
     private fun prepareAndShowDialogUnsigned() {
         val context = context ?: return
 
-        appendReturnToBackgroundVideoButton()
         appendRefreshButton()
 
         for (menuItem in MainUIDataEntryPoint.from(context).getMenuItemsOrdered(MainUIData.MENU_SIDEBAR)) {
@@ -203,18 +200,6 @@ class SectionMenuPresenter @Inject constructor(
         )
     }
 
-    private fun appendReturnToBackgroundVideoButton() {
-        if (!isReturnToBackgroundVideoEnabled || !PlaybackEntryPoint.from(requireNotNull(context)).isRunningInBackground()) {
-            return
-        }
-
-        dialogPresenter.appendSingleButton(
-            // Assume that the Playback view already blocked and remembered.
-            UiOptionItem.from(requireContext().getString(R.string.return_to_background_video)) {
-                viewManager.startView(BrowseView::class.java)
-            }
-        )
-    }
 
     private fun appendMarkAllChannelsWatchedButton() {
         if (!isMarkAllChannelsWatchedEnabled) {
@@ -303,7 +288,6 @@ class SectionMenuPresenter @Inject constructor(
     override fun updateEnabledMenuItems() {
         super.updateEnabledMenuItems()
 
-        isReturnToBackgroundVideoEnabled = true
         isRefreshEnabled = true
         isMarkAllChannelsWatchedEnabled = true
 

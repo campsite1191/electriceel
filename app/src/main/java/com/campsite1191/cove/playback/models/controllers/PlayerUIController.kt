@@ -1020,16 +1020,7 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     private fun onSearchClicked() {
-        startTempBackgroundMode(SearchPresenter::class.java)
         searchPresenter.startSearch(null)
-    }
-
-    private fun finishToBackground() {
-        val player = playerProp ?: return
-
-        player.showOverlay(false)
-        player.blockEngine(true)
-        player.finish()
     }
 
     override fun onButtonClicked(buttonId: Int, buttonState: Int) {
@@ -1407,14 +1398,6 @@ open class PlayerUIController : BasePlayerController() {
         )
     }
 
-    private fun startTempBackgroundMode(clazz: Class<*>) {
-        val searchData = searchData
-        if (searchData.isTempBackgroundModeEnabled) {
-            searchData.tempBackgroundModeClass = clazz
-            finishToBackground()
-        }
-    }
-
     private fun isSubtitleSelected(): Boolean {
         val player = playerProp ?: return false
 
@@ -1710,7 +1693,6 @@ open class PlayerUIController : BasePlayerController() {
     private fun openChannel(item: Video?) {
         // Child mode keeps to the subscribed channels. Checked before the player goes to the background.
         ChildModeEntryPoint.from(contextValue).checkChannel(contextValue, item?.channelId) {
-            startTempBackgroundMode(ChannelPresenter::class.java)
             ChannelEntryPoint.from(contextValue).openChannel(item)
         }
     }

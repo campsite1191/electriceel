@@ -105,7 +105,6 @@ class ShellState {
     var showClock by mutableStateOf(false)
     var quickToggleVisible by mutableStateOf(false)
     var quickToggleDescription by mutableStateOf("")
-    var backgroundVideoTitle by mutableStateOf<String?>(null)
     var kindToggleVisible by mutableStateOf(false)
     var kindToggleShorts by mutableStateOf(false)
 
@@ -126,7 +125,6 @@ interface ShellHost {
     fun onSearchClicked()
     fun onChannelsFilterClicked() {}
     fun onQuickToggleClicked()
-    fun onBackgroundVideoClicked()
     fun onKindToggleClicked()
     fun onExpandChanged(fraction: Float)
     fun onFocusContent()
@@ -292,8 +290,7 @@ fun BrowseShell(
                                         if (state.searchActive) {
                                             host.onSearchFieldFocusRequested()
                                         } else if (state.searchGroupVisible &&
-                                            (state.kindToggleVisible || state.channelsFilterVisible || state.quickToggleVisible ||
-                                                state.backgroundVideoTitle != null)
+                                            (state.kindToggleVisible || state.channelsFilterVisible || state.quickToggleVisible)
                                         ) {
                                             controller.focusTopBar()
                                         }
@@ -354,11 +351,9 @@ private fun TopBar(
     val kindVisible = state.kindToggleVisible
     val filterVisible = state.channelsFilterVisible
     val quickVisible = state.quickToggleVisible
-    val backgroundTitle = state.backgroundVideoTitle
     val kindFirst = kindVisible
     val filterFirst = !kindVisible && filterVisible
     val quickFirst = !kindVisible && !filterVisible && quickVisible
-    val backgroundFirst = !kindVisible && !filterVisible && !quickVisible && backgroundTitle != null
     val selectedTitle = state.activeShelfTitle
         ?.takeIf { it.isNotEmpty() }
         ?.sentenceCase()
@@ -440,16 +435,6 @@ private fun TopBar(
                         requester = firstRequester.takeIf { quickFirst }
                     )
                 }
-
-                if (backgroundTitle != null) {
-                    BackgroundVideoPill(
-                        title = backgroundTitle,
-                        enabled = state.searchGroupVisible,
-                        onClick = host::onBackgroundVideoClicked,
-                        onDown = host::onFocusContent,
-                        requester = firstRequester.takeIf { backgroundFirst }
-                    )
-                }
             }
         }
 
@@ -499,60 +484,6 @@ private fun TopBarCircle(
             contentDescription = description,
             modifier = Modifier.size(Tokens.Icon.inline)
         )
-    }
-}
-
-@Composable
-private fun BackgroundVideoPill(
-    title: String,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    onDown: () -> Unit,
-    requester: FocusRequester? = null
-) {
-    val colorScheme = MaterialTheme.colorScheme
-    CovePillButton(
-        onClick = onClick,
-        modifier = Modifier
-            .heightIn(min = Tokens.Control.height)
-            .widthIn(max = Tokens.Control.maxWidth)
-            .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
-            .onKeyEvent { event ->
-                if (!enabled || event.type != KeyEventType.KeyDown) {
-                    return@onKeyEvent false
-                }
-                if (event.key == Key.DirectionDown) {
-                    onDown()
-                    true
-                } else {
-                    false
-                }
-            },
-        enabled = enabled,
-        shape = MaterialTheme.shapes.extraLarge,
-        containerColor = colorScheme.surfaceContainerHigh,
-        contentColor = colorScheme.onSurfaceVariant,
-        focusedContainerColor = colorScheme.inverseSurface,
-        focusedContentColor = colorScheme.inverseOnSurface,
-        focusedScale = 1.04f,
-        contentPadding = PaddingValues(horizontal = Tokens.Control.padding, vertical = Tokens.Control.textInset)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Tokens.Control.iconGap)
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_picture_in_picture),
-                contentDescription = null,
-                modifier = Modifier.size(Tokens.Icon.inline)
-            )
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
     }
 }
 

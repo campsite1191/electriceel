@@ -133,17 +133,6 @@ class PlaybackPresenter @Inject constructor(
 
     val videoProp: Video? get() = videoValue?.get()
 
-    fun isRunningInBackground(): Boolean {
-        val view = view
-        val context = context
-
-        return view != null &&
-            view.isEngineBlocked() &&
-            view.isEngineInitialized() &&
-            !viewManager.isPlayerInForeground() &&
-            context is Activity && Utils.checkActivity(context) // Check that activity is not in Finishing state
-    }
-
     fun isOverlayShown(): Boolean = view != null && requireNotNull(view).isOverlayShown()
 
     fun isPlaying(): Boolean = view != null && requireNotNull(view).isPlaying()

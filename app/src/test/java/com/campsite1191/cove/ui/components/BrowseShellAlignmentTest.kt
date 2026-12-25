@@ -45,7 +45,6 @@ class BrowseShellAlignmentTest {
             override fun onAccountLongClicked() = Unit
             override fun onSearchClicked() = Unit
             override fun onQuickToggleClicked() = Unit
-            override fun onBackgroundVideoClicked() = Unit
             override fun onKindToggleClicked() = Unit
             override fun onExpandChanged(fraction: Float) = Unit
             override fun onFocusContent() = Unit
@@ -151,7 +150,6 @@ class BrowseShellAlignmentTest {
             override fun onAccountLongClicked() = Unit
             override fun onSearchClicked() = Unit
             override fun onQuickToggleClicked() = Unit
-            override fun onBackgroundVideoClicked() = Unit
             override fun onKindToggleClicked() = Unit
             override fun onExpandChanged(fraction: Float) = Unit
             override fun onFocusContent() = Unit
@@ -217,7 +215,6 @@ class BrowseShellAlignmentTest {
             override fun onAccountLongClicked() = Unit
             override fun onSearchClicked() = Unit
             override fun onQuickToggleClicked() = Unit
-            override fun onBackgroundVideoClicked() = Unit
             override fun onKindToggleClicked() = Unit
             override fun onExpandChanged(fraction: Float) = Unit
             override fun onFocusContent() = Unit
@@ -283,7 +280,6 @@ class BrowseShellAlignmentTest {
                 override fun onAccountLongClicked() = Unit
                 override fun onSearchClicked() = Unit
                 override fun onQuickToggleClicked() = Unit
-                override fun onBackgroundVideoClicked() = Unit
                 override fun onKindToggleClicked() = Unit
                 override fun onExpandChanged(fraction: Float) = Unit
                 override fun onFocusContent() = Unit

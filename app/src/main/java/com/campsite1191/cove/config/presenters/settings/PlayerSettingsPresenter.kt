@@ -1183,14 +1183,6 @@ class PlayerSettingsPresenter @Inject constructor(
 
         options.add(
             UiOptionItem.from(
-                requireNotNull(context).getString(R.string.search_background_playback),
-                { option -> searchData.isTempBackgroundModeEnabled = option.isSelected() },
-                searchData.isTempBackgroundModeEnabled
-            )
-        )
-
-        options.add(
-            UiOptionItem.from(
                 requireNotNull(context).getString(R.string.player_loop_shorts),
                 { option -> playerTweaksData.isLoopShortsEnabled = option.isSelected() },
                 playerTweaksData.isLoopShortsEnabled

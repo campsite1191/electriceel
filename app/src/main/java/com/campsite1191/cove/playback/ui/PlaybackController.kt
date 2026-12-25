@@ -39,9 +39,6 @@ import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.extractor.text.Subtitle
-import androidx.media3.session.MediaSession
-import androidx.media3.session.SessionCommand
-import androidx.media3.session.SessionResult
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.PlayerClockData
@@ -50,7 +47,6 @@ import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.media.service.PlaybackMediaSessionService
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.autoframerate.VideoFrameRateHint
@@ -240,8 +236,6 @@ open class PlaybackController(context: Context) :
     private var cornerClocksUpdater: CornerClocksUpdater? = null
     private var isEngineBlocked = false
 
-    // The callback the media session service forwards to (see #createMediaSession), kept to be cleared with the player
-    private var mediaSessionCallback: MediaSession.Callback? = null
 
     /**
      * The media key the media session was last given, -1 for none, and when
@@ -580,12 +574,6 @@ open class PlaybackController(context: Context) :
         updatePlaybackSeekUiClient(null)
         updatePlaybackRowPresenter(null)
         updateOnKeyInterceptListener(null)
-        val mediaSessionCallback = mediaSessionCallback
-        if (mediaSessionCallback != null) {
-            // The session itself lives in the service (see PlaybackMediaSessionService): only the callback is this fragment's
-            PlaybackMediaSessionService.clearCallback(mediaSessionCallback)
-            this.mediaSessionCallback = null
-        }
         val playerGlue = playerGlue
         if (playerGlue != null) {
             (playerGlue.playbackRowPresenter as PlaybackTransportRowPresenter).updateOnActionClickedListener(null)
@@ -614,9 +602,6 @@ open class PlaybackController(context: Context) :
         if (hadSubtitleManager) {
             createSubtitleManager()
         }
-
-
-        createMediaSession()
 
         initializeGlobalClock()
 
@@ -853,85 +838,6 @@ open class PlaybackController(context: Context) :
 
     private fun initializePixelRatio() {
         updatePixelRatio(playerTweaksData.pixelRatio)
-    }
-
-    private fun createMediaSession() {
-        if (context == null) {
-            return
-        }
-
-        // NOTE: No way to disable only a notifications. We need to disable the media session instead: with no session, the
-        // system shows none and routes no media keys to this player. Media3's session has no setActive to merely deactivate it.
-        if (playerTweaksData.isPlaybackNotificationsDisabled) {
-            return
-        }
-
-        // The session lives in the service (see PlaybackMediaSessionService): system controls connect there even while
-        // this fragment is stopped. Started here, while in the foreground.
-        val appContext = requireContext().applicationContext
-        appContext.startService(Intent(appContext, PlaybackMediaSessionService::class.java))
-
-        val callback = object : MediaSession.Callback {
-            // Next and previous are the app's queue, not the player's timeline's (a single item): taken here.
-            // A play or pause in the AFR window is refused (see below).
-            override fun onPlayerCommandRequest(session: MediaSession, controller: MediaSession.ControllerInfo, command: Int): Int {
-                if (command == Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM) {
-                    playbackPresenter.onNextClicked()
-                    return 0
-                } else if (command == Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM) {
-                    playbackPresenter.onPreviousClicked()
-                    return 0
-                }
-
-                val player = session.player
-
-                if (command == Player.COMMAND_PLAY_PAUSE) {
-                    // Fix exoplayer pause when switching AFR. The code seems buggy.
-                    // It's tied to activity state transitioning because window has different mode.
-                    // NOTE: may be a problems with background playback or bluetooth button events
-                    if (System.currentTimeMillis() - playerData.afrSwitchTimeMs < 5_000) {
-                        return 0
-                    }
-                }
-
-                // A seek's target isn't told to this callback, so neither its refusal nor its telling can be by position.
-                return command
-            }
-
-            // A media key given to the session: Play/Pause in a dialog (see togglePlayInDialog).
-            override fun onMediaButtonEvent(session: MediaSession, controller: MediaSession.ControllerInfo, mediaButtonIntent: Intent): Boolean {
-                var event: KeyEvent? = null
-
-                event = mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT)
-
-                return event != null && togglePlayInDialog(session.player, event)
-            }
-
-            // The custom layout's Next/Previous buttons (see PlaybackMediaSessionService): the app's queue, as the
-            // seek-to-next/previous commands above are taken.
-            override fun onCustomCommand(
-                session: MediaSession,
-                controller: MediaSession.ControllerInfo,
-                command: SessionCommand,
-                args: Bundle
-            ): ListenableFuture<SessionResult> {
-                if (PlaybackMediaSessionService.COMMAND_NEXT == command) {
-                    playbackPresenter.onNextClicked()
-                    return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
-                } else if (PlaybackMediaSessionService.COMMAND_PREVIOUS == command) {
-                    playbackPresenter.onPreviousClicked()
-                    return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
-                }
-
-                return super.onCustomCommand(session, controller, command, args)
-            }
-        }
-
-        mediaSessionCallback = callback
-        PlaybackMediaSessionService.updateCallback(callback)
-        PlaybackMediaSessionService.updatePlayer(requireNotNull(player))
-
-        updateMediaSessionMetadata()
     }
 
     /**

@@ -41,13 +41,6 @@ class SystemGeneralSettingsPresenter @Inject constructor(
         )
         items.add(
             SettingsItem(
-                context.getString(R.string.category_background_playback),
-                { generalSettingsPresenter.showBackgroundPlayback() },
-                R.drawable.settings_background_playback
-            ).withPanel(settingsPanel { rows -> generalSettingsPresenter.appendBackgroundPlaybackRows(rows) }).markRebuildable()
-        )
-        items.add(
-            SettingsItem(
                 context.getString(R.string.child_mode),
                 { generalSettingsPresenter.showChildMode() },
                 R.drawable.settings_child_mode
@@ -80,13 +73,6 @@ class SystemGeneralSettingsPresenter @Inject constructor(
                 { generalSettingsPresenter.showMisc() },
                 R.drawable.settings_misc
             ).withPanel(settingsPanel { rows -> generalSettingsPresenter.appendMiscRows(rows) }).markRebuildable()
-        )
-        items.add(
-            SettingsItem(
-                context.getString(R.string.network_settings),
-                { generalSettingsPresenter.showNetwork() },
-                R.drawable.settings_network
-            ).withPanel(settingsPanel { rows -> generalSettingsPresenter.appendNetworkRows(rows) })
         )
         items.add(
             SettingsItem(

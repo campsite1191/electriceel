@@ -254,14 +254,12 @@ dependencies {
     implementation 'androidx.core:core-ktx:' + kotlinCoreXVersion
 
     implementation 'androidx.annotation:annotation:' + annotationXVersion
-    implementation 'androidx.recyclerview:recyclerview:' + recyclerviewXVersion
 
     //////// BEGIN EXOPLAYER /////////
 
     implementation 'androidx.media3:media3-exoplayer:' + media3Version
     implementation 'androidx.media3:media3-ui:' + media3Version
     implementation 'androidx.media3:media3-ui-compose:' + media3Version
-    implementation 'androidx.media3:media3-session:' + media3Version
 
     //////// END EXOPLAYER //////////
 
@@ -275,7 +273,6 @@ dependencies {
     testImplementation 'androidx.compose.ui:ui-test-junit4'
     debugImplementation 'androidx.compose.ui:ui-test-manifest'
 
-    implementation 'androidx.fragment:fragment:' + fragmentVersion
     implementation platform('androidx.compose:compose-bom:' + composeBomVersion)
     implementation 'androidx.compose.ui:ui'
     implementation 'androidx.compose.foundation:foundation'

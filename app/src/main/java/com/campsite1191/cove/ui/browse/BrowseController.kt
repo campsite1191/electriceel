@@ -502,10 +502,6 @@ class BrowseController(context: Context) :
         updateQuickToggle()
     }
 
-    override fun onBackgroundVideoClicked() {
-        viewManager.startView(PlaybackView::class.java)
-    }
-
     override fun onKindToggleClicked() {
         presenter.toggleKind(sectionId)
     }
@@ -561,8 +557,7 @@ class BrowseController(context: Context) :
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP && contentHasFocus && isAtTopEdge) {
             // The first top-bar button takes the focus; pages without one keep it where it is
             if (shellState.searchGroupVisible &&
-                (shellState.kindToggleVisible || shellState.channelsFilterVisible || shellState.quickToggleVisible ||
-                    shellState.backgroundVideoTitle != null)
+                (shellState.kindToggleVisible || shellState.channelsFilterVisible || shellState.quickToggleVisible)
             ) {
                 shellController.focusTopBar()
             }
@@ -800,10 +795,6 @@ class BrowseController(context: Context) :
         clockUpdater.showClock = clockEnabled
         clockUpdater.showDate = clockEnabled
         clockUpdater.updateEnabled(clockEnabled)
-
-        val playback = PlaybackEntryPoint.from(requireContext())
-        val video = if (playback.isRunningInBackground()) playback.videoProp else null
-        shellState.backgroundVideoTitle = video?.displayTitle()
     }
 
     private val isChildMode: Boolean

@@ -99,7 +99,6 @@ class VideoMenuPresenter @Inject constructor(
     private var isLikeButtonEnabled = false
     private var isAddToPlaylistButtonEnabled = false
     private var isAddToRecentPlaylistButtonEnabled = false
-    private var isReturnToBackgroundVideoEnabled = false
     private var isOpenPlaylistButtonEnabled = false
     private var isSearchPlaylistButtonEnabled = false
     private var isSearchHistoryButtonEnabled = false
@@ -234,7 +233,6 @@ class VideoMenuPresenter @Inject constructor(
             return
         }
 
-        appendReturnToBackgroundVideoButton()
 
         for (menuItem in MainUIDataEntryPoint.from(context).getMenuItemsOrdered(menu)) {
             menuMapping[menuItem]?.run()
@@ -252,7 +250,6 @@ class VideoMenuPresenter @Inject constructor(
             return
         }
 
-        appendReturnToBackgroundVideoButton()
 
         for (menuItem in MainUIDataEntryPoint.from(context).getMenuItemsOrdered(menu)) {
             val menuAction = menuMapping[menuItem]
@@ -1209,18 +1206,6 @@ class VideoMenuPresenter @Inject constructor(
         )
     }
 
-    private fun appendReturnToBackgroundVideoButton() {
-        if (!isReturnToBackgroundVideoEnabled || !PlaybackEntryPoint.from(requireNotNull(context)).isRunningInBackground()) {
-            return
-        }
-
-        dialogPresenter.appendSingleButton(
-            // Assume that the Playback view already blocked and remembered.
-            UiOptionItem.from(requireContext().getString(R.string.return_to_background_video)) {
-                viewManager.startView(PlaybackView::class.java)
-            }
-        )
-    }
 
     private fun appendAddToPlaybackQueueButton() {
         if (!isAddToPlaybackQueueButtonEnabled) {
@@ -1462,7 +1447,6 @@ class VideoMenuPresenter @Inject constructor(
         val mainUIData = MainUIDataEntryPoint.from(context)
 
         isOpenChannelUploadsButtonEnabled = true
-        isReturnToBackgroundVideoEnabled = true
         isOpenPlaylistButtonEnabled = mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_OPEN_PLAYLIST)
         isSearchPlaylistButtonEnabled = mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST)
         isSearchHistoryButtonEnabled = mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_SEARCH_HISTORY)

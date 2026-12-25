@@ -53,14 +53,6 @@ class SearchSettingsPresenter @Inject constructor(
 
         options.add(
             UiOptionItem.from(
-                requireNotNull(context).getString(R.string.search_background_playback),
-                { option -> searchData.isTempBackgroundModeEnabled = option.isSelected() },
-                searchData.isTempBackgroundModeEnabled
-            )
-        )
-
-        options.add(
-            UiOptionItem.from(
                 requireNotNull(context).getString(R.string.instant_voice_search),
                 { option -> searchData.isInstantVoiceSearchEnabled = option.isSelected() },
                 searchData.isInstantVoiceSearchEnabled

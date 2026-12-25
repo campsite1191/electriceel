@@ -48,7 +48,6 @@
 <string name="not_implemented">Not implemented</string>
 <string name="not_supported_by_device">The device does not support this feature</string>
 <string name="option_background_playback_off">Disabled</string>
-<string name="option_background_playback_pip">Picture in picture</string>
 <string name="option_background_playback_only_audio">Only audio</string>
 <string name="playback_settings">Advanced playback settings</string>
 <string name="video_speed">Video speed</string>
@@ -141,7 +140,6 @@
 <string name="settings_search">Search</string>
 <string name="dialog_search">Search</string>
 <string name="instant_voice_search">Instant voice search</string>
-<string name="option_background_playback_behind">Play behind</string>
 <string name="next_video_info_is_not_loaded_yet">Next video info is not loaded yet</string>
 <string name="cards_style">Card styles</string>
 <string name="repeat_mode_all">Play videos continuously</string>
@@ -360,7 +358,6 @@
 <string name="player_corner_clocks_auto_hide">Permanent auto-hide for top right clocks</string>
 <string name="player_corner_clocks_button">Top right corner clocks button</string>
 <string name="uploads_old_look">Revert old look of Uploads section</string>
-<string name="background_playback_activation">Background playback (activation)</string>
 <string name="channels_old_look">Old look of Channels section</string>
 <string name="channels_auto_load">Auto load Channels section content</string>
 <string name="return_to_background_video">Return to video running in background</string>
@@ -1055,22 +1052,6 @@
 <string name="add_video_to_watch_later">Add to Watch later</string>
 <string name="remove_video_to_watch_later">Remove from Watch later</string>
 <string name="add_remove_from_watch_later">Add/Remove from Watch later</string>
-<string name="network_settings">Network settings</string>
-<string name="proxy_type">Proxy type</string>
-<string name="proxy_none">None</string>
-<string name="proxy_http">HTTP</string>
-<string name="proxy_socks5">SOCKS5</string>
-<string name="proxy_server">Proxy server</string>
-<string name="proxy_host">Host</string>
-<string name="proxy_host_hint">Proxy address, e.g. 192.168.1.10</string>
-<string name="proxy_port">Port</string>
-<string name="proxy_port_hint">1-65535</string>
-<string name="proxy_username">Username</string>
-<string name="proxy_username_hint">Leave empty if the proxy asks for none</string>
-<string name="proxy_password">Password</string>
-<string name="proxy_password_hint">Leave empty if the proxy asks for none</string>
-<string name="proxy_not_set">not set</string>
-<string name="proxy_invalid_port">The port must be a number from 1 to 65535</string>
 <string name="comments_disabled">Comments are disabled for this video</string>
 <string name="comments_failed">Couldn\'t load the comments: %s</string>
 <plurals name="comment_count">

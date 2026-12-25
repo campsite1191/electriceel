@@ -3,7 +3,6 @@ package com.campsite1191.cove.presenter.base
 import android.app.Activity
 import android.content.Context
 import android.view.View
-import androidx.fragment.app.Fragment
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
@@ -130,13 +129,7 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
 
     }
 
-    override fun onFinish() {
-        if (searchData.tempBackgroundModeClass == javaClass &&
-            playbackPresenter.isRunningInBackground()
-        ) {
-            viewManager.startView(PlaybackView::class.java)
-        }
-    }
+    override fun onFinish() {}
 
     /**
      * The filters were applied again to the cards of every screen (see ShownVideoFilter): e.g. the ones shown again get what the
@@ -272,11 +265,6 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
 
             when (view) {
                 is HostActivityView -> activity = view.hostActivity
-
-                is Fragment -> activity = view.activity
-
-                // regular fragment
-                is android.app.Fragment -> activity = view.activity
 
                 // dialog fragment
                 is Activity -> activity = view
