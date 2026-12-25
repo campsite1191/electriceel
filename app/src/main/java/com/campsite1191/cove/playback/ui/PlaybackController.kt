@@ -213,6 +213,13 @@ open class PlaybackController(context: Context) :
     private var exoPlayerController: ExoPlayerController
         get() = requireNotNull(exoPlayerControllerBacking)
         set(value) { exoPlayerControllerBacking = value }
+    protected val activeProtocol: String
+        get() = exoPlayerControllerBacking?.activeProtocol.orEmpty()
+    protected val videoRendererProp: com.campsite1191.cove.playback.exoplayer.renderer.DebugInfoMediaCodecVideoRenderer?
+        get() = exoPlayerControllerBacking?.videoRendererProp
+    protected fun resendVideoFrameRateHint() {
+        exoPlayerControllerBacking?.resendFrameRateHint()
+    }
     private var playerInitializer: PlayerFactory by Delegates.notNull()
     private var subtitleManager: SubtitleManager? = null
 

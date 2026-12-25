@@ -13,6 +13,7 @@ import com.campsite1191.cove.media.sabr.GoogleVideoHosts
 import com.campsite1191.cove.playback.autoframerate.AutoFrameRateHelper
 import com.campsite1191.cove.playback.exoplayer.PlayerMediaSourceFactory
 import com.campsite1191.cove.playback.exoplayer.renderer.DebugInfoMediaCodecVideoRenderer
+import com.campsite1191.cove.playback.exoplayer.ExoUtils
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -43,9 +44,9 @@ internal fun formatHdrTransfer(colorTransfer: Int): String = when (colorTransfer
     else -> "SDR"
 }
 
-internal fun formatBitrate(bps: Int): String {
-    if (bps <= 0) return "—"
-    return if (bps >= 1_000_000) {
+internal fun formatBitrate(bps: Long): String {
+    if (bps <= 0L) return "—"
+    return if (bps >= 1_000_000L) {
         val mbps = (bps / 100_000.0).roundToInt() / 10.0
         "$mbps Mbps"
     } else {
@@ -59,7 +60,7 @@ internal fun formatVideoStats(format: Format?): String {
     val fps = if (format.frameRate > 0f) "@${format.frameRate.roundToInt()}" else ""
     val codec = format.codecs ?: format.sampleMimeType ?: "—"
     val hdr = formatHdrTransfer(format.colorInfo?.colorTransfer ?: Format.NO_VALUE)
-    val bitrate = formatBitrate(format.bitrate)
+    val bitrate = formatBitrate(format.bitrate.toLong())
     val itag = format.id?.let { " [$it]" } ?: ""
     return "Video: $res$fps • $codec • $hdr • $bitrate$itag"
 }
@@ -141,7 +142,6 @@ class Media3StatsCollector(
         if (enable) {
             attachListenersIfNeeded()
             startSampling()
-            sampleNow()
         } else {
             stopSampling()
             detachListeners()
@@ -157,7 +157,6 @@ class Media3StatsCollector(
         if (enabled) {
             attachListenersIfNeeded()
             startSampling()
-            sampleNow()
         }
     }
 
@@ -256,18 +255,24 @@ class Media3StatsCollector(
         val protocol = protocolProvider().ifEmpty { "—" }
         val host = lastCdnHost ?: "—"
         val net = GoogleVideoHosts.getNetwork(host) ?: "—"
-        val networkSummary = "Net: $engine/$protocol • $net ($host) • Est: ${formatBitrate(bwEstimate.toInt())} • Last: ${formatBitrate(lastThroughputBps.toInt())}"
+        val networkSummary = "Net: $engine/$protocol • $net ($host) • Est: ${formatBitrate(bwEstimate)} • Last: ${formatBitrate(lastThroughputBps)}"
 
         val totalBufSec = ((p.bufferedPosition - p.currentPosition).coerceAtLeast(0L) / 100.0).roundToInt() / 10.0
-        val videoBufSec = ((renderer?.bufferedAheadUs ?: 0L) / 100_000.0).roundToInt() / 10.0
+        val rawAheadUs = renderer?.bufferedAheadUs ?: C.TIME_UNSET
+        val videoBufText = when {
+            rawAheadUs == C.TIME_END_OF_SOURCE -> "EOS"
+            rawAheadUs == C.TIME_UNSET || rawAheadUs < 0L -> "—"
+            else -> "${(rawAheadUs / 100_000.0).roundToInt() / 10.0}s"
+        }
         val stats = playbackStatsListener.playbackStats
         val rebuffers = stats?.totalRebufferCount ?: 0
-        val bufferSummary = "Buffer: ${totalBufSec}s (Video ${videoBufSec}s) • Rebuffers: $rebuffers"
+        val bufferSummary = "Buffer: ${totalBufSec}s (Video $videoBufText) • Rebuffers: $rebuffers"
 
+        val resolvedDecoder = videoDecoderName ?: ExoUtils.videoDecoderName
         mutableSnapshot.value = PlaybackStatsSnapshot(
             visible = enabled,
             videoSummary = formatVideoStats(p.videoFormat),
-            decoderSummary = formatDecoderStats(videoDecoderName, renderedFps, dropped, tunneled),
+            decoderSummary = formatDecoderStats(resolvedDecoder, renderedFps, dropped, tunneled),
             audioSummary = audioSummary,
             displaySummary = displaySummary,
             networkSummary = networkSummary,

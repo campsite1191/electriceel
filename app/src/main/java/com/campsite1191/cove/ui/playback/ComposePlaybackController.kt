@@ -15,6 +15,8 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.getColorOrThrow
@@ -29,6 +31,8 @@ import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.browse.ui.video.GridHelper
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
+import com.campsite1191.cove.di.AutoFrameRateHelperEntryPoint
+import com.campsite1191.cove.playback.exoplayer.other.Media3StatsCollector
 import com.campsite1191.cove.playback.models.controllers.VideoLoaderController
 import com.campsite1191.cove.playback.ui.PlaybackController
 import com.campsite1191.cove.playback.ui.glue.PlayerAdapter
@@ -38,6 +42,7 @@ import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue.OnActionClickedLi
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter
 import com.campsite1191.cove.ui.mod.leanback.misc.SeekBar
 import com.campsite1191.cove.ui.components.ColorScheme
+import com.campsite1191.cove.ui.components.CoveTheme
 import com.campsite1191.cove.ui.components.ExpressiveSpinnerView
 import com.campsite1191.cove.ui.components.Spinner
 import com.campsite1191.cove.ui.components.Theme
@@ -70,6 +75,16 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
     private var cornerOverlayListener: View.OnLayoutChangeListener? = null
     private var surfaceCompose: ComposeView? = null
     private var surfaceState: VideoSurfaceState? = null
+    private var activeVideoSurface: View? = null
+    private var statsHudCompose: ComposeView? = null
+    private val statsCollector: Media3StatsCollector by lazy {
+        Media3StatsCollector(
+            context = requireContext(),
+            protocolProvider = { activeProtocol },
+            videoRendererProvider = { videoRendererProp },
+            afrHelperProvider = { AutoFrameRateHelperEntryPoint.from(requireContext()) }
+        )
+    }
     private var transportCompose: ComposeView? = null
     private var transportState: TransportState? = null
     private var seekPreview: SeekPreviewState? = null
@@ -119,7 +134,16 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
     override fun isComposeSurface(): Boolean = true
 
     override fun onComposeSurfaceCreated(surfaceRoot: ViewGroup) {
-        surfaceState = VideoSurfaceState()
+        surfaceState = VideoSurfaceState().apply {
+            onSurfaceViewChanged = { view ->
+                if (activeVideoSurface !== view) {
+                    activeVideoSurface = view
+                    if (view != null) {
+                        resendVideoFrameRateHint()
+                    }
+                }
+            }
+        }
         surfaceCompose = createVideoSurface(requireContext(), requireNotNull(surfaceState))
         surfaceRoot.addView(surfaceCompose, 0)
         syncSurfaceType()
@@ -151,7 +175,7 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
         surfaceState.surfaceType = if (texture) SURFACE_TYPE_TEXTURE_VIEW else SURFACE_TYPE_SURFACE_VIEW
     }
 
-    override val surfaceView: View? get() = surfaceCompose ?: super.surfaceView
+    override val surfaceView: View? get() = activeVideoSurface ?: super.surfaceView
 
     override fun updateSurfaceVisible(visible: Boolean) {
         surfaceCompose?.visibility = if (visible) View.VISIBLE else View.INVISIBLE
@@ -164,6 +188,7 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
 
         surfaceState?.player = player
         transportState?.player = player
+        statsCollector.onPlayerCreated(player)
     }
 
     override fun onPlayerReleased() {
@@ -171,7 +196,15 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
 
         surfaceState?.player = null
         transportState?.player = null
+        statsCollector.onPlayerReleased()
         clearSuggestions()
+    }
+
+    override val statsHudVisible: Boolean
+        get() = statsCollector.isHudEnabled
+
+    override fun toggleStatsHud() {
+        statsCollector.updateEnabled(!statsCollector.isHudEnabled)
     }
 
     override fun showControlsOverlay(runAnimation: Boolean) {
@@ -286,6 +319,7 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
         if (view is ViewGroup) {
             createTopBar(view)
             createSuggestions(view)
+            createStatsHud(view)
         }
 
         // The player's loading spinner looks like the rest of the interface
@@ -296,6 +330,30 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
                 }
             }
         }
+    }
+
+    private fun createStatsHud(root: ViewGroup) {
+        if (statsHudCompose != null) return
+        val hud = ComposeView(requireContext()).apply {
+            isFocusable = false
+            isFocusableInTouchMode = false
+            setContent {
+                CoveTheme {
+                    val snapshot by statsCollector.snapshot.collectAsState()
+                    PlaybackStatsHud(stats = snapshot)
+                }
+            }
+        }
+        val params = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.TOP or Gravity.START
+        ).apply {
+            val margin = (24f * resources.displayMetrics.density).toInt()
+            setMargins(margin, margin, margin, margin)
+        }
+        root.addView(hud, params)
+        statsHudCompose = hud
     }
 
     /**
@@ -959,6 +1017,8 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
         topBarState = null
         surfaceCompose = null
         surfaceState = null
+        activeVideoSurface = null
+        statsHudCompose = null
         transportCompose = null
         transportState = null
         seekPreview = null

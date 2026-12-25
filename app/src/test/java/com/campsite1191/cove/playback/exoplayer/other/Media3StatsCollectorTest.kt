@@ -53,9 +53,10 @@ class Media3StatsCollectorTest {
         assertEquals("HDR10/PQ", formatHdrTransfer(C.COLOR_TRANSFER_ST2084))
         assertEquals("HLG", formatHdrTransfer(C.COLOR_TRANSFER_HLG))
         assertEquals("SDR", formatHdrTransfer(C.COLOR_TRANSFER_SDR))
-        assertEquals("—", formatBitrate(0))
-        assertEquals("500 kbps", formatBitrate(500_000))
-        assertEquals("12.5 Mbps", formatBitrate(12_500_000))
+        assertEquals("—", formatBitrate(0L))
+        assertEquals("500 kbps", formatBitrate(500_000L))
+        assertEquals("12.5 Mbps", formatBitrate(12_500_000L))
+        assertEquals("2500.0 Mbps", formatBitrate(2_500_000_000L))
 
         val decoder = formatDecoderStats("c2.mtk.avc.decoder", 59.9f, 2, tunneled = true)
         assertTrue(decoder.contains("Tunneled"))

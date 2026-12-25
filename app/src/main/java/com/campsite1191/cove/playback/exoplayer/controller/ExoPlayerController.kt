@@ -135,6 +135,8 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
      * Of the player set (see setVideoRenderer): the frames it decoded to reach a position
      */
     private var videoRenderer: DebugInfoMediaCodecVideoRenderer? = null
+    private var activeProtocolValue: String = ""
+    val activeProtocol: String get() = activeProtocolValue
 
     /**
      * Of the player set (see setSentenceSubtitles): its text renderer's decoders
@@ -328,6 +330,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
     }
 
     fun openSabr(formatInfo: MediaItemFormatInfo) {
+        activeProtocolValue = "SABR"
         val mediaSource = buildSource { mediaSourceFactory.fromSabrFormatInfo(formatInfo) }
         openMediaSource(mediaSource)
     }
@@ -345,37 +348,44 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
     }
 
     fun openDash(formatInfo: MediaItemFormatInfo) {
+        activeProtocolValue = "DASH"
         val mediaSource = buildSource { mediaSourceFactory.fromDashFormatInfo(formatInfo) }
         openMediaSource(mediaSource)
     }
 
     fun openDash(dashManifest: InputStream) {
+        activeProtocolValue = "DASH"
         val mediaSource = buildSource { mediaSourceFactory.fromDashManifest(dashManifest) }
         openMediaSource(mediaSource)
     }
 
     fun openDashUrl(dashManifestUrl: String) {
+        activeProtocolValue = "DASH"
         val mediaSource = buildSource { mediaSourceFactory.fromDashManifestUrl(dashManifestUrl) }
         openMediaSource(mediaSource)
     }
 
     fun openHlsUrl(hlsPlaylistUrl: String) {
+        activeProtocolValue = "HLS"
         val mediaSource = buildSource { mediaSourceFactory.fromHlsPlaylist(hlsPlaylistUrl) }
         openMediaSource(mediaSource)
     }
 
     fun openUrlList(urlList: List<String>) {
+        activeProtocolValue = "Progressive"
         val mediaSource = buildSource { mediaSourceFactory.fromUrlList(urlList) }
         openMediaSource(mediaSource)
     }
 
     fun openMerged(formatInfo: MediaItemFormatInfo, hlsPlaylistUrl: String) {
+        activeProtocolValue = "DASH+HLS"
         val dashMediaSource = buildSource { mediaSourceFactory.fromDashFormatInfo(formatInfo) }
         val hlsMediaSource = buildSource { mediaSourceFactory.fromHlsPlaylist(hlsPlaylistUrl) }
         openMediaSource(MergingMediaSource(dashMediaSource, hlsMediaSource))
     }
 
     fun openMerged(dashManifest: InputStream, hlsPlaylistUrl: String) {
+        activeProtocolValue = "DASH+HLS"
         val dashMediaSource = buildSource { mediaSourceFactory.fromDashManifest(dashManifest) }
         val hlsMediaSource = buildSource { mediaSourceFactory.fromHlsPlaylist(hlsPlaylistUrl) }
         openMediaSource(MergingMediaSource(dashMediaSource, hlsMediaSource))
@@ -768,6 +778,10 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
      * Of the player set (see setVideoRenderer), null when none
      */
     val videoRendererProp: DebugInfoMediaCodecVideoRenderer? get() = videoRenderer
+
+    fun resendFrameRateHint() {
+        sendFrameRateHint()
+    }
 
     /**
      * The frame rate the video surface tells the display it plays at (see VideoFrameRateHint), null for none: given to the video renderer
@@ -1302,6 +1316,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         sabrManifest = null
         frameStepper.updatePlayer(null, null)
         videoRenderer = null
+        activeProtocolValue = ""
         sentenceSubtitles = null
         // The next video's is given once it's known: till then the surface keeps the one it has, not switched back and forth
         hasFrameRateHint = false

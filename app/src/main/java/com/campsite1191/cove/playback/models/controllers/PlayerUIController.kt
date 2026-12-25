@@ -1086,6 +1086,8 @@ open class PlayerUIController : BasePlayerController() {
             showPlaybackModeDialog()
         } else if (buttonId == com.campsite1191.cove.R.id.action_closed_captioning) {
             onSubtitleLongClicked()
+        } else if (buttonId == R.id.action_info) {
+            playerProp?.toggleStatsHud()
         }
     }
 
