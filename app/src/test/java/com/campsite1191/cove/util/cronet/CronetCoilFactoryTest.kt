@@ -27,7 +27,23 @@ class CronetCoilFactoryTest {
         val resolved = coilCallFactory(
             context = context,
             engineProvider = { null },
-            fallbackFactory = { fallback }
+            fallbackFactory = { fallback },
+            isProxyUsable = { false }
+        )
+
+        assertSame(fallback, resolved)
+    }
+
+    @Test
+    fun fallsBackToProvidedFactoryWhenInAppProxyIsUsable() {
+        val context = RuntimeEnvironment.getApplication()
+        val fallback = Call.Factory { _: Request -> throw UnsupportedOperationException("test") }
+
+        val resolved = coilCallFactory(
+            context = context,
+            engineProvider = { error("Cronet engine should not be queried when proxy is usable") },
+            fallbackFactory = { fallback },
+            isProxyUsable = { true }
         )
 
         assertSame(fallback, resolved)

@@ -33,7 +33,7 @@ No forks left: `androidx.leanback` and `androidx.fragment` are the upstream arti
 
 ## Feature policy
 
-Owner-dropped features are deleted, never migrated or reintroduced: DNS/proxy/IPv6
+Owner-dropped features are deleted, never migrated or reintroduced: DNS/IPv6
 settings, localization/language switch, custom theme editor, key remap/tester/trace,
 touch modules, release notes, app updates, dimming/screensaver, leanbackassistant,
 remote control/cast/DIAL/pairing, settings/master password, share/QR screens,

@@ -76,6 +76,13 @@ class SystemGeneralSettingsPresenter @Inject constructor(
         )
         items.add(
             SettingsItem(
+                context.getString(R.string.network_settings),
+                { generalSettingsPresenter.showNetwork() },
+                R.drawable.settings_network
+            ).withPanel(settingsPanel { rows -> generalSettingsPresenter.appendNetworkRows(rows) })
+        )
+        items.add(
+            SettingsItem(
                 context.getString(R.string.settings_remember_options),
                 { generalSettingsPresenter.showRemember() },
                 R.drawable.settings_remember

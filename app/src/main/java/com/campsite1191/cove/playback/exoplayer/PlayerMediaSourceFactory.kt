@@ -54,6 +54,7 @@ import com.campsite1191.cove.playback.exoplayer.other.SabrSessionRefresher
 import com.campsite1191.cove.util.NetworkEngineFallback
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.cronet.CronetManager
+import com.campsite1191.cove.util.proxy.ProxySettings
 import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.util.okhttp.OkHttpManager
 import java.io.IOException
@@ -143,7 +144,15 @@ class PlayerMediaSourceFactory(appContext: Context) {
         PlayerTweaksDataEntryPoint.from(context).playerDataSource
     }
 
-    private val effectiveDataSource: Int get() = dataSource
+    private val effectiveDataSource: Int get() {
+        val source = dataSource
+
+        return if (source == PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET && ProxySettings.config.isUsable) {
+            PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP
+        } else {
+            source
+        }
+    }
 
     /**
      * The factories are kept for the sources made, they're built for the engine of the time: another one is asked for (e.g. OkHttp for

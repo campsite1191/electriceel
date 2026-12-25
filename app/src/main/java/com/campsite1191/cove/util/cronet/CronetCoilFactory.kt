@@ -3,6 +3,7 @@ package com.campsite1191.cove.util.cronet
 import android.content.Context
 import com.campsite1191.cove.util.okhttp.OkHttpCommons
 import com.campsite1191.cove.util.okhttp.OkHttpManager
+import com.campsite1191.cove.util.proxy.ProxySettings
 import com.google.net.cronet.okhttptransport.CronetCallFactory
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
@@ -21,8 +22,13 @@ private var cachedCronetCallFactory: Call.Factory? = null
 internal fun coilCallFactory(
     context: Context,
     engineProvider: (Context) -> org.chromium.net.CronetEngine? = CronetManager::getEngine,
-    fallbackFactory: () -> Call.Factory = { OkHttpManager.instance.client }
+    fallbackFactory: () -> Call.Factory = { OkHttpManager.instance.client },
+    isProxyUsable: () -> Boolean = { ProxySettings.config.isUsable }
 ): Call.Factory {
+    if (isProxyUsable()) {
+        return fallbackFactory()
+    }
+
     cachedCronetCallFactory?.let { return it }
 
     return coilFactoryLock.withLock {

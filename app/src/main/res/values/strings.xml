@@ -1200,4 +1200,20 @@
     <string name="player_controls_shown">Media controls shown</string>
     <string name="player_controls_hidden">Media controls hidden, press d-pad to show</string>
     <string name="shorts_time">%1$s / %2$s</string>
+<string name="network_settings">Network settings</string>
+<string name="proxy_type">Proxy type</string>
+<string name="proxy_none">None</string>
+<string name="proxy_http">HTTP</string>
+<string name="proxy_socks5">SOCKS5</string>
+<string name="proxy_server">Proxy server</string>
+<string name="proxy_host">Host</string>
+<string name="proxy_host_hint">Proxy address, e.g. 192.168.1.10</string>
+<string name="proxy_port">Port</string>
+<string name="proxy_port_hint">1-65535</string>
+<string name="proxy_username">Username</string>
+<string name="proxy_username_hint">Leave empty if the proxy asks for none</string>
+<string name="proxy_password">Password</string>
+<string name="proxy_password_hint">Leave empty if the proxy asks for none</string>
+<string name="proxy_not_set">not set</string>
+<string name="proxy_invalid_port">The port must be a number from 1 to 65535</string>
 </resources>

@@ -23,6 +23,7 @@ import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.util.cronet.coilCallFactory
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
+import com.campsite1191.cove.util.proxy.ProxySettings
 import com.campsite1191.cove.view.BrowseView
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.ViewManager
@@ -46,6 +47,8 @@ class MainApplication :
         // The startup provider that gives OkHttp its context doesn't run under Robolectric, where cookies are read without it
         OkHttp.initialize(this)
 
+        // The proxy the settings have, for the OkHttp stack, the WebViews and the player: applied now, and at each change
+        ProxySettings.init(this)
         // The WebView-backed JS runtime of the player data and challenge solvers gives its app context to the hidden WebView
         WebViewJsHost.init(this)
 

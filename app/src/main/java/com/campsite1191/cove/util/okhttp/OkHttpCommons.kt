@@ -1,6 +1,10 @@
 package com.campsite1191.cove.util.okhttp
 
+import com.campsite1191.cove.config.prefs.ProxyType
 import com.campsite1191.cove.util.okhttp.interceptors.RequestScopeInterceptor
+import com.campsite1191.cove.util.proxy.ProxySettings
+import java.net.InetSocketAddress
+import java.net.Proxy
 import java.util.concurrent.TimeUnit
 import okhttp3.CipherSuite
 import okhttp3.ConnectionPool
@@ -78,10 +82,29 @@ internal class OkHttpCommons private constructor() {
         fun setupBuilder(okBuilder: OkHttpClient.Builder): OkHttpClient.Builder {
             setupConnectionFix(okBuilder)
             setupConnectionParams(okBuilder)
+            setupProxy(okBuilder)
             enableRequestScope(okBuilder)
             enableDecompression(okBuilder)
 
             return okBuilder
+        }
+
+        /**
+         * The proxy in the settings, when it's on and has a server. None is set otherwise: the system's proxy applies, as before.
+         */
+        fun setupProxy(okBuilder: OkHttpClient.Builder) {
+            val config = ProxySettings.config
+
+            if (!config.isUsable) {
+                return
+            }
+
+            val type = if (config.type == ProxyType.SOCKS5) Proxy.Type.SOCKS else Proxy.Type.HTTP
+            // Unresolved: the proxy's name is resolved by the proxy connection, not here (e.g. on the main thread)
+            okBuilder.proxy(Proxy(type, InetSocketAddress.createUnresolved(config.host, config.port)))
+
+            // SOCKS5's login is the JDK's (see ProxyAuthenticator)
+            okBuilder.proxyAuthenticator(ProxyAuthenticator())
         }
 
         /**
