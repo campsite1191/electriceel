@@ -872,7 +872,6 @@
 <string name="content_type_channel">Channel</string>
 <string name="content_type_playlist">Playlist</string>
 <string name="content_type_movie">Movie</string>
-<string name="video_features">Features</string>
 <string name="video_feature_any">Any</string>
 <string name="video_feature_live">Live</string>
 <string name="video_feature_4k">4K</string>

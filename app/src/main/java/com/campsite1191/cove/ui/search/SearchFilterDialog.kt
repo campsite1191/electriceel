@@ -7,18 +7,15 @@
 package com.campsite1191.cove.ui.search
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,8 +25,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -60,6 +57,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.tv.material3.Border as TvBorder
 import androidx.tv.material3.Button as TvButton
 import androidx.tv.material3.ButtonDefaults as TvButtonDefaults
 import androidx.tv.material3.FilterChip as TvFilterChip
@@ -94,12 +92,6 @@ private val TypeOptions = listOf(
     FilterOption(R.string.content_type_channel, SearchOptions.TYPE_CHANNEL),
     FilterOption(R.string.content_type_playlist, SearchOptions.TYPE_PLAYLIST),
     FilterOption(R.string.content_type_movie, SearchOptions.TYPE_MOVIE)
-)
-
-private val FeatureOptions = listOf(
-    FilterOption(R.string.video_feature_live, SearchOptions.FEATURE_LIVE),
-    FilterOption(R.string.video_feature_4k, SearchOptions.FEATURE_4K),
-    FilterOption(R.string.video_feature_hdr, SearchOptions.FEATURE_HDR)
 )
 
 // No upload date or rating: YouTube ignores both since its January 2026 filter change (the results come in the
@@ -176,7 +168,13 @@ internal fun SearchFilterDialog(
             val dialogMaxHeight = maxHeight * 0.9f
             val scrollMaxHeight = (dialogMaxHeight - 112.dp).coerceAtLeast(120.dp)
 
-            Surface(
+            SearchFilterCard(
+                selection = selection,
+                onSelectionChanged = onSelectionChanged,
+                onDismiss = onDismiss,
+                initialRequester = initialRequester,
+                onInitialFocused = { initialFocused = true },
+                scrollMaxHeight = scrollMaxHeight,
                 modifier = Modifier
                     .width(dialogWidth)
                     .heightIn(max = dialogMaxHeight)
@@ -184,84 +182,89 @@ internal fun SearchFilterDialog(
                         scaleX = dialogScale
                         scaleY = dialogScale
                         alpha = dialogAlpha
-                    },
-                shape = MaterialTheme.shapes.extraLarge,
-                color = colorScheme.surfaceContainerHigh.compositeOver(colorScheme.background),
-                contentColor = colorScheme.onSurface,
-                tonalElevation = 3.dp,
-                shadowElevation = 8.dp
+                    }
+            )
+        }
+    }
+}
+
+@Composable
+internal fun SearchFilterCard(
+    selection: SearchFilterSelection,
+    onSelectionChanged: (SearchFilterSelection) -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    initialRequester: FocusRequester = remember { FocusRequester() },
+    onInitialFocused: () -> Unit = {},
+    scrollMaxHeight: androidx.compose.ui.unit.Dp = 420.dp
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = colorScheme.surfaceContainerHigh.compositeOver(colorScheme.background),
+        contentColor = colorScheme.onSurface,
+        tonalElevation = 3.dp,
+        shadowElevation = 8.dp
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 28.dp, vertical = 16.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.search_filters),
+                style = MaterialTheme.typography.headlineSmallEmphasized,
+                color = colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = scrollMaxHeight)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 28.dp, vertical = 16.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.search_filters),
-                        style = MaterialTheme.typography.headlineSmallEmphasized,
-                        color = colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                FilterRadioCategory(
+                    titleRes = R.string.upload_date,
+                    options = UploadDateOptions,
+                    selectedValue = selection.uploadDate,
+                    initialRequester = initialRequester,
+                    onInitialFocused = onInitialFocused,
+                    onSelected = { onSelectionChanged(selection.copy(uploadDate = it)) }
+                )
+                FilterRadioCategory(
+                    titleRes = R.string.video_duration,
+                    options = DurationOptions,
+                    selectedValue = selection.duration,
+                    onSelected = { onSelectionChanged(selection.copy(duration = it)) }
+                )
+                FilterRadioCategory(
+                    titleRes = R.string.content_type,
+                    options = TypeOptions,
+                    selectedValue = selection.type,
+                    onSelected = { onSelectionChanged(selection.copy(type = it)) }
+                )
+                FilterRadioCategory(
+                    titleRes = R.string.search_sorting,
+                    options = SortOptions,
+                    selectedValue = selection.sort,
+                    onSelected = { onSelectionChanged(selection.copy(sort = it)) }
+                )
+            }
 
-                    Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(8.dp))
 
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = scrollMaxHeight)
-                            .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        FilterRadioCategory(
-                            titleRes = R.string.upload_date,
-                            options = UploadDateOptions,
-                            selectedValue = selection.uploadDate,
-                            initialRequester = initialRequester,
-                            onInitialFocused = { initialFocused = true },
-                            onSelected = { onSelectionChanged(selection.copy(uploadDate = it)) }
-                        )
-                        FilterRadioCategory(
-                            titleRes = R.string.video_duration,
-                            options = DurationOptions,
-                            selectedValue = selection.duration,
-                            onSelected = { onSelectionChanged(selection.copy(duration = it)) }
-                        )
-                        FilterRadioCategory(
-                            titleRes = R.string.content_type,
-                            options = TypeOptions,
-                            selectedValue = selection.type,
-                            onSelected = { onSelectionChanged(selection.copy(type = it)) }
-                        )
-                        FilterFeatureCategory(
-                            selectedMask = selection.features,
-                            onToggled = { value, selected ->
-                                val features = if (selected) {
-                                    selection.features or value
-                                } else {
-                                    selection.features and value.inv()
-                                }
-                                onSelectionChanged(selection.copy(features = features))
-                            }
-                        )
-                        FilterRadioCategory(
-                            titleRes = R.string.search_sorting,
-                            options = SortOptions,
-                            selectedValue = selection.sort,
-                            onSelected = { onSelectionChanged(selection.copy(sort = it)) }
-                        )
-                    }
-
-                    Spacer(Modifier.height(8.dp))
-
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.CenterEnd
-                    ) {
-                        DialogActionButton(
-                            labelRes = R.string.msg_done,
-                            onClick = onDismiss
-                        )
-                    }
-                }
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                DialogActionButton(
+                    labelRes = R.string.msg_done,
+                    onClick = onDismiss
+                )
             }
         }
     }
@@ -280,7 +283,7 @@ private fun FilterRadioCategory(
         options.forEach { option ->
             val selected = option.value == selectedValue
             val requester = initialRequester?.takeIf { selected }
-            FilterChip(
+            SearchFilterChip(
                 label = stringResource(option.label),
                 selected = selected,
                 onClick = { onSelected(option.value) },
@@ -290,23 +293,6 @@ private fun FilterRadioCategory(
                 } else {
                     null
                 }
-            )
-        }
-    }
-}
-
-@Composable
-private fun FilterFeatureCategory(
-    selectedMask: Int,
-    onToggled: (value: Int, selected: Boolean) -> Unit
-) {
-    FilterCategory(titleRes = R.string.video_features) {
-        FeatureOptions.forEach { option ->
-            val selected = (selectedMask and option.value) == option.value
-            FilterChip(
-                label = stringResource(option.label),
-                selected = selected,
-                onClick = { onToggled(option.value, !selected) }
             )
         }
     }
@@ -336,7 +322,7 @@ private fun FilterCategory(
 }
 
 @Composable
-private fun FilterChip(
+internal fun SearchFilterChip(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
@@ -344,6 +330,7 @@ private fun FilterChip(
     onFocused: ((Boolean) -> Unit)? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val chipShape = CircleShape
     TvFilterChip(
         selected = selected,
         onClick = onClick,
@@ -361,9 +348,27 @@ private fun FilterChip(
         } else {
             null
         },
-        shape = FilterChipDefaults.shape(shape = MaterialTheme.shapes.extraLarge),
+        shape = FilterChipDefaults.shape(shape = chipShape),
+        border = FilterChipDefaults.border(
+            border = TvBorder(
+                border = BorderStroke(1.dp, colorScheme.outlineVariant),
+                shape = chipShape
+            ),
+            focusedBorder = TvBorder.None,
+            pressedBorder = TvBorder.None,
+            selectedBorder = TvBorder.None,
+            disabledBorder = TvBorder(
+                border = BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                shape = chipShape
+            ),
+            focusedSelectedBorder = TvBorder.None,
+            focusedDisabledBorder = TvBorder.None,
+            pressedSelectedBorder = TvBorder.None,
+            selectedDisabledBorder = TvBorder.None,
+            focusedSelectedDisabledBorder = TvBorder.None
+        ),
         colors = FilterChipDefaults.colors(
-            containerColor = colorScheme.surfaceContainerHigh,
+            containerColor = colorScheme.surfaceContainer,
             contentColor = colorScheme.onSurfaceVariant,
             focusedContainerColor = colorScheme.inverseSurface,
             focusedContentColor = colorScheme.inverseOnSurface,
@@ -396,7 +401,7 @@ private fun DialogActionButton(
                     false
                 }
             },
-        shape = TvButtonDefaults.shape(shape = MaterialTheme.shapes.extraLarge),
+        shape = TvButtonDefaults.shape(shape = CircleShape),
         colors = TvButtonDefaults.colors(
             containerColor = colorScheme.primary,
             contentColor = colorScheme.onPrimary,
