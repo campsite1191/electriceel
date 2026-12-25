@@ -71,11 +71,6 @@ class PlayerData @Inject constructor(
             field = enable
             persistUnlessRestoring()
         }
-    var backgroundMode: Int = 0
-        set(type) {
-            field = type
-            persistUnlessRestoring()
-        }
     var savedVideoFormat: FormatItem? = null
         private set
     var tempVideoFormat: FormatItem? = null
@@ -626,7 +621,6 @@ class PlayerData @Inject constructor(
             isSeekConfirmPauseEnabled = Helpers.parseBoolean(split, 4, false)
             isClockEnabled = Helpers.parseBoolean(split, 5, true)
             isRemainingTimeEnabled = Helpers.parseBoolean(split, 6, true)
-            backgroundMode = Helpers.parseInt(split, 7, PlayerConstants.BACKGROUND_MODE_DEFAULT)
             val parsedVideoFormat = ExoFormatItem.from(Helpers.parseStr(split, 9))
             val isLegacyVideoOff = parsedVideoFormat != null && parsedVideoFormat.isDefault
             savedVideoFormat = FormatItem.NO_VIDEO
@@ -740,7 +734,7 @@ class PlayerData @Inject constructor(
             VIDEO_PLAYER_DATA,
             Helpers.mergeData(
                 okButtonBehavior, uiHideTimeoutSec, null,
-                seekPreviewMode, isSeekConfirmPauseEnabled, isClockEnabled, isRemainingTimeEnabled, backgroundMode, null,
+                seekPreviewMode, isSeekConfirmPauseEnabled, isClockEnabled, isRemainingTimeEnabled, null, null,
                 savedVideoFormat, savedAudioFormat, subtitleFormat, videoBufferType, subtitleStyleIndex, resizeMode, currentSpeed,
                 isAfrEnabled, isAfrFpsCorrectionEnabled, isAfrResSwitchEnabled, null, audioDelayMs, isAllSpeedEnabled, null, null,
                 isLegacyCodecsForced, null, null, null, isQualityInfoEnabled, isSpeedPerVideoEnabled, aspectRatio,

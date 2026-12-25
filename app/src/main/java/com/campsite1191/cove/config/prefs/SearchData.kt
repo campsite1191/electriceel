@@ -36,13 +36,6 @@ class SearchData @Inject constructor(
             persistUnlessRestoring()
         }
 
-    var isTempBackgroundModeEnabled: Boolean = false
-        set(value) {
-            field = value
-            persistUnlessRestoring()
-        }
-
-    var tempBackgroundModeClass: Class<*>? = null
 
     var isTrendingSearchesEnabled: Boolean = false
         set(value) {
@@ -105,7 +98,6 @@ class SearchData @Inject constructor(
             searchOptions = Helpers.parseInt(split, 1, 0)
             isFocusOnResultsEnabled = Helpers.parseBoolean(split, 2, true)
             isKeyboardAutoShowEnabled = Helpers.parseBoolean(split, 3, true)
-            isTempBackgroundModeEnabled = Helpers.parseBoolean(split, 4, false)
             // mIsAltSpeechRecognizerEnabled
             isTrendingSearchesEnabled = Helpers.parseBoolean(split, 7, true)
             isSearchHistoryDisabled = Helpers.parseBoolean(split, 8, false)
@@ -128,7 +120,7 @@ class SearchData @Inject constructor(
             SEARCH_DATA,
             Helpers.mergeData(
                 isInstantVoiceSearchEnabled, searchOptions, isFocusOnResultsEnabled,
-                isKeyboardAutoShowEnabled, isTempBackgroundModeEnabled, null, null,
+                isKeyboardAutoShowEnabled, null, null, null,
                 isTrendingSearchesEnabled, isSearchHistoryDisabled, isPopularSearchesDisabled,
                 isKeyboardFixEnabled, isTypingCorrectionDisabled
             )

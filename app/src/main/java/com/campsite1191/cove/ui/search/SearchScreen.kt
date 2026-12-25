@@ -827,16 +827,42 @@ private fun SuggestionsList(
             .padding(start = contentLeft, end = endMargin)
     ) {
         if (state.suggestions.isNotEmpty()) {
-            Text(
-                text = stringResource(
-                    if (state.query.isEmpty()) R.string.search_recent_searches else R.string.search_suggestions
-                ),
-                style = MaterialTheme.typography.labelLargeEmphasized,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(bottom = FilterSummaryTop)
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = FilterSummaryTop),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(
+                        if (state.query.isEmpty()) R.string.search_recent_searches else R.string.search_suggestions
+                    ),
+                    style = MaterialTheme.typography.labelLargeEmphasized,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (state.query.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.search_history_hint),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        maxLines = 1
+                    )
+                }
+            }
+        } else if (state.query.isEmpty() && !state.isLoading && !state.hasSearched) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = stringResource(R.string.search_empty_prompt),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
 
         LazyColumn(modifier = Modifier.fillMaxSize()) {
@@ -982,7 +1008,7 @@ private fun SuggestionRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_search),
+                painter = painterResource(if (query.isEmpty()) R.drawable.ic_history else R.drawable.ic_search),
                 contentDescription = null,
                 tint = foreground,
                 modifier = Modifier.size(Tokens.Icon.inline)

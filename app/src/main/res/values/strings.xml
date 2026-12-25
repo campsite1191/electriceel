@@ -818,13 +818,7 @@
 <string name="open_comments">Open comments</string>
 <string name="place_chat_left">Place chat to the left</string>
 <string name="place_comments_left">Place comments to the left</string>
-<string name="use_alt_speech_recognizer">Alt speech recognizer</string>
-<string name="use_alt_speech_recognizer_desc">Seriously bugged. Use it only if you have trouble with the default recognizer.</string>
-<string name="speech_recognizer">Speech recognizer</string>
 <string name="speech_engine">Voice search engine</string>
-<string name="speech_recognizer_system">System (preferred)</string>
-<string name="speech_recognizer_external_1">External 1 (seriously bugged, in order to work you need to disable access to the microphone)</string>
-<string name="speech_recognizer_external_2">External 2 (seriously bugged)</string>
 <string name="real_channel_icon">Show icon on the channel button</string>
 <string name="subtitle_yellow_semi_transparent">Yellow on semitransparent background</string>
 <string name="subtitle_yellow_black">Yellow on black background</string>

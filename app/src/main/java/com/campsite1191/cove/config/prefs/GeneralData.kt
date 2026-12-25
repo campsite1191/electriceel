@@ -336,7 +336,6 @@ class GeneralData @Inject constructor(
             backupZipName = Helpers.parseStr(split, 0)
             appExitShortcut = Helpers.parseInt(split, 3, EXIT_SINGLE_BACK)
             isReturnToLauncherEnabled = Helpers.parseBoolean(split, 4, false)
-            backgroundPlaybackShortcut = Helpers.parseInt(split, 5, BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK)
             oldPinnedItems = Helpers.parseList(split, 6) { value -> Video.fromString(value) }
             isHideShortsFromSubscriptionsEnabled = Helpers.parseBoolean(split, 7, false)
             fastForwardRewindAction = Helpers.parseInt(split, 8, ACTION_UNDEFINED)
@@ -403,7 +402,7 @@ class GeneralData @Inject constructor(
             GENERAL_DATA,
             Helpers.mergeData(
                 backupZipName, null, null, appExitShortcut, isReturnToLauncherEnabled,
-                backgroundPlaybackShortcut, oldPinnedItems, isHideShortsFromSubscriptionsEnabled,
+                null, oldPinnedItems, isHideShortsFromSubscriptionsEnabled,
                 fastForwardRewindAction, null, null, isBridgeCheckEnabled, isOkButtonLongPressDisabled, lastPlaylistId,
                 null, isHideUpcomingEnabled, pageUpDownAction, null, channelUpDownAction, null, null, null, null, null,
                 isHideShortsFromHomeEnabled, isHideShortsFromHistoryEnabled, null, isVPNEnabled, lastPlaylistTitle,
@@ -454,9 +453,6 @@ class GeneralData @Inject constructor(
         const val EXIT_NONE = 0
         const val EXIT_DOUBLE_BACK = 1
         const val EXIT_SINGLE_BACK = 2
-        const val BACKGROUND_PLAYBACK_SHORTCUT_HOME = 0
-        const val BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK = 1
-        const val BACKGROUND_PLAYBACK_SHORTCUT_BACK = 2
 
         /**
          * The account's history is left as it is. Each of the others changes it once, when picked (see MediaServiceManager.applyHistoryState)

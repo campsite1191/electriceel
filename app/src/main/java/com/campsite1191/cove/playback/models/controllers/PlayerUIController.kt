@@ -666,7 +666,6 @@ open class PlayerUIController : BasePlayerController() {
         val player = playerProp ?: return
 
         // Reset temp mode.
-        searchData.tempBackgroundModeClass = null
 
         player.showSubtitles(true)
 
