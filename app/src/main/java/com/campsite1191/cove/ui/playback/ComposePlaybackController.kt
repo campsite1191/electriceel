@@ -66,6 +66,8 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
     private var shorts: ShortsOverlay? = null
     private var topBar: ComposeView? = null
     private var topBarState: PlayerTopBarState? = null
+    private var cornerOverlayView: ViewGroup? = null
+    private var cornerOverlayListener: View.OnLayoutChangeListener? = null
     private var surfaceCompose: ComposeView? = null
     private var surfaceState: VideoSurfaceState? = null
     private var transportCompose: ComposeView? = null
@@ -321,6 +323,30 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
         val dock = root.indexOfChild(root.findViewById(R.id.playback_controls_dock))
         root.addView(bar, if (dock >= 0) dock else root.childCount, params)
         bar.alpha = 0f
+
+        val cornerOverlay = root.findViewById<ViewGroup>(R.id.player_overlay_wrapper)
+        if (cornerOverlay != null) {
+            val gapPx = (16f * resources.displayMetrics.density).toInt()
+            val syncInset = {
+                var hasVisibleClock = false
+                for (i in 0 until cornerOverlay.childCount) {
+                    if (cornerOverlay.getChildAt(i).isVisible) {
+                        hasVisibleClock = true
+                        break
+                    }
+                }
+                topBarState?.trailingInsetPx = if (hasVisibleClock && cornerOverlay.width > 0) {
+                    cornerOverlay.width + gapPx
+                } else {
+                    0
+                }
+            }
+            val listener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> syncInset() }
+            cornerOverlay.addOnLayoutChangeListener(listener)
+            cornerOverlayView = cornerOverlay
+            cornerOverlayListener = listener
+            syncInset()
+        }
 
         updateTopBarContent()
     }
@@ -924,6 +950,9 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
         view?.viewTreeObserver?.removeOnGlobalFocusChangeListener(focusChanged)
         view?.removeCallbacks(endFocusPlayOnShow)
         Utils.removeCallbacks(prefetchNextShort)
+        cornerOverlayListener?.let { cornerOverlayView?.removeOnLayoutChangeListener(it) }
+        cornerOverlayListener = null
+        cornerOverlayView = null
         topBar = null
         topBarState = null
         surfaceCompose = null

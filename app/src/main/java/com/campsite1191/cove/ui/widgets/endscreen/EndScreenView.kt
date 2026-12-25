@@ -357,7 +357,7 @@ private fun EndScreenCanvas(
                             }
                         )
                         .clip(shape)
-                        .background(Color(0x80000000))
+                        .background(colorScheme.scrim.copy(alpha = 0.50f))
                         .then(
                             if (isFocused) {
                                 Modifier.border(3.dp, colorScheme.inverseSurface, shape)
@@ -385,7 +385,7 @@ private fun EndScreenCanvas(
                                     .background(
                                         Brush.verticalGradient(
                                             0.55f to Color.Transparent,
-                                            1f to Color(0xD1000000)
+                                            1f to colorScheme.scrim.copy(alpha = 0.82f)
                                         )
                                     )
                             )
@@ -413,7 +413,7 @@ private fun EndScreenCanvas(
                                     .align(Alignment.TopEnd)
                                     .padding(8.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0xCC000000))
+                                    .background(colorScheme.scrim.copy(alpha = 0.80f))
                                     .padding(horizontal = 8.dp, vertical = 3.dp)
                             )
                         }
@@ -439,7 +439,7 @@ private fun EndScreenCanvas(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(Color(0x99000000))
+                                .background(colorScheme.scrim.copy(alpha = 0.60f))
                                 .padding(horizontal = 10.dp, vertical = 3.dp)
                         )
                     }

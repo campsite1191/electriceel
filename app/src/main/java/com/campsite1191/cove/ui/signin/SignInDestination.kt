@@ -277,7 +277,7 @@ private fun SignInScreen(
                     modifier = Modifier
                         .size(dimenDp(R.dimen.signin_qr_size))
                         .clip(MaterialTheme.shapes.largeIncreased)
-                        .background(Color(0xFFDDE1E8))
+                        .background(colorScheme.inverseSurface)
                         .padding(dimenDp(R.dimen.signin_qr_padding))
                 ) {
                     val bitmap = qrBitmap

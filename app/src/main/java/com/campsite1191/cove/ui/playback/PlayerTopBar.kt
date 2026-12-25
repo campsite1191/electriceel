@@ -16,6 +16,7 @@ import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -48,6 +49,7 @@ import com.campsite1191.cove.ui.components.CoveTheme
 class PlayerTopBarState {
     var title by mutableStateOf("")
     var subtitle by mutableStateOf<CharSequence?>(null)
+    var trailingInsetPx by mutableIntStateOf(0)
 }
 
 /** Sets the top bar content. For the Java side (ComposePlaybackController), which owns the player. */
@@ -70,12 +72,16 @@ fun PlayerTopBar(state: PlayerTopBarState) {
     val titleStyle = MaterialTheme.typography.headlineSmallEmphasized
     val metaStyle = MaterialTheme.typography.bodyLarge
 
+    val baseMargin = dimensionResource(R.dimen.player_margin)
+    val trailingInset = with(LocalDensity.current) { state.trailingInsetPx.toDp() }
+    val endPadding = maxOf(baseMargin, trailingInset)
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(
-                start = dimensionResource(R.dimen.player_margin),
-                end = dimensionResource(R.dimen.player_margin),
+                start = baseMargin,
+                end = endPadding,
                 top = dimensionResource(R.dimen.player_top)
             )
     ) {

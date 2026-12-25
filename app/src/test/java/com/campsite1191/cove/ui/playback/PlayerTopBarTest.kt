@@ -161,4 +161,36 @@ class PlayerTopBarTest {
         }
         return glyphs
     }
+
+    @Test
+    fun title_stopsBeforeTrailingCornerClockInset() {
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        activity.setTheme(R.style.Theme_Cove)
+        val state = PlayerTopBarState().apply {
+            title = "A very long video title that should ellipsize before reaching the corner clock on the right side"
+            subtitle = null
+            trailingInsetPx = 420
+        }
+        val view = ComposeView(activity)
+        view.setPlayerTopBarContent(state)
+        activity.setContentView(view)
+        shadowOf(Looper.getMainLooper()).idle()
+        val width = 1920
+        val height = 1080
+        view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
+        view.layout(0, 0, width, height)
+        shadowOf(Looper.getMainLooper()).idle()
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(android.graphics.Color.BLACK)
+        view.draw(canvas)
+
+        val glyphs = glyphs(bitmap)
+        assertTrue("Expected title glyphs", glyphs.isNotEmpty())
+        val maxGlyphX = glyphs.maxOf { it.maxX }
+        assertTrue(
+            "Expected title to stop before 1920 - 420 = 1500, got maxGlyphX=$maxGlyphX",
+            maxGlyphX < width - 420
+        )
+    }
 }

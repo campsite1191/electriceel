@@ -250,7 +250,7 @@ class InfoCardView @JvmOverloads constructor(
 
         var cornerBottom = 0
         val cv = cornerView
-        if (cv != null && cv.visibility == VISIBLE && cv.parent == parent) {
+        if (cv != null && cv.isVisible && cv.parent == parent) {
             for (i in 0 until cv.childCount) {
                 if (cv.getChildAt(i).isVisible) {
                     cornerBottom = cv.bottom - top
@@ -328,7 +328,7 @@ class InfoCardView @JvmOverloads constructor(
                         modifier = Modifier
                             .size(width = imageWidth, height = 63.dp)
                             .clip(imageShape)
-                            .background(Color(0x80000000))
+                            .background(colorScheme.scrim.copy(alpha = 0.50f))
                     ) {
                         AsyncImage(
                             model = item.imageUrl,
@@ -347,7 +347,7 @@ class InfoCardView @JvmOverloads constructor(
                                     .align(Alignment.BottomEnd)
                                     .padding(4.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0xCC000000))
+                                    .background(colorScheme.scrim.copy(alpha = 0.80f))
                                     .padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }

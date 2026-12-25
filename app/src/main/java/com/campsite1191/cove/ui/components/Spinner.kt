@@ -12,12 +12,6 @@ import com.campsite1191.cove.R
 internal object Spinner {
     fun createView(context: Context, contained: Boolean = false): View = ExpressiveSpinnerView(context, contained)
 
-    fun create(context: Context): ProgressBar {
-        val spinner = ProgressBar(context, null, android.R.attr.progressBarStyleLarge)
-        apply(spinner)
-        return spinner
-    }
-
     /**
      * Restyles an existing spinner (e.g. the one the player creates).
      */
