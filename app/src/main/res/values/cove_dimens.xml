@@ -20,7 +20,7 @@
     <!-- Space after the last column of a grid -->
     <dimen name="grid_end_margin">48dp</dimen>
     <dimen name="first_shelf_y">81dp</dimen>
-    <dimen name="shelf_spacing">20dp</dimen>
+    <dimen name="shelf_spacing">16dp</dimen>
     <dimen name="shelf_header_top">6dp</dimen>
     <dimen name="shelf_header_bottom">4.5dp</dimen>
     <dimen name="tile_top_margin">9dp</dimen>
@@ -32,7 +32,8 @@
     <dimen name="tile_thumb_height_row">148.5dp</dimen>
     <dimen name="tile_gap">20dp</dimen>
     <dimen name="tile_clip_room">9dp</dimen>
-    <dimen name="tile_text_area">97.5dp</dimen>
+    <!-- Content height: title 21dp + two meta lines 18.5dp + 2dp gaps + 10/3dp padding = 75dp, rounded to the 4dp grid -->
+    <dimen name="tile_text_area">76dp</dimen>
     <dimen name="focus_ring_width">4.5dp</dimen>
     <dimen name="focus_ring_inset">4.2dp</dimen>
     <dimen name="tile_title_top">10dp</dimen>
