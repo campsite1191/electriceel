@@ -4,4 +4,5 @@ interface ErrorData {
     fun onAction()
     val message: String?
     val actionText: String?
+    val appError: AppError
 }

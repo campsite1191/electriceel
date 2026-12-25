@@ -14,4 +14,6 @@ class SignInError(private val context: Context) : ErrorData {
 
     override val actionText: String?
         get() = context.getString(R.string.action_signin)
+
+    override val appError: AppError = AppError.Auth(AppError.AuthReason.SIGN_IN_REQUIRED)
 }

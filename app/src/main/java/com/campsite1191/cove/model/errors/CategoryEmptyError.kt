@@ -6,9 +6,15 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.di.YTSignInEntryPoint
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.util.helpers.Helpers
 
 class CategoryEmptyError(private val context: Context, val error: Throwable?) : ErrorData {
+    override val appError: AppError by lazy {
+        if (error == null || ErrorMessages.isEmptyResult(error)) {
+            AppError.Empty()
+        } else {
+            AppErrorMapper.from(error)
+        }
+    }
     override fun onAction() {
         YTSignInEntryPoint.from(context).start()
     }
@@ -44,5 +50,5 @@ class CategoryEmptyError(private val context: Context, val error: Throwable?) : 
         }
 
     override val actionText: String?
-        get() = if (error != null && Helpers.startsWith(error.message, "AuthError")) context.getString(R.string.action_signin) else null
+        get() = if (appError is AppError.Auth) context.getString(R.string.action_signin) else null
 }

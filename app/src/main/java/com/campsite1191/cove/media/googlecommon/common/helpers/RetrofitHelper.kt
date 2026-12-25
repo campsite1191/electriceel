@@ -12,6 +12,7 @@ import com.campsite1191.cove.media.googlecommon.common.converters.regexp.WithReg
 import com.campsite1191.cove.media.googlecommon.common.converters.regexp.converter.RegExpConverterFactory
 import com.campsite1191.cove.media.googlecommon.common.models.gen.AuthErrorResponse
 import com.campsite1191.cove.media.googlecommon.common.models.gen.ErrorResponse
+import com.campsite1191.cove.model.errors.ApiHttpException
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.helpers.Helpers
 import java.io.IOException
@@ -327,22 +328,34 @@ internal object RetrofitHelper {
                 response.errorBody().use { body ->
                     var errorMsg: String? = null
                     var errorDescription: String? = null
+                    var serverMessage: String? = null
+                    var isAuthError = response.code() == 401
                     val errorData = body?.string()
 
                     try {
                         val error = if (errorData.isNullOrBlank()) null else APP_JSON.decodeFromString<ErrorResponse?>(errorData)
+                        serverMessage = error?.error?.message
                         errorMsg = error?.error?.let { ErrorResponse::class.java.simpleName + ": " + it.message }
                     } catch (e: SerializationException) {
                         val authError = if (errorData.isNullOrBlank()) null else APP_JSON.decodeFromString<AuthErrorResponse?>(errorData)
+                        isAuthError = true
                         errorMsg = "AuthError: " + authError?.error
                         // Why, e.g. invalid_grant: "Token has been expired or revoked." or "Bad Request"
                         errorDescription = authError?.error_description
+                        serverMessage = errorDescription ?: authError?.error
                     }
 
-                    errorMsg = withHost(errorMsg ?: "HTTP " + response.code(), response.raw().request.url.host)
+                    val host = response.raw().request.url.host
+                    errorMsg = withHost(errorMsg ?: "HTTP " + response.code(), host)
 
                     Log.e(TAG, if (errorDescription != null) String.format("%s (%s)", errorMsg, errorDescription) else errorMsg)
-                    throw IllegalStateException(errorMsg)
+                    throw ApiHttpException(
+                        statusCode = response.code(),
+                        host = host,
+                        serverMessage = serverMessage,
+                        isAuthError = isAuthError,
+                        message = errorMsg
+                    )
                 }
             } catch (e: IOException) {
                 // handle failure to read error

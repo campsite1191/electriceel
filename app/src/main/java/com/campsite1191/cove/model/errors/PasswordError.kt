@@ -14,4 +14,6 @@ class PasswordError(private val context: Context) : ErrorData {
 
     override val actionText: String?
         get() = context.getString(R.string.enter_account_password)
+
+    override val appError: AppError = AppError.Auth(AppError.AuthReason.PASSWORD_REQUIRED)
 }

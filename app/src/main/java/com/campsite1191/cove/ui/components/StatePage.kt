@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.campsite1191.cove.R
 import com.campsite1191.cove.R as CommonR
+import com.campsite1191.cove.model.errors.AppError
 import com.campsite1191.cove.model.errors.CategoryEmptyError
 import com.campsite1191.cove.model.errors.ErrorData
 import com.campsite1191.cove.model.errors.SignInError
@@ -127,7 +128,7 @@ internal object StatePage {
             return SignInPromptModel(data.message.orEmpty(), data.actionText.orEmpty(), data::onAction)
         }
 
-        val isEmptyState = data is CategoryEmptyError && isEmpty(data.error)
+        val isEmptyState = data is CategoryEmptyError && data.appError is AppError.Empty
         val isErrorState = data is CategoryEmptyError && !isEmptyState
         val iconRes = if (isEmptyState) R.drawable.ic_video_library else R.drawable.ic_info
         val titleText: String
@@ -188,8 +189,6 @@ internal object StatePage {
      * @return true if the page has an action and it took the focus
      */
     fun focus(page: StatePageModel): Boolean = page.requestActionFocus()
-
-    private fun isEmpty(error: Throwable?): Boolean = error == null || ErrorMessages.isEmptyResult(error)
 
     private fun trimEnd(title: String): String = if (title.endsWith(".")) title.substring(0, title.length - 1) else title
 }
