@@ -40,12 +40,10 @@ class ChannelHandle internal constructor(private val controller: ChannelControll
 @Composable
 fun ChannelDestination(
     channelId: String?,
-    onFinish: () -> Unit,
     onHandleAvailable: (ChannelHandle?) -> Unit = {}
 ) {
     val context = LocalContext.current
     val hostContext = remember(context) { Utils.findActivity(context) ?: context }
-    val currentOnFinish = rememberUpdatedState(onFinish)
     val controller = remember(hostContext, channelId) {
         ChannelController(hostContext).apply {
             mainUIData = MainUIDataEntryPoint.from(hostContext)
@@ -68,7 +66,6 @@ fun ChannelDestination(
             controller.onStop()
             controller.onFinish()
             controller.onDestroy()
-            currentOnFinish.value()
         }
     }
 

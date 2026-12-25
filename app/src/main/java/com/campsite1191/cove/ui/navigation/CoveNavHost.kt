@@ -292,7 +292,6 @@ fun CoveNavHost(
             }
             ChannelDestination(
                 channelId = route.channelId,
-                onFinish = { navController.popBackStack() },
                 onHandleAvailable = { channelHandle = it }
             )
         }
@@ -313,7 +312,6 @@ fun CoveNavHost(
             ChannelUploadsDestination(
                 channelId = route.channelId,
                 playlistId = route.playlistId,
-                onFinish = { navController.popBackStack() },
                 onHandleAvailable = { uploadsHandle = it }
             )
         }

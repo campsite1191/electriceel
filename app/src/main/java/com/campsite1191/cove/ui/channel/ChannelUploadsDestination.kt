@@ -68,12 +68,10 @@ class ChannelUploadsHandle internal constructor(private val controller: ChannelU
 fun ChannelUploadsDestination(
     channelId: String?,
     playlistId: String?,
-    onFinish: () -> Unit,
     onHandleAvailable: (ChannelUploadsHandle?) -> Unit = {}
 ) {
     val context = LocalContext.current
     val hostContext = remember(context) { Utils.findActivity(context) ?: context }
-    val currentOnFinish = rememberUpdatedState(onFinish)
     val controller = remember(hostContext, channelId, playlistId) {
         ChannelUploadsController(hostContext).apply {
             presenter = ChannelUploadsEntryPoint.from(hostContext).also { it.setChannelIds(channelId, playlistId) }
@@ -94,7 +92,6 @@ fun ChannelUploadsDestination(
             controller.onStop()
             controller.onFinish()
             controller.onDestroy()
-            currentOnFinish.value()
         }
     }
 
