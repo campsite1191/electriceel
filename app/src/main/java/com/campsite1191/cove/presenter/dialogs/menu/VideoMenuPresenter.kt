@@ -433,6 +433,7 @@ class VideoMenuPresenter @Inject constructor(
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.open_playlist)) {
                 ChannelUploadsEntryPoint.from(requireNotNull(context)).openChannel(video)
+                dialogPresenter.closeDialog()
             }
         )
     }
