@@ -5,6 +5,7 @@ import android.text.TextUtils
 import androidx.core.content.ContextCompat
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.PlayerButtons
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.ChapterItem
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.playback.ui.actions.PlaybackAction
 import com.campsite1191.cove.playback.ui.glue.Action
@@ -33,11 +34,13 @@ class CoveVideoPlayerGlue(
             field = value
             value?.quality = qualityInfo.orEmpty()
             value?.segments = seekSegments
+            value?.chapters = chaptersList
             publishPills()
         }
 
     private var qualityInfo: String? = null
     private var seekSegments: List<SeekBarSegment> = emptyList()
+    private var chaptersList: List<ChapterItem> = emptyList()
     private var shownActions: List<PlaybackAction> = emptyList()
 
     override fun onCreateRowPresenter(): PlaybackRowPresenter {
@@ -120,5 +123,10 @@ class CoveVideoPlayerGlue(
         super.updateSeekBarSegments(segments)
         seekSegments = segments.orEmpty()
         transportState?.segments = seekSegments
+    }
+
+    fun updateChapters(chapters: List<ChapterItem>?) {
+        chaptersList = chapters.orEmpty()
+        transportState?.chapters = chaptersList
     }
 }

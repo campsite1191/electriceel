@@ -1204,6 +1204,10 @@ open class PlaybackController(context: Context) :
         playerGlue?.updateSeekBarSegments(segments)
     }
 
+    override fun updateChapters(chapters: List<com.campsite1191.cove.media.mediaserviceinterfaces.data.ChapterItem>?) {
+        (playerGlue as? com.campsite1191.cove.ui.playback.CoveVideoPlayerGlue)?.updateChapters(chapters)
+    }
+
     override fun updateEndScreen(items: List<EndScreenItem>?) {
         val endScreen = endScreen ?: return
 

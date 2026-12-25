@@ -218,6 +218,35 @@ open class SuggestionsController(
     }
 
     /**
+     * To the previous chapter's start (or start of current chapter if >3s into it).
+     */
+    fun onPreviousChapter() {
+        val player = playerProp ?: return
+        val chapters = chaptersValue ?: return
+        if (chapters.isEmpty()) return
+
+        val posMs = player.positionMsValue
+        val current = findChapterIndex(chapters, posMs)
+        val target = when {
+            current <= 0 -> chapters.first()
+            posMs - chapters[current].startTimeMs > 3_000L -> chapters[current]
+            else -> chapters[current - 1]
+        }
+        player.updatePositionMs(target.startTimeMs.coerceAtLeast(0L))
+        if (!target.title.isNullOrBlank()) {
+            MessageHelpers.showMessage(contextValue, target.title)
+        }
+    }
+
+    private fun findChapterIndex(chapters: List<ChapterItem>, positionMs: Long): Int {
+        var idx = 0
+        for (i in chapters.indices) {
+            if (chapters[i].startTimeMs <= positionMs) idx = i else break
+        }
+        return idx
+    }
+
+    /**
      * To the next chapter's start, or to the end of the video after the last one (or when it has none)
      */
     fun onNextChapter() {
@@ -1101,7 +1130,7 @@ open class SuggestionsController(
         val player = playerProp ?: return
         val chapters = chaptersValue ?: return
 
-        player.updateSeekBarSegments(toSeekBarSegments(chapters))
+        player.updateChapters(chapters)
     }
 
     private fun appendChapterSuggestionsIfNeeded() {
@@ -1189,7 +1218,7 @@ open class SuggestionsController(
 
     private fun focusCurrentChapter() {
         val player = playerProp ?: return
-        if (!player.isControlsShown()) {
+        if (!player.isControlsShown() || !player.isSuggestionsShown()) {
             return
         }
 
@@ -1449,6 +1478,7 @@ open class SuggestionsController(
         }
 
         chaptersValue = null
+        playerProp?.updateChapters(null)
         nextSectionVideo = null
         suggestionsValue = null
         if ((browseProcessorBacking != null)) {

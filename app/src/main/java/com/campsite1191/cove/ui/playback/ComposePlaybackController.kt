@@ -177,6 +177,7 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
         val wasVisible = isControlsOverlayVisible()
         super.showControlsOverlay(runAnimation)
         updateSuggestionsVisibility()
+        transportState?.isVisible = isControlsOverlayVisible() && !isShortsMode && !suggestionsFocused
         updateTopBar(
             if (isTopBarShown) 1f else 0f,
             resources.getInteger(R.integer.player_controls_fade_in_ms)
@@ -197,6 +198,7 @@ class ComposePlaybackController(context: Context) : PlaybackController(context) 
 
     override fun hideControlsOverlay(runAnimation: Boolean) {
         super.hideControlsOverlay(runAnimation)
+        transportState?.isVisible = false
         updateTopBar(0f, resources.getInteger(R.integer.player_controls_fade_out_ms))
         suggestionsCompose?.visibility = View.GONE
         suggestionsFocused = false

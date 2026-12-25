@@ -56,6 +56,7 @@ interface PlayerUI {
 
     fun showProgressBar(show: Boolean)
     fun updateSeekBarSegments(segments: List<SeekBarSegment>?)
+    fun updateChapters(chapters: List<com.campsite1191.cove.media.mediaserviceinterfaces.data.ChapterItem>?) {}
 
     /**
      * The cards of the end screen on the screen now (see EndScreenController). Null hides them.

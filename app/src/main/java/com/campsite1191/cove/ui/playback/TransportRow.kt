@@ -90,6 +90,7 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.di.PlayerDataEntryPoint
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.ChapterItem
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.ui.components.CoveTheme
 import com.campsite1191.cove.ui.components.tabularNumerals
@@ -106,6 +107,8 @@ class TransportState {
     var player by mutableStateOf<Player?>(null)
     var quality by mutableStateOf("")
     var segments by mutableStateOf<List<SeekBarSegment>>(emptyList())
+    var chapters by mutableStateOf<List<ChapterItem>>(emptyList())
+    var isVisible by mutableStateOf(false)
 
     /** The storyboard preview above the seek bar while scrubbing, null when there is none. */
     var seekPreview by mutableStateOf<SeekPreviewState?>(null)
@@ -241,7 +244,12 @@ private fun TimeLine(
         modifier = Modifier.fillMaxWidth().height(dimensionResource(R.dimen.player_time_height)),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        val activeChapter = findChapterAt(state.chapters, positionMs)
+        Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.Start,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             TimeLabel(formatTime(positionMs), style)
             if (durationMs > 0 && !isLive) {
                 Separator(style)
@@ -253,6 +261,17 @@ private fun TimeLine(
                         style
                     )
                 }
+            }
+            if (!activeChapter?.title.isNullOrBlank()) {
+                Separator(style)
+                Text(
+                    text = activeChapter.title.orEmpty(),
+                    style = style,
+                    color = colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
             }
         }
 
@@ -329,7 +348,7 @@ private fun TransportSeekBar(
     val isPlaying = !rememberPlayPauseButtonState(player).showPlay
 
     val waveAmplitude by animateFloatAsState(
-        targetValue = if (isPlaying && !focused) 1f else 0f,
+        targetValue = if (state.isVisible && isPlaying && !focused) 1f else 0f,
         animationSpec = motionScheme.defaultSpatialSpec(),
         label = "seekWaveAmplitude"
     )
@@ -350,8 +369,8 @@ private fun TransportSeekBar(
     )
 
     var wavePhase by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(waveAmplitude > 0.01f) {
-        if (waveAmplitude <= 0.01f) return@LaunchedEffect
+    LaunchedEffect(state.isVisible && waveAmplitude > 0.01f) {
+        if (!state.isVisible || waveAmplitude <= 0.01f) return@LaunchedEffect
         var lastNanos = withFrameNanos { it }
         while (true) {
             val now = withFrameNanos { it }
@@ -480,6 +499,22 @@ private fun TransportSeekBar(
                     size = Size(right - left, height),
                     cornerRadius = corner
                 )
+            }
+
+            if (durationMs > 0L && state.chapters.isNotEmpty()) {
+                val notchWidth = 2.dp.toPx()
+                val notchColor = colorScheme.background.copy(alpha = 0.85f)
+                for (chapter in state.chapters) {
+                    if (chapter.startTimeMs <= 0L) continue
+                    val x = (fraction(chapter.startTimeMs, durationMs) * size.width)
+                        .coerceIn(notchWidth / 2f, size.width - notchWidth / 2f)
+                    drawRoundRect(
+                        color = notchColor,
+                        topLeft = Offset(x - notchWidth / 2f, centerY - height / 2f),
+                        size = Size(notchWidth, height),
+                        cornerRadius = CornerRadius(notchWidth / 2f)
+                    )
+                }
             }
 
             // Crisp dark cutout behind the vertical pill handle for HDR & black-bar contrast
@@ -969,3 +1004,22 @@ private fun fraction(positionMs: Long, durationMs: Long): Float = if (durationMs
 private fun formatTime(ms: Long): String = if (ms < 0) "--" else com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper.millisToTimeText(ms)
 
 private const val TICK_MS = 250
+
+internal fun findChapterAt(chapters: List<ChapterItem>, positionMs: Long): ChapterItem? {
+    if (chapters.isEmpty() || positionMs < chapters.first().startTimeMs) {
+        return null
+    }
+    var low = 0
+    var high = chapters.lastIndex
+    var best = -1
+    while (low <= high) {
+        val mid = (low + high) ushr 1
+        if (chapters[mid].startTimeMs <= positionMs) {
+            best = mid
+            low = mid + 1
+        } else {
+            high = mid - 1
+        }
+    }
+    return if (best >= 0) chapters[best] else null
+}
