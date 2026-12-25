@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -64,13 +65,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Button as TvButton
-import androidx.tv.material3.ButtonDefaults as TvButtonDefaults
-import androidx.tv.material3.ExperimentalTvMaterial3Api
-import androidx.tv.material3.Icon as TvIcon
-import androidx.tv.material3.IconButton as TvIconButton
-import androidx.tv.material3.IconButtonDefaults as TvIconButtonDefaults
-import androidx.tv.material3.Text as TvText
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.transformations
@@ -78,6 +72,8 @@ import coil3.transform.CircleCropTransformation
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.manager.CrashRestorer
+import com.campsite1191.cove.ui.components.CoveIconButton
+import com.campsite1191.cove.ui.components.CovePillButton
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.ChannelPresenter
@@ -595,7 +591,7 @@ private fun ChannelBackdrop(
     }
 }
 
-@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, ExperimentalTvMaterial3Api::class)
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ChannelChromeOverlay(
     name: String?,
@@ -662,7 +658,7 @@ private fun ChannelChromeOverlay(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(9.dp)
             ) {
-                TvIconButton(
+                CoveIconButton(
                     onClick = onVoiceClick,
                     modifier = Modifier
                         .size(36.dp)
@@ -670,37 +666,33 @@ private fun ChannelChromeOverlay(
                             scaleX = pulseScale
                             scaleY = pulseScale
                         },
-                    shape = TvIconButtonDefaults.shape(shape = CircleShape),
-                    colors = TvIconButtonDefaults.colors(
-                        containerColor = if (listening) colorScheme.primary else colorScheme.surfaceContainerHigh,
-                        contentColor = if (listening) colorScheme.onPrimary else colorScheme.onSurfaceVariant,
-                        focusedContainerColor = if (listening) colorScheme.primary else colorScheme.inverseSurface,
-                        focusedContentColor = if (listening) colorScheme.onPrimary else colorScheme.inverseOnSurface
-                    ),
-                    scale = TvIconButtonDefaults.scale(focusedScale = 1.06f)
+                    shape = CircleShape,
+                    containerColor = if (listening) colorScheme.primary else colorScheme.surfaceContainerHigh,
+                    contentColor = if (listening) colorScheme.onPrimary else colorScheme.onSurfaceVariant,
+                    focusedContainerColor = if (listening) colorScheme.primary else colorScheme.inverseSurface,
+                    focusedContentColor = if (listening) colorScheme.onPrimary else colorScheme.inverseOnSurface,
+                    focusedScale = 1.06f
                 ) {
-                    TvIcon(
+                    Icon(
                         painter = painterResource(R.drawable.ic_mic),
                         contentDescription = stringResource(R.string.search_by_voice),
                         modifier = Modifier.size(18.dp)
                     )
                 }
 
-                TvButton(
+                CovePillButton(
                     onClick = onSearchClick,
                     modifier = Modifier
                         .width(315.dp)
                         .height(36.dp),
-                    shape = TvButtonDefaults.shape(shape = CircleShape),
-                    colors = TvButtonDefaults.colors(
-                        containerColor = colorScheme.surfaceContainerHigh,
-                        contentColor = colorScheme.onSurfaceVariant,
-                        focusedContainerColor = colorScheme.inverseSurface,
-                        focusedContentColor = colorScheme.inverseOnSurface
-                    ),
+                    shape = CircleShape,
+                    containerColor = colorScheme.surfaceContainerHigh,
+                    contentColor = colorScheme.onSurfaceVariant,
+                    focusedContainerColor = colorScheme.inverseSurface,
+                    focusedContentColor = colorScheme.inverseOnSurface,
                     contentPadding = PaddingValues(horizontal = 16.dp)
                 ) {
-                    TvText(
+                    Text(
                         text = searchText,
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
@@ -769,7 +761,7 @@ private fun ChannelChromeOverlay(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TvButton(
+                CovePillButton(
                     onClick = onPlay,
                     modifier = Modifier
                         .heightIn(min = 42.dp)
@@ -782,23 +774,21 @@ private fun ChannelChromeOverlay(
                                 false
                             }
                         },
-                    shape = TvButtonDefaults.shape(shape = CircleShape),
-                    colors = TvButtonDefaults.colors(
-                        containerColor = colorScheme.primary,
-                        contentColor = colorScheme.onPrimary,
-                        focusedContainerColor = colorScheme.inverseSurface,
-                        focusedContentColor = colorScheme.inverseOnSurface
-                    ),
-                    scale = TvButtonDefaults.scale(focusedScale = 1.05f),
+                    shape = CircleShape,
+                    containerColor = colorScheme.primary,
+                    contentColor = colorScheme.onPrimary,
+                    focusedContainerColor = colorScheme.inverseSurface,
+                    focusedContentColor = colorScheme.inverseOnSurface,
+                    focusedScale = 1.05f,
                     contentPadding = PaddingValues(horizontal = 20.dp)
                 ) {
-                    TvIcon(
+                    Icon(
                         painter = painterResource(R.drawable.ic_play_arrow_filled),
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(Modifier.width(8.dp))
-                    TvText(
+                    Text(
                         text = stringResource(R.string.play_video),
                         style = MaterialTheme.typography.labelLargeEmphasized
                     )
@@ -822,13 +812,12 @@ private fun ChannelChromeOverlay(
                         else -> R.string.subscribed_to_channel
                     }
                 )
-                TvButton(
+                CovePillButton(
                     onClick = onToggleSubscribe,
                     onLongClick = onLongSubscribe,
                     modifier = Modifier
                         .heightIn(min = 42.dp)
                         .animateContentSize(motionScheme.fastSpatialSpec())
-                        .onFocusChanged { subFocused = it.isFocused }
                         .onPreviewKeyEvent { event ->
                             if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown) {
                                 onDownToRows()
@@ -837,30 +826,29 @@ private fun ChannelChromeOverlay(
                                 false
                             }
                         },
-                    shape = TvButtonDefaults.shape(shape = CircleShape),
-                    colors = TvButtonDefaults.colors(
-                        containerColor = subContainer,
-                        contentColor = subContent,
-                        focusedContainerColor = colorScheme.inverseSurface,
-                        focusedContentColor = colorScheme.inverseOnSurface
-                    ),
-                    scale = TvButtonDefaults.scale(focusedScale = 1.05f),
-                    contentPadding = PaddingValues(horizontal = 20.dp)
+                    shape = CircleShape,
+                    containerColor = subContainer,
+                    contentColor = subContent,
+                    focusedContainerColor = colorScheme.inverseSurface,
+                    focusedContentColor = colorScheme.inverseOnSurface,
+                    focusedScale = 1.05f,
+                    contentPadding = PaddingValues(horizontal = 20.dp),
+                    onFocusChanged = { subFocused = it }
                 ) {
-                    TvIcon(
+                    Icon(
                         painter = painterResource(if (subscribed) R.drawable.ic_notifications_filled else R.drawable.ic_notifications),
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(Modifier.width(8.dp))
-                    TvText(
+                    Text(
                         text = subLabel,
                         style = MaterialTheme.typography.labelLargeEmphasized
                     )
                 }
 
                 if (searchVisible) {
-                    TvButton(
+                    CovePillButton(
                         onClick = onSort,
                         modifier = Modifier
                             .heightIn(min = 42.dp)
@@ -872,23 +860,21 @@ private fun ChannelChromeOverlay(
                                     false
                                 }
                             },
-                        shape = TvButtonDefaults.shape(shape = CircleShape),
-                        colors = TvButtonDefaults.colors(
-                            containerColor = colorScheme.surfaceContainerHigh,
-                            contentColor = colorScheme.onSurface,
-                            focusedContainerColor = colorScheme.inverseSurface,
-                            focusedContentColor = colorScheme.inverseOnSurface
-                        ),
-                        scale = TvButtonDefaults.scale(focusedScale = 1.05f),
+                        shape = CircleShape,
+                        containerColor = colorScheme.surfaceContainerHigh,
+                        contentColor = colorScheme.onSurface,
+                        focusedContainerColor = colorScheme.inverseSurface,
+                        focusedContentColor = colorScheme.inverseOnSurface,
+                        focusedScale = 1.05f,
                         contentPadding = PaddingValues(horizontal = 20.dp)
                     ) {
-                        TvIcon(
+                        Icon(
                             painter = painterResource(R.drawable.ic_swap_vert),
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(Modifier.width(8.dp))
-                        TvText(
+                        Text(
                             text = stringResource(R.string.search_sorting),
                             style = MaterialTheme.typography.labelLargeEmphasized
                         )

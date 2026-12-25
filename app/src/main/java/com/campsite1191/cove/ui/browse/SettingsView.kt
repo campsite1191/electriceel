@@ -1,6 +1,5 @@
 @file:OptIn(
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
-    androidx.tv.material3.ExperimentalTvMaterial3Api::class
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class
 )
 
 package com.campsite1191.cove.ui.browse
@@ -75,10 +74,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Icon as TvIcon
-import androidx.tv.material3.IconButton as TvIconButton
-import androidx.tv.material3.IconButtonDefaults as TvIconButtonDefaults
 import com.campsite1191.cove.R
+import com.campsite1191.cove.ui.components.CoveIconButton
 import com.campsite1191.cove.config.settingssearch.SettingEntry
 import com.campsite1191.cove.config.settingssearch.SettingsCatalog
 import com.campsite1191.cove.config.settingssearch.SettingsSearch
@@ -549,7 +546,7 @@ private fun SettingsSearchRow(
             contentPadding = PaddingValues(horizontal = 16.dp)
         )
 
-        TvIconButton(
+        CoveIconButton(
             onClick = onToggleHistory,
             modifier = Modifier
                 .size(38.dp)
@@ -561,16 +558,14 @@ private fun SettingsSearchRow(
                         false
                     }
                 },
-            shape = TvIconButtonDefaults.shape(shape = CircleShape),
-            colors = TvIconButtonDefaults.colors(
-                containerColor = colorScheme.surfaceContainerHigh,
-                contentColor = colorScheme.onSurfaceVariant,
-                focusedContainerColor = colorScheme.inverseSurface,
-                focusedContentColor = colorScheme.inverseOnSurface
-            ),
-            scale = TvIconButtonDefaults.scale(focusedScale = 1.06f)
+            shape = CircleShape,
+            containerColor = colorScheme.surfaceContainerHigh,
+            contentColor = colorScheme.onSurfaceVariant,
+            focusedContainerColor = colorScheme.inverseSurface,
+            focusedContentColor = colorScheme.inverseOnSurface,
+            focusedScale = 1.06f
         ) {
-            TvIcon(
+            Icon(
                 painter = painterResource(R.drawable.ic_history),
                 contentDescription = stringResource(R.string.search_recent_searches),
                 modifier = Modifier.size(18.dp)

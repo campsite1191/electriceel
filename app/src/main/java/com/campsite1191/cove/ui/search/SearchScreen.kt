@@ -1,8 +1,7 @@
 @file:OptIn(
     androidx.compose.foundation.ExperimentalFoundationApi::class,
     androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
-    androidx.compose.ui.ExperimentalComposeUiApi::class,
-    androidx.tv.material3.ExperimentalTvMaterial3Api::class
+    androidx.compose.ui.ExperimentalComposeUiApi::class
 )
 
 package com.campsite1191.cove.ui.search
@@ -94,16 +93,12 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Button as TvButton
-import androidx.tv.material3.ButtonDefaults as TvButtonDefaults
-import androidx.tv.material3.Icon as TvIcon
-import androidx.tv.material3.IconButton as TvIconButton
-import androidx.tv.material3.IconButtonDefaults as TvIconButtonDefaults
-import androidx.tv.material3.Text as TvText
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.browse.ComposeRowsSection
 import com.campsite1191.cove.ui.browse.RowsContent
 import com.campsite1191.cove.ui.components.BrowseShell
+import com.campsite1191.cove.ui.components.CoveIconButton
+import com.campsite1191.cove.ui.components.CovePillButton
 import com.campsite1191.cove.ui.components.ShellController
 import com.campsite1191.cove.ui.components.ShellHost
 import com.campsite1191.cove.ui.components.ShellState
@@ -489,7 +484,7 @@ private fun MicButton(
     val focusedContainer = if (state.isListening) colorScheme.primary else colorScheme.inverseSurface
     val focusedContent = if (state.isListening) colorScheme.onPrimary else colorScheme.inverseOnSurface
 
-    TvIconButton(
+    CoveIconButton(
         onClick = callbacks::onVoiceClicked,
         modifier = Modifier
             .size(Tokens.Control.height)
@@ -524,16 +519,14 @@ private fun MicButton(
                     else -> false
                 }
             },
-        shape = TvIconButtonDefaults.shape(shape = MaterialShapes.Circle.toShape()),
-        colors = TvIconButtonDefaults.colors(
-            containerColor = container,
-            contentColor = content,
-            focusedContainerColor = focusedContainer,
-            focusedContentColor = focusedContent
-        ),
-        scale = TvIconButtonDefaults.scale(focusedScale = FocusedControlScale)
+        shape = MaterialShapes.Circle.toShape(),
+        containerColor = container,
+        contentColor = content,
+        focusedContainerColor = focusedContainer,
+        focusedContentColor = focusedContent,
+        focusedScale = FocusedControlScale
     ) {
-        TvIcon(
+        Icon(
             painter = painterResource(R.drawable.ic_mic),
             contentDescription = stringResource(R.string.search_by_voice),
             modifier = Modifier.size(Tokens.Icon.inline)
@@ -556,7 +549,7 @@ private fun FilterButton(
     val container = if (state.filterActive) colorScheme.primary else colorScheme.surfaceContainerHigh
     val content = if (state.filterActive) colorScheme.onPrimary else colorScheme.onSurfaceVariant
 
-    TvIconButton(
+    CoveIconButton(
         onClick = callbacks::onFiltersClicked,
         modifier = Modifier
             .size(Tokens.Control.height)
@@ -584,16 +577,14 @@ private fun FilterButton(
                     else -> false
                 }
             },
-        shape = TvIconButtonDefaults.shape(shape = MaterialShapes.Circle.toShape()),
-        colors = TvIconButtonDefaults.colors(
-            containerColor = container,
-            contentColor = content,
-            focusedContainerColor = colorScheme.inverseSurface,
-            focusedContentColor = colorScheme.inverseOnSurface
-        ),
-        scale = TvIconButtonDefaults.scale(focusedScale = FocusedControlScale)
+        shape = MaterialShapes.Circle.toShape(),
+        containerColor = container,
+        contentColor = content,
+        focusedContainerColor = colorScheme.inverseSurface,
+        focusedContentColor = colorScheme.inverseOnSurface,
+        focusedScale = FocusedControlScale
     ) {
-        TvIcon(
+        Icon(
             painter = painterResource(R.drawable.ic_tune),
             contentDescription = stringResource(R.string.search_filters),
             modifier = Modifier.size(Tokens.Icon.inline)
@@ -1095,7 +1086,7 @@ private fun RetryButton(
     onFocusField: () -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    TvButton(
+    CovePillButton(
         onClick = onRetry,
         modifier = Modifier
             .heightIn(min = Tokens.Control.height)
@@ -1108,16 +1099,14 @@ private fun RetryButton(
                     false
                 }
             },
-        shape = TvButtonDefaults.shape(shape = MaterialTheme.shapes.extraLarge),
-        colors = TvButtonDefaults.colors(
-            containerColor = colorScheme.primary,
-            contentColor = colorScheme.onPrimary,
-            focusedContainerColor = colorScheme.inverseSurface,
-            focusedContentColor = colorScheme.inverseOnSurface
-        ),
+        shape = MaterialTheme.shapes.extraLarge,
+        containerColor = colorScheme.primary,
+        contentColor = colorScheme.onPrimary,
+        focusedContainerColor = colorScheme.inverseSurface,
+        focusedContentColor = colorScheme.inverseOnSurface,
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
     ) {
-        TvText(
+        Text(
             text = stringResource(R.string.try_again),
             style = MaterialTheme.typography.labelLargeEmphasized,
             maxLines = 1

@@ -5,15 +5,13 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
-import androidx.tv.material3.ColorScheme as TvColorScheme
-import androidx.tv.material3.darkColorScheme as tvDarkColorScheme
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Generates an OLED-safe, Mini-LED–calibrated Material 3 Expressive [ColorScheme] and matching
- * TV [TvColorScheme] from the activity's resolved [Palette].
+ * Generates an OLED-safe, Mini-LED–calibrated Material 3 Expressive [ColorScheme] from the
+ * activity's resolved [Palette].
  *
  * - OLED schemes (`background == Color.Black`) keep `background`, `surface`, and
  *   `surfaceContainerLowest` at exact `Color.Black`, while stepping elevated containers cleanly
@@ -62,41 +60,6 @@ internal fun Palette.toExpressiveColorScheme(): ColorScheme {
         surfaceContainer = tokens.surfaceContainer,
         surfaceContainerHigh = tokens.surfaceContainerHigh,
         surfaceContainerHighest = tokens.surfaceContainerHighest
-    )
-}
-
-internal fun Palette.toTvColorScheme(): TvColorScheme {
-    val tokens = computeTonalTokens(this)
-    return tvDarkColorScheme(
-        primary = tokens.primary,
-        onPrimary = tokens.onPrimary,
-        primaryContainer = tokens.primaryContainer,
-        onPrimaryContainer = tokens.onPrimaryContainer,
-        inversePrimary = tokens.primary,
-        secondary = tokens.secondary,
-        onSecondary = tokens.onSecondary,
-        secondaryContainer = tokens.secondaryContainer,
-        onSecondaryContainer = tokens.onSecondaryContainer,
-        tertiary = tokens.tertiary,
-        onTertiary = tokens.onTertiary,
-        tertiaryContainer = tokens.tertiaryContainer,
-        onTertiaryContainer = tokens.onTertiaryContainer,
-        background = tokens.background,
-        onBackground = tokens.onSurface,
-        surface = tokens.surface,
-        onSurface = tokens.onSurface,
-        surfaceVariant = tokens.surfaceContainerHigh,
-        onSurfaceVariant = tokens.onSurfaceVariant,
-        surfaceTint = tokens.primary,
-        inverseSurface = tokens.inverseSurface,
-        inverseOnSurface = tokens.inverseOnSurface,
-        error = tokens.error,
-        onError = tokens.onError,
-        errorContainer = tokens.errorContainer,
-        onErrorContainer = tokens.onErrorContainer,
-        border = tokens.outline,
-        borderVariant = tokens.outlineVariant,
-        scrim = Color.Black
     )
 }
 

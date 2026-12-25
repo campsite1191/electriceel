@@ -48,10 +48,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.view.isNotEmpty
-import androidx.tv.material3.Button as TvButton
-import androidx.tv.material3.ButtonDefaults as TvButtonDefaults
-import androidx.tv.material3.ExperimentalTvMaterial3Api
-import androidx.tv.material3.Text as TvText
 import com.campsite1191.cove.ui.widgets.shrinkwrap.ShrinkWrapTextView
 import com.campsite1191.cove.R
 import com.campsite1191.cove.R as CommonR
@@ -302,7 +298,7 @@ private class StatePageView(
     }
 }
 
-@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, ExperimentalTvMaterial3Api::class)
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun StatePageContent(
     iconRes: Int,
@@ -419,46 +415,42 @@ private fun StatePageContent(
                 modifier = Modifier.padding(top = 8.dp)
             ) {
                 if (!primaryLabel.isNullOrEmpty() && primaryAction != null) {
-                    TvButton(
+                    CovePillButton(
                         onClick = { primaryAction.run() },
                         modifier = Modifier
                             .defaultMinSize(minWidth = 140.dp)
                             .heightIn(min = 44.dp)
                             .focusRequester(focusRequester),
-                        shape = TvButtonDefaults.shape(shape = CircleShape),
-                        colors = TvButtonDefaults.colors(
-                            containerColor = colorScheme.primary,
-                            contentColor = colorScheme.onPrimary,
-                            focusedContainerColor = colorScheme.inverseSurface,
-                            focusedContentColor = colorScheme.inverseOnSurface
-                        ),
-                        scale = TvButtonDefaults.scale(focusedScale = 1.05f),
+                        shape = CircleShape,
+                        containerColor = colorScheme.primary,
+                        contentColor = colorScheme.onPrimary,
+                        focusedContainerColor = colorScheme.inverseSurface,
+                        focusedContentColor = colorScheme.inverseOnSurface,
+                        focusedScale = 1.05f,
                         contentPadding = PaddingValues(horizontal = 24.dp)
                     ) {
-                        TvText(
+                        Text(
                             text = primaryLabel.sentenceCase() ?: primaryLabel,
                             style = MaterialTheme.typography.labelLargeEmphasized
                         )
                     }
                 }
                 if (!secondaryLabel.isNullOrEmpty() && secondaryAction != null) {
-                    TvButton(
+                    CovePillButton(
                         onClick = { secondaryAction.run() },
                         modifier = Modifier
                             .defaultMinSize(minWidth = 140.dp)
                             .heightIn(min = 44.dp)
                             .then(if (primaryLabel.isNullOrEmpty() || primaryAction == null) Modifier.focusRequester(focusRequester) else Modifier),
-                        shape = TvButtonDefaults.shape(shape = CircleShape),
-                        colors = TvButtonDefaults.colors(
-                            containerColor = colorScheme.surfaceContainerHigh,
-                            contentColor = colorScheme.onSurface,
-                            focusedContainerColor = colorScheme.inverseSurface,
-                            focusedContentColor = colorScheme.inverseOnSurface
-                        ),
-                        scale = TvButtonDefaults.scale(focusedScale = 1.05f),
+                        shape = CircleShape,
+                        containerColor = colorScheme.surfaceContainerHigh,
+                        contentColor = colorScheme.onSurface,
+                        focusedContainerColor = colorScheme.inverseSurface,
+                        focusedContentColor = colorScheme.inverseOnSurface,
+                        focusedScale = 1.05f,
                         contentPadding = PaddingValues(horizontal = 24.dp)
                     ) {
-                        TvText(
+                        Text(
                             text = secondaryLabel.sentenceCase() ?: secondaryLabel,
                             style = MaterialTheme.typography.labelLargeEmphasized
                         )

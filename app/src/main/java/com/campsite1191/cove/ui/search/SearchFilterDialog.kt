@@ -1,7 +1,6 @@
 @file:OptIn(
     androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
-    androidx.tv.material3.ExperimentalTvMaterial3Api::class
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class
 )
 
 package com.campsite1191.cove.ui.search
@@ -57,16 +56,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.tv.material3.Border as TvBorder
-import androidx.tv.material3.Button as TvButton
-import androidx.tv.material3.ButtonDefaults as TvButtonDefaults
-import androidx.tv.material3.FilterChip as TvFilterChip
-import androidx.tv.material3.FilterChipDefaults
-import androidx.tv.material3.Icon as TvIcon
-import androidx.tv.material3.Text as TvText
 import com.campsite1191.cove.R
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.SearchOptions
 import com.campsite1191.cove.model.search.SearchFilterSelection
+import com.campsite1191.cove.ui.components.CoveFilterChip
+import com.campsite1191.cove.ui.components.CovePillButton
 
 private data class FilterOption(@StringRes val label: Int, val value: Int)
 
@@ -329,56 +323,12 @@ internal fun SearchFilterChip(
     requester: FocusRequester? = null,
     onFocused: ((Boolean) -> Unit)? = null
 ) {
-    val colorScheme = MaterialTheme.colorScheme
-    val chipShape = CircleShape
-    TvFilterChip(
+    CoveFilterChip(
+        label = label,
         selected = selected,
         onClick = onClick,
-        modifier = Modifier
-            .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
-            .onFocusChanged { onFocused?.invoke(it.isFocused) },
-        leadingIcon = if (selected) {
-            {
-                TvIcon(
-                    painter = painterResource(R.drawable.ic_check),
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
-        } else {
-            null
-        },
-        shape = FilterChipDefaults.shape(shape = chipShape),
-        border = FilterChipDefaults.border(
-            border = TvBorder(
-                border = BorderStroke(1.dp, colorScheme.outlineVariant),
-                shape = chipShape
-            ),
-            focusedBorder = TvBorder.None,
-            pressedBorder = TvBorder.None,
-            selectedBorder = TvBorder.None,
-            disabledBorder = TvBorder(
-                border = BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.4f)),
-                shape = chipShape
-            ),
-            focusedSelectedBorder = TvBorder.None,
-            focusedDisabledBorder = TvBorder.None,
-            pressedSelectedBorder = TvBorder.None,
-            selectedDisabledBorder = TvBorder.None,
-            focusedSelectedDisabledBorder = TvBorder.None
-        ),
-        colors = FilterChipDefaults.colors(
-            containerColor = colorScheme.surfaceContainer,
-            contentColor = colorScheme.onSurfaceVariant,
-            focusedContainerColor = colorScheme.inverseSurface,
-            focusedContentColor = colorScheme.inverseOnSurface,
-            selectedContainerColor = colorScheme.primaryContainer,
-            selectedContentColor = colorScheme.onPrimaryContainer,
-            focusedSelectedContainerColor = colorScheme.inverseSurface,
-            focusedSelectedContentColor = colorScheme.inverseOnSurface
-        ),
-        scale = FilterChipDefaults.scale(focusedScale = 1.04f, focusedSelectedScale = 1.04f),
-        content = { TvText(text = label, maxLines = 1) }
+        modifier = if (requester != null) Modifier.focusRequester(requester) else Modifier,
+        onFocusChanged = onFocused
     )
 }
 
@@ -389,7 +339,7 @@ private fun DialogActionButton(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val focusManager = LocalFocusManager.current
-    TvButton(
+    CovePillButton(
         onClick = onClick,
         modifier = Modifier
             .heightIn(min = 38.dp)
@@ -401,15 +351,17 @@ private fun DialogActionButton(
                     false
                 }
             },
-        shape = TvButtonDefaults.shape(shape = CircleShape),
-        colors = TvButtonDefaults.colors(
-            containerColor = colorScheme.primary,
-            contentColor = colorScheme.onPrimary,
-            focusedContainerColor = colorScheme.inverseSurface,
-            focusedContentColor = colorScheme.inverseOnSurface
-        ),
+        shape = CircleShape,
+        containerColor = colorScheme.primary,
+        contentColor = colorScheme.onPrimary,
+        focusedContainerColor = colorScheme.inverseSurface,
+        focusedContentColor = colorScheme.inverseOnSurface,
         contentPadding = PaddingValues(horizontal = 24.dp)
     ) {
-        TvText(text = stringResource(labelRes), maxLines = 1)
+        Text(
+            text = stringResource(labelRes),
+            style = MaterialTheme.typography.labelLargeEmphasized,
+            maxLines = 1
+        )
     }
 }

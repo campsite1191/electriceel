@@ -1,6 +1,5 @@
 @file:OptIn(
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
-    androidx.tv.material3.ExperimentalTvMaterial3Api::class
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class
 )
 
 package com.campsite1191.cove.ui.components
@@ -36,6 +35,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -77,14 +77,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Button as TvButton
-import androidx.tv.material3.ButtonDefaults as TvButtonDefaults
-import androidx.tv.material3.Icon as TvIcon
-import androidx.tv.material3.IconButton as TvIconButton
-import androidx.tv.material3.IconButtonDefaults as TvIconButtonDefaults
-import androidx.tv.material3.SelectableSurfaceDefaults
-import androidx.tv.material3.Surface as TvSurface
-import androidx.tv.material3.Text as TvText
 import com.campsite1191.cove.R
 import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.ui.components.CoveIcons
@@ -483,7 +475,7 @@ private fun TopBarCircle(
     requester: FocusRequester? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    TvIconButton(
+    CoveIconButton(
         onClick = onClick,
         modifier = Modifier
             .size(Tokens.Control.height)
@@ -500,16 +492,14 @@ private fun TopBarCircle(
                 }
             },
         enabled = enabled,
-        shape = TvIconButtonDefaults.shape(shape = MaterialShapes.Circle.toShape()),
-        colors = TvIconButtonDefaults.colors(
-            containerColor = colorScheme.surfaceContainerHigh,
-            contentColor = colorScheme.onSurfaceVariant,
-            focusedContainerColor = colorScheme.inverseSurface,
-            focusedContentColor = colorScheme.inverseOnSurface
-        ),
-        scale = TvIconButtonDefaults.scale(focusedScale = FOCUSED_CONTROL_SCALE)
+        shape = MaterialShapes.Circle.toShape(),
+        containerColor = colorScheme.surfaceContainerHigh,
+        contentColor = colorScheme.onSurfaceVariant,
+        focusedContainerColor = colorScheme.inverseSurface,
+        focusedContentColor = colorScheme.inverseOnSurface,
+        focusedScale = FOCUSED_CONTROL_SCALE
     ) {
-        TvIcon(
+        Icon(
             painter = painterResource(iconRes),
             contentDescription = description,
             modifier = Modifier.size(Tokens.Icon.inline)
@@ -526,7 +516,7 @@ private fun BackgroundVideoPill(
     requester: FocusRequester? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    TvButton(
+    CovePillButton(
         onClick = onClick,
         modifier = Modifier
             .heightIn(min = Tokens.Control.height)
@@ -544,26 +534,24 @@ private fun BackgroundVideoPill(
                 }
             },
         enabled = enabled,
-        shape = TvButtonDefaults.shape(shape = MaterialTheme.shapes.extraLarge),
-        colors = TvButtonDefaults.colors(
-            containerColor = colorScheme.surfaceContainerHigh,
-            contentColor = colorScheme.onSurfaceVariant,
-            focusedContainerColor = colorScheme.inverseSurface,
-            focusedContentColor = colorScheme.inverseOnSurface
-        ),
-        scale = TvButtonDefaults.scale(focusedScale = 1.04f),
+        shape = MaterialTheme.shapes.extraLarge,
+        containerColor = colorScheme.surfaceContainerHigh,
+        contentColor = colorScheme.onSurfaceVariant,
+        focusedContainerColor = colorScheme.inverseSurface,
+        focusedContentColor = colorScheme.inverseOnSurface,
+        focusedScale = 1.04f,
         contentPadding = PaddingValues(horizontal = Tokens.Control.padding, vertical = Tokens.Control.textInset)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Tokens.Control.iconGap)
         ) {
-            TvIcon(
+            Icon(
                 painter = painterResource(R.drawable.ic_picture_in_picture),
                 contentDescription = null,
                 modifier = Modifier.size(Tokens.Icon.inline)
             )
-            TvText(
+            Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
@@ -805,9 +793,7 @@ private fun RailItem(
         label = "railItemScale"
     )
 
-    TvSurface(
-        selected = filled,
-        onClick = onClick,
+    Surface(
         modifier = modifier
             .graphicsLayer {
                 scaleX = scale
@@ -834,19 +820,16 @@ private fun RailItem(
 
                     else -> false
                 }
-            },
-        shape = SelectableSurfaceDefaults.shape(shape = CircleShape),
-        colors = SelectableSurfaceDefaults.colors(
-            containerColor = containerColor,
-            contentColor = baseContent,
-            focusedContainerColor = containerColor,
-            focusedContentColor = baseContent,
-            selectedContainerColor = containerColor,
-            selectedContentColor = baseContent,
-            focusedSelectedContainerColor = containerColor,
-            focusedSelectedContentColor = baseContent
-        ),
-        scale = SelectableSurfaceDefaults.scale(focusedScale = 1f)
+            }
+            .selectable(
+                selected = filled,
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick
+            ),
+        shape = CircleShape,
+        color = containerColor,
+        contentColor = baseContent
     ) {
         Box(modifier = Modifier.fillMaxWidth().heightIn(min = Tokens.Rail.itemHeight)) {
             if (collapsedPillAlpha > 0.01f) {
@@ -859,7 +842,7 @@ private fun RailItem(
                         .background(colorScheme.secondaryContainer.copy(alpha = collapsedPillAlpha))
                 )
             }
-            TvIcon(
+            Icon(
                 painter = painterResource(iconRes),
                 contentDescription = null,
                 modifier = Modifier
@@ -875,7 +858,7 @@ private fun RailItem(
                     )
             )
 
-            TvText(
+            Text(
                 text = label,
                 style = if (pill || filled) {
                     MaterialTheme.typography.labelLargeEmphasized

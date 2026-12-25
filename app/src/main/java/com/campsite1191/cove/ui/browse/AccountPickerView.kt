@@ -1,6 +1,5 @@
 @file:OptIn(
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
-    androidx.tv.material3.ExperimentalTvMaterial3Api::class
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class
 )
 
 package com.campsite1191.cove.ui.browse
@@ -64,12 +63,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Button as TvButton
-import androidx.tv.material3.ButtonDefaults as TvButtonDefaults
-import androidx.tv.material3.Icon as TvIcon
-import androidx.tv.material3.IconButton as TvIconButton
-import androidx.tv.material3.IconButtonDefaults as TvIconButtonDefaults
-import androidx.tv.material3.Text as TvText
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.transformations
@@ -77,6 +70,8 @@ import coil3.transform.CircleCropTransformation
 import com.campsite1191.cove.R
 import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
+import com.campsite1191.cove.ui.components.CoveIconButton
+import com.campsite1191.cove.ui.components.CovePillButton
 import com.campsite1191.cove.ui.components.CoveTheme
 import com.campsite1191.cove.ui.components.ambientBackdropGlow
 import com.campsite1191.cove.util.ImageRefresh
@@ -191,22 +186,20 @@ private fun AccountPickerContent(
 
         Spacer(Modifier.height(28.dp))
 
-        TvButton(
+        CovePillButton(
             onClick = { onSelect(null) },
             modifier = Modifier
                 .defaultMinSize(minWidth = 180.dp)
                 .heightIn(min = 44.dp),
-            shape = TvButtonDefaults.shape(shape = CircleShape),
-            colors = TvButtonDefaults.colors(
-                containerColor = colorScheme.surfaceContainerHigh,
-                contentColor = colorScheme.onSurface,
-                focusedContainerColor = colorScheme.inverseSurface,
-                focusedContentColor = colorScheme.inverseOnSurface
-            ),
-            scale = TvButtonDefaults.scale(focusedScale = 1.05f),
+            shape = CircleShape,
+            containerColor = colorScheme.surfaceContainerHigh,
+            contentColor = colorScheme.onSurface,
+            focusedContainerColor = colorScheme.inverseSurface,
+            focusedContentColor = colorScheme.inverseOnSurface,
+            focusedScale = 1.05f,
             contentPadding = PaddingValues(horizontal = 24.dp)
         ) {
-            TvText(
+            Text(
                 text = stringResource(R.string.watch_as_guest),
                 style = MaterialTheme.typography.labelLargeEmphasized
             )
@@ -341,21 +334,18 @@ private fun AccountTile(
             enter = fadeIn(motionScheme.fastEffectsSpec()),
             exit = fadeOut(motionScheme.fastEffectsSpec())
         ) {
-            TvIconButton(
+            CoveIconButton(
                 onClick = onSettings,
-                modifier = Modifier
-                    .size(32.dp)
-                    .onFocusChanged { settingsFocused = it.isFocused },
-                shape = TvIconButtonDefaults.shape(shape = CircleShape),
-                colors = TvIconButtonDefaults.colors(
-                    containerColor = colorScheme.surfaceContainerHigh,
-                    contentColor = colorScheme.onSurfaceVariant,
-                    focusedContainerColor = colorScheme.inverseSurface,
-                    focusedContentColor = colorScheme.inverseOnSurface
-                ),
-                scale = TvIconButtonDefaults.scale(focusedScale = 1.08f)
+                modifier = Modifier.size(32.dp),
+                shape = CircleShape,
+                containerColor = colorScheme.surfaceContainerHigh,
+                contentColor = colorScheme.onSurfaceVariant,
+                focusedContainerColor = colorScheme.inverseSurface,
+                focusedContentColor = colorScheme.inverseOnSurface,
+                focusedScale = 1.08f,
+                onFocusChanged = { settingsFocused = it }
             ) {
-                TvIcon(
+                Icon(
                     painter = painterResource(R.drawable.ic_settings),
                     contentDescription = stringResource(R.string.settings_accounts),
                     modifier = Modifier.size(16.dp)
