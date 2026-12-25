@@ -267,11 +267,15 @@ dependencies {
 
     //////// END EXOPLAYER //////////
 
+    testImplementation 'androidx.test:core:' + testXSupportVersion
     testImplementation 'androidx.test.ext:junit:' + testXExtJunitVersion
     testImplementation 'junit:junit:' + junitVersion
+    testImplementation 'org.mockito:mockito-core:' + mockitoVersion
     testImplementation 'org.robolectric:robolectric:' + robolectricVersion
     testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:' + kotlinxVersion
     testImplementation 'androidx.media3:media3-test-utils:' + media3Version
+    testImplementation 'androidx.compose.ui:ui-test-junit4'
+    debugImplementation 'androidx.compose.ui:ui-test-manifest'
 
     implementation 'androidx.fragment:fragment:' + fragmentVersion
     implementation platform('androidx.compose:compose-bom:' + composeBomVersion)
