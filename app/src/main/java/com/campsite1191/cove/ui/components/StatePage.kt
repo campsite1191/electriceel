@@ -2,15 +2,9 @@ package com.campsite1191.cove.ui.components
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.text.TextUtils
 import android.view.View
 import android.view.ViewGroup
-import android.util.TypedValue
-import android.view.Gravity
 import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,15 +41,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.view.isNotEmpty
-import com.campsite1191.cove.ui.widgets.shrinkwrap.ShrinkWrapTextView
 import com.campsite1191.cove.R
 import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.model.errors.CategoryEmptyError
 import com.campsite1191.cove.model.errors.ErrorData
 import com.campsite1191.cove.model.errors.SignInError
-import com.campsite1191.cove.model.errors.UpdateFoundData
-import com.campsite1191.cove.ui.common.UpdateChangelog
 import com.campsite1191.cove.util.ErrorMessages
 
 /**
@@ -71,10 +61,6 @@ internal object StatePage {
             return SignInPromptView(context, data.message.orEmpty(), data.actionText.orEmpty(), data::onAction).apply {
                 layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             }
-        }
-
-        if (data is UpdateFoundData) {
-            return createUpdate(context, parent, data)
         }
 
         val isEmptyState = data is CategoryEmptyError && isEmpty(data.error)
@@ -137,70 +123,6 @@ internal object StatePage {
         }
     }
 
-    private fun createUpdate(context: Context, parent: ViewGroup, data: UpdateFoundData): View {
-        val action: Runnable = { data.onAction() }
-        val res = context.resources
-        val page = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            val start = res.getDimensionPixelSize(R.dimen.content_left)
-            val end = res.getDimensionPixelSize(R.dimen.grid_end_margin)
-            setPadding(start, res.getDimensionPixelSize(R.dimen.tile_top_margin), end, end)
-            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        }
-        val actions = LinearLayout(context).apply {
-            id = R.id.state_actions
-            orientation = LinearLayout.HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-        }
-        page.addView(actions)
-        val title = TextView(context).apply {
-            id = R.id.state_title
-            includeFontPadding = false
-            maxWidth = res.getDimensionPixelSize(R.dimen.state_text_width)
-            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
-            setTextColor(ColorScheme.textPrimary(context))
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, res.getDimension(R.dimen.state_title_size))
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = res.getDimensionPixelSize(R.dimen.state_actions_gap)
-            }
-        }
-        page.addView(title)
-        val scroll = ScrollView(context).apply {
-            id = R.id.state_scroll
-            isVerticalFadingEdgeEnabled = true
-            setFadingEdgeLength(res.getDimensionPixelSize(R.dimen.settings_row_height))
-            isVerticalScrollBarEnabled = false
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, 0, 1f).apply {
-                topMargin = res.getDimensionPixelSize(R.dimen.state_text_gap)
-            }
-        }
-        val text = ShrinkWrapTextView(context).apply {
-            id = R.id.state_text
-            setLineSpacing(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 3f, res.displayMetrics), 1f)
-            maxWidth = res.getDimensionPixelSize(R.dimen.state_text_width)
-            textAlignment = View.TEXT_ALIGNMENT_TEXT_START
-            setTextColor(ColorScheme.textSecondary(context))
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, res.getDimension(R.dimen.update_changelog_text_size))
-        }
-        scroll.addView(text)
-        page.addView(scroll)
-
-        title.text = data.title
-        UpdateChangelog.setChanges(text, data.changesByVersion)
-        val button = addAction(actions, data.actionText, action)
-
-        if (button != null) {
-            val params = button.layoutParams as ViewGroup.MarginLayoutParams
-            params.marginStart = 0
-            button.layoutParams = params
-        }
-
-        UpdateChangelog.setupScroll(scroll, button)
-
-        return page
-    }
-
     /**
      * @return true if the page has an action and it took the focus
      */
@@ -213,42 +135,10 @@ internal object StatePage {
             page.requestActionFocus()
             return true
         }
-
-        val actions = page.findViewById<ViewGroup>(R.id.state_actions)
-        return actions.isNotEmpty() && actions.getChildAt(0).requestFocus()
+        return false
     }
 
     private fun isEmpty(error: Throwable?): Boolean = error == null || ErrorMessages.isEmptyResult(error)
-
-    private fun addAction(actions: ViewGroup, label: String?, action: Runnable?): View? {
-        if (TextUtils.isEmpty(label) || action == null) {
-            return null
-        }
-
-        val context = actions.context
-        val res = context.resources
-        val button = TextView(context).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, res.getDimensionPixelSize(R.dimen.search_box_height)).apply {
-                marginStart = res.getDimensionPixelSize(R.dimen.state_action_gap)
-                marginEnd = res.getDimensionPixelSize(R.dimen.state_action_gap)
-            }
-            setBackgroundResource(R.drawable.search_pill)
-            isFocusable = true
-            isFocusableInTouchMode = true
-            gravity = Gravity.CENTER
-            includeFontPadding = false
-            minWidth = res.getDimensionPixelSize(R.dimen.state_action_min_width)
-            val pad = res.getDimensionPixelSize(R.dimen.state_action_padding)
-            setPadding(pad, 0, pad, 0)
-            setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.search_text))
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, res.getDimension(R.dimen.rail_label_size))
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            text = label.sentenceCase()
-        }
-        button.setOnClickListener { action.run() }
-        actions.addView(button)
-        return button
-    }
 
     private fun trimEnd(title: String): String = if (title.endsWith(".")) title.substring(0, title.length - 1) else title
 }

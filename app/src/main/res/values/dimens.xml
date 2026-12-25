@@ -111,7 +111,6 @@
     <!-- The button of the settings search history, at the end of the field: as high as the field (32dp), round -->
     <dimen name="settings_search_history_button_size">32dp</dimen>
     <dimen name="settings_search_history_button_gap">8dp</dimen>
-    <dimen name="settings_search_results_height">330dp</dimen>
     <dimen name="keyword_letter_tab_width">56dp</dimen>
     <dimen name="keyword_letter_tab_height">48dp</dimen>
     <dimen name="keyword_letter_tab_spacing">4dp</dimen>
@@ -155,8 +154,6 @@
     <dimen name="info_card_subtitle_text_size">12sp</dimen>
     <dimen name="info_card_badge_text_size">11sp</dimen>
     <dimen name="info_card_badge_padding">2dp</dimen>
-    <!-- The changelog of the pinned Update section, in every skin (state_update, fragment_update_found) -->
-    <dimen name="update_changelog_text_size">12sp</dimen>
     <!-- The legacy skin's (fragment_update_found): from Install update to the version, from the version to its changes -->
     <dimen name="update_changelog_title_gap">24dp</dimen>
     <dimen name="update_changelog_text_gap">9dp</dimen>

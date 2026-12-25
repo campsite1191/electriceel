@@ -53,15 +53,7 @@
     <item name="top_bar_kind_toggle" type="id" />
     <item name="browse_content" type="id" />
     <item name="browse_progress" type="id" />
-    <item name="settings_search" type="id" />
     <item name="settings_search_field" type="id" />
-    <item name="settings_search_history_button" type="id" />
     <item name="settings_search_empty" type="id" />
     <item name="settings_search_results" type="id" />
-    <item name="settings_search_row_title" type="id" />
-    <item name="settings_search_row_where" type="id" />
-    <item name="state_title" type="id" />
-    <item name="state_text" type="id" />
-    <item name="state_actions" type="id" />
-    <item name="state_scroll" type="id" />
 </resources>

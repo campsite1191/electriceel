@@ -22,9 +22,6 @@ import androidx.core.graphics.drawable.toDrawable
 import androidx.recyclerview.widget.RecyclerView
 import coil3.transition.CrossfadeDrawable
 import com.campsite1191.cove.R
-import com.campsite1191.cove.ui.widgets.marqueetextview.MarqueeTextView
-import com.campsite1191.cove.ui.widgets.marqueetextviewcompat.MarqueeTextViewCompat
-import com.campsite1191.cove.ui.widgets.speedmarquee.SpeedMarquee
 import com.campsite1191.cove.util.helpers.Helpers
 
 internal object ViewUtil {
@@ -106,16 +103,6 @@ internal object ViewUtil {
         } else {
             // Fix: text disappear on rtl languages
             textView.textAlignment = View.TEXT_ALIGNMENT_VIEW_START
-        }
-    }
-
-    fun updateTextScrollSpeed(textView: TextView, speed: Float) {
-        if (textView is MarqueeTextViewCompat) {
-            textView.updateMarqueeSpeedFactor(speed)
-        } else if (textView is MarqueeTextView) {
-            textView.updateMarqueeSpeedFactor(speed)
-        } else if (textView is SpeedMarquee) {
-            textView.updateSpeed(speed)
         }
     }
 

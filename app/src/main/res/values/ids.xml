@@ -27,7 +27,6 @@
 <item name="action_clocks" type="id"/>
 <item name="action_audio_only" type="id"/>
 <item name="channel_new_content" type="id"/>
-<item name="linkify_click_handler" type="id"/>
 <item name="action_play_pause" type="id"/>
 <item name="action_fast_forward" type="id"/>
 <item name="action_rewind" type="id"/>

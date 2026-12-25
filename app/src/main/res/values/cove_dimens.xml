@@ -67,9 +67,6 @@
     <!-- Titles line up with the text of the rows below, not with their pill -->
     <dimen name="settings_title_text_x">82.5dp</dimen>
     <dimen name="settings_title_top">33dp</dimen>
-    <!-- The settings page's list under the search bar under its title: settings_list_top, plus the gap above the bar
-         (settings_search_title_gap, 12dp) and its field (32dp) -->
-    <dimen name="settings_row_height">40.5dp</dimen>
     <!-- Between the title and the description of the focused card, as in a dialog page preview -->
 
     <!-- Player -->
@@ -186,14 +183,6 @@
     <dimen name="dialog_page_list_width">260dp</dimen>
     <!-- Loading spinner, the same everywhere -->
     <dimen name="spinner_size">48dp</dimen>
-    <!-- Page states (empty, error, sign in): StatePage -->
-    <dimen name="state_text_gap">9dp</dimen>
-    <dimen name="state_actions_gap">24dp</dimen>
-    <dimen name="state_action_gap">6dp</dimen>
-    <dimen name="state_action_padding">24dp</dimen>
-    <dimen name="state_action_min_width">120dp</dimen>
-    <dimen name="state_text_width">560dp</dimen>
-    <dimen name="state_title_size">21sp</dimen>
     <!-- The app's own dialogs in the Cove skins (CoveEditDialog, DialogLook: SimpleEditDialog, WebProxyDialog) on a
          floating panel. At the top of the screen, this far down: a TV's keyboard covers the bottom of the screen without saying so
          (no insets, Gboard's is from 300dp down on a Shield), the windows aren't moved out of its way. As wide as AppDialog's were

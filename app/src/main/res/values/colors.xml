@@ -69,13 +69,11 @@
     <!-- Search page mic button color -->
     <color name="lb_speech_orb_not_recording">@color/grey</color>
     <color name="lb_speech_orb_not_recording_pulsed">@color/grey</color>
-    <color name="lb_speech_orb_not_recording_icon">@color/white</color>
+    <color name="lb_speech_orb_not_recording_icon">#FFFFFF</color>
 
     <!-- The key tester's lesser lines (see key_tester.xml) -->
     <color name="key_tester_text_secondary">#B3FFFFFF</color>
-<color name="white">#FFFFFF</color>
 <color name="white_20">#33FFFFFF</color>
-<color name="white_50">#80FFFFFF</color>
 <color name="white_70">#B2FFFFFF</color>
 <color name="black">#000000</color>
 <color name="red">#FF0000</color>
