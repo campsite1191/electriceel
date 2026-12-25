@@ -13,8 +13,6 @@ import android.view.ViewGroup
 import android.view.ViewParent
 import android.widget.FrameLayout
 import android.widget.ProgressBar
-import androidx.annotation.NonNull
-import androidx.annotation.Nullable
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.res.getDrawableOrThrow
 import androidx.recyclerview.widget.RecyclerView
@@ -205,7 +203,7 @@ class BrowseController(context: Context) :
     private var pendingItem: Video? = null
     private val onSectionSelected: Runnable = { onSectionSelected() }
 
-    override fun onCreate(@Nullable savedInstanceState: Bundle?) {
+    override fun onCreate(savedInstanceState: Bundle?) {
 
         crashRestorer = CrashRestorer(context, savedInstanceState)
         isFragmentCreated = true
@@ -270,7 +268,7 @@ class BrowseController(context: Context) :
         return root
     }
 
-    override fun onViewCreated(@NonNull view: View, @Nullable savedInstanceState: Bundle?) {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 
         mediaServiceManager.addAccountListener(this)
         updateAccount()
@@ -284,7 +282,7 @@ class BrowseController(context: Context) :
         crashRestorer.restorePlayback()
     }
 
-    override fun onSaveInstanceState(@NonNull outState: Bundle) {
+    override fun onSaveInstanceState(outState: Bundle) {
         crashRestorer.persistHeaderIndex(outState, railModel.indexOf(sectionId))
         crashRestorer.persistVideo(outState, presenter.currentVideo)
     }
@@ -474,7 +472,7 @@ class BrowseController(context: Context) :
         return section == null || section.isEmpty()
     }
 
-    override fun updateSectionSearchQuery(@Nullable query: String?) {
+    override fun updateSectionSearchQuery(query: String?) {
         updateSearchBox()
     }
 
@@ -804,7 +802,6 @@ class BrowseController(context: Context) :
      * outside the screen) a geometric focus search may wrongly hit the rail or the top bar.
      * @return null when the focus isn't inside a grid
      */
-    @Nullable
     private fun isAtGridEdge(focused: View, direction: Int): Boolean? {
         var child: View = focused
         var parent: ViewParent? = focused.parent
@@ -848,7 +845,7 @@ class BrowseController(context: Context) :
             val root = view as ViewGroup
             val accountPicker = AccountPickerView.inflate(root)
             accountPicker.updateListener(object : AccountPickerView.Listener {
-                override fun onAccountSelected(@Nullable account: Account?) {
+                override fun onAccountSelected(account: Account?) {
                     val selected = mediaServiceManager.selectedAccountValue
                     AccountSelectionEntryPoint.from(requireContext()).selectAccount(account)
 
@@ -949,7 +946,7 @@ class BrowseController(context: Context) :
         }
     }
 
-    private fun isShown(@Nullable section: BrowseSection?): Boolean = section == null || section.id == sectionId
+    private fun isShown(section: BrowseSection?): Boolean = section == null || section.id == sectionId
 
     private fun onSectionSelected() {
         if (focusOnContent) {

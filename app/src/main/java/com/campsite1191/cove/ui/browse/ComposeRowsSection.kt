@@ -2,6 +2,7 @@
 
 package com.campsite1191.cove.ui.browse
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.view.View
 import android.widget.FrameLayout
@@ -23,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -32,6 +34,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -85,6 +88,7 @@ internal data class FocusRequest(val key: String, val generation: Long)
  * its state in a StateFlow: ShelfListModel applies the VideoGroup actions, every change publishes
  * an immutable snapshot the content collects.
  */
+@SuppressLint("ViewConstructor") // Created with its presenter in code; never inflated from a layout.
 class ComposeRowsSection(
     context: Context,
     private val presenter: VideoGroupPresenter,
@@ -105,7 +109,7 @@ class ComposeRowsSection(
     internal var shelfHeaderInTopBar = false
     internal var onActiveShelfTitleChanged: (String?) -> Unit = {}
     internal var tileSizeScale = 1f
-    private var contentLeftPx by mutableStateOf(resources.getDimensionPixelSize(R.dimen.content_left))
+    private var contentLeftPx by mutableIntStateOf(resources.getDimensionPixelSize(R.dimen.content_left))
     private var enlargeShelf by mutableStateOf(false)
     private var pendingPosition = -1
     private var pendingFocusWhenReady = false
@@ -387,9 +391,9 @@ internal fun RowsContent(section: ComposeRowsSection) {
             listState.layoutInfo.visibleItemsInfo.firstOrNull { it.size > 0 }?.index ?: state.focusedShelf
         }
     }
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val density = LocalDensity.current
-    val shelfSpacing = with(density) { context.resources.getDimension(R.dimen.shelf_spacing).toDp() }
+    val shelfSpacing = with(density) { resources.getDimension(R.dimen.shelf_spacing).toDp() }
 
     LaunchedEffect(state.focusedShelf, state.shelves.size) {
         if (state.shelves.isNotEmpty()) {
@@ -437,14 +441,14 @@ private fun ShelfRow(
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val resources = context.resources
+    val resources = LocalResources.current
     fun dimenDp(id: Int): Dp = with(density) { resources.getDimension(id).toDp() }
     val listState = rememberLazyListState()
     // Stable keys for the items: an index would hand one video's state to another when the shelf changes
     // One snapshot for the keys and the items (see GridView)
     val shelfVideos = shelf.videos
     val keys = remember(shelfVideos) { videoKeys(shelfVideos) }
-    var focusedItemIndex by remember { mutableStateOf(-1) }
+    var focusedItemIndex by remember { mutableIntStateOf(-1) }
 
     val contentLeft = with(density) { section.contentLeft.toDp() }
     val clipRoom = with(density) { resources.getDimensionPixelSize(R.dimen.tile_clip_room).toDp() }

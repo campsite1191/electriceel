@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <!-- Color scheme attributes: default (Dark Grey) values, the other schemes are overlays in schemes.xml -->
     <style name="Theme.Cove" parent="App.Theme.Leanback.Browse">
         <!-- AppCompat's: its widgets in the Cove layouts (AppCompatImageView, for app:tint) check the theme is one of its own by
@@ -10,7 +10,7 @@
         <item name="android:windowDisablePreview">true</item>
         <!-- Phone builds (cheap Android boxes) draw a grey highlight on focused views without a focused state: the
              Cove focus is its own ring and colors -->
-        <item name="android:defaultFocusHighlightEnabled" tools:targetApi="26">false</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item>
         <item name="Background">@color/bg</item>
         <item name="Brand">@color/bg</item>
         <item name="Accent">@color/progress</item>
@@ -46,7 +46,7 @@
         <item name="windowActionBar">false</item>
         <!-- Phone builds (cheap Android boxes) draw a grey highlight on focused views without a focused state: the
              Cove focus is its own ring and colors -->
-        <item name="android:defaultFocusHighlightEnabled" tools:targetApi="26">false</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item>
         <item name="Background">@color/bg</item>
         <item name="Accent">@color/progress</item>
         <item name="PlayerScrimControls">@drawable/player_scrim_controls</item>
@@ -69,26 +69,6 @@
         <item name="playerDetailsTitleStyle">@style/Cove.Player.Title</item>
         <item name="playerDetailsSubtitleStyle">@style/Cove.Player.Meta</item>
         <item name="playerDetailsBodyStyle">@style/Cove.Player.Meta</item>
-    </style>
-
-    <!-- The radio buttons and checkboxes of the lists in the panels (see leanback_list_preference_item_single/multi) -->
-    <!-- No background: the button has the row's focus (duplicateParentState), its ripple would draw a circle behind the mark -->
-    <style name="Cove.Pref.RadioButton" parent="android:Widget.CompoundButton.RadioButton">
-        <item name="android:button">@drawable/pref_radio</item>
-        <item name="android:background">@null</item>
-    </style>
-
-    <style name="Cove.Pref.CheckBox" parent="android:Widget.CompoundButton.CheckBox">
-        <item name="android:button">@drawable/pref_checkbox</item>
-        <item name="android:background">@null</item>
-    </style>
-
-    <!-- The switches of the panels (SwitchPreference rows and the toggles of the lists, see
-         dialog_list_preference_item_switch): on in the accent of the scheme, as the framework draws them in the
-         colorAccent, which is white in the panels and vanishes on the white pill of the focused row -->
-    <style name="Cove.Pref.Switch" parent="android:Widget.Material.CompoundButton.Switch">
-        <item name="android:thumbTint">@color/switch_thumb</item>
-        <item name="android:trackTint">@color/switch_track</item>
     </style>
 
     <style name="Cove.Player.Title" parent="">

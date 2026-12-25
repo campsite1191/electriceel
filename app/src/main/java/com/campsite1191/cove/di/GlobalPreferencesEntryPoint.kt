@@ -1,7 +1,8 @@
 package com.campsite1191.cove.di
 
-import kotlin.concurrent.thread
+import android.app.Application
 import android.content.Context
+import kotlin.concurrent.thread
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -24,14 +25,15 @@ import kotlin.concurrent.withLock
 interface GlobalPreferencesEntryPoint {
     fun globalPreferences(): GlobalPreferences
 
+    // Process-scoped bridge deliberately retains only the application context.
     companion object {
         @Volatile
-        private var contextValue: Context? = null
+        private var contextValue: Application? = null
         private val onInit = CopyOnWriteArrayList<Runnable?>()
         private val onInitLock = ReentrantLock()
 
         fun from(context: Context?): GlobalPreferences {
-            val appContext = checkNotNull(context) { "No context" }.applicationContext
+            val appContext = checkNotNull(context) { "No context" }.applicationContext as Application
             val preferences = EntryPointAccessors.fromApplication(
                 appContext,
                 GlobalPreferencesEntryPoint::class.java
@@ -40,7 +42,7 @@ interface GlobalPreferencesEntryPoint {
             return preferences
         }
 
-        private fun updateContext(context: Context) {
+        private fun updateContext(context: Application) {
             (onInitLock).withLock {
                 contextValue = context
                 if (onInit.isEmpty()) {

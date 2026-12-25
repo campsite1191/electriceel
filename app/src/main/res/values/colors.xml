@@ -36,7 +36,6 @@
     <color name="player_live_focus_text">#0F0F0F</color>
 
     <!-- Dark color scheme -->
-    <color name="scheme_grey_background">#181818</color>
     <color name="scheme_grey_background_dark">#181818</color>
     <color name="scheme_grey_shelf_background_dark">#000000</color>
     <color name="scheme_grey_card_background_dark">#121212</color>
@@ -59,7 +58,6 @@
     <color name="scheme_electric_blue_card_background_dark">#000000</color>
 
     <!-- Vineyard -->
-    <color name="black_87pc">#77000000</color>
     <color name="primary_dark">#00796B</color>
     <color name="primary_light">#B2DFDB</color>
     <color name="primary">#009688</color>
@@ -73,13 +71,6 @@
     <color name="lb_speech_orb_not_recording_pulsed">@color/grey</color>
     <color name="lb_speech_orb_not_recording_icon">@color/white</color>
 
-    <!-- Dialog preference panel colors: app copies of the values the Leanback preference library had -->
-    <color name="lb_preference_decor_list_background">#FF202124</color>
-    <color name="lb_preference_item_primary_text_color_default">#EEEEEE</color>
-    <color name="lb_preference_item_primary_text_color_disabled">#4DEEEEEE</color>
-    <color name="lb_preference_item_secondary_text_color_default">#B3EEEEEE</color>
-    <!-- A channel's avatar in a side panel row while it loads, on light and dark panels (see ButtonPreference) -->
-    <color name="preference_avatar_placeholder">#80808080</color>
     <!-- The key tester's lesser lines (see key_tester.xml) -->
     <color name="key_tester_text_secondary">#B3FFFFFF</color>
 <color name="white">#FFFFFF</color>
@@ -141,9 +132,4 @@
     <color name="player_icon_highlight_default">#FF40C4FF</color>
     <color name="player_controls_background_dark">#C0000000</color>
     <color name="player_controls_background_light">#80000000</color>
-    <!-- The legacy card layout (ComplexImageCardView) -->
-    <color name="legacy_card_title_text">#FFEEEEEE</color>
-    <color name="legacy_card_content_text">#B3EEEEEE</color>
-    <color name="legacy_card_info_background">#FF37474F</color>
-    <color name="default_brand_color">#FF37474F</color>
 </resources>

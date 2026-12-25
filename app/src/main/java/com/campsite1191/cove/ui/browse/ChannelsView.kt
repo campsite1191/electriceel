@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -41,6 +42,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -116,7 +118,7 @@ class ChannelsView(
     private var pendingItem: Video? = null
     private val loadSelectedTask: Runnable = { loadSelected() }
 
-    internal var selectedIndex by mutableStateOf(0)
+    internal var selectedIndex by mutableIntStateOf(0)
     private var listFocused = false
 
     /**
@@ -407,9 +409,8 @@ private fun ChannelsContent(section: ChannelsView) {
     val focusRequest by section.focusRequests.collectAsState()
     val scrollRequest by section.scrollRequests.collectAsState()
     val listState = rememberLazyListState()
-    val context = LocalContext.current
     val density = LocalDensity.current
-    val resources = context.resources
+    val resources = LocalResources.current
     val palette = rememberPalette()
 
     fun dimenDp(id: Int): Dp = with(density) { resources.getDimension(id).toDp() }

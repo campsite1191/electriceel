@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -178,7 +179,7 @@ private fun SignInScreen(
     val context = LocalContext.current
     val density = LocalDensity.current
     val palette = rememberPalette()
-    val resources = context.resources
+    val resources = LocalResources.current
     fun dimenDp(id: Int): Dp = with(density) { resources.getDimension(id).toDp() }
     val redColor = Color(ContextCompat.getColor(context, CommonR.color.red))
     val doneRequester = remember { FocusRequester() }

@@ -11,6 +11,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
+@org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
 @RunWith(RobolectricTestRunner::class)
 class YouTubeServiceManagerTest {
     private lateinit var mService: ServiceManager

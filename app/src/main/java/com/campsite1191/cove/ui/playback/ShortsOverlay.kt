@@ -311,7 +311,7 @@ class ShortsOverlay(context: Context) : FrameLayout(context) {
         time.visibility = if (paused && duration > 0) View.VISIBLE else View.GONE
 
         if (paused && duration > 0) {
-            time.text = "${ServiceHelper.millisToTimeText(position)} / ${ServiceHelper.millisToTimeText(duration)}"
+            time.text = context.getString(R.string.shorts_time, ServiceHelper.millisToTimeText(position), ServiceHelper.millisToTimeText(duration))
         }
 
         postDelayed(tick, TICK_MS)

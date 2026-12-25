@@ -9,30 +9,16 @@
     <dimen name="search_box_height">36dp</dimen>
     <dimen name="logo_width">121.5dp</dimen>
     <dimen name="logo_height">43dp</dimen>
-    <dimen name="logo_margin_end">48dp</dimen>
-    <!-- Clock: left of the logo -->
     <!-- Top bar clock: time over date, a square block next to the logo -->
-    <dimen name="clock_logo_gap">12dp</dimen>
     <dimen name="clock_date_gap">2dp</dimen>
 
     <!-- Navigation rail -->
-    <dimen name="rail_width_expanded">255dp</dimen>
     <dimen name="rail_content_shift_expanded">189dp</dimen>
-    <dimen name="rail_item_x">16.5dp</dimen>
-    <dimen name="rail_item_width_collapsed">51dp</dimen>
-    <dimen name="rail_item_height">39dp</dimen>
     <dimen name="rail_item_radius">9dp</dimen>
     <dimen name="rail_icon_size">18dp</dimen>
-    <dimen name="rail_account_avatar_size">36dp</dimen>
-    <dimen name="rail_icon_start">13.5dp</dimen>
-    <dimen name="rail_label_start">45dp</dimen>
     <dimen name="rail_label_size">15sp</dimen>
     <dimen name="rail_divider">1.5dp</dimen>
     <dimen name="rail_avatar_size">27dp</dimen>
-    <dimen name="rail_first_item_y_collapsed">97.5dp</dimen>
-    <dimen name="rail_first_item_y_expanded">78dp</dimen>
-    <dimen name="rail_account_y">31.5dp</dimen>
-    <dimen name="rail_settings_bottom">28.5dp</dimen>
 
     <!-- Shelves -->
     <dimen name="content_left">78dp</dimen>
@@ -53,17 +39,12 @@
     <dimen name="tile_gap">18dp</dimen>
     <dimen name="tile_clip_room">9dp</dimen>
     <dimen name="tile_text_area">97.5dp</dimen>
-    <dimen name="tile_thumb_radius">9dp</dimen>
-    <dimen name="focus_ring_halo">1.5dp</dimen>
     <dimen name="focus_ring_width">4.5dp</dimen>
     <dimen name="focus_ring_inset">4.2dp</dimen>
     <dimen name="focus_ring_radius">13.2dp</dimen>
     <dimen name="tile_title_top">10dp</dimen>
-    <dimen name="tile_title_size">16sp</dimen>
-    <dimen name="tile_title_line_height">22dp</dimen>
     <dimen name="tile_title_bottom">3dp</dimen>
     <dimen name="tile_meta_size">13sp</dimen>
-    <dimen name="tile_meta_line_height">17dp</dimen>
     <dimen name="tile_meta_line_gap">2dp</dimen>
     <dimen name="badge_radius">3dp</dimen>
     <dimen name="badge_padding_h">3dp</dimen>
@@ -81,7 +62,6 @@
     <dimen name="stack_inset">15dp</dimen>
     <dimen name="stack_height">3dp</dimen>
     <dimen name="stack_gap">4.5dp</dimen>
-    <dimen name="stack_radius">6dp</dimen>
     <dimen name="badge_icon_size">12dp</dimen>
 
     <!-- Settings section -->
@@ -132,8 +112,6 @@
     <!-- Between the elapsed time and the remaining one -->
     <dimen name="player_time_gap">8dp</dimen>
     <dimen name="player_center_gap">9dp</dimen>
-    <!-- Smallest space between the transport buttons and the start / end groups -->
-    <dimen name="player_transport_min_gap">18dp</dimen>
     <dimen name="player_pill_padding">18dp</dimen>
     <dimen name="player_pill_text">14sp</dimen>
     <dimen name="player_label_top">7dp</dimen>
@@ -176,7 +154,6 @@
     <!-- Sign in -->
     <dimen name="signin_left">72dp</dimen>
     <dimen name="signin_title_top">118dp</dimen>
-    <dimen name="signin_title_size">45sp</dimen>
     <dimen name="signin_list_top">84dp</dimen>
     <dimen name="signin_item_width">288dp</dimen>
     <dimen name="signin_item_height">45dp</dimen>
@@ -191,8 +168,6 @@
     <dimen name="signin_text_width">291dp</dimen>
     <dimen name="signin_text_left">532.5dp</dimen>
     <dimen name="signin_text_top">365.5dp</dimen>
-    <dimen name="signin_text_size">15sp</dimen>
-    <dimen name="signin_code_size">24sp</dimen>
 
     <!-- Search -->
     <dimen name="search_field_text">18sp</dimen>
@@ -209,18 +184,6 @@
     <dimen name="channel_rows_focused_top">105dp</dimen>
     <dimen name="channel_rows_height">435dp</dimen>
     <dimen name="channel_pill_icon_gap">9dp</dimen>
-
-    <!-- Side panel (dialogs) -->
-    <dimen name="panel_padding">18dp</dimen>
-    <dimen name="panel_item_gap_half">3dp</dimen>
-    <dimen name="panel_item_height_with_gap">54dp</dimen>
-    <dimen name="panel_item_padding_start">34.5dp</dimen>
-    <dimen name="panel_item_padding_end">27dp</dimen>
-    <dimen name="panel_icon_gap">13.5dp</dimen>
-    <dimen name="panel_text_padding">12dp</dimen>
-    <dimen name="panel_summary_top">2dp</dimen>
-    <dimen name="panel_summary_size">14sp</dimen>
-    <dimen name="panel_category_top">12dp</dimen>
 
     <!-- Subscriptions. The title is below the search group of the top bar (top_bar), whose mic and box search the
          channels (see ChannelsView): where the content of the other pages starts (first_shelf_y), shown or not.
@@ -258,25 +221,9 @@
     <!-- Settings pages (dialogs opened from settings) -->
     <dimen name="dialog_page_list_width">260dp</dimen>
     <dimen name="dialog_page_divider_x">345dp</dimen>
-    <dimen name="dialog_page_details_x">369dp</dimen>
-    <dimen name="dialog_page_options_width">420dp</dimen>
-    <dimen name="dialog_page_row_min_height">40.5dp</dimen>
-    <dimen name="dialog_page_row_gap">2dp</dimen>
-    <!-- The color scheme tiles of the settings page (DialogPageView), five in a row over its end column -->
-    <dimen name="swatch_gap">10dp</dimen>
-    <dimen name="swatch_radius">10dp</dimen>
-    <dimen name="swatch_check_size">22dp</dimen>
-    <!-- Around the tiles, in their grid: the focused one is 8% larger and the check of the one picked is a quarter out of its
-         corner (5.5dp), so a tile in a corner of the grid reaches 9.8dp (3.8dp + 6dp) past where it is -->
-    <dimen name="swatch_room">12dp</dimen>
-    <dimen name="dialog_page_row_padding_v">8dp</dimen>
-    <dimen name="dialog_page_indicator">20dp</dimen>
-    <dimen name="dialog_page_summary_size">14sp</dimen>
     <dimen name="dialog_page_preview_summary_size">15sp</dimen>
     <!-- Loading spinner, the same everywhere -->
     <dimen name="spinner_size">48dp</dimen>
-    <!-- Lists that scroll under a title (side panels) fade over this length -->
-    <dimen name="panel_fading_edge">24dp</dimen>
     <!-- Page states (empty, error, sign in): StatePage -->
     <dimen name="state_icon_size">48dp</dimen>
     <dimen name="state_gap">18dp</dimen>

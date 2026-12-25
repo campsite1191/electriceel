@@ -989,7 +989,7 @@ open class AutoFrameRateController :
     /**
      * The mode the display is in now
      */
-    @get:Nullable
+    
     @VisibleForTesting
     open val currentModeValue: Mode? get() = autoFrameRateHelper.currentModeValue
 
@@ -1261,7 +1261,7 @@ open class AutoFrameRateController :
     /**
      * See AutoFrameRateHelper#getModesSignature
      */
-    @get:Nullable
+    
     @VisibleForTesting
     open val modesSignatureValue: String? get() = autoFrameRateHelper.modesSignatureValue
 
@@ -1417,7 +1417,7 @@ open class AutoFrameRateController :
      *
      * @return the rate it's skipped for, e.g. "48 fps", null if not skipped
      */
-    @get:Nullable
+    
     private val frameRateSkipped: String? get() {
         val playerData = playerData
 

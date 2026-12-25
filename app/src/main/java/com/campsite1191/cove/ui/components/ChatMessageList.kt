@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -132,11 +133,11 @@ fun ComposeView.setChatListContent(
 @Composable
 fun ChatMessageList(
     chatState: ChatListState,
+    modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
     onMessageClicked: (ChatItemMessage) -> Unit = {},
     onMessageLongClicked: (ChatItemMessage) -> Unit = {},
-    onLoadMore: () -> Unit = {},
-    modifier: Modifier = Modifier
+    onLoadMore: () -> Unit = {}
 ) {
     val messages = chatState.messages
     val atEnd by remember {
@@ -147,7 +148,7 @@ fun ChatMessageList(
         }
     }
     // Once per count: the receiver loads one page at a time
-    var loadedAtCount by remember { mutableStateOf(-1) }
+    var loadedAtCount by remember { mutableIntStateOf(-1) }
 
     LaunchedEffect(atEnd, messages.size) {
         if (atEnd && loadedAtCount != messages.size) {

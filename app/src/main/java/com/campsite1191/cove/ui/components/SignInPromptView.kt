@@ -2,6 +2,7 @@
 
 package com.campsite1191.cove.ui.components
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.widget.FrameLayout
 import androidx.compose.animation.animateColorAsState
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.components.CoveTheme
 
+@SuppressLint("ViewConstructor") // Created with its message and callback in code; never inflated from a layout.
 internal class SignInPromptView(
     context: Context,
     message: String,

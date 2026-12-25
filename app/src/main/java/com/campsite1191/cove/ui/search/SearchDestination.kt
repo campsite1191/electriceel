@@ -1,5 +1,6 @@
 package com.campsite1191.cove.ui.search
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Bundle
 import android.os.Handler
@@ -139,6 +140,7 @@ fun SearchDestination(
  * State and callbacks of the Search destination. Extends [View] so the presenter finds the hosting
  * Activity through the view context, as it did with the screen classes before.
  */
+@SuppressLint("ViewConstructor") // Created with the screen's presenters in code; never inflated from a layout.
 private class SearchViewHost(
     context: Context,
     private val presenter: SearchPresenter,

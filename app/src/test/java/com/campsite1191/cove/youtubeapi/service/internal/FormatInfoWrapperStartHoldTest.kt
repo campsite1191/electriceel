@@ -12,7 +12,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
-import org.robolectric.shadows.ShadowSystemClock
 
 /**
  * The TV poToken's refresh builds BotGuard's WebView on the main thread: due 15 s after a warm-up, it fired 4.2 s into a 10 s start, its
@@ -93,11 +92,8 @@ class FormatInfoWrapperStartHoldTest {
         assertTrue("ran while the next start ran", refreshing().get())
     }
 
-    /**
-     * Both clocks: the start's (SystemClock#elapsedRealtime) and the delays'
-     */
+    /** Advances elapsed realtime and coroutine delays together once. */
     private fun advanceBy(ms: Long) {
-        ShadowSystemClock.advanceBy(Duration.ofMillis(ms))
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
     }
 

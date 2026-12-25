@@ -1,5 +1,6 @@
 package com.campsite1191.cove.ui.webbrowser
 
+import android.annotation.SuppressLint
 import android.graphics.Color
 import android.view.View
 import android.webkit.WebSettings
@@ -27,6 +28,7 @@ import com.campsite1191.cove.util.Utils
  * The in-app web browser: the URL stays in WebBrowserPresenter, which loads it once the WebView is ready.
  * A missing or broken WebView provider reports its error and closes the destination.
  */
+@SuppressLint("SetJavaScriptEnabled") // The in-app browser needs scripts for sign-in and other interactive pages.
 @Composable
 fun WebBrowserDestination(
     onClose: () -> Unit
@@ -62,9 +64,15 @@ fun WebBrowserDestination(
                     val webView = WebView(viewContext)
                     created = webView
                     webView.setBackgroundColor(Color.TRANSPARENT)
-                    webView.settings.javaScriptEnabled = true
-                    // No caching
-                    webView.settings.cacheMode = WebSettings.LOAD_NO_CACHE
+                    webView.settings.apply {
+                        javaScriptEnabled = true
+                        allowFileAccess = false
+                        allowContentAccess = false
+                        javaScriptCanOpenWindowsAutomatically = false
+                        setSupportMultipleWindows(false)
+                        mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                        cacheMode = WebSettings.LOAD_NO_CACHE
+                    }
                     viewImpl.attach(webView)
                     webView
                 } catch (e: Exception) {

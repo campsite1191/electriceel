@@ -47,11 +47,13 @@ class TestHelpers : TestHelpersBase() {
         /**
          * The account in ApiKeys or, when there's none, the one signed in with [signIn]
          */
+        val refreshTokenValue: String get() = readRefreshToken()
+            ?: throw IllegalStateException("No test account is signed in. Sign one in once with TestAccountSignIn.")
+
         val authorizationValue: String get() {
             cachedAuthorization?.let { return it }
 
-            val refreshToken = readRefreshToken()
-                ?: throw IllegalStateException("No test account is signed in. Sign one in once with TestAccountSignIn.")
+            val refreshToken = refreshTokenValue
 
             val token: AccessToken? = AuthService.instance.updateAccessToken(refreshToken)
 

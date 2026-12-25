@@ -19,6 +19,7 @@ import org.robolectric.shadows.ShadowLog
 import retrofit2.Call
 import retrofit2.Response
 
+@org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
 @RunWith(RobolectricTestRunner::class)
 class AuthApiTest {
     private lateinit var mService: AuthApi
@@ -40,7 +41,7 @@ class AuthApiTest {
 
     @Test
     fun testThatUserIsAuthenticated() {
-        val wrapper: Call<AccessToken> = mService.updateAccessToken(AuthApiHelper.getAccessTokenQuery(REFRESH_TOKEN, CLIENT_ID, CLIENT_SECRET))
+        val wrapper: Call<AccessToken> = mService.updateAccessToken(AuthApiHelper.getAccessTokenQuery(TestHelpers.refreshTokenValue, mAppService.clientId, mAppService.clientSecret))
 
         val execute: Response<AccessToken> = wrapper.execute()
 
@@ -53,7 +54,7 @@ class AuthApiTest {
     @Test
     fun testThatUserCanRefreshToken() {
         val wrapper: Call<AccessToken> = mService.updateAccessToken(
-            AuthApiHelper.getAccessTokenQuery(REFRESH_TOKEN, CLIENT_ID, CLIENT_SECRET)
+            AuthApiHelper.getAccessTokenQuery(TestHelpers.refreshTokenValue, mAppService.clientId, mAppService.clientSecret)
         )
 
         val execute: Response<AccessToken> = wrapper.execute()
@@ -117,9 +118,4 @@ class AuthApiTest {
         return response.body()!!
     }
 
-    companion object {
-        private const val CLIENT_ID = "861556708454-d6dlm3lh05idd8npek18k6be8ba3oc68.apps.googleusercontent.com"
-        private const val CLIENT_SECRET = "SboVhoG9s0rNafixCSGGKXAT"
-        private const val REFRESH_TOKEN = "1//0cXvGwadlFQ4ZCgYIARAAGAwSNwF-L9IrTZKtg_17mTcwUBMsJiSHXTnjWiW6A9Fddq9sHGfKZRIbKSh-7KgJ22ChDOTDtkbsmvU"
-    }
 }

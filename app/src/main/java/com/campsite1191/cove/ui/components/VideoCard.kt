@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
@@ -102,8 +103,8 @@ fun VideoCard(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onFocusChanged: (Boolean) -> Unit,
-    scaleOnFocus: Boolean = true,
     modifier: Modifier = Modifier,
+    scaleOnFocus: Boolean = true,
     focusRequester: FocusRequester? = null,
     onImageReady: (() -> Unit)? = null,
     thumbnailSlotHeight: Dp = thumbHeight
@@ -112,7 +113,7 @@ fun VideoCard(
     val density = LocalDensity.current
     val colorScheme = MaterialTheme.colorScheme
     val motionScheme = MaterialTheme.motionScheme
-    val resources = context.resources
+    val resources = LocalResources.current
     fun dimenDp(id: Int): Dp = with(density) { resources.getDimension(id).toDp() }
     val kind = LegacyCard.kindOf(video)
     val isChannel = kind == LegacyCard.KIND_CHANNEL

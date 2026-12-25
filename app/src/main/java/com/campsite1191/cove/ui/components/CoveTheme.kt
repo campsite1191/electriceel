@@ -21,10 +21,10 @@ val CoveTypography = TvTypography(
     // The shelf headers, the search pill and the background video title: shelf_header_size /
     // search_field_text are 18sp, and the shelf header keeps the XML shelf's 24dp line
     titleLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium),
-    // A card's title (one or several lines) and a channel tab's: tile_title_size is 16sp,
-    // with the 22dp line of tile_title_line_height that fits the fixed card text area
+    // A card's title (one or several lines) and a channel tab's: 16sp with a 22dp line
+    // that fits the fixed card text area
     titleSmall = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium),
-    // The sign-in screen's text, and chat: signin_text_size is 15sp
+    // The sign-in screen's text, and chat: 15sp
     bodyMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 15.sp, lineHeight = 20.sp),
     // A card's metadata line: 14sp for 10-ft legibility, 19sp to fit the fixed card text area
     bodySmall = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 14.sp, lineHeight = 19.sp),

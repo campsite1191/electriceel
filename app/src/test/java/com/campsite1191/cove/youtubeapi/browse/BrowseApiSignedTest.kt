@@ -53,10 +53,11 @@ class BrowseApiSignedTest {
         mHomeMockService = MockUtils.mockWithJson(HomeApiMock::class.java)
         mHomeMockService2 = MockUtils.mockWithJson(HomeApiMock2::class.java)
         mSubscriptionsMockService = MockUtils.mockWithJson(SubscriptionsApiMock::class.java)
-        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.authorizationValue
+        RetrofitOkHttpHelper.authHeaders.clear()
         RetrofitOkHttpHelper.disableCompression = true
     }
 
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testThatSubsNotEmpty() {
         val subs = subscriptionsValue
@@ -64,6 +65,7 @@ class BrowseApiSignedTest {
         assertNotNull("Contains videos", subs?.items?.getOrNull(0))
     }
 
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testThatSubsContainShorts() {
         val subs = subscriptionsValue
@@ -71,6 +73,7 @@ class BrowseApiSignedTest {
         assertNotNull("Contains videos", subs?.shortItems?.getOrNull(0))
     }
 
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testThatSubContainsFeedbackToken() {
         val subs = subscriptionsValue
@@ -78,6 +81,7 @@ class BrowseApiSignedTest {
         assertNotNull("Contains feedback token", subs?.items?.getOrNull(0)?.feedbackTokenProp)
     }
 
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testThatSubsCanBeContinued() {
         val subs = subscriptionsValue
@@ -168,6 +172,7 @@ class BrowseApiSignedTest {
         assertNotNull("Home not empty", home?.shelves?.get(3)?.items?.get(1))
     }
 
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testThatHomeNotEmpty() {
         val home = homeValue
@@ -175,6 +180,7 @@ class BrowseApiSignedTest {
         assertNotNull("Contains videos", home?.items?.getOrNull(0))
     }
 
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testThatHomeCanBeContinued() {
         val home = homeValue
@@ -184,6 +190,7 @@ class BrowseApiSignedTest {
         checkContinuationTV(home?.continuationToken)
     }
 
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testThatHomeContainsAllTokens() {
         val home = homeValue
@@ -196,6 +203,7 @@ class BrowseApiSignedTest {
         }
     }
 
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testThatHomeContainsSections() {
         val home = homeValue
@@ -208,6 +216,7 @@ class BrowseApiSignedTest {
         assertNotNull("Section contains items", section?.items?.firstOrNull())
     }
 
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testThatKidsHomeNotEmpty() {
         val kidsHome = kidsHome
@@ -215,6 +224,7 @@ class BrowseApiSignedTest {
         assertNotNull("Contains sections", kidsHome?.sections)
     }
 
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testThatKidsHomeCanBeContinued() {
         val kidsHome = kidsHome
@@ -227,6 +237,7 @@ class BrowseApiSignedTest {
         }
     }
 
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testKidsMediaItemConversion() {
         val kidsHome = kidsHome
@@ -237,6 +248,7 @@ class BrowseApiSignedTest {
     }
 
     @Ignore("This row absent on some accounts")
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testLikedMusicNotEmpty() {
         val likedMusic = likedMusic
@@ -244,8 +256,10 @@ class BrowseApiSignedTest {
         assertNotNull("List not empty", likedMusic?.items)
     }
 
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testMyPlaylists() {
+        authorize()
         val client = AppClient.TV
         val browse = mBrowseService.getBrowseResultTV(browseQuery = BrowseApiHelper.getMyPlaylistQuery(client))
 
@@ -255,6 +269,7 @@ class BrowseApiSignedTest {
     }
 
     @Ignore("Doesn't work with tv")
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testThatGuideNotEmpty() {
         val guide = getGuide()
@@ -283,6 +298,7 @@ class BrowseApiSignedTest {
     }
 
     private val subscriptionsValue: BrowseResultTV? get() {
+        authorize()
         val subsResult = mBrowseService.getBrowseResultTV(BrowseApiHelper.getSubscriptionsQuery(AppClient.TV))
 
         return RetrofitHelper.get(subsResult)
@@ -301,6 +317,7 @@ class BrowseApiSignedTest {
     }
 
     private val homeValue: BrowseResultTV? get() {
+        authorize()
         val homeResult = mBrowseService.getBrowseResultTV(BrowseApiHelper.getHomeQuery(AppClient.TV))
 
         return RetrofitHelper.get(homeResult)
@@ -331,6 +348,7 @@ class BrowseApiSignedTest {
     }
 
     private val kidsHome: BrowseResultKids? get() {
+        authorize()
         val kidsResult = mBrowseService.getBrowseResultKids(BrowseApiHelper.kidsHomeQuery)
 
         return RetrofitHelper.get(kidsResult)
@@ -346,6 +364,10 @@ class BrowseApiSignedTest {
         val result = mBrowseService.getContinuationResultTV(BrowseApiHelper.getLikedMusicContinuation(AppClient.TV))
 
         return RetrofitHelper.get(result)
+    }
+
+    private fun authorize() {
+        RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.authorizationValue
     }
 
     private fun createOptions(groupType: Int = MediaGroup.TYPE_SUBSCRIPTIONS): MediaGroupOptions = MediaGroupOptions.create(

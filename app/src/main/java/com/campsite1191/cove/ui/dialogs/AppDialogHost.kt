@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -64,7 +65,7 @@ class ComposeDialogView(private val presenter: com.campsite1191.cove.presenter.A
     private var overlay by mutableStateOf(false)
     var paused: Boolean = false
     private var dialogId = 0
-    private var revision by mutableStateOf(0)
+    private var revision by mutableIntStateOf(0)
     private val radioSelections = HashMap<OptionCategory, OptionItem>()
 
     val isVisible: Boolean get() = pages.isNotEmpty()

@@ -17,6 +17,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowLog
 
+@org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
 @RunWith(RobolectricTestRunner::class)
 class LiveChatApiTest {
     private lateinit var mLiveChatApi: LiveChatApi

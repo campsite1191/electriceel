@@ -13,8 +13,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import androidx.annotation.NonNull
-import androidx.annotation.Nullable
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.ChannelUploadsPresenter
@@ -62,13 +60,12 @@ class ChannelUploadsController(context: Context) :
     private var isFragmentCreated = false
     private var restoredItemIndex = -1
 
-    override fun onCreate(@Nullable savedInstanceState: Bundle?) {
+    override fun onCreate(savedInstanceState: Bundle?) {
         restoredItemIndex = savedInstanceState?.getInt(SELECTED_ITEM_INDEX, -1) ?: -1
         isFragmentCreated = true
         presenter.view = this
     }
 
-    @Nullable
     override fun onCreateView(savedInstanceState: Bundle?): View {
         val root = FrameLayout(requireContext())
         // Not clipping: the mic throbs past its edges while it listens (see VoiceMic). The grid clips itself.
@@ -168,13 +165,13 @@ class ChannelUploadsController(context: Context) :
         )
     }
 
-    override fun onViewCreated(@NonNull view: View, @Nullable savedInstanceState: Bundle?) {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         presenter.onViewInitialized()
         grid.updatePosition(restoredItemIndex)
         restoredItemIndex = -1
     }
 
-    override fun onSaveInstanceState(@NonNull outState: Bundle) {
+    override fun onSaveInstanceState( outState: Bundle) {
         outState.putInt(SELECTED_ITEM_INDEX, grid.positionValue)
     }
 
@@ -259,7 +256,7 @@ class ChannelUploadsController(context: Context) :
         searchGroup.visibility = if (enabled) View.VISIBLE else View.INVISIBLE
     }
 
-    override fun updateSearchQuery(@Nullable query: String?) {
+    override fun updateSearchQuery(query: String?) {
         val searchBox = searchBox ?: return
 
         if (query != null) {

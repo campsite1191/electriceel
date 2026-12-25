@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.util.LruCache
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.campsite1191.cove.model.Video
@@ -31,7 +32,7 @@ class SeekPreviewState(context: Context) {
         private set
 
     /** The storyboard keyframe time of the last previewed position. */
-    var timeMs by mutableStateOf(0L)
+    var timeMs by mutableLongStateOf(0L)
         private set
 
     /**

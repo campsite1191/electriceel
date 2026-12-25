@@ -17,6 +17,7 @@ import org.robolectric.shadows.ShadowLog
 import retrofit2.Call
 import retrofit2.Response
 
+@org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
 @RunWith(RobolectricTestRunner::class)
 class OAuth2ApiTest {
     private lateinit var service: OAuth2Api

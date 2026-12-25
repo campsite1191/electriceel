@@ -57,6 +57,7 @@ class WatchNextApiTest {
         assertNotNull("watchNextResult not null", watchNextResult)
     }
 
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testThatWatchNextResultNotNull() {
         val watchNextResult = getWatchNextResult()
@@ -104,6 +105,7 @@ class WatchNextApiTest {
         testThatMockedWatchNextSuggestionsNotEmpty(mApiMock3)
     }
 
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testThatWatchNextResultCanBeConverted() {
         val metadata = getMediaItemMetadataUnsigned()
@@ -112,6 +114,7 @@ class WatchNextApiTest {
     }
 
     @Ignore("Latest Suggestions aren't continuable")
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testThatSuggestedContinuationNotNull() {
         val metadata = getMediaItemMetadataUnsigned()
@@ -121,6 +124,7 @@ class WatchNextApiTest {
         assertNotNull("Continuation not null", continuation)
     }
 
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testThatMetadataContainsRequiredFields() {
         val metadata = getMediaItemMetadataUnsigned()
@@ -128,6 +132,7 @@ class WatchNextApiTest {
         testBaseFields(metadata)
     }
 
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testThatDislikesIsWorking() {
         val dislikes = mApi.getDislikes("KIeAtU-Toxw")
@@ -137,6 +142,7 @@ class WatchNextApiTest {
         assertTrue("Dislikes count bigger than zero", (dislikesResult?.dislikes ?: 0) > 0)
     }
 
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testUnlocalizedTitleIsWorking() {
         val wrapper = mApi.getUnlocalizedTitle("https://www.youtube.com/watch?v=KIeAtU-Toxw")
@@ -145,6 +151,7 @@ class WatchNextApiTest {
         assertNotNull("Contains title", unlocalizedTitleResult?.title)
     }
 
+    @org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
     @Test
     fun testUnlocalizedShortTitleIsWorking() {
         val wrapper = mApi.getUnlocalizedTitle("https://www.youtube.com/shorts/SYdsEqmJs4k")

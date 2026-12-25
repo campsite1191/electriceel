@@ -12,9 +12,10 @@ import org.robolectric.shadows.ShadowLog
  * Signs the tests in to the test account, once. Skipped unless SIGN_IN_TEST_ACCOUNT (YouTube) or SIGN_IN_TEST_DRIVE (Google Drive,
  * for DriveApiTest and OAuth2ApiTest) is set, since it waits for a person. Its output has to be shown while it waits, hence --info.
  * From electriceel:<br></br>
- * SIGN_IN_TEST_ACCOUNT=1 ./gradlew :youtubeapi:testDebugUnitTest --tests com.campsite1191.cove.media.youtubeapi.auth.TestAccountSignIn --info<br></br>
- * SIGN_IN_TEST_DRIVE=1 ./gradlew :youtubeapi:testDebugUnitTest --tests com.campsite1191.cove.media.youtubeapi.auth.TestAccountSignIn --info
+ * SIGN_IN_TEST_ACCOUNT=1 ./gradlew :app:testDebugLiveUnitTest -PliveTestFilter=com.campsite1191.cove.media.youtubeapi.auth.TestAccountSignIn<br></br>
+ * SIGN_IN_TEST_DRIVE=1 ./gradlew :app:testDebugLiveUnitTest -PliveTestFilter=com.campsite1191.cove.media.youtubeapi.auth.TestAccountSignIn
  */
+@org.junit.experimental.categories.Category(com.campsite1191.cove.testing.LiveNetworkTest::class)
 @RunWith(RobolectricTestRunner::class)
 class TestAccountSignIn {
     @Before

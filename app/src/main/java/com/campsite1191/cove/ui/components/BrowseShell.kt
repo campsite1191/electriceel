@@ -40,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -91,7 +92,7 @@ data class ShellSection(val id: Int, val title: String)
  */
 class ShellState {
     var sections by mutableStateOf<List<ShellSection>>(emptyList())
-    var selectedId by mutableStateOf(-1)
+    var selectedId by mutableIntStateOf(-1)
     var activeShelfTitle by mutableStateOf<String?>(null)
     var accountName by mutableStateOf("")
     var accountVisible by mutableStateOf(true)
@@ -99,7 +100,7 @@ class ShellState {
     var searchEnabled by mutableStateOf(true)
     var searchText by mutableStateOf("")
     var showClock by mutableStateOf(false)
-    var logoResId by mutableStateOf(0)
+    var logoResId by mutableIntStateOf(0)
     var quickToggleVisible by mutableStateOf(false)
     var quickToggleDescription by mutableStateOf("")
     var backgroundVideoTitle by mutableStateOf<String?>(null)

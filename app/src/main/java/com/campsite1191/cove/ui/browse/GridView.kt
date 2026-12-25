@@ -1,5 +1,6 @@
 package com.campsite1191.cove.ui.browse
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.view.View
 import android.widget.FrameLayout
@@ -20,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -28,8 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -70,6 +72,7 @@ internal data class GridScrollRequest(val index: Int, val generation: Long)
  * Grid section in Jetpack Compose: the groups' videos merged into one stream of tiles, wrapped in columns.
  * Supports the read-only grid and the host settings of the Cove grid (tile sizes, message, shorts and soft replace).
  */
+@SuppressLint("ViewConstructor") // Created with its presenter in code; never inflated from a layout.
 class GridView(
     context: Context,
     private val presenter: VideoGroupPresenter
@@ -98,10 +101,10 @@ class GridView(
     private var pendingFocusWhenReady = false
     private var softReplace = false
 
-    internal var selectedIndex by mutableStateOf(0)
+    internal var selectedIndex by mutableIntStateOf(0)
         private set
     private var gridFocused = false
-    internal var contentStartPx by mutableStateOf(contentLeftPx)
+    internal var contentStartPx by mutableIntStateOf(contentLeftPx)
         private set
     internal var messageText by mutableStateOf<String?>(null)
         private set
@@ -394,9 +397,8 @@ private fun GridContent(section: GridView) {
     val focusRequest by section.focusRequests.collectAsState()
     val scrollRequest by section.scrollRequests.collectAsState()
     val palette = rememberPalette()
-    val context = LocalContext.current
     val density = LocalDensity.current
-    val resources = context.resources
+    val resources = LocalResources.current
     val gridState = rememberLazyGridState()
     fun dimenDp(id: Int) = with(density) { resources.getDimension(id).toDp() }
 

@@ -1388,7 +1388,7 @@ open class VideoLoaderController : BasePlayerController() {
     /**
      * Picked for the video playing (see pickClient), null for none
      */
-    @get:Nullable
+    
     val pickedClient: String? get() {
         val video = videoProp
 
@@ -1908,7 +1908,7 @@ open class VideoLoaderController : BasePlayerController() {
      * it, or nothing's known to come next yet). A music video with Music autoplay goes on in the mode of the music videos only to
      * music, with the category of the next video known by now (see resolveMusicCategory). Not an embed's: it's a card's preview.
      */
-    @get:Nullable
+    
     private val videoAtEnd: Video? get() {
         val video = videoProp
 

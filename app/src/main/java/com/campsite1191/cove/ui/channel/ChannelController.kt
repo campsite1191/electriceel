@@ -14,8 +14,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import androidx.annotation.NonNull
-import androidx.annotation.Nullable
 import coil3.dispose
 import coil3.load
 import coil3.request.ErrorResult
@@ -37,6 +35,7 @@ import com.campsite1191.cove.ui.common.ScreenController
 import com.campsite1191.cove.ui.components.SearchBoxViews
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.core.widget.ImageViewCompat
 import android.content.res.ColorStateList
 import android.util.TypedValue
@@ -128,7 +127,7 @@ class ChannelController(context: Context) :
     private var isFragmentCreated = false
     private val focusListener = ViewTreeObserver.OnGlobalFocusChangeListener { _, newFocus -> onFocusMoved(newFocus) }
 
-    override fun onCreate(@Nullable savedInstanceState: Bundle?) {
+    override fun onCreate(savedInstanceState: Bundle?) {
         crashRestorer = CrashRestorer(context, savedInstanceState)
         isFragmentCreated = true
         presenter.view = this
@@ -306,7 +305,7 @@ class ChannelController(context: Context) :
         return root
     }
 
-    override fun onViewCreated(@NonNull view: View, @Nullable savedInstanceState: Bundle?) {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         view.viewTreeObserver.addOnGlobalFocusChangeListener(focusListener)
         presenter.onViewInitialized()
         crashRestorer.restoreHeader { idx, _ -> updatePosition(idx) }
@@ -319,7 +318,7 @@ class ChannelController(context: Context) :
         if ((voiceBacking != null)) voice.stop()
     }
 
-    override fun onSaveInstanceState(@NonNull outState: Bundle) {
+    override fun onSaveInstanceState( outState: Bundle) {
         crashRestorer.persistHeaderIndex(outState, rows.positionValue)
     }
 
@@ -613,7 +612,7 @@ class ChannelController(context: Context) :
 
         for (i in 0 until actions.childCount) {
             val action = actions.getChildAt(i)
-            if (action.visibility == View.VISIBLE && action.requestFocus()) {
+            if (action.isVisible && action.requestFocus()) {
                 return true
             }
         }

@@ -55,22 +55,32 @@ fun PlaybackDestination(
     val context = LocalContext.current
     val hostContext = remember(context) { Utils.findActivity(context) ?: context }
     val currentOnFinish = rememberUpdatedState(onFinish)
-    val controller = remember(hostContext) {
-        ComposePlaybackController(hostContext).apply {
-            playbackPresenter = PlaybackEntryPoint.from(hostContext)
-            appDialogPresenter = AppDialogEntryPoint.from(hostContext)
-            playerDataValue = PlayerDataEntryPoint.from(hostContext)
-            generalData = GeneralDataEntryPoint.from(hostContext)
-            playerTweaksDataValue = PlayerTweaksDataEntryPoint.from(hostContext)
-            playerClockData = PlayerClockDataEntryPoint.from(hostContext)
-            videoMenuPresenter = VideoMenuPresenterEntryPoint.from(hostContext)
-            finishAction = { currentOnFinish.value() }
-            onCreate(Bundle())
-            onActivityCreated(null)
-        }
+    val playbackPresenter = remember(hostContext) { PlaybackEntryPoint.from(hostContext) }
+    val appDialogPresenter = remember(hostContext) { AppDialogEntryPoint.from(hostContext) }
+    val playerData = remember(hostContext) { PlayerDataEntryPoint.from(hostContext) }
+    val generalData = remember(hostContext) { GeneralDataEntryPoint.from(hostContext) }
+    val playerTweaksData = remember(hostContext) { PlayerTweaksDataEntryPoint.from(hostContext) }
+    val playerClockData = remember(hostContext) { PlayerClockDataEntryPoint.from(hostContext) }
+    val videoMenuPresenter = remember(hostContext) { VideoMenuPresenterEntryPoint.from(hostContext) }
+    val controller = remember(hostContext) { ComposePlaybackController(hostContext) }
+    controller.playbackPresenter = playbackPresenter
+    controller.appDialogPresenter = appDialogPresenter
+    controller.playerDataValue = playerData
+    controller.generalData = generalData
+    controller.playerTweaksDataValue = playerTweaksData
+    controller.playerClockData = playerClockData
+    controller.videoMenuPresenter = videoMenuPresenter
+    controller.finishAction = { currentOnFinish.value() }
+    val createdController = remember(controller) {
+        controller.onCreate(Bundle())
+        controller
     }
-    val rootView = remember(controller) { controller.onCreateView(android.view.LayoutInflater.from(hostContext), null, null) }
-    val handle = remember(controller) { PlaybackHandle(controller) }
+    val initializedController = remember(createdController) {
+        createdController.onActivityCreated(null)
+        createdController
+    }
+    val rootView = remember(initializedController) { initializedController.onCreateView(android.view.LayoutInflater.from(hostContext), null, null) }
+    val handle = remember(initializedController) { PlaybackHandle(initializedController) }
     val currentOnHandleAvailable = rememberUpdatedState(onHandleAvailable)
 
     DisposableEffect(controller, rootView) {

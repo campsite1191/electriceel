@@ -25,8 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -220,10 +220,9 @@ abstract class SideListView(
      */
     @Composable
     private fun SideListContent() {
-        val context = LocalContext.current
         val density = LocalDensity.current
         val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-        val resources = context.resources
+        val resources = LocalResources.current
 
         fun dimen(id: Int): Dp = with(density) { resources.getDimension(id).toDp() }
 

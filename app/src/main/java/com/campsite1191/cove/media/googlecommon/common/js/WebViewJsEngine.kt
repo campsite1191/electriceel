@@ -111,6 +111,8 @@ internal data class JsWorkerResult(
 /**
  * The one hidden WebView that hosts the JS workers, and the bridge that completes the callers' futures from the page.
  */
+// The process-scoped runtime owns a WebView created with application context only.
+@SuppressLint("StaticFieldLeak")
 internal object WebViewJsHost {
     private const val TAG = "WebViewJsHost"
     private const val WORKER_ASSET = "jsruntime/worker.js"

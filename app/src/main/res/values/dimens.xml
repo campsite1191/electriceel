@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Default, same as xhdpi -->
     <!-- 320dpi, Amazon Fire TV Stick -->
 
     <dimen name="card_width">200dp</dimen>
-    <!-- text_badge_image_view.xml, default: 12sp -->
-    <dimen name="card_badge_text_size">14sp</dimen>
 
     <dimen name="shorts_card_width">120dp</dimen>
 
@@ -51,28 +49,6 @@
     <integer name="lb_details_description_subtitle_max_lines">2</integer>
     <integer name="lb_details_description_title_max_lines">2</integer>
 
-    <!-- App Dialog title tweaks -->
-    <dimen name="lb_preference_decor_title_margin_top">10dp</dimen>
-    <dimen name="lb_preference_decor_title_margin_bottom">10dp</dimen>
-    <dimen name="lb_preference_decor_title_margin_start">24dp</dimen>
-    <dimen name="lb_preference_decor_title_margin_end">24dp</dimen>
-    <dimen name="lb_preference_decor_title_text_height">64dp</dimen>
-    <dimen name="lb_preference_decor_title_text_size">20sp</dimen>
-    <dimen name="lb_preference_decor_title_container_elevation">2dp</dimen>
-    <dimen name="lb_preference_decor_elevation">6dp</dimen>
-    <dimen name="lb_settings_pane_width">360dp</dimen>
-    <!-- Values kept equal to the original preference rows; the Cove interface overrides its own -->
-    <dimen name="lb_preference_category_height">40dp</dimen>
-    <dimen name="lb_preference_category_text_size">12sp</dimen>
-    <dimen name="lb_preference_item_padding_start">24dp</dimen>
-    <dimen name="lb_preference_item_padding_end">56dp</dimen>
-    <dimen name="lb_preference_item_icon_margin_end">16dp</dimen>
-    <dimen name="lb_preference_item_primary_text_margin_bottom">2dp</dimen>
-    <dimen name="lb_preference_item_primary_text_size">14sp</dimen>
-    <dimen name="lb_preference_item_text_space_top">14dp</dimen>
-    <dimen name="lb_preference_item_text_space_bottom">13dp</dimen>
-    <!-- The line under the title of the comments panel: its number of comments -->
-    <dimen name="decor_subtitle_text_size">16sp</dimen>
 
     <!-- MOD: Make the legacy card's corners rounded -->
 
@@ -151,13 +127,6 @@
     <dimen name="keyword_word_check_margin">8dp</dimen>
     <!-- A QR code in a side panel row, e.g. in About (see qr_code_preference) -->
     <dimen name="qr_code_preference_size">200dp</dimen>
-    <!-- A channel's avatar at the start of a side panel row, e.g. in Collaborators (see ButtonPreference) -->
-    <dimen name="preference_avatar_size">32dp</dimen>
-    <!-- The spinner at the end of a side panel row while its button's work runs, e.g. Check for updates (see
-         preference_widget_busy): the size of the marks of the Cove pages' rows (dialog_page_indicator), the gap of the
-         legacy rows' icons (lb_preference_item_icon_margin_end) -->
-    <dimen name="preference_busy_size">20dp</dimen>
-    <dimen name="preference_busy_margin_start">16dp</dimen>
     <!-- TV safe area: 5% of 960dp -->
     <dimen name="qr_code_url_padding_horizontal">48dp</dimen>
     <dimen name="qr_code_url_text_size">24sp</dimen>
@@ -200,8 +169,8 @@
     <dimen name="key_tester_rows_margin_top">16dp</dimen>
     <dimen name="key_tester_key_text_size">16sp</dimen>
     <dimen name="key_tester_line_text_size">13sp</dimen>
-<dimen name="exo_media_button_height">60dp</dimen>
-<dimen name="exo_media_button_width">60dp</dimen>
+<dimen name="exo_media_button_height" tools:override="true">60dp</dimen>
+<dimen name="exo_media_button_width" tools:override="true">60dp</dimen>
 <dimen name="exo_media_button_margin">8dp</dimen>
 <dimen name="exo_media_button_padding">4dp</dimen>
 <dimen name="player_main_padding">50dp</dimen>
@@ -226,11 +195,4 @@
     <integer name="player_controls_fade_out_ms">325</integer>
     <integer name="player_bg_fade_in_ms">325</integer>
     <integer name="player_bg_fade_out_ms">500</integer>
-    <!-- The legacy card layout (ComplexImageCardView) -->
-    <dimen name="legacy_card_info_padding_bottom">8dp</dimen>
-    <dimen name="legacy_card_info_padding_horizontal">11dp</dimen>
-    <dimen name="legacy_card_info_padding_top">7dp</dimen>
-    <dimen name="legacy_card_info_badge_margin">4dp</dimen>
-    <dimen name="legacy_card_info_text_margin">1dp</dimen>
-    <dimen name="player_details_title_padding_adjust_bottom">2dp</dimen>
 </resources>

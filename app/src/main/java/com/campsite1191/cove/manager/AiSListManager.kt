@@ -130,7 +130,6 @@ class AiSListManager @Inject constructor(
         reportedFile = File(FileHelpers.getFilesDir(context), REPORTED_FILE)
         Coroutines.runAsync({ restoreHandles() })
         runInOrder({ restoreReported() })
-        loadIfNeeded()
     }
 
     /**

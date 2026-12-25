@@ -73,7 +73,20 @@ android {
     }
 
     compileSdkVersion project.properties.compileSdkVersion
-    testOptions.unitTests.includeAndroidResources = true
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            all {
+                useJUnit {
+                    if (project.findProperty('testSuite') == 'live') {
+                        includeCategories 'com.campsite1191.cove.testing.LiveNetworkTest'
+                    } else {
+                        excludeCategories 'com.campsite1191.cove.testing.LiveNetworkTest'
+                    }
+                }
+            }
+        }
+    }
     ndkVersion "30.0.16248370" // reduce size of the *.so files (stripping debug symbols)
     
     defaultConfig {
@@ -142,6 +155,19 @@ android {
         //checkReleaseBuilds false // fix for ClassNotFoundException: com.android.tools.lint.client.api.Vendor
     }
 
+}
+
+// Live network tests are opt-in; the normal unit-test task stays hermetic.
+def liveTestCommand = [rootProject.file('gradlew').absolutePath, ':app:testDebugUnitTest', '-PtestSuite=live']
+def liveTestFilter = providers.gradleProperty('liveTestFilter')
+if (liveTestFilter.isPresent()) {
+    liveTestCommand.addAll(['--tests', liveTestFilter.get()])
+}
+tasks.register('testDebugLiveUnitTest', Exec) {
+    group = 'verification'
+    description = 'Runs tests that require live network access or a signed-in test account.'
+    workingDir rootProject.projectDir
+    commandLine liveTestCommand
 }
 
 // Kotlin formatting and hygiene: see .editorconfig for the rules. Part of check, as lint.

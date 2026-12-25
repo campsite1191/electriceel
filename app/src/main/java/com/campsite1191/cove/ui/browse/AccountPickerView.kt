@@ -15,6 +15,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.withClip
 import androidx.core.graphics.withTranslation
 import androidx.core.view.isNotEmpty
 import androidx.core.widget.ImageViewCompat
@@ -277,17 +278,16 @@ class AccountPickerView(context: Context) : FrameLayout(context) {
 
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
-        canvas.save()
-        canvas.clipRect(scroll.left.toFloat(), scroll.top - ringExtent, scroll.right.toFloat(), scroll.bottom + ringExtent)
-        for (i in 0 until accountsView.childCount) {
-            val tile = accountsView.getChildAt(i) as ViewGroup
-            val frame = tile.findViewById<RingFrame>(R.id.account_avatar_frame)
-            canvas.withTranslation(
-                (scroll.left - scroll.scrollX + accountsView.left + tile.left).toFloat(),
-                (scroll.top + accountsView.top + tile.top).toFloat()
-            ) { frame.drawRing(this) }
+        canvas.withClip(scroll.left.toFloat(), scroll.top - ringExtent, scroll.right.toFloat(), scroll.bottom + ringExtent) {
+            for (i in 0 until accountsView.childCount) {
+                val tile = accountsView.getChildAt(i) as ViewGroup
+                val frame = tile.findViewById<RingFrame>(R.id.account_avatar_frame)
+                withTranslation(
+                    (scroll.left - scroll.scrollX + accountsView.left + tile.left).toFloat(),
+                    (scroll.top + accountsView.top + tile.top).toFloat()
+                ) { frame.drawRing(this) }
+            }
         }
-        canvas.restore()
     }
 
     companion object {

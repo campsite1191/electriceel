@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -57,7 +58,7 @@ private class SettingsDestinationState : SettingsCardsView {
     var title by mutableStateOf("")
     var cardsTitle by mutableStateOf<String?>(null)
     var items by mutableStateOf<List<SettingsItem>>(emptyList())
-    var focusIndex by mutableStateOf(0)
+    var focusIndex by mutableIntStateOf(0)
     var finishAction: (() -> Unit)? = null
 
     override val selectedPosition: Int
@@ -153,7 +154,7 @@ fun SettingsDestination(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 4.dp)
-                                .focusRequester(focusRequesters.getOrElse(index) { FocusRequester() })
+                                .focusRequester(focusRequesters[index])
                                 .onFocusChanged { if (it.isFocused) state.focusIndex = index }
                                 .background(
                                     color = if (focused) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,

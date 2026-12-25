@@ -248,7 +248,7 @@ class SplashPresenter @Inject constructor(
 
     private fun initAiSList() {
         // Load cached lists early so the first Home rows are filtered
-        aiSListManager.get()
+        aiSListManager.get().loadIfNeeded()
     }
 
     /**

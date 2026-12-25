@@ -1,18 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <item name="browse_container" type="id" />
-    <item name="search_container" type="id" />
-    <item name="channel_container" type="id" />
-    <item name="channel_uploads_container" type="id" />
-    <item name="settings_container" type="id" />
-    <item name="action_id" type="id" />
-    <item name="action_label" type="id" />
     <item name="action_group" type="id" />
-    <item name="transport_order" type="id" />
     <item name="play_pause" type="id" />
     <item name="edge_fade" type="id" />
-    <item name="settings_cards_content" type="id" />
-    <item name="playback_container" type="id" />
     <!-- The Compose top bar over the Cove player (title, metadata line) -->
     <item name="player_top_bar" type="id" />
     <item name="simple_edit_value" type="id" />
@@ -71,9 +61,7 @@
     <item name="top_bar_mic" type="id" />
     <item name="top_bar_search" type="id" />
     <item name="top_bar_kind_toggle" type="id" />
-    <item name="browse_frame" type="id" />
     <item name="browse_content" type="id" />
-    <item name="browse_top_bar" type="id" />
     <item name="browse_progress" type="id" />
     <item name="picker_title" type="id" />
     <item name="picker_scroll" type="id" />
@@ -107,14 +95,5 @@
     <item name="state_details" type="id" />
     <item name="state_actions" type="id" />
     <item name="state_scroll" type="id" />
-    <item name="rail_icon" type="id" />
-    <item name="rail_label" type="id" />
-    <item name="subs_avatar" type="id" />
-    <item name="subs_name" type="id" />
-    <item name="top_bar_search_group" type="id" />
-    <item name="top_bar_quick_toggle" type="id" />
-    <item name="top_bar_background_video" type="id" />
-    <item name="top_bar_clock" type="id" />
-    <item name="top_bar_logo" type="id" />
     <item name="settings_row_text" type="id" />
 </resources>

@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -72,8 +73,8 @@ internal fun CardThumbnail(
     val urls = remember(imageUrl, video.cardImageUrl, video.videoId) {
         CardImages.imageUrlsValue.get(video.altCardImageUrl, imageUrl, video.cardImageUrl, video.videoId)
     }
-    var index by remember(imageUrl, video.cardImageUrl, video.videoId) { mutableStateOf(0) }
-    var reloadToken by remember(imageUrl, video.cardImageUrl, video.videoId) { mutableStateOf(0) }
+    var index by remember(imageUrl, video.cardImageUrl, video.videoId) { mutableIntStateOf(0) }
+    var reloadToken by remember(imageUrl, video.cardImageUrl, video.videoId) { mutableIntStateOf(0) }
     var lastPainter by remember { mutableStateOf<Painter?>(null) }
     var readyReported by remember { mutableStateOf(false) }
     val bucket = remember(widthPx, heightPx) { CardThumbnails.bucketSize(widthPx, heightPx) }

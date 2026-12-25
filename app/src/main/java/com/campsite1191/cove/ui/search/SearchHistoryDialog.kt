@@ -215,9 +215,9 @@ internal fun SearchHistoryDialog(
 private fun HistoryDialogButton(
     text: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     requester: FocusRequester? = null,
-    destructive: Boolean = false,
-    modifier: Modifier = Modifier
+    destructive: Boolean = false
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val motionScheme = MaterialTheme.motionScheme
