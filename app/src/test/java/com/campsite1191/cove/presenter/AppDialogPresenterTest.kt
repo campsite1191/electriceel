@@ -38,6 +38,7 @@ class AppDialogPresenterTest {
         AppDialogView {
         var shown = true
         var paused = false
+        var shownTitle: CharSequence? = null
 
         override fun show(
             categories: List<OptionCategory>,
@@ -47,6 +48,7 @@ class AppDialogPresenterTest {
             isOverlay: Boolean,
             id: Int
         ) {
+            shownTitle = title
         }
 
         override fun finish() {
@@ -95,6 +97,30 @@ class AppDialogPresenterTest {
     /**
      * Back from the notes of a release: its row has the focus in the list opened again
      */
+    @Test
+    fun showDialog_withoutTitle_doesNotRepeatFirstOptionTitle() {
+        val activity = Robolectric.buildActivity(HostActivity::class.java).setup().get()
+        val dialogView = DialogView(activity, true)
+        mPresenter.view = dialogView
+        mPresenter.appendSingleButton(UiOptionItem.from("Chapter title", OptionCallback { }))
+
+        mPresenter.showDialog()
+
+        assertEquals("", dialogView.shownTitle)
+    }
+
+    @Test
+    fun showDialog_withoutTitle_usesCategoryTitle() {
+        val activity = Robolectric.buildActivity(HostActivity::class.java).setup().get()
+        val dialogView = DialogView(activity, true)
+        mPresenter.view = dialogView
+        mPresenter.appendRadioCategory("Subtitles", listOf(UiOptionItem.from("English", OptionCallback { })))
+
+        mPresenter.showDialog()
+
+        assertEquals("Subtitles", dialogView.shownTitle)
+    }
+
     @Test
     fun focusedItem_ofTheDialogShown() {
         val first = UiOptionItem.from("32.68.3", OptionCallback { })

@@ -75,16 +75,14 @@ fun PlaybackDestination(
         controller.onCreate(Bundle())
         controller
     }
-    val initializedController = remember(createdController) {
-        createdController.onActivityCreated(null)
-        createdController
-    }
-    val rootView = remember(initializedController) { initializedController.onCreateView(android.view.LayoutInflater.from(hostContext), null, null) }
-    val handle = remember(initializedController) { PlaybackHandle(initializedController) }
+    val rootView = remember(createdController) { createdController.onCreateView(android.view.LayoutInflater.from(hostContext), null, null) }
+    val handle = remember(createdController) { PlaybackHandle(createdController) }
     val currentOnHandleAvailable = rememberUpdatedState(onHandleAvailable)
 
     DisposableEffect(controller, rootView) {
         controller.onViewCreated(rootView, null)
+        // Match Fragment's lifecycle: controller initialization reads the surface created with the view.
+        controller.onActivityCreated(null)
         controller.onStart()
         controller.onResume()
         currentOnHandleAvailable.value(handle)

@@ -89,8 +89,8 @@ private const val FOCUSED_CONTROL_SCALE = 1.06f
 data class ShellSection(val id: Int, val title: String)
 
 /**
- * State of the Compose Cove shell, updated by the host (BrowseFragment) as its sections,
- * search box and top-bar buttons change.
+ * State of the Compose Cove shell, updated by the host (BrowseController or SearchViewHost)
+ * as its sections, Search state and top-bar buttons change.
  */
 class ShellState {
     var sections by mutableStateOf<List<ShellSection>>(emptyList())
@@ -101,6 +101,7 @@ class ShellState {
     var searchGroupVisible by mutableStateOf(true)
     var searchEnabled by mutableStateOf(true)
     var channelsFilterVisible by mutableStateOf(false)
+    var channelsFilterActive by mutableStateOf(false)
     var showClock by mutableStateOf(false)
     var quickToggleVisible by mutableStateOf(false)
     var quickToggleDescription by mutableStateOf("")
@@ -114,7 +115,7 @@ class ShellState {
 }
 
 /**
- * Callbacks from the shell to the host (BrowseFragment).
+ * Callbacks from the shell to its host (BrowseController or SearchViewHost).
  */
 interface ShellHost {
     fun onSectionFocused(sectionId: Int)
@@ -422,6 +423,7 @@ private fun TopBar(
                         iconRes = R.drawable.ic_search,
                         description = context.getString(CommonR.string.search_box_channels),
                         enabled = state.searchGroupVisible,
+                        active = state.channelsFilterActive,
                         onClick = host::onChannelsFilterClicked,
                         onDown = host::onFocusContent,
                         requester = firstRequester.takeIf { filterFirst }
@@ -464,7 +466,8 @@ private fun TopBarCircle(
     enabled: Boolean,
     onClick: () -> Unit,
     onDown: () -> Unit,
-    requester: FocusRequester? = null
+    requester: FocusRequester? = null,
+    active: Boolean = false
 ) {
     val colorScheme = MaterialTheme.colorScheme
     CoveIconButton(
@@ -485,8 +488,8 @@ private fun TopBarCircle(
             },
         enabled = enabled,
         shape = MaterialShapes.Circle.toShape(),
-        containerColor = colorScheme.surfaceContainerHigh,
-        contentColor = colorScheme.onSurfaceVariant,
+        containerColor = if (active) colorScheme.secondaryContainer else colorScheme.surfaceContainerHigh,
+        contentColor = if (active) colorScheme.onSecondaryContainer else colorScheme.onSurfaceVariant,
         focusedContainerColor = colorScheme.inverseSurface,
         focusedContentColor = colorScheme.inverseOnSurface,
         focusedScale = FOCUSED_CONTROL_SCALE

@@ -44,6 +44,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
@@ -266,14 +271,18 @@ private fun DialogPage(view: ComposeDialogView) {
     val parts = fullTitle.split(" - ").filter { it.isNotBlank() }
     val leafTitle = parts.lastOrNull() ?: fullTitle
     val breadcrumb = if (parts.size > 1) parts.dropLast(1).joinToString(" • ") else null
-    val isSideSheet = view.isOverlay || view.isTransparent
+    val isCompactPlaybackNotice = isCompactPlaybackNotice(view, page)
+    val actionTitle = page.categories.singleOrNull()?.options?.singleOrNull()?.titleProp?.toString()?.trim()
+    val showTitle = fullTitle.isNotBlank() &&
+        (!isCompactPlaybackNotice || !fullTitle.trim().equals(actionTitle, ignoreCase = true))
+    val isSideSheet = !isCompactPlaybackNotice && (view.isOverlay || view.isTransparent)
 
     CoveTheme {
         val colorScheme = MaterialTheme.colorScheme
         val motionScheme = MaterialTheme.motionScheme
         var shown by remember { mutableStateOf(false) }
         val scrimAlpha by animateFloatAsState(
-            targetValue = if (shown) 0.72f else 0f,
+            targetValue = if (shown && !view.isTransparent) 0.72f else 0f,
             animationSpec = motionScheme.defaultEffectsSpec(),
             label = "dialogScrimAlpha"
         )
@@ -295,16 +304,32 @@ private fun DialogPage(view: ComposeDialogView) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
+                .onPreviewKeyEvent { event ->
+                    if (!view.isOverlay || event.type != KeyEventType.KeyDown) {
+                        false
+                    } else {
+                        when (event.key) {
+                            Key.DirectionUp, Key.DirectionDown, Key.DirectionLeft, Key.DirectionRight -> {
+                                view.finish()
+                                true
+                            }
+                            else -> false
+                        }
+                    }
+                }
                 .background(colorScheme.scrim.copy(alpha = scrimAlpha))
                 .padding(24.dp)
         ) {
-            val sheetModifier = if (isSideSheet) {
-                Modifier
+            val sheetModifier = when {
+                isCompactPlaybackNotice -> Modifier
+                    .align(Alignment.TopEnd)
+                    .width(minOf(480.dp, maxWidth * 0.5f))
+                    .heightIn(max = 180.dp)
+                isSideSheet -> Modifier
                     .align(Alignment.CenterEnd)
                     .width(minOf(560.dp, maxWidth * 0.62f))
                     .fillMaxHeight()
-            } else {
-                Modifier
+                else -> Modifier
                     .align(Alignment.Center)
                     .width(minOf(760.dp, maxWidth * 0.82f))
                     .heightIn(max = maxHeight * 0.9f)
@@ -323,24 +348,31 @@ private fun DialogPage(view: ComposeDialogView) {
                 contentColor = colorScheme.onSurface,
                 border = BorderStroke(1.dp, colorScheme.outlineVariant)
             ) {
-                Column(modifier = Modifier.padding(horizontal = 28.dp, vertical = 24.dp)) {
-                    if (!breadcrumb.isNullOrEmpty()) {
+                Column(
+                    modifier = Modifier.padding(
+                        horizontal = if (isCompactPlaybackNotice) 16.dp else 28.dp,
+                        vertical = if (isCompactPlaybackNotice) 12.dp else 24.dp
+                    )
+                ) {
+                    if (showTitle) {
+                        if (!breadcrumb.isNullOrEmpty()) {
+                            Text(
+                                text = breadcrumb,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colorScheme.primary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Spacer(Modifier.height(4.dp))
+                        }
                         Text(
-                            text = breadcrumb,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colorScheme.primary,
-                            maxLines = 1,
+                            text = leafTitle,
+                            style = MaterialTheme.typography.headlineSmallEmphasized,
+                            color = colorScheme.onSurface,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Spacer(Modifier.height(4.dp))
                     }
-                    Text(
-                        text = leafTitle,
-                        style = MaterialTheme.typography.headlineSmallEmphasized,
-                        color = colorScheme.onSurface,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
 
                     val list = page.list
                     if (list?.type == OptionCategory.TYPE_LONG_TEXT) {
@@ -383,7 +415,7 @@ private fun DialogPage(view: ComposeDialogView) {
                         LazyColumn(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(top = 18.dp),
+                                .padding(top = if (isCompactPlaybackNotice) 0.dp else 18.dp),
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             itemsIndexed(rows) { index, entry ->
@@ -419,6 +451,13 @@ private sealed class RowEntry {
 }
 
 private enum class RowRole { CHECKBOX, RADIO, SWITCH, BUTTON, NOTE, LABEL, SEPARATOR, MENU, TEXT }
+
+/** A single transparent playback action is a notification, not a full-height settings sheet. */
+private fun isCompactPlaybackNotice(view: ComposeDialogView, page: PageState): Boolean =
+    view.isTransparent && view.isOverlay && page.list == null &&
+        page.categories.singleOrNull()?.let { category ->
+            category.type == OptionCategory.TYPE_SINGLE_BUTTON && category.options?.size == 1
+        } == true
 
 private fun dialogTitle(view: ComposeDialogView, page: PageState): String {
     val titles = ArrayList<String>()

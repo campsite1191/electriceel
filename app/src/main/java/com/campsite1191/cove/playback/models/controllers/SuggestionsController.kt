@@ -1385,6 +1385,7 @@ open class SuggestionsController(
         )
 
         dialogPresenter.appendSingleButton(acceptOption)
+        dialogPresenter.updateCloseTimeoutMs(CHAPTER_NOTIFICATION_TIMEOUT_MS)
 
         dialogPresenter.enableTransparent(true)
         dialogPresenter.enableOverlay(true)
@@ -1487,6 +1488,7 @@ open class SuggestionsController(
         private const val MIX_PLAYLIST_PREFIX = "RD"
         private const val LIKED_PLAYLIST_ID = "LL"
         private const val CHAPTER_NOTIFICATION_ID = 565
+        private const val CHAPTER_NOTIFICATION_TIMEOUT_MS = 3_000L
 
         /**
          * At most this many cards after the Short playing in its group, the group's next page is loaded ahead (see

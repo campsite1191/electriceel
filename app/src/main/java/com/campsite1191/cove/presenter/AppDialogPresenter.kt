@@ -128,13 +128,23 @@ class AppDialogPresenter @Inject constructor(
     override fun onViewInitialized() {
         requireNotNull(view).show(
             requireNotNull(backupCategories),
-            requireNotNull(backupTitle),
+            dialogTitleForView(),
             backupIsExpandable,
             backupIsTransparent,
             backupIsOverlay,
             backupId
         )
         Utils.runMyCallbacks(onStartValue)
+    }
+
+    private fun dialogTitleForView(): CharSequence {
+        backupTitle?.let { return it }
+
+        for (category in backupCategories.orEmpty()) {
+            category.title?.takeIf { it.isNotBlank() }?.let { return it }
+        }
+
+        return ""
     }
 
     /**

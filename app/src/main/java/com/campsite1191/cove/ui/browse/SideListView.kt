@@ -61,6 +61,8 @@ abstract class SideListView(
     private var columnReady: Boolean by mutableStateOf(false)
     private var collapsed: Boolean by mutableStateOf(false)
     private var isLoading: Boolean by mutableStateOf(false)
+    // The top bar carries the title while the page's filter is on (see BrowseController.updateSearchGroup)
+    internal var showTitle by mutableStateOf(true)
     private val showSpinnerRunnable: Runnable = { isLoading = true }
 
     init {
@@ -200,8 +202,8 @@ abstract class SideListView(
         fun dimen(id: Int): Dp = with(density) { resources.getDimension(id).toDp() }
 
         val contentOffset = -dimen(R.dimen.first_shelf_y)
-        val columnTop = contentOffset + dimen(R.dimen.subs_column_top)
-        val gridTop = contentOffset + dimen(R.dimen.subs_grid_top)
+        val columnTop = if (showTitle) contentOffset + dimen(R.dimen.subs_column_top) else dimen(R.dimen.shelf_header_top)
+        val gridTop = if (showTitle) contentOffset + dimen(R.dimen.subs_grid_top) else dimen(R.dimen.shelf_header_top)
 
         val columnAlpha by animateFloatAsState(
             targetValue = if (collapsed || !columnReady) 0f else 1f,
@@ -218,18 +220,20 @@ abstract class SideListView(
         val gridTranslation = (if (rtl) -gridShift else gridShift) * shift
 
         Box(Modifier.fillMaxSize()) {
-            Text(
-                text = title.sentenceCase() ?: "",
-                style = MaterialTheme.typography.headlineSmallEmphasized.copy(
-                    fontSize = with(density) { resources.getDimension(R.dimen.subs_title_size).toSp() },
-                    fontWeight = FontWeight.Bold
-                ),
-                color = colorScheme.onSurface,
-                maxLines = 1,
-                modifier = Modifier
-                    .offset(y = contentOffset + dimen(R.dimen.subs_title_top))
-                    .padding(start = dimen(R.dimen.subs_title_left))
-            )
+            if (showTitle) {
+                Text(
+                    text = title.sentenceCase() ?: "",
+                    style = MaterialTheme.typography.headlineSmallEmphasized.copy(
+                        fontSize = with(density) { resources.getDimension(R.dimen.subs_title_size).toSp() },
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = colorScheme.onSurface,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .offset(y = contentOffset + dimen(R.dimen.subs_title_top))
+                        .padding(start = dimen(R.dimen.subs_title_left))
+                )
+            }
 
             Box(
                 modifier = Modifier

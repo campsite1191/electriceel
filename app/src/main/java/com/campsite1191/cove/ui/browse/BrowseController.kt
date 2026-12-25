@@ -398,7 +398,7 @@ class BrowseController(context: Context) :
 
     /**
      * The kind of the grid of the page shown, its videos or its shorts, with its icon: OK shows the other (see BrowsePresenter.toggleKind).
-     * Gone on the pages without one: the quick toggle after it sits next to the search box, spaced as the mic and the box.
+     * Gone on the pages without one: on the others it's the first button of the top bar.
      */
     override fun updateKindToggle() {
         shellState.kindToggleVisible = presenter.hasKindToggle(sectionId)
@@ -429,18 +429,22 @@ class BrowseController(context: Context) :
     private fun filterChannels(text: String?) {
         if (isChannelsSearch) {
             (section as? ChannelsView?)?.filter = text
+            updateSearchGroup()
         }
     }
 
     /**
-     * The top bar's title group. On the Channels page, while its filter is on, the filter button sits with it. The Search rail entry
-     * opens the Search page and follows its own UI setting.
+     * The top bar's title group. On the Channels page, while its filter is on, the filter button sits with it, highlighted while
+     * a filter is applied. The Search rail entry opens the Search page and follows its own UI setting.
      */
     private fun updateSearchGroup() {
         val isChannelsSearch = isChannelsSearch
         val section = section
         shellState.searchGroupVisible = isChannelsSearch || !(section is SideListView || section is SettingsView)
         shellState.channelsFilterVisible = isChannelsSearch
+        shellState.channelsFilterActive = isChannelsSearch && !(section as? ChannelsView)?.filter.isNullOrEmpty()
+        // While the filter is on, the top bar shows the title and the filter button: don't repeat it in the page
+        (section as? SideListView)?.showTitle = !isChannelsSearch
         shellState.searchEnabled = mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_SEARCH)
     }
 

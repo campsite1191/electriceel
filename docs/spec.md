@@ -78,7 +78,7 @@ One line per feature: name, status, why. No dormant toggles.
 - No reflection or runtime JSON tricks: compile-time serialization and generated code,
   so R8 can shrink and startup stays fast.
 - Today: versions live in SharedModules/constants.gradle until the modules are folded in.
-- Today: Gradle 9.9.4, AGP 9.5.3, Kotlin 2.4.21, Java 26 (its highest jvmTarget; 27 is
+- Today: Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0, Java 26 (its highest jvmTarget; 27 is
   rejected), minSdk 31, compileSdk 37.1.
 - Forced versions live in the root resolutionStrategy and each carries a why-comment;
   AndroidX only, Jetifier off; compileSdk follows the dependencies.

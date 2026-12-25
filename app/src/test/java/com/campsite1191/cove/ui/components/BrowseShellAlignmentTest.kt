@@ -261,6 +261,76 @@ class BrowseShellAlignmentTest {
         )
     }
 
+    @Test
+    fun activeChannelsFilterButton_isHighlightedInTopBar() {
+        fun render(active: Boolean): Bitmap {
+            val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+            activity.setTheme(R.style.Theme_Cove)
+
+            val controller = ShellController()
+            val state = ShellState().apply {
+                sections = listOf(ShellSection(id = 1, title = "Home"))
+                selectedId = 1
+                searchGroupVisible = true
+                channelsFilterVisible = true
+                channelsFilterActive = active
+            }
+            val host = object : ShellHost {
+                override fun onSectionFocused(sectionId: Int) = Unit
+                override fun onSectionClicked(sectionId: Int) = Unit
+                override fun onSectionLongPressed(sectionId: Int) = Unit
+                override fun onAccountClicked() = Unit
+                override fun onAccountLongClicked() = Unit
+                override fun onSearchClicked() = Unit
+                override fun onQuickToggleClicked() = Unit
+                override fun onBackgroundVideoClicked() = Unit
+                override fun onKindToggleClicked() = Unit
+                override fun onExpandChanged(fraction: Float) = Unit
+                override fun onFocusContent() = Unit
+            }
+            val composeView = ComposeView(activity).apply {
+                setContent {
+                    CoveTheme {
+                        BrowseShell(
+                            controller = controller,
+                            state = state,
+                            host = host,
+                            requestContentFocus = false,
+                        )
+                    }
+                }
+            }
+            activity.setContentView(composeView, ViewGroup.LayoutParams(960, 540))
+            shadowOf(Looper.getMainLooper()).idle()
+
+            val root = activity.window.decorView
+            root.measure(
+                View.MeasureSpec.makeMeasureSpec(960, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY),
+            )
+            root.layout(0, 0, 960, 540)
+            val bitmap = Bitmap.createBitmap(960, 540, Bitmap.Config.ARGB_8888)
+            root.draw(Canvas(bitmap))
+            return bitmap
+        }
+
+        val inactive = render(active = false)
+        val active = render(active = true)
+
+        var differingPixels = 0
+        for (y in 0 until 160) {
+            for (x in 0 until 960) {
+                if (inactive.getPixel(x, y) != active.getPixel(x, y)) {
+                    differingPixels++
+                }
+            }
+        }
+        assertTrue(
+            "Expected the active Channels filter button to be highlighted (differingPixels=$differingPixels)",
+            differingPixels > 400,
+        )
+    }
+
     private fun luminance(pixel: Int): Int {
         val r = Color.red(pixel)
         val g = Color.green(pixel)
