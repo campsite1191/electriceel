@@ -1,5 +1,6 @@
 package com.campsite1191.cove.ui.components
 
+import androidx.collection.LruCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,11 +33,23 @@ import kotlinx.coroutines.withContext
 
 internal object CardThumbnails {
     private val SIZE_BUCKETS = intArrayOf(360, 720, 1080, 1440, 1920, 2560)
+    private const val MAX_SAMPLED_COLORS = 256
+    private val sampledColors = LruCache<String, Int>(MAX_SAMPLED_COLORS)
 
     /**
      * No size: the source's own
      */
     const val SIZE_ORIGINAL = -1
+
+    fun sampledColor(url: String): Int? = sampledColors.get(url)
+
+    fun cacheSampledColor(url: String, color: Int) {
+        sampledColors.put(url, color)
+    }
+
+    internal fun clearColorCache() {
+        sampledColors.evictAll()
+    }
 
     fun bucketSize(width: Int, height: Int): IntArray {
         if (width <= 0 || height <= 0) {

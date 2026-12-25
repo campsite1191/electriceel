@@ -23,4 +23,14 @@ class CardThumbnailTest {
             CardThumbnails.bucketSize(0, 0)
         )
     }
+
+    @org.junit.Test
+    fun colorCacheStoresAndEvictsByUrl() {
+        CardThumbnails.clearColorCache()
+        CardThumbnails.cacheSampledColor("https://example.com/a.jpg", 0xFF112233.toInt())
+        org.junit.Assert.assertEquals(0xFF112233.toInt(), CardThumbnails.sampledColor("https://example.com/a.jpg"))
+        CardThumbnails.clearColorCache()
+        org.junit.Assert.assertNull(CardThumbnails.sampledColor("https://example.com/a.jpg"))
+    }
+
 }

@@ -148,6 +148,8 @@ fun VideoCard(
     var wasFocused by remember(video) { mutableStateOf(false) }
     val channelShape = CircleShape
     val isOled = LocalIsOledScheme.current
+    val needsStack = isPlaylist
+    val needsDominant = focused && onDominantColor != null && !isOled
 
     val ringAlpha by animateFloatAsState(
         targetValue = if (focused) 1f else 0f,
@@ -320,14 +322,22 @@ fun VideoCard(
                     widthPx = with(density) { thumbWidth.roundToPx() },
                     heightPx = with(density) { thumbHeight.roundToPx() },
                     kind = kind,
-                    onStackColor = { color -> stackColor = Color(color) },
+                    onStackColor = if (needsStack) {
+                        { color -> stackColor = Color(color) }
+                    } else {
+                        null
+                    },
                     onReady = onImageReady,
                     modifier = Modifier.fillMaxSize(),
-                    onDominantColor = { color ->
-                        dominantColor = color
-                        if (focused) {
-                            onDominantColor?.invoke(color)
+                    onDominantColor = if (needsDominant) {
+                        { color ->
+                            dominantColor = color
+                            if (focused) {
+                                onDominantColor?.invoke(color)
+                            }
                         }
+                    } else {
+                        null
                     }
                 )
             }
