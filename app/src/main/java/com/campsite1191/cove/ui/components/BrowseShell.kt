@@ -134,6 +134,9 @@ interface ShellHost {
     fun onKindToggleClicked()
     fun onExpandChanged(fraction: Float)
     fun onFocusContent()
+    fun onTopBarDown() {
+        onFocusContent()
+    }
 
     /**
      * Focus returns to the Search field (the Search top bar slot); Browse hosts keep [onFocusContent].
@@ -415,7 +418,7 @@ private fun TopBar(
                         description = context.getString(if (state.kindToggleShorts) CommonR.string.header_shorts else CommonR.string.context_menu_videos),
                         enabled = state.searchGroupVisible,
                         onClick = host::onKindToggleClicked,
-                        onDown = host::onFocusContent,
+                        onDown = host::onTopBarDown,
                         requester = firstRequester.takeIf { kindFirst }
                     )
                 }
@@ -427,7 +430,7 @@ private fun TopBar(
                         enabled = state.searchGroupVisible,
                         active = state.channelsFilterActive,
                         onClick = host::onChannelsFilterClicked,
-                        onDown = host::onFocusContent,
+                        onDown = host::onTopBarDown,
                         requester = firstRequester.takeIf { filterFirst }
                     )
                 }
@@ -438,7 +441,7 @@ private fun TopBar(
                         description = state.quickToggleDescription,
                         enabled = state.searchGroupVisible,
                         onClick = host::onQuickToggleClicked,
-                        onDown = host::onFocusContent,
+                        onDown = host::onTopBarDown,
                         requester = firstRequester.takeIf { quickFirst }
                     )
                 }

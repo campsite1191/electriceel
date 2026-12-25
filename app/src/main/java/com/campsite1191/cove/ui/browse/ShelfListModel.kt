@@ -20,6 +20,7 @@ class ShelfListModel(
         fun onShelfInserted(position: Int)
         fun onShelfRemoved(position: Int)
         fun onShelvesCleared()
+        fun onShelfChanged() {}
     }
 
     class Shelf internal constructor(
@@ -103,6 +104,7 @@ class ShelfListModel(
         adapter.updateOnFiltered {
             if (adapters[id] === adapter) {
                 updateShelfVisibility(shelvesById[id])
+                listener.onShelfChanged()
             }
         }
 

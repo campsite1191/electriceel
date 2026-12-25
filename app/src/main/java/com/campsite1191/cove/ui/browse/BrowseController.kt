@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
@@ -171,6 +172,15 @@ class BrowseController(context: Context) :
     var accountPickerFocusGen by mutableIntStateOf(0)
         private set
     var contentHasFocus by mutableStateOf(false)
+    var activeFeedFilter by mutableStateOf(FeedFilter.ALL)
+    val showFeedFilterBar: Boolean
+        get() = errorState == null &&
+            (sectionId == MediaGroup.TYPE_HOME || sectionId == MediaGroup.TYPE_SUBSCRIPTIONS) &&
+            (currentSection is ComposeRowsSection || currentSection is GridView)
+    var filterBarFocused by mutableStateOf(false)
+    var focusedFilterChipIndex by mutableIntStateOf(0)
+    var sectionHasFocus by mutableStateOf(false)
+    val filterChipRequesters = List(FeedFilter.entries.size) { FocusRequester() }
 
     private var section: Section?
         get() = currentSection
@@ -262,6 +272,11 @@ class BrowseController(context: Context) :
     fun onBackPressed(): Boolean {
         if (accountPickerAccounts != null) {
             hideAccountPicker()
+            return true
+        }
+
+        if (activeFeedFilter != FeedFilter.ALL) {
+            selectFeedFilter(FeedFilter.ALL)
             return true
         }
 
@@ -490,6 +505,31 @@ class BrowseController(context: Context) :
         focusOnContent()
     }
 
+    override fun onTopBarDown() {
+        if (showFeedFilterBar && focusFilterBar()) {
+            return
+        }
+        focusOnContent()
+    }
+
+    fun selectFeedFilter(filter: FeedFilter) {
+        activeFeedFilter = filter
+        when (val sec = currentSection) {
+            is ComposeRowsSection -> sec.activeFilter = filter
+            is GridView -> sec.activeFilter = filter
+        }
+    }
+
+    fun focusFilterBar(): Boolean {
+        val requester = filterChipRequesters.getOrNull(activeFeedFilter.ordinal) ?: return false
+        return try {
+            requester.requestFocus()
+            true
+        } catch (_: IllegalStateException) {
+            false
+        }
+    }
+
     override fun onSearchClicked() {
         searchPresenter.startSearch(null)
     }
@@ -536,6 +576,50 @@ class BrowseController(context: Context) :
             return false
         }
 
+        if (filterBarFocused) {
+            return when (keyCode) {
+                startKey -> {
+                    if (focusedFilterChipIndex == 0) {
+                        shellController.focusSelected(
+                            if (sectionId != -1) {
+                                sectionId
+                            } else if (railModel.size() > 0) {
+                                railModel.get(0).id
+                            } else {
+                                -1
+                            }
+                        )
+                        true
+                    } else {
+                        false
+                    }
+                }
+
+                KeyEvent.KEYCODE_DPAD_UP -> {
+                    if (shellState.searchGroupVisible &&
+                        (shellState.kindToggleVisible || shellState.channelsFilterVisible || shellState.quickToggleVisible)
+                    ) {
+                        shellController.focusTopBar()
+                    }
+                    true
+                }
+
+                KeyEvent.KEYCODE_DPAD_DOWN -> {
+                    val hasVisible = when (val sec = section) {
+                        is ComposeRowsSection -> sec.hasVisibleContent
+                        is GridView -> sec.hasVisibleContent
+                        else -> !isEmpty()
+                    }
+                    if (hasVisible) {
+                        focusOnContent()
+                    }
+                    true
+                }
+
+                else -> false
+            }
+        }
+
         if (keyCode == startKey && isAtStartEdge) {
             val section = section
             if (section is SideListView && section.onStartEdge()) {
@@ -555,7 +639,10 @@ class BrowseController(context: Context) :
             return true
         }
 
-        if (keyCode == KeyEvent.KEYCODE_DPAD_UP && contentHasFocus && isAtTopEdge) {
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP && sectionHasFocus && isAtTopEdge) {
+            if (showFeedFilterBar && focusFilterBar()) {
+                return true
+            }
             // The first top-bar button takes the focus; pages without one keep it where it is
             if (shellState.searchGroupVisible &&
                 (shellState.kindToggleVisible || shellState.channelsFilterVisible || shellState.quickToggleVisible)
@@ -621,6 +708,9 @@ class BrowseController(context: Context) :
 
     private fun showSection(section: BrowseSection) {
         accountPickerAccounts = null
+        activeFeedFilter = FeedFilter.ALL
+        filterBarFocused = false
+        focusedFilterChipIndex = 0
 
         sectionId = section.id
         shellState.selectedId = sectionId

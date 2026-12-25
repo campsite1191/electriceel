@@ -5,6 +5,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.graphicsLayer
@@ -107,6 +109,16 @@ class GridView(
     internal var onFocusStateChanged: ((Boolean) -> Unit)? = null
     private var gridFocused = false
     val hasGridFocus: Boolean get() = gridFocused
+    var activeFilter: FeedFilter = FeedFilter.ALL
+        set(value) {
+            if (field != value) {
+                field = value
+                selectedIndex = 0
+                publish()
+            }
+        }
+    val hasVisibleContent: Boolean
+        get() = _state.value.videos.isNotEmpty()
     internal var contentStartPx by mutableIntStateOf(contentLeftPx)
         private set
     internal var messageText by mutableStateOf<String?>(null)
@@ -295,12 +307,15 @@ class GridView(
     }
 
     override fun focusContent(): Boolean {
-        if (isEmpty()) {
-            pendingFocusWhenReady = true
+        val visibleVideos = _state.value.videos
+        if (visibleVideos.isEmpty()) {
+            if (adapter.isEmpty()) {
+                pendingFocusWhenReady = true
+            }
             return false
         }
 
-        val index = selectedIndex.coerceIn(0, adapter.size() - 1)
+        val index = selectedIndex.coerceIn(0, visibleVideos.lastIndex)
         selectedIndex = index
         focusRequests.value = GridFocusRequest(index, ++focusGeneration)
         return true
@@ -353,10 +368,11 @@ class GridView(
                 onFocusStateChanged?.invoke(true)
             }
             selectedIndex = index
-            val video = adapter.get(index) as? Video ?: return
+            val visibleVideos = _state.value.videos
+            val video = visibleVideos.getOrNull(index) ?: return
             presenter.onVideoItemSelected(video)
 
-            if (index > adapter.size() - ViewUtil.GRID_SCROLL_CONTINUE_NUM) {
+            if (index >= visibleVideos.size - ViewUtil.GRID_SCROLL_CONTINUE_NUM && adapter.size() > 0) {
                 val last = adapter.get(adapter.size() - 1) as? Video
                 if (last != null) {
                     presenter.onScrollEnd(last)
@@ -384,7 +400,12 @@ class GridView(
         }
 
         scope.launch {
-            val videos = adapter.all.toImmutableList()
+            val filter = activeFilter
+            val videos = if (filter == FeedFilter.ALL) {
+                adapter.all.toImmutableList()
+            } else {
+                adapter.all.filter { filter.matches(it) }.toImmutableList()
+            }
             _state.update { previous -> previous.copy(videos = videos, revision = previous.revision + 1) }
 
             if (selectedIndex >= videos.size && videos.isNotEmpty()) {
@@ -481,50 +502,63 @@ private fun GridContent(section: GridView) {
             // One snapshot for the keys and the items: the state can change while the grid composes, and
             // a key lambda left from another frame would index past its keys (IndexOutOfBoundsException)
             val videos = state.videos
-            val keys = remember(videos) { videoKeys(videos) }
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(columns),
-                state = gridState,
-                contentPadding = PaddingValues(start = startDp, end = endDp, top = maxOf(topMarginDp, 12.dp), bottom = 32.dp),
-                horizontalArrangement = Arrangement.spacedBy(with(density) { gapPx.toDp() }),
-                verticalArrangement = Arrangement.spacedBy(24.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                items(
-                    count = videos.size,
-                    key = { index -> keys[index] }
-                ) { index ->
-                    val video = videos[index]
-                    val requester = remember(index) { FocusRequester() }
-                    val isTarget = focusRequest?.index == index
+            if (section.activeFilter != FeedFilter.ALL && videos.isEmpty() && !section.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = resources.getString(R.string.browse_filter_empty, section.activeFilter.label.lowercase()),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else {
+                val keys = remember(videos) { videoKeys(videos) }
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(columns),
+                    state = gridState,
+                    contentPadding = PaddingValues(start = startDp, end = endDp, top = maxOf(topMarginDp, 12.dp), bottom = 32.dp),
+                    horizontalArrangement = Arrangement.spacedBy(with(density) { gapPx.toDp() }),
+                    verticalArrangement = Arrangement.spacedBy(24.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    items(
+                        count = videos.size,
+                        key = { index -> keys[index] }
+                    ) { index ->
+                        val video = videos[index]
+                        val requester = remember(index) { FocusRequester() }
+                        val isTarget = focusRequest?.index == index
 
-                    LaunchedEffect(isTarget, index, focusRequest?.generation) {
-                        if (!isTarget) {
-                            return@LaunchedEffect
-                        }
-                        repeat(15) {
-                            try {
-                                requester.requestFocus()
-                                section.onFocusRequestHandled(index)
+                        LaunchedEffect(isTarget, index, focusRequest?.generation) {
+                            if (!isTarget) {
                                 return@LaunchedEffect
-                            } catch (e: IllegalStateException) {
-                                withFrameNanos { }
+                            }
+                            repeat(15) {
+                                try {
+                                    requester.requestFocus()
+                                    section.onFocusRequestHandled(index)
+                                    return@LaunchedEffect
+                                } catch (e: IllegalStateException) {
+                                    withFrameNanos { }
+                                }
                             }
                         }
-                    }
 
-                    VideoCard(
-                        video = video,
-                        thumbWidth = with(density) { section.tileWidth().toDp() },
-                        thumbHeight = with(density) { section.tileHeight().toDp() },
-                        textAreaHeight = textAreaDp,
-                        revision = state.revision,
-                        onClick = { section.onCardClicked(video) },
-                        onLongClick = { section.onCardLongClicked(video) },
-                        onFocusChanged = { focused -> section.onCardFocusChanged(index, focused) },
-                        focusRequester = requester,
-                        onDominantColor = section.onAmbientColorChanged
-                    )
+                        VideoCard(
+                            video = video,
+                            thumbWidth = with(density) { section.tileWidth().toDp() },
+                            thumbHeight = with(density) { section.tileHeight().toDp() },
+                            textAreaHeight = textAreaDp,
+                            revision = state.revision,
+                            onClick = { section.onCardClicked(video) },
+                            onLongClick = { section.onCardLongClicked(video) },
+                            onFocusChanged = { focused -> section.onCardFocusChanged(index, focused) },
+                            focusRequester = requester,
+                            onDominantColor = section.onAmbientColorChanged
+                        )
+                    }
                 }
             }
         }

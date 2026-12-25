@@ -4,8 +4,12 @@ package com.campsite1191.cove.ui.browse
 
 import android.os.Bundle
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -15,10 +19,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.unit.dp
 import com.campsite1191.cove.R
 import com.campsite1191.cove.di.AccountSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
@@ -38,6 +44,7 @@ import com.campsite1191.cove.di.ViewManagerEntryPoint
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint
 import com.campsite1191.cove.di.YTSignInEntryPoint
 import com.campsite1191.cove.ui.components.BrowseShell
+import com.campsite1191.cove.ui.components.CoveFilterChip
 import com.campsite1191.cove.ui.components.CoveTheme
 import com.campsite1191.cove.ui.components.ExpressiveLoadingIndicator
 import com.campsite1191.cove.ui.navigation.DestinationHandle
@@ -126,10 +133,45 @@ private fun BrowseScreen(controller: BrowseController) {
                     if (error != null) {
                         error.Content()
                     } else {
-                        val sec = controller.currentSection
-                        if (sec != null) {
-                            key(sec) {
-                                sec.Content()
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            if (controller.showFeedFilterBar) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(start = contentLeft, end = gridEndMargin, top = 4.dp, bottom = 8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    FeedFilter.entries.forEachIndexed { index, filter ->
+                                        CoveFilterChip(
+                                            label = filter.label,
+                                            selected = controller.activeFeedFilter == filter,
+                                            onClick = { controller.selectFeedFilter(filter) },
+                                            modifier = Modifier.focusRequester(controller.filterChipRequesters[index]),
+                                            onFocusChanged = { focused ->
+                                                if (focused) {
+                                                    controller.filterBarFocused = true
+                                                    controller.focusedFilterChipIndex = index
+                                                } else if (controller.focusedFilterChipIndex == index) {
+                                                    controller.filterBarFocused = false
+                                                }
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth()
+                                    .onFocusChanged { controller.sectionHasFocus = it.hasFocus }
+                            ) {
+                                val sec = controller.currentSection
+                                if (sec != null) {
+                                    key(sec) {
+                                        sec.Content()
+                                    }
+                                }
                             }
                         }
                     }

@@ -1216,4 +1216,5 @@
 <string name="proxy_password_hint">Leave empty if the proxy asks for none</string>
 <string name="proxy_not_set">not set</string>
 <string name="proxy_invalid_port">The port must be a number from 1 to 65535</string>
+<string name="browse_filter_empty">No %1$s videos in this feed</string>
 </resources>

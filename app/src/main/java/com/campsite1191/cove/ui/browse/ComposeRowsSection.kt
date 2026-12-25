@@ -9,6 +9,7 @@ import android.content.Context
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,6 +34,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
@@ -137,6 +139,15 @@ class ComposeRowsSection(
     private var focusedItemIndex = 0
     private var focusedCardKey: String? = null
     private val lastFocusedItemByShelf = mutableMapOf<Int, Int>()
+    var activeFilter: FeedFilter = FeedFilter.ALL
+        set(value) {
+            if (field != value) {
+                field = value
+                publish()
+            }
+        }
+    val hasVisibleContent: Boolean
+        get() = _state.value.shelves.isNotEmpty()
     private val shelfIds = IdentityHashMap<Any, Int>()
     private val adaptersByShelfKey = HashMap<Int, VideoGroupObjectAdapter>()
     private var nextShelfId = 0
@@ -387,8 +398,17 @@ class ComposeRowsSection(
 
         scope.launch {
             val nextAdapters = HashMap<Int, VideoGroupObjectAdapter>(model.size())
-            val shelves = (0 until model.size()).map { index ->
+            val filter = activeFilter
+            val shelves = (0 until model.size()).mapNotNull { index ->
                 val shelf = model.get(index)
+                val filteredVideos = if (filter == FeedFilter.ALL) {
+                    shelf.adapter.all
+                } else {
+                    shelf.adapter.all.filter { filter.matches(it) }
+                }
+                if (filter != FeedFilter.ALL && filteredVideos.isEmpty()) {
+                    return@mapNotNull null
+                }
                 // By adapter identity, numbered once: an identity hash can collide, and a lazy key must be unique
                 val shelfKey = shelfIds.getOrPut(shelf.adapter) { nextShelfId++ }
                 nextAdapters[shelfKey] = shelf.adapter
@@ -396,7 +416,7 @@ class ComposeRowsSection(
                     key = shelfKey,
                     title = shelf.title,
                     shorts = shelf.isShorts,
-                    videos = shelf.adapter.all.toImmutableList()
+                    videos = filteredVideos.toImmutableList()
                 )
             }.toImmutableList()
             adaptersByShelfKey.clear()
@@ -444,27 +464,40 @@ internal fun RowsContent(section: ComposeRowsSection) {
     }
 
     CompositionLocalProvider(LocalBringIntoViewSpec provides NoOpBringIntoViewSpec) {
-        LazyColumn(
-            state = listState,
-            contentPadding = PaddingValues(bottom = 32.dp),
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(shelfSpacing)
-        ) {
-            itemsIndexed(
-                items = state.shelves,
-                // The adapter isn't Bundle-saveable: a lazy item's key is saved with its state (SaveableStateHolder)
-                key = { _, shelf -> shelf.key }
-            ) { index, shelf ->
-                CompositionLocalProvider(LocalBringIntoViewSpec provides defaultBringIntoViewSpec) {
-                    ShelfRow(
-                        section = section,
-                        shelf = shelf,
-                        shelfIndex = index,
-                        enlargeRow = index == state.focusedShelf && section.enlargeFocused,
-                        hideShelfHeader = section.shelfHeaderInTopBar && (index == 0 || index == state.focusedShelf),
-                        revision = state.revision,
-                        focusRequest = focusRequest
-                    )
+        if (section.activeFilter != FeedFilter.ALL && state.shelves.isEmpty() && !section.isEmpty()) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = resources.getString(R.string.browse_filter_empty, section.activeFilter.label.lowercase()),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
+            LazyColumn(
+                state = listState,
+                contentPadding = PaddingValues(bottom = 32.dp),
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(shelfSpacing)
+            ) {
+                itemsIndexed(
+                    items = state.shelves,
+                    // The adapter isn't Bundle-saveable: a lazy item's key is saved with its state (SaveableStateHolder)
+                    key = { _, shelf -> shelf.key }
+                ) { index, shelf ->
+                    CompositionLocalProvider(LocalBringIntoViewSpec provides defaultBringIntoViewSpec) {
+                        ShelfRow(
+                            section = section,
+                            shelf = shelf,
+                            shelfIndex = index,
+                            enlargeRow = index == state.focusedShelf && section.enlargeFocused,
+                            hideShelfHeader = section.shelfHeaderInTopBar && (index == 0 || index == state.focusedShelf),
+                            revision = state.revision,
+                            focusRequest = focusRequest
+                        )
+                    }
                 }
             }
         }
