@@ -1,36 +1,15 @@
 package com.campsite1191.cove.util
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
-import android.text.Editable
 import android.text.InputType
 import android.text.method.DigitsKeyListener
-import android.view.Gravity
-import android.view.KeyEvent
-import android.view.View
-import android.view.ViewGroup
-import android.widget.LinearLayout
-import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import androidx.annotation.VisibleForTesting
-import androidx.core.content.ContextCompat
-import android.content.res.ColorStateList
-import androidx.appcompat.app.AlertDialog
-import com.campsite1191.cove.R
-import com.campsite1191.cove.util.helpers.KeyHelpers
-import com.campsite1191.cove.util.helpers.MessageHelpers
+import com.campsite1191.cove.ui.dialogs.ComposeEditDialog
 
 class SimpleEditDialog private constructor() {
     fun interface OnChange {
         fun onChange(newValue: String): Boolean
-    }
-
-    /**
-     * The look of the dialogs shown without one: set by the app at start, which owns its UI.
-     */
-    fun interface LookProvider {
-        fun create(context: Context): DialogLook
     }
 
     companion object {
@@ -59,8 +38,6 @@ class SimpleEditDialog private constructor() {
          */
         @VisibleForTesting
         const val LIST_LINE_SEPARATOR = ", "
-
-        var lookProvider: LookProvider? = null
 
         fun show(context: Context?, dialogTitle: String, defaultValue: String?, onChange: OnChange) {
             show(context, dialogTitle, dialogTitle, defaultValue, onChange, null)
@@ -145,7 +122,7 @@ class SimpleEditDialog private constructor() {
          * As [showUrl], in the look of the screen it's shown on (e.g. the custom theme
          * editor's), not the skin's
          */
-        fun showUrl(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange, look: DialogLook?) {
+        fun showUrl(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange, look: Any? = null) {
             show(
                 context, dialogTitle, dialogHint, defaultValue, onChange, null,
                 InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, null, NO_MICROPHONE,
@@ -201,124 +178,26 @@ class SimpleEditDialog private constructor() {
             onDismiss: Runnable?,
             inputType: Int,
             characters: String?,
-            privateImeOptions: String?,
+            @Suppress("UNUSED_PARAMETER") privateImeOptions: String?,
             isEmptyAllowed: Boolean,
             isSearch: Boolean,
-            look: DialogLook?,
+            @Suppress("UNUSED_PARAMETER") look: Any?,
             pasteLineSeparator: String
         ) {
-            val dialogLook = look ?: context?.let { lookProvider?.create(it) }
             val dialogContext = requireNotNull(context)
-            val builder = AlertDialog.Builder(dialogContext, dialogLook?.theme ?: com.campsite1191.cove.R.style.AppDialog)
-            val padding = (10 * dialogContext.resources.displayMetrics.scaledDensity).toInt()
-            val editField = EditText(dialogContext).apply {
-                id = R.id.simple_edit_value
-                setHint(R.string.simple_edit_value_hint)
-                setImeOptions(EditorInfo.IME_ACTION_DONE)
-                setTextColor(ContextCompat.getColor(dialogContext, R.color.dialog_text_color))
-                setHintTextColor(ContextCompat.getColor(dialogContext, R.color.white_20))
-                backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(dialogContext, R.color.dialog_text_color))
-            }
-            val contentView: View = LinearLayout(dialogContext).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setPadding(padding, padding, padding, padding)
-                addView(editField, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-            }
-
-            if (characters != null) {
-                setCharacters(editField, characters, inputType)
-            } else if (inputType != InputType.TYPE_NULL) {
-                editField.setInputType(inputType)
-            } else {
-                editField.setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI or InputType.TYPE_TEXT_VARIATION_PERSON_NAME)
-            }
-
-            if (isSearch) {
-                TypingCorrection.applySearchSetting(editField)
-            }
-
-            if (privateImeOptions != null) {
-                editField.setPrivateImeOptions(privateImeOptions)
-            }
-
-            KeyHelpers.fixShowKeyboard(editField)
-
-            editField.setText(defaultValue)
-            editField.setHint(dialogHint)
-            editField.setNextFocusDownId(android.R.id.button1) // OK button
-
-            if (defaultValue != null) { // move cursor to the end
-                editField.setSelection(defaultValue.length)
-            }
-
-            // keep empty, will override below.
-            // https://stackoverflow.com/a/15619098/5379584
-            val configDialog = builder
-                .setTitle(dialogTitle)
-                .setView(contentView)
-                .setPositiveButton(android.R.string.ok) { _, _ -> }
-                .setNegativeButton(android.R.string.cancel) { _, _ -> }
-                // The remote has no way to paste into the field
-                .setNeutralButton(android.R.string.paste) { _, _ -> }
-                .create()
-
-            if (onDismiss != null) {
-                configDialog.setOnDismissListener { onDismiss.run() }
-            }
-
-            // Enter presses OK, whether the keyboard sends an action or the Enter key itself (e.g. a hardware keyboard)
-            editField.setOnEditorActionListener { _, actionId, event ->
-                val isEnterKey = event != null && event.keyCode == KeyEvent.KEYCODE_ENTER
-
-                if (actionId != EditorInfo.IME_ACTION_DONE && actionId != EditorInfo.IME_ACTION_NEXT && !isEnterKey) {
-                    return@setOnEditorActionListener false
-                }
-
-                // Once per press: the key comes down and up, and a keyboard might send the action and the key both
-                if ((event == null || event.action == KeyEvent.ACTION_DOWN) && configDialog.isShowing) {
-                    configDialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
-                }
-
-                true
-            }
-
-            try {
-                configDialog.show()
-            } catch (e: RuntimeException) {
-                // BadTokenException: Unable to add window -- token null is not for an application
-                // RuntimeException: InputChannel is not initialized
-                e.printStackTrace()
-                MessageHelpers.showMessage(context, e.message)
-                return
-            }
-
-            configDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val newValue = editField.text.toString()
-
-                if (newValue.isEmpty() && !isEmptyAllowed) {
-                    // Empty fields not allowed
-                    editField.setHint(R.string.enter_value)
-                    return@setOnClickListener
-                }
-
-                val dismiss = onChange.onChange(newValue)
-
-                if (dismiss) {
-                    configDialog.dismiss()
-                }
-            }
-
-            configDialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener { configDialog.dismiss() }
-
-            // Stays open: the pasted text can be checked before OK
-            configDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { paste(context, editField, pasteLineSeparator) }
-
-            if (dialogLook != null) {
-                dialogLook.apply(configDialog, contentView as ViewGroup)
-            }
-
-            // editField.setNextFocusDownId(configDialog.getButton(AlertDialog.BUTTON_POSITIVE).getId()); // OK button
+            ComposeEditDialog.show(
+                context = dialogContext,
+                dialogTitle = dialogTitle,
+                dialogHint = dialogHint,
+                defaultValue = defaultValue,
+                onChange = onChange,
+                onDismiss = onDismiss,
+                inputType = inputType,
+                characters = characters,
+                isEmptyAllowed = isEmptyAllowed,
+                isSearch = isSearch,
+                pasteLineSeparator = pasteLineSeparator
+            )
         }
 
         /**
@@ -329,30 +208,6 @@ class SimpleEditDialog private constructor() {
         fun setCharacters(editField: EditText, characters: String, inputType: Int) {
             editField.setKeyListener(DigitsKeyListener.getInstance(characters))
             editField.setRawInputType(inputType)
-        }
-
-        /**
-         * Puts the clipboard's text in place of the selection, or at the cursor
-         */
-        private fun paste(context: Context?, editField: EditText, lineSeparator: String) {
-            val clipboard = context?.let { ContextCompat.getSystemService(it, ClipboardManager::class.java) }
-            val clip: ClipData? = clipboard?.primaryClip
-            val text: CharSequence? = if (clip != null && clip.itemCount > 0) clip.getItemAt(0).coerceToText(context) else null
-            val pasted = toOneLine(text, lineSeparator)
-
-            if (pasted.isEmpty()) {
-                MessageHelpers.showMessage(context, R.string.clipboard_empty)
-                return
-            }
-
-            val editable: Editable = editField.text
-            // -1 when the field never had the cursor
-            val start = Math.max(0, Math.min(editField.selectionStart, editField.selectionEnd))
-            val end = Math.max(0, Math.max(editField.selectionStart, editField.selectionEnd))
-
-            editable.replace(start, end, pasted)
-            editField.setSelection(start + pasted.length)
-            editField.requestFocus()
         }
 
         /**

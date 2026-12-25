@@ -19,9 +19,7 @@ import com.campsite1191.cove.media.googlecommon.common.js.WebViewJsHost
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.playback.exoplayer.PlayerMediaSourceFactory
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
-import com.campsite1191.cove.ui.dialogs.DialogLook
 import com.campsite1191.cove.util.ImageRefresh
-import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.util.proxy.ProxySettings
@@ -53,8 +51,6 @@ class MainApplication :
         setupGlobalExceptionHandler()
         // The versions of the images that changed, read off the main thread before a card needs them (see ImageRefresh)
         ImageRefresh.init(this)
-        // The app's own dialogs take the look of the app: the shared code has no UI of its own
-        SimpleEditDialog.lookProvider = SimpleEditDialog.LookProvider(DialogLook::ofScheme)
         setupViewManager()
 
         // A change of what the filters hide or mark shows at once on the cards of every screen (see ShownVideoFilter)
