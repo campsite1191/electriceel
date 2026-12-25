@@ -70,6 +70,7 @@ class AiSListManager @Inject constructor(
     // Lowercase handles of the channels reported from this device, the most recent last
     private val reportedChannels: MutableSet<String> = LinkedHashSet()
     private val reportedChannelsLock = ReentrantLock()
+    private val handlesLock = ReentrantLock()
 
     // Channel name -> the handles of its channels (one, or one per channel of a collaboration) -> their channel ids or null
     private val handlesByAuthor: ConcurrentHashMap<String, Map<String, String>> = ConcurrentHashMap()
@@ -349,9 +350,11 @@ class AiSListManager @Inject constructor(
     fun resolveHandles(videoIdByKey: Map<String, String>): Flow<Boolean> {
         val unknown = LinkedHashMap<String, String>()
 
-        for ((key, videoId) in videoIdByKey) {
-            if (!handlesByAuthor.containsKey(key)) {
-                unknown[key] = videoId
+        handlesLock.withLock {
+            for ((key, videoId) in videoIdByKey) {
+                if (!handlesByAuthor.containsKey(key)) {
+                    unknown[key] = videoId
+                }
             }
         }
 
@@ -391,9 +394,11 @@ class AiSListManager @Inject constructor(
 
         val batched = LinkedHashMap<String, String>()
 
-        for ((key, videoId) in videoIdByKey) {
-            if (!runningLookups.containsKey(key)) {
-                batched[key] = videoId
+        handlesLock.withLock {
+            for ((key, videoId) in videoIdByKey) {
+                if (!handlesByAuthor.containsKey(key) && !runningLookups.containsKey(key)) {
+                    batched[key] = videoId
+                }
             }
         }
 
@@ -408,16 +413,18 @@ class AiSListManager @Inject constructor(
             }
             .cacheIn(scope)
 
-        for ((key, videoId) in batched) {
-            runningLookups.computeIfAbsent(key) {
-                createLookup(
-                    key,
-                    batch.flatMapConcat { found ->
-                        val handles = getBatchHandles(key, found[videoId])
+        handlesLock.withLock {
+            for ((key, videoId) in batched) {
+                runningLookups.computeIfAbsent(key) {
+                    createLookup(
+                        key,
+                        batch.flatMapConcat { found ->
+                            val handles = getBatchHandles(key, found[videoId])
 
-                        if (handles != null) flowOf(handles) else handleLookup.getChannelHandles(videoId)
-                    }
-                )
+                            if (handles != null) flowOf(handles) else handleLookup.getChannelHandles(videoId)
+                        }
+                    )
+                }
             }
         }
     }
@@ -467,8 +474,12 @@ class AiSListManager @Inject constructor(
     /**
      * One lookup per channel name at a time, shared by the groups that need it
      */
-    private fun getHandleLookup(author: String, videoId: String?): Flow<Map<String, String>> = runningLookups.computeIfAbsent(author) {
-        createLookup(author, handleLookup.getChannelHandles(videoId))
+    private fun getHandleLookup(author: String, videoId: String?): Flow<Map<String, String>> = handlesLock.withLock {
+        handlesByAuthor[author]?.let { return@withLock flowOf(it) }
+        runningLookups[author]?.let { return@withLock it }
+        val created = createLookup(author, handleLookup.getChannelHandles(videoId))
+        runningLookups[author] = created
+        created
     }
 
     /**
@@ -481,13 +492,16 @@ class AiSListManager @Inject constructor(
             emit(NO_HANDLES)
         }
         .onEach { handles ->
-            handlesByAuthor[author] = handles
+            handlesLock.withLock {
+                handlesByAuthor[author] = handles
+                runningLookups.remove(author)
+            }
 
             if (handles.isNotEmpty()) {
                 Utils.postDelayed(saveHandles, SAVE_DELAY_MS)
             }
         }
-        .onCompletion { runningLookups.remove(author) }
+        .onCompletion { handlesLock.withLock { runningLookups.remove(author) } }
         .cacheIn(scope)
 
     private fun restoreHandles() {
@@ -655,8 +669,10 @@ class AiSListManager @Inject constructor(
     fun updateHandleLookupForTesting(lookup: HandleLookup) {
         handleLookup = lookup
         batchHandleLookup = null
-        handlesByAuthor.clear()
-        runningLookups.clear()
+        handlesLock.withLock {
+            handlesByAuthor.clear()
+            runningLookups.clear()
+        }
     }
 
     /**

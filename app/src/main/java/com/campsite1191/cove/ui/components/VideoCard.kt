@@ -90,7 +90,7 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.controllers.VideoLoaderController
 import com.campsite1191.cove.ui.components.Theme
 import com.campsite1191.cove.ui.components.CardMetadata
-import com.campsite1191.cove.ui.components.VideoCardView as LegacyCard
+import com.campsite1191.cove.ui.components.VideoCardKinds
 import com.campsite1191.cove.ui.widgets.embedplayer.EmbedPlayerView
 import com.campsite1191.cove.util.ClickbaitRemover
 import kotlinx.coroutines.delay
@@ -127,10 +127,10 @@ fun VideoCard(
     val motionScheme = MaterialTheme.motionScheme
     val resources = LocalResources.current
     fun dimenDp(id: Int): Dp = with(density) { resources.getDimension(id).toDp() }
-    val kind = LegacyCard.kindOf(video)
-    val isChannel = kind == LegacyCard.KIND_CHANNEL
-    val isTab = kind == LegacyCard.KIND_TAB
-    val isPlaylist = kind == LegacyCard.KIND_PLAYLIST
+    val kind = VideoCardKinds.kindOf(video)
+    val isChannel = kind == VideoCardKinds.KIND_CHANNEL
+    val isTab = kind == VideoCardKinds.KIND_TAB
+    val isPlaylist = kind == VideoCardKinds.KIND_PLAYLIST
 
     val mainUiData = remember(context) { MainUIDataEntryPoint.from(context) }
     val titleAutoScroll = mainUiData.isCardTextAutoScrollEnabled
@@ -213,7 +213,7 @@ fun VideoCard(
     }
 
     LaunchedEffect(focused, video.videoId, previewType, kind) {
-        if (focused && kind == LegacyCard.KIND_VIDEO && !video.videoId.isNullOrEmpty()) {
+        if (focused && kind == VideoCardKinds.KIND_VIDEO && !video.videoId.isNullOrEmpty()) {
             wasFocused = true
             if (previewType != MainUIData.CARD_PREVIEW_DISABLED) {
                 delay(PREVIEW_START_DELAY_MS)
@@ -434,7 +434,7 @@ fun VideoCard(
                     }
                 }
 
-                if (progress > 0f && kind == LegacyCard.KIND_VIDEO) {
+                if (progress > 0f && kind == VideoCardKinds.KIND_VIDEO) {
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomStart)

@@ -281,10 +281,6 @@ class BrowseController(context: Context) :
     // BrowseView
 
     override fun addSection(index: Int, section: BrowseSection) {
-        if (section == null) {
-            return
-        }
-
         val existing = railModel.indexOf(section.id)
 
         if (existing != -1 && (index == -1 || existing == index)) {
@@ -295,12 +291,8 @@ class BrowseController(context: Context) :
         updateRailModel()
     }
 
-    override fun removeSection(section: BrowseSection) {
-        if (section == null) {
-            return
-        }
-
-        railModel.remove(section.id)
+    override fun removeSection(category: BrowseSection) {
+        railModel.remove(category.id)
         updateRailModel()
     }
 
@@ -321,7 +313,7 @@ class BrowseController(context: Context) :
 
     override fun updateSection(group: VideoGroup) {
         // Fast scrolling in the rail: drop late results of a section that isn't shown anymore
-        if (group != null && !isShown(group.section)) {
+        if (!isShown(group.section)) {
             return
         }
 
@@ -336,7 +328,7 @@ class BrowseController(context: Context) :
     }
 
     override fun updateSection(group: SettingsGroup) {
-        if (group != null && !isShown(group.category)) {
+        if (!isShown(group.category)) {
             return
         }
 
@@ -366,10 +358,6 @@ class BrowseController(context: Context) :
     }
 
     override fun selectSectionItem(item: Video) {
-        if (item == null) {
-            return
-        }
-
         pendingItem = item
         pendingItemIndex = -1
         applyPendingSelection()
@@ -408,7 +396,7 @@ class BrowseController(context: Context) :
 
     override fun recreateSection(section: BrowseSection) {
         // The page shown, made again for its type: it loads it (see showSection)
-        if (section != null && section.id == sectionId) {
+        if (section.id == sectionId) {
             showSection(section)
         }
     }

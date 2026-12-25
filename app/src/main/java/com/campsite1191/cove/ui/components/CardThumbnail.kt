@@ -26,7 +26,7 @@ import coil3.size.Scale
 import coil3.toBitmap
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.ui.components.Theme
-import com.campsite1191.cove.ui.components.VideoCardView
+import com.campsite1191.cove.ui.components.VideoCardKinds
 import com.campsite1191.cove.util.ImageRefresh
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -69,7 +69,7 @@ internal fun CardThumbnail(
     modifier: Modifier = Modifier,
     onDominantColor: ((Color) -> Unit)? = null
 ) {
-    if (kind == VideoCardView.KIND_TAB) {
+    if (kind == VideoCardKinds.KIND_TAB) {
         return
     }
 

@@ -44,7 +44,7 @@ import com.campsite1191.cove.ui.components.Tiles
 import com.campsite1191.cove.ui.components.CoveTheme
 import com.campsite1191.cove.ui.components.VideoCard
 import com.campsite1191.cove.ui.components.videoKeys
-import com.campsite1191.cove.ui.components.VideoCardView as LegacyCard
+import com.campsite1191.cove.ui.components.VideoCardKinds
 import com.campsite1191.cove.util.ViewUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -237,7 +237,7 @@ class GridView(
     private fun applyContentKind(group: VideoGroup) {
         val first = group.videos?.firstOrNull() ?: return
 
-        if (LegacyCard.kindOf(first) != LegacyCard.KIND_CHANNEL || channelGrid) {
+        if (VideoCardKinds.kindOf(first) != VideoCardKinds.KIND_CHANNEL || channelGrid) {
             return
         }
 

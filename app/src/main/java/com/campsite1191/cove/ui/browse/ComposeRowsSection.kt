@@ -45,7 +45,7 @@ import com.campsite1191.cove.ui.components.sentenceCase
 import com.campsite1191.cove.ui.components.CoveTheme
 import com.campsite1191.cove.ui.components.VideoCard
 import com.campsite1191.cove.ui.components.videoKeys
-import com.campsite1191.cove.ui.components.VideoCardView as LegacyCard
+import com.campsite1191.cove.ui.components.VideoCardKinds
 import com.campsite1191.cove.util.RowContinuation
 import java.util.IdentityHashMap
 import kotlin.math.ceil
@@ -447,10 +447,10 @@ private fun ShelfRow(
     val shorts = shelf.shorts
 
     fun thumbnailHeightResource(video: Video): Int {
-        val itemKind = LegacyCard.kindOf(video)
+        val itemKind = VideoCardKinds.kindOf(video)
         return when {
-            itemKind == LegacyCard.KIND_CHANNEL -> R.dimen.channel_tile_size
-            itemKind == LegacyCard.KIND_TAB -> R.dimen.tab_tile_height
+            itemKind == VideoCardKinds.KIND_CHANNEL -> R.dimen.channel_tile_size
+            itemKind == VideoCardKinds.KIND_TAB -> R.dimen.tab_tile_height
             shorts -> R.dimen.shorts_tile_height
             enlargeRow -> R.dimen.tile_thumb_height_focused_row
             else -> R.dimen.tile_thumb_height_row
@@ -462,8 +462,8 @@ private fun ShelfRow(
             with(density) { section.scaleTileSize(Tiles.size(context, thumbnailHeightResource(video))).toDp() }
         } ?: 0.dp
     }
-    val kind = shelf.videos.firstOrNull()?.let { LegacyCard.kindOf(it) } ?: LegacyCard.KIND_VIDEO
-    val ringRoom = if (kind == LegacyCard.KIND_TAB) {
+    val kind = shelf.videos.firstOrNull()?.let { VideoCardKinds.kindOf(it) } ?: VideoCardKinds.KIND_VIDEO
+    val ringRoom = if (kind == VideoCardKinds.KIND_TAB) {
         with(density) { ceil(resources.getDimension(R.dimen.focus_ring_inset)).toDp() }
     } else {
         0.dp
@@ -518,9 +518,9 @@ private fun ShelfRow(
                 items = shelfVideos,
                 key = { index, _ -> keys[index] }
             ) { itemIndex, video ->
-                val kindOfVideo = LegacyCard.kindOf(video)
-                val isChannel = kindOfVideo == LegacyCard.KIND_CHANNEL
-                val isTab = kindOfVideo == LegacyCard.KIND_TAB
+                val kindOfVideo = VideoCardKinds.kindOf(video)
+                val isChannel = kindOfVideo == VideoCardKinds.KIND_CHANNEL
+                val isTab = kindOfVideo == VideoCardKinds.KIND_TAB
                 val widthRes = when {
                     isChannel -> R.dimen.channel_tile_size
                     isTab -> R.dimen.tab_tile_width

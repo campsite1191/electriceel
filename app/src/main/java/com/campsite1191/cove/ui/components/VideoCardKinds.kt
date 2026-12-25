@@ -6,7 +6,7 @@ import com.campsite1191.cove.model.Video
 /**
  * Card kinds of a [Video], shared by the Compose card renderers.
  */
-internal object VideoCardView {
+internal object VideoCardKinds {
     const val KIND_VIDEO = 0
     const val KIND_PLAYLIST = 1
     const val KIND_CHANNEL = 2

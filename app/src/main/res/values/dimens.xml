@@ -23,8 +23,6 @@
 
     <!-- Card view default size -->
     <!--
-    <dimen name="lb_basic_card_title_text_size">14sp</dimen>
-    <dimen name="lb_basic_card_content_text_size">12sp</dimen>
     -->
 
     <!-- Search items left margin (except first one). Original value: 70dp -->
@@ -36,11 +34,9 @@
 
     <!-- Decrease Browse fragment content top padding. -->
     <!-- Old value: 167dp -->
-    <dimen name="lb_browse_rows_margin_top">130dp</dimen>
 
     <!-- Increase this value to hide left strip from Browse fragment (when headers collapsed) -->
     <!-- Old value: 238dp -->
-    <dimen name="lb_browse_rows_margin_start">265dp</dimen>
 
     <!-- Increase player time text size -->
     <dimen name="lb_playback_controls_time_text_size">16sp</dimen>
@@ -52,7 +48,6 @@
 
     <!-- MOD: Make the legacy card's corners rounded -->
 
-    <dimen name="lb_rounded_rect_corner_radius">12dp</dimen>
 
     <!-- MOD: Zoom factor of focused button (SearchOrbView, default: 120%) -->
     <!--<item name="lb_search_orb_focused_zoom" type="fraction">120%</item>-->
@@ -75,29 +70,14 @@
     <!--<dimen name="lb_browse_headers_vertical_spacing">10dp</dimen>-->
 
     <!-- Vine card widget values -->
-    <dimen name="lb_basic_card_main_width">140dp</dimen>
-    <dimen name="lb_basic_card_main_height">188dp</dimen>
-    <dimen name="lb_basic_card_info_height">52dp</dimen>
-    <dimen name="lb_basic_card_info_padding">6dp</dimen>
-    <dimen name="lb_basic_card_info_text_margin">2dp</dimen>
-    <dimen name="lb_basic_card_title_text_size">16sp</dimen>
-    <dimen name="lb_basic_card_content_text_size">12sp</dimen>
-    <dimen name="lb_basic_card_info_badge_size">16dp</dimen>
 
     <!-- Elements below aren't used in the app -->
-    <dimen name="spinner_width">50dp</dimen>
-    <dimen name="spinner_height">50dp</dimen>
-    <dimen name="detail_thumb_width">274dp</dimen>
-    <dimen name="detail_thumb_height">274dp</dimen>
-    <dimen name="playback_overlay_width">240dp</dimen>
-    <dimen name="playback_overlay_height">240dp</dimen>
 
     <!-- Default screen margins, per the Android Design guidelines. -->
     <dimen name="activity_horizontal_margin">16dp</dimen>
     <dimen name="activity_vertical_margin">16dp</dimen>
 
     <!-- Tooltip MOD: extracted private values -->
-    <dimen name="tooltip_y_offset_touch_mod">16dp</dimen>
 
     <!-- Keyword filtering: the words of a feed on the whole screen (see KeywordWordsDestination) -->
     <!-- TV safe area: 5% of 960x540dp -->
@@ -120,24 +100,11 @@
     <dimen name="keyword_word_check_size">24dp</dimen>
     <dimen name="keyword_word_check_margin">8dp</dimen>
     <!-- A QR code in a side panel row, e.g. in About (see qr_code_preference) -->
-    <dimen name="qr_code_preference_size">200dp</dimen>
     <!-- TV safe area: 5% of 960dp -->
-    <dimen name="qr_code_url_padding_horizontal">48dp</dimen>
-    <dimen name="qr_code_url_text_size">24sp</dimen>
     <!-- The QR code of sign-in: the width of the guidance icon, so it isn't scaled -->
     <dimen name="sign_in_qr_code_size">140dp</dimen>
     <!-- The legacy skin's (fragment_update_found): from Install update to the version, from the version to its changes -->
-    <dimen name="update_changelog_title_gap">24dp</dimen>
-    <dimen name="update_changelog_text_gap">9dp</dimen>
     <!-- The key tester (see key_tester.xml): clear of the TV's overscan -->
-    <dimen name="key_tester_padding_horizontal">48dp</dimen>
-    <dimen name="key_tester_padding_vertical">27dp</dimen>
-    <dimen name="key_tester_title_text_size">22sp</dimen>
-    <dimen name="key_tester_hint_margin_top">8dp</dimen>
-    <dimen name="key_tester_hint_text_size">14sp</dimen>
-    <dimen name="key_tester_rows_margin_top">16dp</dimen>
-    <dimen name="key_tester_key_text_size">16sp</dimen>
-    <dimen name="key_tester_line_text_size">13sp</dimen>
 <dimen name="exo_media_button_height" tools:override="true">60dp</dimen>
 <dimen name="exo_media_button_width" tools:override="true">60dp</dimen>
 <dimen name="exo_media_button_margin">8dp</dimen>

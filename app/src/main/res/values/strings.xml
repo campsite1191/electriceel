@@ -182,13 +182,6 @@
 <string name="app_exit_none">Don\'t exit</string>
 <string name="app_double_back_exit">Double back</string>
 <string name="app_single_back_exit">Single back</string>
-<string name="action_video_zoom">Video zoom</string>
-<string name="video_zoom">Video zoom</string>
-<string name="video_zoom_default">Default</string>
-<string name="video_zoom_fit_width">Fit width</string>
-<string name="video_zoom_fit_height">Fit height</string>
-<string name="video_zoom_fit_both">Fit either width or height</string>
-<string name="video_zoom_stretch">Stretch</string>
 <string name="color_scheme_teal">Teal</string>
 <string name="color_scheme_teal_oled">Teal (OLED)</string>
 <string name="player_seek_preview_none">Disabled</string>
@@ -344,7 +337,6 @@
 <string name="msg_attestation_wall">YouTube stopped this video on every client to check that you\'re not a bot. Try it again later.</string>
 <string name="video_preset_disabled">Without preset</string>
 <string name="video_preset_enabled">Format of the next video will be set according to preset</string>
-<string name="player_sleep_timer">Sleep timer</string>
 <string name="player_show_quality_info">Show quality info in the controls bar</string>
 <string name="player_remember_each_speed">Remember each video speed</string>
 <string name="player_remember_speed_none">None</string>
@@ -773,8 +765,6 @@
 <string name="lb_playback_controls_skip_previous">Skip Previous/Rewind to start position</string>
 <string name="alt_presets_behavior">Alt presets behavior (limit bandwidth)</string>
 <string name="alt_presets_behavior_desc">The app will try to maintain bandwidth corresponding to selected preset instead of matching between resolution, fps and codec.</string>
-<string name="sleep_timer">Sleep timer (if remote isn\'t used for one hour)</string>
-<string name="sleep_timer_desc">Pause the playback if user didn\'t use the remote for one hour</string>
 <string name="disable_vsync">Disable snap to vsync</string>
 <string name="disable_vsync_desc">This option disables aligning frames with the display\'s vertical sync signal. This could improve performance on low-end devices by releasing CPU resources.</string>
 <string name="skip_codec_profile_check">Skip codec profile level check</string>

@@ -513,40 +513,6 @@ class AppDialogUtil private constructor() {
             return OptionCategory.from(SUBTITLE_POSITION_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.subtitle_position), options)
         }
 
-        fun createVideoAspectCategory(context: Context, playerData: PlayerData, onSelectAspectMode: Runnable): OptionCategory {
-            val options: MutableList<OptionItem> = ArrayList()
-
-            val pairs = LinkedHashMap<String, Float>()
-            pairs[context.getString(R.string.video_zoom_default)] = PlayerConstants.ASPECT_RATIO_DEFAULT
-            pairs["1:1"] = PlayerConstants.ASPECT_RATIO_1_1
-            pairs["4:3"] = PlayerConstants.ASPECT_RATIO_4_3
-            pairs["5:4"] = PlayerConstants.ASPECT_RATIO_5_4
-            pairs["16:9"] = PlayerConstants.ASPECT_RATIO_16_9
-            pairs["16:10"] = PlayerConstants.ASPECT_RATIO_16_10
-            pairs["21:9 (2.33:1)"] = PlayerConstants.ASPECT_RATIO_21_9
-            pairs["64:27 (2.37:1)"] = PlayerConstants.ASPECT_RATIO_64_27
-            pairs["2.21:1"] = PlayerConstants.ASPECT_RATIO_221_1
-            pairs["2.35:1"] = PlayerConstants.ASPECT_RATIO_235_1
-            pairs["2.39:1"] = PlayerConstants.ASPECT_RATIO_239_1
-
-            for (entry in pairs.entries) {
-                options.add(
-                    UiOptionItem.from(
-                        entry.key,
-                        { _ ->
-                            playerData.aspectRatio = entry.value
-                            onSelectAspectMode.run()
-                        },
-                        Helpers.floatEquals(playerData.aspectRatio, entry.value)
-                    )
-                )
-            }
-
-            val videoZoomTitle = context.getString(R.string.video_aspect)
-
-            return OptionCategory.from(SUBTITLE_STYLES_ID, OptionCategory.TYPE_RADIO_LIST, videoZoomTitle, options)
-        }
-
         fun createSpeedListCategory(context: Context, playbackController: PlayerManager?): OptionCategory {
             val playerData = PlayerDataEntryPoint.from(context)
             val items: MutableList<OptionItem> = ArrayList()
