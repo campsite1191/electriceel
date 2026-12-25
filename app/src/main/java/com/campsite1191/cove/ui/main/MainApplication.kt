@@ -7,6 +7,7 @@ import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
 import coil3.imageLoader
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
@@ -19,10 +20,9 @@ import com.campsite1191.cove.media.googlecommon.common.js.WebViewJsHost
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.playback.exoplayer.PlayerMediaSourceFactory
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
-import com.campsite1191.cove.util.ImageRefresh
+import com.campsite1191.cove.util.cronet.coilCallFactory
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.proxy.ProxySettings
 import com.campsite1191.cove.view.BrowseView
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.ViewManager
@@ -43,14 +43,10 @@ class MainApplication :
         // The startup provider that gives OkHttp its context doesn't run under Robolectric, where cookies are read without it
         OkHttp.initialize(this)
 
-        // The proxy the settings have, for the OkHttp stack, the WebViews and the player: applied now, and at each change
-        ProxySettings.init(this)
         // The WebView-backed JS runtime of the player data and challenge solvers gives its app context to the hidden WebView
         WebViewJsHost.init(this)
 
         setupGlobalExceptionHandler()
-        // The versions of the images that changed, read off the main thread before a card needs them (see ImageRefresh)
-        ImageRefresh.init(this)
         setupViewManager()
 
         // A change of what the filters hide or mark shows at once on the cards of every screen (see ShownVideoFilter)
@@ -63,9 +59,13 @@ class MainApplication :
     }
 
     /**
-     * The images are temporary: no disk cache, the memory one only (see ImageRefresh).
+     * The images are temporary: no disk cache, the memory one only.
+     * Network loads are routed lazily through the shared Cronet-backed Call.Factory.
      */
     override fun newImageLoader(context: Context): ImageLoader = ImageLoader.Builder(context)
+        .components {
+            add(OkHttpNetworkFetcherFactory(callFactory = { coilCallFactory(context.applicationContext) }))
+        }
         .diskCache(null as DiskCache?)
         .build()
 

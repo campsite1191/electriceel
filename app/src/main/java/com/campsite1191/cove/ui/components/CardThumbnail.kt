@@ -27,7 +27,6 @@ import coil3.toBitmap
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.ui.components.Theme
 import com.campsite1191.cove.ui.components.VideoCardKinds
-import com.campsite1191.cove.util.ImageRefresh
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -78,8 +77,7 @@ internal fun CardThumbnail(
         CardImages.imageUrlsValue.get(video.altCardImageUrl, imageUrl, video.cardImageUrl, video.videoId)
     }
     var index by remember(imageUrl, video.cardImageUrl, video.videoId) { mutableIntStateOf(0) }
-    var reloadToken by remember(imageUrl, video.cardImageUrl, video.videoId) { mutableIntStateOf(0) }
-    var lastPainter by remember { mutableStateOf<Painter?>(null) }
+    var lastPainter by remember(imageUrl, video.cardImageUrl, video.videoId) { mutableStateOf<Painter?>(null) }
     var readyReported by remember { mutableStateOf(false) }
     val bucket = remember(widthPx, heightPx) { CardThumbnails.bucketSize(widthPx, heightPx) }
     val url = urls.getOrNull(index.coerceAtMost(urls.lastIndex))
@@ -94,8 +92,7 @@ internal fun CardThumbnail(
         return
     }
 
-    val version = remember(url, reloadToken) { ImageRefresh.getVersion(context, url) }
-    val request = remember(url, version, bucket[0], bucket[1]) {
+    val request = remember(url, bucket[0], bucket[1]) {
         ImageRequest.Builder(context)
             .data(url)
             .apply {
@@ -104,10 +101,6 @@ internal fun CardThumbnail(
                 }
                 scale(Scale.FILL)
                 crossfade(Theme.ANIM_FAST_MS)
-                if (version != 0L) {
-                    memoryCacheKeyExtra(ImageRefresh.VERSION_KEY, ImageRefresh.getVersionKey(version))
-                    diskCacheKey(ImageRefresh.getDiskCacheKey(url, version))
-                }
             }
             .build()
     }
@@ -162,9 +155,6 @@ internal fun CardThumbnail(
                         )
                         onDominantColor?.invoke(Color(sampled))
                     }
-                }
-                ImageRefresh.onShown(context, current.result.request.data, version, current.result.dataSource) {
-                    reloadToken++
                 }
             }
 

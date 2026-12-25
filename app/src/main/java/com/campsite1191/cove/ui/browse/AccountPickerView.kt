@@ -69,7 +69,6 @@ import com.campsite1191.cove.ui.components.CoveIconButton
 import com.campsite1191.cove.ui.components.CovePillButton
 import com.campsite1191.cove.ui.components.CoveTheme
 import com.campsite1191.cove.ui.components.ambientBackdropGlow
-import com.campsite1191.cove.util.ImageRefresh
 
 /** Profile picker: expressive Compose profile cards, add account tile, and guest action. */
 @Composable
@@ -176,7 +175,6 @@ private fun AccountTile(
     )
     val avatarShape = if (tileFocused) CircleShape else MaterialShapes.Cookie12Sided.toShape()
     val url = account.avatarImageUrl
-    val version = remember(url) { ImageRefresh.getVersion(context, url) }
 
     Column(
         modifier = Modifier.width(136.dp),
@@ -217,11 +215,6 @@ private fun AccountTile(
                 AsyncImage(
                     model = ImageRequest.Builder(context)
                         .data(url)
-                        .apply {
-                            if (version != 0L) {
-                                memoryCacheKeyExtra(ImageRefresh.VERSION_KEY, ImageRefresh.getVersionKey(version))
-                            }
-                        }
                         .transformations(CircleCropTransformation())
                         .build(),
                     contentDescription = account.name ?: account.email,
