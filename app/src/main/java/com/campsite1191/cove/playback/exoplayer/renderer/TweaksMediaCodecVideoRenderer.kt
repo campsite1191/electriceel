@@ -4,18 +4,15 @@ import android.content.Context
 import android.os.Handler
 import android.util.Log
 import androidx.media3.common.Format
-import androidx.media3.exoplayer.mediacodec.MediaCodecAdapter
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
 import androidx.media3.exoplayer.video.VideoRendererEventListener
 
 /**
- * The video renderer of the TV boxes' workarounds: the frame drop fix of the SurfaceView and the
- * Amlogic codec's input size.
+ * The video renderer of the TV boxes' workarounds: the Amlogic codec's input size.
  */
 class TweaksMediaCodecVideoRenderer(builder: MediaCodecVideoRenderer.Builder) : DebugInfoMediaCodecVideoRenderer(builder) {
-    private var isFrameDropFixEnabled = false
     private var isAmlogicFixEnabled = false
 
     constructor(
@@ -36,13 +33,6 @@ class TweaksMediaCodecVideoRenderer(builder: MediaCodecVideoRenderer.Builder) : 
             .setMaxDroppedFramesToNotify(maxDroppedFramesToNotify)
     )
 
-    override fun renderOutputBufferV21(codec: MediaCodecAdapter, index: Int, presentationTimeUs: Long, releaseTimeNs: Long) {
-        // Fix frame drops on SurfaceView
-        // https://github.com/google/ExoPlayer/issues/6348
-        // https://developer.android.com/reference/android/media/MediaCodec#releaseOutputBuffer(int,%20long)
-        super.renderOutputBufferV21(codec, index, presentationTimeUs, if (isFrameDropFixEnabled) 0 else releaseTimeNs)
-    }
-
     override fun getCodecMaxValues(
         codecInfo: MediaCodecInfo,
         format: Format,
@@ -60,10 +50,6 @@ class TweaksMediaCodecVideoRenderer(builder: MediaCodecVideoRenderer.Builder) : 
         }
 
         return maxValues
-    }
-
-    fun enableFrameDropFix(enabled: Boolean) {
-        isFrameDropFixEnabled = enabled
     }
 
     fun enableAmlogicFix(enabled: Boolean) {

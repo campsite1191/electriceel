@@ -11,7 +11,6 @@ import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.dialogs.ATVBridgePresenter
-import com.campsite1191.cove.presenter.dialogs.AmazonBridgePresenter
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -23,7 +22,6 @@ class SearchSettingsPresenter @Inject constructor(
     override val searchData: SearchData,
     private val dialogPresenter: AppDialogPresenter,
     private val atvBridgePresenter: ATVBridgePresenter,
-    private val amazonBridgePresenter: AmazonBridgePresenter,
     private val mediaServiceManager: MediaServiceManager
 ) : BasePresenter<Void>(context) {
 
@@ -123,8 +121,6 @@ class SearchSettingsPresenter @Inject constructor(
         MessageHelpers.showLongMessage(context, R.string.enable_voice_search_desc)
 
         atvBridgePresenter.also { it.context = context }.runBridgeInstaller(true)
-
-        amazonBridgePresenter.also { it.context = context }.runBridgeInstaller(true)
     }
 
     /**

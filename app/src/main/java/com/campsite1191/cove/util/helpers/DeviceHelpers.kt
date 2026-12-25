@@ -14,12 +14,10 @@ import java.util.Locale
 
 class DeviceHelpers private constructor() {
     companion object {
-        private const val AMAZON_FEATURE_FIRE_TV = "amazon.hardware.fire_tv"
         private val SAMSUNG = Build.MANUFACTURER.equals("samsung")
         private const val MIME_VP9 = "video/x-vnd.on2.vp9"
         private const val MIME_AV1 = "video/av01"
         private var isTV: Boolean? = null
-        private var isFireTV: Boolean? = null
 
         // volatile: filled on a background thread at the start too (see prefetchCodecCapabilities), each one once with its final value
         @Volatile
@@ -166,7 +164,6 @@ class DeviceHelpers private constructor() {
                 // TV capabilities sometimes are limited to the screen resolution not real decoder support
                 maxHeight = when (Build.MODEL) {
                     // FHD devices with fake 2K support
-                    "AFTSSS", // fire tv stick 3th gen
                     "Chromecast HD" -> 1080
 
                     // FHD tvs capable 4K

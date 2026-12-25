@@ -296,11 +296,7 @@ class SplashPresenter @Inject constructor(
 
             if (searchText != null || IntentExtractor.isStartVoiceCommand(intent)) {
                 val searchPresenter = SearchEntryPoint.from(requireNotNull(context))
-                if (IntentExtractor.isInstantPlayCommand(intent)) {
-                    searchPresenter.startPlay(searchText)
-                } else {
-                    searchPresenter.startSearch(searchText)
-                }
+                searchPresenter.startSearch(searchText)
                 return@add true
             }
 

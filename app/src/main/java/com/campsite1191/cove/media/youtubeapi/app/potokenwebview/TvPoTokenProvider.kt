@@ -596,9 +596,8 @@ internal object TvPoTokenProvider {
 
     /**
      * The generator of the token made isn't kept: the token is used till it expires without it, as one kept by a run before is, and the
-     * next one is made by a new generator. Kept, its WebView's renderer stayed through the playback, 49 MB more on a Fire TV Stick
-     * 4K (upstream's app, 2026-11-19), and its death took the app with it (see onRendererGone). Not waited for: the fetch that made the
-     * token goes on.
+     * next one is made by a new generator. Kept, its WebView's renderer stayed through the playback, 49 MB more (upstream's app,
+     * 2026-11-19), and its death took the app with it (see onRendererGone). Not waited for: the fetch that made the token goes on.
      */
     private fun closeMinted(generator: PoTokenGenerator) {
         try {

@@ -38,10 +38,8 @@ internal object DefaultHeaders {
     private const val USER_AGENT_XBOX =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64; Xbox; Xbox Series X) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/48.0.2564.82 Safari/537.36 Edge/20.02"
 
-    private const val USER_AGENT_FIRE_TV =
-        "Mozilla/5.0 (Linux armeabi-v7a; Android 7.1.2; Fire OS 6.0) Cobalt/22.lts.3.306369-gold (unlike Gecko) v8/8.8.278.8-jit gles Starboard/13, Amazon_ATV_mediatek8695_2019/NS6294 (Amazon, AFTMM, Wireless) com.amazon.firetv.youtube/22.3.r2.v66.0"
-    private const val USER_AGENT_ATV =
-        "Mozilla/5.0 (Linux armeabi-v7a; Android 7.1.2) Cobalt/23.lts.2.309559-gold (unlike Gecko) v8/8.8.278.8-jit gles Starboard/14, Amazon_ATV_mt8695_0/NS6294 (Amazon, AFTMM) com.google.android.youtube.tv/3.02.006"
+    private const val USER_AGENT_GOOGLE_TV =
+        "Mozilla/5.0 (Linux armeabi-v7a; Android 11) Cobalt/23.lts.2.309559-gold (unlike Gecko) v8/8.8.278.8-jit gles Starboard/14, Google_ATV_sabrina_2020/NS6294 (Google, sabrina) com.google.android.youtube.tv/3.02.006"
 
     // Throttling! Probably, because of Chrome engine checks.
     private val USER_AGENT_ATV_COMBINED =
@@ -64,14 +62,14 @@ internal object DefaultHeaders {
 
     const val USER_AGENT_TV_DOWNGRADED = USER_AGENT_COBALT_1 // (uses old 5 digits timeStamp format and NON-tcl player)
 
-    const val USER_AGENT_TV = USER_AGENT_FIRE_TV // buffering?
+    const val USER_AGENT_TV = USER_AGENT_GOOGLE_TV
 
     const val USER_AGENT_WEB = USER_AGENT_CHROME
     const val USER_AGENT_MOBILE_WEB = USER_AGENT_MOBILE_CHROME_2
     const val USER_AGENT_ANDROID = USER_AGENT_ANDROID_21
     const val USER_AGENT_IOS = USER_AGENT_IOS_2
 
-    val APP_USER_AGENT = USER_AGENT_TV // no buffering
+    val APP_USER_AGENT = USER_AGENT_TV
 
     const val REFERER = "https://www.youtube.com/tv"
 }

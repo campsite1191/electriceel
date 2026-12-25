@@ -13,8 +13,6 @@ import kotlin.math.abs
 import kotlin.math.max
 
 
-// Source: https://developer.amazon.com/docs/fire-tv/4k-apis-for-hdmi-mode-switch.html#amazonextension
-
 open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
     private var appContext: Context? = null
 
@@ -461,7 +459,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
                 // Asked for already (e.g. by the previous video): the switch in progress calls back once it's reported
                 Log.i(TAG, "Mode switch is already in progress.")
             } else {
-                uhdHelper.setPreferredDisplayModeId(window, closerMode.modeId, true)
+                uhdHelper.setPreferredDisplayModeId(window, closerMode.modeId)
             }
 
             displaySyncInProgress = true
@@ -701,11 +699,6 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
     val modesSignatureValue: String? get() = readModesSignature
 
     /**
-     * How long the switch asked for waits before it starts, in ms (see UhdHelper#getSwitchStartDelayMs)
-     */
-    val switchStartDelayMs: Long get() = uhdHelperValue?.switchStartDelayMs ?: 0
-
-    /**
      * The refresh rate a 24 fps video plays at with "Skip 24 fps" on: the original mode's. FIX: not the mode the display is in: after a
      * 25 fps video it stayed at 50 Hz, and turned on during a 24 fps one at 24 Hz.
      */
@@ -721,7 +714,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
         isSkip24RateEnabled && videoFramerate >= 23.96 && videoFramerate <= 24.98 && currentMode != null
 
     fun resetMode(window: Window?) {
-        uhdHelperValue?.setPreferredDisplayModeId(window ?: return, 0, true)
+        uhdHelperValue?.setPreferredDisplayModeId(window ?: return, 0)
     }
 
     /**
@@ -863,7 +856,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
         requestedMode = modeTmp
 
         if (force || !uhdHelper.isSwitchPending(window, modeTmp.modeId)) {
-            uhdHelper.setPreferredDisplayModeId(window, modeTmp.modeId, true)
+            uhdHelper.setPreferredDisplayModeId(window, modeTmp.modeId)
         }
 
         displaySyncInProgress = true
@@ -1066,16 +1059,6 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
             }
 
             return abs(ratio - multiple) / multiple
-        }
-
-        /**
-         * Utility method to check if device is Amazon Fire TV device
-         * @return `true` true if device is Amazon Fire TV device.
-         */
-        fun isAmazonFireTVDevice(): Boolean {
-            val deviceName = Build.MODEL
-            val manufacturerName = Build.MANUFACTURER
-            return deviceName.startsWith("AFT") && "Amazon".equals(manufacturerName, ignoreCase = true)
         }
 
         /**

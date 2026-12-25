@@ -15,7 +15,7 @@ import androidx.webkit.WebViewFeature
  * Disguised as a Mac, GenerateIT gave a degraded integrity token on real devices (92 or 96 chars instead of 84-88), every poToken
  * minted from it was longer (124-128 chars), and SABR's server left those ATTESTATION_PENDING: a minute of media, then none. Patching
  * the navigator, WebGL and the API surface towards a Mac or an emulator got 0-2 of 6 there, a Chromebook 0 of 6. The WebView as it is
- * got 84 and SABR's OK 6 of 6 on Shields (WebView 158) and the Fire TV Stick (Amazon WebView 152). The onn 4K Pro got 88 and
+ * got 84 and SABR's OK 6 of 6 on Shields (WebView 158). The onn 4K Pro got 88 and
  * was mostly left pending: by its model and build, not by Android 14 or its hardware (Android 14 named as a Shield: 84, 4 of 4 OK;
  * Android 11 named as the onn: 88, pending). So the device named is a Shield's, and its Android too, the same data on every device
  * (2026-12-10).
@@ -35,7 +35,6 @@ internal object BotGuardIdentity {
     private const val FALLBACK_CHROME_VERSION = "158.0.0.0"
     private val SYSTEM_PART = Regex("^Mozilla/5\\.0 \\([^)]*\\)")
     private val CHROME_VERSION = Regex("^[0-9]+(\\.[0-9]+){3}$")
-    private val AMAZON_VERSION = Regex("^([0-9]+)\\..*\\.([0-9]+)\\.([0-9]+)\\.[0-9]+$")
 
     /**
      * E.g. "Mozilla/5.0 (Linux; Android 11; SHIELD Android TV Build/RQ1A.210105.003; wv) AppleWebKit/537.36 (KHTML, like Gecko)
@@ -55,13 +54,12 @@ internal object BotGuardIdentity {
     }
 
     /**
-     * The Chrome version in a WebView package's version name: Google's is one ("158.0.8127.92"), Amazon's holds one
-     * ("152.amazon-webview-v152-7977-r33-tv.7977.120.4" is Chrome 152.0.7977.120). Null for another.
+     * The Chrome version in a WebView package's version name ("158.0.8127.92"). Null for another.
      */
     fun chromeVersionOf(versionName: String?): String? = when {
         versionName == null -> null
         CHROME_VERSION.matches(versionName) -> versionName
-        else -> AMAZON_VERSION.matchEntire(versionName)?.groupValues?.let { "${it[1]}.0.${it[2]}.${it[3]}" }
+        else -> null
     }
 
     /**

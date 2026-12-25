@@ -78,14 +78,10 @@ If the installation fails, either your **disk space is full** or the update didn
 
 ## Test hardware
 - [Nvidia Shield Pro 2019](https://www.bestbuy.com/product/nvidia-shield-android-tv-pro-16gb-4k-hdr-streaming-device-with-google-assistant-and-geforce-now-black/J3L2TZ9S46/sku/6370425) (3gb RAM, 16gb storage, WiFi 802.11ac, Gigabit Ethernet)
-- [FireTV Stick 4K MAX Gen2](https://www.bestbuy.com/product/amazon-fire-tv-stick-2nd-gen-4k-max-streaming-device-wi-fi-6e-ambient-experience-16-gb-free-live-tv-black/J39HW6PCWK) (2gb RAM, 16gb storage, WiFi 6E)
 - [Onn 4k Pro](https://www.walmart.com/ip/4K-PRO-STREAMING/18382213962) (3gb RAM, 32gb storage, WiFi 6, 10/100 Ethernet)
 
 ## Device support
-> [!IMPORTANT]  
-> Starting in October 2025 new Amazon FireTV devices no longer run Android under the hood. Electric Eel will **not** be compatible with the Fire Stick 4k Select and newer devices which run Amazon's own VegaOS.
-
-* **Supported:** all Android TVs and TV boxes (incl. All FireTV devices released before Oct. 2025, NVIDIA Shield & Chromecast with Google TV), even older ones with Android 7.0 (Nougat).
+* **Supported:** all Google TV and Android TV devices (incl. NVIDIA Shield, Onn 4k Pro & Chromecast with Google TV), even older ones with Android 7.0 (Nougat).
 * **Not supported:** Smartphones, non-Android platforms like Samsung Tizen, LG webOS, Apple TV, etc.
 
 ### YouTube Data API key creation / YDAKC
@@ -103,7 +99,6 @@ It has been successfully tested on TVs, TV boxes and TV sticks that are based on
 
 - Android TVs & Google TVs (e.g. Philips, Sony)
 - Chromecast with Google TV & TVs with _Chromecast built-in_
-- Amazon FireTV stick (all generations)
 - NVIDIA Shield
 - TV boxes running Android (many cheap chinese no-name boxes)
 - Xiaomi Mi Box

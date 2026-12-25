@@ -779,7 +779,7 @@ class DisplaySyncHelperModeListTest {
 
         override val currentModeValue: Mode? get() = current
 
-        override fun setPreferredDisplayModeId(targetWindow: Window, modeId: Int, allowOverlayDisplay: Boolean) {
+        override fun setPreferredDisplayModeId(targetWindow: Window, modeId: Int) {
             requestedModeId = modeId
         }
 

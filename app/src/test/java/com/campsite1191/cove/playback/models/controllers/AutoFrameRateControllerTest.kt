@@ -1648,40 +1648,6 @@ class AutoFrameRateControllerTest {
     }
 
     /**
-     * Audit 9: Amazon's overlay shown before the switch (see UhdHelper#getSwitchStartDelayMs) isn't taken from the hold
-     */
-    @Test
-    fun theHoldWaitsForAmazonsOverlayToo() {
-        val controller = TestController(true)
-        controller.switchStartDelay = 2_000
-        controller.onModeStart(MODE_50HZ, false)
-
-        ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS)
-
-        assertEquals(listOf(false), playWhenReady)
-
-        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS)
-
-        assertEquals(listOf(false, true), playWhenReady)
-    }
-
-    @Test
-    fun thePauseWaitsForAmazonsOverlayToo() {
-        playerData.afrPauseMs = 3_000
-        val controller = TestController(true)
-        controller.switchStartDelay = 2_000
-        controller.onModeStart(MODE_50HZ, false)
-
-        ShadowLooper.idleMainLooper(3, TimeUnit.SECONDS)
-
-        assertEquals(listOf(false), playWhenReady)
-
-        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS)
-
-        assertEquals(listOf(false, true), playWhenReady)
-    }
-
-    /**
      * Audit 11: a setting changed in the AFR panel of the player's button applies with the AFR as it closes
      */
     @Test
@@ -1949,7 +1915,6 @@ class AutoFrameRateControllerTest {
         var hintSent: Boolean? = null
         var targetMode: Mode? = null
         var playedEvenly = false
-        var switchStartDelay = 0L
         var modesSignatureOverride: String? = null
         var testActivity: Activity? = null
 
@@ -1996,8 +1961,6 @@ class AutoFrameRateControllerTest {
         override fun getTargetMode(format: FormatItem?): Mode? = targetMode
 
         override fun isPlayedEvenly(format: FormatItem?): Boolean = playedEvenly
-
-        override val switchStartDelayMs: Long get() = switchStartDelay
 
         override val modesSignatureValue: String? get() = modesSignatureOverride
 

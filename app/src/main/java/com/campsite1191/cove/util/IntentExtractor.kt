@@ -15,7 +15,7 @@ class IntentExtractor private constructor() {
 
         /**
          * Browser: https://www.youtube.com/results?search_query=twice<br></br>
-         * Amazon: youtube://search?query=linkin+park&isVoice=true
+         * TV app: youtube://search?query=linkin+park&isVoice=true
          */
         private val SEARCH_KEYS = arrayOf("search_query", "query", "q")
         private const val VIDEO_ID_KEY = "v"
@@ -79,7 +79,7 @@ class IntentExtractor private constructor() {
 
         /**
          * Browser: https://www.youtube.com/results?search_query=twice<br></br>
-         * Amazon: youtube://search?query=linkin+park&isVoice=true
+         * TV app: youtube://search?query=linkin+park&isVoice=true
          */
         fun extractSearchText(intent: Intent?): String? {
             if (isEmptyIntent(intent)) {
@@ -277,15 +277,6 @@ class IntentExtractor private constructor() {
             val uri = if (intent != null) extractUri(intent) else null
 
             return uri != null && uri.toString().contains("launch=voice")
-        }
-
-        /**
-         * Detect Amazon Alexa play command
-         */
-        fun isInstantPlayCommand(intent: Intent?): Boolean {
-            val uri = if (intent != null) extractUri(intent) else null
-
-            return uri != null && uri.toString().contains("method=play")
         }
 
         fun hasFinishOnEndedFlag(intent: Intent?): Boolean = intent != null && (

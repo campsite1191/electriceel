@@ -9,7 +9,6 @@ import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.dialogs.ATVBridgePresenter
-import com.campsite1191.cove.presenter.dialogs.AmazonBridgePresenter
 import com.campsite1191.cove.util.helpers.AppInfoHelpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -20,8 +19,7 @@ import javax.inject.Singleton
 class AboutSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val appDialogPresenter: AppDialogPresenter,
-    private val atvBridgePresenter: ATVBridgePresenter,
-    private val amazonBridgePresenter: AmazonBridgePresenter
+    private val atvBridgePresenter: ATVBridgePresenter
 ) : BasePresenter<Void>(context) {
 
     fun show() {
@@ -63,8 +61,5 @@ class AboutSettingsPresenter @Inject constructor(
         // The caller's context localizes and installs from the bridges (see BasePresenter.context)
         atvBridgePresenter.context = context
         atvBridgePresenter.runBridgeInstaller(true)
-
-        amazonBridgePresenter.context = context
-        amazonBridgePresenter.runBridgeInstaller(true)
     }
 }

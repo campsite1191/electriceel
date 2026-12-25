@@ -34,7 +34,6 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.WindowManager.LayoutParams
-import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.annotation.Nullable
 import androidx.core.net.toUri
@@ -77,7 +76,6 @@ class Helpers {
         private val HAS_WORDS = Regex("^.*[^\\d\\W]+.*$")
         private val HAS_DIGITS = Regex("^.*[-+]?\\d*\\.?\\d+.*$")
         private var androidTVLauncher: Boolean? = null
-        private var amazonFireTVDevice: Boolean? = null
         private var androidAuto: Boolean? = null
 
         // https://unicode-table.com/en/
@@ -326,7 +324,6 @@ class Helpers {
         fun endsWithAny(fullStr: String?, vararg nameArr: String?): Boolean = fullStr != null && nameArr.any { name -> name != null && fullStr.endsWith(name) }
 
         fun isAndroidTVLauncher(context: Context?): Boolean = androidTVLauncher ?: listOf(
-            "com.amazon.tv.leanbacklauncher", // port of the official Android TV launcher (https://github.com/tsynik/LeanbackLauncher)
             "com.google.android.leanbacklauncher",
             "com.google.android.tvlauncher", // Android TV 10
             "com.google.android.apps.tv.launcherx", // Google TV Home
@@ -580,14 +577,6 @@ class Helpers {
                 }
             }
         }
-
-        /**
-         * Utility method to check if device is Amazon Fire TV device
-         */
-        fun isAmazonFireTVDevice(): Boolean = amazonFireTVDevice ?: (
-            Build.MODEL.startsWith("AFT") &&
-                "Amazon".equals(Build.MANUFACTURER, ignoreCase = true)
-            ).also { amazonFireTVDevice = it }
 
         fun isActivityExists(intent: Intent?, context: Context?): Boolean = intent != null && context != null && intent.resolveActivityInfo(context.packageManager, PackageManager.MATCH_DEFAULT_ONLY) != null
 
@@ -947,23 +936,6 @@ class Helpers {
                 if (enable) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                 PackageManager.DONT_KILL_APP
             )
-        }
-
-        /**
-         * https://developer.amazon.com/docs/fire-tv/implement-voiceview-accessibility-features-fire-os.html
-         */
-        fun describedBy(view: View?, vararg ids: Int?) {
-            val target = view ?: return
-            // You can set extras on a button which is described by some
-            // static text elsewhere on the screen as follows.
-            target.setAccessibilityDelegate(object : View.AccessibilityDelegate() {
-                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
-                    super.onInitializeAccessibilityNodeInfo(host, info)
-                    val description = if (ids.isEmpty()) " " else ids.joinToString(" ") { it.toString() }
-                    info.extras.putString("com.amazon.accessibility.describedBy", description)
-                    info.isEnabled = host.isEnabled
-                }
-            })
         }
 
         /**

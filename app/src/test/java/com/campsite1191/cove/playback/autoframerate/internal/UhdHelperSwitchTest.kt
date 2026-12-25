@@ -1,9 +1,6 @@
 package com.campsite1191.cove.playback.autoframerate.internal
 
 import android.app.Activity
-import android.app.Application
-import android.content.Context
-import android.content.Intent
 import android.os.Looper
 import android.view.Display
 import android.view.Window
@@ -14,26 +11,20 @@ import java.time.Duration
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadow.api.Shadow
-import org.robolectric.shadows.ShadowApplication
-import org.robolectric.shadows.ShadowBuild
 import org.robolectric.shadows.ShadowDisplay
 import org.robolectric.shadows.ShadowDisplayManager
 
 /**
- * The switch the window asks for (see UhdHelper#setPreferredDisplayModeId): given to the window, Amazon's overlay, and the display
- * it waits for
+ * The switch the window asks for (see UhdHelper#setPreferredDisplayModeId): given to the window, and the display it waits for
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -88,7 +79,7 @@ class UhdHelperSwitchTest {
         assertEquals(24f, window.attributes.preferredRefreshRate, 0f)
         attributesChanged = 0
 
-        helper.setPreferredDisplayModeId(window, UHD_24, false)
+        helper.setPreferredDisplayModeId(window, UHD_24)
 
         assertEquals("given to the window", 1, attributesChanged)
         assertEquals(UHD_24, window.attributes.preferredDisplayModeId)
@@ -98,7 +89,7 @@ class UhdHelperSwitchTest {
 
     @Test
     fun aModeAskedForIsGivenToTheWindowWithItsRate() {
-        helper.setPreferredDisplayModeId(window, UHD_24, false)
+        helper.setPreferredDisplayModeId(window, UHD_24)
 
         assertEquals(1, attributesChanged)
         assertEquals(UHD_24, window.attributes.preferredDisplayModeId)
@@ -106,102 +97,10 @@ class UhdHelperSwitchTest {
     }
 
     @Test
-    fun theOverlaysStateIsHeardFromAmazonsApp() {
-        helper.setPreferredDisplayModeId(window, UHD_24, false)
-
-        val receiver = findReceiver(UhdHelper.MODESWITCH_OVERLAY_STATE_CHANGED)
-
-        assertNotNull("registered", receiver)
-        assertTrue("exported: the broadcast is another app's", (receiver!!.flags and Context.RECEIVER_EXPORTED) != 0)
-        assertEquals(0, receiver.flags and Context.RECEIVER_NOT_EXPORTED)
-    }
-
-    @Test
-    fun onFireTvAUhdSwitchWaitsForTheOverlay() {
-        fireTv()
-
-        helper.setPreferredDisplayModeId(window, UHD_24, true)
-
-        assertTrue("the overlay asked for", isSent(UhdHelper.MODESWITCH_OVERLAY_ENABLE))
-        assertEquals(UhdHelper.SHOW_INTERSTITIAL_TIMEOUT_DELAY_MS.toLong(), helper.switchStartDelayMs)
-        assertEquals("not asked for yet", 0, window.attributes.preferredDisplayModeId)
-        assertTrue(helper.isSwitchPending(window, UHD_24))
-
-        idle(UhdHelper.SHOW_INTERSTITIAL_TIMEOUT_DELAY_MS)
-
-        assertEquals("the overlay's broadcast not come: asked for at its timeout", UHD_24, window.attributes.preferredDisplayModeId)
-        assertEquals(0L, helper.switchStartDelayMs)
-    }
-
-    @Test
-    fun onFireTvAnFhdSwitchDoesntWait() {
-        fireTv()
-
-        helper.setPreferredDisplayModeId(window, FHD_24, true)
-
-        assertFalse(isSent(UhdHelper.MODESWITCH_OVERLAY_ENABLE))
-        assertEquals(0L, helper.switchStartDelayMs)
-        assertEquals(FHD_24, window.attributes.preferredDisplayModeId)
-    }
-
-    @Test
-    fun elsewhereThereIsNoOverlay() {
-        helper.setPreferredDisplayModeId(window, UHD_24, true)
-
-        assertFalse(isSent(UhdHelper.MODESWITCH_OVERLAY_ENABLE))
-        assertEquals(0L, helper.switchStartDelayMs)
-        assertEquals(UHD_24, window.attributes.preferredDisplayModeId)
-    }
-
-    @Test
-    fun theOverlayIsTakenDownForASwitchCalledOffBeforeItsState() {
-        fireTv()
-        helper.setPreferredDisplayModeId(window, UHD_24, true)
-        clearBroadcasts()
-
-        helper.cancelPendingSwitch()
-
-        assertTrue("taken down", isSent(UhdHelper.MODESWITCH_OVERLAY_DISABLE))
-        assertEquals(0L, helper.switchStartDelayMs)
-        assertFalse(helper.isSwitchPending(window, UHD_24))
-    }
-
-    @Test
-    fun theOverlayIsTakenDownOnceForASwitchTimedOut() {
-        fireTv()
-        helper.setPreferredDisplayModeId(window, UHD_24, true)
-        idle(UhdHelper.SHOW_INTERSTITIAL_TIMEOUT_DELAY_MS)
-        clearBroadcasts()
-
-        idle(UhdHelper.SET_MODE_TIMEOUT_DELAY_MS)
-
-        assertEquals(1, countSent(UhdHelper.MODESWITCH_OVERLAY_DISABLE))
-        assertEquals("told as timed out", 1, callbacks.size)
-        assertNull(callbacks[0])
-
-        // The next switch with no overlay (FHD) called off
-        helper.setPreferredDisplayModeId(window, FHD_24, true)
-        clearBroadcasts()
-        helper.cancelPendingSwitch()
-
-        assertEquals("not again", 0, countSent(UhdHelper.MODESWITCH_OVERLAY_DISABLE))
-    }
-
-    @Test
-    fun noOverlayIsTakenDownWhenNoneWasAskedFor() {
-        helper.setPreferredDisplayModeId(window, UHD_24, false)
-        clearBroadcasts()
-
-        helper.cancelPendingSwitch()
-
-        assertFalse(isSent(UhdHelper.MODESWITCH_OVERLAY_DISABLE))
-    }
-
-    @Test
     fun anotherDisplaysChangeIsntTakenForTheSwitchs() {
         // The display's mode is the size and rate asked for under another id: its change would be the switch done (see MODE_CHANGED_MSG)
         val other = ShadowDisplayManager.addDisplay("w480dp-h270dp")
-        helper.setPreferredDisplayModeId(window, UHD_60, false)
+        helper.setPreferredDisplayModeId(window, UHD_60)
         idle(0)
 
         ShadowDisplayManager.changeDisplay(other, "w640dp-h360dp")
@@ -213,7 +112,7 @@ class UhdHelperSwitchTest {
 
     @Test
     fun theDisplaysOwnChangeIsTakenForTheSwitch() {
-        helper.setPreferredDisplayModeId(window, UHD_60, false)
+        helper.setPreferredDisplayModeId(window, UHD_60)
         idle(0)
 
         // A change of the display (Robolectric's changeDisplay makes another mode of it)
@@ -251,46 +150,12 @@ class UhdHelperSwitchTest {
             Display.DEFAULT_DISPLAY,
             mode(0, 3840, 2160, 60f),
             mode(UHD_60, 3840, 2160, 60f),
-            mode(UHD_24, 3840, 2160, 24f),
-            mode(FHD_24, 1920, 1080, 24f)
+            mode(UHD_24, 3840, 2160, 24f)
         )
-    }
-
-    private fun fireTv() {
-        ShadowBuild.setModel("AFTKA")
-        ShadowBuild.setManufacturer("Amazon")
     }
 
     private fun idle(ms: Int) {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms.toLong()))
-    }
-
-    private fun findReceiver(action: String): ShadowApplication.Wrapper? {
-        for (wrapper in shadowOf(RuntimeEnvironment.getApplication() as Application).registeredReceivers) {
-            if (wrapper.intentFilter.hasAction(action)) {
-                return wrapper
-            }
-        }
-
-        return null
-    }
-
-    private fun isSent(action: String): Boolean = countSent(action) > 0
-
-    private fun countSent(action: String): Int {
-        var count = 0
-
-        for (intent in shadowOf(RuntimeEnvironment.getApplication() as Application).broadcastIntents) {
-            if (action == intent.action) {
-                count++
-            }
-        }
-
-        return count
-    }
-
-    private fun clearBroadcasts() {
-        shadowOf(RuntimeEnvironment.getApplication() as Application).clearBroadcastIntents()
     }
 
     private fun mode(id: Int, width: Int, height: Int, refreshRate: Float): Display.Mode {
@@ -307,6 +172,5 @@ class UhdHelperSwitchTest {
     private companion object {
         private const val UHD_60 = 1
         private const val UHD_24 = 2
-        private const val FHD_24 = 3
     }
 }

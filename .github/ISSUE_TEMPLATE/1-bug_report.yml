@@ -83,7 +83,7 @@ body:
       label: Additional information
       description: |
         Any other information you'd like to include, for instance that
-        * Device (NVIDIA Shield, Onn 4k Pro, Fire TV 4k Max, Xiaomi Mi Box, etc)
+        * Device (NVIDIA Shield, Onn 4k Pro, Chromecast with Google TV, etc)
         * Screenshots
         * You are using a VPN
         * your cat disabled your network connection

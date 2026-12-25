@@ -22,8 +22,8 @@ import com.campsite1191.cove.playback.exoplayer.other.SentenceSubtitles
 import com.campsite1191.cove.playback.exoplayer.selector.SoftwareMediaCodecSelector
 
 /**
- * The app's renderers: the audio delay and sync fixes, the frame-drop fixes of the TV boxes, and the
- * subtitles one sentence at a time.
+ * The app's renderers: the audio delay and sync fixes, the TV boxes' workarounds, and the subtitles
+ * one sentence at a time.
  */
 class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) {
     private val playerData = PlayerDataEntryPoint.from(activity)
@@ -128,7 +128,7 @@ class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) 
             allowedVideoJoiningTimeMs
         )
 
-        if (!playerTweaksDataValue.isAmazonFrameDropFixEnabled && !playerTweaksDataValue.isAmlogicFixEnabled) {
+        if (!playerTweaksDataValue.isAmlogicFixEnabled) {
             // Improve performance a bit by eliminating some if conditions presented in tweaks.
             // But we need to obtain codec real name somehow. So use interceptor below.
             val videoRenderer = DebugInfoMediaCodecVideoRenderer(builder)
@@ -143,7 +143,6 @@ class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) 
 
         val videoRenderer = TweaksMediaCodecVideoRenderer(builder)
 
-        videoRenderer.enableFrameDropFix(playerTweaksDataValue.isAmazonFrameDropFixEnabled)
         videoRenderer.enableAmlogicFix(playerTweaksDataValue.isAmlogicFixEnabled)
         videoRenderer.enableSetOutputSurfaceWorkaround(true) // Force enable?
 

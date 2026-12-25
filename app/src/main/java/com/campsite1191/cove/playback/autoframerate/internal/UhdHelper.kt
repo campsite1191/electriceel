@@ -1,9 +1,6 @@
 package com.campsite1191.cove.playback.autoframerate.internal
 
-import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
 import android.graphics.Point
 import android.hardware.display.DisplayManager
 import android.os.Build
@@ -15,7 +12,6 @@ import android.view.Display
 import android.view.Window
 import android.view.WindowManager
 import androidx.annotation.VisibleForTesting
-import androidx.core.content.ContextCompat
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode
 import java.lang.ref.WeakReference
 import java.util.Locale
@@ -23,8 +19,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
-
-// Source: https://developer.amazon.com/docs/fire-tv/4k-apis-for-hdmi-mode-switch.html#amazonextension
 
 /**
  * UhdHelper is a convenience class to provide interfaces to query<br></br>
@@ -38,22 +32,13 @@ open class UhdHelper(appContext: Context) {
     private val isSetModeInProgress = AtomicBoolean(false)
     private val isSetModeInProgressLock = ReentrantLock()
     private val workHandler = WorkHandler(Looper.getMainLooper())
-    private val overlayStateChangeReceiver = OverlayStateChangeReceiver()
     private var isReceiversRegistered = false
     private val internalDisplay = DisplayHolder()
-    private var showInterstitial = false
-    private var isInterstitialFadeReceived = false
 
     /**
      * FIX: weak, not to keep the player's window, and its activity, after the player (this helper outlives it, see AutoFrameRateHelper)
      */
     private var targetWindow = WeakReference<Window>(null)
-    private var currentOverlayStatus = 0
-
-    /**
-     * Amazon's overlay was asked for (see showOptimizingOverlay), and not taken down since
-     */
-    private var isOverlayShown = false
     private val displayManager: DisplayManager = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
     private var displayListener: DisplayManager.DisplayListener? = null
 
@@ -120,22 +105,6 @@ open class UhdHelper(appContext: Context) {
                         doPostModeSetCleanup()
                     }
                 }
-
-                INTERSTITIAL_FADED_BROADCAST_MSG -> {
-                    if (!isInterstitialFadeReceived) {
-                        Log.i(TAG, "Broadcast for text fade received, Initializing the mode change.")
-                        isInterstitialFadeReceived = true
-                        initModeChange(requestedModeId)
-                    }
-                }
-
-                INTERSTITIAL_TIMEOUT_MSG -> {
-                    if (!isInterstitialFadeReceived) {
-                        Log.w(TAG, "Didn't received any broadcast for interstitial text fade till time out, starting the mode change.")
-                        isInterstitialFadeReceived = true // So we don't do another.
-                        initModeChange(requestedModeId)
-                    }
-                }
             }
         }
 
@@ -149,61 +118,20 @@ open class UhdHelper(appContext: Context) {
         }
 
         /**
-         * Removal of message and unregistering receiver after mode set is done.
+         * Removal of messages and unregistering the display listener after mode set is done.
          */
         fun doPostModeSetCleanup() {
-            // FIX: or asked for, its state not told yet: the switch called off in its first 2 s (see cancelPendingSwitch), or its
-            // broadcast not come, left Amazon's overlay on the screen
-            if (currentOverlayStatus != OVERLAY_STATE_DISMISSED || isOverlayShown) {
-                Log.i(TAG, "Tearing down the overlay Post mode switch attempt.")
-                currentOverlayStatus = OVERLAY_STATE_DISMISSED
-                hideOptimizingOverlay()
-            }
             (isSetModeInProgressLock).withLock {
                 // need these to be run in order, tell compiler
                 // not to reorder the instructions.
                 removeMessages(MODE_CHANGE_TIMEOUT_MSG)
-                removeMessages(INTERSTITIAL_TIMEOUT_MSG)
-                removeMessages(INTERSTITIAL_FADED_BROADCAST_MSG)
-                isInterstitialFadeReceived = true
-                showInterstitial = false
                 if (isReceiversRegistered) {
                     displayListener?.let { displayManager.unregisterDisplayListener(it) }
-                    unregisterReceiverSilently(overlayStateChangeReceiver)
                     isReceiversRegistered = false
                 }
                 removeMessages(MODE_CHANGED_MSG)
                 callbackListener = null
                 isSetModeInProgress.set(false)
-            }
-        }
-
-        /**
-         * Simple unregister. If error occurs, then swallow it silently.
-         * @param receiver receiver
-         */
-        private fun unregisterReceiverSilently(receiver: BroadcastReceiver) {
-            try {
-                context.unregisterReceiver(receiver)
-            } catch (e: IllegalArgumentException) { // swallow 'Receiver not registered'
-                e.printStackTrace()
-            }
-        }
-    }
-
-    /**
-     * Private class for receiving the
-     * [com.amazon.tv.notification.modeswitch_overlay.extra.STATE STATE] events.
-     */
-    private inner class OverlayStateChangeReceiver : BroadcastReceiver() {
-        private val overlayFadeCompleteExtra = 3
-
-        override fun onReceive(context: Context, intent: Intent) {
-            currentOverlayStatus = intent.getIntExtra(MODESWITCH_OVERLAY_EXTRA_STATE, -1)
-            if (currentOverlayStatus == overlayFadeCompleteExtra && !isInterstitialFadeReceived) {
-                workHandler.removeMessages(INTERSTITIAL_TIMEOUT_MSG)
-                workHandler.sendMessage(workHandler.obtainMessage(INTERSTITIAL_FADED_BROADCAST_MSG))
-                Log.i(TAG, "Got the Interstitial text fade broadcast, Starting the mode change")
             }
         }
     }
@@ -288,18 +216,14 @@ open class UhdHelper(appContext: Context) {
      * Also, note that this method need to be called from Main UI thread.
      *
      * The method will not attempt a mode switch and fail immediately with callback if
-     * 1) Device SDK is less than Android L
-     * 2) Device is Android L but not Amazon AFT* devices.
+     * device SDK is less than Android L.
      *
      * @param targetWindow        [Window] to use for setting the display
      *                            and call parameters
      * @param modeId              The desired mode to switch to. Must be a valid mode supported
      *                            by the platform.
-     * @param allowOverlayDisplay Flag request to allow display overlay on applicable device.
      */
-    open fun setPreferredDisplayModeId(targetWindow: Window, modeId: Int, allowOverlayDisplay: Boolean) {
-        var allowOverlayDisplay = allowOverlayDisplay
-
+    open fun setPreferredDisplayModeId(targetWindow: Window, modeId: Int) {
         if (modeId == 0) { // mode is not set
             return
         }
@@ -340,9 +264,6 @@ open class UhdHelper(appContext: Context) {
             // send and cleanup
             workHandler.sendMessage(workHandler.obtainMessage(SEND_CALLBACK_WITH_SUPPLIED_RESULT, 1, 1, null))
             return
-        } else if (!DisplaySyncHelper.isAmazonFireTVDevice()) {
-            // We cannot not show interstitial for Non-Amazon Fire TV devices
-            allowOverlayDisplay = false
         }
         val currentMode = currentModeValue
         if (currentMode == null || currentMode.modeId == modeId) {
@@ -358,11 +279,9 @@ open class UhdHelper(appContext: Context) {
         // Check if the modeId given is even supported by the system.
         val supportedModes = this.supportedModes
         var isRequestedModeSupported = false
-        var isRequestedModeUhd = false
         var requestedMode: Mode? = null
         for (mode in supportedModes) {
             if (mode.modeId == modeId) {
-                isRequestedModeUhd = mode.physicalHeight >= HEIGHT_UHD
                 isRequestedModeSupported = true
                 requestedMode = mode
                 break
@@ -379,14 +298,6 @@ open class UhdHelper(appContext: Context) {
         isSetModeInProgress.set(true)
         // Let the handler know what modeId onDisplayChanged callback event to look for
         workHandler.setExpectedMode(modeId, requestedMode)
-        // FIX: exported: the broadcast is Amazon's system app's, another app's. Not exported, Android 13+ dropped it, and each UHD switch
-        // waited out the overlay's 2 s (see INTERSTITIAL_TIMEOUT_MSG).
-        ContextCompat.registerReceiver(
-            context,
-            overlayStateChangeReceiver,
-            IntentFilter(MODESWITCH_OVERLAY_STATE_CHANGED),
-            ContextCompat.RECEIVER_EXPORTED
-        )
         displayListener = object : DisplayManager.DisplayListener {
             override fun onDisplayAdded(displayId: Int) {}
 
@@ -410,39 +321,16 @@ open class UhdHelper(appContext: Context) {
         isReceiversRegistered = true
 
         this.targetWindow = WeakReference(targetWindow)
-        showInterstitial = allowOverlayDisplay && isRequestedModeUhd
-
-        // Also check if flag is available, otherwise fail and return
-        if (showInterstitial) {
-            isInterstitialFadeReceived = false
-            showOptimizingOverlay()
-            workHandler.sendMessageDelayed(
-                workHandler.obtainMessage(INTERSTITIAL_TIMEOUT_MSG),
-                SHOW_INTERSTITIAL_TIMEOUT_DELAY_MS.toLong()
-            )
-        } else {
-            initModeChange(modeId)
-        }
-    }
-
-    /**
-     * How long the switch asked for waits before the window asks for its mode, in ms: Amazon's overlay shown first (see
-     * showInterstitial), 0 for none
-     */
-    val switchStartDelayMs: Long get() = if (isSetModeInProgress.get() && showInterstitial && !isInterstitialFadeReceived) {
-        SHOW_INTERSTITIAL_TIMEOUT_DELAY_MS.toLong()
-    } else {
-        0
+        initModeChange(modeId)
     }
 
     /**
      * Whether the window is being switched to the mode: asked for, and the display hasn't reported it yet
      */
-    open fun isSwitchPending(window: Window?, modeId: Int): Boolean = // FIX: on Fire TV the window asks for the mode only once Amazon's overlay is shown (see INTERSTITIAL_TIMEOUT_MSG): asked for again
-        // meanwhile, the switch was started over, overlay and all
+    open fun isSwitchPending(window: Window?, modeId: Int): Boolean =
         isSetModeInProgress.get() && window != null && window === targetWindow.get() &&
             workHandler.requestedModeId == modeId &&
-            (window.attributes.preferredDisplayModeId == modeId || (showInterstitial && !isInterstitialFadeReceived))
+            window.attributes.preferredDisplayModeId == modeId
 
     /**
      * The window of the switch (see setPreferredDisplayModeId) is shown full screen: Android switches the display for it. Not after its
@@ -544,26 +432,6 @@ open class UhdHelper(appContext: Context) {
     }
 
     /**
-     * Send the broadcast to show overlay display
-     */
-    private fun showOptimizingOverlay() {
-        isOverlayShown = true
-        val overlayIntent = Intent(MODESWITCH_OVERLAY_ENABLE)
-        context.sendBroadcast(overlayIntent)
-        Log.i(TAG, "Sending the broadcast to display overlay")
-    }
-
-    /**
-     * Send the broadcast to hide overlay display if showing.
-     */
-    private fun hideOptimizingOverlay() {
-        isOverlayShown = false
-        val overlayIntent = Intent(MODESWITCH_OVERLAY_DISABLE)
-        context.sendBroadcast(overlayIntent)
-        Log.i(TAG, "Sending the broadcast to hide display overlay")
-    }
-
-    /**
      * Register a [UhdHelperListener] to be notified of result
      * of the [setPreferredDisplayModeId] call.
      *
@@ -583,30 +451,10 @@ open class UhdHelper(appContext: Context) {
     companion object {
         val version = "v1.1"
 
-        val MODESWITCH_OVERLAY_ENABLE = "com.amazon.tv.notification.modeswitch_overlay.action.ENABLE"
-
-        val MODESWITCH_OVERLAY_DISABLE = "com.amazon.tv.notification.modeswitch_overlay.action.DISABLE"
-
-        val MODESWITCH_OVERLAY_EXTRA_STATE = "com.amazon.tv.notification.modeswitch_overlay.extra.STATE"
-
-        val MODESWITCH_OVERLAY_STATE_CHANGED = "com.amazon.tv.notification.modeswitch_overlay.action.STATE_CHANGED"
-
-        val OVERLAY_STATE_DISMISSED = 0
-
-        /**
-         * Physical height of UHD in pixels
-         */
-        val HEIGHT_UHD = 2160
-
         /**
          * ms to wait for broadcast before declaring timeout.
          */
         val SET_MODE_TIMEOUT_DELAY_MS = 15 * 1000
-
-        /**
-         * ms to wait for Interstitial broadcast before declaring timeout.
-         */
-        val SHOW_INTERSTITIAL_TIMEOUT_DELAY_MS = 2 * 1000
 
         /**
          * Refresh rates closer than this, in Hz, are the same (see [isSameRate])
@@ -632,8 +480,6 @@ open class UhdHelper(appContext: Context) {
         private const val MODE_CHANGED_MSG = 1
         private const val MODE_CHANGE_TIMEOUT_MSG = 2
         private const val SEND_CALLBACK_WITH_SUPPLIED_RESULT = 3
-        private const val INTERSTITIAL_FADED_BROADCAST_MSG = 4
-        private const val INTERSTITIAL_TIMEOUT_MSG = 5
 
         /**
          * Of the mode the display was in before the AFR switched it (see setDefaultModeSize), 0 if not known

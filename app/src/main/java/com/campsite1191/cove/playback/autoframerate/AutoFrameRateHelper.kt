@@ -133,11 +133,6 @@ class AutoFrameRateHelper @Inject constructor(@ApplicationContext context: Conte
     }
 
     /**
-     * How long the switch asked for waits before it starts, in ms (see UhdHelper#getSwitchStartDelayMs)
-     */
-    val switchStartDelayMs: Long get() = syncHelper.switchStartDelayMs
-
-    /**
      * The display's mode shows the format's frames evenly (see DisplaySyncHelper#MATCH_TOLERANCE), e.g. 30 fps on 60 Hz: false if not
      * known
      */
@@ -275,7 +270,7 @@ class AutoFrameRateHelper @Inject constructor(@ApplicationContext context: Conte
             UhdHelper.clearPreferredDisplayModeId(window)
         }
 
-        // Cancel any pending switch even if window attributes haven't been written yet (e.g. Fire TV interstitial overlay)
+        // Cancel any pending switch even if window attributes haven't been written yet
         syncHelper.cancelPendingSwitch()
 
         if (!released) {

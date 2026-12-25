@@ -83,8 +83,8 @@ internal fun hasUsbServiceBug(context: Context): Boolean {
 /**
  * Tells [onGone] when this WebView's renderer dies, crashed or killed (e.g. for memory), and keeps the app alive. Unhandled, Chromium
  * takes the app down with it ("Render process's crash wasn't handled by all associated webviews, triggering application crash"): a
- * native crash, which no crash handler sees. On a Fire TV Stick 4K, a crash of the BotGuard WebView's renderer closed upstream's app
- * to the launcher within 2 s (2026-11-19, yuliskov/SmartTube#6506). [onGone] runs on the main thread, and the WebView can only be
+ * native crash, which no crash handler sees. A crash of the BotGuard WebView's renderer closed upstream's app to the launcher within
+ * 2 s (2026-11-19, yuliskov/SmartTube#6506). [onGone] runs on the main thread, and the WebView can only be
  * destroyed after it (see destroyBotGuard). Android 7 has no such callback.
  */
 internal fun WebView.onRendererGone(onGone: (didCrash: Boolean) -> Unit) {

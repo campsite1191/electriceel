@@ -22,11 +22,6 @@ class PlayerTweaksData @Inject constructor(
             field = enable
             persistUnlessRestoring()
         }
-    var isAmazonFrameDropFixEnabled: Boolean = false
-        set(enable) {
-            field = enable
-            persistUnlessRestoring()
-        }
     var isSnappingToVsyncDisabled: Boolean = false
         set(disable) {
             field = disable
@@ -495,7 +490,7 @@ class PlayerTweaksData @Inject constructor(
             val split = Helpers.splitData(data)
 
             isAmlogicFixEnabled = Helpers.parseBoolean(split, 0, false)
-            isAmazonFrameDropFixEnabled = Helpers.parseBoolean(split, 1, false)
+            // Frame drop fix #2 was there.
             isSnappingToVsyncDisabled = Helpers.parseBoolean(split, 2, false)
             isProfileLevelCheckSkipped = Helpers.parseBoolean(split, 3, false)
             isSWDecoderForced = Helpers.parseBoolean(split, 4, false)
@@ -598,7 +593,7 @@ class PlayerTweaksData @Inject constructor(
         prefs.setProfileData(
             VIDEO_PLAYER_TWEAKS_DATA,
             Helpers.mergeData(
-                isAmlogicFixEnabled, isAmazonFrameDropFixEnabled, isSnappingToVsyncDisabled,
+                isAmlogicFixEnabled, null, isSnappingToVsyncDisabled,
                 isProfileLevelCheckSkipped, isSWDecoderForced, isTextureViewEnabled,
                 null, isSetOutputSurfaceWorkaroundEnabled, isAudioSyncFixEnabled, isKeepFinishedActivityEnabled, isHlsStreamsForced,
                 isPlaybackNotificationsDisabled, isTunneledPlaybackEnabled, playerButtons,

@@ -1067,7 +1067,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
                 }
 
                 for (mediaTrack in trackGroup) {
-                    if (mediaTrack == null || hasPlaybackGlitch(mediaTrack)) {
+                    if (mediaTrack == null) {
                         continue
                     }
 
@@ -1306,15 +1306,6 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
         initRenderer(rendererIndex)
 
         return renderers[rendererIndex]?.selectedTrack
-    }
-
-    private fun hasPlaybackGlitch(mediaTrack: MediaTrack): Boolean {
-        val format = mediaTrack.format ?: return false
-
-        // Shorts on Fire TV Cube has green screen or crashed
-        return mediaTrack.isAV1Codec() &&
-            !TrackSelectorUtil.isWideScreen(format) &&
-            Helpers.equals(Helpers.deviceName, "AFTGAZL (gazelle)")
     }
 
     private fun fixLangCode(langCode: String?): String? = when (langCode) {

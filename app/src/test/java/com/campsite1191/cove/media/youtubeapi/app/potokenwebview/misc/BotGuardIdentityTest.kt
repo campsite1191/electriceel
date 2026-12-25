@@ -32,20 +32,6 @@ class BotGuardIdentityTest {
     }
 
     /**
-     * Amazon's WebView (a Fire TV) keeps its own engine and version too
-     */
-    @Test
-    fun aFireTvKeepsItsEngine() {
-        val fireTv = "Mozilla/5.0 (Linux; Android 9; AFTKRT Build/PS7646.4643N; wv) AppleWebKit/537.36 (KHTML, like Gecko) " +
-            "Version/4.0 Chrome/152.0.7977.120 Mobile Safari/537.36"
-
-        assertEquals(
-            "$shieldSystem AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/152.0.7977.120 Mobile Safari/537.36",
-            BotGuardIdentity.userAgentOf(fireTv)
-        )
-    }
-
-    /**
      * One with no system part in parentheses is kept as it is
      */
     @Test

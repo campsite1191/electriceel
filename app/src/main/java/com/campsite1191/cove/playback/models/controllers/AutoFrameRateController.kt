@@ -1034,8 +1034,7 @@ open class AutoFrameRateController :
                 updatePlayBlock()
             }
             requireNotNull(playerProp).updatePlayWhenReady(false)
-            // FIX: from the switch's start: Amazon's overlay shown first took its 2 s from it (see UhdHelper#getSwitchStartDelayMs)
-            delayMs = playerData.afrPauseMs + switchStartDelayMs
+            delayMs = playerData.afrPauseMs.toLong()
         }
 
         // Posted again: a switch asked for again doesn't end the pause sooner
@@ -1112,16 +1111,11 @@ open class AutoFrameRateController :
             timeoutMs += frameRateWaitEndMs - SystemClock.uptimeMillis()
         }
 
-        // FIX: from the switch's start: Amazon's overlay shown first (see UhdHelper#getSwitchStartDelayMs) took its 2 s from the hold, all
-        // of it after a display that didn't report, and the video played as the display switched
-        val startDelayMs = switchStartDelayMs
-        val totalTimeoutMs = timeoutMs + startDelayMs
         // Held already (e.g. from the start, and the switch is asked for now): the timeout is the hold's, not begun again at each
         // call, with the time of a switch's stall left at least. FD9EZWET 5GGmGihSd6s: held at the start, asked again 2 s in, and a
         // switch the display never reported kept a start with its first frame decoded waiting 7.0 s.
-        val minLeftMs = UNCONFIRMED_MODE_SWITCH_TIMEOUT_MS + startDelayMs
-        val leftMs = Math.max(minLeftMs, totalTimeoutMs - (nowMs - heldSinceMs))
-        Utils.postDelayed(releasePlaybackValue, Math.min(totalTimeoutMs, leftMs))
+        val leftMs = Math.max(UNCONFIRMED_MODE_SWITCH_TIMEOUT_MS, timeoutMs - (nowMs - heldSinceMs))
+        Utils.postDelayed(releasePlaybackValue, Math.min(timeoutMs, leftMs))
     }
 
     /**
@@ -1268,12 +1262,6 @@ open class AutoFrameRateController :
             prefsValue.edit().putInt(KEY_UNCONFIRMED, unconfirmedSwitches + 1).apply()
         }
     }
-
-    /**
-     * See UhdHelper#getSwitchStartDelayMs
-     */
-    @VisibleForTesting
-    open val switchStartDelayMs: Long get() = autoFrameRateHelper.switchStartDelayMs
 
     private val prefsValue: SharedPreferences get() = requireNotNull(contextValue).applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 

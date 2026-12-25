@@ -358,7 +358,7 @@ class Utils {
         }
 
         /**
-         * Global volume may not be supported (see FireTV Stick)
+         * Global volume may not be supported on some devices
          */
         private fun isGlobalVolumeFixed(context: Context?): Boolean {
             globalVolumeFixed?.let { return it }
@@ -471,7 +471,7 @@ class Utils {
                 PlayerDataEntryPoint.from(context).playerVolume = newVolume / 100f
 
                 // Check that volume is set.
-                // Because global value may not be supported (see FireTV Stick).
+                // Because global value may not be supported on some devices.
                 MessageHelpers.showMessage(context, context.getString(R.string.volume, (player.volumeValue * 100).toInt()))
             }
         }

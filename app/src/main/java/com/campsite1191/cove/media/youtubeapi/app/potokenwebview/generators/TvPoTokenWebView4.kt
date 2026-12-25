@@ -720,7 +720,7 @@ internal class TvPoTokenWebView4 private constructor(
 
             if (!completed || potWv == null) {
                 // Not ready in its time: closed, on the main thread as it was made. Nothing held it once this threw, and BotGuard done
-                // late closes nothing: its WebView and renderer (about 49 MB on a Fire TV Stick) stayed for the rest of the process.
+                // late closes nothing: its WebView and renderer (about 49 MB) stayed for the rest of the process.
                 runOnMainThread {
                     isTimedOut.set(true)
                     potWvRef.get()?.close()

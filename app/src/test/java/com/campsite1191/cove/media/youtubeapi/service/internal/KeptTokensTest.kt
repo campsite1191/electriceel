@@ -19,7 +19,7 @@ import org.robolectric.RuntimeEnvironment
 @RunWith(RobolectricTestRunner::class)
 class KeptTokensTest {
     private companion object {
-        const val TV_USER_AGENT = "Mozilla/5.0 (Linux armeabi-v7a; Android 7.1.2; Fire OS 6.0) Cobalt/22.lts.3.306369-gold"
+        const val TV_USER_AGENT = "Mozilla/5.0 (Linux armeabi-v7a; Android 11) Cobalt/23.lts.2.309559-gold"
         const val MAC_USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36(KHTML, like Gecko)"
     }
 

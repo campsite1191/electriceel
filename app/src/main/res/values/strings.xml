@@ -918,8 +918,6 @@
 <string name="player_chapter_notification">Quick advance through the chapters using the popup notification</string>
 <string name="player_chapter_notification2">Switch to the next chapter by clicking on the notification</string>
 <string name="subtitle_remember">Enable subtitles only on the current channel</string>
-<string name="amazon_frame_drop_fix">Frame drop fix #2</string>
-<string name="amazon_frame_drop_fix_desc">Intended for Amazon Stick devices. May work on other devices too.</string>
 <string name="default_stack_desc">Built-in network engine. This engine may have better stability in certain situations.</string>
 <string name="player_screen_off_dimming">Screen off dimming amount</string>
 <string name="player_ui_on_next">Show player UI when switching to the next video</string>
@@ -1045,7 +1043,7 @@
 <string name="player_time_stretching_desc">Keeps voice natural when changing speed. May significantly reduce performance on some devices.</string>
 <string name="queue_respects_playback_mode">Queue respects playback mode</string>
 <string name="ignore_short_segments">Ignore short segments</string>
-<string name="install_bridge">Install ATV/Amazon bridge</string>
+<string name="install_bridge">Install ATV bridge</string>
 <string name="fix_empty_subs_and_channels">Fix empty Subscriptions and Channels</string>
 <string name="local_backup_not_supported">Auto backup on Android TV 11+ is not supported due to system restrictions. Use GDrive instead.</string>
 <string name="rounded_card_corners">Rounded card corners</string>
@@ -1197,7 +1195,7 @@
 <string name="card_desc_pixel_ratio">Stretches the picture for screens that aren\'t 16:9, such as 16:10, 4:3 or ultrawide</string>
 <string name="card_desc_places">Shows the live chat and the comments on the left of the video instead of the right</string>
 <string name="card_desc_unlock">Allows video formats the device wrongly reports as unsupported, such as 4K or high-bitrate VP9</string>
-<string name="card_desc_frame">Fixes for dropped frames on Sony, Amazon Fire TV and Amlogic devices</string>
+<string name="card_desc_frame">Fixes for dropped frames on Sony and Amlogic devices</string>
 <string name="card_desc_fix">Workarounds for live stream stutter, a wrong aspect ratio, missing Ambilight and empty Subscriptions</string>
 <string name="card_desc_api_keys">Your own YouTube Data API key, needed for music autoplay and to hide or mark videos by category (music, gaming, news…) on Home</string>
 <string name="card_desc_remote_control">Pairs a phone or tablet so its YouTube app can control the playback on this TV</string>

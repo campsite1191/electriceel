@@ -6,7 +6,6 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.AccountsData
 import com.campsite1191.cove.config.prefs.SearchData
 import com.campsite1191.cove.di.AppDialogEntryPoint
-import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.manager.BrowseProcessor
 import com.campsite1191.cove.manager.BrowseProcessorManager
 import com.campsite1191.cove.manager.HiddenVideoResolver
@@ -53,7 +52,6 @@ class SearchPresenter @Inject constructor(
     private var loadAction: Job? = null
     private var searchTextValue: String? = null
     private var isVoiceValue = false
-    private var startPlayValue = false
     private var filterSelection = SearchFilterSelection()
     private var currentVideoValue: Video? = null
 
@@ -233,7 +231,6 @@ class SearchPresenter @Inject constructor(
                     Log.d(TAG, String.format("Receiving results for '%s'", searchText))
                     for (mediaGroup in mediaGroups) {
                         val group = VideoGroup.from(mediaGroup)
-                        startPlayFirstVideo(group)
                         requireNotNull(view).updateSearch(group)
                         browseProcessor.process(group)
                     }
@@ -325,24 +322,19 @@ class SearchPresenter @Inject constructor(
     }
 
     fun startVoice() {
-        startSearch(null, true, false)
+        startSearch(null, true)
     }
 
     fun startSearch(searchText: String?) {
-        startSearch(searchText, false, false)
-    }
-
-    fun startPlay(searchText: String?) {
-        startSearch(searchText, false, true)
+        startSearch(searchText, false)
     }
 
     val currentVideo: Video?
         get() = currentVideoValue
 
-    private fun startSearch(searchText: String?, isVoice: Boolean, startPlay: Boolean) {
+    private fun startSearch(searchText: String?, isVoice: Boolean) {
         searchTextValue = searchText
         isVoiceValue = isVoice
-        startPlayValue = startPlay
 
         val handler = openHandler
         if (handler != null && handler.invoke(searchText, isVoice)) {
@@ -416,21 +408,6 @@ class SearchPresenter @Inject constructor(
 
     fun forceFinish() {
         view?.finishReally()
-    }
-
-    private fun startPlayFirstVideo(group: VideoGroup) {
-        if (!startPlayValue || group.isEmpty()) {
-            return
-        }
-
-        startPlayValue = false
-
-        for (video in group.videos) {
-            if (video.videoId != null) {
-                PlaybackEntryPoint.from(requireNotNull(context)).openVideo(video)
-                break
-            }
-        }
     }
 
     private fun loadSearchResult() {

@@ -444,15 +444,6 @@ class PlayerSettingsPresenter @Inject constructor(
             )
         )
 
-        options.add(
-            UiOptionItem.from(
-                requireNotNull(context).getString(R.string.amazon_frame_drop_fix),
-                requireNotNull(context).getString(R.string.amazon_frame_drop_fix_desc),
-                { option -> playerTweaksData.isAmazonFrameDropFixEnabled = option.isSelected() },
-                playerTweaksData.isAmazonFrameDropFixEnabled
-            )
-        )
-
         rows.appendToggleCategory(requireNotNull(context).getString(R.string.settings_frame_options), options)
     }
 
