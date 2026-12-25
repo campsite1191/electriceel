@@ -44,6 +44,7 @@ open class HQDialogController : BasePlayerController() {
         addVideoBufferCategory()
         addAudioDelayCategory()
         addPitchEffectCategory()
+        addVideoStatsCategory()
 
         appendOptions(categoriesInt)
         appendOptions(categoriesValue)
@@ -162,6 +163,24 @@ open class HQDialogController : BasePlayerController() {
 
     private fun addPitchEffectCategory() {
         addCategoryInt(AppDialogUtil.createPitchEffectCategory(requireNotNull(contextValue)))
+    }
+
+    private fun addVideoStatsCategory() {
+        val player = playerProp ?: return
+        val context = contextValue ?: return
+        val item = UiOptionItem.from(
+            context.getString(R.string.action_video_stats),
+            { player.toggleStatsHud() },
+            player.statsHudVisible
+        )
+        addCategoryInt(
+            OptionCategory.from(
+                R.id.action_video_stats,
+                OptionCategory.TYPE_CHECKBOX_LIST,
+                context.getString(R.string.action_video_stats),
+                listOf(item)
+            )
+        )
     }
 
     private fun addAudioLanguage() {
