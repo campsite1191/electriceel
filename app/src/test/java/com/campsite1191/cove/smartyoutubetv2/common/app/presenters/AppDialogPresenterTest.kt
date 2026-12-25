@@ -86,7 +86,7 @@ class AppDialogPresenterTest {
     @Before
     fun setUp() {
         // A view started by another test stays "pending" for a second (see ViewManager.isNewViewPending): not this test's
-        val pendingMs = ViewManager::class.java.getDeclaredField("pendingActivityMs")
+        val pendingMs = ViewManager::class.java.getDeclaredField("pendingViewMs")
         pendingMs.isAccessible = true
         pendingMs.setLong(ViewManagerEntryPoint.from(RuntimeEnvironment.getApplication()), 0)
         mPresenter = AppDialogPresenter(RuntimeEnvironment.getApplication())

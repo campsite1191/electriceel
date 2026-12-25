@@ -4,7 +4,7 @@ import android.content.Context
 import com.campsite1191.cove.R
 import com.campsite1191.cove.di.AccountSettingsPresenterEntryPoint
 
-class PasswordError(private val context: Context) : ErrorFragmentData {
+class PasswordError(private val context: Context) : ErrorData {
     override fun onAction() {
         AccountSettingsPresenterEntryPoint.from(context).showCheckPasswordDialog()
     }

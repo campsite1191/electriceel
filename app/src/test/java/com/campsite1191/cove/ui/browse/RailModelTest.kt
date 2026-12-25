@@ -1,0 +1,50 @@
+package com.campsite1191.cove.ui.browse
+
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.model.BrowseSection
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class RailModelTest {
+    private fun section(id: Int): BrowseSection = BrowseSection(id, "s$id", BrowseSection.TYPE_ROW, 0)
+
+    @Test
+    fun add_appendsOrInsertsLikeClassicHeaders() {
+        val model = RailModel()
+        model.add(-1, section(MediaGroup.TYPE_HOME))
+        model.add(-1, section(MediaGroup.TYPE_MUSIC))
+        model.add(1, section(MediaGroup.TYPE_SUBSCRIPTIONS))
+        model.add(99, section(MediaGroup.TYPE_GAMING))
+
+        assertEquals(4, model.size())
+        assertEquals(MediaGroup.TYPE_HOME, model.get(0).id)
+        assertEquals(MediaGroup.TYPE_SUBSCRIPTIONS, model.get(1).id)
+        assertEquals(MediaGroup.TYPE_MUSIC, model.get(2).id)
+        assertEquals(MediaGroup.TYPE_GAMING, model.get(3).id)
+    }
+
+    @Test
+    fun add_sameIdReplacesPreviousEntry() {
+        val model = RailModel()
+        model.add(-1, section(MediaGroup.TYPE_HOME))
+        model.add(-1, section(MediaGroup.TYPE_MUSIC))
+        model.add(0, section(MediaGroup.TYPE_MUSIC))
+
+        assertEquals(2, model.size())
+        assertEquals(0, model.indexOf(MediaGroup.TYPE_MUSIC))
+    }
+
+    @Test
+    fun remove_andClear() {
+        val model = RailModel()
+        model.add(-1, section(MediaGroup.TYPE_HOME))
+        model.add(-1, section(MediaGroup.TYPE_MUSIC))
+        model.remove(MediaGroup.TYPE_HOME)
+
+        assertEquals(1, model.size())
+        assertEquals(-1, model.indexOf(MediaGroup.TYPE_HOME))
+
+        model.clear()
+        assertEquals(0, model.size())
+    }
+}

@@ -915,7 +915,7 @@ class PlayerSettingsPresenter @Inject constructor(
     }
 
     private fun appendPlayerButtonsOrderRows(dialog: SettingsRows) {
-        val player = PlayerButtons.PLAYER_MODERN
+        val player = PlayerButtons.PLAYER_COVE
         val order: List<Long> = playerTweaksData.getPlayerButtonsOrder(player)
 
         for (row in PlayerButtons.getRows(player)) {
@@ -1024,7 +1024,7 @@ class PlayerSettingsPresenter @Inject constructor(
     }
 
     /**
-     * The clock and the ending time in the top right corner of the player (see PlaybackFragment.updateCornerClocks): switches of
+     * The clock and the ending time in the top right corner of the player (see PlaybackController.updateCornerClocks): switches of
      * the panel itself, beside the time of the controls bar
      */
     private fun appendCornerClocksRows(settingsPresenter: SettingsRows) {
@@ -1386,7 +1386,7 @@ class PlayerSettingsPresenter @Inject constructor(
         //        GlobalPreferences.instance(getContext()).isDnsOverHttpsEnabled()));
 
         // Need to be enabled on older version of ExoPlayer (e.g. 2.10.6).
-        // It's because there's no tweaks for modern devices.
+        // It's because there's no tweaks for Cove devices.
         // options.add(UiOptionItem.from("Enable set output surface workaround",
         //        option -> playerTweaksData.enableSetOutputSurfaceWorkaround(option.isSelected()),
         //        playerTweaksData.isSetOutputSurfaceWorkaroundEnabled()));

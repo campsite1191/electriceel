@@ -46,7 +46,7 @@ interface AppApi {
     /**
      * Contains constants used in Auth<br></br>
      * Such as client_secret and client_id<br></br>
-     * Located inside base.js (modern clients) or main.js (Cobalt/Legacy)
+     * Located inside base.js (Cove clients) or main.js (Cobalt/Legacy)
      */
     @GET
     fun getClientData(@Url clientUrl: String?): Call<ClientData>

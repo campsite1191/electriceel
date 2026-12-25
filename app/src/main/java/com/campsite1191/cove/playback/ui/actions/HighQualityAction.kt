@@ -6,7 +6,7 @@ import androidx.core.content.ContextCompat
 /**
  * An action for displaying a HQ (High Quality) icon.
  *
- * The player's settings and the modern action styles are keyed by its id.
+ * The player's settings and the Cove action styles are keyed by its id.
  */
 class HighQualityAction(context: Context) : PlaybackAction(com.campsite1191.cove.R.id.action_high_quality) {
     init {

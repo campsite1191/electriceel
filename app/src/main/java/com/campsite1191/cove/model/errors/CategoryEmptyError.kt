@@ -8,7 +8,7 @@ import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.helpers.Helpers
 
-class CategoryEmptyError(private val context: Context, val error: Throwable?) : ErrorFragmentData {
+class CategoryEmptyError(private val context: Context, val error: Throwable?) : ErrorData {
     override fun onAction() {
         YTSignInEntryPoint.from(context).start()
     }
@@ -18,7 +18,7 @@ class CategoryEmptyError(private val context: Context, val error: Throwable?) : 
             var result = context.getString(R.string.msg_cant_load_content)
 
             // Its request failed: why, and the server's host, e.g. "HTTP 429 (www.youtube.com)" (see ErrorMessages#describe), after the
-            // first line ("Can't load content. refused (www.youtube.com)"). A line of its own cut the last of what to check (the classic
+            // first line ("Can't load content. refused (www.youtube.com)"). A line of its own cut the last of what to check (the legacy
             // skin shows 7 lines under the image, see ErrorDialogFragment) and moved the centered image up.
             if (ErrorMessages.isNullResult(error)) {
                 if (ErrorMessages.isEmptyResult(error)) {

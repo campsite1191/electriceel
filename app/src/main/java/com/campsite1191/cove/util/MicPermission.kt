@@ -10,7 +10,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.core.app.ActivityCompat
 import com.campsite1191.cove.R
-import com.campsite1191.cove.manager.MotherActivity
+import com.campsite1191.cove.manager.CoveBaseActivity
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.util.helpers.PermissionHelpers
 
@@ -33,7 +33,7 @@ class MicPermission private constructor() {
 
             // A view's context can be a wrapper of its activity (e.g. a themed one)
             val found = Utils.findActivity(context)
-            val activity = if (found is MotherActivity) found else null
+            val activity = if (found is CoveBaseActivity) found else null
 
             if (activity == null) {
                 MessageHelpers.showLongMessage(context, R.string.mic_permission_needed)

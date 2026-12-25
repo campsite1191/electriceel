@@ -56,7 +56,7 @@ import java.lang.ref.WeakReference
  * [onPlayCompleted].
  *
  * If the [PlaybackGlueHost] is a [PlaybackSeekUi], the seek client below is passed to it:
- * that is the bridge PlaybackHostFragment forces. The storyboard preview is not part of
+ * that is the bridge PlaybackHost forces. The storyboard preview is not part of
  * it (the Compose transport draws it, see TransportRow).
  *
  * @param T Type of [PlayerAdapter] passed in constructor.
@@ -277,7 +277,7 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
         internal var isSeek = false
         private val playerData: PlayerData = PlayerDataEntryPoint.from(context)
 
-        // The bridge PlaybackHostFragment forces: the interface asks for a provider, the
+        // The bridge PlaybackHost forces: the interface asks for a provider, the
         // storyboard preview is the Compose transport's now, so there is none.
         override val playbackSeekDataProvider: PlaybackSeekDataProvider? get() = null
 

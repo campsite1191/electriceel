@@ -22,7 +22,7 @@ interface AppDialogView {
     val isPaused: Boolean
 
     /**
-     * A page of the modern skins (see DialogPageView), not a side panel
+     * A page of the Cove skins (see DialogPageView), not a side panel
      */
     val isPage: Boolean
     val viewId: Int

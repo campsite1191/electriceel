@@ -42,7 +42,7 @@ internal class LiveFocusDrawable(
     override fun isStateful(): Boolean = pill.isStateful
 
     /**
-     * The pill is the focused state (player_live_focus, modern_player_live_focus): the platform's default focus highlight isn't drawn
+     * The pill is the focused state (player_live_focus, player_live_focus): the platform's default focus highlight isn't drawn
      * over it (View#isDefaultFocusHighlightNeeded)
      */
     override fun hasFocusStateSpecified(): Boolean = true

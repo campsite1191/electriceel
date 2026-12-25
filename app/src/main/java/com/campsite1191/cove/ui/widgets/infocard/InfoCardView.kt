@@ -279,7 +279,7 @@ class InfoCardView(context: Context, attrs: AttributeSet?) : FrameLayout(context
         if (currentCard != null) {
             image?.let {
                 // Not the activity's loader: it throws once the activity is destroyed, where the player released in
-                // PlaybackFragment#onDestroy takes the card away (as EndScreenView's did, J9T6DZWN)
+                // PlaybackController#onDestroy takes the card away (as EndScreenView's did, J9T6DZWN)
                 it.dispose()
             }
 

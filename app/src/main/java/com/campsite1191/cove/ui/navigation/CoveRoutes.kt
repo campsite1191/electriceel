@@ -40,6 +40,10 @@ data class ChannelUploadsRoute(val channelId: String? = null, val playlistId: St
 @Serializable
 data class SettingsRoute(val path: String? = null)
 
+/** The playback screen. */
+@Serializable
+data object PlaybackRoute
+
 /** The sign-in screen, opened while a YouTube or Google sign-in is waiting. */
 @Serializable
 data object SignInRoute

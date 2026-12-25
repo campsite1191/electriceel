@@ -427,7 +427,7 @@ class MainUIData @Inject constructor(
             isShortsDateEnabled = Helpers.parseBoolean(split, 24, true)
             // 25 - 31: restoreMenus
             val isNewUser = TextUtils.isEmpty(data) && prefs.isNewProfile()
-            // 32: the skin, when there were several: modern is the only one now
+            // 32: the skin, when there were several: Cove is the only one now
             colorSchemeId = Helpers.parseInt(split, 3, if (isNewUser) COLOR_SCHEME_DARK_GREY_OLED else defaultColorSchemeId)
             // 33: restoreMenus
             addToPlaylistSorting = Helpers.parseInt(split, 34, if (isNewUser) ADD_TO_PLAYLIST_SORTING_LAST_EDITED else ADD_TO_PLAYLIST_SORTING_NAME)

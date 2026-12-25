@@ -43,7 +43,7 @@ import com.campsite1191.cove.model.SimpleMediaItem
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.model.errors.CategoryEmptyError
-import com.campsite1191.cove.model.errors.ErrorFragmentData
+import com.campsite1191.cove.model.errors.ErrorData
 import com.campsite1191.cove.model.errors.PasswordError
 import com.campsite1191.cove.model.errors.SignInError
 import com.campsite1191.cove.playback.models.service.VideoStateService
@@ -1002,7 +1002,7 @@ class BrowsePresenter @Inject constructor(
     /**
      * @return false when it isn't pinned: there's no Browse screen
      */
-    fun pinItem(title: String, resId: Int, data: ErrorFragmentData): Boolean {
+    fun pinItem(title: String, resId: Int, data: ErrorData): Boolean {
         if (view == null) {
             return false
         }
@@ -1015,7 +1015,7 @@ class BrowsePresenter @Inject constructor(
         return true
     }
 
-    private fun appendToSections(title: String, resId: Int, data: ErrorFragmentData) {
+    private fun appendToSections(title: String, resId: Int, data: ErrorData) {
         val id = title.hashCode()
         sectionsValue.removeAll { section -> section.id == id }
         sectionsValue.add(BrowseSection(id, title, BrowseSection.TYPE_ERROR, resId, false, data))
@@ -2287,7 +2287,7 @@ class BrowsePresenter @Inject constructor(
         requireNotNull(view).showProgressBar(false)
 
         if (requireNotNull(view).isEmpty() || error != null) {
-            val errorFragmentData: ErrorFragmentData
+            val errorFragmentData: ErrorData
             // A source that gave nothing (see Coroutines#NULL_RESULT): empty, or its request failed, which says why and the server's host
             // (e.g. "HTTP 429 (www.youtube.com)"), shown with the content's message
             val isNullResult = ErrorMessages.isNullResult(error)

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cove interface palette. Values measured in docs/Cove-ui/tokens.md -->
+<resources>
+    <!-- A grayed out icon (see ActionHelpers.getIconGrayedOutColor) -->
+    <color name="gray">#333333</color>
+    <color name="bg">#131313</color>
+    <color name="surface_thumb_placeholder">#212121</color>
+    <color name="text_primary">#F1F1F1</color>
+    <!-- Brighter than a phone's secondary: TV text is read from afar, over video -->
+    <color name="text_secondary">#CCCCCC</color>
+    <!-- The player's metadata line: brighter than the cards' secondary, it sits on video -->
+    <color name="player_meta_text">#E6E6E6</color>
+    <color name="text_header_unfocused">#B3FFFFFF</color>
+    <color name="icon_inactive">#B3FFFFFF</color>
+    <color name="on_light">#0F0F0F</color>
+    <color name="text_on_light_secondary">#606060</color>
+    <color name="white_10">#1AFFFFFF</color>
+    <color name="white_30">#4DFFFFFF</color>
+    <!-- Hint of the focused (white) search field -->
+    <color name="on_light_50">#800F0F0F</color>
+    <color name="focus_ring">#F1F1F1</color>
+    <!-- Under the focus ring, so it stays visible on bright thumbnails -->
+    <color name="focus_ring_halo">#66000000</color>
+    <color name="rail_selected_pill">#F1F1F1</color>
+    <color name="duration_bg">#99000000</color>
+    <color name="progress">#FF0033</color>
+    <!-- Thumb of the switches of the panels when off and when disabled: the framework's dark ones
+         (switch_thumb_normal_material_dark, switch_thumb_disabled_material_dark), which are private -->
+    <color name="switch_thumb_off">#BDBDBD</color>
+    <color name="switch_thumb_disabled">#616161</color>
+    <color name="player_scrim_base">#4D000000</color>
+    <!-- The top of the player scrims: title, metadata and clocks sit on bright frames too -->
+    <color name="player_scrim_top_color">#BF000000</color>
+    <color name="player_scrim_top_mid">#99000000</color>
+    <color name="player_scrim_center">#70131313</color>
+    <color name="player_scrim_end">#FF131313</color>
+    <color name="player_suggestions_base">#4D000000</color>
+    <!-- OLED color schemes: pure black background -->
+    <color name="bg_oled">#000000</color>
+    <color name="player_scrim_center_oled">#70000000</color>
+</resources>

@@ -79,7 +79,7 @@ internal object VideoCategoryService {
         "18" to "Short Movies", "19" to "Travel & Events", "20" to "Gaming", "21" to "Videoblogging", "22" to "People & Blogs",
         "23" to "Comedy", "24" to "Entertainment", "25" to "News & Politics", "26" to "Howto & Style", "27" to "Education",
         "28" to "Science & Technology", "29" to "Nonprofits & Activism", "30" to "Movies", "31" to "Anime/Animation",
-        "32" to "Action/Adventure", "33" to "Classics", "34" to "Comedy", "35" to "Documentary", "36" to "Drama", "37" to "Family",
+        "32" to "Action/Adventure", "33" to "Legacys", "34" to "Comedy", "35" to "Documentary", "36" to "Drama", "37" to "Family",
         "38" to "Foreign", "39" to "Horror", "40" to "Sci-Fi/Fantasy", "41" to "Thriller", "42" to "Shorts", "43" to "Shows",
         "44" to "Trailers"
     )

@@ -1,0 +1,48 @@
+package com.campsite1191.cove.ui.playback
+
+import android.content.Context
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.media3.common.Player
+import androidx.media3.ui.compose.PlayerSurface
+import androidx.media3.ui.compose.SURFACE_TYPE_SURFACE_VIEW
+
+/**
+ * The video surface of the Cove player, for [VideoSurface]: the player it shows (null
+ * while none is made) and the surface type it renders it on.
+ */
+class VideoSurfaceState {
+    var player by mutableStateOf<Player?>(null)
+
+    /**
+     * SurfaceView on the direct path (HDR/Dolby Vision), TextureView when the video is rotated,
+     * flipped or the texture view setting asks for it (see SurfacePlaybackHost).
+     */
+    var surfaceType by mutableIntStateOf(SURFACE_TYPE_SURFACE_VIEW)
+}
+
+/** The Compose host of [PlayerSurface] for the Cove player. */
+fun createVideoSurface(context: Context, state: VideoSurfaceState): ComposeView = ComposeView(context).apply {
+    setContent { VideoSurface(state) }
+}
+
+/**
+ * media3's [PlayerSurface] over the whole area: it owns the SurfaceView/TextureView and attaches
+ * it to the player, so the player is never bound to a view by hand.
+ */
+@Composable
+fun VideoSurface(state: VideoSurfaceState) {
+    val player = state.player ?: return
+
+    PlayerSurface(
+        player = player,
+        modifier = Modifier.fillMaxSize(),
+        surfaceType = state.surfaceType
+    )
+}

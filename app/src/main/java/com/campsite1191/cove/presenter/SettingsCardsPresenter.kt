@@ -134,7 +134,7 @@ class SettingsCardsPresenter @Inject constructor(
     }
 
     /**
-     * The screen is saved, e.g. before it's recreated (see MotherActivity)
+     * The screen is saved, e.g. before it's recreated (see CoveBaseActivity)
      */
     fun onViewSaved(selectedPosition: Int) {
         savedCardValue = getShownCard(selectedPosition)

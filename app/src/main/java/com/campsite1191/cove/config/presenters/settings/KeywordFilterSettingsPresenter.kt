@@ -12,7 +12,7 @@ import android.util.Log
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.KeywordFilterData
 import com.campsite1191.cove.manager.KeywordFilter
-import com.campsite1191.cove.manager.MotherActivity
+import com.campsite1191.cove.manager.CoveBaseActivity
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.SettingsPanel
@@ -293,11 +293,11 @@ class KeywordFilterSettingsPresenter @Inject constructor(
             return
         }
 
-        if (context !is MotherActivity) {
+        if (context !is CoveBaseActivity) {
             return
         }
 
-        val activity: MotherActivity = context
+        val activity: CoveBaseActivity = context
 
         // The prompt opens behind the settings otherwise
         dialogPresenter.also { it.context = context }.closeDialog()

@@ -4,7 +4,7 @@ import androidx.media3.common.Format
 import com.campsite1191.cove.util.helpers.Helpers
 
 /**
- * The quality line of the modern player: the speed, the video quality and the audio quality.
+ * The quality line of the Cove player: the speed, the video quality and the audio quality.
  */
 class TrackInfoFormatter {
     private var resolutionStr: String? = null

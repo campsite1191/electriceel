@@ -58,7 +58,7 @@ fun CornerClocks(clocks: CornerClocksUpdater) {
 
 /**
  * Browse/title clocks: the time over the date, end-aligned to one edge, in the host theme's
- * text color (white on the classic title, the modern primary color in the modern top bar).
+ * text color (white on the legacy title, the Cove primary color in the Cove top bar).
  * The date is usually wider than the time: centering the two lines would align neither edge.
  */
 @Composable
@@ -84,7 +84,7 @@ fun TitleClocks(clocks: CornerClocksUpdater, textColor: Color) {
     }
 }
 
-/** Sets the corner clocks content. For the Java side (PlaybackFragment), which owns the prefs. */
+/** Sets the corner clocks content. For the Java side (PlaybackController), which owns the prefs. */
 fun ComposeView.setCornerClocksContent(clocks: CornerClocksUpdater) {
     setContent { CornerClocks(clocks) }
 }

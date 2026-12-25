@@ -74,7 +74,7 @@ import com.campsite1191.cove.di.VideoStateServiceEntryPoint
 import com.campsite1191.cove.di.ViewManagerEntryPoint
 import com.campsite1191.cove.di.WebBrowserEntryPoint
 import com.campsite1191.cove.manager.AppDataSourceManager
-import com.campsite1191.cove.manager.MotherActivity
+import com.campsite1191.cove.manager.CoveBaseActivity
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem.VideoPreset
@@ -1019,7 +1019,7 @@ class Utils {
             val intent = Intent(context, rootActivity)
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
-            if (context is MotherActivity) {
+            if (context is CoveBaseActivity) {
                 context.finishReally()
             }
             Runtime.getRuntime().exit(0)

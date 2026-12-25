@@ -15,7 +15,7 @@ import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.playback.ui.glue.AbstractDetailsDescriptionPresenter
 import com.campsite1191.cove.playback.ui.glue.PlaybackRowPresenter
 import com.campsite1191.cove.playback.ui.glue.PlayerAdapter
-import com.campsite1191.cove.playback.ui.mod.surface.SurfacePlaybackFragmentGlueHost
+import com.campsite1191.cove.playback.ui.mod.surface.SurfacePlaybackGlueHost
 import com.campsite1191.cove.playback.ui.playerglue.framedrops.PlaybackBaseControlGlue
 import com.campsite1191.cove.playback.ui.playerglue.framedrops.PlaybackTransportControlGlue
 import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter.LiveClickListener
@@ -111,10 +111,10 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
         updateLiveState()
     }
 
-    override val videoSurfaceView: View? get() = if (host is SurfacePlaybackFragmentGlueHost) (host as SurfacePlaybackFragmentGlueHost).surfaceView else null
+    override val videoSurfaceView: View? get() = if (host is SurfacePlaybackGlueHost) (host as SurfacePlaybackGlueHost).surfaceView else null
 
     override fun onVideoFormatChanged(format: FormatItem?) {
-        if (host !is SurfacePlaybackFragmentGlueHost) {
+        if (host !is SurfacePlaybackGlueHost) {
             return
         }
 
@@ -122,7 +122,7 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
         val isHdr = track != null && track.track != null &&
             TrackSelectorUtil.getHdrTier(requireNotNull(track.track).format) > 0
 
-        (host as SurfacePlaybackFragmentGlueHost).updateHdrPlayback(isHdr)
+        (host as SurfacePlaybackGlueHost).updateHdrPlayback(isHdr)
     }
 
     override fun updateFramePositionMs(positionMs: Long) {

@@ -8,7 +8,7 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 
 /**
- * Reaches the shown video filter from the places Hilt can't inject into: the views (modern grid), the legacy presenters
+ * Reaches the shown video filter from the places Hilt can't inject into: the views (Cove grid), the legacy presenters
  * (base presenter, quick toggle), the models (shelf list), the abstract fragments (rows, grid) and the application start.
  * They all have a context, and the filter is a singleton of the app graph, so this narrow entry point avoids threading it
  * through every caller between.

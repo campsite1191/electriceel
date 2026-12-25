@@ -35,6 +35,7 @@ import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.view.BrowseView
 import com.campsite1191.cove.view.ChannelUploadsView
 import com.campsite1191.cove.view.ChannelView
+import com.campsite1191.cove.view.HostActivityView
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.SearchView
 import com.campsite1191.cove.view.ViewManager
@@ -275,6 +276,8 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
             var activity: Activity? = null
 
             when (view) {
+                is HostActivityView -> activity = view.hostActivity
+
                 is Fragment -> activity = view.activity
 
                 // regular fragment

@@ -4,11 +4,11 @@ import android.graphics.drawable.Drawable
 
 /**
  * The player's action model, owned by the app instead of Leanback: an id, the icon and labels
- * shown, its group in the modern transport, whether it is enabled, its state index (for the
+ * shown, its group in the Cove transport, whether it is enabled, its state index (for the
  * actions that cycle through states) and what a click or a long click does.
  *
- * The classic player still feeds a Leanback controls row, which takes Leanback Actions: see
- * [LeanbackPlaybackAction], the bridge that exposes one of these to it. The modern player uses
+ * The legacy player still feeds a Leanback controls row, which takes Leanback Actions: see
+ * [LeanbackPlaybackAction], the bridge that exposes one of these to it. The Cove player uses
  * these directly.
  */
 open class PlaybackAction(val id: Int) {
@@ -16,7 +16,7 @@ open class PlaybackAction(val id: Int) {
     var label1: CharSequence? = null
     var label2: CharSequence? = null
 
-    /** The modern transport group (see ActionStyle), set when the modern controls are built. */
+    /** The Cove transport group (see ActionStyle), set when the Cove controls are built. */
     var group: Int = -1
 
     var enabled: Boolean = true

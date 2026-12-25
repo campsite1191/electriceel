@@ -11,7 +11,7 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.GeneralDataEntryPoint
-import com.campsite1191.cove.manager.MotherActivity
+import com.campsite1191.cove.manager.CoveBaseActivity
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.util.LoadingManager
@@ -25,7 +25,7 @@ import java.net.URL
 
 abstract class BridgePresenter(context: Context) :
     BasePresenter<Void>(context),
-    MotherActivity.OnResult {
+    CoveBaseActivity.OnResult {
     override val generalData = GeneralDataEntryPoint.from(context)
     private var removeOldApkFirst = false
     private var bridgePath: String? = null
@@ -158,7 +158,7 @@ abstract class BridgePresenter(context: Context) :
 
         if (removeOldApkFirst) {
             val context = context
-            if (context is MotherActivity) {
+            if (context is CoveBaseActivity) {
                 context.addOnResult(this)
 
                 Helpers.removePackageAndGetResult(context as Activity, packageName)

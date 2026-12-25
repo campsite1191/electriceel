@@ -838,15 +838,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
     var descriptionPresenterValue: AbstractDetailsDescriptionPresenter? = null
     var onActionClickedListenerValue: OnActionClickedListener? = null
 
-    private var rowLayoutIdValue = R.layout.playback_transport_row
-
-    /**
-     * Replace the row layout. Views are bound by id, so a layout must keep the original ids.
-     */
-    fun updateLayout(rowLayoutId: Int) {
-        rowLayoutIdValue = rowLayoutId
-    }
-
     /**
      * @param descriptionPresenter Presenter for displaying item details.
      */
@@ -912,7 +903,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
     }
 
     override fun createRowViewHolder(parent: ViewGroup): PlaybackRowPresenter.ViewHolder {
-        val v = LayoutInflater.from(parent.context).inflate(rowLayoutIdValue, parent, false)
+        val v = com.campsite1191.cove.ui.playback.TransportRowFactory.create(parent.context)
         val vh = ViewHolder(v, descriptionPresenterValue)
         initRow(vh)
         return vh

@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.app.models
 import com.campsite1191.cove.media.googlecommon.common.converters.regexp.RegExp
 
 /**
- * Data contained inside m=base js file (modern clients) or m=main js file (Cobalt/Legacy)<br></br>
+ * Data contained inside m=base js file (Cove clients) or m=main js file (Cobalt/Legacy)<br></br>
  * NOTE: Same pattern can be encountered 3 times or more<br></br>
  * We should use the first one because other ones contain wrong client id.
  */

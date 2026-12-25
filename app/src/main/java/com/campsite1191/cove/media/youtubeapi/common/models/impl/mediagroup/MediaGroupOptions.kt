@@ -49,7 +49,7 @@ internal class MediaGroupOptions private constructor(
             val removeMixes = data.isContentHidden(MediaServiceData.CONTENT_MIXES)
             // Every section, as the mixes. Not the legacy groups: their tiles don't tell a station from a live stream.
             val removeStations = data.isContentHidden(MediaServiceData.CONTENT_STATIONS)
-            // NOTE: The modern grid ui contains shorts on a separate row
+            // NOTE: The Cove grid ui contains shorts on a separate row
             // NOTE: The legacy ui subscriptions is out of order and cannot be fixed
             val isBrowseSection = groupType != MediaGroup.TYPE_SUGGESTIONS // legacy suggestions ui doesn't have chapters
             val enableLegacyUI = data.isLegacyUIEnabled && isBrowseSection

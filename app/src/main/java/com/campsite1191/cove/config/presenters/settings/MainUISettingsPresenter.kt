@@ -15,7 +15,7 @@ import com.campsite1191.cove.di.ExploreTopicsDataEntryPoint
 import com.campsite1191.cove.di.ShowsDataEntryPoint
 import com.campsite1191.cove.di.TopChannelsDataEntryPoint
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint
-import com.campsite1191.cove.manager.MotherActivity
+import com.campsite1191.cove.manager.CoveBaseActivity
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
@@ -945,7 +945,7 @@ class MainUISettingsPresenter @Inject constructor(
                 // Custom as any other: its theme, the default one until one is made (Customize theme, below the list).
                 {
                     mainUIData.colorScheme = colorScheme
-                    MotherActivity.onThemePicked(requireNotNull(context))
+                    CoveBaseActivity.onThemePicked(requireNotNull(context))
                 },
                 colorScheme == mainUIData.colorScheme
             )

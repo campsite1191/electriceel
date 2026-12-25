@@ -66,100 +66,10 @@
         <item name="android:windowDisablePreview">false</item>
     </style>
     <!-- Preference rows and the preference theme of the dialog panels: the app's own, replacing the Leanback preference library -->
-    <style name="PanelPreference">
-        <item name="android:layout">@layout/preference</item>
-    </style>
-
-    <style name="PanelPreference.Dialog">
-        <item name="android:layout">@layout/preference</item>
-        <item name="android:positiveButtonText">@android:string/ok</item>
-        <item name="android:negativeButtonText">@android:string/cancel</item>
-    </style>
-
-    <style name="PanelPreference.Category">
-        <item name="android:layout">@layout/preference_category</item>
-        <item name="android:shouldDisableView">false</item>
-        <item name="android:selectable">false</item>
-    </style>
-
-    <style name="PanelPreference.CheckBox">
-        <item name="android:layout">@layout/preference</item>
-        <item name="android:widgetLayout">@layout/preference_widget_checkbox</item>
-    </style>
-
-    <style name="PanelPreference.Switch">
-        <item name="android:layout">@layout/preference</item>
-        <item name="android:widgetLayout">@layout/preference_widget_switch</item>
-    </style>
-
-    <style name="PanelPreference.SwitchCompat">
-        <item name="android:layout">@layout/preference</item>
-        <item name="android:widgetLayout">@layout/preference_widget_switch_compat</item>
-    </style>
-
-    <style name="PanelPreference.Fragment" parent="">
-        <item name="android:divider">@null</item>
-    </style>
-
-    <!-- The list of a preference fragment: the rows' padding is their own -->
-    <style name="PanelPreference.List" parent="">
-        <item name="android:paddingStart">0dp</item>
-        <item name="android:paddingEnd">0dp</item>
-        <item name="android:paddingBottom">34dp</item>
-        <item name="android:clipToPadding">false</item>
-    </style>
-
-    <style name="PanelPreferenceThemeOverlay">
-        <item name="preferenceStyle">@style/PanelPreference</item>
-        <item name="preferenceScreenStyle">@style/PanelPreference</item>
-        <item name="dialogPreferenceStyle">@style/PanelPreference.Dialog</item>
-        <item name="preferenceCategoryStyle">@style/PanelPreference.Category</item>
-        <item name="checkBoxPreferenceStyle">@style/PanelPreference.CheckBox</item>
-        <item name="switchPreferenceStyle">@style/PanelPreference.Switch</item>
-        <item name="switchPreferenceCompatStyle">@style/PanelPreference.SwitchCompat</item>
-        <item name="preferenceFragmentStyle">@style/PanelPreference.Fragment</item>
-        <item name="preferenceFragmentListStyle">@style/PanelPreference.List</item>
-    </style>
-
-    <!-- AppDialogFragment style -->
-    <style name="App.Theme.Leanback.Preferences.Base" parent="android:Theme.Holo.NoActionBar">
-        <item name="preferenceTheme">@style/PanelPreferenceThemeOverlay</item>
-        <item name="defaultBrandColor">@color/default_brand_color</item>
-        <!-- Values kept equal to the original layouts; the modern interface overrides them -->
-        <item name="PrefPanelBackground">@color/lb_preference_decor_list_background</item>
-        <item name="PrefTitleBackground">?attr/defaultBrandColor</item>
-        <item name="PrefItemTextColor">@color/lb_preference_item_primary_text_color</item>
-        <item name="PrefSecondaryTextColor">@color/lb_preference_item_secondary_text_color_default</item>
-        <item name="PrefNoteTextColor">@color/lb_preference_item_primary_text_color</item>
-        <item name="PrefRadioButton">?android:attr/listChoiceIndicatorSingle</item>
-        <item name="PrefCheckBox">?android:attr/listChoiceIndicatorMultiple</item>
-        <item name="PrefIconTint">@null</item>
-        <item name="PrefRadioButtonStyle">?android:attr/radioButtonStyle</item>
-        <item name="PrefCheckBoxStyle">?android:attr/checkboxStyle</item>
-        <item name="PrefDuplicateState">false</item>
-        <item name="PrefCheckMarginStart">-7dp</item>
-        <item name="PrefRadioMarginStart">-6dp</item>
-        <item name="android:windowIsTranslucent">true</item>
-        <item name="android:windowBackground">@android:color/transparent</item>
-        <!-- AppDialogFragment background dimming -->
-        <item name="android:backgroundDimEnabled">false</item>
-        <item name="android:colorAccent" tools:targetApi="21">@color/fastlane_background</item>
-        <item name="android:colorPrimary" tools:targetApi="21">@color/fastlane_background_dark</item>
-        <!-- Disable activity transition animations -->
-        <item name="android:windowAnimationStyle">@null</item>
-        <!-- Make activity fullscreen -->
-        <item name="android:windowFullscreen">true</item>
-        <!-- Overlay bottom bar (can't hide it from styles) -->
-        <item tools:targetApi="19" name="android:windowTranslucentNavigation">true</item>
-    </style>
-    <!-- Give ability to override style for different api -->
-    <style name="App.Theme.Leanback.Preferences" parent="App.Theme.Leanback.Preferences.Base" />
-    <!-- Android 8 fallback -->
-    <style name="App.Theme.Leanback.Preferences.Opaque" parent="App.Theme.Leanback.Preferences.Base">
-        <!-- IllegalStateException: Only fullscreen opaque activities can request orientation -->
-        <item name="android:windowIsTranslucent">false</item>
-    </style>
-    <!-- End Color scheme: Teal (Default) -->
+<!-- The list of a preference fragment: the rows' padding is their own -->
+<!-- AppDialogFragment style -->
+<!-- Give ability to override style for different api -->
+<!-- End Color scheme: Teal (Default) -->
 
     <!--  Color scheme: Dark Grey  -->
     <style name="App.Theme.DarkGrey.Player" parent="App.Theme.Leanback.Player">
@@ -183,10 +93,6 @@
     <style name="ProgressBarHorizontal.Dark" parent="@android:style/Widget.ProgressBar.Horizontal">
         <item name="android:progressDrawable">@drawable/progress_bar_red</item>
     </style>
-    <style name="App.Theme.DarkGrey.Preferences" parent="App.Theme.Leanback.Preferences">
-        <item name="android:colorPrimary" tools:targetApi="21">@color/scheme_grey_background</item>
-        <item name="android:colorAccent" tools:targetApi="21">@color/semi_red</item>
-    </style>
     <!--  End Color scheme: Dark Grey  -->
 
     <!--  Color scheme: Red -->
@@ -207,10 +113,6 @@
         <item name="shelfBackground">@color/scheme_red_shelf_background_dark</item>
         <item name="cardDefaultBackground">@color/scheme_red_card_background_dark</item>
         <item name="appLogo">@mipmap/app_logo_semi_red</item>
-    </style>
-    <style name="App.Theme.Red.Preferences" parent="App.Theme.Leanback.Preferences">
-        <item name="android:colorPrimary" tools:targetApi="21">@color/scheme_red_background_dark</item>
-        <item name="android:colorAccent" tools:targetApi="21">@color/semi_red</item>
     </style>
     <style name="ProgressBarHorizontal.Red" parent="@android:style/Widget.ProgressBar.Horizontal">
         <item name="android:progressDrawable">@drawable/progress_bar_semi_red</item>
@@ -280,11 +182,6 @@
         <item name="cardDefaultBackground">@color/scheme_grey_card_background_dark</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/scheme_blue_background</item>
     </style>
-    <style name="App.Theme.Leanback.Blue.Preferences" parent="App.Theme.Leanback.Preferences">
-        <item name="android:colorAccent" tools:targetApi="21">@color/scheme_blue_background</item>
-        <!--<item name="android:colorPrimary" tools:targetApi="21">@color/scheme_blue_background_dark</item>-->
-        <item name="android:colorPrimary" tools:targetApi="21">@color/scheme_grey_background</item>
-    </style>
     <!--  End Color scheme: Dark Blue  -->
 
     <!--  Color scheme: Dark Blue (OLED)  -->
@@ -316,10 +213,6 @@
         <item name="shelfBackground">@color/scheme_electric_blue_shelf_background_dark</item>
         <item name="cardDefaultBackground">@color/scheme_electric_blue_card_background_dark</item>
         <item name="cardNewContentBackground">@color/scheme_electric_blue</item>
-        <item name="android:colorAccent" tools:targetApi="21">@color/scheme_electric_blue</item>
-    </style>
-    <style name="App.Theme.ElectricBlue.Preferences" parent="App.Theme.Leanback.Preferences">
-        <item name="android:colorPrimary" tools:targetApi="21">@color/scheme_electric_blue_background_dark</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/scheme_electric_blue</item>
     </style>
     <style name="ProgressBarHorizontal.ElectricBlue" parent="@android:style/Widget.ProgressBar.Horizontal">
@@ -376,7 +269,7 @@
         <item name="android:gravity">center_vertical|center_horizontal</item>
     </style>
 
-    <!-- The player description and the classic card's text styles (the layouts' defaults) -->
+    <!-- The player description and the legacy card's text styles (the layouts' defaults) -->
     <style name="Player.Details.Title" parent="">
         <item name="android:textSize">34sp</item>
         <item name="android:textColor">@color/player_controls_text</item>
@@ -399,46 +292,6 @@
         <item name="android:textColor">@color/player_time_text</item>
         <item name="android:includeFontPadding">false</item>
         <item name="android:ellipsize">end</item>
-    </style>
-
-    <style name="LegacyCard.Title" parent="">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:maxLines">1</item>
-        <item name="android:layout_marginBottom">@dimen/legacy_card_info_text_margin</item>
-        <item name="android:textAlignment">viewStart</item>
-        <item name="android:ellipsize">end</item>
-        <item name="android:textColor">@color/legacy_card_title_text</item>
-        <item name="android:textSize">@dimen/lb_basic_card_title_text_size</item>
-    </style>
-
-    <style name="LegacyCard.Content" parent="">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_alignParentStart">true</item>
-        <item name="android:layout_below">@id/title_text</item>
-        <item name="android:layout_toStartOf">@id/extra_badge</item>
-        <item name="android:maxLines">1</item>
-        <item name="android:textAlignment">viewStart</item>
-        <item name="android:ellipsize">end</item>
-        <item name="android:textColor">@color/legacy_card_content_text</item>
-        <item name="android:textSize">@dimen/lb_basic_card_content_text_size</item>
-    </style>
-
-    <style name="LegacyCard.ContentText" parent="">
-        <item name="android:textColor">@color/legacy_card_content_text</item>
-        <item name="android:textSize">@dimen/lb_basic_card_content_text_size</item>
-    </style>
-
-    <style name="LegacyCard.InfoArea" parent="">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_centerHorizontal">true</item>
-        <item name="android:paddingBottom">@dimen/legacy_card_info_padding_bottom</item>
-        <item name="android:paddingEnd">@dimen/legacy_card_info_padding_horizontal</item>
-        <item name="android:paddingStart">@dimen/legacy_card_info_padding_horizontal</item>
-        <item name="android:paddingTop">@dimen/legacy_card_info_padding_top</item>
-        <item name="android:background">@color/legacy_card_info_background</item>
     </style>
 
 </resources>

@@ -1,9 +1,10 @@
 package com.campsite1191.cove.playback.ui.glue
 
+import android.content.Context
 import android.text.TextUtils
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.TextView
 import com.campsite1191.cove.R
 
@@ -22,9 +23,25 @@ abstract class AbstractDetailsDescriptionPresenter {
     }
 
     fun onCreateViewHolder(parent: ViewGroup): ViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.player_details_description, parent, false)
-        return ViewHolder(view)
+        val context = parent.context
+        val layout = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        layout.addView(styledTextView(context, R.id.player_details_title, R.attr.playerDetailsTitleStyle))
+        layout.addView(styledTextView(context, R.id.player_details_subtitle, R.attr.playerDetailsSubtitleStyle))
+        layout.addView(styledTextView(context, R.id.player_details_body, R.attr.playerDetailsBodyStyle))
+        return ViewHolder(layout)
+    }
+
+    private fun styledTextView(context: Context, id: Int, styleAttr: Int): TextView {
+        val attrs = context.obtainStyledAttributes(intArrayOf(styleAttr))
+        val styleRes = attrs.getResourceId(0, 0)
+        attrs.recycle()
+        return TextView(context, null, 0, styleRes).apply {
+            this.id = id
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        }
     }
 
     fun onBindViewHolder(viewHolder: ViewHolder, item: Any?) {

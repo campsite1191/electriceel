@@ -8,10 +8,10 @@ import com.campsite1191.cove.playback.ui.glue.PlaybackRowPresenter
 import com.campsite1191.cove.playback.ui.glue.PlaybackSeekUi
 
 /**
- * [PlaybackGlueHost] of the [PlaybackHostFragment]: the glue's controls and lifecycle go to
+ * [PlaybackGlueHost] of the [PlaybackHost]: the glue's controls and lifecycle go to
  * the fragment and the fragment forwards seeking events to the glue.
  */
-open class PlaybackHostGlueHost(protected val fragment: PlaybackHostFragment) :
+open class PlaybackHostGlueHost(protected val fragment: PlaybackHost) :
     PlaybackGlueHost(),
     PlaybackSeekUi {
     override fun updateControlsOverlayAutoHideEnabled(enabled: Boolean) {

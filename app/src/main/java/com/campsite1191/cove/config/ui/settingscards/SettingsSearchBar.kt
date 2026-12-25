@@ -520,7 +520,7 @@ class SettingsSearchBar private constructor(
         fun isClearRow(position: Int): Boolean = hasClearRow && position == count - 1
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-            val view = convertView ?: inflater.inflate(R.layout.settings_search_row, parent, false)
+            val view = convertView ?: createSettingsSearchRow(parent.context)
             view.findViewById<TextView>(R.id.settings_search_row_title).text = getItem(position)
             view.findViewById<View>(R.id.settings_search_row_where).visibility = View.GONE
 
@@ -542,7 +542,7 @@ class SettingsSearchBar private constructor(
         }
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-            val view = convertView ?: inflater.inflate(R.layout.settings_search_row, parent, false)
+            val view = convertView ?: createSettingsSearchRow(parent.context)
             val entry = getItem(position)
 
             if (entry != null) {

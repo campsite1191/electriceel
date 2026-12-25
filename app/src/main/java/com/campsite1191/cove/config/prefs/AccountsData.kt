@@ -41,7 +41,7 @@ class AccountsData @Inject constructor(
     fun isSelectAccountOnBootEnabled(): Boolean = isSelectAccountOnBootEnabled
 
     /**
-     * The account button of the classic skin goes from the last account back to the first, never to None (no account).
+     * The account button of the old skin goes from the last account back to the first, never to None (no account).
      * Kept for the device, not for each account: the button switches between them.
      */
     fun applyNoneAccountHidden(hidden: Boolean) {

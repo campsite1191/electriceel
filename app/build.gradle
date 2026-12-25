@@ -205,7 +205,6 @@ dependencies {
     ksp 'org.jetbrains.kotlin:kotlin-metadata-jvm:' + kotlinVersion
     implementation 'androidx.navigation:navigation-compose:' + navigationComposeVersion
     implementation 'com.squareup.wire:wire-runtime:' + wireVersion
-    implementation 'androidx.preference:preference:' + preferenceXVersion
     implementation 'com.squareup.okhttp3:okhttp-brotli:' + okhttpBrotliVersion
     implementation 'org.chromium.net:cronet-bundled:' + cronetApiVersion
     testImplementation 'co.infinum:retromock:' + retromockVersion

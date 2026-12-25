@@ -5,7 +5,7 @@ package com.campsite1191.cove.model.errors
  * A type of its own so the views can tell the long changelog from the short error messages: they show Install update at the top,
  * then the heading and the changes apart, left-justified, the changes scrolled.
  */
-abstract class UpdateFoundData : ErrorFragmentData {
+abstract class UpdateFoundData : ErrorData {
     /**
      * The app and its new version, e.g. "Electric Eel 32.80.9.2 Changelog"
      */

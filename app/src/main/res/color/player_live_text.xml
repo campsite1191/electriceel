@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The total time label: dark on the pill of the focused live indicator (#135), else the time color of the controls -->
+<!-- The total time label: on the pill of the focused live indicator (#135), else the color of Cove.Player.Time -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="@color/player_live_focus_text" android:state_focused="true" />
-    <item android:color="@color/player_time_text" />
+    <item android:color="?attr/OnFocusedPill" android:state_focused="true" />
+    <item android:color="@color/text_primary" />
 </selector>

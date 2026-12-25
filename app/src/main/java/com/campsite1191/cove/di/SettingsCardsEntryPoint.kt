@@ -9,7 +9,7 @@ import dagger.hilt.components.SingletonComponent
 
 /**
  * Reaches the settings cards presenter from the places Hilt can't inject into: the settings catalog (an object), the settings
- * presenters (made by their legacy `instance()` accessors), and the modern dialog page (a View). They all have a context, and
+ * presenters (made by their legacy `instance()` accessors), and the Cove dialog page (a View). They all have a context, and
  * the presenter is a singleton of the app graph, so this narrow entry point avoids threading it through every caller between.
  */
 @EntryPoint

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Thumb of the switches of the panels (Modern.Pref.Switch): the framework's colors (switch_thumb_material_anim)
+<!-- Thumb of the switches of the panels (Cove.Pref.Switch): the framework's colors (switch_thumb_material_anim)
      but on in the accent of the scheme instead of the colorAccent, and off dark on the white pill of the focused row -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_enabled="false" android:color="@color/switch_thumb_disabled" />

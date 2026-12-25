@@ -19,7 +19,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * 9:25 of the stream since it began: the end of its window, as a SABR live stream's is by the clock (PlaybackFragment#getDurationMs)
+ * 9:25 of the stream since it began: the end of its window, as a SABR live stream's is by the clock (PlaybackController#getDurationMs)
  */
 private const val DURATION_MS = 565_000L
 private const val LIVE_ID = "-BwLZBMKW4g"

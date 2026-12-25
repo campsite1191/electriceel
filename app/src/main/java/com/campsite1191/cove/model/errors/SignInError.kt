@@ -4,7 +4,7 @@ import android.content.Context
 import com.campsite1191.cove.R
 import com.campsite1191.cove.di.YTSignInEntryPoint
 
-class SignInError(private val context: Context) : ErrorFragmentData {
+class SignInError(private val context: Context) : ErrorData {
     override fun onAction() {
         YTSignInEntryPoint.from(context).start()
     }

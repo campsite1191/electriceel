@@ -120,7 +120,7 @@ class SplashPresenter @Inject constructor(
 
         val playbackPresenter = PlaybackEntryPoint.from(requireNotNull(context))
 
-        if (!autoFrameRateHelper.get().releaseMode(ViewManager.getMotherActivity(playbackPresenter.view))) {
+        if (!autoFrameRateHelper.get().releaseMode(ViewManager.getHostActivity(playbackPresenter.view))) {
             return false
         }
 

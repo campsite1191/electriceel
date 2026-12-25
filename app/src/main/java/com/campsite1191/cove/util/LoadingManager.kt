@@ -33,7 +33,7 @@ class LoadingManager private constructor() {
                 return
             }
 
-            val topView: Class<*>? = ViewManagerEntryPoint.from(context).getView(context.javaClass)
+            val topView: Class<*>? = ViewManagerEntryPoint.from(context).topView
 
             if (topView == BrowseView::class.java) {
                 val browseView: BrowseView? = BrowseEntryPoint.from(context).view

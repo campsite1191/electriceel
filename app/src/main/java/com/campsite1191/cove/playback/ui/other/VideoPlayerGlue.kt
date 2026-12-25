@@ -124,7 +124,7 @@ open class VideoPlayerGlue(
     }
 
     override fun onCreatePrimaryActions(adapter: MutableList<Any>) {
-        val shownActions = getShownActions(PlayerButtons.PLAYER_CLASSIC, PlayerButtons.CLASSIC_TOP_ROW)
+        val shownActions = getShownActions(PlayerButtons.PLAYER_LEGACY, PlayerButtons.TOP_ROW)
 
         // Order matters, super.onCreatePrimaryActions() will create the play / pause action.
         // Will display as follows:
@@ -136,7 +136,7 @@ open class VideoPlayerGlue(
 
         // While the row is in its default order, next frame stays where it always was: between play/pause and previous
         val nextFrame = actions[com.campsite1191.cove.R.id.action_next_frame]?.let { leanbackActions[it.id] }
-        if (!playerTweaksData.isPlayerButtonsRowReordered(PlayerButtons.PLAYER_CLASSIC, PlayerButtons.CLASSIC_TOP_ROW) &&
+        if (!playerTweaksData.isPlayerButtonsRowReordered(PlayerButtons.PLAYER_LEGACY, PlayerButtons.TOP_ROW) &&
             nextFrame != null && shownActions.remove(nextFrame)
         ) {
             adapter.add(nextFrame)
@@ -159,20 +159,20 @@ open class VideoPlayerGlue(
         // Does nothing
         super.onCreateSecondaryActions(adapter)
 
-        adapter.addAll(adapter.size, getShownActions(PlayerButtons.PLAYER_CLASSIC, PlayerButtons.CLASSIC_BOTTOM_ROW))
+        adapter.addAll(adapter.size, getShownActions(PlayerButtons.PLAYER_LEGACY, PlayerButtons.BOTTOM_ROW))
     }
 
     /**
      * The buttons of the player that are on, in its order (Player buttons, see PlayerTweaksData#getPlayerButtonsOrder)
      *
-     * @param player [PlayerButtons.PLAYER_CLASSIC] or [PlayerButtons.PLAYER_MODERN]
+     * @param player [PlayerButtons.PLAYER_LEGACY] or [PlayerButtons.PLAYER_COVE]
      */
     protected open fun getShownActions(player: Int): List<Action> = getShownActions(player, PlayerButtons.getButtons(player))
 
     /**
      * The buttons of a row of the player that are on, in its order
      *
-     * @param row e.g. [PlayerButtons.CLASSIC_TOP_ROW]
+     * @param row e.g. [PlayerButtons.TOP_ROW]
      */
     protected open fun getShownActions(player: Int, row: Int): MutableList<Action> = getShownActions(player, PlayerButtons.getRows(player).get(row).buttons)
 
